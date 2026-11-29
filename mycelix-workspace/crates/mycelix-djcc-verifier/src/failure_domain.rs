@@ -361,15 +361,12 @@ fn visit(
     Ok(())
 }
 
-fn build_channel_lineages<'a>(
-    graph: &'a FailureDomainGraph,
-) -> Result<
-    (
-        BTreeMap<String, &'a FailureDomainNode>,
-        BTreeMap<String, BTreeSet<String>>,
-    ),
-    String,
-> {
+type FailureDomainNodeMap<'a> = BTreeMap<String, &'a FailureDomainNode>;
+type EvidenceChannelLineages = BTreeMap<String, BTreeSet<String>>;
+
+fn build_channel_lineages(
+    graph: &FailureDomainGraph,
+) -> Result<(FailureDomainNodeMap<'_>, EvidenceChannelLineages), String> {
     if graph.channels.len() < 2 {
         return Err("failure-domain graph requires at least two evidence channels".to_owned());
     }
