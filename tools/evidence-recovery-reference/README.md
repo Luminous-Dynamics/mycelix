@@ -63,7 +63,7 @@ The initial reference oracle is intentionally small enough for exhaustive subset
 
 ## Tests in this tranche
 
-The dependency-free unit suite contains 14 Rust test functions covering 15 behaviors:
+The dependency-free unit suite contains 16 Rust test functions covering 17 behaviors:
 1. minimum-cost independent replacement after a failed source domain;
 2. common-cause aliases that look like separate sources but cannot satisfy independence;
 3. exact AND/OR proof-obligation preservation;
@@ -72,13 +72,14 @@ The dependency-free unit suite contains 14 Rust test functions covering 15 behav
 6. prerequisites and mutual exclusion;
 7. resource-budget infeasibility;
 8. all tied minimum-cost and minimum-cardinality plans;
-9. profile-required source classes present in the actual independent witness;
-10. Pareto alternatives with incomparable cost vectors;
-11. no admissible plan when a mandatory source class is unavailable;
-12. deterministic outputs under candidate/input permutation;
-13. search-limit results never claiming optimality;
-14. overflow rejection and prerequisite-cycle rejection;
-15. plan-only disposition and explicit residual common-cause reporting.
+9. same provenance root across different failure domains still fails independence;
+10. profile-required source class must occur in the actual independent witness;
+11. Pareto alternatives with incomparable cost vectors;
+12. no admissible plan when a mandatory source class is unavailable;
+13. deterministic outputs under candidate/input permutation;
+14. search-limit results never claiming optimality;
+15. overflow rejection and prerequisite-cycle rejection;
+16. plan-only disposition and explicit residual common-cause reporting.
 
 These are synthetic reference tests. They are not a calibrated source-reliability estimate, a live evidence-acquisition trial, or production integration.
 
