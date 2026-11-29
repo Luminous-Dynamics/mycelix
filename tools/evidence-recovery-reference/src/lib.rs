@@ -790,16 +790,18 @@ fn build_report(
         .min()
         .unwrap_or(0);
 
-    let minimum_cost_sets = feasible
+    let mut minimum_cost_sets: Vec<RecoveryPlan> = feasible
         .iter()
         .filter(|plan| plan.cost.acquisition_cost_minor == min_cost)
         .map(|plan| to_public_plan(plan, input))
         .collect();
-    let minimum_cardinality_sets = feasible
+    minimum_cost_sets.sort_by(|a, b| a.candidate_ids.cmp(&b.candidate_ids));
+    let mut minimum_cardinality_sets: Vec<RecoveryPlan> = feasible
         .iter()
         .filter(|plan| plan.indexes.len() == min_cardinality)
         .map(|plan| to_public_plan(plan, input))
         .collect();
+    minimum_cardinality_sets.sort_by(|a, b| a.candidate_ids.cmp(&b.candidate_ids));
 
     let mut pareto: Vec<&FeasibleSelection> = Vec::new();
     for plan in &feasible {
