@@ -52,6 +52,15 @@ PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED
 
 Actual replacement evidence must still be acquired, admitted by the source owners, checked against the original proof obligations and verified by DJCC. A plan is not accepted evidence, not a justified decision and not permission to resume any external effect.
 
+## Public known-answer fixture/oracle pair
+
+The `fixtures/` directory provides a separate machine-readable development corpus:
+- `known-answers.v0.1.json`: five bounded recovery instances covering common-cause aliasing, failed-domain removal, required source classes, typed AND/OR obligations and tied minima.
+- `expected-plans.v0.1.json`: independently authored expected dispositions and plan sets; it is not generated from solver output.
+- `fixtures.schema.json`: closed envelope schema for the candidate instances.
+
+The initial reference oracle is intentionally small enough for exhaustive subset enumeration by a second implementation. It is public calibration material, not a hidden holdout. The Rust unit tests and JSON expected-plan oracle are separate artifacts; the workflow validates the fixture envelope, corpus/oracle IDs and digests, while an independent implementation must compare the returned plan sets before any qualification claim.
+
 ## Tests in this tranche
 
 The dependency-free unit suite contains 14 Rust test functions covering 15 behaviors:
