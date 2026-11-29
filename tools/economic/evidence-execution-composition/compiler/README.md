@@ -36,7 +36,7 @@ go test -race ./compiler
 go vet ./compiler
 ```
 
-Tests cover AND/OR optimization, exclusions, failed-domain removal, independence, missing-lineage abstention, permutation invariance and search-budget exhaustion.
+Tests cover AND/OR optimization, exclusions, failed-domain removal, independence, missing-lineage abstention, permutation invariance and search-budget exhaustion. They also compare 64 deterministic small atomic-cover instances against a separately written exhaustive reference enumerator and reject independence constraints spanning mutually exclusive OR alternatives.\n\nAn exploratory local microbenchmark (Linux x86_64, AMD EPYC 9V74, Go toolchain in the working environment, 20 repetitions per cell) measured approximately 0.19 ms for 8 candidates, 3.69 ms for 12, and 86.5 ms for 16. These are single-machine prototype observations, not a production performance claim or a comparison against ILP/SAT/SMT solvers. The benchmark is checked in at `compiler/obligation_plan_bench_test.go`; use repeated trials and record CPU/compiler/environment receipts before publishing comparisons.
 
 ## Integration
 
