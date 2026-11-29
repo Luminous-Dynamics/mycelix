@@ -2,7 +2,7 @@
 
 **Status:** research prototype; not production code, not a decision authority, and not an independent evidence verifier.
 
-This package explores one narrow slice of #6882: compile typed AND/OR proof obligations, match already-qualified evidence metadata to atomic obligations, and find minimum-cost evidence subsets by exhaustive search on small finite instances.
+This package explores one narrow slice of #6882: compile typed AND/OR proof obligations, match already-qualified evidence metadata to atomic obligations, and find minimum-cost evidence subsets by exhaustive search on small finite instances. It also supplies the finite-model minimal-defeater analysis for #6887: exact inclusion-minimal evidence-channel and failure-domain cut sets over the same compiled expression and candidate model.
 
 ## What it does
 
@@ -25,6 +25,21 @@ This package explores one narrow slice of #6882: compile typed AND/OR proof obli
 - Does not implement large-instance heuristics or claim an optimality gap. Search-limit is an honest stop.
 
 `PlanIsNotEvidenceQualification` is always true and `ActionAuthorized` is always false. The output is a plan over declared candidate metadata. Acquired evidence must still be loaded, hashed, and checked by the complete DJCC verifier at the exact request/profile/frontier.
+
+
+## Minimal defeater / cut-set analysis
+
+`FindMinimalCutSets` computes inclusion-minimal removals that cause an originally established obligation expression to cease being established.
+
+Two modes are deliberately separate:
+- `EvidenceChannelCutSets`: remove named evidence channels.
+- `FailureDomainCutSets`: remove a named failure domain and all admissible channels that depend on that ID. This mode rejects any candidate with missing lineage and rejects one domain ID declared with conflicting classes.
+
+Every cut records affected and surviving channels, affected declared domains and residual shared lineage among survivors. Loss yields `Indeterminate`, never a claim that the underlying proposition is false. Results are structural under the declared finite model; no failure probability or exhaustive real-world threat claim is made.
+
+Exact search is limited by `maxElements` (1–24), `maxSubsets` and `maxResults`. Search and output truncation are distinct; both are explicit. `EvaluatedSubsets` counts the evaluations used for both discovery and minimality checks, not just the initial mask enumeration. The model digest pins the canonical expression, context and normalized admissible candidate metadata.
+
+The cut-set oracle should be compared with exhaustive small-instance enumeration before any SAT/SMT/BDD/branch-and-bound scale-up. These cuts are not assumed to be mathematical complements of minimum recovery plans under arbitrary admissibility/resource constraints.
 
 ## Local tests
 
