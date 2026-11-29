@@ -1,0 +1,91 @@
+# Minimum Independent Evidence-Recovery Reference v0.1
+
+**Status:** bounded, dependency-free Rust reference solver and synthetic known-answer tests. It is a plan generator only. It does not collect or qualify evidence, decide authority, update an evidence store, or authorize an operation.
+
+## Purpose
+
+Given a decision-specific proof-obligation expression and a declared failure scenario, enumerate evidence-recovery plans that restore the exact original obligations without depending on removed failure domains or silently reusing common-cause sources.
+
+This is the recovery-set slice of Mycelix [#6887](https://github.com/Luminous-Dynamics/mycelix/issues/6887). It consumes rather than replaces:
+- #6822: declared failure-domain graph, lineage disclosure and scenario facts;
+- #6882: typed proof-obligation plan and exact required claim set;
+- #6884: bounded epistemic warrant/proposition requirements;
+- #6875: independent fixture/oracle custody and cross-runtime qualification;
+- #6252: broader EVSI/acquisition-planning workflow;
+- #6817: correction-impact cone and re-planning trigger;
+- #6140: source independence and evidence coverage;
+- #6189: actual effect-boundary enforcement.
+
+## Exact semantics
+
+The obligation expression is a typed tree:
+- Atom(id): one required proposition;
+- All([...]): every child is required;
+- Any([...]): at least one child is required.
+
+A candidate is selectable only when its owner-supplied assessment is admissible; its lineage closure is complete; its subject, proposition, scope, action denominator, frontier, profile and authority epochs exactly match the original binding; its provenance roots and failure domains are disclosed; and it does not depend on a removed failure domain. Unknown and blocked candidates remain in the report and cannot be selected.
+
+An independence rule requires a minimum number of selected candidates for a specific obligation atom. Those candidates must have pairwise-disjoint provenance roots and failure domains; optionally, they must also come from distinct source classes. Different IDs, signatures or observer labels do not establish independence.
+
+Candidate prerequisites must be selected, mutually exclusive items cannot co-occur, and exact integer resource budgets are hard constraints. A candidate that cannot satisfy these conditions is never made admissible by a lower price.
+
+## Optimization outputs
+
+For bounded instances, the solver exhaustively enumerates every candidate subset under an explicit search-state ceiling. It returns:
+- every tied minimum acquisition-cost plan (exact integer minor units);
+- every tied minimum-cardinality plan;
+- a non-dominated Pareto cost frontier over acquisition cost, delay, bytes, verification CPU, human review, trust-root dependencies and correction exposure;
+- atom-to-candidate coverage witnesses;
+- independent-source witnesses for each constrained atom;
+- residual shared roots/failure domains;
+- the exact search-state count and an explicit optimality status.
+
+The primary minimum-cost objective is acquisition cost in the decision profile's declared minor unit. Other resource dimensions remain hard budgets and separate Pareto dimensions; no hidden weighted score is used. If the candidate universe exceeds the exact cap or the search-state limit is reached, the result is SEARCH_LIMIT_REACHED; no partial incumbent is mislabeled optimal. If all subsets are evaluated and none qualifies, the result is NO_ADMISSIBLE_RECOVERY_PLAN.
+
+## Qualification boundary
+
+The executable Rust structs are the in-memory reference API. The adjacent Draft 2020-12 input/output schemas define the language-neutral adapter contract; the crate intentionally has no JSON parser or evidence-store dependency. The caller must construct these types from owner-verified outputs. This crate does not authenticate those outputs.
+
+A returned plan always carries the literal disposition:
+
+PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED
+
+Actual replacement evidence must still be acquired, admitted by the source owners, checked against the original proof obligations and verified by DJCC. A plan is not accepted evidence, not a justified decision and not permission to resume any external effect.
+
+## Tests in this tranche
+
+The dependency-free unit suite covers:
+1. minimum-cost independent replacement after a failed source domain;
+2. common-cause aliases that look like separate sources but cannot satisfy independence;
+3. exact AND/OR proof-obligation preservation;
+4. unknown and blocked candidates never being selected;
+5. exact subject/scope/action/frontier/profile/epoch binding;
+6. prerequisites and mutual exclusion;
+7. resource-budget infeasibility;
+8. all tied minimum-cost and minimum-cardinality plans;
+9. Pareto alternatives with incomparable cost vectors;
+10. no admissible plan when a mandatory source class is unavailable;
+11. deterministic outputs under candidate/input permutation;
+12. search-limit results never claiming optimality;
+13. overflow rejection and prerequisite-cycle rejection;
+14. plan-only disposition and explicit residual common-cause reporting.
+
+These are synthetic reference tests. They are not a calibrated source-reliability estimate, a live evidence-acquisition trial, or production integration.
+
+## Research comparison protocol
+
+For the same frozen instances, compare the exact oracle with:
+- branch-and-bound / bounded integer programming;
+- SAT/SMT or MaxSAT encodings of the same AND/OR and independence constraints;
+- minimum hitting-set / cut-set formulations where the obligation structure permits a sound reduction;
+- greedy marginal obligation coverage per acquisition cost;
+- no-recovery and full-reacquisition baselines.
+
+Compare identical objective functions and hard constraints. Report exact optimality gaps, explored states, runtime, memory, plan cost, independent roots, residual common causes and post-acquisition requalification success. A heuristic result must be passed through the full verifier and must not claim optimality without an admissible bound.
+
+## Reproduction
+
+Run from repository root:
+    cargo fmt --manifest-path tools/evidence-recovery-reference/Cargo.toml -- --check
+    cargo test --locked --manifest-path tools/evidence-recovery-reference/Cargo.toml
+    cargo clippy --locked --manifest-path tools/evidence-recovery-reference/Cargo.toml --all-targets -- -D warnings
