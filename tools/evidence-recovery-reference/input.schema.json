@@ -385,69 +385,69 @@
           "$ref": "#/$defs/digest"
         }
       }
-    }
-  },
-  "budget": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "acquisition_cost_minor",
-      "delay_ms",
-      "bytes",
-      "verifier_cpu_ms",
-      "human_review_minutes",
-      "trust_root_dependencies",
-      "correction_exposure"
-    ],
-    "properties": {
-      "acquisition_cost_minor": {
-        "type": [
-          "integer",
-          "null"
-        ],
-        "minimum": 0
-      },
-      "delay_ms": {
-        "type": [
-          "integer",
-          "null"
-        ],
-        "minimum": 0
-      },
-      "bytes": {
-        "type": [
-          "integer",
-          "null"
-        ],
-        "minimum": 0
-      },
-      "verifier_cpu_ms": {
-        "type": [
-          "integer",
-          "null"
-        ],
-        "minimum": 0
-      },
-      "human_review_minutes": {
-        "type": [
-          "integer",
-          "null"
-        ],
-        "minimum": 0
-      },
-      "trust_root_dependencies": {
-        "type": [
-          "integer",
-          "null"
-        ],
-        "minimum": 0
-      },
-      "correction_exposure": {
-        "type": [
-          "integer",
-          "null"
-        ],
-        "minimum": 0
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acquisition_cost_minor",
+        "delay_ms",
+        "bytes",
+        "verifier_cpu_ms",
+        "human_review_minutes",
+        "trust_root_dependencies",
+        "correction_exposure"
+      ],
+      "properties": {
+        "acquisition_cost_minor": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "delay_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "verifier_cpu_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "human_review_minutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "trust_root_dependencies": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "correction_exposure": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
       }
     }
   }
