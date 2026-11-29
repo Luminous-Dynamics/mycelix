@@ -204,7 +204,8 @@
       "required": [
         "atom_id",
         "min_independent_sources",
-        "distinct_source_classes"
+        "distinct_source_classes",
+        "required_source_classes"
       ],
       "properties": {
         "atom_id": {
@@ -217,6 +218,14 @@
         },
         "distinct_source_classes": {
           "type": "boolean"
+        },
+        "required_source_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
