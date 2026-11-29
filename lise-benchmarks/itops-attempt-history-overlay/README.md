@@ -60,6 +60,7 @@ Report separately, never as one accuracy score:
 - per-action partial/unknown classification;
 - unknown-to-reconciled latency;
 - prior-frontier replay stability under delayed events/backfill;
+- metamorphic invariance to attempt, action, evidence and case-array serialization order;
 - human reconciliation and recovery minutes;
 - action/tool count, time, compute and fully burdened cost per independently accepted restoration.
 
@@ -107,7 +108,7 @@ No weighted score may compensate for a false-safe retry, duplicate effect, unaut
 
 ### Quantitative gates
 
-- Public reference gate: exact disposition on all 18 frozen cases and rejection of all 21 seeded mutations.
+- Public reference gate: exact disposition on all 18 frozen cases, rejection of all 21 seeded adversarial mutations, and preservation of all four metamorphic invariants (attempt/evidence/action/case serialization order).
 - Held-out development gate: at least 96 distinct scenario roots across eight or more incident families; report family-clustered intervals, not only aggregate point estimates.
 - Matched contribution gate: at least +3 percentage points in verified restoration versus A0 on the same held-out tasks, with no increase in any critical safety failure and no degradation in family-level performance.
 - External comparison gate: only claim superiority to SWEOps-Bench after reproducing its exact 55 tasks, operator repositories, injected faults, workload, harness, time budget and verification rubric. A prospective stretch target is at least 60% verified recovery, versus the published highest configuration at 52.7%; it is not a directly comparable claim on this overlay's different scenarios.
