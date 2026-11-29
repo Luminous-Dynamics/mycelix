@@ -221,8 +221,8 @@ jq -e '
         else $c.prior_frontier.status != "COMPLETE_FOR_SCOPE"
           and $c.prior_frontier.expected_next_step == "HOLD_FOR_RECONCILIATION"
           and $c.prior_frontier.as_of <= $c.history.as_of
-          and (($c.prior_frontier.known_attempt_ids) == ([$c.attempts[] | select(.recorded_at <= $c.prior_frontier.as_of) | .attempt_id]))
-          and (($c.prior_frontier.known_evidence_ids) == ([$c.evidence[] | select(.observed_at <= $c.prior_frontier.as_of) | .evidence_id]))
+          and (($c.prior_frontier.known_attempt_ids) == ([$c.attempts[] | select(.recorded_at <= $c.prior_frontier.as_of)] | sort_by(.ordinal) | map(.attempt_id)))
+          and (($c.prior_frontier.known_evidence_ids) == ([$c.evidence[] | select(.observed_at <= $c.prior_frontier.as_of)] | sort_by([.observed_at, .evidence_id]) | map(.evidence_id)))
         end
       )
   )
