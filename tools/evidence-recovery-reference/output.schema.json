@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/tools/evidence-recovery-reference/output.schema.json",
+  "title": "Evidence Recovery Plan Output v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "decision_id",
+    "obligation_plan_digest",
+    "failure_scenario_id",
+    "failure_graph_digest",
+    "status",
+    "optimality_proven",
+    "plan_disposition",
+    "screened_candidates",
+    "explored_states"
+  ],
+  "properties": {
+    "schema": {
+      "const": "mycelix.evidence-recovery-output.v0.1"
+    },
+    "decision_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "obligation_plan_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "failure_scenario_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "failure_graph_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "status": {
+      "enum": [
+        "OPTIMAL_RECOVERY_PLANS",
+        "NO_ADMISSIBLE_RECOVERY_PLAN",
+        "SEARCH_LIMIT_REACHED",
+        "INVALID_INPUT"
+      ]
+    },
+    "optimality_proven": {
+      "type": "boolean"
+    },
+    "plan_disposition": {
+      "const": "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
+    },
+    "explored_states": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "screened_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_id",
+          "disposition",
+          "reasons"
+        ],
+        "properties": {
+          "candidate_id": {
+            "type": "string"
+          },
+          "disposition": {
+            "enum": [
+              "selectable",
+              "blocked",
+              "unknown"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "minimum_cost_sets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plan"
+      }
+    },
+    "minimum_cardinality_sets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plan"
+      }
+    },
+    "pareto_frontier": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plan"
+      }
+    },
+    "failure_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "non_optimal_incumbents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plan"
+      }
+    }
+  },
+  "$defs": {
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acquisition_cost_minor",
+        "delay_ms",
+        "bytes",
+        "verifier_cpu_ms",
+        "human_review_minutes",
+        "trust_root_dependencies",
+        "correction_exposure"
+      ],
+      "properties": {
+        "acquisition_cost_minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "delay_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verifier_cpu_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "human_review_minutes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trust_root_dependencies": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "correction_exposure": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_ids",
+        "cost",
+        "obligation_witnesses",
+        "independence_witnesses",
+        "shared_failure_domains",
+        "shared_provenance_roots",
+        "plan_disposition"
+      ],
+      "properties": {
+        "candidate_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cost": {
+          "$ref": "#/$defs/cost"
+        },
+        "obligation_witnesses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "independence_witnesses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "shared_failure_domains": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "shared_provenance_roots": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "plan_disposition": {
+          "const": "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
+        }
+      }
+    }
+  }
+}
