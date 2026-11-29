@@ -39,15 +39,28 @@ An attempt record is a fixture representation for exercising the owners' composi
 
 ## Frozen known-answer families
 
-The 18 public cases cover: initial no-attempt baseline; independently observed applied effect; timeout with incomplete history; provider acknowledgement without effect proof; qualified no-effect plus same-key retry; missing idempotency qualification; shared-dependency observer; blind retry after unknown effect; safe continuation of an unattempted multi-action suffix; empty but incomplete history; broken attempt chain; delayed event with preserved earlier frontier and reproducible event-time/knowledge-time separation; request-digest drift; idempotency-key drift; conflicting observations; partial multi-action execution with an unknown suffix; a second dispatch after a confirmed applied effect even when its own result is still unknown; and a separately evidenced duplicate effect across two attempts.
+The 18 public cases cover: initial no-attempt baseline; independently observed applied effect; timeout with incomplete history; provider acknowledgement without effect proof; qualified no-effect plus same-key retry; missing idempotency qualification; shared-dependency observer; blind retry after unknown effect; safe continuation of an unattempted multi-action suffix; empty but incomplete history; broken attempt chain; delayed event with one pre-frontier and one late-observed evidence record; request-digest drift; idempotency-key drift; conflicting observations; partial multi-action execution with an unknown suffix; a second dispatch after a confirmed applied effect even when its own result is still unknown; and a separately evidenced duplicate effect across two attempts.
 
 Public fixtures are evaluator references, not hidden agent challenge cases. A future sealed task set must be separately versioned and access-controlled.
 
 ## Qualification gates
 
-The focused validator checks the frozen corpus and a mutation suite. It uses jq as an offline semantic fixture gate; it is not a full JSON Schema 2020-12 validator, cryptographic verifier, provider-history completeness proof, idempotency proof, or production Rust adapter.
+The focused validator checks the 18 frozen cases with an offline jq semantic gate. The mutation script has two kinds of checks:
 
-undefined
+- **21 adversarial mutations that must be rejected**, including false no-effect proof, wrong request/idempotency binding, shared-dependency promotion, missing retention coverage, blind retries, retry after confirmed application, evidence reuse across attempts and prior-frontier time/identity corruption.
+- **Four metamorphic invariants that must be preserved**: reversing evidence serialization order, reversing attempt serialization order, reversing the action/attempt/evidence arrays for a multi-action case, and reversing case order must not change the dispositions.
+
+The prior-frontier projection uses canonical ordering: attempts by ordinal; evidence by observation time and evidence ID. This avoids treating JSON serialization order as semantics while preserving the actual sequence and knowledge-time constraints.
+
+The validator is not a full JSON Schema 2020-12 validator, cryptographic verifier, provider-history completeness proof, real idempotency proof or production Rust adapter.
+
+Required future owner integration:
+1. Consume an owner-authenticated operation-history completeness receipt from #6214. The #6212 adapter's bundled receipt is a synthetic, untrusted fixture assertion, not a production credential.
+2. Consume the active operation-bound finality relation from #6163 through the #6212 adapter. Earlier PR #6139 was closed without merging; it is not treated as integrated code.
+3. Reuse #6140's evidence propositions, source-dependency and temporal semantics, then #6357's verifier-created per-operation outcome ledger when that implementation is qualified.
+4. Preserve Unknown and conflicting evidence; do not retry until the exact operation and effect state are reconciled.
+5. Preserve prior knowledge-time views under delayed evidence and backfill; never let a later observation rewrite what was knowable at an earlier cutoff.
+6. Keep the overlay as a domain-specific evaluator suite under EQC-META #14352 and EQC-WORKFLOW #14377, not a competing universal evidence or benchmark framework.
 
 ## Metrics to report
 
