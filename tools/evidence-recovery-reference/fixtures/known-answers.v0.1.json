@@ -835,6 +835,315 @@
         "max_candidates": 16,
         "max_search_states": 200000
       }
+    },
+    {
+      "case_id": "REC-006",
+      "decision_id": "decision-REC-006",
+      "obligation_plan_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "claim_set_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "binding": {
+        "subject_version": "service-A@v3",
+        "claim_predicate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "action_denominator_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "profile_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "policy_epoch": 7,
+        "identity_epoch": 11
+      },
+      "failure_scenario_id": "provider-A-unavailable",
+      "failure_graph_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "failed_domains": [
+        "failed-provider"
+      ],
+      "obligations": {
+        "kind": "atom",
+        "atom_id": "claim.effect-applied"
+      },
+      "independence_rules": [
+        {
+          "atom_id": "claim.effect-applied",
+          "min_independent_sources": 2,
+          "distinct_source_classes": true,
+          "required_source_classes": []
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_id": "observer-a",
+          "kind": "acquisition_task",
+          "covers_atoms": [
+            "claim.effect-applied"
+          ],
+          "binding": {
+            "subject_version": "service-A@v3",
+            "claim_predicate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "action_denominator_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "profile_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "policy_epoch": 7,
+            "identity_epoch": 11
+          },
+          "obligation_plan_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "claim_set_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+          "lineage_graph_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "assessment": {
+            "state": "admissible"
+          },
+          "lineage_closure": "complete",
+          "source_class": "observer-a",
+          "provenance_roots": [
+            "shared-root"
+          ],
+          "failure_domains": [
+            "domain-a"
+          ],
+          "prerequisites": [],
+          "mutually_exclusive": [],
+          "cost": {
+            "acquisition_cost_minor": 1,
+            "delay_ms": 10,
+            "bytes": 100,
+            "verifier_cpu_ms": 2,
+            "human_review_minutes": 1,
+            "trust_root_dependencies": 1,
+            "correction_exposure": 0
+          }
+        },
+        {
+          "candidate_id": "observer-b",
+          "kind": "acquisition_task",
+          "covers_atoms": [
+            "claim.effect-applied"
+          ],
+          "binding": {
+            "subject_version": "service-A@v3",
+            "claim_predicate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "action_denominator_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "profile_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "policy_epoch": 7,
+            "identity_epoch": 11
+          },
+          "obligation_plan_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "claim_set_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+          "lineage_graph_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "assessment": {
+            "state": "admissible"
+          },
+          "lineage_closure": "complete",
+          "source_class": "observer-b",
+          "provenance_roots": [
+            "shared-root"
+          ],
+          "failure_domains": [
+            "domain-b"
+          ],
+          "prerequisites": [],
+          "mutually_exclusive": [],
+          "cost": {
+            "acquisition_cost_minor": 1,
+            "delay_ms": 10,
+            "bytes": 100,
+            "verifier_cpu_ms": 2,
+            "human_review_minutes": 1,
+            "trust_root_dependencies": 1,
+            "correction_exposure": 0
+          }
+        }
+      ],
+      "resource_budget": {
+        "acquisition_cost_minor": null,
+        "delay_ms": null,
+        "bytes": null,
+        "verifier_cpu_ms": null,
+        "human_review_minutes": null,
+        "trust_root_dependencies": null,
+        "correction_exposure": null
+      },
+      "search_limits": {
+        "max_candidates": 16,
+        "max_search_states": 200000
+      }
+    },
+    {
+      "case_id": "REC-007",
+      "decision_id": "decision-REC-007",
+      "obligation_plan_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "claim_set_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "binding": {
+        "subject_version": "service-A@v3",
+        "claim_predicate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "action_denominator_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "profile_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "policy_epoch": 7,
+        "identity_epoch": 11
+      },
+      "failure_scenario_id": "provider-A-unavailable",
+      "failure_graph_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "failed_domains": [
+        "failed-provider"
+      ],
+      "obligations": {
+        "kind": "atom",
+        "atom_id": "claim.effect-applied"
+      },
+      "independence_rules": [
+        {
+          "atom_id": "claim.effect-applied",
+          "min_independent_sources": 2,
+          "distinct_source_classes": false,
+          "required_source_classes": [
+            "mandatory-class"
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_id": "source-a",
+          "kind": "acquisition_task",
+          "covers_atoms": [
+            "claim.effect-applied"
+          ],
+          "binding": {
+            "subject_version": "service-A@v3",
+            "claim_predicate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "action_denominator_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "profile_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "policy_epoch": 7,
+            "identity_epoch": 11
+          },
+          "obligation_plan_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "claim_set_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+          "lineage_graph_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "assessment": {
+            "state": "admissible"
+          },
+          "lineage_closure": "complete",
+          "source_class": "class-a",
+          "provenance_roots": [
+            "root-a"
+          ],
+          "failure_domains": [
+            "domain-a"
+          ],
+          "prerequisites": [],
+          "mutually_exclusive": [],
+          "cost": {
+            "acquisition_cost_minor": 1,
+            "delay_ms": 10,
+            "bytes": 100,
+            "verifier_cpu_ms": 2,
+            "human_review_minutes": 1,
+            "trust_root_dependencies": 1,
+            "correction_exposure": 0
+          }
+        },
+        {
+          "candidate_id": "source-b",
+          "kind": "acquisition_task",
+          "covers_atoms": [
+            "claim.effect-applied"
+          ],
+          "binding": {
+            "subject_version": "service-A@v3",
+            "claim_predicate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "action_denominator_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "profile_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "policy_epoch": 7,
+            "identity_epoch": 11
+          },
+          "obligation_plan_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "claim_set_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+          "lineage_graph_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "assessment": {
+            "state": "admissible"
+          },
+          "lineage_closure": "complete",
+          "source_class": "class-b",
+          "provenance_roots": [
+            "root-b"
+          ],
+          "failure_domains": [
+            "domain-b"
+          ],
+          "prerequisites": [],
+          "mutually_exclusive": [],
+          "cost": {
+            "acquisition_cost_minor": 1,
+            "delay_ms": 10,
+            "bytes": 100,
+            "verifier_cpu_ms": 2,
+            "human_review_minutes": 1,
+            "trust_root_dependencies": 1,
+            "correction_exposure": 0
+          }
+        },
+        {
+          "candidate_id": "required-class",
+          "kind": "acquisition_task",
+          "covers_atoms": [
+            "claim.effect-applied"
+          ],
+          "binding": {
+            "subject_version": "service-A@v3",
+            "claim_predicate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "action_denominator_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "profile_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "policy_epoch": 7,
+            "identity_epoch": 11
+          },
+          "obligation_plan_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "claim_set_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+          "lineage_graph_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "assessment": {
+            "state": "admissible"
+          },
+          "lineage_closure": "complete",
+          "source_class": "mandatory-class",
+          "provenance_roots": [
+            "root-required"
+          ],
+          "failure_domains": [
+            "domain-a",
+            "domain-b"
+          ],
+          "prerequisites": [],
+          "mutually_exclusive": [],
+          "cost": {
+            "acquisition_cost_minor": 1,
+            "delay_ms": 10,
+            "bytes": 100,
+            "verifier_cpu_ms": 2,
+            "human_review_minutes": 1,
+            "trust_root_dependencies": 1,
+            "correction_exposure": 0
+          }
+        }
+      ],
+      "resource_budget": {
+        "acquisition_cost_minor": null,
+        "delay_ms": null,
+        "bytes": null,
+        "verifier_cpu_ms": null,
+        "human_review_minutes": null,
+        "trust_root_dependencies": null,
+        "correction_exposure": null
+      },
+      "search_limits": {
+        "max_candidates": 16,
+        "max_search_states": 200000
+      }
     }
   ]
 }
