@@ -39,6 +39,16 @@ jobs:
         run: |
           jq empty tools/evidence-recovery-reference/input.schema.json
           jq empty tools/evidence-recovery-reference/output.schema.json
+      - name: Check recovery known-answer fixture pair
+        run: |
+          set -euo pipefail
+          jq empty tools/evidence-recovery-reference/fixtures/fixtures.schema.json
+          jq empty tools/evidence-recovery-reference/fixtures/known-answers.v0.1.json
+          jq empty tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json
+          jq -e '.cases | length == 5 and ([.[].case_id] | unique | length == 5)' tools/evidence-recovery-reference/fixtures/known-answers.v0.1.json >/dev/null
+          jq -e '.cases | length == 5 and ([.[].case_id] | unique | length == 5)' tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json >/dev/null
+          jq -e '[.cases[].case_id] == [inputs.cases[].case_id]' tools/evidence-recovery-reference/fixtures/known-answers.v0.1.json tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json >/dev/null
+          jq -e 'all(.cases[]; .plan_disposition == "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED")' tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json >/dev/null
       - name: Check Cargo dependency closure
         run: cargo metadata --locked --manifest-path tools/evidence-recovery-reference/Cargo.toml --format-version 1 >/dev/null
       - name: Check formatting
