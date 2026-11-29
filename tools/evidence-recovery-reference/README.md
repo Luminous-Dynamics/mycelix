@@ -25,7 +25,7 @@ The obligation expression is a typed tree:
 
 A candidate is selectable only when its owner-supplied assessment is admissible; its lineage closure is complete; its subject, proposition, scope, action denominator, frontier, profile and authority epochs exactly match the original binding; its provenance roots and failure domains are disclosed; and it does not depend on a removed failure domain. Unknown and blocked candidates remain in the report and cannot be selected.
 
-An independence rule requires a minimum number of selected candidates for a specific obligation atom. Those candidates must have pairwise-disjoint provenance roots and failure domains; optionally, they must also come from distinct source classes. Different IDs, signatures or observer labels do not establish independence.
+An independence rule requires a minimum number of selected candidates for a specific obligation atom. Those candidates must have pairwise-disjoint provenance roots and failure domains; optionally, they must also come from distinct source classes. A profile may additionally require named source classes, and every such class must occur inside the actual independent-source witness, not merely among unrelated selected candidates. Different IDs, signatures or observer labels do not establish independence.
 
 Candidate prerequisites must be selected, mutually exclusive items cannot co-occur, and exact integer resource budgets are hard constraints. A candidate that cannot satisfy these conditions is never made admissible by a lower price.
 
@@ -40,7 +40,7 @@ For bounded instances, the solver exhaustively enumerates every candidate subset
 - residual shared roots/failure domains;
 - the exact search-state count and an explicit optimality status.
 
-The primary minimum-cost objective is acquisition cost in the decision profile's declared minor unit. Other resource dimensions remain hard budgets and separate Pareto dimensions; no hidden weighted score is used. If the candidate universe exceeds the exact cap or the search-state limit is reached, the result is SEARCH_LIMIT_REACHED; no partial incumbent is mislabeled optimal. If all subsets are evaluated and none qualifies, the result is NO_ADMISSIBLE_RECOVERY_PLAN.
+The primary minimum-cost objective is acquisition cost in the decision profile's declared minor unit. Other resource dimensions remain hard budgets and separate Pareto dimensions; no hidden weighted score is used. Candidate cost aggregation uses checked integer arithmetic; a candidate universe whose aggregate cost cannot be represented in the exact arithmetic type is rejected rather than wrapped. If the candidate universe exceeds the exact cap or the search-state limit is reached, the result is SEARCH_LIMIT_REACHED; no partial incumbent is mislabeled optimal. If all subsets are evaluated and none qualifies, the result is NO_ADMISSIBLE_RECOVERY_PLAN.
 
 ## Qualification boundary
 
@@ -63,12 +63,13 @@ The dependency-free unit suite covers:
 6. prerequisites and mutual exclusion;
 7. resource-budget infeasibility;
 8. all tied minimum-cost and minimum-cardinality plans;
-9. Pareto alternatives with incomparable cost vectors;
-10. no admissible plan when a mandatory source class is unavailable;
-11. deterministic outputs under candidate/input permutation;
-12. search-limit results never claiming optimality;
-13. overflow rejection and prerequisite-cycle rejection;
-14. plan-only disposition and explicit residual common-cause reporting.
+9. profile-required source classes present in the actual independent witness;
+10. Pareto alternatives with incomparable cost vectors;
+11. no admissible plan when a mandatory source class is unavailable;
+12. deterministic outputs under candidate/input permutation;
+13. search-limit results never claiming optimality;
+14. overflow rejection and prerequisite-cycle rejection;
+15. plan-only disposition and explicit residual common-cause reporting.
 
 These are synthetic reference tests. They are not a calibrated source-reliability estimate, a live evidence-acquisition trial, or production integration.
 
