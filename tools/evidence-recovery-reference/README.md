@@ -98,7 +98,8 @@ Compare identical objective functions and hard constraints. Report exact optimal
 
 The reference engine is intentionally a bounded exact oracle, not a replacement for mature general-purpose optimizers.
 
-- Google OR-Tools CP-SAT is an appropriate Boolean/integer baseline. Its documented result states distinguish OPTIMAL, FEASIBLE, INFEASIBLE, MODEL_INVALID and UNKNOWN; its API can enumerate all solutions. The adapter must preserve the distinction between a feasible incumbent and a proven optimum.
+- Google OR-Tools CP-SAT is an appropriate Boolean/integer baseline. Its documented result states distinguish OPTIMAL, FEASIBLE, INFEASIBLE, MODEL_INVALID and UNKNOWN; its API can enumerate all solutions for a satisfaction model. The adapter must preserve the distinction between a feasible incumbent and a proven optimum.
+  - To reproduce the all-tied-minimum-cost output correctly: first solve the optimization model and require OPTIMAL; add a hard equality fixing the objective to the proven minimum; then enumerate all solutions of the resulting satisfaction model. Do not treat FEASIBLE, UNKNOWN, a time-limited incumbent or a partial enumeration as a complete tie set.
   - https://developers.google.com/optimization/cp/cp_solver
   - https://developers.google.com/optimization/mip
 - SCIP Optimization Suite 10.1.0 (September 2026) is an open-source MIP/MINLP and constraint-integer-programming baseline with branch-cut-and-price and an optional numerically exact solving mode.
