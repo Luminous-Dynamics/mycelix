@@ -363,19 +363,25 @@ pub fn solve(input: &RecoveryInput) -> RecoveryResult {
 fn validate_input(input: &RecoveryInput) -> Result<(), String> {
     for (name, value) in [
         ("decision_id", input.decision_id.as_str()),
+        ("failure_scenario_id", input.failure_scenario_id.as_str()),
+        ("subject_version", input.binding.subject_version.as_str()),
+    ] {
+        if value.trim().is_empty() {
+            return Err(format!("{name} must be nonempty"));
+        }
+    }
+    for (name, digest) in [
         ("obligation_plan_digest", input.obligation_plan_digest.as_str()),
         ("claim_set_digest", input.claim_set_digest.as_str()),
-        ("failure_scenario_id", input.failure_scenario_id.as_str()),
         ("failure_graph_digest", input.failure_graph_digest.as_str()),
-        ("subject_version", input.binding.subject_version.as_str()),
         ("claim_predicate_digest", input.binding.claim_predicate_digest.as_str()),
         ("scope_digest", input.binding.scope_digest.as_str()),
         ("action_denominator_digest", input.binding.action_denominator_digest.as_str()),
         ("frontier_digest", input.binding.frontier_digest.as_str()),
         ("profile_digest", input.binding.profile_digest.as_str()),
     ] {
-        if value.trim().is_empty() {
-            return Err(format!("{name} must be nonempty"));
+        if !is_sha256_hex(digest) {
+            return Err(format!("{name} must be a lowercase SHA-256 digest"));
         }
     }
     if input.max_candidates == 0
@@ -406,21 +412,6 @@ fn validate_input(input: &RecoveryInput) -> Result<(), String> {
             || !candidate_ids.insert(candidate.candidate_id.clone())
         {
             return Err("candidate IDs must be nonempty and unique".to_owned());
-        }
-        if candidate.covers_atoms.iter().any(|atom| !atoms.contains(atom)) {
-            return Err(format!(
-                "candidate '{}' covers an atom outside the original obligation plan",
-                candidate.candidate_id
-            ));
-        }
-        if candidate.obligation_plan_digest != input.obligation_plan_digest
-            || candidate.claim_set_digest != input.claim_set_digest
-            || candidate.lineage_graph_digest != input.failure_graph_digest
-        {
-            return Err(format!(
-                "candidate '{}' is not bound to the original claim, obligation and lineage-graph digests",
-                candidate.candidate_id
-            ));
         }
         if candidate.kind == CandidateKind::AlreadyAvailable
             && (candidate.cost.acquisition_cost_minor != 0 || candidate.cost.delay_ms != 0)
@@ -506,6 +497,10 @@ fn obligation_atoms(expression: &ObligationExpr) -> Result<BTreeSet<String>, Str
     Ok(atoms)
 }
 
+fn is_sha256_hex(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
 fn screen_candidate(candidate: &Candidate, input: &RecoveryInput) -> CandidateScreening {
     let mut blocked = Vec::new();
     let mut unknown = Vec::new();
@@ -528,6 +523,9 @@ fn screen_candidate(candidate: &Candidate, input: &RecoveryInput) -> CandidateSc
         || candidate.lineage_graph_digest != input.failure_graph_digest
     {
         blocked.push("candidate proof/claim/lineage graph digest does not match the original".to_owned());
+    }
+    if candidate.covers_atoms.iter().any(|atom| !obligation_atoms(&input.obligations).is_ok_and(|atoms| atoms.contains(atom))) {
+        blocked.push("candidate includes a proposition outside the original obligation plan".to_owned());
     }
     if !candidate.failure_domains.is_disjoint(&input.failed_domains) {
         blocked.push("candidate depends on a removed failure domain".to_owned());
