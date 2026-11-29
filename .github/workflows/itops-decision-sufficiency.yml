@@ -1,0 +1,38 @@
+name: ITOPS Decision-Sufficiency Reference
+
+on:
+  pull_request:
+    paths:
+      - 'lise-benchmarks/itops-decision-sufficiency/**'
+      - '.github/workflows/itops-decision-sufficiency.yml'
+  push:
+    branches:
+      - 'research/itops-decision-sufficient-evidence-v0.1'
+    paths:
+      - 'lise-benchmarks/itops-decision-sufficiency/**'
+      - '.github/workflows/itops-decision-sufficiency.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itops-decision-sufficiency-reference
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Install pinned test dependency
+        run: >-
+          python3 -m pip install --disable-pip-version-check --no-input
+          -r lise-benchmarks/itops-decision-sufficiency/requirements.txt
+      - name: Validate schema and known answers
+        run: python3 lise-benchmarks/itops-decision-sufficiency/validate.py
+      - name: Reject adversarial mutations
+        run: python3 lise-benchmarks/itops-decision-sufficiency/mutation-tests.py
