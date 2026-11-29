@@ -1187,6 +1187,10 @@ mod tests {
     fn positive_independence_input() -> (CompositionInput, CompositionProfile) {
         let mut input = positive_input();
         let profile = independent_corroboration_profile();
+        // The fixture must bind the exact selected profile, rather than reuse
+        // the standard profile digest after selecting an independent profile.
+        input.profile_ref = profile.profile_ref.clone();
+        input.profile_digest = profile.profile_digest;
 
         for stage_id in [
             StageId::SourceTrust,
