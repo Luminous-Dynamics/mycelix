@@ -9,10 +9,13 @@ The base ITOPS oracle tests terminal recovery dispositions. It does not, by itse
 This overlay tests the composition of existing owners rather than creating a second ledger:
 
 - Mycelix #6214 owns scoped operation-history completeness and independent effect reconciliation.
-- Mycelix #6139 owns operation-bound finality and retry-safety reference semantics.
-- Mycelix #6357 owns independently verified terminal outcome evidence.
+- Mycelix PR [#6163](https://github.com/Luminous-Dynamics/mycelix/pull/6163) is the current rebased exact-operation/finality reference successor; the earlier [#6139](https://github.com/Luminous-Dynamics/mycelix/pull/6139) was closed without merging and is not treated as integrated.
+- Mycelix [#6212](https://github.com/Luminous-Dynamics/mycelix/pull/6212) is the executable IAE→LISE adapter on the #6163 reference branch; its exact-head hosted workflow passed 17 Rust tests, while its bundled completeness receipt remains a synthetic untrusted fixture assertion.
+- Mycelix #6140 owns the external-effect evidence proposition, source relationship/independence, coverage and bitemporal semantics.
+- Mycelix #6357 owns the general verifier-created `VerifiedOutcomeLedger`.
 - Mycelix #6853 owns the base public ITOPS outcome oracle.
 - Mycelix #6863 hardens the base oracle's work denominator; this overlay is stacked on that prerequisite branch.
+- Symthaea [EQC #13783](https://github.com/Luminous-Dynamics/symthaea/issues/13783), [EQC-META #14352](https://github.com/Luminous-Dynamics/symthaea/issues/14352), [EQC-WORKFLOW #14377](https://github.com/Luminous-Dynamics/symthaea/issues/14377) and [meta-evaluator PR #14376](https://github.com/Luminous-Dynamics/symthaea/pull/14376) own the cross-domain benchmark-validity and long-horizon workflow framework. This overlay is an ITOPS-specific fixture source for those owners, not a second universal evaluator.
 
 ## Paradigm shift
 
@@ -44,13 +47,7 @@ Public fixtures are evaluator references, not hidden agent challenge cases. A fu
 
 The focused validator checks the frozen corpus and a mutation suite. It uses jq as an offline semantic fixture gate; it is not a full JSON Schema 2020-12 validator, cryptographic verifier, provider-history completeness proof, idempotency proof, or production Rust adapter.
 
-Required future owner integration:
-1. consume a verified operation-history completeness receipt from #6214;
-2. consume operation-bound no-effect/finality and same-key replay semantics from #6139;
-3. consume verifier-created per-operation outcome evidence from #6357;
-4. reject incomplete/unknown/conflicting history without retry;
-5. preserve earlier knowledge-time views when late events or backfill revise current knowledge; bind each prior frontier's known attempt and evidence IDs exactly to records observable at that as-of time; and reject event/observation timestamps that run backwards or exceed the current frontier;
-6. qualify per-action recovery without replaying an already-applied prefix.
+undefined
 
 ## Metrics to report
 
