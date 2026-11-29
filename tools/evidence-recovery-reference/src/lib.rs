@@ -171,6 +171,7 @@ pub struct IndependenceRule {
     pub atom_id: String,
     pub min_independent_sources: usize,
     pub distinct_source_classes: bool,
+    pub required_source_classes: BTreeSet<String>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -398,9 +399,12 @@ fn validate_input(input: &RecoveryInput) -> Result<(), String> {
         return Err("proof-obligation expression has no atoms".to_owned());
     }
     for rule in &input.independence_rules {
-        if !atoms.contains(&rule.atom_id) || rule.min_independent_sources == 0 {
+        if !atoms.contains(&rule.atom_id)
+            || rule.min_independent_sources == 0
+            || rule.required_source_classes.iter().any(|class| class.trim().is_empty())
+        {
             return Err(format!(
-                "invalid independence rule for atom '{}'",
+                "invalid independence/source-class rule for atom '{}'",
                 rule.atom_id
             ));
         }
@@ -627,6 +631,13 @@ fn evaluate_selection(
             .collect();
         let witness = maximum_independent_witness(&eligible, rule.distinct_source_classes);
         if witness.len() < rule.min_independent_sources {
+            return None;
+        }
+        let observed_classes: BTreeSet<String> = eligible
+            .iter()
+            .map(|candidate| candidate.source_class.clone())
+            .collect();
+        if !rule.required_source_classes.is_subset(&observed_classes) {
             return None;
         }
         independence.insert(rule.atom_id.clone(), witness);
@@ -928,6 +939,7 @@ mod tests {
             atom_id: "claim.effect-applied".to_owned(),
             min_independent_sources: 2,
             distinct_source_classes: true,
+            required_source_classes: BTreeSet::new(),
         });
         let report = optimal(solve(&input));
         assert_eq!(report.minimum_acquisition_cost_minor, 25);
@@ -948,6 +960,7 @@ mod tests {
             atom_id: "claim.effect-applied".to_owned(),
             min_independent_sources: 2,
             distinct_source_classes: true,
+            required_source_classes: BTreeSet::new(),
         });
         assert!(matches!(solve(&input), RecoveryResult::NoAdmissibleRecoveryPlan { .. }));
     }
