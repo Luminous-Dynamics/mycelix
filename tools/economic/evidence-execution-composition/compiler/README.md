@@ -9,7 +9,7 @@ This package explores one narrow slice of #6882: compile typed AND/OR proof obli
 - Accepts `atom`, `all_of`, and `any_of` obligation nodes.
 - Pins exact subject, scope, accepted frontier and assurance-profile digests.
 - Excludes evidence that is not `VerifiedWithinProfile`, mismatches those bindings, covers unknown obligations, or depends on declared failed domains.
-- Enforces explicit independence constraints using distinct candidates and disjoint lineage IDs in named failure-domain classes. Missing lineage is not independence.
+- Enforces explicit independence constraints using distinct candidates and disjoint lineage IDs in named failure-domain classes. Such constraints must name obligations required on every satisfying branch; they cannot accidentally turn mutually exclusive OR alternatives into an AND. Missing lineage is not independence.
 - Exhaustively evaluates up to 24 admissible candidates, returning minimum declared integer cost and then minimum evidence count, including ties subject to a visible output cap.
 - Returns `SEARCH_LIMIT_REACHED` rather than claiming optimality when the caller's subset budget is insufficient.
 - Canonicalizes expression/context ordering for deterministic digests and permutation invariance.
