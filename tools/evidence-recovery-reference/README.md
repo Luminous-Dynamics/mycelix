@@ -55,11 +55,11 @@ Actual replacement evidence must still be acquired, admitted by the source owner
 ## Public known-answer fixture/oracle pair
 
 The `fixtures/` directory provides a separate machine-readable development corpus:
-- `known-answers.v0.1.json`: five bounded recovery instances covering common-cause aliasing, failed-domain removal, required source classes, typed AND/OR obligations and tied minima.
+- `known-answers.v0.1.json`: seven bounded recovery instances covering common-cause aliases, shared provenance roots, failed-domain removal, required source classes, typed AND/OR obligations and tied minima.
 - `expected-plans.v0.1.json`: independently authored expected dispositions and plan sets; it is not generated from solver output.
 - `fixtures.schema.json`: closed envelope schema for the candidate instances.
 
-The initial reference oracle is intentionally small enough for exhaustive subset enumeration by a second implementation. It is public calibration material, not a hidden holdout. The Rust unit tests and JSON expected-plan oracle are separate artifacts; the workflow validates the fixture envelope, corpus/oracle IDs and digests, while an independent implementation must compare the returned plan sets before any qualification claim.
+The initial reference oracle is intentionally small enough for exhaustive subset enumeration by a second implementation. It includes two distinct independence attacks: same provenance root despite different failure domains, and a required source class that exists in the candidate inventory but cannot occur in any valid independent witness. It is public calibration material, not a hidden holdout. The Rust unit tests and JSON expected-plan oracle are separate artifacts; the workflow validates the fixture envelope, corpus/oracle IDs and digests, while an independent implementation must compare the returned plan sets before any qualification claim.
 
 ## Tests in this tranche
 
