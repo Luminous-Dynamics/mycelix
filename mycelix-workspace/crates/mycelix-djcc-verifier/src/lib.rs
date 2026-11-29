@@ -366,14 +366,14 @@ fn validate_bindings(stage_id: StageId, bindings: &[InputBinding], out: &mut Vec
                 format!("{stage_id}: input binding name/schema_ref is empty"),
             ));
         }
-        if let Some(prior) = previous {
-            if prior >= binding.name.as_str() {
-                out.push(violation(
-                    "DJCC-INPUT-BINDING-ORDER",
-                    format!("{stage_id}: input bindings must be strictly sorted by name and unique"),
-                ));
-                break;
-            }
+        if let Some(prior) = previous
+            && prior >= binding.name.as_str()
+        {
+            out.push(violation(
+                "DJCC-INPUT-BINDING-ORDER",
+                format!("{stage_id}: input bindings must be strictly sorted by name and unique"),
+            ));
+            break;
         }
         if binding.name.starts_with("stage:") {
             let matches = bindings.iter().filter(|candidate| candidate.name == binding.name).count();
@@ -553,8 +553,14 @@ fn dimension_values(ceiling: ClaimCeiling) -> [ClaimState; 6] {
 
 fn validate_profile_dependency_graph(profile: &CompositionProfile, out: &mut Vec<Violation>) {
     for stage_id in ALL_STAGE_IDS {
-        let expected = stage_id.required_dependencies();
         let actual = profile.dependency_claims.get(&stage_id);
+        // A profile may explicitly permit a stage to be NotApplicable and omit
+        // its dependency edges. Any evaluated stage still has to satisfy the
+        // fixed stage graph in validate_stage_dependencies.
+        if profile.allowed_not_applicable.contains(&stage_id) && actual.is_none() {
+            continue;
+        }
+        let expected = stage_id.required_dependencies();
         let actual_ids: Vec<_> = actual
             .map(|parents| parents.keys().copied().collect())
             .unwrap_or_default();
@@ -883,14 +889,14 @@ pub fn verify_composition(
                     format!("{stage_id}: reason code is empty"),
                 ));
             }
-            if let Some(prior) = previous {
-                if prior >= reason.as_str() {
-                    violations.push(violation(
-                        "DJCC-REASON-CODE-ORDER",
-                        format!("{stage_id}: reason codes must be sorted and unique"),
-                    ));
-                    break;
-                }
+            if let Some(prior) = previous
+                && prior >= reason.as_str()
+            {
+                violations.push(violation(
+                    "DJCC-REASON-CODE-ORDER",
+                    format!("{stage_id}: reason codes must be sorted and unique"),
+                ));
+                break;
             }
             previous = Some(reason);
         }
@@ -978,10 +984,6 @@ mod tests {
             output_digest,
             schema_ref: "stage-output:v1".to_owned(),
         }
-    }
-
-    fn dependency(stage_id: StageId, output_digest: Digest) -> Dependency {
-        dependency_with_claims(stage_id, output_digest, &[ClaimDimension::Authentication])
     }
 
     fn valid_profile() -> CompositionProfile {
@@ -1448,6 +1450,7 @@ mod tests {
         input.stages.get_mut(&StageId::SourceTrust).unwrap().claim_ceiling.authentication =
             ClaimState::Indeterminate;
         for stage_id in [
+            StageId::SemanticProjection,
             StageId::Query,
             StageId::Policy,
             StageId::Authorization,
@@ -1456,6 +1459,7 @@ mod tests {
         ] {
             mark_not_evaluated(&mut input, stage_id);
         }
+        input.declared_claim_ceiling.completeness = ClaimState::NotEvaluated;
         input.declared_claim_ceiling.truth = ClaimState::NotEvaluated;
         input.declared_claim_ceiling.authority = ClaimState::NotEvaluated;
         input.declared_claim_ceiling.effect = ClaimState::NotEvaluated;
@@ -1484,6 +1488,10 @@ mod tests {
             mark_not_evaluated(&mut input, stage_id);
         }
         input.declared_disposition = CompositionDisposition::Indeterminate;
+        input.declared_claim_ceiling.authentication = ClaimState::NotEvaluated;
+        input.declared_claim_ceiling.authority = ClaimState::NotEvaluated;
+        input.declared_claim_ceiling.effect = ClaimState::NotEvaluated;
+        input.declared_claim_ceiling.truth = ClaimState::NotEvaluated;
         input.declared_claim_ceiling.completeness = ClaimState::Indeterminate;
         let report = verify_composition(&input, &valid_profile());
         assert!(report.is_valid(), "{:?}", report.violations);
@@ -1770,7 +1778,20 @@ mod tests {
         input.declared_disposition = CompositionDisposition::Indeterminate;
         // The semantic projection edge requires only source authentication,
         // which remains established. Incomplete universe coverage must not
-        // erase the narrower, independently verified parsing claim.
+        // erase the narrower, independently verified parsing claim. The query
+        // itself requires source completeness, so it and its dependents abstain.
+        for stage_id in [
+            StageId::Query,
+            StageId::Policy,
+            StageId::Authorization,
+            StageId::Execution,
+            StageId::Outcome,
+        ] {
+            mark_not_evaluated(&mut input, stage_id);
+        }
+        input.declared_claim_ceiling.truth = ClaimState::NotEvaluated;
+        input.declared_claim_ceiling.authority = ClaimState::NotEvaluated;
+        input.declared_claim_ceiling.effect = ClaimState::NotEvaluated;
         let report = verify_composition(&input, &valid_profile());
         assert!(!report.violations.iter().any(|item| {
             item.code == "DJCC-DEPENDENCY-CLAIM-UNMET"
@@ -1867,7 +1888,19 @@ mod tests {
         let source = input.stages.get_mut(&StageId::SourceTrust).unwrap();
         source.claim_ceiling.completeness = ClaimState::Indeterminate;
         source.disposition = StageDisposition::Indeterminate;
+        for stage_id in [
+            StageId::Query,
+            StageId::Policy,
+            StageId::Authorization,
+            StageId::Execution,
+            StageId::Outcome,
+        ] {
+            mark_not_evaluated(&mut input, stage_id);
+        }
         input.declared_claim_ceiling.completeness = ClaimState::Indeterminate;
+        input.declared_claim_ceiling.truth = ClaimState::NotEvaluated;
+        input.declared_claim_ceiling.authority = ClaimState::NotEvaluated;
+        input.declared_claim_ceiling.effect = ClaimState::NotEvaluated;
         input.declared_disposition = CompositionDisposition::Indeterminate;
         let report = verify_composition(&input, &valid_profile());
         assert!(!report.violations.iter().any(|item| {
