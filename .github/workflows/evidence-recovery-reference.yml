@@ -32,7 +32,8 @@ jobs:
       - name: Check exact revision and clean checkout
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          expected_sha="${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git rev-parse HEAD)" = "$expected_sha"
           test -z "$(git status --porcelain)"
       - name: Check contract schemas
         run: |
