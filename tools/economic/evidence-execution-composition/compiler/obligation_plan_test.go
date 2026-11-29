@@ -21,3 +21,22 @@ func TestMissingLineageIsNotIndependence(t *testing.T){root:=ObligationNode{ID:"
 func TestPermutationInvariantAndSearchLimitHonest(t *testing.T){a:=ObligationNode{ID:"root",Kind:All,Children:[]ObligationNode{{ID:"a",Kind:Atom,ObligationID:"a"},{ID:"b",Kind:Atom,ObligationID:"b"}}};b:=ObligationNode{ID:"root",Kind:All,Children:[]ObligationNode{{ID:"b",Kind:Atom,ObligationID:"b"},{ID:"a",Kind:Atom,ObligationID:"a"}}};items:=[]Candidate{cand("a1",[]string{"a"},2),cand("b1",[]string{"b"},2)};left,e:=MinimizeEvidence(a,items,context());if e!=nil{t.Fatal(e)};items[0],items[1]=items[1],items[0];right,e:=MinimizeEvidence(b,items,context());if e!=nil{t.Fatal(e)};if left.ExpressionDigest!=right.ExpressionDigest||left.ContextDigest!=right.ContextDigest||!reflect.DeepEqual(left.OptimalPlans,right.OptimalPlans){t.Fatal("input permutation changed canonical result")};ctx:=context();ctx.MaxSubsets=2;r,e:=MinimizeEvidence(ObligationNode{ID:"root",Kind:Atom,ObligationID:"a"},[]Candidate{cand("a1",[]string{"a"},1),cand("a2",[]string{"a"},2)},ctx);if e!=nil{t.Fatal(e)};if r.Status!=SearchLimited||r.Exhaustive{t.Fatalf("search cap falsely claimed optimality: %+v",r)}}
 
 func TestInvalidExpressionAndProfileDigestRejected(t *testing.T){if _,e:=MinimizeEvidence(ObligationNode{ID:"root",Kind:All},nil,context());e==nil{t.Fatal("empty AND accepted")};ctx:=context();ctx.ProfileDigest="bad";if _,e:=MinimizeEvidence(ObligationNode{ID:"root",Kind:Atom,ObligationID:"x"},nil,ctx);e==nil{t.Fatal("invalid profile digest accepted")}}
+
+
+func TestIndependenceConstraintCannotTurnORAlternativesIntoAND(t *testing.T) {
+	root := ObligationNode{ID: "root", Kind: All, Children: []ObligationNode{
+		{ID: "required", Kind: Atom, ObligationID: "source"},
+		{ID: "choice", Kind: Any, Children: []ObligationNode{
+			{ID: "alt-a", Kind: Atom, ObligationID: "authority-a"},
+			{ID: "alt-b", Kind: Atom, ObligationID: "authority-b"},
+		}},
+	}}
+	ctx := context()
+	ctx.Independence = []IndependenceConstraint{{
+		ID: "invalid-branch-constraint", Obligations: []string{"authority-a", "authority-b"},
+		DisjointClasses: []string{"operator"},
+	}}
+	if _, err := MinimizeEvidence(root, nil, ctx); err == nil {
+		t.Fatal("independence constraint across mutually exclusive alternatives accepted")
+	}
+}
