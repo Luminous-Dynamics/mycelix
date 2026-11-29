@@ -17,6 +17,10 @@
         [
           "mirror-b",
           "physical-c"
+        ],
+        [
+          "physical-c",
+          "sensor-a"
         ]
       ],
       "plan_disposition": "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
@@ -60,6 +64,10 @@
       ],
       "minimum_cardinality": 2,
       "minimum_cardinality_sets": [
+        [
+          "authority",
+          "direct"
+        ],
         [
           "authority",
           "record"
