@@ -1,0 +1,261 @@
+{
+  "metadata": {
+    "title": "Driving & Mobility — South Africa (candidate curriculum pack)",
+    "framework": "Mycelix Praxis Practical Independence",
+    "source": "https://www.gov.za/services/driving-licence/apply-learners-licence",
+    "grade_level": "Adult",
+    "subject_area": "Driving & Mobility",
+    "domain": "Practical Independence",
+    "version": "0.1.0-candidate",
+    "total_standards": 9,
+    "domains": [
+      "Licensing",
+      "Road Safety",
+      "Vehicle Operation",
+      "Vehicle Care",
+      "Provider Selection"
+    ],
+    "created_at": "2026-11-29",
+    "notes": "Candidate, unactivated content pack for review only. Not included in the active curriculum loader. Learning-hour estimates cover independent study only, not regulated lesson hours, required practice hours, or test preparation guarantees. Revalidate legal and regulatory details before publication."
+  },
+  "nodes": [
+    {
+      "id": "MOBILITY.ZA.LICENSING",
+      "title": "South African Learner Licence Journey",
+      "description": "Understand the learner's licence process, vehicle-code categories, eligibility, application steps, test-centre process, validity and supervision restrictions. Confirm current requirements with the official authority before acting.",
+      "node_type": "Concept",
+      "difficulty": "Beginner",
+      "domain": "Driving & Mobility",
+      "subdomain": "Licensing",
+      "tags": [
+        "south-africa",
+        "learner-licence",
+        "natis",
+        "licensing",
+        "jurisdiction-sensitive"
+      ],
+      "estimated_hours": 2,
+      "grade_levels": [
+        "Adult"
+      ],
+      "bloom_level": "Understand",
+      "subject_area": "Driving & Mobility"
+    },
+    {
+      "id": "MOBILITY.ZA.ROAD.RULES",
+      "title": "Road Signs and Rules of the Road",
+      "description": "Interpret common road signs, markings, signals, right-of-way, speed and following-distance rules, pedestrian and cyclist protections, and the limits of general learning material. Use current official sources.",
+      "node_type": "Concept",
+      "difficulty": "Beginner",
+      "domain": "Driving & Mobility",
+      "subdomain": "Road Safety",
+      "tags": [
+        "road-signs",
+        "road-rules",
+        "safe-driving",
+        "south-africa"
+      ],
+      "estimated_hours": 4,
+      "grade_levels": [
+        "Adult"
+      ],
+      "bloom_level": "Apply",
+      "subject_area": "Driving & Mobility"
+    },
+    {
+      "id": "MOBILITY.ZA.VEHICLE.CONTROLS",
+      "title": "Vehicle Controls and Pre-Drive Checks",
+      "description": "Identify common vehicle controls, instruments, mirrors, lights, indicators, restraint systems and basic pre-drive checks. Practical operation must be taught by a suitably qualified instructor in an appropriate vehicle.",
+      "node_type": "Concept",
+      "difficulty": "Beginner",
+      "domain": "Driving & Mobility",
+      "subdomain": "Vehicle Operation",
+      "tags": [
+        "vehicle-controls",
+        "pre-drive-check",
+        "instructor-supervision"
+      ],
+      "estimated_hours": 3,
+      "grade_levels": [
+        "Adult"
+      ],
+      "bloom_level": "Apply",
+      "subject_area": "Driving & Mobility"
+    },
+    {
+      "id": "MOBILITY.ZA.HAZARD.PERCEPTION",
+      "title": "Hazard Perception and Risk Awareness",
+      "description": "Recognise developing hazards, vulnerable road users, blind spots, changing road surfaces, poor visibility, weather, fatigue and distraction. Practise scenario analysis before supervised road practice.",
+      "node_type": "Concept",
+      "difficulty": "Beginner",
+      "domain": "Driving & Mobility",
+      "subdomain": "Road Safety",
+      "tags": [
+        "hazard-perception",
+        "risk-awareness",
+        "defensive-driving"
+      ],
+      "estimated_hours": 3,
+      "grade_levels": [
+        "Adult"
+      ],
+      "bloom_level": "Analyze",
+      "subject_area": "Driving & Mobility"
+    },
+    {
+      "id": "MOBILITY.ZA.MANOEUVRING",
+      "title": "Low-Speed Vehicle Manoeuvres",
+      "description": "Learn the purpose and safety considerations of starting, stopping, steering, reversing, parking and low-speed manoeuvres. All vehicle practice requires the legally appropriate supervision and a safe practice environment.",
+      "node_type": "Practice",
+      "difficulty": "Beginner",
+      "domain": "Driving & Mobility",
+      "subdomain": "Vehicle Operation",
+      "tags": [
+        "manoeuvring",
+        "parking",
+        "reversing",
+        "supervised-practice"
+      ],
+      "estimated_hours": 2,
+      "grade_levels": [
+        "Adult"
+      ],
+      "bloom_level": "Apply",
+      "subject_area": "Driving & Mobility"
+    },
+    {
+      "id": "MOBILITY.ZA.DEFENSIVE.DRIVING",
+      "title": "Defensive Driving and Safe Decisions",
+      "description": "Apply hazard anticipation, speed choice, space management, observation, signalling, fatigue and distraction management, impairment avoidance, and safe response to changing conditions.",
+      "node_type": "Practice",
+      "difficulty": "Intermediate",
+      "domain": "Driving & Mobility",
+      "subdomain": "Road Safety",
+      "tags": [
+        "defensive-driving",
+        "risk-reduction",
+        "decision-making"
+      ],
+      "estimated_hours": 3,
+      "grade_levels": [
+        "Adult"
+      ],
+      "bloom_level": "Apply",
+      "subject_area": "Driving & Mobility"
+    },
+    {
+      "id": "MOBILITY.ZA.PROVIDER.SELECTION",
+      "title": "Selecting and Checking a Driving Instructor",
+      "description": "Compare instruction options, vehicle classes, schedule, language, accessibility, total price and cancellation terms. Learn to distinguish a provider's claim from an instructor's current, scope-matched registration and from any separate school-registration requirement.",
+      "node_type": "Concept",
+      "difficulty": "Beginner",
+      "domain": "Driving & Mobility",
+      "subdomain": "Provider Selection",
+      "tags": [
+        "driving-school",
+        "instructor-registration",
+        "provider-verification",
+        "consumer-literacy"
+      ],
+      "estimated_hours": 2,
+      "grade_levels": [
+        "Adult"
+      ],
+      "bloom_level": "Evaluate",
+      "subject_area": "Driving & Mobility"
+    },
+    {
+      "id": "MOBILITY.ZA.VEHICLE.CARE",
+      "title": "Basic Vehicle Care and Breakdown Response",
+      "description": "Recognise basic vehicle maintenance needs, tyre condition, warning indicators, emergency equipment and safe breakdown procedures. Do not attempt repairs beyond one's training or in unsafe roadside conditions.",
+      "node_type": "Concept",
+      "difficulty": "Beginner",
+      "domain": "Driving & Mobility",
+      "subdomain": "Vehicle Care",
+      "tags": [
+        "vehicle-maintenance",
+        "tyres",
+        "breakdown",
+        "roadside-safety"
+      ],
+      "estimated_hours": 3,
+      "grade_levels": [
+        "Adult"
+      ],
+      "bloom_level": "Apply",
+      "subject_area": "Driving & Mobility"
+    },
+    {
+      "id": "MOBILITY.ZA.OWNERSHIP",
+      "title": "Responsible Vehicle Ownership",
+      "description": "Understand the ongoing costs and responsibilities of vehicle ownership, including fuel, maintenance, insurance, licensing administration, records, consumer protection and safe choices when purchasing or repairing a vehicle.",
+      "node_type": "Concept",
+      "difficulty": "Beginner",
+      "domain": "Driving & Mobility",
+      "subdomain": "Vehicle Care",
+      "tags": [
+        "vehicle-ownership",
+        "insurance",
+        "consumer-literacy",
+        "financial-literacy"
+      ],
+      "estimated_hours": 3,
+      "grade_levels": [
+        "Adult"
+      ],
+      "bloom_level": "Understand",
+      "subject_area": "Driving & Mobility"
+    }
+  ],
+  "edges": [
+    {
+      "from": "MOBILITY.ZA.LICENSING",
+      "to": "MOBILITY.ZA.ROAD.RULES",
+      "edge_type": "Recommended",
+      "strength_permille": 900,
+      "rationale": "Licence preparation requires understanding road signs and road rules."
+    },
+    {
+      "from": "MOBILITY.ZA.VEHICLE.CONTROLS",
+      "to": "MOBILITY.ZA.MANOEUVRING",
+      "edge_type": "Recommended",
+      "strength_permille": 900,
+      "rationale": "Vehicle control knowledge supports safe supervised manoeuvring."
+    },
+    {
+      "from": "MOBILITY.ZA.ROAD.RULES",
+      "to": "MOBILITY.ZA.HAZARD.PERCEPTION",
+      "edge_type": "Recommended",
+      "strength_permille": 800,
+      "rationale": "Hazard recognition is grounded in road rules and vulnerable-road-user awareness."
+    },
+    {
+      "from": "MOBILITY.ZA.HAZARD.PERCEPTION",
+      "to": "MOBILITY.ZA.DEFENSIVE.DRIVING",
+      "edge_type": "Recommended",
+      "strength_permille": 900,
+      "rationale": "Defensive decisions apply hazard perception to changing conditions."
+    },
+    {
+      "from": "MOBILITY.ZA.PROVIDER.SELECTION",
+      "to": "MOBILITY.ZA.MANOEUVRING",
+      "edge_type": "Recommended",
+      "strength_permille": 700,
+      "rationale": "Learners should understand provider scope and supervision before practical sessions."
+    },
+    {
+      "from": "MOBILITY.ZA.MANOEUVRING",
+      "to": "MOBILITY.ZA.DEFENSIVE.DRIVING",
+      "edge_type": "Recommended",
+      "strength_permille": 700,
+      "rationale": "Low-speed vehicle operation provides a foundation for broader road practice."
+    },
+    {
+      "from": "MOBILITY.ZA.VEHICLE.CARE",
+      "to": "MOBILITY.ZA.OWNERSHIP",
+      "edge_type": "Recommended",
+      "strength_permille": 700,
+      "rationale": "Basic vehicle-care understanding informs responsible ownership."
+    }
+  ]
+}
