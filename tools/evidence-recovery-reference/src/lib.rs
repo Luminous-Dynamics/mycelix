@@ -966,6 +966,30 @@ mod tests {
     }
 
     #[test]
+    fn profile_required_source_classes_are_hard_constraints() {
+        let record = candidate("record", "claim.effect-applied", 2, "root-record", "record-domain", "authenticated-record");
+        let sensor = candidate("sensor", "claim.effect-applied", 3, "root-sensor", "sensor-domain", "direct-measurement");
+        let mut input = base_input(vec![record.clone(), sensor.clone()]);
+        input.independence_rules.push(IndependenceRule {
+            atom_id: "claim.effect-applied".to_owned(),
+            min_independent_sources: 2,
+            distinct_source_classes: true,
+            required_source_classes: BTreeSet::from([
+                "authenticated-record".to_owned(),
+                "direct-measurement".to_owned(),
+            ]),
+        });
+        let report = optimal(solve(&input));
+        assert_eq!(report.minimum_cost_sets[0].candidate_ids, vec!["record", "sensor"]);
+
+        input.candidates = vec![record];
+        assert!(matches!(
+            solve(&input),
+            RecoveryResult::NoAdmissibleRecoveryPlan { .. }
+        ));
+    }
+
+    #[test]
     fn and_or_obligations_are_preserved_without_substitution() {
         let authority = candidate("authority", "authority.current", 1, "root-a", "idp-a", "identity");
         let record = candidate("record", "effect.record", 2, "root-b", "record-store", "record");
