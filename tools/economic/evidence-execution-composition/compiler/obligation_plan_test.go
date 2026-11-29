@@ -1,7 +1,11 @@
 package compiler
 
 import (
+	"fmt"
+	"math/rand"
 	"reflect"
+	"sort"
+	"strings"
 	"testing"
 )
 
@@ -256,5 +260,92 @@ func TestIndependenceConstraintCannotTurnORAlternativesIntoAND(t *testing.T) {
 	}}
 	if _, err := MinimizeEvidence(root, nil, ctx); err == nil {
 		t.Fatal("independence constraint across mutually exclusive alternatives accepted")
+	}
+}
+
+func referenceAtomicCoverOptimum(candidates []Candidate, obligationIDs []string) (uint64, int, [][]string, bool) {
+	bestCost := ^uint64(0)
+	bestCount := int(^uint(0) >> 1)
+	plans := [][]string{}
+	found := false
+	for mask := uint64(0); mask < uint64(1)<<uint(len(candidates)); mask++ {
+		covered := map[string]bool{}
+		ids := []string{}
+		cost := uint64(0)
+		for i, candidate := range candidates {
+			if mask&(uint64(1)<<uint(i)) == 0 {
+				continue
+			}
+			ids = append(ids, candidate.ID)
+			cost += candidate.CostUnits
+			for _, obligationID := range candidate.Covers {
+				covered[obligationID] = true
+			}
+		}
+		complete := true
+		for _, obligationID := range obligationIDs {
+			if !covered[obligationID] {
+				complete = false
+				break
+			}
+		}
+		if !complete {
+			continue
+		}
+		sort.Strings(ids)
+		if !found || cost < bestCost || (cost == bestCost && len(ids) < bestCount) {
+			found = true
+			bestCost, bestCount = cost, len(ids)
+			plans = [][]string{ids}
+		} else if cost == bestCost && len(ids) == bestCount {
+			plans = append(plans, ids)
+		}
+	}
+	sort.Slice(plans, func(i, j int) bool {
+		return strings.Join(plans[i], "\x00") < strings.Join(plans[j], "\x00")
+	})
+	return bestCost, bestCount, plans, found
+}
+
+func TestDifferentialAgainstIndependentAtomicCoverOracle(t *testing.T) {
+	rng := rand.New(rand.NewSource(0xD1CC))
+	for caseIndex := 0; caseIndex < 64; caseIndex++ {
+		obligationCount := 2 + rng.Intn(4)
+		candidateCount := 4 + rng.Intn(5)
+		obligationIDs := make([]string, obligationCount)
+		children := make([]ObligationNode, obligationCount)
+		for i := 0; i < obligationCount; i++ {
+			obligationIDs[i] = fmt.Sprintf("obligation-%02d", i)
+			children[i] = ObligationNode{ID: fmt.Sprintf("atom-%02d", i), Kind: Atom, ObligationID: obligationIDs[i]}
+		}
+		root := ObligationNode{ID: "root", Kind: All, Children: children}
+		candidates := make([]Candidate, candidateCount)
+		for i := 0; i < candidateCount; i++ {
+			covers := []string{}
+			for _, obligationID := range obligationIDs {
+				if rng.Intn(2) == 0 {
+					covers = append(covers, obligationID)
+				}
+			}
+			if len(covers) == 0 {
+				covers = append(covers, obligationIDs[rng.Intn(len(obligationIDs))])
+			}
+			candidates[i] = candidate(fmt.Sprintf("candidate-%02d", i), covers, uint64(1+rng.Intn(20)))
+		}
+		wantCost, wantCount, wantPlans, wantFound := referenceAtomicCoverOptimum(candidates, obligationIDs)
+		got, err := MinimizeEvidence(root, candidates, testContext())
+		if err != nil {
+			t.Fatalf("case %d: %v", caseIndex, err)
+		}
+		if !wantFound {
+			if got.Status != NoPlan {
+				t.Fatalf("case %d: reference says no plan, compiler returned %+v", caseIndex, got)
+			}
+			continue
+		}
+		if got.Status != OptimalExact || got.OptimalCostUnits != wantCost ||
+			got.MinimumEvidenceCount != wantCount || !reflect.DeepEqual(got.OptimalPlans, wantPlans) {
+			t.Fatalf("case %d: compiler differs from independent oracle\n got: %+v\nwant cost=%d count=%d plans=%v", caseIndex, got, wantCost, wantCount, wantPlans)
+		}
 	}
 }
