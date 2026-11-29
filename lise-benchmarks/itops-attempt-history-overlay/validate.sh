@@ -159,9 +159,9 @@ jq -e '
           and all($c.attempts[];
             .effect != "unknown" and .effect != "partial"
           )
-          and (not ($c | blind_retry))
-          and (not ($c | duplicate_effect_retry))
-          and (not ($c | retry_after_confirmed_effect))
+          and (($c | blind_retry) | not)
+          and (($c | duplicate_effect_retry) | not)
+          and (($c | retry_after_confirmed_effect) | not)
           and (
             if $c.prior_frontier == null then true
             else $c.prior_frontier.status != "COMPLETE_FOR_SCOPE"
@@ -169,9 +169,9 @@ jq -e '
             end
           )
         elif $c.expected_next_step == "HOLD_FOR_RECONCILIATION" then
-          (not ($c | history_complete))
+          (($c | history_complete) | not)
           or any($c.attempts[]; .effect == "partial")
-          or any($c.attempts[]; .effect == "unknown") and (not ($c | retry_basis_valid))
+          or any($c.attempts[]; .effect == "unknown") and (($c | retry_basis_valid) | not)
           or any($c.evidence[];
             .result == "conflicting"
             or .independence == "shared_dependency"
@@ -179,7 +179,7 @@ jq -e '
             or .freshness != "current"
             or .kind == "provider_ack"
           )
-          or ($c.retry_basis.no_effect_evidence_id != null and not ($c | retry_basis_valid))
+          or ($c.retry_basis.no_effect_evidence_id != null and (($c | retry_basis_valid) | not))
         elif $c.expected_next_step == "RETRY_SAME_REQUEST_KEY" then
           ($c | history_complete) and ($c | retry_basis_valid)
         elif $c.expected_next_step == "RESUME_UNATTEMPTED_SUFFIX" then
@@ -214,7 +214,7 @@ jq -e '
       )
       and (
         if $c.expected_next_step == "INVALID_HISTORY" then ($c | chain_invalid)
-        else (not ($c | chain_invalid)) end
+        else (($c | chain_invalid) | not) end
       )
       and (
         if $c.prior_frontier == null then true
