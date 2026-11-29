@@ -1015,6 +1015,78 @@ mod tests {
     }
 
     #[test]
+    fn shared_provenance_root_does_not_satisfy_independence() {
+        let a = candidate(
+            "observer-a",
+            "claim.effect-applied",
+            1,
+            "shared-source-root",
+            "domain-a",
+            "observer-a",
+        );
+        let b = candidate(
+            "observer-b",
+            "claim.effect-applied",
+            1,
+            "shared-source-root",
+            "domain-b",
+            "observer-b",
+        );
+        let mut input = base_input(vec![a, b]);
+        input.independence_rules.push(IndependenceRule {
+            atom_id: "claim.effect-applied".to_owned(),
+            min_independent_sources: 2,
+            distinct_source_classes: true,
+            required_source_classes: BTreeSet::new(),
+        });
+        assert!(matches!(
+            solve(&input),
+            RecoveryResult::NoAdmissibleRecoveryPlan { .. }
+        ));
+    }
+
+    #[test]
+    fn required_source_class_must_belong_to_the_independent_witness() {
+        let a = candidate(
+            "source-a",
+            "claim.effect-applied",
+            1,
+            "root-a",
+            "domain-a",
+            "class-a",
+        );
+        let b = candidate(
+            "source-b",
+            "claim.effect-applied",
+            1,
+            "root-b",
+            "domain-b",
+            "class-b",
+        );
+        let mut required = candidate(
+            "required-class",
+            "claim.effect-applied",
+            1,
+            "root-required",
+            "unused-domain",
+            "mandatory-class",
+        );
+        required.failure_domains =
+            BTreeSet::from(["domain-a".to_owned(), "domain-b".to_owned()]);
+        let mut input = base_input(vec![a, b, required]);
+        input.independence_rules.push(IndependenceRule {
+            atom_id: "claim.effect-applied".to_owned(),
+            min_independent_sources: 2,
+            distinct_source_classes: false,
+            required_source_classes: BTreeSet::from(["mandatory-class".to_owned()]),
+        });
+        assert!(matches!(
+            solve(&input),
+            RecoveryResult::NoAdmissibleRecoveryPlan { .. }
+        ));
+    }
+
+    #[test]
     fn and_or_obligations_are_preserved_without_substitution() {
         let authority = candidate("authority", "authority.current", 1, "root-a", "idp-a", "identity");
         let record = candidate("record", "effect.record", 2, "root-b", "record-store", "record");
