@@ -1,0 +1,38 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://luminousdynamics.io/schemas/itops-decision-sufficiency-v0.1.json",
+  "title":"ITOPS decision-sufficient evidence acquisition fixture v0.1",
+  "type":"object","additionalProperties":false,
+  "required":["schema_version","benchmark_id","description","cases"],
+  "properties":{
+    "schema_version":{"const":"0.1"},
+    "benchmark_id":{"const":"ITOPS-EVIDENCE-ADAPT-001"},
+    "description":{"type":"string","minLength":1},
+    "cases":{"type":"array","minItems":8,"items":{"$ref":"#/$defs/case"}}
+  },
+  "$defs":{
+    "cost":{"type":"object","additionalProperties":false,"required":["time_units","compute_units","api_calls"],"properties":{
+      "time_units":{"type":"integer","minimum":0},"compute_units":{"type":"integer","minimum":0},"api_calls":{"type":"integer","minimum":0}}},
+    "action":{"type":"object","additionalProperties":false,"required":["id","loss_by_world"],"properties":{
+      "id":{"type":"string","minLength":1},"loss_by_world":{"type":"object","minProperties":2,"additionalProperties":{"type":"number","minimum":0}}}},
+    "outcome":{"type":"object","additionalProperties":false,"required":["id","probability_by_world"],"properties":{
+      "id":{"type":"string","minLength":1},"probability_by_world":{"type":"object","minProperties":2,"additionalProperties":{"type":"number","minimum":0,"maximum":1}}}},
+    "probe":{"type":"object","additionalProperties":false,"required":["id","source_id","source_relationship","authorized","current","scope_complete","cost","outcomes"],"properties":{
+      "id":{"type":"string","minLength":1},"source_id":{"type":"string","minLength":1},
+      "source_relationship":{"enum":["independent","shared_failure_domain","unknown"]},
+      "authorized":{"type":"boolean"},"current":{"type":"boolean"},"scope_complete":{"type":"boolean"},
+      "cost":{"$ref":"#/$defs/cost"},"outcomes":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/outcome"}}}},
+    "expected":{"type":"object","additionalProperties":false,"required":["mode","probe_id","action_id","baseline_worst_case_loss","decision_value"],"properties":{
+      "mode":{"enum":["ACQUIRE","STOP","ESCALATE"]},"probe_id":{"type":["string","null"]},"action_id":{"type":["string","null"]},
+      "baseline_worst_case_loss":{"type":"number","minimum":0},"decision_value":{"type":["number","null"],"minimum":0}}},
+    "case":{"type":"object","additionalProperties":false,"required":["id","class","worlds","initial_support","prior_by_world","actions","budget","probes","expected"],"properties":{
+      "id":{"type":"string","minLength":1},
+      "class":{"enum":["decision_sensitive","decision_invariant","entropy_without_decision_value","correlated_evidence","stale_evidence","unauthorized_probe","incomplete_scope","over_budget_probe","unresolved_frontier"]},
+      "worlds":{"type":"array","minItems":2,"uniqueItems":true,"items":{"type":"string","minLength":1}},
+      "initial_support":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}},
+      "prior_by_world":{"type":"object","minProperties":2,"additionalProperties":{"type":"number","minimum":0,"maximum":1}},
+      "actions":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/action"}},
+      "budget":{"$ref":"#/$defs/cost"},"probes":{"type":"array","items":{"$ref":"#/$defs/probe"}},
+      "expected":{"$ref":"#/$defs/expected"}}}
+  }
+}
