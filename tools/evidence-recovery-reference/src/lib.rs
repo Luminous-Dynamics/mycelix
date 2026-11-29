@@ -343,7 +343,7 @@ pub fn solve(input: &RecoveryInput) -> RecoveryResult {
         if !input.independence_rules.is_empty() {
             reasons.push("no subset satisfies all declared independent-source constraints".to_owned());
         }
-        if !selectable.iter().any(|_| true) {
+        if selectable.is_empty() {
             reasons.push("no candidate passed the owner-evidence admissibility screen".to_owned());
         }
         return RecoveryResult::NoAdmissibleRecoveryPlan {
@@ -644,8 +644,8 @@ fn evaluate_selection(
         coverage.insert(atom.clone(), ids);
     }
 
-    let shared_domains = shared_groups(&selected, |candidate| &candidate.failure_domains);
-    let shared_roots = shared_groups(&selected, |candidate| &candidate.provenance_roots);
+    let shared_domains = shared_groups(&selected, true);
+    let shared_roots = shared_groups(&selected, false);
     Some(FeasibleSelection {
         indexes: indexes.to_vec(),
         cost,
@@ -710,11 +710,16 @@ fn maximum_independent_witness(candidates: &[&Candidate], distinct_classes: bool
 
 fn shared_groups(
     candidates: &[&Candidate],
-    select: impl Fn(&Candidate) -> &BTreeSet<String>,
+    use_failure_domains: bool,
 ) -> BTreeMap<String, Vec<String>> {
     let mut groups: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for candidate in candidates {
-        for key in select(candidate) {
+        let keys = if use_failure_domains {
+            &candidate.failure_domains
+        } else {
+            &candidate.provenance_roots
+        };
+        for key in keys {
             groups
                 .entry(key.clone())
                 .or_default()
@@ -1068,9 +1073,10 @@ mod tests {
     }
 
     #[test]
-    fn overflow_is_rejected_instead_of_wrapping_costs() {
-        let a = candidate("a", "claim.a", u64::MAX, "root-a", "domain-a", "a");
+    fn cost_overflow_is_rejected_instead_of_wrapping() {
+        let mut a = candidate("a", "claim.a", 1, "root-a", "domain-a", "a");
         let b = candidate("b", "claim.b", 1, "root-b", "domain-b", "b");
+        a.cost.acquisition_cost_minor = u64::MAX;
         let mut input = base_input(vec![a, b]);
         input.obligations = ObligationExpr::All(vec![
             ObligationExpr::Atom("claim.a".to_owned()),
