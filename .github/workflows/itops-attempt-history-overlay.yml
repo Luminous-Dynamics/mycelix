@@ -22,13 +22,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Resolve exact PR head
+        id: revision
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          expected_sha="${PR_HEAD_SHA:-${GITHUB_SHA}}"
+          test -n "$expected_sha"
+          echo "sha=$expected_sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: ${{ github.sha }}
+          ref: ${{ steps.revision.outputs.sha }}
       - name: Verify exact checked-out revision
         run: |
-          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          test "$(git rev-parse HEAD)" = "${{ steps.revision.outputs.sha }}"
           test -z "$(git status --porcelain)"
       - name: Check jq and fixture syntax
         run: |
