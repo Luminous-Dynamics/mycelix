@@ -97,12 +97,18 @@ pub struct CostVector {
 impl CostVector {
     fn checked_add(&self, other: &Self) -> Option<Self> {
         Some(Self {
-            acquisition_cost_minor: self.acquisition_cost_minor.checked_add(other.acquisition_cost_minor)?,
+            acquisition_cost_minor: self
+                .acquisition_cost_minor
+                .checked_add(other.acquisition_cost_minor)?,
             delay_ms: self.delay_ms.checked_add(other.delay_ms)?,
             bytes: self.bytes.checked_add(other.bytes)?,
             verifier_cpu_ms: self.verifier_cpu_ms.checked_add(other.verifier_cpu_ms)?,
-            human_review_minutes: self.human_review_minutes.checked_add(other.human_review_minutes)?,
-            trust_root_dependencies: self.trust_root_dependencies.checked_add(other.trust_root_dependencies)?,
+            human_review_minutes: self
+                .human_review_minutes
+                .checked_add(other.human_review_minutes)?,
+            trust_root_dependencies: self
+                .trust_root_dependencies
+                .checked_add(other.trust_root_dependencies)?,
             correction_exposure: self.correction_exposure.checked_add(other.correction_exposure)?,
         })
     }
@@ -342,7 +348,9 @@ pub fn solve(input: &RecoveryInput) -> RecoveryResult {
         let mut reasons = Vec::new();
         reasons.push("no subset satisfies the exact original obligation expression".to_owned());
         if !input.independence_rules.is_empty() {
-            reasons.push("no subset satisfies all declared independent-source constraints".to_owned());
+            reasons.push(
+                "no subset satisfies all declared independent-source constraints".to_owned(),
+            );
         }
         if selectable.is_empty() {
             reasons.push("no candidate passed the owner-evidence admissibility screen".to_owned());
@@ -390,7 +398,7 @@ fn validate_input(input: &RecoveryInput) -> Result<(), String> {
         || input.max_search_states == 0
     {
         return Err(format!(
-            "search limits must be positive and max_candidates must not exceed {MAX_EXACT_CANDIDATES}"
+            "search limits must be positive; max_candidates cannot exceed {MAX_EXACT_CANDIDATES}"
         ));
     }
 
@@ -421,7 +429,7 @@ fn validate_input(input: &RecoveryInput) -> Result<(), String> {
             && (candidate.cost.acquisition_cost_minor != 0 || candidate.cost.delay_ms != 0)
         {
             return Err(format!(
-                "already-available candidate '{}' cannot carry acquisition cost or acquisition delay",
+                "already-available candidate '{}' cannot carry acquisition cost or delay",
                 candidate.candidate_id
             ));
         }
@@ -502,7 +510,10 @@ fn obligation_atoms(expression: &ObligationExpr) -> Result<BTreeSet<String>, Str
 }
 
 fn is_sha256_hex(value: &str) -> bool {
-    value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+    value.len() == 64
+        && value.bytes().all(|byte| {
+            byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)
+        })
 }
 
 fn screen_candidate(candidate: &Candidate, input: &RecoveryInput) -> CandidateScreening {
@@ -520,16 +531,27 @@ fn screen_candidate(candidate: &Candidate, input: &RecoveryInput) -> CandidateSc
         LineageClosure::Unknown => unknown.push("lineage closure is unknown".to_owned()),
     }
     if candidate.binding != input.binding {
-        blocked.push("subject/proposition/scope/action/frontier/profile/epoch binding mismatch".to_owned());
+        blocked.push(
+            "subject/proposition/scope/action/frontier/profile/epoch binding mismatch".to_owned(),
+        );
     }
     if candidate.obligation_plan_digest != input.obligation_plan_digest
         || candidate.claim_set_digest != input.claim_set_digest
         || candidate.lineage_graph_digest != input.failure_graph_digest
     {
-        blocked.push("candidate proof/claim/lineage graph digest does not match the original".to_owned());
+        blocked.push(
+            "candidate proof/claim/lineage graph digest does not match the original".to_owned(),
+        );
     }
-    if candidate.covers_atoms.iter().any(|atom| !obligation_atoms(&input.obligations).is_ok_and(|atoms| atoms.contains(atom))) {
-        blocked.push("candidate includes a proposition outside the original obligation plan".to_owned());
+    let allowed_atoms = obligation_atoms(&input.obligations).unwrap_or_default();
+    if candidate
+        .covers_atoms
+        .iter()
+        .any(|atom| !allowed_atoms.contains(atom))
+    {
+        blocked.push(
+            "candidate includes a proposition outside the original obligation plan".to_owned(),
+        );
     }
     if !candidate.failure_domains.is_disjoint(&input.failed_domains) {
         blocked.push("candidate depends on a removed failure domain".to_owned());
@@ -863,7 +885,9 @@ fn input_candidate_id(input: &RecoveryInput, sorted_index: usize) -> &str {
     let mut candidates: Vec<&Candidate> = input
         .candidates
         .iter()
-        .filter(|candidate| screen_candidate(candidate, input).disposition == ScreeningDisposition::Selectable)
+        .filter(|candidate| {
+            screen_candidate(candidate, input).disposition == ScreeningDisposition::Selectable
+        })
         .collect();
     candidates.sort_by(|a, b| a.candidate_id.cmp(&b.candidate_id));
     candidates
@@ -958,7 +982,14 @@ mod tests {
         let a = candidate("a", "claim.effect-applied", 10, "root-a", "domain-a", "sensor");
         let alias = candidate("alias", "claim.effect-applied", 5, "root-b", "domain-a", "mirror");
         let b = candidate("b", "claim.effect-applied", 20, "root-c", "domain-c", "physical");
-        let failed = candidate("failed", "claim.effect-applied", 1, "root-f", "failed-provider", "provider");
+        let failed = candidate(
+            "failed",
+            "claim.effect-applied",
+            1,
+            "root-f",
+            "failed-provider",
+            "provider",
+        );
         let mut input = base_input(vec![a, alias, b, failed]);
         input.independence_rules.push(IndependenceRule {
             atom_id: "claim.effect-applied".to_owned(),
@@ -978,8 +1009,22 @@ mod tests {
 
     #[test]
     fn two_names_with_one_shared_failure_domain_do_not_satisfy_independence() {
-        let a = candidate("observer-a", "claim.effect-applied", 1, "root-a", "collector", "observer-a");
-        let b = candidate("observer-b", "claim.effect-applied", 1, "root-b", "collector", "observer-b");
+        let a = candidate(
+            "observer-a",
+            "claim.effect-applied",
+            1,
+            "root-a",
+            "collector",
+            "observer-a",
+        );
+        let b = candidate(
+            "observer-b",
+            "claim.effect-applied",
+            1,
+            "root-b",
+            "collector",
+            "observer-b",
+        );
         let mut input = base_input(vec![a, b]);
         input.independence_rules.push(IndependenceRule {
             atom_id: "claim.effect-applied".to_owned(),
@@ -992,8 +1037,22 @@ mod tests {
 
     #[test]
     fn profile_required_source_classes_are_hard_constraints() {
-        let record = candidate("record", "claim.effect-applied", 2, "root-record", "record-domain", "authenticated-record");
-        let sensor = candidate("sensor", "claim.effect-applied", 3, "root-sensor", "sensor-domain", "direct-measurement");
+        let record = candidate(
+            "record",
+            "claim.effect-applied",
+            2,
+            "root-record",
+            "record-domain",
+            "authenticated-record",
+        );
+        let sensor = candidate(
+            "sensor",
+            "claim.effect-applied",
+            3,
+            "root-sensor",
+            "sensor-domain",
+            "direct-measurement",
+        );
         let mut input = base_input(vec![record.clone(), sensor.clone()]);
         input.independence_rules.push(IndependenceRule {
             atom_id: "claim.effect-applied".to_owned(),
@@ -1088,9 +1147,23 @@ mod tests {
 
     #[test]
     fn and_or_obligations_are_preserved_without_substitution() {
-        let authority = candidate("authority", "authority.current", 1, "root-a", "idp-a", "identity");
+        let authority = candidate(
+            "authority",
+            "authority.current",
+            1,
+            "root-a",
+            "idp-a",
+            "identity",
+        );
         let record = candidate("record", "effect.record", 2, "root-b", "record-store", "record");
-        let direct = candidate("direct", "effect.direct-observation", 5, "root-c", "sensor-c", "sensor");
+        let direct = candidate(
+            "direct",
+            "effect.direct-observation",
+            5,
+            "root-c",
+            "sensor-c",
+            "sensor",
+        );
         let mut input = base_input(vec![authority, record, direct]);
         input.obligations = ObligationExpr::All(vec![
             ObligationExpr::Atom("authority.current".to_owned()),
@@ -1106,11 +1179,36 @@ mod tests {
 
     #[test]
     fn unknown_blocked_and_wrong_binding_candidates_are_never_selected() {
-        let mut unknown = candidate("unknown", "claim.effect-applied", 0, "root-u", "domain-u", "sensor");
-        unknown.assessment = CandidateAssessment::Unknown("observer lineage not resolved".to_owned());
-        let mut blocked = candidate("blocked", "claim.effect-applied", 0, "root-b", "domain-b", "sensor");
-        blocked.assessment = CandidateAssessment::Blocked("not admitted by evidence profile".to_owned());
-        let mut wrong = candidate("wrong", "claim.effect-applied", 0, "root-w", "domain-w", "sensor");
+        let mut unknown = candidate(
+            "unknown",
+            "claim.effect-applied",
+            0,
+            "root-u",
+            "domain-u",
+            "sensor",
+        );
+        unknown.assessment = CandidateAssessment::Unknown(
+            "observer lineage not resolved".to_owned(),
+        );
+        let mut blocked = candidate(
+            "blocked",
+            "claim.effect-applied",
+            0,
+            "root-b",
+            "domain-b",
+            "sensor",
+        );
+        blocked.assessment = CandidateAssessment::Blocked(
+            "not admitted by evidence profile".to_owned(),
+        );
+        let mut wrong = candidate(
+            "wrong",
+            "claim.effect-applied",
+            0,
+            "root-w",
+            "domain-w",
+            "sensor",
+        );
         wrong.binding.frontier_digest = digest('f');
         let good = candidate("good", "claim.effect-applied", 3, "root-g", "domain-g", "sensor");
         let report = optimal(solve(&base_input(vec![unknown, blocked, wrong, good])));
@@ -1120,10 +1218,31 @@ mod tests {
 
     #[test]
     fn prerequisites_and_mutual_exclusion_are_hard_constraints() {
-        let prereq = candidate("calibration", "calibration.current", 2, "root-cal", "lab", "calibration");
-        let mut evidence = candidate("measurement", "claim.effect-applied", 3, "root-meas", "field", "sensor");
+        let prereq = candidate(
+            "calibration",
+            "calibration.current",
+            2,
+            "root-cal",
+            "lab",
+            "calibration",
+        );
+        let mut evidence = candidate(
+            "measurement",
+            "claim.effect-applied",
+            3,
+            "root-meas",
+            "field",
+            "sensor",
+        );
         evidence.prerequisites.insert("calibration".to_owned());
-        let mut incompatible = candidate("unsafe", "claim.effect-applied", 1, "root-u", "field-u", "sensor");
+        let mut incompatible = candidate(
+            "unsafe",
+            "claim.effect-applied",
+            1,
+            "root-u",
+            "field-u",
+            "sensor",
+        );
         incompatible.mutually_exclusive.insert("calibration".to_owned());
         let mut input = base_input(vec![prereq, evidence, incompatible]);
         input.obligations = ObligationExpr::All(vec![
@@ -1136,7 +1255,14 @@ mod tests {
 
     #[test]
     fn resource_budget_can_make_a_structurally_complete_set_infeasible() {
-        let expensive = candidate("expensive", "claim.effect-applied", 9, "root-a", "domain-a", "sensor");
+        let expensive = candidate(
+            "expensive",
+            "claim.effect-applied",
+            9,
+            "root-a",
+            "domain-a",
+            "sensor",
+        );
         let mut input = base_input(vec![expensive]);
         input.resource_budget.acquisition_cost_minor = Some(8);
         assert!(matches!(solve(&input), RecoveryResult::NoAdmissibleRecoveryPlan { .. }));
@@ -1155,14 +1281,32 @@ mod tests {
 
     #[test]
     fn pareto_frontier_keeps_incomparable_cost_vectors() {
-        let mut fast = candidate("fast", "claim.effect-applied", 9, "root-f", "domain-f", "sensor-fast");
+        let mut fast = candidate(
+            "fast",
+            "claim.effect-applied",
+            9,
+            "root-f",
+            "domain-f",
+            "sensor-fast",
+        );
         fast.cost.delay_ms = 2;
         fast.cost.bytes = 2;
-        let mut small = candidate("small", "claim.effect-applied", 4, "root-s", "domain-s", "sensor-small");
+        let mut small = candidate(
+            "small",
+            "claim.effect-applied",
+            4,
+            "root-s",
+            "domain-s",
+            "sensor-small",
+        );
         small.cost.delay_ms = 20;
         small.cost.bytes = 20;
         let report = optimal(solve(&base_input(vec![fast, small])));
-        let ids: Vec<Vec<String>> = report.pareto_frontier.iter().map(|plan| plan.candidate_ids.clone()).collect();
+        let ids: Vec<Vec<String>> = report
+            .pareto_frontier
+            .iter()
+            .map(|plan| plan.candidate_ids.clone())
+            .collect();
         assert!(ids.contains(&vec!["fast".to_owned()]));
         assert!(ids.contains(&vec!["small".to_owned()]));
     }
