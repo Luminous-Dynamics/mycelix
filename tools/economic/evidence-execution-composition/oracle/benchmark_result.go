@@ -731,16 +731,15 @@ func ValidateBenchmarkResultV01(raw []byte) error {
 		}
 	}
 	for _, key := range []string{"cache_hit_ratio"} {
-		if value, exists := performance[key]; exists {
+		if _, exists := performance[key]; exists {
 			number, err := benchmarkFloat(performance, key)
 			if err != nil || number < 0 || number > 1 {
 				return fmt.Errorf("%s must be between 0 and 1", key)
 			}
-			_ = value
 		}
 	}
 	for _, key := range []string{"incremental_to_full_cpu_ratio", "incremental_to_full_latency_ratio"} {
-		if value, exists := performance[key]; exists {
+		if _, exists := performance[key]; exists {
 			number, err := benchmarkFloat(performance, key)
 			if err != nil || number < 0 {
 				return fmt.Errorf("%s must be non-negative", key)
