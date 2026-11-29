@@ -84,6 +84,33 @@ For the same frozen instances, compare the exact oracle with:
 
 Compare identical objective functions and hard constraints. Report exact optimality gaps, explored states, runtime, memory, plan cost, independent roots, residual common causes and post-acquisition requalification success. A heuristic result must be passed through the full verifier and must not claim optimality without an admissible bound.
 
+## External optimizer comparison and scale-up path
+
+The reference engine is intentionally a bounded exact oracle, not a replacement for mature general-purpose optimizers.
+
+- Google OR-Tools CP-SAT is an appropriate Boolean/integer baseline. Its documented result states distinguish OPTIMAL, FEASIBLE, INFEASIBLE, MODEL_INVALID and UNKNOWN; its API can enumerate all solutions. The adapter must preserve the distinction between a feasible incumbent and a proven optimum.
+  - https://developers.google.com/optimization/cp/cp_solver
+  - https://developers.google.com/optimization/mip
+- SCIP Optimization Suite 10.1.0 (September 2026) is an open-source MIP/MINLP and constraint-integer-programming baseline with branch-cut-and-price and an optional numerically exact solving mode.
+  - https://scipopt.org/
+  - https://scipopt.org/doc/html/
+- Z3 Optimize is a useful SMT/MaxSMT comparator where source dependencies and typed proof obligations create logical constraints. It supports lexicographic, Pareto and independent objective treatment; the objective semantics must match this crate exactly.
+  - https://microsoft.github.io/z3guide/docs/optimization/intro/
+  - https://microsoft.github.io/z3guide/docs/optimization/combiningobjectives/
+
+The next scaling study should freeze identical cases and compare:
+1. this exact subset enumerator as the gold oracle on small instances (up to the declared 16 selectable candidates);
+2. CP-SAT and SCIP/ILP on larger instances with the same binary candidate, obligation, prerequisite, incompatibility, source-class and cost constraints;
+3. Z3/MaxSMT for logical encodings and infeasibility explanations;
+4. greedy marginal obligation coverage per acquisition cost as a fast heuristic;
+5. no recovery and full reacquisition as operational baselines.
+
+Record for each run: exact input and graph digest, candidate count, obligation-node count, source-lineage edge count, failure-domain count, time and memory, explored states, incumbent objective, certified lower bound, optimality gap, all-ties enumeration status, minimum-cardinality plan, full cost-vector Pareto set, infeasibility core/diagnostic, and final independent-verifier acceptance. A solver timeout or FEASIBLE-only incumbent is never reported as an optimum.
+
+This is not a vanilla weighted set-cover task. The solver objective is subordinate to owner-qualified evidence: candidates with unknown lineage, mismatched propositions, incomplete coverage or a removed common-cause domain are excluded before optimization. An optimizer cannot infer that two sources are independent from different names, keys or receipts. Nor can a mathematically optimal plan establish that future evidence will actually qualify.
+
+## Research comparison protocol
+
 ## Reproduction
 
 Run from repository root:
