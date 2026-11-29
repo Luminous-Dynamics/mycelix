@@ -629,15 +629,12 @@ fn evaluate_selection(
             .copied()
             .filter(|candidate| candidate.covers_atoms.contains(&rule.atom_id))
             .collect();
-        let witness = maximum_independent_witness(&eligible, rule.distinct_source_classes);
+        let witness = maximum_independent_witness(
+            &eligible,
+            rule.distinct_source_classes,
+            &rule.required_source_classes,
+        );
         if witness.len() < rule.min_independent_sources {
-            return None;
-        }
-        let observed_classes: BTreeSet<String> = eligible
-            .iter()
-            .map(|candidate| candidate.source_class.clone())
-            .collect();
-        if !rule.required_source_classes.is_subset(&observed_classes) {
             return None;
         }
         independence.insert(rule.atom_id.clone(), witness);
@@ -665,7 +662,11 @@ fn evaluate_selection(
     })
 }
 
-fn maximum_independent_witness(candidates: &[&Candidate], distinct_classes: bool) -> Vec<String> {
+fn maximum_independent_witness(
+    candidates: &[&Candidate],
+    distinct_classes: bool,
+    required_source_classes: &BTreeSet<String>,
+) -> Vec<String> {
     fn compatible(candidate: &Candidate, selected: &[&Candidate], distinct_classes: bool) -> bool {
         selected.iter().all(|other| {
             candidate.provenance_roots.is_disjoint(&other.provenance_roots)
@@ -680,6 +681,7 @@ fn maximum_independent_witness(candidates: &[&Candidate], distinct_classes: bool
         selected: &mut Vec<&'a Candidate>,
         best: &mut Vec<String>,
         distinct_classes: bool,
+        required_source_classes: &BTreeSet<String>,
     ) {
         if selected.len() + candidates.len().saturating_sub(index) < best.len() {
             return;
@@ -690,7 +692,13 @@ fn maximum_independent_witness(candidates: &[&Candidate], distinct_classes: bool
                 .map(|candidate| candidate.candidate_id.clone())
                 .collect();
             ids.sort();
-            if ids.len() > best.len() || (ids.len() == best.len() && ids < *best) {
+            let classes: BTreeSet<String> = selected
+                .iter()
+                .map(|candidate| candidate.source_class.clone())
+                .collect();
+            if required_source_classes.is_subset(&classes)
+                && (ids.len() > best.len() || (ids.len() == best.len() && ids < *best))
+            {
                 *best = ids;
             }
             return;
@@ -698,10 +706,24 @@ fn maximum_independent_witness(candidates: &[&Candidate], distinct_classes: bool
         let candidate = candidates[index];
         if compatible(candidate, selected, distinct_classes) {
             selected.push(candidate);
-            search(candidates, index + 1, selected, best, distinct_classes);
+            search(
+                candidates,
+                index + 1,
+                selected,
+                best,
+                distinct_classes,
+                required_source_classes,
+            );
             selected.pop();
         }
-        search(candidates, index + 1, selected, best, distinct_classes);
+        search(
+            candidates,
+            index + 1,
+            selected,
+            best,
+            distinct_classes,
+            required_source_classes,
+        );
     }
 
     let mut ordered = candidates.to_vec();
@@ -713,6 +735,7 @@ fn maximum_independent_witness(candidates: &[&Candidate], distinct_classes: bool
         &mut Vec::new(),
         &mut best,
         distinct_classes,
+        required_source_classes,
     );
     best
 }
