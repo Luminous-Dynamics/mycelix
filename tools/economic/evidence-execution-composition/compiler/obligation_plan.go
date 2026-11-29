@@ -124,7 +124,7 @@ func hashJSON(v any) (string, error) {
 	return "sha256:" + hex.EncodeToString(h[:]), nil
 }
 
-func compile(root ObligationNode) (ObligationNode, map[string]bool, string, error) {
+func compile(root ObligationNode) (ObligationNode, map[string]bool, map[string]bool, string, error) {
 	nodes, obligations, count := map[string]bool{}, map[string]bool{}, 0
 	var walk func(ObligationNode, int) (ObligationNode, error)
 	walk = func(n ObligationNode, depth int) (ObligationNode, error) {
@@ -167,13 +167,48 @@ func compile(root ObligationNode) (ObligationNode, map[string]bool, string, erro
 	}
 	c, err := walk(root, 1)
 	if err != nil {
-		return c, nil, "", err
+		return c, nil, nil, "", err
 	}
+	mandatory := requiredObligations(c)
 	d, err := hashJSON(c)
-	return c, obligations, d, err
+	return c, obligations, mandatory, d, err
 }
 
-func validateContext(c Context, obligations map[string]bool) (map[string]bool, string, error) {
+// requiredObligations returns atoms that occur on every satisfying branch:
+// All unions child requirements; Any intersects them. Independence constraints
+// must be scoped to this co-required set, never to mutually exclusive options.
+func requiredObligations(n ObligationNode) map[string]bool {
+	switch n.Kind {
+	case Atom:
+		return map[string]bool{n.ObligationID: true}
+	case All:
+		out := map[string]bool{}
+		for _, child := range n.Children {
+			for id := range requiredObligations(child) {
+				out[id] = true
+			}
+		}
+		return out
+	case Any:
+		if len(n.Children) == 0 {
+			return map[string]bool{}
+		}
+		out := requiredObligations(n.Children[0])
+		for _, child := range n.Children[1:] {
+			next := requiredObligations(child)
+			for id := range out {
+				if !next[id] {
+					delete(out, id)
+				}
+			}
+		}
+		return out
+	default:
+		return map[string]bool{}
+	}
+}
+
+func validateContext(c Context, obligations, mandatory map[string]bool) (map[string]bool, string, error) {
 	for label, d := range map[string]string{
 		"subject": c.SubjectDigest, "scope": c.ScopeDigest,
 		"frontier": c.FrontierDigest, "profile": c.ProfileDigest,
@@ -200,7 +235,7 @@ func validateContext(c Context, obligations map[string]bool) (map[string]bool, s
 		constraintIDs[x.ID] = true
 		seen := map[string]bool{}
 		for _, id := range x.Obligations {
-			if !obligations[id] || seen[id] {
+			if !obligations[id] || !mandatory[id] || seen[id] {
 				return nil, "", fmt.Errorf("invalid/duplicate obligation %q in %s", id, x.ID)
 			}
 			seen[id] = true
@@ -407,11 +442,11 @@ func independent(selected []Candidate, constraints []IndependenceConstraint) boo
 // candidates. It returns a plan over metadata, never a qualified certificate or
 // an action authorization. The full DJCC verifier must re-check acquired bytes.
 func MinimizeEvidence(root ObligationNode, candidates []Candidate, ctx Context) (Result, error) {
-	expr, obligations, exprDigest, err := compile(root)
+	expr, obligations, mandatory, exprDigest, err := compile(root)
 	if err != nil {
 		return Result{}, err
 	}
-	failed, ctxDigest, err := validateContext(ctx, obligations)
+	failed, ctxDigest, err := validateContext(ctx, obligations, mandatory)
 	if err != nil {
 		return Result{}, err
 	}
