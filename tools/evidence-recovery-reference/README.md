@@ -25,7 +25,7 @@ The obligation expression is a typed tree:
 
 A candidate is selectable only when its owner-supplied assessment is admissible; its lineage closure is complete; its subject, proposition, scope, action denominator, frontier, profile and authority epochs exactly match the original binding; its provenance roots and failure domains are disclosed; and it does not depend on a removed failure domain. Unknown and blocked candidates remain in the report and cannot be selected.
 
-An independence rule requires a minimum number of selected candidates for a specific obligation atom. Those candidates must have pairwise-disjoint provenance roots and failure domains; optionally, they must also come from distinct source classes. A profile may additionally require named source classes, and every such class must occur inside the actual independent-source witness, not merely among unrelated selected candidates. Different IDs, signatures or observer labels do not establish independence.
+An independence rule requires a minimum number of selected candidates for a specific obligation atom. Those candidates must have pairwise-disjoint provenance roots and failure domains; optionally, they must also come from distinct source classes. A profile may additionally require named source classes, and every such class must occur inside the actual independent-source witness, not merely among unrelated selected candidates. A profile may additionally require named source classes, and every such class must occur inside the actual independent-source witness, not merely among unrelated selected candidates. Different IDs, signatures or observer labels do not establish independence.
 
 Candidate prerequisites must be selected, mutually exclusive items cannot co-occur, and exact integer resource budgets are hard constraints. A candidate that cannot satisfy these conditions is never made admissible by a lower price.
 
@@ -40,7 +40,7 @@ For bounded instances, the solver exhaustively enumerates every candidate subset
 - residual shared roots/failure domains;
 - the exact search-state count and an explicit optimality status.
 
-The primary minimum-cost objective is acquisition cost in the decision profile's declared minor unit. Other resource dimensions remain hard budgets and separate Pareto dimensions; no hidden weighted score is used. Candidate cost aggregation uses checked integer arithmetic; a candidate universe whose aggregate cost cannot be represented in the exact arithmetic type is rejected rather than wrapped. If the candidate universe exceeds the exact cap or the search-state limit is reached, the result is SEARCH_LIMIT_REACHED; no partial incumbent is mislabeled optimal. If all subsets are evaluated and none qualifies, the result is NO_ADMISSIBLE_RECOVERY_PLAN.
+The primary minimum-cost objective is acquisition cost in the decision profile's declared minor unit. Other resource dimensions remain hard budgets and separate Pareto dimensions; no hidden weighted score is used. Candidate cost aggregation uses checked integer arithmetic; if the selectable candidate universe cannot be summed exactly within the declared integer range, the input is rejected rather than allowing wraparound. Candidate cost aggregation uses checked integer arithmetic; a candidate universe whose aggregate cost cannot be represented in the exact arithmetic type is rejected rather than wrapped. If the candidate universe exceeds the exact cap or the search-state limit is reached, the result is SEARCH_LIMIT_REACHED; no partial incumbent is mislabeled optimal. If all subsets are evaluated and none qualifies, the result is NO_ADMISSIBLE_RECOVERY_PLAN.
 
 ## Qualification boundary
 
@@ -54,7 +54,7 @@ Actual replacement evidence must still be acquired, admitted by the source owner
 
 ## Tests in this tranche
 
-The dependency-free unit suite covers:
+The dependency-free unit suite contains 14 Rust test functions covering 15 behaviors:
 1. minimum-cost independent replacement after a failed source domain;
 2. common-cause aliases that look like separate sources but cannot satisfy independence;
 3. exact AND/OR proof-obligation preservation;
