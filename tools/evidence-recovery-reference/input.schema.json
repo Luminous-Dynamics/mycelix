@@ -278,7 +278,10 @@
         "failure_domains",
         "prerequisites",
         "mutually_exclusive",
-        "cost"
+        "cost",
+        "obligation_plan_digest",
+        "claim_set_digest",
+        "lineage_graph_digest"
       ],
       "properties": {
         "candidate_id": {
@@ -362,6 +365,15 @@
         },
         "cost": {
           "$ref": "#/$defs/cost"
+        },
+        "obligation_plan_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "claim_set_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "lineage_graph_digest": {
+          "$ref": "#/$defs/digest"
         }
       }
     }
