@@ -25,7 +25,7 @@ The obligation expression is a typed tree:
 
 A candidate is selectable only when its owner-supplied assessment is admissible; its lineage closure is complete; its subject, proposition, scope, action denominator, frontier, profile and authority epochs exactly match the original binding; its provenance roots and failure domains are disclosed; and it does not depend on a removed failure domain. Unknown and blocked candidates remain in the report and cannot be selected.
 
-An independence rule requires a minimum number of selected candidates for a specific obligation atom. Those candidates must have pairwise-disjoint provenance roots and failure domains; optionally, they must also come from distinct source classes. A profile may additionally require named source classes, and every such class must occur inside the actual independent-source witness, not merely among unrelated selected candidates. A profile may additionally require named source classes, and every such class must occur inside the actual independent-source witness, not merely among unrelated selected candidates. Different IDs, signatures or observer labels do not establish independence.
+An independence rule requires a minimum number of selected candidates for a specific obligation atom. Those candidates must have pairwise-disjoint provenance roots and failure domains; optionally, they must also come from distinct source classes. A profile may additionally require named source classes, and every such class must occur inside the actual independent-source witness, not merely among unrelated selected candidates. Different IDs, signatures or observer labels do not establish independence.
 
 Candidate prerequisites must be selected, mutually exclusive items cannot co-occur, and exact integer resource budgets are hard constraints. A candidate that cannot satisfy these conditions is never made admissible by a lower price.
 
@@ -40,7 +40,7 @@ For bounded instances, the solver exhaustively enumerates every candidate subset
 - residual shared roots/failure domains;
 - the exact search-state count and an explicit optimality status.
 
-The primary minimum-cost objective is acquisition cost in the decision profile's declared minor unit. Other resource dimensions remain hard budgets and separate Pareto dimensions; no hidden weighted score is used. Candidate cost aggregation uses checked integer arithmetic; if the selectable candidate universe cannot be summed exactly within the declared integer range, the input is rejected rather than allowing wraparound. Candidate cost aggregation uses checked integer arithmetic; a candidate universe whose aggregate cost cannot be represented in the exact arithmetic type is rejected rather than wrapped. If the candidate universe exceeds the exact cap or the search-state limit is reached, the result is SEARCH_LIMIT_REACHED; no partial incumbent is mislabeled optimal. If all subsets are evaluated and none qualifies, the result is NO_ADMISSIBLE_RECOVERY_PLAN.
+The primary minimum-cost objective is acquisition cost in the decision profile's declared minor unit. Other resource dimensions remain hard budgets and separate Pareto dimensions; no hidden weighted score is used. Candidate cost aggregation uses checked integer arithmetic; if the sum over the selectable candidate universe cannot be represented exactly in u64, the input is rejected rather than permitting wraparound. If the candidate universe exceeds the exact cap or the search-state limit is reached, the result is SEARCH_LIMIT_REACHED; no partial incumbent is mislabeled optimal. If all subsets are evaluated and none qualifies, the result is NO_ADMISSIBLE_RECOVERY_PLAN.
 
 ## Qualification boundary
 
@@ -119,8 +119,6 @@ The next scaling study should freeze identical cases and compare:
 Record for each run: exact input and graph digest, candidate count, obligation-node count, source-lineage edge count, failure-domain count, time and memory, explored states, incumbent objective, certified lower bound, optimality gap, all-ties enumeration status, minimum-cardinality plan, full cost-vector Pareto set, infeasibility core/diagnostic, and final independent-verifier acceptance. A solver timeout or FEASIBLE-only incumbent is never reported as an optimum.
 
 This is not a vanilla weighted set-cover task. The solver objective is subordinate to owner-qualified evidence: candidates with unknown lineage, mismatched propositions, incomplete coverage or a removed common-cause domain are excluded before optimization. An optimizer cannot infer that two sources are independent from different names, keys or receipts. Nor can a mathematically optimal plan establish that future evidence will actually qualify.
-
-## Research comparison protocol
 
 ## Reproduction
 
