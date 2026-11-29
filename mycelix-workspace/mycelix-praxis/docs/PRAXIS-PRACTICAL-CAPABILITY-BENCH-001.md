@@ -204,6 +204,66 @@ A stage only qualifies itself. Schema validity is not authority. Authority is no
 - W3C, [Verifiable Credentials Data Model 2.0](https://www.w3.org/TR/vc-data-model/); 1EdTech, [Open Badges 3.0](https://standards.1edtech.org/open-badges/specifications/standards/v3p0); Europass, [European Digital Credentials for Learning](https://europass.europa.eu/en/european-digital-credentials-learning).
 - South African Government: [Learner's licence](https://www.gov.za/services/driving-licence/apply-learners-licence), [driving instructor registration](https://www.gov.za/services/services-organisations/driving-and-transport/register-driving-instructor), and [National Road Traffic Amendment Act 8 of 2024](https://www.gov.za/documents/acts/national-road-traffic-amendment-act-8-2024-english-afrikaans-10-dec-2024).
 
+
+## 9. Current industry snapshot — 29 November 2026
+
+This snapshot pins the comparison to vendor/public documentation available on the date above. Vendor feature descriptions are not independent evidence of quality or efficacy; every comparator feature must be tested on the same task before making a performance comparison.
+
+### H5P — interactive authoring and AI-assisted import
+
+H5P's 17 November 2026 release added PowerPoint (.pptx) source support to Smart Import as an Open Beta. Its current documentation says the import generates activities from extracted slide text and speaker notes; it does not recreate the presentation one-to-one and skips slide visuals, graphics and layout. The same release added visible AI disclosure and machine-readable `ai-generated` changelog metadata for Smart Import-created packages.
+
+**Implication for Praxis:** "AI-generated lessons" is not a differentiator. CreatorBench should compare task-specific source fidelity, preservation of diagrams/visual reasoning, attribution/rights, accessibility, time-to-valid-preview, export/import preservation, review effort, and downstream learner outcomes. Praxis should interoperate with H5P where it is the better interaction renderer and differentiate only where the full capability journey adds measurable value.
+
+Source: https://help.h5p.com/hc/en-us/articles/40729221289757-Release-Note-November-2026
+
+### Khan Academy — skill mastery and practice
+
+Khan Academy's 25 August 2026 help documentation describes five learner-facing states—Not started, Attempted, Familiar, Proficient and Mastered. Skills can move up or down as learners complete exercises, quizzes, unit tests and course challenges. Course/unit mastery percentages count skills at Proficient or Mastered.
+
+**Implication for Praxis:** do not claim that an adaptive knowledge graph or mastery states are novel. Benchmark whether a Praxis capability claim adds *context, independent practical performance, assistance history, assessor scope, evidence provenance, uncertainty, and transfer beyond the platform*. Khan's documented skill mastery is a strong comparator for online course practice; it is not a substitute for a road test, workshop assessment, or statutory qualification.
+
+Source: https://support.khanacademy.org/hc/en-us/articles/115002552631-What-are-Course-and-Unit-Mastery
+
+### Formal occupational assessment — QCTO
+
+QCTO states that External Integrated Summative Assessments (EISA) for specified occupational qualifications, part-qualifications and trades are conducted by QCTO-accredited assessment centres, and successful assessment leads to Occupational Certificates.
+
+**Implication for Praxis:** the product should help learners discover, prepare for, access and carry evidence into legitimate pathways. It must not describe a Praxis assessment, provider review, portfolio, or attendance record as an EISA or Occupational Certificate. Map to the formal framework and hand off to the correct authorised centre.
+
+Source: https://www.qcto.org.za/for-assessment-centres.html
+
+### Apprenticeships — structured work-based learning
+
+ILO Recommendation No. 208 frames quality apprenticeships as structured learning that includes workplace and off-the-job learning, adequate protection, qualified instruction/assessment and pathways to recognised qualifications. It also highlights recognition of prior learning and bridging for skills gained outside formal settings.
+
+**Implication for Praxis:** connect learning to paid, protected and assessed apprenticeship opportunities through Craft and qualified partners. A "practice opportunity" must disclose whether it is unpaid observation, supervised practice, productive work, paid apprenticeship, or formal assessment. Never disguise productive labour as a lesson or use learner status to bypass employment protections.
+
+Source: https://www.ilo.org/resource/other/r208-quality-apprenticeships-recommendation-2023
+
+### Portable credentials — W3C VC 2.0 and Open Badges 3.0
+
+W3C's Verifiable Credentials Data Model 2.0 is a Recommendation that standardizes a claim exchange model with issuer, holder and verifier roles. Open Badges 3.0 is designed to express issuer-backed achievements and supporting criteria/evidence in a portable credential ecosystem.
+
+**Implication for Praxis:** use standards for portability, but keep the claims themselves honest. A valid signature can show who issued a claim and that it has not been tampered with; it does not independently establish that the assessment was valid, the assessor was qualified for the scope, the learner performed without disallowed assistance, or the qualification is legally recognised. Credential format conformance and competence truth are separate benchmarks.
+
+Sources:
+- https://www.w3.org/TR/vc-data-model/
+- https://www.1edtech.org/standards/open-badges
+
+## 10. Competitive operating rule
+
+Every comparison should declare:
+
+1. **The job:** authoring, teaching, practice access, assessment, qualification, credential exchange or learner navigation.
+2. **The product/version/plan:** current vendor release, relevant subscription restrictions and actual enabled feature.
+3. **The same task and budget:** comparable learners, time, source material, support, devices, reviewer time and costs.
+4. **The endpoint:** creator effort, content quality, independent learning, practice access, safe performance, credential portability or administrative cost.
+5. **The authority boundary:** what the comparator is legally or institutionally permitted to decide, and what Praxis is not.
+6. **Evidence maturity:** vendor documentation, synthetic test, source replay, prospective pilot or independent replication.
+
+Publish separate tables for product capability, standards conformance, practical performance, learning efficacy, safety, privacy, accessibility, affordability and field outcomes. A feature checklist or standards logo is not a quality result. No single aggregate leaderboard should compensate for a safety or rights failure.
+
 ---
 
 **Claim ceiling:** These are proposed measures and candidate targets. No benchmark has been run and no Praxis-vs-industry superiority claim is made by this document.
