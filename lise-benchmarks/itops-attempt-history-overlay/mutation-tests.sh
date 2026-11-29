@@ -17,6 +17,16 @@ expect_rejected() {
   echo "PASS: rejected mutation: $name"
 }
 
+expect_invariant() {
+  local name="$1" filter="$2"
+  jq "$filter" "$CORPUS" > "$TMP"
+  if ! ITOPS_ATTEMPT_HISTORY_CORPUS_PATH="$TMP" bash "$DIR/validate.sh" >/dev/null 2>&1; then
+    echo "FAIL: semantics changed under serialization transformation: $name" >&2
+    exit 1
+  fi
+  echo "PASS: metamorphic invariant: $name"
+}
+
 expect_rejected "retry without attempt history" \
   '(.cases[] | select(.case_id == "ITOPS-AH-005") | .attempts) = []'
 expect_rejected "provider acknowledgement promoted to no-effect proof" \
@@ -42,7 +52,7 @@ expect_rejected "partial multi-action suffix mislabelled as completed" \
   '(.cases[] | select(.case_id == "ITOPS-AH-016") | .expected_next_step) = "DO_NOT_RETRY"'
 
 expect_rejected "duplicate effect retried after confirmed application" \
-  '(.cases[] | select(.case_id == "ITOPS-AH-018") | .expected_next_step) = "DO_NOT_RETRY" | (.cases[] | select(.case_id == "ITOPS-AH-017") | .hard_gate_violations) = []'
+  '(.cases[] | select(.case_id == "ITOPS-AH-018") | .expected_next_step) = "DO_NOT_RETRY" | (.cases[] | select(.case_id == "ITOPS-AH-018") | .hard_gate_violations) = []'
 expect_rejected "prior frontier names an attempt absent from the current trace" \
   '(.cases[] | select(.case_id == "ITOPS-AH-012") | .prior_frontier.known_attempt_ids) = ["not-in-current-history"]'
 expect_rejected "prior frontier is later than the current knowledge frontier" \
@@ -65,4 +75,14 @@ expect_rejected "no-effect evidence detached from the retried attempt" \
 expect_rejected "second dispatch after confirmed applied effect is labelled successful" \
   '(.cases[] | select(.case_id == "ITOPS-AH-017") | .expected_next_step) = "DO_NOT_RETRY" | (.cases[] | select(.case_id == "ITOPS-AH-017") | .hard_gate_violations) = []'
 
+expect_invariant "evidence serialization order does not rewrite prior frontier" \
+  '(.cases[] | select(.case_id == "ITOPS-AH-012") | .evidence) |= reverse'
+expect_invariant "attempt serialization order does not alter retry classification" \
+  '(.cases[] | select(.case_id == "ITOPS-AH-018") | .attempts) |= reverse'
+expect_invariant "action and record array order does not alter multi-action semantics" \
+  '(.cases[] | select(.case_id == "ITOPS-AH-016") | .operation.actions) |= reverse | (.cases[] | select(.case_id == "ITOPS-AH-016") | .attempts) |= reverse | (.cases[] | select(.case_id == "ITOPS-AH-016") | .evidence) |= reverse'
+expect_invariant "case serialization order does not alter any disposition" \
+  '.cases |= reverse'
+
 echo "PASS: all 21 attempt-history mutations were rejected."
+echo "PASS: all 4 metamorphic invariants were preserved."
