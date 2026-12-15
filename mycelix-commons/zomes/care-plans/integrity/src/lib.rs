@@ -341,8 +341,7 @@ fn validate_plan_update(
 ) -> ValidateCallbackResult {
     if author != &original.recipient && !original.caregivers.contains(author) {
         return ValidateCallbackResult::Invalid(
-            "Only the recipient or an originally assigned caregiver may update plan status"
-                .into(),
+            "Only the recipient or an originally assigned caregiver may update plan status".into(),
         );
     }
     if let Err(message) = validate_plan_update_delta(original, updated) {
