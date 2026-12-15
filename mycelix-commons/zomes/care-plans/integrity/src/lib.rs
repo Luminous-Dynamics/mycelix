@@ -214,7 +214,9 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
         FlatOp::StoreRecord(_) => Ok(ValidateCallbackResult::Valid),
         FlatOp::RegisterAgentActivity(_) => Ok(ValidateCallbackResult::Valid),
         FlatOp::RegisterUpdate(update) => match update {
-            OpUpdate::Entry { action, app_entry, .. } => match app_entry {
+            OpUpdate::Entry {
+                action, app_entry, ..
+            } => match app_entry {
                 EntryTypes::Anchor(_) => validate_update_author(action),
                 EntryTypes::CarePlan(plan) => {
                     let original_action_hash = action.original_action_address.clone();
@@ -226,7 +228,7 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
             | OpUpdate::Agent { action, .. }
             | OpUpdate::CapClaim { action, .. }
             | OpUpdate::CapGrant { action, .. } => validate_update_author(action),
-        }
+        },
         FlatOp::RegisterDelete(OpDelete { action, .. }) => {
             let original_action = must_get_action(action.deletes_address.clone())?;
             Ok(check_author_match(
@@ -324,7 +326,11 @@ fn validate_create_plan(action: Create, plan: CarePlan) -> ExternResult<Validate
 
 fn validate_update_author(action: Update) -> ExternResult<ValidateCallbackResult> {
     let original = must_get_action(action.original_action_address.clone())?;
-    Ok(check_author_match(original.action().author(), &action.author, "update"))
+    Ok(check_author_match(
+        original.action().author(),
+        &action.author,
+        "update",
+    ))
 }
 
 /// Care plans are append-versioned: only status and updated_at may change.
@@ -823,7 +829,10 @@ mod tests {
         let mut updated = original.clone();
         updated.status = PlanStatus::Paused;
         updated.updated_at = Timestamp::from_micros(3_000_000);
-        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Valid));
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Valid
+        ));
     }
 
     #[test]
@@ -831,7 +840,10 @@ mod tests {
         let original = valid_plan();
         let mut updated = original.clone();
         updated.recipient = valid_agent_3();
-        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     #[test]
@@ -839,7 +851,10 @@ mod tests {
         let original = valid_plan();
         let mut updated = original.clone();
         updated.caregivers.push(valid_agent_3());
-        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     #[test]
@@ -847,7 +862,10 @@ mod tests {
         let original = valid_plan();
         let mut updated = original.clone();
         updated.description = "Changed terms without recipient acceptance".into();
-        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     #[test]
@@ -855,7 +873,10 @@ mod tests {
         let original = valid_plan();
         let mut updated = original.clone();
         updated.schedule = "Every day, all day".into();
-        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     #[test]
@@ -863,7 +884,10 @@ mod tests {
         let original = valid_plan();
         let mut updated = original.clone();
         updated.special_instructions = "New instructions".into();
-        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     #[test]
@@ -872,7 +896,10 @@ mod tests {
         original.status = PlanStatus::Completed;
         let mut updated = original.clone();
         updated.status = PlanStatus::Active;
-        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     #[test]
@@ -880,19 +907,28 @@ mod tests {
         let original = valid_plan();
         let mut updated = original.clone();
         updated.updated_at = Timestamp::from_micros(500_000);
-        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     #[test]
     fn test_plan_update_rejects_non_party_author() {
         let original = valid_plan();
         let updated = original.clone();
-        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent_3()), ValidateCallbackResult::Invalid(_)));
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent_3()),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     #[test]
     fn test_care_session_updates_are_rejected() {
-        assert!(matches!(reject_care_session_update(), ValidateCallbackResult::Invalid(_)));
+        assert!(matches!(
+            reject_care_session_update(),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     // ============================================================================
