@@ -137,12 +137,14 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
             OpEntry::UpdateEntry {
                 app_entry,
                 action,
-                original_action_hash: _,
-                original_entry_hash: _,
+                original_action_hash,
+                ..
             } => match app_entry {
                 EntryTypes::Anchor(_) => Ok(ValidateCallbackResult::Valid),
-                EntryTypes::CarePlan(plan) => validate_update_plan(action, plan),
-                EntryTypes::CareSession(_) => Ok(ValidateCallbackResult::Valid),
+                EntryTypes::CarePlan(plan) => {
+                    validate_update_plan(action, plan, original_action_hash)
+                }
+                EntryTypes::CareSession(_) => Ok(reject_care_session_update()),
             },
             _ => Ok(ValidateCallbackResult::Valid),
         },
@@ -211,20 +213,19 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
         }
         FlatOp::StoreRecord(_) => Ok(ValidateCallbackResult::Valid),
         FlatOp::RegisterAgentActivity(_) => Ok(ValidateCallbackResult::Valid),
-        FlatOp::RegisterUpdate(update) => {
-            let action = match &update {
-                OpUpdate::Entry { action, .. }
-                | OpUpdate::PrivateEntry { action, .. }
-                | OpUpdate::Agent { action, .. }
-                | OpUpdate::CapClaim { action, .. }
-                | OpUpdate::CapGrant { action, .. } => action,
-            };
-            let original = must_get_action(action.original_action_address.clone())?;
-            Ok(check_author_match(
-                original.action().author(),
-                &action.author,
-                "update",
-            ))
+        FlatOp::RegisterUpdate(update) => match update {
+            OpUpdate::Entry { action, app_entry, .. } => match app_entry {
+                EntryTypes::Anchor(_) => validate_update_author(action),
+                EntryTypes::CarePlan(plan) => {
+                    let original_action_hash = action.original_action_address.clone();
+                    validate_update_plan(action, plan, original_action_hash)
+                }
+                EntryTypes::CareSession(_) => Ok(reject_care_session_update()),
+            },
+            OpUpdate::PrivateEntry { action, .. }
+            | OpUpdate::Agent { action, .. }
+            | OpUpdate::CapClaim { action, .. }
+            | OpUpdate::CapGrant { action, .. } => validate_update_author(action),
         }
         FlatOp::RegisterDelete(OpDelete { action, .. }) => {
             let original_action = must_get_action(action.deletes_address.clone())?;
@@ -321,53 +322,93 @@ fn validate_create_plan(action: Create, plan: CarePlan) -> ExternResult<Validate
     Ok(ValidateCallbackResult::Valid)
 }
 
-fn validate_update_plan(action: Update, plan: CarePlan) -> ExternResult<ValidateCallbackResult> {
-    if plan.recipient != action.author && !plan.caregivers.contains(&action.author) {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Care plan must be committed by its recipient or one of its assigned caregivers".into(),
-        ));
-    }
-    if plan.title.trim().is_empty() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan title cannot be empty".into(),
-        ));
-    }
-    if plan.title.len() > 256 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan title must be 256 characters or fewer".into(),
-        ));
-    }
-    if plan.description.len() > 4096 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan description must be 4096 characters or fewer".into(),
-        ));
-    }
-    if plan.schedule.len() > 512 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Schedule must be 512 characters or fewer".into(),
-        ));
-    }
-    if plan.caregivers.is_empty() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "At least one caregiver must be assigned".into(),
-        ));
-    }
-    if plan.caregivers.len() > 50 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Cannot have more than 50 caregivers".into(),
-        ));
-    }
-    if plan.special_instructions.len() > 4096 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Special instructions must be 4096 characters or fewer".into(),
-        ));
-    }
-    if let Err(msg) = validate_care_type_other(&plan.care_type) {
-        return Ok(ValidateCallbackResult::Invalid(msg));
-    }
-    Ok(ValidateCallbackResult::Valid)
+fn validate_update_author(action: Update) -> ExternResult<ValidateCallbackResult> {
+    let original = must_get_action(action.original_action_address.clone())?;
+    Ok(check_author_match(original.action().author(), &action.author, "update"))
 }
 
+/// Care plans are append-versioned: only status and updated_at may change.
+fn validate_update_plan(
+    action: Update,
+    plan: CarePlan,
+    original_action_hash: ActionHash,
+) -> ExternResult<ValidateCallbackResult> {
+    let original_action = must_get_action(original_action_hash.clone())?;
+    let author_check =
+        check_author_match(original_action.action().author(), &action.author, "update");
+    if author_check != ValidateCallbackResult::Valid {
+        return Ok(author_check);
+    }
+    let original_record = must_get_valid_record(original_action_hash)?;
+    let original: CarePlan = original_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Original care plan entry is missing".into()
+        )))?;
+    Ok(validate_plan_update(&original, &plan, &action.author))
+}
+
+fn validate_plan_update(
+    original: &CarePlan,
+    updated: &CarePlan,
+    author: &AgentPubKey,
+) -> ValidateCallbackResult {
+    if author != &original.recipient && !original.caregivers.contains(author) {
+        return ValidateCallbackResult::Invalid(
+            "Only the original recipient or an originally assigned caregiver may update plan status"
+                .into(),
+        );
+    }
+    if let Err(message) = validate_plan_update_delta(original, updated) {
+        return ValidateCallbackResult::Invalid(message);
+    }
+    ValidateCallbackResult::Valid
+}
+
+fn validate_plan_update_delta(original: &CarePlan, updated: &CarePlan) -> Result<(), String> {
+    if updated.recipient != original.recipient
+        || updated.title != original.title
+        || updated.description != original.description
+        || updated.care_type != original.care_type
+        || updated.schedule != original.schedule
+        || updated.caregivers != original.caregivers
+        || updated.created_at != original.created_at
+        || updated.hours_per_week != original.hours_per_week
+        || updated.special_instructions != original.special_instructions
+    {
+        return Err(
+            "Care plan terms and authority are immutable after creation; create a new plan version with recipient acceptance"
+                .into(),
+        );
+    }
+    if updated.updated_at < original.updated_at {
+        return Err("Care plan updated_at cannot move backwards".into());
+    }
+    let allowed = original.status == updated.status
+        || matches!(
+            (&original.status, &updated.status),
+            (PlanStatus::Draft, PlanStatus::Active)
+                | (PlanStatus::Draft, PlanStatus::Cancelled)
+                | (PlanStatus::Active, PlanStatus::Paused)
+                | (PlanStatus::Active, PlanStatus::Completed)
+                | (PlanStatus::Active, PlanStatus::Cancelled)
+                | (PlanStatus::Paused, PlanStatus::Active)
+                | (PlanStatus::Paused, PlanStatus::Cancelled)
+        );
+    if !allowed {
+        return Err("Invalid care plan status transition".into());
+    }
+    Ok(())
+}
+
+fn reject_care_session_update() -> ValidateCallbackResult {
+    ValidateCallbackResult::Invalid(
+        "Care sessions are append-only; record a correction or contestation instead of rewriting a session"
+            .into(),
+    )
+}
 fn validate_create_session(
     action: Create,
     session: CareSession,
@@ -436,6 +477,10 @@ mod tests {
 
     fn valid_agent_2() -> AgentPubKey {
         AgentPubKey::from_raw_36(vec![0xdc; 36])
+    }
+
+    fn valid_agent_3() -> AgentPubKey {
+        AgentPubKey::from_raw_36(vec![0xdd; 36])
     }
 
     fn valid_action_hash() -> ActionHash {
@@ -773,65 +818,81 @@ mod tests {
     // ============================================================================
 
     #[test]
-    fn test_valid_plan_update_passes() {
-        let plan = valid_plan();
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+    fn test_plan_update_allows_status_only_transition() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.status = PlanStatus::Paused;
+        updated.updated_at = Timestamp::from_micros(3_000_000);
+        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Valid));
     }
 
     #[test]
-    fn test_plan_update_forged_author_rejected() {
-        let mut plan = valid_plan();
-        plan.recipient = valid_agent_2();
-        plan.caregivers = vec![valid_agent_2()];
-        // mock_update_action()'s author (valid_agent()) is neither recipient nor caregiver.
-        let result = validate_update_plan(mock_update_action(), plan);
-        match result {
-            Ok(ValidateCallbackResult::Invalid(msg)) => {
-                assert!(msg.contains("recipient or one of its assigned caregivers"));
-            }
-            other => panic!("Expected Invalid result, got {other:?}"),
-        }
+    fn test_plan_update_rejects_recipient_rewrite() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.recipient = valid_agent_3();
+        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
     }
 
     #[test]
-    fn test_plan_update_empty_title() {
-        let mut plan = valid_plan();
-        plan.title = "".to_string();
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+    fn test_plan_update_rejects_caregiver_authority_expansion() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.caregivers.push(valid_agent_3());
+        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
     }
 
     #[test]
-    fn test_plan_update_empty_caregivers() {
-        let mut plan = valid_plan();
-        plan.caregivers = vec![];
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+    fn test_plan_update_rejects_care_term_rewrite() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.description = "Changed terms without recipient acceptance".into();
+        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
     }
 
     #[test]
-    fn test_plan_update_single_caregiver() {
-        let mut plan = valid_plan();
-        plan.caregivers = vec![valid_agent()];
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+    fn test_plan_update_rejects_schedule_rewrite() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.schedule = "Every day, all day".into();
+        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
     }
 
     #[test]
-    fn test_plan_update_rejects_long_description() {
-        let mut plan = valid_plan();
-        plan.description = "x".repeat(4097);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+    fn test_plan_update_rejects_special_instruction_rewrite() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.special_instructions = "New instructions".into();
+        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
     }
 
     #[test]
-    fn test_plan_update_description_at_limit() {
-        let mut plan = valid_plan();
-        plan.description = "x".repeat(4096);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+    fn test_plan_update_rejects_terminal_status_reopen() {
+        let mut original = valid_plan();
+        original.status = PlanStatus::Completed;
+        let mut updated = original.clone();
+        updated.status = PlanStatus::Active;
+        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
+    }
+
+    #[test]
+    fn test_plan_update_rejects_backward_timestamp() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.updated_at = Timestamp::from_micros(500_000);
+        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent()), ValidateCallbackResult::Invalid(_)));
+    }
+
+    #[test]
+    fn test_plan_update_rejects_non_party_author() {
+        let original = valid_plan();
+        let updated = original.clone();
+        assert!(matches!(validate_plan_update(&original, &updated, &valid_agent_3()), ValidateCallbackResult::Invalid(_)));
+    }
+
+    #[test]
+    fn test_care_session_updates_are_rejected() {
+        assert!(matches!(reject_care_session_update(), ValidateCallbackResult::Invalid(_)));
     }
 
     // ============================================================================
