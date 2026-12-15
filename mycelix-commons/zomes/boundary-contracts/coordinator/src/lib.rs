@@ -344,7 +344,7 @@ pub fn sign_contract(contract_hash: ActionHash) -> ExternResult<Record> {
         WasmErrorInner::Guest("Contract not found".into())
     ))?;
 
-    let mut contract: BoundaryContract = record
+    let contract: BoundaryContract = record
         .entry()
         .to_app_option()
         .map_err(|e| wasm_error!(WasmErrorInner::Guest(format!("Deserialize: {e}"))))?
@@ -569,9 +569,11 @@ pub struct ReportViolationInput {
     pub severity: ViolationSeverity,
 }
 
-/// Report a boundary violation. Only a party to the contract can report.
-/// Automatically: (1) logs violation, (2) slashes violator reputation,
-/// (3) routes to restorative justice. Never punitive enforcement.
+/// Record an allegation about a boundary contract. Only a party may report.
+/// This function records the allegation only: it does not adjudicate, change the
+/// contract to Violated, slash reputation, or enroll either party in restorative
+/// justice. Adverse findings and any voluntary restorative referral require a
+/// separate, independently reviewable process with notice and recourse.
 #[hdk_extern]
 pub fn report_violation(input: ReportViolationInput) -> ExternResult<Record> {
     let agent_info = agent_info()?;
@@ -605,20 +607,6 @@ pub fn report_violation(input: ReportViolationInput) -> ExternResult<Record> {
         contract.provider.clone()
     };
 
-    // Capture values needed for bridge calls before they are moved
-    let contract_id = contract.id.clone();
-    let violation_description = input.description.clone();
-
-    // Transition contract to Violated status
-    if contract.status.can_transition_to(&ContractStatus::Violated) {
-        contract.status = ContractStatus::Violated;
-        contract.updated_at = now;
-        update_entry(
-            input.contract_hash.clone(),
-            &EntryTypes::BoundaryContract(contract),
-        )?;
-    }
-
     // Create violation record
     let violation = BoundaryViolation {
         contract_hash: input.contract_hash.clone(),
@@ -639,21 +627,9 @@ pub fn report_violation(input: ReportViolationInput) -> ExternResult<Record> {
         (),
     )?;
 
-    // Bridge call to SubPassport for reputation slash.
-    // Best-effort: if the bridge extern is unavailable, we log and continue.
-    let slash_factor = input.severity.slash_factor();
-    let _slashed = bridge_reputation_slash(&violator, slash_factor);
-
-    // Bridge call to justice-restorative for restorative circle creation.
-    // Best-effort: if the civic cluster is unreachable, the violation is
-    // still recorded and can be routed to restorative justice later.
-    let _restorative_case_id = bridge_create_restorative_circle(
-        &contract_id,
-        &reporter,
-        &violator,
-        &violation_description,
-        &input.severity,
-    );
+    // Deliberately no reputation penalty or restorative-circle creation here.
+    // A report is an allegation, not a finding; both are gated on independent
+    // review, notice, contestability and voluntary participation as applicable.
 
     get(violation_hash, GetOptions::default())?.ok_or(wasm_error!(WasmErrorInner::Guest(
         "Failed to get violation record".into()
