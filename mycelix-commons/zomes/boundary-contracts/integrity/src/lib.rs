@@ -129,19 +129,21 @@ pub struct ContractSummary {
     pub updated_at: Timestamp,
 }
 
-/// Severity of a boundary violation.
+/// Reporter-supplied alleged severity for a boundary report.
+/// This is not an adjudicated finding and must not trigger adverse consequences.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub enum ViolationSeverity {
-    /// Minor misunderstanding — nudge + conversation.
+    /// Reporter asserts a minor-level impact; unadjudicated.
     Minor,
-    /// Moderate — reputation impact + restorative circle.
+    /// Reporter asserts a moderate-level impact; unadjudicated.
     Moderate,
-    /// Severe — significant reputation slash + mandatory restorative process.
+    /// Reporter asserts a severe-level impact; unadjudicated.
     Severe,
 }
 
 impl ViolationSeverity {
-    /// Reputation slash factor for SubPassport community dimension.
+    /// Legacy consequence mapping. Apply only after independent adjudication
+    /// and any required appeal; never apply directly to a reported allegation.
     pub fn slash_factor(&self) -> f32 {
         match self {
             ViolationSeverity::Minor => 0.05,
@@ -163,7 +165,7 @@ pub struct BoundaryViolation {
     pub violator: AgentPubKey,
     /// Description (private — shared only with restorative justice facilitator).
     pub description: String,
-    /// Severity assessment.
+    /// Reporter-supplied severity allegation; not an adjudicated finding.
     pub severity: ViolationSeverity,
     /// Restorative justice case ID (populated after routing).
     pub restorative_case_id: Option<String>,
