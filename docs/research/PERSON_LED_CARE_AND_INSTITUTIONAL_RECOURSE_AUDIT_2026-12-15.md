@@ -177,3 +177,21 @@ Commits:
 4. Add recipient/provider acceptance and append-only session correction records.
 5. Build Sweettest with at least three conductors: recipient, caregiver/provider and independent reviewer.
 6. Only then update README/schema inventories and promote the PLSAC flow.
+
+
+## Update after exact-head CI feedback
+
+The first ready-for-review CI head passed change detection but failed the repository-wide format step. The runner's rustfmt diff was confined to `mycelix-commons/zomes/care-plans/integrity/src/lib.rs`; the formatter-prescribed pattern layout, match-arm comma, helper formatting and regression-test assertions were applied in commit `b4bfbce72101d2247ae78b38c02eda84bc617b95`.
+
+A follow-up source review found that ten pre-existing field-bound tests still called the superseded two-argument update helper. The implementation now separates:
+- `validate_plan_field_bounds`: pure limits/shape validation reused by create and update paths and boundary tests;
+- `validate_update_plan_against_original`: record-aware policy that loads the original plan and protects immutable terms;
+- `validate_plan_update`: status-transition policy authorized by the original recipient or an originally assigned caregiver.
+
+This also fixes an agency edge case: a recipient may pause/cancel their plan even if an assigned caregiver authored the initial proposal. The caregiver can change only status while remaining in the original caregiver set; neither may rewrite recipient, caregiver list, service terms, schedule or special instructions in-place.
+
+Commit `27a8a4ae5d44f481e01795c1c93dc6f0b3588759` contains this refinement. It adds an explicit test for an originally assigned caregiver's status update, keeps the recipient status-update test, and retargets the old field-bound tests to the pure validator.
+
+**Current expected exact PR head:** `27a8a4ae5d44f481e01795c1c93dc6f0b3588759`.
+
+A new Mycelix CI workflow run was admitted for this head but was still pending when this addendum was written. Do not infer format or Commons test success from the prior head. The prior head's rustfmt gate passed after commit `b4bfbce...`; the newer head must receive its own exact-head result.
