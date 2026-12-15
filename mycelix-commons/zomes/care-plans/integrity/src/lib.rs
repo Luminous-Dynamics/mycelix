@@ -142,7 +142,7 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
             } => match app_entry {
                 EntryTypes::Anchor(_) => Ok(ValidateCallbackResult::Valid),
                 EntryTypes::CarePlan(plan) => {
-                    validate_update_plan(action, plan, original_action_hash)
+                    validate_update_plan_against_original(action, plan, original_action_hash)
                 }
                 EntryTypes::CareSession(_) => Ok(reject_care_session_update()),
             },
@@ -220,7 +220,7 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
                 EntryTypes::Anchor(_) => validate_update_author(action),
                 EntryTypes::CarePlan(plan) => {
                     let original_action_hash = action.original_action_address.clone();
-                    validate_update_plan(action, plan, original_action_hash)
+                    validate_update_plan_against_original(action, plan, original_action_hash)
                 }
                 EntryTypes::CareSession(_) => Ok(reject_care_session_update()),
             },
@@ -258,70 +258,51 @@ fn validate_create_plan(action: Create, plan: CarePlan) -> ExternResult<Validate
             "Care plan must be committed by its recipient or one of its assigned caregivers".into(),
         ));
     }
-    if plan.title.trim().is_empty() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan title cannot be empty".into(),
-        ));
-    }
-    if plan.title.len() > 256 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan title must be 256 characters or fewer".into(),
-        ));
-    }
-    if plan.description.trim().is_empty() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan description cannot be empty".into(),
-        ));
-    }
-    if plan.description.len() > 4096 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan description must be 4096 characters or fewer".into(),
-        ));
-    }
-    if plan.schedule.trim().is_empty() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Schedule cannot be empty".into(),
-        ));
-    }
-    if plan.schedule.len() > 512 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Schedule must be 512 characters or fewer".into(),
-        ));
-    }
-    if plan.caregivers.is_empty() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "At least one caregiver must be assigned".into(),
-        ));
-    }
-    if plan.caregivers.len() > 50 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Cannot have more than 50 caregivers".into(),
-        ));
-    }
-    if !plan.hours_per_week.is_finite() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Hours per week must be a finite number".into(),
-        ));
-    }
-    if plan.hours_per_week <= 0.0 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Hours per week must be positive".into(),
-        ));
-    }
-    if plan.hours_per_week > 168.0 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Hours per week cannot exceed 168".into(),
-        ));
-    }
-    if plan.special_instructions.len() > 4096 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Special instructions must be 4096 characters or fewer".into(),
-        ));
-    }
-    if let Err(msg) = validate_care_type_other(&plan.care_type) {
-        return Ok(ValidateCallbackResult::Invalid(msg));
+    if let Err(message) = validate_plan_field_bounds(&plan) {
+        return Ok(ValidateCallbackResult::Invalid(message));
     }
     Ok(ValidateCallbackResult::Valid)
+}
+
+fn validate_plan_field_bounds(plan: &CarePlan) -> Result<(), String> {
+    if plan.title.trim().is_empty() {
+        return Err("Plan title cannot be empty".into());
+    }
+    if plan.title.len() > 256 {
+        return Err("Plan title must be 256 characters or fewer".into());
+    }
+    if plan.description.trim().is_empty() {
+        return Err("Plan description cannot be empty".into());
+    }
+    if plan.description.len() > 4096 {
+        return Err("Plan description must be 4096 characters or fewer".into());
+    }
+    if plan.schedule.trim().is_empty() {
+        return Err("Schedule cannot be empty".into());
+    }
+    if plan.schedule.len() > 512 {
+        return Err("Schedule must be 512 characters or fewer".into());
+    }
+    if plan.caregivers.is_empty() {
+        return Err("At least one caregiver must be assigned".into());
+    }
+    if plan.caregivers.len() > 50 {
+        return Err("Cannot have more than 50 caregivers".into());
+    }
+    if !plan.hours_per_week.is_finite() {
+        return Err("Hours per week must be a finite number".into());
+    }
+    if plan.hours_per_week <= 0.0 {
+        return Err("Hours per week must be positive".into());
+    }
+    if plan.hours_per_week > 168.0 {
+        return Err("Hours per week cannot exceed 168".into());
+    }
+    if plan.special_instructions.len() > 4096 {
+        return Err("Special instructions must be 4096 characters or fewer".into());
+    }
+    validate_care_type_other(&plan.care_type)?;
+    Ok(())
 }
 
 fn validate_update_author(action: Update) -> ExternResult<ValidateCallbackResult> {
@@ -334,17 +315,11 @@ fn validate_update_author(action: Update) -> ExternResult<ValidateCallbackResult
 }
 
 /// Care plans are append-versioned: only status and updated_at may change.
-fn validate_update_plan(
+fn validate_update_plan_against_original(
     action: Update,
     plan: CarePlan,
     original_action_hash: ActionHash,
 ) -> ExternResult<ValidateCallbackResult> {
-    let original_action = must_get_action(original_action_hash.clone())?;
-    let author_check =
-        check_author_match(original_action.action().author(), &action.author, "update");
-    if author_check != ValidateCallbackResult::Valid {
-        return Ok(author_check);
-    }
     let original_record = must_get_valid_record(original_action_hash)?;
     let original: CarePlan = original_record
         .entry()
@@ -353,6 +328,9 @@ fn validate_update_plan(
         .ok_or(wasm_error!(WasmErrorInner::Guest(
             "Original care plan entry is missing".into()
         )))?;
+    if let Err(message) = validate_plan_field_bounds(&plan) {
+        return Ok(ValidateCallbackResult::Invalid(message));
+    }
     Ok(validate_plan_update(&original, &plan, &action.author))
 }
 
@@ -363,7 +341,7 @@ fn validate_plan_update(
 ) -> ValidateCallbackResult {
     if author != &original.recipient && !original.caregivers.contains(author) {
         return ValidateCallbackResult::Invalid(
-            "Only the original recipient or an originally assigned caregiver may update plan status"
+            "Only the recipient or an originally assigned caregiver may update plan status"
                 .into(),
         );
     }
@@ -538,24 +516,6 @@ mod tests {
             timestamp: valid_timestamp_start(),
             action_seq: 0,
             prev_action: ActionHash::from_raw_36(vec![0; 36]),
-            entry_type: EntryType::App(AppEntryDef {
-                entry_index: 0.into(),
-                zome_index: 0.into(),
-                visibility: EntryVisibility::Public,
-            }),
-            entry_hash: EntryHash::from_raw_36(vec![0; 36]),
-            weight: Default::default(),
-        }
-    }
-
-    fn mock_update_action() -> Update {
-        Update {
-            author: valid_agent(),
-            timestamp: valid_timestamp_start(),
-            action_seq: 1,
-            prev_action: ActionHash::from_raw_36(vec![0; 36]),
-            original_action_address: ActionHash::from_raw_36(vec![0; 36]),
-            original_entry_address: EntryHash::from_raw_36(vec![0; 36]),
             entry_type: EntryType::App(AppEntryDef {
                 entry_index: 0.into(),
                 zome_index: 0.into(),
@@ -831,6 +791,18 @@ mod tests {
         updated.updated_at = Timestamp::from_micros(3_000_000);
         assert!(matches!(
             validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Valid
+        ));
+    }
+
+    #[test]
+    fn test_assigned_caregiver_can_update_status() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.status = PlanStatus::Paused;
+        updated.updated_at = Timestamp::from_micros(3_000_000);
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent_2()),
             ValidateCallbackResult::Valid
         ));
     }
@@ -1530,80 +1502,80 @@ mod tests {
     fn test_update_plan_title_at_limit() {
         let mut plan = valid_plan();
         plan.title = "t".repeat(256);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_ok());
     }
 
     #[test]
     fn test_update_plan_title_too_long() {
         let mut plan = valid_plan();
         plan.title = "t".repeat(257);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_err());
     }
 
     #[test]
     fn test_update_plan_schedule_at_limit() {
         let mut plan = valid_plan();
         plan.schedule = "s".repeat(512);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_ok());
     }
 
     #[test]
     fn test_update_plan_schedule_too_long() {
         let mut plan = valid_plan();
         plan.schedule = "s".repeat(513);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_err());
     }
 
     #[test]
     fn test_update_plan_special_instructions_at_limit() {
         let mut plan = valid_plan();
         plan.special_instructions = "i".repeat(4096);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_ok());
     }
 
     #[test]
     fn test_update_plan_special_instructions_too_long() {
         let mut plan = valid_plan();
         plan.special_instructions = "i".repeat(4097);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_err());
     }
 
     #[test]
     fn test_update_plan_too_many_caregivers() {
         let mut plan = valid_plan();
         plan.caregivers = (0..51).map(|_| valid_agent()).collect();
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_err());
     }
 
     #[test]
     fn test_update_plan_50_caregivers_at_limit() {
         let mut plan = valid_plan();
         plan.caregivers = (0..50).map(|_| valid_agent()).collect();
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_ok());
     }
 
     #[test]
     fn test_update_plan_custom_care_type_too_long() {
         let mut plan = valid_plan();
         plan.care_type = CareType::Other("a".repeat(129));
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_err());
     }
 
     #[test]
     fn test_update_plan_custom_care_type_empty() {
         let mut plan = valid_plan();
         plan.care_type = CareType::Other("".to_string());
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_err());
     }
 
     // ============================================================================
