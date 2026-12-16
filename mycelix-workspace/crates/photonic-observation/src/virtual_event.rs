@@ -19,7 +19,10 @@ pub struct LogIntensitySample {
     pub log_intensity: f64,
 }
 
-/// The first sample used to anchor absolute log intensity.
+/// The first source sample used to anchor the trace-domain log intensity.
+///
+/// This is not an independent photometric calibration. Physical absolute-scale
+/// claims require a separately qualified intensity standard or monitor receipt.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LogIntensityAnchor {
     /// The source-time support of the anchor sample.
@@ -71,6 +74,12 @@ pub enum VirtualEventError {
 /// function returns UnresolvedMultipleCrossings instead of inventing event
 /// times. Callers must supply a higher-rate source trace or an independently
 /// measured event stream.
+///
+/// The oracle only sees the supplied samples. A threshold excursion that rises
+/// above a threshold and returns below it entirely between two source samples
+/// is unobservable to this routine and will not be synthesized. The source trace
+/// must have sufficient temporal bandwidth and sampling density for the intended
+/// eventization experiment.
 ///
 /// This routine intentionally omits refractory, low-pass, sensor-noise and
 /// transport effects. Its outputs are synthetic/virtual observations only.
