@@ -28,6 +28,10 @@ marked point-process likelihood.
 - A deterministic rate-matched event/frame comparison that gives both encodings
   equal update counts, reports zero-order-hold trace RMSE and byte counts under
   explicit record-size assumptions, and leaves physical energy unestimated.
+- Calibration profile coverage checks that bind a calibration receipt to the
+  exact instrument, firmware profile, optical channel and environmental profile,
+  and require the complete acquisition interval to fit inside the calibration
+  validity interval. Signature authentication remains external.
 
 ## Fail-closed invariants
 
@@ -144,8 +148,34 @@ sample intervals; it is not a universal event-camera activity coefficient.
 The first 38 tests passed focused GitHub Actions on 2026-12-16:
 https://github.com/Luminous-Dynamics/mycelix/actions/runs/49762285274
 
-Five additional tests exercise rate-matched update counts, the uniform sampling
-schedule, encoded-byte accounting, single-sample rate undefinedness and
-undersampled multi-crossing rejection. Those additions bring the suite to 43
-authored tests; they require a new focused run before being described as
-verified.
+Five rate-match tests and ten calibration-profile tests bring the suite to 53
+authored tests. Those new tests exercise equal-update counts, uniform frame
+selection, encoded-byte accounting, single-sample undefined rates,
+undersampled multiple crossings, calibration/device/profile mismatch, stale
+and future-dated acquisition intervals, half-open validity boundaries and
+invalid profile identity. They require a new focused run before being described
+as verified.
+
+## Calibration-to-acquisition binding
+
+The calibration module checks that an already verified calibration manifest
+matches the instrument, firmware, optical channel and environmental profile
+used for an acquisition. It also checks that the full half-open acquisition
+interval is contained in the calibration validity interval. This makes stale,
+future-dated, wrong-device and wrong-channel calibration use explicit contract
+failures.
+
+The function is not a signature verifier and does not establish that the
+calibration standard, sensor response or residual envelope is physically valid.
+It must be called only after the independent Mycelix evidence verifier has
+authenticated the calibration receipt and its source digests. A successful
+metadata check must never be described as physical calibration qualification
+by itself.
+
+## Rate-matched comparator boundary
+
+The E93 comparator forces equal update counts but uses caller-supplied record
+sizes for event and frame records. It reports encoded bytes separately, because
+equal update counts do not imply equal communication budget. It has no measured
+camera transport format and does not estimate photons, electrical power or
+wall-plug energy.
