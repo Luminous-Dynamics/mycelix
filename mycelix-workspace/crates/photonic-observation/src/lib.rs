@@ -11,6 +11,13 @@
 
 #![forbid(unsafe_code)]
 
+pub mod virtual_event;
+
+pub use virtual_event::{
+    LogIntensityAnchor, LogIntensitySample, VirtualEvent, VirtualEventError,
+    VirtualEventization, virtual_eventize,
+};
+
 /// Event polarity under the conventional log-intensity increment sign convention.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Polarity {
