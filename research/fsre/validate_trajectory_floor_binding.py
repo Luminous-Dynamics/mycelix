@@ -171,6 +171,15 @@ def _validate_report(report: dict[str, str], binding: dict[str, Any], manifest: 
                 raise ContractError("UNOBSERVED_SAFE_RECOVERY_FIELDS_INCONSISTENT")
         else:
             raise ContractError("UNSUPPORTED_RECOVERY_STATUS")
+        if safe_recovery is not None and not (start <= safe_recovery < end):
+            raise ContractError("SAFE_RECOVERY_OUTSIDE_DECLARED_INTERVAL")
+        if full_recovery is not None:
+            if safe_recovery is None or full_recovery < safe_recovery or not (start <= full_recovery < end):
+                raise ContractError("FULL_RECOVERY_OUTSIDE_DECLARED_INTERVAL_OR_BEFORE_SAFE_RECOVERY")
+            if first_breach is None or full_elapsed != full_recovery - first_breach:
+                raise ContractError("FULL_RECOVERY_FIELDS_INCONSISTENT")
+        elif full_elapsed is not None:
+            raise ContractError("FULL_RECOVERY_DURATION_WITHOUT_RECOVERY_TIME")
     try:
         deficit = float(report["service_deficit_fraction_seconds"])
     except ValueError as exc:
