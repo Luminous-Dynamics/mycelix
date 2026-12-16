@@ -2301,6 +2301,20 @@ mod tests {
     }
 
     #[test]
+    fn malformed_environment_digest_is_rejected() {
+        let (contract, mut manifest) = fixtures();
+        manifest.environment.environment_digest = "sha256:not-a-digest".into();
+        assert!(manifest.validate_against(&contract).is_err());
+    }
+
+    #[test]
+    fn empty_environment_provenance_is_rejected() {
+        let (contract, mut manifest) = fixtures();
+        manifest.environment.tool_policy_version.clear();
+        assert!(manifest.validate_against(&contract).is_err());
+    }
+
+    #[test]
     fn challenge_fixture_deserializes_and_validates() {
         let challenge: ChallengeRequest =
             serde_json::from_str(CHALLENGE_JSON).expect("typed challenge fixture");
