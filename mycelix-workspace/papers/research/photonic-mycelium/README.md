@@ -4,12 +4,21 @@ Research-stage photonic computing work and evidence protocols for the Luminous D
 
 This directory is a research record, not a claim of deployed hardware or qualified photonic acceleration.
 
-- [E80–E83 research plan](E80-E83-research-plan.md)
-- [Benchmark and industry matrix](benchmark-and-industry-matrix.md)
+## Research cycles
 
-Architectural separation:
-- Symthaea: discovery, representation and planning.
-- Symtropy: deterministic physical models and qualification.
-- Mycelix: provenance, authorization and evidence custody.
+- [E80–E83 research plan](E80-E83-research-plan.md) — interval-censored reconstruction, lineage, blind change detection and active acquisition.
+- [E84–E87 research expansion](E84-E87-research-expansion.md) — joint sensor/channel likelihood, observability certificates, robust dual-control acquisition and physical information preservation/memory.
+- [Benchmark and industry matrix](benchmark-and-industry-matrix.md) — direct baselines, non-compensatory qualification gates and complete-system accounting.
 
-All performance targets are proposed gates until supported by independent measured hardware evidence.
+## Strategic research thesis
+
+Photonic Mycelium investigates physical information processing under incomplete observation: what was measured, what was not observable, what may have been lost, what information survived physical transformations, and when a system must request another measurement or abstain.
+
+## Architecture separation
+
+- Symthaea: discovery, representation, planning and acquisition-policy hypotheses.
+- Symtropy: deterministic optical forward models, sensor simulation, physical constraints and numerical qualification.
+- Mycelix: provenance, authorization, dataset/calibration custody, evidence receipts and independent verification.
+- Platform/compiler: selects event, frame or hybrid execution only from qualified measured device profiles.
+
+All performance targets are proposed gates until supported by independent measured hardware evidence. No SOTA advantage is claimed by the research specifications alone.
