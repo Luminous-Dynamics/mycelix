@@ -22,7 +22,7 @@ pub mod virtual_event;
 
 pub use rate_match::{
     RateMatchConfig, RateMatchError, RateMatchedComparison, compare_rate_matched,
-    uniform_frame_sample_indices,
+    uniform_frame_sample_indices, uniform_frame_sample_indices_by_time,
 };
 
 pub use virtual_event::{
