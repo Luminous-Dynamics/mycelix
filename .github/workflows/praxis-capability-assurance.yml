@@ -8,6 +8,8 @@ on:
       - "mycelix-workspace/mycelix-praxis/examples/capability-assurance/**"
       - "mycelix-workspace/mycelix-praxis/scripts/validate_capability_assurance.py"
       - "mycelix-workspace/mycelix-praxis/scripts/requirements-capability-assurance.txt"
+      - "mycelix-workspace/mycelix-praxis/Cargo.toml"
+      - "mycelix-workspace/mycelix-praxis/crates/praxis-core/**"
       - ".github/workflows/praxis-capability-assurance.yml"
   push:
     branches: [main]
@@ -37,3 +39,11 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r mycelix-workspace/mycelix-praxis/scripts/requirements-capability-assurance.txt
       - name: Validate schemas, fixtures and negative controls
         run: python mycelix-workspace/mycelix-praxis/scripts/validate_capability_assurance.py
+      - name: Set up Rust stable with rustfmt
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Check capability assurance Rust formatting
+        run: rustfmt --edition 2024 --check mycelix-workspace/mycelix-praxis/crates/praxis-core/src/capability_assurance.rs
+      - name: Run native capability assurance tests
+        run: cargo test --manifest-path mycelix-workspace/mycelix-praxis/Cargo.toml -p praxis-core capability_assurance::tests -- --nocapture
