@@ -16,9 +16,16 @@
 
 mod claims;
 mod cube;
+mod historical_access;
 
 pub use claims::{ClaimBuilder, EpistemicClaim};
 pub use cube::{
     EmpiricalLevel, EpistemicClassification, EpistemicClassificationExtended, HarmonicLevel,
     MaterialityLevel, NormativeLevel,
+};
+pub use historical_access::{
+    assess_historical_knowledge, ActorAccessKind, ActorAccessStages, AssessmentError,
+    HistoricalAssertion, HistoricalEvidenceRecord, HistoricalKnowledgeAssessment,
+    HistoricalKnowledgeQuery, KnowledgeDisposition, RecordAssessment, RecordDisposition,
+    TimeInterval, UpstreamQualification,
 };
