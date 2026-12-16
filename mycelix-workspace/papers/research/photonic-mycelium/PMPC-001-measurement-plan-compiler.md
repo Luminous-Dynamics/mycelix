@@ -73,6 +73,40 @@ Every candidate device profile must bind:
 
 A capability is one of: measured-and-qualified, measured-but-unqualified, paper-derived, simulated, assumed, or unavailable. Only capabilities meeting the plan's declared admission policy may constrain a hardware-qualified plan.
 
+
+### 3.2.1 Vendor adapter and interoperability boundary
+
+The compiler must not recreate mature event-camera SDK capabilities. Prophesee's
+Metavision stack already supplies event processing APIs, recording/playback,
+bias and ROI configuration, event-rate tools, CV/CV3D/analytics modules and
+camera calibration pipelines for event-based pattern detection, intrinsics and
+multi-camera extrinsics. PMPC should ingest vendor outputs through versioned
+adapters and retain the original raw stream.
+
+A vendor camera geometry calibration (intrinsics/extrinsics) is not a
+photometric or polarimetric calibration. It does not by itself qualify the
+source intensity, per-pixel ON/OFF contrast thresholds, refractory behavior,
+temporal transfer function, retarder/analyzer angles, absolute intensity scale
+or Mueller model.
+
+A vendor adapter should preserve:
+- SDK version, camera plugin/driver version and firmware.
+- Device identity, sensor mode, bias values, ROI/masks and event-signal
+  processing chain.
+- Raw event-file digest before filtering or time-surface conversion.
+- Every event filter, rate controller, frame-generation operation and
+  configuration digest applied after acquisition.
+- Intrinsic/extrinsic calibration outputs with source capture and calibration
+  receipt digests.
+- Sensor-specific threshold, temporal-response and refractory calibration as
+  separate metrology artifacts.
+
+The Mycelix evidence layer verifies the provenance chain. Symtropy independently
+qualifies the sensor/optical model. PMPC consumes the qualified profile and
+chooses a task-specific measurement plan. Vendor SDK outputs are valuable
+evidence inputs, not automatic proof that a polarimetric or physical inference
+claim is valid.
+
 ### 3.3 Calibration bundle
 
 A calibration bundle must be tied to instrument, firmware, optical path, source/analyzer configuration and environment. It contains:
