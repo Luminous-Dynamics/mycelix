@@ -8,6 +8,7 @@
     "schemaVersion",
     "manifestId",
     "assessmentContractDigest",
+    "environment",
     "attemptId",
     "subjectPseudonym",
     "artifacts",
@@ -339,6 +340,54 @@
           "environment_record",
           "authorization_record"
         ]
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environmentId",
+        "runtimeProfile",
+        "environmentDigest",
+        "blueprintId",
+        "blueprintVersion",
+        "blueprintDigest",
+        "taskVersion",
+        "toolPolicyVersion"
+      ],
+      "properties": {
+        "environmentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtimeProfile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environmentDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "blueprintId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blueprintVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blueprintDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "taskVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolPolicyVersion": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     }
   }
