@@ -121,11 +121,18 @@ is intended to trigger a fresh focused workflow on the current branch head.
 ## Virtual eventization scope
 
 The virtual eventization function is a deterministic ideal offline oracle for
-high-rate log-intensity traces. It preserves the first source sample as an
-absolute anchor and bounds a threshold crossing between the last known
-sub-threshold source sample and the first source sample that observes the
-crossing. It rejects multiple unresolved crossings within one source-sample
-interval.
+high-rate log-intensity traces. It preserves the first source sample as a
+trace-domain reference anchor and bounds a threshold crossing between the last
+known sub-threshold source sample and the first source sample that observes the
+crossing. This anchor is not independent absolute-irradiance calibration; a
+physical scale claim requires a separately qualified standard, keyframe or
+monitor measurement. The oracle rejects multiple unresolved crossings within
+one source-sample interval.
+
+The oracle only sees the supplied samples. An excursion that crosses a threshold
+and returns below it entirely between two source samples is unobservable to this
+algorithm and will be missed. Source capture bandwidth and sampling density must
+be sufficient for the event rates under study.
 
 It does not simulate a real event sensor. In particular, it does not include
 refractory suppression, analog low-pass response, shot/read noise, pixel
