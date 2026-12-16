@@ -520,3 +520,13 @@ A separate Symthaea workstream, [QARCH-001](https://github.com/Luminous-Dynamics
 E83/E86 should ultimately feed a measurement-plan compiler rather than remain isolated adaptive-acquisition algorithms. The proposal is documented in [PMPC-001](PMPC-001-measurement-plan-compiler.md). It compiles an inference request, measured device capability profile and qualified calibration bundle into an observable, safe measurement plan with explicit event/frame/hybrid alternatives, a non-compensatory cost vector and run-time fallback/abstention policy.
 
 PMPC-001 is not implemented. The compiler must remain on the classical optical-sensing boundary; Symthaea QARCH-001 is a separate quantum-photonics architecture programme with different physical models and benchmarks.
+
+## E93 — rate-matched event/frame crossover
+
+A new benchmark protocol is specified in [E93](E93-rate-matched-event-frame-crossover.md). It evaluates event-only, frame-only and hybrid acquisition across sparse/intermittent and dense/broadband scene activity at matched update count, matched communication bytes and matched physical budget.
+
+This is motivated by two recent measurement-science results: the August 2026 recommendation to use virtual eventization and matched-rate comparisons, and the December 10, 2026 activity-dependent event-camera throughput analysis. The latter estimates an event-streaming advantage only within a sparsity-dependent operating envelope under its illustrative hardware assumptions; it explicitly does not establish accuracy or spatial-resolution superiority.
+
+The sensor model should now include measured temporal transfer and refractory behavior, not only ideal ON/OFF thresholds. A September 2026 EVK4 calibration study reports ON threshold 5–190%, OFF threshold 5–65%, refractory 12–480 μs and low-pass corner frequency 1–11 kHz for its studied profile. Those are measured EVK4-specific ranges, not universal defaults. The JRC 2025 sensor campaign additionally reports event-drop behavior for some high-speed settings.
+
+E93 is a protocol only. No event/frame crossover, hardware energy reduction or physical performance gain has been measured by this workstream.
