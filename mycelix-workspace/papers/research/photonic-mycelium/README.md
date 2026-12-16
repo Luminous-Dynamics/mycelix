@@ -42,3 +42,4 @@ pull-request or main-branch events; its presence is not itself a test result.
 - [Symthaea PEK integration contract](SYMTHAEA-PEK-INTEGRATION.md) — maps existing synthetic PEK E80–E92 work to Mycelix provenance, calibration custody, observation-integrity and verification responsibilities.
 
 - [PMPC-001 measurement-plan compiler](PMPC-001-measurement-plan-compiler.md) — proposed observability-aware compiler for classical optical measurement plans, fail-closed admission and runtime evidence.
+- [E93 rate-matched event/frame crossover](E93-rate-matched-event-frame-crossover.md) — virtual eventization, measured sensor profiles, matched update/byte/physical budgets and event/frame/hybrid operating-envelope evaluation.
