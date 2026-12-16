@@ -103,3 +103,10 @@ Targets are deliberately stringent and may prove infeasible. Failure is informat
 - A calibrated threshold map or refractory measurement already present in Event Ellipsometer is not a new capability.
 - A host packet counter cannot prove analog sensor event-generation completeness.
 - A learned prior's reconstruction of lost information is not physical information preservation.
+
+## Reproduction reference lock and source-code rights
+
+The Event Ellipsometer default-branch HEAD inspected on 2026-12-16 was `0bcdcb741c29d79d79c1f0d8a41cb82c31ac1133`:
+https://github.com/elerac/EventEllipsometer/commit/0bcdcb741c29d79d79c1f0d8a41cb82c31ac1133
+
+Record this exact revision in the run manifest and re-check the upstream head before every reproduction. The inspected recursive upstream tree contained no repository-root LICENSE, COPYING or NOTICE file. Do not copy or redistribute upstream source code into Mycelix without establishing the applicable license or obtaining permission. Reproduce the published algorithm independently where appropriate, preserve attribution, and keep source-code permissions separate from the Zenodo dataset license and terms.
