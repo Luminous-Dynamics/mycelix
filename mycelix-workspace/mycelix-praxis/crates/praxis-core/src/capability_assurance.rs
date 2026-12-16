@@ -179,7 +179,7 @@ pub enum MappingReviewStatus {
 pub struct AssessmentFramework {
     pub id: String,
     pub version: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub uri: Option<String>,
 }
 
@@ -191,7 +191,7 @@ pub struct ExternalCompetencyMapping {
     pub concept: String,
     pub mapping_method: ExternalMappingMethod,
     pub review_status: MappingReviewStatus,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reviewer_reference: Option<String>,
 }
 
@@ -241,7 +241,7 @@ pub struct AiAssessmentPolicy {
 pub struct IdentityAssuranceRequirement {
     pub method: IdentityMethod,
     pub limitations: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evidence_reference: Option<String>,
 }
 
@@ -258,7 +258,7 @@ pub struct ExecutionControlRequirement {
 pub struct AssessorRequirements {
     pub minimum_qualification: String,
     pub independence: AssessorIndependence,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub conflict_policy: Option<String>,
 }
 
@@ -444,6 +444,12 @@ impl AssessmentContract {
             if !scenario_ids.insert(family.id.as_str()) {
                 return Err("scenario family identifiers must be unique".into());
             }
+            require_nonempty(&family.blueprint_version, "scenario blueprint version")?;
+            if !["foundation", "operational", "advanced", "expert"]
+                .contains(&family.difficulty_band.as_str())
+            {
+                return Err(format!("scenario family {} has an unsupported difficulty band", family.id));
+            }
             if family.assessed_criterion_ids.is_empty() {
                 return Err(format!(
                     "scenario family {} has no assessed criteria",
@@ -492,6 +498,23 @@ impl AssessmentContract {
                 }
             }
         }
+        if self.ai_policy.permissions.len() < 2 {
+            return Err("assessment requires at least two explicit tool permission rules".into());
+        }
+        let generative_ai = self
+            .ai_policy
+            .permissions
+            .iter()
+            .find(|rule| rule.tool == AiTool::GenerativeAi)
+            .ok_or_else(|| "assessment requires an explicit generative AI permission".to_string())?;
+        if self.ai_policy.mode != AiMode::IndependentDemonstration
+            && generative_ai.permission == ToolPermission::Prohibited
+        {
+            return Err("open intelligence and AI collaboration modes cannot prohibit generative AI".into());
+        }
+        if self.ai_policy.candidate_notice.chars().count() < 20 {
+            return Err("assessment candidate notice must contain at least 20 characters".into());
+        }
         if !tools.contains(&AiTool::AssistiveTechnology) {
             return Err("assistive technology requires an explicit permission".into());
         }
@@ -529,6 +552,24 @@ impl AssessmentContract {
         if self.privacy.public_raw_evidence {
             return Err("raw assessment evidence cannot be public".into());
         }
+        if ![
+            "learner_controlled_private_store",
+            "issuer_access_controlled_store",
+            "independent_evidence_custodian",
+        ]
+        .contains(&self.privacy.raw_evidence_storage.as_str())
+        {
+            return Err("unsupported raw evidence storage scope".into());
+        }
+        require_nonempty(&self.privacy.retention_policy, "evidence retention policy")?;
+        if self.privacy.candidate_disclosure != "purpose_limited_and_learner_authorized" {
+            return Err("candidate evidence disclosure must be purpose-limited and holder-authorized".into());
+        }
+        require_nonempty(
+            &self.assessor_requirements.minimum_qualification,
+            "minimum assessor qualification",
+        )?;
+        require_nonempty(&self.execution_control.limitations, "execution limitations")?;
         Ok(())
     }
 }
@@ -541,7 +582,7 @@ pub struct EvidenceArtifact {
     pub digest: String,
     pub storage_scope: EvidenceStorageScope,
     pub captured_at: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
 }
 
@@ -555,7 +596,7 @@ pub struct CriterionResult {
     pub critical: bool,
     pub critical_gate_passed: bool,
     pub evidence_artifact_ids: Vec<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub assessor_rationale: Option<String>,
 }
 
@@ -575,7 +616,7 @@ pub struct ManifestDecision {
     pub outcome: AssessmentOutcome,
     pub issued_as_capability_claim: bool,
     pub human_review_completed: bool,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub appeal_reference: Option<String>,
 }
 
@@ -585,9 +626,9 @@ pub struct ManifestIntegrity {
     pub digest_algorithm: String,
     pub canonicalization: String,
     pub manifest_digest: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signature_reference: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub securing_mechanism: Option<String>,
 }
 
@@ -604,7 +645,7 @@ pub struct ManifestPrivacy {
 pub struct ObservedIdentityAssurance {
     pub method: IdentityMethod,
     pub limitations: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evidence_reference: Option<String>,
 }
 
@@ -645,9 +686,7 @@ impl EvidenceManifest {
         require_nonempty(&self.manifest_id, "manifest id")?;
         require_nonempty(&self.attempt_id, "attempt id")?;
         require_nonempty(&self.subject_pseudonym, "subject pseudonym")?;
-        if !self.assessment_contract_digest.starts_with("sha256:")
-            || self.assessment_contract_digest.len() != 71
-        {
+        if !is_sha256_reference(&self.assessment_contract_digest) {
             return Err("assessment contract digest must be a SHA-256 digest reference".into());
         }
         if self.decision.issued_as_capability_claim {
@@ -679,13 +718,24 @@ impl EvidenceManifest {
         }
         for artifact in &self.artifacts {
             require_nonempty(&artifact.id, "evidence artifact id")?;
-            if !artifact.digest.starts_with("sha256:") || artifact.digest.len() != 71 {
+            if !is_sha256_reference(&artifact.digest) {
                 return Err(format!(
                     "artifact {} has an invalid digest reference",
                     artifact.id
                 ));
             }
+            parse_time(&artifact.captured_at, "artifact capturedAt")?;
         }
+
+        if self.integrity.digest_algorithm != "sha-256" {
+            return Err("evidence manifest digest algorithm must be sha-256".into());
+        }
+        require_nonempty(&self.integrity.canonicalization, "manifest canonicalization")?;
+        if !is_sha256_reference(&self.integrity.manifest_digest) {
+            return Err("manifest digest must be a lowercase SHA-256 reference".into());
+        }
+        require_nonempty(&self.identity_assurance.limitations, "identity assurance limitations")?;
+        require_nonempty(&self.execution_control.limitations, "execution control limitations")?;
 
         let rubric: std::collections::BTreeMap<&str, &RubricCriterion> = contract
             .rubric_criteria
@@ -815,7 +865,7 @@ impl EvidenceManifest {
             self.evidence_kinds_observed.iter().copied().collect();
         if declared_kinds.len() != self.evidence_kinds_observed.len()
             || declared_kinds.len() < 2
-            || !declared_kinds.is_subset(&actual_kinds)
+            || declared_kinds != actual_kinds
         {
             return Err("evidence kinds must be unique, observed, and triangulated across at least two kinds".into());
         }
@@ -831,10 +881,21 @@ impl EvidenceManifest {
             );
         }
         require_nonempty(&self.assessor.assessor_id, "assessor id")?;
+        require_nonempty(
+            &self.assessor.scheme_authority_reference,
+            "assessor scheme authority reference",
+        )?;
         if self.assessor.role == AssessorRole::Instructor
             && self.assessor.independence != AssessorIndependence::SameInstructorWithReview
         {
             return Err("instructor role and assessor independence declaration conflict".into());
+        }
+        if matches!(
+            self.assessor.role,
+            AssessorRole::IndependentAssessor | AssessorRole::ExternalAssessor
+        ) && self.assessor.independence == AssessorIndependence::SameInstructorWithReview
+        {
+            return Err("independent assessor role conflicts with non-independent status".into());
         }
         if self.assessor.role == AssessorRole::TwoStagePanel
             && self.assessor.independence != AssessorIndependence::IndependentTwoStage
@@ -1150,6 +1211,16 @@ fn issuance_holds(
     holds
 }
 
+fn is_sha256_reference(value: &str) -> bool {
+    let Some(hex) = value.strip_prefix("sha256:") else {
+        return false;
+    };
+    hex.len() == 64
+        && hex
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
 fn require_nonempty(value: &str, label: &str) -> Result<(), String> {
     if value.trim().is_empty() {
         Err(format!("{label} must not be empty"))
@@ -1219,15 +1290,15 @@ pub struct ChallengeRequester {
 pub struct HolderAuthorization {
     pub status: HolderAuthorizationStatus,
     pub requested_at: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub authorized_at: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub authorization_artifact_id: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub declined_at: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decline_reason: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub withdrawn_at: Option<String>,
 }
 
@@ -1381,7 +1452,10 @@ impl ChallengeRequest {
                     .decline_reason
                     .as_deref()
                     .ok_or_else(|| "declined challenge requires declineReason".to_string())?;
-                parse_time(declined_at, "declinedAt")?;
+                let declined_at = parse_time(declined_at, "declinedAt")?;
+                if declined_at < requested_at || declined_at >= expires_at {
+                    return Err("decline timestamp is outside the challenge validity window".into());
+                }
                 require_nonempty(reason, "decline reason")?;
                 if self.holder_authorization.authorized_at.is_some()
                     || self
@@ -1399,7 +1473,10 @@ impl ChallengeRequest {
                     .withdrawn_at
                     .as_deref()
                     .ok_or_else(|| "withdrawn challenge requires withdrawnAt".to_string())?;
-                parse_time(withdrawn_at, "withdrawnAt")?;
+                let withdrawn_at = parse_time(withdrawn_at, "withdrawnAt")?;
+                if withdrawn_at < requested_at || withdrawn_at >= expires_at {
+                    return Err("withdrawal timestamp is outside the challenge validity window".into());
+                }
                 if self.holder_authorization.authorized_at.is_some()
                     || self
                         .holder_authorization
@@ -1457,6 +1534,61 @@ mod tests {
         manifest
             .validate_against(&contract)
             .expect("manifest cross-document invariants");
+    }
+
+    #[test]
+    fn typed_contracts_round_trip_without_serializing_absent_optional_fields_as_null() {
+        let (contract, manifest) = fixtures();
+        let challenge: ChallengeRequest =
+            serde_json::from_str(CHALLENGE_JSON).expect("typed challenge fixture");
+
+        let contract_value = serde_json::to_value(&contract).expect("serialize contract");
+        let manifest_value = serde_json::to_value(&manifest).expect("serialize manifest");
+        let challenge_value = serde_json::to_value(&challenge).expect("serialize challenge");
+
+        fn contains_null(value: &serde_json::Value) -> bool {
+            match value {
+                serde_json::Value::Null => true,
+                serde_json::Value::Array(items) => items.iter().any(contains_null),
+                serde_json::Value::Object(items) => items.values().any(contains_null),
+                _ => false,
+            }
+        }
+
+        assert!(!contains_null(&contract_value));
+        assert!(!contains_null(&manifest_value));
+        assert!(!contains_null(&challenge_value));
+        assert_eq!(
+            serde_json::from_value::<AssessmentContract>(contract_value).unwrap(),
+            contract
+        );
+        assert_eq!(
+            serde_json::from_value::<EvidenceManifest>(manifest_value).unwrap(),
+            manifest
+        );
+        assert_eq!(
+            serde_json::from_value::<ChallengeRequest>(challenge_value).unwrap(),
+            challenge
+        );
+    }
+
+    #[test]
+    fn strict_contract_deserialization_rejects_unknown_top_level_fields() {
+        let mut value: serde_json::Value = serde_json::from_str(CONTRACT_JSON).unwrap();
+        value["unexpectedTrustScore"] = serde_json::json!(1.0);
+        assert!(serde_json::from_value::<AssessmentContract>(value).is_err());
+    }
+
+    #[test]
+    fn challenge_decline_after_expiry_is_rejected() {
+        let mut challenge: ChallengeRequest =
+            serde_json::from_str(CHALLENGE_JSON).expect("typed challenge fixture");
+        challenge.holder_authorization.status = HolderAuthorizationStatus::Declined;
+        challenge.holder_authorization.authorized_at = None;
+        challenge.holder_authorization.authorization_artifact_id = None;
+        challenge.holder_authorization.declined_at = Some("2027-02-01T10:00:00Z".into());
+        challenge.holder_authorization.decline_reason = Some("Declined after expiry".into());
+        assert!(challenge.validate().is_err());
     }
 
     #[test]
