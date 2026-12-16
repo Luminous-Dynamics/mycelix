@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.luminousdynamics.org/mycelix/productive-asset-interest-reference-v0.schema.json",
+  "$id": "urn:mycelix:schema:productive-asset-interest-reference-v0",
   "title": "Mycelix Productive Asset Interest Reference V0",
   "description": "Non-authoritative, reference-only composition of distinct asset rights. Structural validity does not establish title, beneficial ownership, consent, legal effect, or truth.",
   "type": "object",
