@@ -10,7 +10,7 @@
 //! caller-supplied key; it does not establish that key's authority or
 //! independence. Credential issuance remains a separate, held boundary.
 
-use base64::{engine::general_purpose::STANDARD as BASE64_STANDARD, Engine as _};
+use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -126,7 +126,9 @@ impl HostLaunchPolicyV1 {
             || !self.require_read_only_store_image
             || !self.prohibit_host_nix_store_mount
         {
-            return Err("offline pilot launch policy cannot weaken a required isolation invariant".into());
+            return Err(
+                "offline pilot launch policy cannot weaken a required isolation invariant".into(),
+            );
         }
         if self.require_no_network_devices && !observation.network_devices.is_empty() {
             return Err("host launch includes a prohibited network device".into());
@@ -169,7 +171,10 @@ impl ObservationArtifactV1 {
         require_nonempty(&self.artifact_id, "artifact id")?;
         require_nonempty(&self.schema_version, "artifact schema version")?;
         if self.attempt_nonce != expected_nonce {
-            return Err(format!("artifact {} is bound to a different attempt nonce", self.artifact_id));
+            return Err(format!(
+                "artifact {} is bound to a different attempt nonce",
+                self.artifact_id
+            ));
         }
         validate_sha256(&self.content_digest_sha256, "artifact content digest")?;
         let valid_pair = matches!(
@@ -178,7 +183,10 @@ impl ObservationArtifactV1 {
                 | (ProducerDomain::Host, CaptureMethod::QmpQuery)
                 | (ProducerDomain::Host, CaptureMethod::SerialControlChannel)
                 | (ProducerDomain::Guest, CaptureMethod::GuestValidator)
-                | (ProducerDomain::Candidate, CaptureMethod::CandidateSubmission)
+                | (
+                    ProducerDomain::Candidate,
+                    CaptureMethod::CandidateSubmission
+                )
                 | (ProducerDomain::Assessor, CaptureMethod::HumanAssessorRecord)
         );
         if !valid_pair {
@@ -289,8 +297,14 @@ impl PraxisAttemptReceiptV1 {
         ] {
             require_nonempty(value, label)?;
         }
-        validate_sha256(&self.environment.environment_digest_sha256, "environment digest")?;
-        validate_sha256(&self.environment.blueprint_digest_sha256, "blueprint digest")?;
+        validate_sha256(
+            &self.environment.environment_digest_sha256,
+            "environment digest",
+        )?;
+        validate_sha256(
+            &self.environment.blueprint_digest_sha256,
+            "blueprint digest",
+        )?;
 
         require_nonempty(&self.host_launch.qemu_binary, "QEMU binary")?;
         require_nonempty(&self.host_launch.qemu_version, "QEMU version")?;
@@ -316,7 +330,9 @@ impl PraxisAttemptReceiptV1 {
         }
 
         if self.events.len() < 2 {
-            return Err("attempt receipt must contain a prepared event and a terminal event".into());
+            return Err(
+                "attempt receipt must contain a prepared event and a terminal event".into(),
+            );
         }
         let mut previous_digest: Option<String> = None;
         let mut previous_monotonic_ns: Option<u64> = None;
@@ -394,7 +410,9 @@ impl PraxisAttemptReceiptV1 {
                     || states.len() < 2
                     || states[..states.len() - 1] != normal[..states.len() - 1]
                 {
-                    return Err("invalidated receipt must terminate a valid lifecycle prefix".into());
+                    return Err(
+                        "invalidated receipt must terminate a valid lifecycle prefix".into(),
+                    );
                 }
             }
             _ => {}
@@ -486,8 +504,8 @@ impl PraxisAttemptReceiptV1 {
 }
 
 fn hash_domain_separated<T: Serialize>(domain: &[u8], value: &T) -> Result<String, String> {
-    let encoded =
-        serde_json::to_vec(value).map_err(|error| format!("could not encode signed value: {error}"))?;
+    let encoded = serde_json::to_vec(value)
+        .map_err(|error| format!("could not encode signed value: {error}"))?;
     let mut hasher = Sha256::new();
     hasher.update(domain);
     hasher.update(encoded);
@@ -689,7 +707,9 @@ mod tests {
         value.validate().expect("valid structure");
         let signing_key = SigningKey::from_bytes(&[7u8; 32]);
         let verifying_key = signing_key.verifying_key();
-        value.sign("pilot-supervisor-key-v1", &signing_key).expect("sign");
+        value
+            .sign("pilot-supervisor-key-v1", &signing_key)
+            .expect("sign");
         value
             .verify_signature("pilot-supervisor-key-v1", &verifying_key)
             .expect("valid signature");
@@ -698,7 +718,10 @@ mod tests {
     #[test]
     fn receipt_rejects_network_device_even_when_other_fields_are_safe() {
         let mut value = receipt();
-        value.host_launch.network_devices.push("virtio-net-pci".into());
+        value
+            .host_launch
+            .network_devices
+            .push("virtio-net-pci".into());
         assert!(value.validate().unwrap_err().contains("network device"));
     }
 
@@ -712,7 +735,10 @@ mod tests {
     #[test]
     fn receipt_rejects_forwarded_port() {
         let mut value = receipt();
-        value.host_launch.forwarded_ports.push("127.0.0.1:2222".into());
+        value
+            .host_launch
+            .forwarded_ports
+            .push("127.0.0.1:2222".into());
         assert!(value.validate().unwrap_err().contains("forwarded port"));
     }
 
@@ -727,17 +753,24 @@ mod tests {
     fn receipt_rejects_artifact_nonce_replay() {
         let mut value = receipt();
         value.artifacts[0].attempt_nonce = "f".repeat(64);
-        assert!(value.validate().unwrap_err().contains("different attempt nonce"));
+        assert!(
+            value
+                .validate()
+                .unwrap_err()
+                .contains("different attempt nonce")
+        );
     }
 
     #[test]
     fn receipt_rejects_event_digest_tampering() {
         let mut value = receipt();
         value.events[3].payload.state = AttemptState::Observed;
-        assert!(value
-            .validate()
-            .unwrap_err()
-            .contains("reference every declared artifact"));
+        assert!(
+            value
+                .validate()
+                .unwrap_err()
+                .contains("event digest")
+        );
     }
 
     #[test]
@@ -766,7 +799,12 @@ mod tests {
         let mut value = receipt();
         value.events[6].payload.artifact_ids.pop();
         value.events[6] = AttemptEventV1::from_payload(value.events[6].payload.clone()).unwrap();
-        assert!(value.validate().unwrap_err().contains("event digest"));
+        assert!(
+            value
+                .validate()
+                .unwrap_err()
+                .contains("reference every declared artifact")
+        );
     }
 
     #[test]
@@ -775,10 +813,12 @@ mod tests {
         let signing_key = SigningKey::from_bytes(&[9u8; 32]);
         value.sign("pilot-supervisor-key-v1", &signing_key).unwrap();
         value.host_launch.vcpu_count += 1;
-        assert!(value
-            .verify_signature("pilot-supervisor-key-v1", &signing_key.verifying_key())
-            .unwrap_err()
-            .contains("signature verification failed"));
+        assert!(
+            value
+                .verify_signature("pilot-supervisor-key-v1", &signing_key.verifying_key())
+                .unwrap_err()
+                .contains("signature verification failed")
+        );
     }
 
     #[test]
@@ -786,10 +826,12 @@ mod tests {
         let mut value = receipt();
         let signing_key = SigningKey::from_bytes(&[11u8; 32]);
         value.sign("pilot-supervisor-key-v1", &signing_key).unwrap();
-        assert!(value
-            .verify_signature("different-key", &signing_key.verifying_key())
-            .unwrap_err()
-            .contains("key id"));
+        assert!(
+            value
+                .verify_signature("different-key", &signing_key.verifying_key())
+                .unwrap_err()
+                .contains("key id")
+        );
     }
 
     #[test]
