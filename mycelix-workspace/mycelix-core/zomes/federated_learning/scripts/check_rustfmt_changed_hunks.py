@@ -34,7 +34,8 @@ def changed_rust_files(base: str, head: str) -> list[str]:
         "diff",
         "--name-only",
         "--diff-filter=ACMRT",
-        f"{base}...{head}",
+        base,
+        head,
         "--",
         "*.rs",
     )
