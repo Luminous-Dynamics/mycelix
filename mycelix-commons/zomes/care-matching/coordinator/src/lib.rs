@@ -78,7 +78,6 @@ pub struct ServiceRequest {
     pub created_at: Timestamp,
 }
 
-
 /// Non-compensatory screening outcome. This deliberately does not produce a
 /// scalar score or claim that a provider is safe, available, or suitable.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -139,9 +138,9 @@ pub struct AssessOfferForRequestInput {
 pub fn assess_offer_for_request(
     input: AssessOfferForRequestInput,
 ) -> ExternResult<CandidateAssessment> {
-    let request_record = get(input.request_hash, GetOptions::default())?.ok_or(
-        wasm_error!(WasmErrorInner::Guest("Request not found".into())),
-    )?;
+    let request_record = get(input.request_hash, GetOptions::default())?.ok_or(wasm_error!(
+        WasmErrorInner::Guest("Request not found".into()),
+    ))?;
     let request: ServiceRequest = request_record
         .entry()
         .to_app_option()
@@ -150,9 +149,9 @@ pub fn assess_offer_for_request(
             "Invalid request entry".into()
         )))?;
 
-    let offer_record = get(input.offer_hash, GetOptions::default())?.ok_or(
-        wasm_error!(WasmErrorInner::Guest("Offer not found".into())),
-    )?;
+    let offer_record = get(input.offer_hash, GetOptions::default())?.ok_or(wasm_error!(
+        WasmErrorInner::Guest("Offer not found".into()),
+    ))?;
     let offer: ServiceOffer = offer_record
         .entry()
         .to_app_option()
@@ -1218,7 +1217,11 @@ mod tests {
         request.open = false;
         let result = assess_candidate(&offer, &request);
         assert_eq!(result.disposition, CandidateDisposition::Excluded);
-        assert!(result.exclusions.contains(&CandidateExclusionReason::RequestClosed));
+        assert!(
+            result
+                .exclusions
+                .contains(&CandidateExclusionReason::RequestClosed)
+        );
     }
 
     #[test]
@@ -1228,7 +1231,11 @@ mod tests {
         let request = make_request(ServiceCategory::Childcare, "North", "weekdays", 4.0);
         let result = assess_candidate(&offer, &request);
         assert_eq!(result.disposition, CandidateDisposition::Excluded);
-        assert!(result.exclusions.contains(&CandidateExclusionReason::OfferInactive));
+        assert!(
+            result
+                .exclusions
+                .contains(&CandidateExclusionReason::OfferInactive)
+        );
     }
 
     #[test]
@@ -1237,7 +1244,11 @@ mod tests {
         let request = make_request(ServiceCategory::Cooking, "North", "weekdays", 4.0);
         let result = assess_candidate(&offer, &request);
         assert_eq!(result.disposition, CandidateDisposition::Excluded);
-        assert!(result.exclusions.contains(&CandidateExclusionReason::CategoryMismatch));
+        assert!(
+            result
+                .exclusions
+                .contains(&CandidateExclusionReason::CategoryMismatch)
+        );
     }
 
     #[test]
@@ -1248,7 +1259,11 @@ mod tests {
         request.open = true;
         let result = assess_candidate(&offer, &request);
         assert_eq!(result.disposition, CandidateDisposition::Excluded);
-        assert!(result.exclusions.contains(&CandidateExclusionReason::SameAgent));
+        assert!(
+            result
+                .exclusions
+                .contains(&CandidateExclusionReason::SameAgent)
+        );
     }
 
     #[test]
@@ -1257,11 +1272,19 @@ mod tests {
         let request = make_request(ServiceCategory::Childcare, "North", "weekdays", 4.0);
         let result = assess_candidate(&offer, &request);
         assert_eq!(result.disposition, CandidateDisposition::Excluded);
-        assert!(result.exclusions.contains(&CandidateExclusionReason::InvalidOfferedHours));
+        assert!(
+            result
+                .exclusions
+                .contains(&CandidateExclusionReason::InvalidOfferedHours)
+        );
 
         offer.hours_available = 0.0;
         let result = assess_candidate(&offer, &request);
-        assert!(result.exclusions.contains(&CandidateExclusionReason::InvalidOfferedHours));
+        assert!(
+            result
+                .exclusions
+                .contains(&CandidateExclusionReason::InvalidOfferedHours)
+        );
     }
 
     #[test]
@@ -1269,7 +1292,10 @@ mod tests {
         let offer = make_offer(ServiceCategory::Childcare, "North", "weekdays", 3.0);
         let request = make_request(ServiceCategory::Childcare, "North", "weekdays", 5.0);
         let result = assess_candidate(&offer, &request);
-        assert_eq!(result.disposition, CandidateDisposition::RequiresHumanReview);
+        assert_eq!(
+            result.disposition,
+            CandidateDisposition::RequiresHumanReview
+        );
         assert!((result.capacity_shortfall_hours - 2.0).abs() < f32::EPSILON);
         assert!(result.review_requirements.contains(
             &CandidateReviewRequirement::CapacityShortfallAcceptance
@@ -1281,19 +1307,30 @@ mod tests {
         let offer = make_offer(ServiceCategory::Childcare, "same string", "flexible", 8.0);
         let request = make_request(ServiceCategory::Childcare, "same string", "flexible", 4.0);
         let result = assess_candidate(&offer, &request);
-        assert_eq!(result.disposition, CandidateDisposition::RequiresHumanReview);
-        assert!(result.review_requirements.contains(
-            &CandidateReviewRequirement::ScheduleConfirmation
-        ));
-        assert!(result.review_requirements.contains(
-            &CandidateReviewRequirement::LocationAndTravelConfirmation
-        ));
-        assert!(result.review_requirements.contains(
-            &CandidateReviewRequirement::CredentialScopeVerification
-        ));
-        assert!(result.review_requirements.contains(
-            &CandidateReviewRequirement::SeparateRecipientAndProviderAcceptance
-        ));
+        assert_eq!(
+            result.disposition,
+            CandidateDisposition::RequiresHumanReview
+        );
+        assert!(
+            result
+                .review_requirements
+                .contains(&CandidateReviewRequirement::ScheduleConfirmation)
+        );
+        assert!(
+            result
+                .review_requirements
+                .contains(&CandidateReviewRequirement::LocationAndTravelConfirmation)
+        );
+        assert!(
+            result
+                .review_requirements
+                .contains(&CandidateReviewRequirement::CredentialScopeVerification)
+        );
+        assert!(
+            result
+                .review_requirements
+                .contains(&CandidateReviewRequirement::SeparateRecipientAndProviderAcceptance)
+        );
     }
 
     #[test]
@@ -1305,6 +1342,4 @@ mod tests {
         assert!(!json.contains("\"score\""));
         assert!(!json.contains("trust_score"));
     }
-
-
 }
