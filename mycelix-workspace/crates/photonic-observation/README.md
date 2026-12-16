@@ -28,6 +28,9 @@ marked point-process likelihood.
 - A deterministic rate-matched event/frame comparison that gives both encodings
   equal update counts, reports zero-order-hold trace RMSE and byte counts under
   explicit record-size assumptions, and leaves physical energy unestimated.
+  Uniform frame indices are selected against source timestamps, not merely array
+  positions, so irregular source sampling does not silently create a nonuniform
+  temporal baseline.
 - Calibration profile coverage checks that bind a calibration receipt to the
   exact instrument, firmware profile, optical channel and environmental profile,
   and require the complete acquisition interval to fit inside the calibration
@@ -133,9 +136,10 @@ from this oracle belong to the virtual-eventization evidence class only.
 
 The rate-match module compares the ideal virtual eventization and uniform-frame
 representations over the same high-rate scalar log-intensity trace. It matches
-the number of updates, reports each method's zero-order-hold RMSE, computes
-encoded byte totals from caller-supplied record sizes, and reports trace event
-and frame-update rates. The record sizes are assumptions supplied by the caller;
+the number of updates, places frame samples approximately uniformly in source
+time (including irregularly sampled traces), reports each method's zero-order-
+hold RMSE, computes encoded byte totals from caller-supplied record sizes, and
+reports trace event and frame-update rates. The record sizes are assumptions supplied by the caller;
 they are not asserted to match any specific camera wire protocol.
 
 The current oracle is scalar, deterministic and offline. It does not include
@@ -148,11 +152,12 @@ sample intervals; it is not a universal event-camera activity coefficient.
 The first 38 tests passed focused GitHub Actions on 2026-12-16:
 https://github.com/Luminous-Dynamics/mycelix/actions/runs/49762285274
 
-Five rate-match tests and ten calibration-profile tests bring the suite to 53
-authored tests. Those new tests exercise equal-update counts, uniform frame
-selection, encoded-byte accounting, single-sample undefined rates,
-undersampled multiple crossings, calibration/device/profile mismatch, stale
-and future-dated acquisition intervals, half-open validity boundaries and
+Five rate-match tests, ten calibration-profile tests and two time-uniform
+sampling tests bring the suite to 55 authored tests. The 17 newest tests
+exercise equal-update counts, timestamp-uniform frame selection on irregular
+source traces, encoded-byte accounting, single-sample undefined rates,
+undersampled multiple crossings, calibration/device/profile mismatch,
+not-yet-valid and expired acquisitions, half-open validity boundaries and
 invalid profile identity. They require a new focused run before being described
 as verified.
 
