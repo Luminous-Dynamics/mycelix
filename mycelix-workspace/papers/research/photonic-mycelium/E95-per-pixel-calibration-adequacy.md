@@ -110,12 +110,12 @@ ON/OFF sample insufficiency, polarity-specific residual failure, coverage
 failure, non-finite values and invalid policy.
 
 The complete 75-test suite passed focused GitHub Actions on current PR head
-`1b6fcde5d62d31c4b0817c28a7f740fef4d42d98` with Rust 1.96.0:
+`6bd7af432f13d710a378a043354a906a1642ccf8` with Rust 1.96.0:
 - `cargo fmt -- --check`: passed.
 - `cargo test --offline`: 75 passed, 0 failed.
 - Doc tests: 0 tests, successful.
 
-Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49769403540.
+Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49769785832.
 
 ## 8. Promotion status
 
