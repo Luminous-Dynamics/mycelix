@@ -26,6 +26,12 @@ validation listed in the repository README before release.
 - [Transactional Reference File Storage](TRANSACTIONAL_FILE_STORAGE.md)
 - [Legacy Claim Migration](LEGACY_MIGRATION.md)
 
+## Domain integration profiles
+
+- [Q-MAGE Materials Evidence integration](architecture/QMAGE_MATERIALS_EVIDENCE_INTEGRATION.md)
+- [Q-MAGE Materials Evidence Profile v0.1](../research/qmage/v0.1/README.md)
+- [Q-MAGE benchmark protocol](../research/qmage/v0.1/BENCHMARK_PROTOCOL.md)
+
 ## Refoundation implementation records
 
 - [Tranche 1 — Event Kernel](architecture/REFOUNDATION_TRANCHE_1_IMPLEMENTATION_2026-08-04.md)
