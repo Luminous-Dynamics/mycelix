@@ -318,9 +318,7 @@ fn validate_co_owner_shares(owner_did: &str, co_owners: &[CoOwner]) -> ValidateC
             .iter()
             .any(|previous| previous.did == co_owner.did)
         {
-            return ValidateCallbackResult::Invalid(
-                "Duplicate co-owner DID is not allowed".into(),
-            );
+            return ValidateCallbackResult::Invalid("Duplicate co-owner DID is not allowed".into());
         }
         if !co_owner.share_percentage.is_finite() {
             return ValidateCallbackResult::Invalid(
