@@ -246,9 +246,7 @@ fn validate_usage_attestation_update(
     }
 
     match (&updated.verifier_pubkey, &updated.verifier_signature) {
-        (Some(public_key), Some(signature))
-            if public_key.len() == 32 && signature.len() == 64 =>
-        {
+        (Some(public_key), Some(signature)) if public_key.len() == 32 && signature.len() == 64 => {
             ValidateCallbackResult::Valid
         }
         (Some(public_key), Some(signature)) => ValidateCallbackResult::Invalid(format!(
@@ -291,7 +289,8 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
                         original_record.entry().to_app_option()?;
                     let Some(original_att) = original_att else {
                         return Ok(ValidateCallbackResult::Invalid(
-                            "UsageAttestation update must reference an existing UsageAttestation".into(),
+                            "UsageAttestation update must reference an existing UsageAttestation"
+                                .into(),
                         ));
                     };
                     Ok(validate_usage_attestation_update(
@@ -746,12 +745,7 @@ mod tests {
         let original_author = test_action().author;
         let other_author = AgentPubKey::from_raw_36(vec![1u8; 36]);
         assert!(matches!(
-            validate_usage_attestation_update(
-                &original_author,
-                &other_author,
-                &original,
-                &updated
-            ),
+            validate_usage_attestation_update(&original_author, &other_author, &original, &updated),
             ValidateCallbackResult::Invalid(_)
         ));
     }
