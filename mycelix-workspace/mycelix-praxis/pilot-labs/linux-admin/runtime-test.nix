@@ -54,7 +54,22 @@ pkgs.testers.runNixOSTest {
     # Independent observations: endpoint payload, loopback-only listener,
     # service identity, effective systemd controls and writable-path boundary.
     machine.succeed(r"""
-      body="$(curl --fail --silent --show-error http://127.0.0.1:8080/healthz)"
+      # A systemd Type=simple unit can be active before its process has
+      # completed application-level startup. Bound the readiness wait and
+      # retain guest diagnostics if the listener never appears.
+      body=""
+      for attempt in $(seq 1 30); do
+        if body="$(curl --fail --silent http://127.0.0.1:8080/healthz 2>/run/praxis-health-curl.err)"; then
+          break
+        fi
+        sleep 1
+      done
+      if [ -z "$body" ]; then
+        systemctl status --no-pager praxis-lab-health.service >&2 || true
+        journalctl -u praxis-lab-health.service --no-pager -n 80 >&2 || true
+        cat /run/praxis-health-curl.err >&2 || true
+        exit 1
+      fi
       printf '%s' "$body" | jq -e '.service == "praxis-linux-admin-lab" and .status == "ok"'
 
       listeners="$(ss -H -ltn 'sport = :8080')"
