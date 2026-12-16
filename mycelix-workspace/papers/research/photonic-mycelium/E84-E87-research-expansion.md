@@ -465,19 +465,22 @@ This distinguishes a pixel-local threshold reference from global transport compl
 The crate contains 29 deterministic contract tests, including negative controls for refractory/saturated/unavailable sensor states, unknown calibration, uncertain clocks, transport gaps, insufficient source watermarks, timestamp quantization, per-pixel interleaving, sequence gaps and sensor restarts.
 
 On 2026-12-16, the dedicated GitHub Actions workflow ran with Rust 1.96.0
-on two successive commits:
+on three successive commits:
 - `efb68277f7675ee74f850ca3057086840aa73b97`: formatting passed; 29 tests
   passed, 0 failed. Run:
   https://github.com/Luminous-Dynamics/mycelix/actions/runs/49737666241
 - `970d6118a6140825079974303286db087d597503`: formatting passed; 29 tests
   passed, 0 failed. Run:
   https://github.com/Luminous-Dynamics/mycelix/actions/runs/49737984399
+- `0878038d44c3a5c91c97024b7c2bff30d390ff80` (PR head at that run): formatting
+  passed; 29 tests passed, 0 failed. Run:
+  https://github.com/Luminous-Dynamics/mycelix/actions/runs/49738148642
 
 The `src/lib.rs`, `tests/contracts.rs` and crate `Cargo.toml` blob
-identities on these commits are unchanged. The current branch may contain later
-documentation-only commits; no new test result is inferred for a head without
-its own run. The shared Mycelix CI jobs remain skipped for this draft PR. These
-are focused crate passes, not an overall repository CI pass.
+identities are unchanged across the three tested commits. Later documentation
+commits do not alter those Rust sources. The shared Mycelix CI jobs remain
+skipped for this draft PR. These are focused crate passes, not an overall
+repository CI pass.
 
 The package is intentionally listed in the root Mycelix Cargo workspace exclude
 set. It is located inside the repository's Mycelix workspace tree but builds as
