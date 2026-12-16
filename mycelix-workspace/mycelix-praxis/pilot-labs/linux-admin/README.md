@@ -6,7 +6,7 @@ This directory turns the Linux pilot blueprint into a declarative NixOS VM. It d
 
 ## Reproducibility
 
-The flake pins the same Nixpkgs revision already used by the Mycelix workspace lock. The VM is x86_64 Linux only.
+The flake pins the same Nixpkgs revision already used by the Mycelix workspace lock. The versioned environment profile and tool policy are recorded in `profile.json` and `tool-policy.json`. The VM is x86_64 Linux only.
 
 From this directory:
 
@@ -14,6 +14,7 @@ From this directory:
 nix flake check --show-trace
 bash scripts/check-isolation.sh
 nix build .#linux-admin-vm --no-link --print-build-logs
+python3 scripts/emit_environment_binding.py > environment-binding.json
 nix run .#linux-admin-vm
 ~~~
 
@@ -47,9 +48,11 @@ The candidate must restore service without running it as root or weakening the u
 
 - The Nix flake and VM derivation are declarative and pinned.
 - `scripts/check-isolation.sh` asserts the effective NixOS isolation options rather than relying on comments.
+- `scripts/emit_environment_binding.py` hashes the normalized Nix closure NAR/reference graph and versioned blueprint source set into the evidence-manifest binding shape.
+- The collector's JSON normalization has unit tests; CI builds the VM, emits the binding receipt, and uploads it as a 14-day artifact.
 - CI evaluates and builds the VM derivation; it does not boot the candidate environment.
 - This PR must not claim a completed VM runtime test until an isolated VM has actually booted and passed the independent acceptance checks.
-- The evidence-manifest contract requires the eventual attempt receipt to record the exact environment/runtime profile, environment digest, blueprint digest/version, task version, and tool-policy version. The current JSON fixture uses synthetic digest placeholders; a real assessor receipt must derive and independently verify these values from the built VM and source blueprint.
+- The evidence-manifest contract requires the eventual attempt receipt to record the exact environment/runtime profile, environment digest, blueprint digest/version, task version, and tool-policy version. The current JSON fixture uses synthetic digest placeholders; the CI collector now emits actual closure and source-set digests, but no candidate attempt or independently verified assessor attestation is produced.
 - This environment seed does not satisfy the full go/no-go gates in `docs/capability-assurance/linux-admin-pilot-blueprint.md`.
 
 ## Next engineering steps
