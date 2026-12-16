@@ -130,6 +130,21 @@ def main() -> int:
                     for start, end in offending
                 )
                 failures.append(f"{path}: Rustfmt would change modified lines near {rendered}")
+                current_lines = current_text.splitlines()
+                formatted_lines = formatted.splitlines()
+                matcher = SequenceMatcher(a=current_lines, b=formatted_lines, autojunk=False)
+                for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+                    if tag == "equal":
+                        continue
+                    start = max(0, i1 - 2)
+                    end = min(len(current_lines), max(i2, i1 + 1) + 2)
+                    if not any(start <= line < end for line in mask):
+                        continue
+                    print(f"FORMAT-DIFF {path}:{i1 + 1}", file=sys.stderr)
+                    for line in current_lines[start:end]:
+                        print(f"  < {line}", file=sys.stderr)
+                    for line in formatted_lines[max(0, j1 - 2):min(len(formatted_lines), max(j2, j1 + 1) + 2)]:
+                        print(f"  > {line}", file=sys.stderr)
             else:
                 print(f"PASS {path}: changed Rust hunks are rustfmt-clean")
 
