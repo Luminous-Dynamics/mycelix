@@ -15,6 +15,15 @@
         "Deploy a service",
         "Inspect state and logs",
         "Apply and verify a configuration change"
+      ],
+      "externalMappings": [
+        {
+          "framework": "ESCO",
+          "version": "1.2.1",
+          "concept": "linux-system-administration",
+          "mappingMethod": "machine_suggested",
+          "reviewStatus": "unreviewed"
+        }
       ]
     },
     {
