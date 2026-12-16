@@ -152,7 +152,6 @@ pub struct TimeExchange {
     pub notes: String,
 }
 
-
 /// Immutable proposed terms for a two-party service exchange.
 /// The ActionHash of this entry is the proposal digest accepted by both parties.
 #[hdk_entry_helper]
@@ -939,7 +938,6 @@ fn validate_create_request(
     Ok(ValidateCallbackResult::Valid)
 }
 
-
 /// Validate a proposal against both immutable listings. Its own ActionHash
 /// becomes the digest that each party must accept.
 fn validate_create_exchange_proposal(
@@ -1100,7 +1098,9 @@ fn validate_create_exchange_acceptance(
         }
     };
     Ok(validate_exchange_acceptance_fields(
-        &acceptance, &proposal, action.timestamp,
+        &acceptance,
+        &proposal,
+        action.timestamp,
     ))
 }
 
@@ -2029,7 +2029,6 @@ mod tests {
             assert_valid(validate_create_request(fake_create(), r));
         }
     }
-
 
     fn valid_exchange_proposal() -> ExchangeProposal {
         ExchangeProposal {
