@@ -1,0 +1,143 @@
+# Praxis Linux pilot — host observation and attempt receipt protocol
+
+**Status:** design proposal only. Not implemented, not a security certification, and not an assessment-ready evidence channel.
+
+## 1. Purpose
+
+The lab must distinguish four things that are easy to conflate:
+
+1. what the candidate submitted or explained;
+2. what the guest operating system reports about its own current state;
+3. what the host supervisor independently knows about the VM launch, lifecycle and evidence custody;
+4. what an authorized human assessor concludes against the versioned rubric.
+
+A digest proves that bytes have not changed relative to that digest. It does not prove who produced the bytes, whether the observed state was true, or whether the candidate authored the work. Every receipt must state its observation boundary.
+
+## 2. Trust domains and claim limits
+
+| Domain | Controls | May support | Must not be treated as |
+|---|---|---|---|
+| Candidate | Candidate-visible shell, task actions, explanations and submitted work | Work-product and explanation evidence | Independent observation or host integrity |
+| Guest OS | Guest kernel, systemd, processes, filesystems, interfaces and in-guest validator output | Guest-state observations under the stated guest-kernel trust assumption | Host attestation or proof against a guest-root adversary |
+| Host supervisor | QEMU process, launch arguments, VM lifecycle, host-side artifact storage, monotonic event order and supervisor key | Host-observed launch/device/reset/custody facts | Proof that every guest-reported fact is true |
+| Independent verifier | Receipt parsing, digest recomputation, policy comparison and chain validation | Whether receipts are internally complete and match the declared policy | Scheme accreditation, candidate identity or assessor authority |
+| Human assessor | Criterion judgement, rationale, uncertainty, accommodations and appeal record | Rubric-based interpretation of qualified evidence | Cryptographic verification or host-state attestation |
+
+The current candidate account has wheel/passwordless administration inside a disposable guest. The guest OS is therefore not an independent adversarial boundary against a malicious guest-root candidate. The first pilot is a bounded capability study, not a red-team exercise against the guest kernel or hypervisor. Any future claim that must withstand guest-root tampering requires a stronger measurement design and a separately reviewed threat model.
+
+## 3. Evidence classes
+
+### A. Host launch and lifecycle receipt
+
+Produced outside the guest by the supervisor. It should record:
+
+- attempt ID, one-time attempt nonce, monotonic sequence number and previous-event digest;
+- exact environment, blueprint, task and tool-policy digests;
+- QEMU binary/version and normalized launch-argument digest;
+- configured machine type, CPU/memory, storage devices, network devices, forwarded ports, shared-folder devices and guest-agent configuration;
+- whether the root is ephemeral and whether the guest store is a read-only image;
+- VM start, stop, reset and control-channel lifecycle outcomes;
+- supervisor build/version and host-side capture method.
+
+The host receipt is the authority for VM launch topology. A guest command such as `ip link` is not evidence that QEMU attached no network device. Likewise, static Nix evaluation proves the declared configuration, not that a particular QEMU process was actually launched with it.
+
+Do not store unnecessary host identifiers, user account data, unrelated host process lists or secrets. Host paths may be redacted from the human-readable receipt while remaining covered by an access-controlled digest.
+
+### B. Guest-state observation
+
+Produced by a pinned, read-only validator invoked through a host-controlled channel after candidate input is closed. It may report:
+
+- service state and main process identity;
+- effective systemd security properties;
+- service mount-namespace observations;
+- writable-path probes;
+- loopback health response and listener address;
+- guest-visible interface and route state;
+- relevant systemd journal excerpts and sanitized configuration state.
+
+The validator must be addressed by an immutable Nix-store path and versioned with the environment. It must not accept candidate-selected commands, paths or scripts. It must emit structured output with a schema version and the supervisor-supplied one-time nonce.
+
+This remains a guest-kernel observation. The host supervisor records the exact bytes received and their digest, but must label the result as guest-reported under the declared guest trust assumption. A valid nonce prevents accidental replay across attempts; it does not make a compromised guest truthful.
+
+### C. Candidate evidence
+
+Candidate work products and explanations are untrusted inputs until independently evaluated. Preserve only the minimum necessary artifacts, with explicit ownership, capture time, storage scope and retention policy. Command history is not a competence score. Keystroke, screen, webcam, microphone and biometric surveillance are outside this protocol by default.
+
+### D. Human assessor record
+
+The assessor records criterion-level outcomes, rationale, evidence references, uncertainty, accommodations and any disagreement. The host supervisor must not silently convert validator output into a capability decision.
+
+## 4. Attempt lifecycle
+
+The host supervisor should enforce this state machine:
+
+| State | Required condition | Failure behavior |
+|---|---|---|
+| `prepared` | Contract, environment, blueprint and policy digests agree | Hold before VM launch |
+| `reset_verified` | Fresh disposable instance created; no prior attempt state reused | Invalidate/reschedule |
+| `launched` | Host-observed QEMU arguments and device topology match the launch policy | Stop VM; invalidate |
+| `candidate_active` | Candidate session opened and permitted tools disclosed | Record only declared, purpose-limited activity |
+| `candidate_closed` | Candidate input channel closed before final observation | Invalidate if the channel cannot be closed or ordering is unknown |
+| `observed` | Required host and guest observations captured with the current nonce | Abstain or invalidate on missing/ambiguous observations |
+| `sealed` | All artifacts rehashed, event chain checked and receipt bundle closed | No adjudication if any digest or sequence check fails |
+
+A terminal `invalidated` state is available from every active state. Reasons include reset failure, VM boot failure, unexpected devices, QMP/serial control loss, host interruption, observer error, timeout caused by infrastructure, artifact substitution, nonce mismatch or incomplete event ordering.
+
+Infrastructure invalidation is not a candidate failure. Do not assign a performance level to an attempt whose validity is unknown.
+
+## 5. Event-chain and receipt rules
+
+A future versioned receipt format should require:
+
+- canonical JSON serialization before hashing;
+- SHA-256 recomputation by the host over every stored artifact;
+- monotonically increasing event sequence numbers;
+- a previous-event digest to make deletion/reordering detectable;
+- a fresh unpredictable nonce for each attempt and each final observation request;
+- explicit producer domain (`host`, `guest`, `candidate`, `assessor`) and capture method;
+- UTC wall-clock timestamps plus host monotonic ordering; wall-clock timestamps alone must not establish event order;
+- supervisor signature over the sealed bundle, with the key held outside the guest;
+- independent verification of signature, chain, nonce, digests, policy version and required event set.
+
+A supervisor signature authenticates the supervisor's receipt. It does not establish the supervisor's independence, the scheme issuer's authority, assessor accreditation, candidate identity or truth of guest-reported state. Those remain separate assurance dimensions. Do not reuse the credential issuer key as a runtime-observation key.
+
+The current Evidence Manifest v1 has artifact digests and storage scopes but does not yet model producer domain, observation boundary, capture channel, nonce or event-chain position. Do not overload a generic `test_result` artifact to imply those properties. A future `PraxisAttemptReceiptV1` sidecar should be separately versioned, independently validated and referenced by the Evidence Manifest only after its schema and verifier are implemented.
+
+## 6. Production offline VM versus NixOS test harness
+
+The NixOS integration test now boots the shared guest service module through the NixOS test framework. That harness provides its own control transport and tests service behavior. It does not boot the production QEMU `vmVariant` with `-nic none`, no host-store mount and no shared directories.
+
+Production launch isolation requires a separate host-launched test that:
+
+1. evaluates the exact pinned flake and records the resulting launch command;
+2. starts the production VM with host-controlled QMP and serial capture only;
+3. verifies the configured QEMU device topology and absence of network/shared-folder/forwarded-port devices from the host side;
+4. performs the attempt lifecycle and final observation without mounting a host directory or Nix store into the guest;
+5. destroys the VM and confirms that candidate state does not persist into the next attempt.
+
+Until that test exists, report production offline isolation as statically evaluated and built, not runtime verified.
+
+## 7. Negative controls
+
+Before using receipts for a candidate study, test at least:
+
+- replay of a valid guest observation from another attempt;
+- a missing, duplicated, reordered or substituted event;
+- wrong environment, blueprint, task or tool-policy digest;
+- unexpected QEMU network, shared-folder or writable-store device;
+- missing host receipt despite plausible guest output;
+- guest validator output with the wrong nonce or schema version;
+- guest-reported healthy service with a root-owned or incorrectly sandboxed process;
+- a service that passes HTTP health but listens on a wildcard interface;
+- a writable system path outside the declared state directory;
+- VM reset that accidentally retains a prior attempt's writable state;
+- control-channel loss during candidate execution or final observation;
+- assessor decision referencing an artifact absent from the sealed bundle.
+
+Report rejection rates by attack class. A single aggregate negative-control count can hide a completely uncovered failure class.
+
+## 8. Non-goals and issuance boundary
+
+This protocol does not create a credential, prove identity, accredit an issuer or assessor, establish psychometric validity, or authorize employment decisions. Host receipts establish bounded execution provenance; guest observations establish bounded runtime facts; human assessors interpret demonstrated capability. None can substitute for another.
+
+Credential issuance remains held until the separate cryptographic proof, credential-status, identity, issuer-authority, assessor-authority, challenge and appeal obligations are implemented and independently validated.
