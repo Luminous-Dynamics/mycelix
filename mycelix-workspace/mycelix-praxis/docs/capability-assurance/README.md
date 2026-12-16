@@ -103,3 +103,4 @@ The repository's existing credential coordinator deliberately fails verification
 - Positive and negative fixtures: examples/capability-assurance/
 - Native Rust contract and adjudicator: crates/praxis-core/src/capability_assurance.rs
 - Local Python schema/fixture cross-check: scripts/validate_capability_assurance.py
+- Host observation and attempt receipt boundaries: host-observation-protocol.md (design only)
