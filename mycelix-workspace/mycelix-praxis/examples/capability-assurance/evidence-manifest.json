@@ -163,6 +163,6 @@
     "blueprintVersion": "1.0.0",
     "blueprintDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "taskVersion": "fault-recovery-0.1.0",
-    "toolPolicyVersion": "linux-admin-tool-policy-1.0.0"
+    "toolPolicyVersion": "praxis-linux-admin-tool-policy@1.0.0"
   }
 }
