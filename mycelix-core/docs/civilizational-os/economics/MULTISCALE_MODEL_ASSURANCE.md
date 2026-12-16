@@ -33,7 +33,7 @@ The SDK's `economics::model_assurance` module defines four deliberately separate
 | `StructuralIntervention` | A named mechanism is changed under a declared design | Requires causal estimand, mechanism, assignment/design reference and assumptions; not a generic likelihood update |
 | `StructuralRevision` | The model's graph, factor scope or mechanism inventory changes | Invalidates the structural fingerprint and normally requires recompilation |
 
-A context fingerprint should bind the ordered updates and their semantics. A compiled-plan fingerprint should bind at least the model structure, variable domains, factor scopes, elimination/compilation plan, query scope, backend/version and numeric semantics. A structural revision must not be treated as a cacheable soft-evidence update.
+A context fingerprint should bind the ordered updates and their semantics. A compiled-plan fingerprint should bind at least the model structure, variable domains, factor scopes, elimination/compilation plan, query scope, backend/version and numeric semantics. The SDK descriptor exposes a full-identity reuse check; a structural revision must not be treated as a cacheable soft-evidence update.
 
 ## 4. Query and claim contract
 
@@ -67,7 +67,7 @@ The SDK enum distinguishes:
 - `ResourceLimited`
 - `Unsupported`
 
-These are result statuses, not maturity badges. In particular, `ExactWithinDeclaredModel` requires an exhaustive oracle, independent checker or applicable analytic bound. `SimulationOnly` cannot support an `EmpiricallySupported` claim. A sensitivity-dependent result must list the sensitivity assumptions that define its scope.
+These are result statuses, not maturity badges. In particular, `ExactWithinDeclaredModel` requires an exhaustive oracle, independent checker or applicable analytic bound. `SyntheticKnownTruth` cannot support an `EmpiricallySupported` claim. Empirically supported receipts must include a versioned validation-protocol reference (for example, a preregistered rolling-origin evaluation or external replication protocol). `VerificationMethod` describes how the computation itself was checked; it is not a substitute for empirical validation. A sensitivity-dependent result must list the sensitivity assumptions that define its scope.
 
 ## 6. Uncertainty and provenance
 
