@@ -3,16 +3,20 @@
 Status: research proposal and mathematical specification; no hardware result claimed.
 Date: 2026-12-16
 
+## E79 handoff audit (must be resolved before a holdout claim)
+
+The available E71 package's STATUS records E79 at an exploratory residual-improvement threshold of 0.35, with 24/24 dynamic detections and 4/24 stationary false detections. It explicitly labels that threshold exploratory and not independently calibrated. A later conversational note proposed freezing 0.50 on a development set, but the corresponding E79 script, split manifest, threshold-selection receipt and held-out results are not present in the inspected E71 package. Therefore, **the 0.50 freeze is not accepted as verified**. Recover the exact E79 source and receipts, or rerun E79 from a clean deterministic source; preserve the 0.35 result as the historical exploratory result. Do not reuse any E79 trials as a new test set.
+
 ## Scope and prior-art boundary
 
 This work continues the E65–E79 exploratory Photonic Mycelium programme. The relevant established baselines include:
 
 - Maeda, Moon & Baek, *Event Ellipsometer: Event-based Mueller-Matrix Video Imaging*, CVPR 2025. It already demonstrates event-based Mueller-matrix video at 30 fps and uses a local temporal-derivative approximation for event constraints.
-- *Photonic Extreme Learning Machines Using Event-Based Detection*, Optics Letters, published 2026. Event-camera readouts for photonic random features are prior art.
+- *Photonic Extreme Learning Machines Using Event-Based Detection*, Optics Letters 2026. Event-camera readouts for photonic random features are prior art.
 - MMPD-Bench (ICML 2026) reports 21,412 measured Mueller observations, 16 model baselines and multiple physical-consistency/robustness/efficiency evaluations. It is a relevant benchmark ecosystem, not a result from this project.
 - 2026 photonic accelerator reviews emphasize full-system electro-optic I/O, calibration, reconfigurability, footprint, drift and system-level energy rather than optical-core TOPS alone.
 
-Novelty must therefore not be claimed for event-based Mueller imaging, event-based photonic readout, or generic physical-cone projection. Candidate contributions are narrower: event-stream likelihoods that use both event and non-event information; packet-loss-aware event lineage; calibrated uncertainty and abstention; dynamic-scene segmentation; and task-level acquisition policies evaluated against measured baselines.
+Novelty must therefore not be claimed for event-based Mueller imaging, event-based photonic readout, or generic physical-cone projection. Candidate contributions are narrower: event-stream likelihoods that use both event and no-event information; packet-loss-aware event lineage; calibrated uncertainty and abstention; dynamic-scene segmentation; and task-level acquisition policies evaluated against measured baselines.
 
 ## E80 — interval-censored event likelihood
 
@@ -57,7 +61,7 @@ The objective is a robust negative log-likelihood combining event timestamps, po
 - E79 exact threshold-pair estimator under its ideal event assumptions.
 - Proposed interval-censored likelihood.
 - Frame-based Mueller polarimetry with matched acquisition-time and photon budgets.
-- Hybrid frame/event estimator with periodic keyframes.
+- Hybrid event + periodic frame/keyframe estimator.
 
 ### Metrics
 
@@ -111,7 +115,7 @@ These are research targets. Synthetic success cannot satisfy hardware qualificat
 
 ## Immediate execution order
 
-1. Freeze E79 development data and threshold; keep the held-out set untouched.
+1. Recover or cleanly rerun E79 and establish a verifiable development/holdout manifest; do not claim the 0.50 threshold freeze until receipts exist.
 2. Implement E80 event/no-event likelihood on a small deterministic synthetic oracle before scaling.
 3. Add event lineage and packet-loss negative controls (E81).
 4. Implement blind change-point detector with held-out stationary controls (E82).
