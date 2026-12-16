@@ -1,8 +1,8 @@
 use photonic_observation::{
-    CalibrationState, ClockState, EventRecord, IdealThresholds, LineageError, NoEventAssessment,
-    NoEventRejection, ObservationWindow, Polarity, SensorState, ThresholdClassification,
-    ThresholdError, TimestampBin, TimestampError, TimestampRelation, TransportEvidence,
-    LogIntensitySample, VirtualEventError, validate_predecessor, virtual_eventize,
+    CalibrationState, ClockState, EventRecord, IdealThresholds, LineageError, LogIntensitySample,
+    NoEventAssessment, NoEventRejection, ObservationWindow, Polarity, SensorState,
+    ThresholdClassification, ThresholdError, TimestampBin, TimestampError, TimestampRelation,
+    TransportEvidence, VirtualEventError, validate_predecessor, virtual_eventize,
 };
 
 fn complete_empty_window() -> ObservationWindow {
@@ -460,7 +460,6 @@ fn timestamp_interval_constructor_rejects_empty_and_reversed_bounds() {
         })
     );
 }
-
 
 #[test]
 fn virtual_eventization_keeps_absolute_anchor_and_crossing_intervals() {
