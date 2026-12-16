@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   networking.hostName = "praxis-linux-admin-lab";
@@ -139,7 +139,8 @@
       sharedDirectories = { };
 
       # Defense in depth: disable guest networking and host/egress routing.
-      qemu.networkingOptions = [ "-nic none" ];
+      # Override (not append to) NixOS default -net/-netdev arguments.
+      qemu.networkingOptions = lib.mkForce [ "-nic none" ];
       restrictNetwork = true;
       forwardPorts = [ ];
 
