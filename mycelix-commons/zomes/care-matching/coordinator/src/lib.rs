@@ -288,13 +288,11 @@ pub fn find_matches_for_request(input: FindMatchesInput) -> ExternResult<Vec<Rec
                 .to_app_option::<ServiceOffer>()
                 .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
             {
-                // Skip if same agent
-                if offer.provider == request.requester {
-                    continue;
-                }
-
-                // Skip inactive offers
-                if !offer.active {
+                // Apply non-compensatory screening before any legacy ranking.
+                // Unknown schedule, travel, credential and acceptance requirements
+                // remain explicit human-review obligations in the assessment API.
+                let assessment = assess_candidate(&offer, &request);
+                if assessment.disposition == CandidateDisposition::Excluded {
                     continue;
                 }
 
