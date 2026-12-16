@@ -115,6 +115,22 @@ def validate_contract_semantics(contract: dict[str, Any]) -> None:
         raise ValueError("critical gates must be non-compensatory")
 
 
+
+def validate_mapping_semantics(contract: dict[str, Any]) -> None:
+    for competency in contract["competencyClaims"]:
+        seen: set[tuple[str, str, str]] = set()
+        for mapping in competency.get("externalMappings", []):
+            key = (mapping["framework"], mapping["version"], mapping["concept"])
+            if key in seen:
+                raise ValueError("duplicate external taxonomy mapping")
+            seen.add(key)
+            if mapping["mappingMethod"] == "human_reviewed":
+                if mapping["reviewStatus"] != "reviewed" or not mapping.get("reviewerReference"):
+                    raise ValueError("human-reviewed mapping requires reviewer reference and reviewed status")
+            if mapping["reviewStatus"] == "reviewed" and not mapping.get("reviewerReference"):
+                raise ValueError("reviewed taxonomy mapping requires reviewer reference")
+
+
 def validate_manifest_semantics(manifest: dict[str, Any], contract: dict[str, Any]) -> None:
     rubric = {item["id"]: item for item in contract["rubricCriteria"]}
     identity_rank = {"none": 0, "account_bound": 1, "identity_checked": 2, "supervised_identity_checked": 3}
@@ -202,9 +218,27 @@ def validate_manifest_semantics(manifest: dict[str, Any], contract: dict[str, An
 
 
 def validate_challenge_semantics(challenge: dict[str, Any]) -> None:
+    from datetime import datetime
+
     authorization = challenge["holderAuthorization"]
-    if authorization["status"] == "approved" and not authorization["authorizationArtifactId"]:
-        raise ValueError("approved challenge requires a holder authorization artifact")
+    requested_at = datetime.fromisoformat(authorization["requestedAt"].replace("Z", "+00:00"))
+    expires_at = datetime.fromisoformat(challenge["limits"]["expiresAt"].replace("Z", "+00:00"))
+    if expires_at <= requested_at:
+        raise ValueError("challenge expiry must be later than request time")
+
+    if authorization["status"] == "approved":
+        if not authorization.get("authorizationArtifactId") or not authorization.get("authorizedAt"):
+            raise ValueError("approved challenge requires timestamped holder authorization")
+        authorized_at = datetime.fromisoformat(authorization["authorizedAt"].replace("Z", "+00:00"))
+        if authorized_at < requested_at or authorized_at >= expires_at:
+            raise ValueError("holder authorization timestamp is outside the request validity window")
+    elif authorization["status"] == "declined":
+        if not authorization.get("declinedAt") or not authorization.get("declineReason"):
+            raise ValueError("declined challenge requires timestamp and reason")
+    elif authorization["status"] == "withdrawn":
+        if not authorization.get("withdrawnAt"):
+            raise ValueError("withdrawn challenge requires a withdrawal timestamp")
+
     if not challenge["safeguards"]["noAutomaticRevocation"]:
         raise ValueError("challenge failure must not automatically revoke the original credential")
     if not challenge["safeguards"]["failureIsSeparateResult"]:
@@ -347,6 +381,7 @@ def main() -> int:
         validate_schema(docs[name], schemas[name], name)
 
     validate_contract_semantics(docs["contract"])
+    validate_mapping_semantics(docs["contract"])
     validate_manifest_semantics(docs["manifest"], docs["contract"])
     validate_challenge_semantics(docs["challenge"])
     validate_envelope_semantics(docs["envelope"], docs["contract"], docs["manifest"])
@@ -495,9 +530,37 @@ def main() -> int:
         lambda: validate_schema(bad_envelope, schemas["envelope"], "envelope"),
     )
 
+
+    bad_challenge = copy.deepcopy(docs["challenge"])
+    bad_challenge["holderAuthorization"]["requestedAt"] = "2026-12-16T10:30:00Z"
+    expect_rejected("challenge expiry before request time", lambda: validate_challenge_semantics(bad_challenge))
+
+    pending_challenge = copy.deepcopy(docs["challenge"])
+    pending_challenge["holderAuthorization"] = {"status": "pending", "requestedAt": "2026-12-16T09:55:00Z"}
+    validate_schema(pending_challenge, schemas["challenge"], "challenge")
+    validate_challenge_semantics(pending_challenge)
+
+    bad_challenge = copy.deepcopy(docs["challenge"])
+    bad_challenge["holderAuthorization"] = {"status": "declined", "requestedAt": "2026-12-16T09:55:00Z"}
+    expect_rejected("declined challenge missing decision evidence", lambda: validate_schema(bad_challenge, schemas["challenge"], "challenge"))
+
+    bad_contract = copy.deepcopy(docs["contract"])
+    bad_contract["competencyClaims"][0]["externalMappings"] = [{
+        "framework": "ESCO", "version": "1.2.1", "concept": "synthetic-example",
+        "mappingMethod": "human_reviewed", "reviewStatus": "unreviewed"
+    }]
+    expect_rejected("human-reviewed taxonomy mapping missing review evidence", lambda: validate_schema(bad_contract, schemas["contract"], "contract"))
+
+    bad_contract = copy.deepcopy(docs["contract"])
+    bad_contract["competencyClaims"][0]["externalMappings"] = [{
+        "framework": "ESCO", "version": "1.2.1", "concept": "synthetic-example",
+        "mappingMethod": "machine_suggested", "reviewStatus": "reviewed"
+    }]
+    expect_rejected("reviewed taxonomy mapping missing reviewer reference", lambda: validate_schema(bad_contract, schemas["contract"], "contract"))
+
     print("PASS: all 4 JSON Schemas are valid Draft 2020-12 schemas")
     print("PASS: all 4 positive fixtures pass JSON Schema and semantic validation")
-    print("PASS: 24 negative controls rejected")
+    print("PASS: 28 negative controls rejected")
     print("NOTE: validates structure and local invariants only; not cryptographic proofs, authority, assessment validity, Holochain behavior or production security")
     return 0
 

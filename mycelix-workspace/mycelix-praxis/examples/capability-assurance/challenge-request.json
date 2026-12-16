@@ -8,11 +8,15 @@
     "authorityReference": "private://verifier-authority/employer-01"
   },
   "purpose": "role_requirement",
-  "competencyIds": ["linux.diagnosis", "linux.recovery"],
+  "competencyIds": [
+    "linux.diagnosis",
+    "linux.recovery"
+  ],
   "holderAuthorization": {
     "status": "approved",
     "authorizedAt": "2026-12-16T10:00:00Z",
-    "authorizationArtifactId": "private://holder-consent/challenge-0001"
+    "authorizationArtifactId": "private://holder-consent/challenge-0001",
+    "requestedAt": "2026-12-16T09:55:00Z"
   },
   "limits": {
     "maximumAttempts": 1,
@@ -21,7 +25,11 @@
     "expiresAt": "2027-01-16T10:00:00Z"
   },
   "disclosure": {
-    "fields": ["challenge_result", "criterion_outcomes", "assessor_attestation"],
+    "fields": [
+      "challenge_result",
+      "criterion_outcomes",
+      "assessor_attestation"
+    ],
     "rawEvidenceIncluded": false
   },
   "safeguards": {
