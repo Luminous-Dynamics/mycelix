@@ -313,7 +313,7 @@ pub fn check_exchange_proposal_standing(
     let status = get_agent_activity(
         proposer,
         ChainQueryFilter::new().sequence_range(ChainQueryFilterRange::ActionHashTerminated(
-            input.proposal_hash,
+            input.proposal_hash.clone(),
             0,
         )),
         ActivityRequest::Full,
@@ -327,13 +327,24 @@ pub fn check_exchange_proposal_standing(
             if !status.warrants.is_empty() {
                 return Ok(ExchangeProposalStanding::BadActor);
             }
-            if status.valid_activity.is_empty() {
+            if !activity_contains_action(&status.valid_activity, &input.proposal_hash) {
                 Ok(ExchangeProposalStanding::NotAvailable)
             } else {
                 Ok(ExchangeProposalStanding::GoodSoFar)
             }
         }
     }
+}
+
+/// True only when the exact target action is included in the queried valid
+/// activity, not merely when some unrelated valid activity is present.
+fn activity_contains_action(
+    valid_activity: &[(u32, ActionHash)],
+    target: &ActionHash,
+) -> bool {
+    valid_activity
+        .iter()
+        .any(|(_, action_hash)| action_hash == target)
 }
 
 /// Record the caller's acceptance of one exact proposal hash. The acceptance
@@ -1158,4 +1169,17 @@ mod tests {
         let decoded: CompleteExchangeInput = serde_json::from_str(&json).unwrap();
         assert_eq!(decoded.offer_id, decoded.request_id);
     }
+    #[test]
+    fn proposal_standing_requires_exact_hash_in_valid_activity() {
+        let target = fake_action_hash_b();
+        let unrelated = fake_action_hash();
+        assert!(activity_contains_action(
+            &[(1, unrelated.clone()), (2, target.clone())],
+            &target,
+        ));
+        assert!(!activity_contains_action(&[(1, unrelated)], &target));
+        assert!(!activity_contains_action(&[], &target));
+    }
+
+
 }
