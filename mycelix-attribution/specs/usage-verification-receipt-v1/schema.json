@@ -126,7 +126,7 @@
         "key_generation_action_hash",
         "key_generation_digest_sha256",
         "key_admission_receipt_action_hash",
-        "agent_binding_receipt_action_hash",
+        "verifier_agent_binding_receipt_action_hash",
         "verifier_build_digest_sha256",
         "verifier_policy_digest_sha256",
         "trust_snapshot_digest_sha256",
@@ -154,10 +154,6 @@
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{52}$"
         },
-        "agent_binding_receipt_action_hash": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{52}$"
-        },
         "verifier_build_digest_sha256": {
           "$ref": "#/$defs/sha256"
         },
@@ -169,6 +165,10 @@
         },
         "signature_scheme_id": {
           "const": "ed25519-v1"
+        },
+        "verifier_agent_binding_receipt_action_hash": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{52}$"
         }
       }
     },
