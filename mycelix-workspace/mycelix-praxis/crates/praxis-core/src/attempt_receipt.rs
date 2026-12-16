@@ -310,7 +310,7 @@ impl PraxisAttemptReceiptV1 {
         }
         let mut previous_digest: Option<String> = None;
         let mut previous_monotonic_ns: Option<u64> = None;
-        let mut referenced_artifact_ids = HashSet::new();
+        let mut referenced_artifact_ids: HashSet<&str> = HashSet::new();
         let mut states = Vec::with_capacity(self.events.len());
 
         for (index, event) in self.events.iter().enumerate() {
@@ -347,7 +347,7 @@ impl PraxisAttemptReceiptV1 {
                 if !current_refs.insert(artifact_id.as_str()) {
                     return Err("an event cannot reference the same artifact more than once".into());
                 }
-                referenced_artifact_ids.insert(*artifact_id);
+                referenced_artifact_ids.insert(artifact_id.as_str());
             }
             states.push(payload.state);
             previous_digest = Some(event.event_digest_sha256.clone());
@@ -492,7 +492,8 @@ pub fn sha256_reference(bytes: &[u8]) -> String {
 fn lower_hex(bytes: &[u8]) -> String {
     const HEX: &[u8; 16] = b"0123456789abcdef";
     let mut output = String::with_capacity(bytes.len() * 2);
-    for byte in bytes {
+    for value in bytes {
+        let byte = *value;
         output.push(HEX[(byte >> 4) as usize] as char);
         output.push(HEX[(byte & 0x0f) as usize] as char);
     }
