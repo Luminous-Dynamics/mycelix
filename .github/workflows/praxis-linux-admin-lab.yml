@@ -31,7 +31,7 @@ jobs:
           enable_kvm: false
 
       - name: Validate Python lab tooling and task syntax
-        run: python3 -m py_compile health-service.py scripts/emit_environment_binding.py scripts/test_emit_environment_binding.py
+        run: python3 -m py_compile health-service.py scripts/emit_environment_binding.py scripts/test_emit_environment_binding.py scripts/production_vm_smoke.py scripts/test_production_vm.py
 
       - name: Test deterministic environment binding normalizer
         run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
@@ -50,6 +50,17 @@ jobs:
 
       - name: Boot guest and verify fault diagnosis, repair and runtime controls
         run: nix build .#checks.x86_64-linux.linux-admin-runtime --no-link --print-build-logs
+
+      - name: Boot production VM and inspect host-visible QEMU topology
+        run: python3 scripts/production_vm_smoke.py --timeout-seconds 240 > "$RUNNER_TEMP/praxis-linux-admin-production-vm-smoke.json"
+
+      - name: Upload production VM host-observation smoke receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: praxis-linux-admin-production-vm-smoke
+          path: ${{ runner.temp }}/praxis-linux-admin-production-vm-smoke.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Emit environment binding from the actual Nix closure
         run: python3 scripts/emit_environment_binding.py > "$RUNNER_TEMP/praxis-linux-admin-environment-binding.json"
