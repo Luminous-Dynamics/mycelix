@@ -104,9 +104,32 @@ pub struct TimestampBin {
 pub enum TimestampError {
     ZeroQuantum,
     BinEndOverflow,
+    InvalidBounds,
+}
+
+/// Ordering between two uncertain half-open timestamp intervals.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TimestampRelation {
+    /// Every time in the left interval precedes every time in the right interval.
+    Before,
+    /// The intervals overlap, so timestamp values alone cannot establish order.
+    Overlapping,
+    /// Every time in the left interval follows every time in the right interval.
+    After,
 }
 
 impl TimestampBin {
+    /// Construct a validated half-open timestamp interval.
+    pub fn new(start_ns: u64, end_exclusive_ns: u64) -> Result<Self, TimestampError> {
+        if start_ns >= end_exclusive_ns {
+            return Err(TimestampError::InvalidBounds);
+        }
+        Ok(Self {
+            start_ns,
+            end_exclusive_ns,
+        })
+    }
+
     /// Return the half-open timestamp bin containing the supplied timestamp.
     pub fn containing(timestamp_ns: u64, quantum_ns: u64) -> Result<Self, TimestampError> {
         if quantum_ns == 0 {
@@ -118,14 +141,36 @@ impl TimestampBin {
             .checked_add(quantum_ns)
             .ok_or(TimestampError::BinEndOverflow)?;
 
-        Ok(Self {
-            start_ns,
-            end_exclusive_ns,
-        })
+        Self::new(start_ns, end_exclusive_ns)
+    }
+
+    pub fn is_valid(&self) -> bool {
+        self.start_ns < self.end_exclusive_ns
     }
 
     pub fn contains(&self, timestamp_ns: u64) -> bool {
-        self.start_ns <= timestamp_ns && timestamp_ns < self.end_exclusive_ns
+        self.is_valid()
+            && self.start_ns <= timestamp_ns
+            && timestamp_ns < self.end_exclusive_ns
+    }
+
+    /// Compare this interval with another without replacing either interval by
+    /// its midpoint or lower-bound timestamp.
+    pub fn relation_to(
+        &self,
+        other: &Self,
+    ) -> Result<TimestampRelation, TimestampError> {
+        if !self.is_valid() || !other.is_valid() {
+            return Err(TimestampError::InvalidBounds);
+        }
+
+        if self.end_exclusive_ns <= other.start_ns {
+            Ok(TimestampRelation::Before)
+        } else if other.end_exclusive_ns <= self.start_ns {
+            Ok(TimestampRelation::After)
+        } else {
+            Ok(TimestampRelation::Overlapping)
+        }
     }
 }
 
@@ -303,6 +348,11 @@ impl ObservationWindow {
 
 /// Event identity assigned by the sensor/source before packet transport.
 ///
+/// The timestamp is retained as a half-open interval to preserve quantization
+/// and clock uncertainty. Source sequence numbers establish event lineage;
+/// overlapping timestamp intervals do not establish a precise physical time
+/// order and must be propagated as uncertainty by downstream estimators.
+///
 /// source_event_sequence is global to the source stream. pixel_event_sequence,
 /// when present, must be assigned at the source before packet transport; it must
 /// never be reconstructed from a possibly incomplete host-side event list.
@@ -311,7 +361,7 @@ pub struct EventRecord {
     pub epoch_id: u64,
     pub source_event_sequence: u64,
     pub pixel_event_sequence: Option<u64>,
-    pub timestamp_ns: u64,
+    pub timestamp: TimestampBin,
     pub x: u16,
     pub y: u16,
     pub polarity: Polarity,
@@ -330,9 +380,10 @@ pub enum LineageError {
         current_x: u16,
         current_y: u16,
     },
+    InvalidTimestampInterval,
     TimestampRegression {
-        previous_timestamp_ns: u64,
-        current_timestamp_ns: u64,
+        previous: TimestampBin,
+        current: TimestampBin,
     },
     SourceSequenceRegression {
         previous_sequence: u64,
@@ -376,10 +427,14 @@ pub fn validate_predecessor(
         });
     }
 
-    if current.timestamp_ns < previous.timestamp_ns {
+    if !previous.timestamp.is_valid() || !current.timestamp.is_valid() {
+        return Err(LineageError::InvalidTimestampInterval);
+    }
+
+    if previous.timestamp.relation_to(&current.timestamp) == Ok(TimestampRelation::After) {
         return Err(LineageError::TimestampRegression {
-            previous_timestamp_ns: previous.timestamp_ns,
-            current_timestamp_ns: current.timestamp_ns,
+            previous: previous.timestamp,
+            current: current.timestamp,
         });
     }
 
