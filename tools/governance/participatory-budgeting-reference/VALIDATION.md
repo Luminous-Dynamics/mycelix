@@ -2,37 +2,51 @@
 
 **Validation date:** 2026-12-16  
 **Source baseline:** Luminous-Dynamics/mycelix@85e00d2a225169e878032b14357f43b723dd4657  
-**Scope:** local reference-tool tests and two checked-in fixtures only.
+**Validated PR head:** `6e504bac2257c24fe2f0529d9dbc81c7b1af01f8`  
+**Scope:** pure-Python reference tool, checksum manifest, and two checked-in fixtures only.
 
-## Executed locally
+## Focused GitHub Actions qualification
 
-| Gate | Result | Interpretation |
+Workflow: `.github/workflows/participatory-budgeting-reference.yml`  
+Pull-request run: [run #8](https://github.com/Luminous-Dynamics/mycelix/actions/runs/49867001150)  
+Push run: [run #7](https://github.com/Luminous-Dynamics/mycelix/actions/runs/49866989349)
+
+| Gate | Result | Evidence |
 |---|---|---|
-| SHA-256 manifest | PASS | All 12 listed local files match SHA256SUMS.txt. |
-| make test | PASS | 48 unit tests passed. |
-| make compile-check | PASS | Python compileall completed for the module, benchmark scripts and tests. |
-| make benchmark-example | PASS | 2 local fixtures discovered, 2 processed, 0 rejected. |
-| External Pabulib Checker | NOT RUN | Distribution pabulib-checker==1.0.9 at exact Git revision is not installed. |
-| External Pabutools | NOT RUN | Distribution pabutools==1.2.3 at exact Git revision is not installed. |
-| Public Pabulib corpus | NOT RUN | No third-party corpus files were imported; per-dataset rights and privacy review has not been completed. |
-| Mycelix Rust/Holochain integration | NOT RUN | No Rust, DNA, zome, or live governance/finance behavior was changed in this tranche. |
+| SHA-256 manifest | PASS | `sha256sum --check SHA256SUMS.txt`; all 12 listed package files passed. |
+| Unit tests | PASS | 48 tests, 0 failures. |
+| Python compile check | PASS | `compileall` completed for the allocator, benchmark scripts and tests. |
+| Local-fixture benchmark | PASS | 2 `.pb` files discovered, 2 processed, 0 rejected. |
+| Overall pull-request job | PASS | All seven qualification steps succeeded. |
 
-The two .pb fixtures are one synthetic HFI known-answer example and one Pabulib format example. They are not a representative public corpus and do not support a population-level or SOTA claim.
+### Checksum failure and correction
 
-## External oracle status probe
+The first focused run failed at the checksum gate because the manifest still contained the SHA-256 of the pre-upload local source, rather than the exact committed GitHub file bytes. The committed source blob was fetched, its UTF-8 SHA-256 was recomputed, and the manifest was updated to bind to those exact committed bytes. The subsequent PR run passed checksum verification, the full test suite, compile check and fixture run. No test was weakened or skipped to obtain the passing result.
+
+## External oracle status
 
 The pinned oracle runner was invoked against the two local fixtures with Checker and Pabutools uncompleted/Add1 comparisons requested. It made no network requests and installed no packages.
 
 Observed statuses:
 
-- pabulib-checker:not_installed: 2
-- pabutools:not_installed: 4
+- `pabulib-checker:not_installed`: 2
+- `pabutools:not_installed`: 4
 
 These are skipped/unavailable oracle runs, not passes. They must be rerun in a benchmark environment with the exact pinned versions and VCS revisions installed.
 
+## Public corpus status
+
+Not run. No third-party dataset files were imported. Per-dataset source, license/terms, privacy, voter-disclosure and experimental-status review remains required before a corpus can be scored or redistributed.
+
+The two `.pb` fixtures are one synthetic HFI known-answer example and one Pabulib format example. They are not a representative public corpus and do not support a population-level or SOTA claim.
+
+## Integration status
+
+No Rust, DNA, zome, live Governance, Finance, payment or settlement behavior was changed in this tranche. The code is an offline research/benchmark reference only.
+
 ## Claim ceiling
 
-This validation establishes only that the local pure-Python reference implementation passes its current authored unit suite, compiles, processes its two checked-in fixtures, and verifies its declared local source hashes.
+This validation establishes only that the committed pure-Python reference implementation passes its 48-test authored suite, compiles, processes its two checked-in fixtures, and verifies its declared source hashes under the focused GitHub Actions workflow.
 
 It does not establish:
 
@@ -43,6 +57,3 @@ It does not establish:
 - equal-civic constitutional legitimacy;
 - Finance acceptance, capacity reservation, payment settlement or project delivery;
 - production readiness or deployment safety.
-## Focused GitHub Actions workflow
-
-A path-scoped workflow was added at `.github/workflows/participatory-budgeting-reference.yml`. It runs checksum verification, the 48-test suite, compileall and the two local fixtures. The first workflow run (`49859542789`) was queued at the time this record was updated; no CI pass is claimed here.
