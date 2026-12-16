@@ -85,7 +85,7 @@ def rustfmt_output(path: str) -> str:
     # shift the diff and falsely overlap a touched first-page hunk.
     output_lines = output.splitlines()
     if output_lines and output_lines[0].endswith(":"):
-        output = "\\n".join(output_lines[2:]) + ("\\n" if output.endswith("\\n") else "")
+        output = "\n".join(output_lines[2:]) + ("\n" if result.stdout.endswith("\n") else "")
     return output
 
 
