@@ -84,3 +84,18 @@ Therefore, use Holochain for action-author binding, immutable evidence, addressa
 - TLC and unbounded formal verification remain unexecuted.
 
 The reference demonstrates a testable fault contract and recovers simulated failures at local transaction boundaries. It does not establish a distributed transaction or production security guarantee.
+
+
+## Protocol revision and version notice (2026-12-16)
+
+This document records the earlier provider-hold-first fault-contract sequence and its companion 0.11.0 local metrics. It is retained as historical research context and must not be used as the current normative operation order.
+
+The current canonical sequence is **request intent first**: request authority commits the bounded intent; provider creates the stock hold only after consuming that intent; request authority binds the exact hold; provider serializes bind against cancellation; request authority finalizes only after an authoritative provider commit/cancellation receipt. The current detailed protocol is in [Civic Two-Authority Saga and Recovery RFC v0.2](CIVIC_TWO_AUTHORITY_SAGA_RECOVERY_RFC_V0.md), with the local durable transaction qualification in [Civic SQLite Two-Authority Saga Qualification v0.12](CIVIC_SQLITE_TWO_AUTHORITY_SAGA_QUALIFICATION_V0.md).
+
+Version distinction:
+- The 0.11.0 note's 274-test / 24-Saga-test / 25-scenario / 28-state / 42-transition counts are historical values for that earlier companion package and its narrower abstraction.
+- The 0.12.0 local companion package now reports 302 total Python tests, 28 SQLite two-authority Saga tests, 30 durable Saga scenarios and 9 durable-Saga negative controls.
+- Its separate in-memory Saga abstraction explores 48 reachable states / 68 transitions. That bounded Python exploration and the TLA+ model are different artifacts; **TLC has not been run**.
+- Five child-process terminations were exercised after authority-local commits in the two-file SQLite reference. The two files are on one host and communicate through an in-process relay. This is not real network, broker, multi-host, cross-region, cryptographic or Holochain qualification.
+
+Do not combine historical and current counts or infer that local process-restart results qualify the public Holochain test.
