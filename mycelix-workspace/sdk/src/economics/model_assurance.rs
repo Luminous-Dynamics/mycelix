@@ -10,9 +10,11 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ClaimKind { Descriptive, Predictive, Mechanistic, Causal }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum AssuranceStatus {
     ExactWithinDeclaredModel,
     EmpiricallySupported,
@@ -25,9 +27,11 @@ pub enum AssuranceStatus {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum VerificationMethod { ExhaustiveOracle, IndependentChecker, AnalyticBound, SimulationOnly, NotVerified }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum EvidenceBasis {
     SyntheticKnownTruth,
     ObservationalData,
@@ -38,12 +42,14 @@ pub enum EvidenceBasis {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum UncertaintySource {
     Sampling, Measurement, InitialPopulation, ParameterEstimation, Reduction,
     NetworkStructure, CommonShock, ModelMisspecification, Missingness, Other,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum EvidenceUpdate {
     HardCondition { variable_id: String, value_id: String },
     SoftLikelihood { variable_id: String, likelihood: f64 },
@@ -180,6 +186,8 @@ impl UncertaintyComponent {
 /// Evidence-qualified output receipt. It is never an authorization to act.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ModelAssuranceReceipt {
+    /// Wire-format version for this receipt contract.
+    pub schema_version: u16,
     pub receipt_id: String,
     pub model_fingerprint: String,
     pub query: ModelQueryContract,
@@ -200,6 +208,9 @@ pub struct ModelAssuranceReceipt {
 
 impl ModelAssuranceReceipt {
     pub fn validate(&self) -> Result<(), ModelAssuranceError> {
+        if self.schema_version != 1 {
+            return Err(ModelAssuranceError::UnsupportedSchemaVersion(self.schema_version));
+        }
         required("receipt_id", &self.receipt_id)?;
         required("model_fingerprint", &self.model_fingerprint)?;
         self.query.validate()?;
@@ -309,6 +320,8 @@ pub enum ModelAssuranceError {
     MissingCausalDesign,
     #[error("empirical support requires a versioned validation protocol reference")]
     MissingEmpiricalValidationProtocol,
+    #[error("unsupported model assurance receipt schema version: {0}")]
+    UnsupportedSchemaVersion(u16),
 }
 
 #[cfg(test)]
