@@ -132,6 +132,27 @@ def validate_mapping_semantics(contract: dict[str, Any]) -> None:
 
 
 def validate_manifest_semantics(manifest: dict[str, Any], contract: dict[str, Any]) -> None:
+    environment = manifest["environment"]
+    for field in (
+        "environmentId",
+        "runtimeProfile",
+        "blueprintId",
+        "blueprintVersion",
+        "taskVersion",
+        "toolPolicyVersion",
+    ):
+        if not isinstance(environment[field], str) or not environment[field].strip():
+            raise ValueError(f"environment provenance field {field} must be non-empty")
+    for field in ("environmentDigest", "blueprintDigest"):
+        value = environment[field]
+        if (
+            not isinstance(value, str)
+            or len(value) != 71
+            or not value.startswith("sha256:")
+            or any(character not in "0123456789abcdef" for character in value[7:])
+        ):
+            raise ValueError(f"environment provenance field {field} must be a lowercase SHA-256 reference")
+
     rubric = {item["id"]: item for item in contract["rubricCriteria"]}
     identity_rank = {"none": 0, "account_bound": 1, "identity_checked": 2, "supervised_identity_checked": 3}
     required_identity = contract["identityAssurance"]["method"]
@@ -278,7 +299,8 @@ def validate_envelope_semantics(
     if len(claim_ids) != len(set(claim_ids)):
         raise ValueError("envelope competency claims must be unique")
 
-    contract_claim_ids = {item["id"] for item in contract["competencyClaims"]}
+    contract_claim_by_id = {item["id"]: item for item in contract["competencyClaims"]}
+    contract_claim_ids = set(contract_claim_by_id)
     rubric = {item["id"]: item for item in contract["rubricCriteria"]}
     results = {item["criterionId"]: item for item in manifest["criterionResults"]}
     artifact_ids = {item["id"] for item in manifest["artifacts"]}
@@ -294,6 +316,25 @@ def validate_envelope_semantics(
     }
     for claim in claims:
         competency_id = claim["competencyId"]
+        source_mappings = contract_claim_by_id[competency_id].get("externalMappings", [])
+        def mapping_key(mapping: dict[str, Any]) -> tuple[str, str, str, str, str, str | None]:
+            return (
+                mapping["framework"],
+                mapping["version"],
+                mapping["concept"],
+                mapping["mappingMethod"],
+                mapping["reviewStatus"],
+                mapping.get("reviewerReference"),
+            )
+
+        source_mapping_keys = {mapping_key(mapping) for mapping in source_mappings}
+        envelope_mapping_list = claim.get("externalMappings", [])
+        envelope_mapping_keys = [mapping_key(mapping) for mapping in envelope_mapping_list]
+        if len(envelope_mapping_keys) != len(set(envelope_mapping_keys)):
+            raise ValueError("envelope contains duplicate taxonomy mappings")
+        if set(envelope_mapping_keys) != source_mapping_keys:
+            raise ValueError("envelope must preserve all taxonomy mappings and review provenance")
+
         required_criteria = {
             criterion_id
             for criterion_id, criterion in rubric.items()
@@ -346,6 +387,8 @@ def validate_envelope_semantics(
         raise ValueError("envelope assessor role or independence differs from the evidence manifest")
     if vector_assessor["schemeAuthorityReference"] != assessor.get("schemeAuthorityReference"):
         raise ValueError("envelope assessor authority reference differs from the evidence manifest")
+    if vector_assessor["authorityStatus"] != "unverified":
+        raise ValueError("draft envelope cannot assert verified assessor authority")
 
     evidence_vector = vector["evidence"]
     if set(evidence_vector["observedScenarioFamilyIds"]) != set(manifest["observedScenarioFamilyIds"]):
@@ -579,9 +622,37 @@ def main() -> int:
     }]
     expect_rejected("reviewed taxonomy mapping missing reviewer reference", lambda: validate_schema(bad_contract, schemas["contract"], "contract"))
 
+    bad_manifest = copy.deepcopy(docs["manifest"])
+    bad_manifest["environment"]["environmentDigest"] = "sha256:NOT-A-DIGEST"
+    expect_rejected(
+        "malformed environment digest",
+        lambda: validate_schema(bad_manifest, schemas["manifest"], "manifest"),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["claims"][0]["externalMappings"] = []
+    expect_rejected(
+        "envelope omits source taxonomy mapping",
+        lambda: validate_envelope_semantics(bad_envelope, docs["contract"], docs["manifest"]),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["claims"][0]["externalMappings"][0]["reviewerReference"] = "unrelated-reviewer"
+    expect_rejected(
+        "envelope changes taxonomy reviewer provenance",
+        lambda: validate_envelope_semantics(bad_envelope, docs["contract"], docs["manifest"]),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["assuranceVector"]["assessor"]["authorityStatus"] = "verified"
+    expect_rejected(
+        "draft envelope cannot assert verified assessor authority",
+        lambda: validate_schema(bad_envelope, schemas["envelope"], "envelope"),
+    )
+
     print("PASS: all 4 JSON Schemas are valid Draft 2020-12 schemas")
     print("PASS: all 4 positive fixtures pass JSON Schema and semantic validation")
-    print("PASS: 30 negative controls rejected")
+    print("PASS: 34 negative controls rejected")
     print("NOTE: validates structure and local invariants only; not cryptographic proofs, authority, assessment validity, Holochain behavior or production security")
     return 0
 
