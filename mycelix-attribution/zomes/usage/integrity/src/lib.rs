@@ -627,12 +627,12 @@ mod tests {
     }
 
     #[test]
-    fn test_attestation_valid_verifier_fields() {
-        let mut a = valid_attestation();
-        a.verifier_pubkey = Some(vec![0u8; 32]);
-        a.verifier_signature = Some(vec![0u8; 64]);
-        let result = validate_create_usage_attestation(test_action(), a).unwrap();
-        assert_eq!(result, ValidateCallbackResult::Valid);
+    fn test_attestation_verifier_fields_rejected_at_creation() {
+        let mut att = valid_attestation();
+        att.verifier_pubkey = Some(vec![0u8; 32]);
+        att.verifier_signature = Some(vec![0u8; 64]);
+        let result = validate_create_usage_attestation(test_action(), att).unwrap();
+        assert!(matches!(result, ValidateCallbackResult::Invalid(_)));
     }
 
     #[test]
@@ -715,6 +715,14 @@ mod tests {
         updated
     }
 
+    fn assert_update_rejected(original: &UsageAttestation, updated: &UsageAttestation) {
+        let author = test_action().author;
+        assert!(matches!(
+            validate_usage_attestation_update(&author, &author, original, updated),
+            ValidateCallbackResult::Invalid(_)
+        ));
+    }
+
     #[test]
     fn test_new_attestation_cannot_claim_preverified_state() {
         let mut att = valid_attestation();
@@ -766,8 +774,7 @@ mod tests {
         let original = valid_attestation();
         let mut updated = verified_update(&original);
         updated.id.push_str("-substituted");
-        let author = test_action().author;
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &updated), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &updated);
     }
 
     #[test]
@@ -775,8 +782,7 @@ mod tests {
         let original = valid_attestation();
         let mut updated = verified_update(&original);
         updated.dependency_id.push_str("-substituted");
-        let author = test_action().author;
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &updated), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &updated);
     }
 
     #[test]
@@ -784,8 +790,7 @@ mod tests {
         let original = valid_attestation();
         let mut updated = verified_update(&original);
         updated.user_did.push_str("-substituted");
-        let author = test_action().author;
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &updated), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &updated);
     }
 
     #[test]
@@ -793,8 +798,7 @@ mod tests {
         let original = valid_attestation();
         let mut updated = verified_update(&original);
         updated.witness_commitment[0] ^= 0xff;
-        let author = test_action().author;
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &updated), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &updated);
     }
 
     #[test]
@@ -802,8 +806,7 @@ mod tests {
         let original = valid_attestation();
         let mut updated = verified_update(&original);
         updated.proof_bytes[0] ^= 0xff;
-        let author = test_action().author;
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &updated), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &updated);
     }
 
     #[test]
@@ -811,8 +814,7 @@ mod tests {
         let original = valid_attestation();
         let mut updated = verified_update(&original);
         updated.generated_at = Timestamp::from_micros(1);
-        let author = test_action().author;
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &updated), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &updated);
     }
 
     #[test]
@@ -820,8 +822,7 @@ mod tests {
         let original = valid_attestation();
         let mut updated = verified_update(&original);
         updated.expires_at = Some(Timestamp::from_micros(1));
-        let author = test_action().author;
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &updated), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &updated);
     }
 
     #[test]
@@ -829,36 +830,33 @@ mod tests {
         let original = valid_attestation();
         let mut updated = verified_update(&original);
         updated.verified = false;
-        let author = test_action().author;
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &updated), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &updated);
     }
 
     #[test]
     fn test_update_requires_both_verifier_fields() {
         let original = valid_attestation();
-        let author = test_action().author;
 
         let mut missing_key = verified_update(&original);
         missing_key.verifier_pubkey = None;
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &missing_key), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &missing_key);
 
         let mut missing_signature = verified_update(&original);
         missing_signature.verifier_signature = None;
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &missing_signature), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &missing_signature);
     }
 
     #[test]
     fn test_update_rejects_invalid_verifier_field_lengths() {
         let original = valid_attestation();
-        let author = test_action().author;
 
         let mut bad_key = verified_update(&original);
         bad_key.verifier_pubkey = Some(vec![0x42; 31]);
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &bad_key), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &bad_key);
 
         let mut bad_signature = verified_update(&original);
         bad_signature.verifier_signature = Some(vec![0x99; 63]);
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &bad_signature), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &bad_signature);
     }
 
     #[test]
@@ -868,8 +866,7 @@ mod tests {
         original.verifier_pubkey = Some(vec![0x42; 32]);
         original.verifier_signature = Some(vec![0x99; 64]);
         let updated = verified_update(&original);
-        let author = test_action().author;
-        assert!(matches!(validate_usage_attestation_update(&author, &author, &original, &updated), ValidateCallbackResult::Invalid(_)));
+        assert_update_rejected(&original, &updated);
     }
 
     #[test]
