@@ -218,7 +218,12 @@ packet transport. It does not authenticate a physical device profile. Hardware
 promotion requires independent measurements, raw capture digests, uncertainty,
 and an accepted model-adequacy envelope.
 
-Seven E94 tests were added to cover ideal-limit equivalence, low-pass delay,
+Seven E94 tests cover ideal-limit equivalence, low-pass delay,
 deferred/track refractory variants, invalid input, unresolved multiple
-crossings and corner-frequency conversion. They are authored but await their
-current focused CI result.
+crossings and corner-frequency conversion. The full 65-test suite passed
+focused GitHub Actions on commit `38d4cf9ffeacbd769c3fc2cac37ddafeac5a02bc`:
+- `cargo fmt -- --check`: passed.
+- `cargo test --offline`: 65 passed, 0 failed.
+- Doc tests: 0 tests, successful.
+
+Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49766807274
