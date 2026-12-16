@@ -244,6 +244,8 @@ pub fn submit_compressed_gradient(
 /// Fail closed until a verifier checks a real receipt against a pinned Image ID and
 /// the receipt journal binds at least the exact participant, round, model digest,
 /// update commitment, training configuration, and protocol version.
+///
+/// C-03: unconditional fail-closed proof boundary; no feature flag accepts legacy envelopes.
 pub(crate) fn verify_gradient_commitment(
     _proof_bytes: &[u8],
     _node_id: &str,
