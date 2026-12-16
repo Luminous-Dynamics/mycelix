@@ -14,6 +14,7 @@ fn query() -> ModelQueryContract {
 
 fn receipt(status: AssuranceStatus, claim_kind: ClaimKind) -> ModelAssuranceReceipt {
     ModelAssuranceReceipt {
+        schema_version: 1,
         receipt_id: "receipt-001".into(),
         model_fingerprint: "sha256:model".into(),
         query: query(),
@@ -195,6 +196,9 @@ fn receipt_serialization_round_trips_claim_basis_and_context() {
     let encoded = serde_json::to_string(&value);
     assert!(encoded.is_ok());
     let Ok(encoded) = encoded else { return };
+    assert!(encoded.contains("\"schema_version\":1"));
+    assert!(encoded.contains("\"partially_identified\""));
+    assert!(encoded.contains("\"kind\":\"soft_likelihood\""));
     let decoded = serde_json::from_str::<ModelAssuranceReceipt>(&encoded);
     assert!(decoded.is_ok());
     let Ok(decoded) = decoded else { return };
@@ -255,4 +259,15 @@ fn compiled_plan_reuse_requires_full_identity_match_and_no_structural_revision()
         }],
     };
     assert!(!descriptor.can_reuse_for(&descriptor, &structural_context));
+}
+
+
+#[test]
+fn unsupported_receipt_schema_versions_are_rejected() {
+    let mut value = receipt(AssuranceStatus::PartiallyIdentified, ClaimKind::Causal);
+    value.schema_version = 2;
+    assert_eq!(
+        value.validate(),
+        Err(ModelAssuranceError::UnsupportedSchemaVersion(2))
+    );
 }
