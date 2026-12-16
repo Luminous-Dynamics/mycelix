@@ -139,3 +139,26 @@ The proposed PMPC-001 design must be evaluated against fixed published-style mod
 Keep the cost vector separate: photons, wall-plug joules, acquisition time, reconstruction latency, data bytes, calibration burden and residual risk. Test stability under calibration/model uncertainty and deliberately unobservable parameter directions. A compiler-produced plan is not evidence that the physical instrument executed it; compare planned versus actual telemetry and independently verified receipts.
 
 The compiler is a specification only; no optimizer or hardware controller is claimed as implemented.
+
+## 2026 measurement-science updates and E93
+
+The competitive baseline has changed since the initial matrix was written:
+
+| Work | New verified evidence | Consequence for our programme |
+|---|---|---|
+| MMPD-Bench, ICML 2026 | 21,412 high-resolution physical Mueller observations; 16 model variants; four specialized test sets; six decomposed modalities; fidelity, physical consistency, robustness and efficiency protocol. Its public summary reports UNO-b at 27.3 dB PSNR for fast-axis orientation, FF-b at 99.8% SSIM for depolarization, and FNO-b 1.55 1-D Wasserstein distance for orientation. | This is a major external benchmark for Mueller-to-decomposition, not merely a small static reference. It is not an event acquisition, temporal reconstruction or sensor-calibration benchmark. Compare our decomposition stage to it only on aligned inputs/outputs. |
+| EVK4 metrology, Remote Sensing 18(18), 3201 (17 Sep 2026) | Measured EVK4 ON thresholds 5–190%, OFF thresholds 5–65%, refractory periods 12–480 μs and low-pass corner frequencies 1–11 kHz across the reported bias range. | Ideal-threshold-only simulation is inadequate for hardware claims. Bind measured temporal response and profile identity to the run. These ranges are device/study-specific, not generic constants. |
+| Event-based sensing for turbulent-flow measurement (25 Aug 2026) | Proposes virtual eventization and matched-average-rate comparison; calls for state-estimation error, effective latency, threshold-drift robustness, energy per useful update and closed-loop performance. | Run E93 first on high-rate recorded data, then distinguish the resulting algorithmic evidence from hardware latency/energy. |
+| Event-based velocimetry development perspective (10 Dec 2026) | Derives an activity-dependent throughput envelope. For one illustrative 1280×720, 40 Mevents/s, 100 μs pixel-latency case, event-camera throughput advantage begins around α ≤ 0.06; full-sensor operation near the pixel-latency ceiling needs roughly α ≤ 0.004. The authors explicitly do not claim accuracy/resolution from that throughput analysis. | E93 must map the crossover as a task/device/activity surface; do not hard-code the paper's α values as universal admission thresholds. |
+| Photonic extreme learning machines with event-based detection, Optics Letters 51(21), 5970–5973 (published 19 Oct 2026) | Experimental event-camera photonic readout using first-event time, binary activation and event count; reports 93±3% on nonlinear two-spiral classification and sensitivity to systematic representation drift. | Add as an adjacent optical-computing baseline for feature-readout tasks, not as a Mueller-imaging competitor. Test representation drift and calibration freshness. |
+
+### MMPD-Bench use and rights boundary
+
+MMPD-Bench maps Mueller-matrix tensors to six Lu–Chipman decomposition reference modalities. It benchmarks 16 state-space, transformer, diffusion and neural-operator variants, including physical-consistency and Gaussian-noise robustness evaluations. Its data are valuable for the decomposition subproblem, but the reference targets are solver-derived modalities, not independent ground truth for every biological property or event-camera acquisition claim.
+
+The currently published Hugging Face dataset card identifies the dataset license as **CC BY-NC 4.0** and lists healthy-bone-cell train/validation/test data plus external waveplate and multi-wavelength configurations. Treat this as non-commercial data: do not mirror it into the Mycelix repository, train a commercial model on it or incorporate it into a product workflow without obtaining compatible written rights. Keep the paper/code license, dataset license and any raw-capture terms separate.
+
+### E93 promotion test
+
+See [E93](E93-rate-matched-event-frame-crossover.md). Its central endpoint is not an event-count reduction alone. It is task quality and false-confident risk at three separately reported budgets: matched update count, matched transmitted bytes, and matched physical budget (photons, acquisition time and wall-plug energy). It must include regimes where event sensing loses, and show whether a local hybrid policy safely selects event, frame/keyframe or abstention.
+
