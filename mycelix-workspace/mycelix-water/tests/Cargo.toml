@@ -10,6 +10,9 @@ autotests = false
 [dependencies]
 # Holochain testing dependencies (NO zome crate imports to avoid duplicate symbols)
 holochain = { version = "0.6", features = ["test_utils", "sweettest"] }
+# Holochain 0.6 currently resolves ed25519-dalek 3.0.0-pre.1; pin the
+# matching prerelease API while this standalone test workspace has no lockfile.
+ed25519 = { version = "=3.0.0-rc.0", default-features = false }
 holochain_types = "0.6"
 hdk = "0.6"
 hdi = "0.7"
