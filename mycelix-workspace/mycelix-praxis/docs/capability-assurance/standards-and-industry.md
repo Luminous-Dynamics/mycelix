@@ -50,7 +50,7 @@ References:
 | AWS Certification / Microcredentials | AWS role-based exams use scaled pass/fail results and compensatory domain weighting; its separate microcredentials use timed, hands-on tasks in live AWS-provisioned environments, including incident response, troubleshooting, configuration and optimization. | Do not claim practical assessment is novel. Praxis can add platform-independent competency claims, criterion-level evidence, transfer beyond one vendor's service set, assessor assurance and portable disclosure. |
 | Microsoft Applied Skills | Scenario-based assessments validate narrower skills tied to defined business problems and Microsoft technologies. | Make task, rubric, tool/AI policy, evidence and assessor assurance inspectable, with cross-vendor competency mappings rather than a Microsoft-only skill claim. |
 | Cisco CCIE | Current expert practical labs include an eight-hour lifecycle assessment; the current format has a 3-hour design module and a 5-hour deploy/operate/optimize module. Cisco says a new AI Deploy, Operate and Optimize module begins in June 2027; it is not yet part of the current exam as of this review. | Use lifecycle performance, dependencies and critical gates, while adding portable criterion-level evidence and cross-context transfer. |
-| HackerRank | Role-specific coding tests now include AI Fluency evaluation signals based on AI-assistant / IDE interactions and an AI Proctor Mode that can report tab-switching, unauthorized-tool, face/object and conversation anomalies. | Treat this as a direct comparator, not something to dismiss. Evaluate AI collaboration as a capability, but do not equate interaction telemetry or model-generated grades with proof of competence or misconduct. Require practical output validation, candidate explanation, transfer and human adjudication. |
+| HackerRank | Its AI Fluency Evaluation analyses AI-assistant conversations and IDE activity using LLMs and a standard rubric across context quality, critical thinking and collaboration, assigning A/B/C/NA grades; the official documentation limits it to Projects question types with Advanced Evaluation and Proctor Mode enabled. Proctor Mode separately flags tab switching, unauthorized tools, face/object anomalies and code-editor conversation patterns for post-test review. | Treat this as a direct SOTA comparator. Benchmark its AI-collaboration rubric against blinded human ratings and real task outcomes. Process traces can support an assessment but do not independently establish competence or misconduct; require verified task output, candidate explanation, transfer and human adjudication. |
 | Pearson VUE / OnVUE | Secure remote and test-centre delivery uses identity checks, webcam/microphone monitoring, room/environment checks and proctor workflows. | Praxis should apply risk-proportionate identity and execution controls, but measure whether each control adds decision validity enough to justify privacy, accessibility, connectivity and exclusion costs. |
 
 Official product information:
@@ -62,6 +62,12 @@ Official product information:
 
 Competitors already offer meaningful practical assessment, lifecycle labs, AI-fluency evaluation, proctoring and portable credentials. Praxis must not claim these mechanisms are unique. Its differentiation hypothesis is the integration of explicit claim scope, AI/tool conditions, criterion-level evidence, independent assessor authority, calibration, transfer, privacy and learner-authorized challenge across issuers and technology stacks. Compare actual product versions and matched assessment constructs; vendor feature lists do not establish comparative efficacy.
 
+
+
+HackerRank official feature descriptions (reviewed 2026-12-16):
+- AI Fluency Evaluation: https://support.hackerrank.com/articles/1773201418
+- Proctor Mode: https://support.hackerrank.com/articles/5663779659
+- AI Fluency is explicitly complementary to the other assessment metrics in HackerRank's own documentation. Praxis should independently test the calibration, fairness and predictive validity of any comparable model-generated judgment and never treat an interaction grade as authorship proof.
 
 ## Rust-first proof-verification candidates (research only)
 
