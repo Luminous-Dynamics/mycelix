@@ -15,7 +15,7 @@ Expected contract/fixture output:
 - all four positive fixtures pass schema and Python semantic checks;
 - thirty deliberate negative controls are rejected.
 
-The native Rust module lives in the existing praxis-core crate. It deserializes the v1 assessment contract, evidence manifest and holder-authorized challenge request; validates their cross-document invariants; derives criterion-level outcomes; and keeps identity, execution, assessor and evidence coverage as separate assurance dimensions. It explicitly invalidates infrastructure-failed or integrity-compromised attempts and abstains when attempt validity is unknown.
+The native Rust module lives in the existing praxis-core crate. It deserializes and validates the v1 assessment contract, evidence manifest, holder-authorized challenge request and non-issuable capability envelope. Envelope claims are bound to exact criteria and evidence references; issuer and assessor authority remain explicitly unverified. It explicitly invalidates infrastructure-failed or integrity-compromised attempts and abstains when attempt validity is unknown.
 
 The native decision path is authoritative for its Rust callers; the Python helper remains a CI schema/fixture cross-check. The Rust implementation is not yet wired into the Holochain zomes or production issuance path. Credential issuance is unconditionally held until proof verification, issuer and assessor authority, credential status, and a separately audited issuer adapter are implemented and tested.
 
