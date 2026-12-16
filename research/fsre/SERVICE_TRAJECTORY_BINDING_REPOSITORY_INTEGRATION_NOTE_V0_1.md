@@ -25,7 +25,7 @@ A known floor or required-quality breach dominates an otherwise safe interval; a
 
 ## Local research workbench
 
-A separately packaged executable workbench accompanies this note: `fsre-service-trajectory-binding-v0.1.zip`. It contains a Python reference adapter, 35 Python tests, a 28-case frozen synthetic corpus, JSON Schema, fixture generator, independently authored Go oracle with 11 tests, exact Python/Go report comparator, and an exact-head CI workflow. Locally, all 28 report rows matched exactly; Python/Go tests, schema validation, `gofmt` and `go vet` passed.
+A separately packaged executable workbench accompanies this note: `fsre-service-trajectory-binding-v0.1.zip`. It contains a Python reference adapter, 44 Python tests, a 28-case frozen synthetic corpus, JSON Schema, fixture generator, independently authored Go oracle with 19 tests, exact Python/Go report comparator, and an exact-head CI workflow. Locally, all 28 report rows matched exactly; Python/Go tests, schema validation, `gofmt` and `go vet` passed. Both implementations enforce LF-only report parsing, the same 10^12-second numeric bound, 1 MiB source/base JSON limits, 64 KiB trajectory-report limit, 16 MiB fixture limit and 1,000-case maximum.
 
 The workbench is a research prototype and its files are not yet committed by this documentation-only integration note. The archive checksum and full implementation are available in the accompanying research artifact. The trajectory engine remains on the #6104 research line; the adapter must not vendor or fork it.
 
