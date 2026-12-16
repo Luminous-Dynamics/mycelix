@@ -421,3 +421,15 @@ A receipt proves which evidence was presented and how it was processed; it does 
 9. Peng, J. et al. (2026). Optical metasurfaces for general vision processing on the edge. Nature 654, 917–925. https://doi.org/10.1038/s41586-026-10635-z
 10. Foradori, A. et al. (2026). Memory in integrated photonic neural networks: from physical mechanisms to neuromorphic architectures. La Rivista del Nuovo Cimento 49, 505–615. https://doi.org/10.1007/s40766-026-00085-8
 
+
+## Reproduction reference lock and code-reuse boundary
+
+The inspected upstream `elerac/EventEllipsometer` default-branch HEAD on 2026-12-16 was:
+
+`0bcdcb741c29d79d79c1f0d8a41cb82c31ac1133`
+
+Pinned browser reference: https://github.com/elerac/EventEllipsometer/commit/0bcdcb741c29d79d79c1f0d8a41cb82c31ac1133
+
+Use this commit as the starting reproduction reference, not as an unqualified assertion that the repository will remain unchanged. Re-check and record the exact commit and all calibration/data hashes when the experiment is run.
+
+The inspected recursive upstream repository tree contained no repository-root `LICENSE`, `COPYING` or `NOTICE` file. The current research specification therefore treats the upstream implementation as a behavioral/reproducibility reference only: do not copy or redistribute its code into Mycelix unless its licensing terms are established or permission is obtained. Prefer an independent implementation from the published method and publicly documented behavior, with attribution and a clean-room implementation record. Dataset rights and source-code rights must be evaluated separately.
