@@ -6,11 +6,13 @@
   outputs = { nixpkgs, ... }:
     let
       system = "x86_64-linux";
+      pkgs = import nixpkgs { inherit system; };
       lab = nixpkgs.lib.nixosSystem {
         inherit system;
         modules = [ ./configuration.nix ];
       };
       vm = lab.config.system.build.vm;
+      runtimeTest = import ./runtime-test.nix { inherit pkgs; };
     in
     {
       nixosConfigurations.linux-admin-lab = lab;
@@ -21,5 +23,7 @@
         type = "app";
         program = "${vm}/bin/run-${lab.config.system.name}-vm";
       };
+
+      checks.${system}.linux-admin-runtime = runtimeTest;
     };
 }
