@@ -420,10 +420,7 @@ fn validate_create_session(
 
 /// Pure cross-record policy: a session can only be recorded against an active
 /// plan that explicitly assigns the committing caregiver.
-fn validate_session_plan_binding(
-    session: &CareSession,
-    plan: &CarePlan,
-) -> ValidateCallbackResult {
+fn validate_session_plan_binding(session: &CareSession, plan: &CarePlan) -> ValidateCallbackResult {
     if plan.status != PlanStatus::Active {
         return ValidateCallbackResult::Invalid(
             "CareSession can only reference an active CarePlan".into(),
