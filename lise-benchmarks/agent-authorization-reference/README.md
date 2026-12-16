@@ -41,3 +41,21 @@ The fixture/oracle add A23–A28 for these four distinctions. This prevents the 
 
 The primary-attempt boolean must agree with the recorded attempt count. A contradictory record is indeterminate even if the effect label appears safe. The A20 clean no-op now records attempt_count=0; A27/A28 test false/positive disagreements between the attempt flag and counter.
 
+
+
+## Resource-owner effect-boundary reference
+
+The additive `effect_boundary` module models a single resource owner that
+revalidates exact operation scope, current authority epoch, validity window and
+one-shot nonce at final admission. Preflight is non-mutating and never authorizes
+a later commit by itself. Exact retries return the existing modeled receipt;
+changed operation requests conflict.
+
+The module is deliberately an in-process model. It does not verify signatures,
+issue production credentials, persist nonce consumption across restart, coordinate
+independent replicas, call external providers or prove actual-world effect
+observation. Distributed histories remain with Mycelix #6193; evidence provenance
+and observer independence remain with #6140.
+
+Ten focused Rust tests are included in the module. Exact-head CI is required
+before claiming they compile or pass.
