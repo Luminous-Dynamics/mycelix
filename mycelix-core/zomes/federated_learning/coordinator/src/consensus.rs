@@ -9,7 +9,7 @@
 use hdk::prelude::*;
 use federated_learning_integrity::*;
 
-use mycelix_fl::pipeline::DecentralizedPipeline;
+
 
 use crate::auth::*;
 use crate::signals::Signal;
@@ -334,91 +334,20 @@ pub struct RevealAggregationInput {
 ///
 /// After the commit deadline, validators reveal their actual aggregation results.
 /// The SHA-256 hash of result_data must match the earlier commitment_hash.
+/// Public aggregate release is disabled until an independent release gate exists.
+///
+/// A commitment hash proves only that bytes match a prior commitment. It does not
+/// prove that the bytes are a valid aggregate, that the cohort is large enough,
+/// that privacy accounting passed, or that model/output policy authorizes release.
+/// The previous path stored the full result_data and per-participant Shapley values
+/// in public DHT entries. Keep the aggregate payload in the authorized data plane
+/// until an AggregateReleaseReceipt binds secure-aggregation transcript, cohort,
+/// privacy accountant, independent evaluation, and output authorization.
 #[hdk_extern]
-pub fn reveal_aggregation(input: RevealAggregationInput) -> ExternResult<ActionHash> {
-    let agent = agent_info()?.agent_initial_pubkey;
-    let agent_str = agent.to_string();
-    let now = sys_time()?.0 as i64 / 1_000_000;
-
-    // Verify caller is a registered validator
-    let validators = get_active_validators_internal()?;
-    if !validators.iter().any(|v| v.agent_pubkey == agent_str) {
-        return Err(wasm_error!(WasmErrorInner::Guest(
-            "Must be a registered validator to reveal aggregation".to_string()
-        )));
-    }
-
-    // Find the commitment for this round from this agent
-    let commitments = get_round_commitments_internal(input.round)?;
-    let commitment = commitments.iter().find(|c| c.aggregator == agent_str);
-    let commitment = match commitment {
-        Some(c) => c,
-        None => {
-            return Err(wasm_error!(WasmErrorInner::Guest(
-                "No commitment found for this round — must commit before revealing".to_string()
-            )));
-        }
-    };
-
-    // Compute SHA-256 of result data using the SAME function as the pipeline
-    let result_hash = DecentralizedPipeline::commitment_hash(
-        &input.result_data,
-        &commitment.method,
-        input.round,
-    );
-
-    // Verify hash matches commitment
-    if result_hash != commitment.commitment_hash {
-        return Err(wasm_error!(WasmErrorInner::Guest(
-            format!(
-                "Reveal hash {} does not match commitment hash {}",
-                result_hash, commitment.commitment_hash
-            )
-        )));
-    }
-
-    // Check round schedule to verify we're in reveal phase
-    if let Some(schedule) = get_active_round_schedule_internal()? {
-        let round_end = schedule.round_start_time + schedule.round_duration_secs as i64;
-        let commit_end = round_end + schedule.commit_window_secs as i64;
-        let reveal_end = commit_end + schedule.reveal_window_secs as i64;
-
-        if now < commit_end {
-            return Err(wasm_error!(WasmErrorInner::Guest(
-                "Commit phase still active — reveal not allowed yet".to_string()
-            )));
-        }
-
-        if now > reveal_end {
-            return Err(wasm_error!(WasmErrorInner::Guest(
-                "Reveal window has closed".to_string()
-            )));
-        }
-    }
-
-    let reveal = AggregationReveal {
-        round: input.round,
-        aggregator: agent_str,
-        result_data: input.result_data,
-        result_hash,
-        detection_summary_json: input.detection_summary_json,
-        shapley_values_json: input.shapley_values_json,
-        revealed_at: now,
-    };
-
-    let action_hash = create_entry(&EntryTypes::AggregationReveal(reveal))?;
-
-    // Link to round
-    let round_path = Path::from(format!("round_reveals.{}", input.round));
-    let round_hash = ensure_path(round_path, LinkTypes::RoundToReveals)?;
-    create_link(
-        round_hash,
-        action_hash.clone(),
-        LinkTypes::RoundToReveals,
-        vec![],
-    )?;
-
-    Ok(action_hash)
+pub fn reveal_aggregation(_input: RevealAggregationInput) -> ExternResult<ActionHash> {
+    Err(wasm_error!(WasmErrorInner::Guest(
+        "Public aggregation reveal is disabled: a commitment hash is not a privacy or release-authorization receipt. Use the authorized secure-aggregation data plane and a qualified AggregateReleaseReceipt.".to_string()
+    )))
 }
 
 /// Get reveals for a round
