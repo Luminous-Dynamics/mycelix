@@ -38,3 +38,5 @@ resolver because the monorepo has unrelated workspace-wide metadata constraints.
 It remains in the same Mycelix repository and has its own focused Cargo test
 boundary. A dedicated path-filtered workflow is included for subsequent eligible
 pull-request or main-branch events; its presence is not itself a test result.
+
+- [Symthaea PEK integration contract](SYMTHAEA-PEK-INTEGRATION.md) — maps existing synthetic PEK E80–E92 work to Mycelix provenance, calibration custody, observation-integrity and verification responsibilities.
