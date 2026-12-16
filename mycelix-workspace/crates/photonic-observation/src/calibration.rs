@@ -264,7 +264,9 @@ pub fn validate_calibration_quality(
     // Evaluate in coordinate order so the first failure is stable even if the
     // caller serializes the quality records in a different order.
     for &(x, y) in &expected {
-        let quality = observed.get(&(x, y)).expect("expected pixel was checked above");
+        let Some(quality) = observed.get(&(x, y)) else {
+            return Err(CalibrationQualityError::MissingPixel { x, y });
+        };
 
         if quality.on.sample_count < policy.minimum_samples_per_polarity {
             return Err(CalibrationQualityError::InsufficientOnSamples { x, y });
