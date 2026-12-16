@@ -1,0 +1,40 @@
+# photonic-observation
+
+Fail-closed observation-integrity primitives for Photonic Mycelium.
+
+This crate is an initial Rust contract/oracle layer for E80/E81/E84. It is not a
+physical event-camera simulator and does not implement a Mueller estimator or a
+marked point-process likelihood.
+
+## Implemented primitives
+
+- Asymmetric ideal ON/OFF threshold classification, clearly scoped to the ideal
+  point-increment model.
+- Timestamp quantization represented as a half-open time interval.
+- Explicit sensor, calibration, clock and transport observation states.
+- No-event evidence accepted only when the sensor is active, calibration and
+  clock are qualified, packet sequence is continuous, and a source-side
+  completeness watermark covers the entire interval.
+- Event predecessor validation requiring consecutive source sequence numbers,
+  monotonic timestamps and an unchanged sensor epoch.
+
+## Fail-closed invariants
+
+1. Refractory, saturated, masked, unpowered, reconfiguring or unknown sensor
+   states never produce negative evidence.
+2. Unknown/stale calibration or uncertain clock never produce negative evidence.
+3. A transport gap, discontinuous packet sequence, unknown transport state or
+   insufficient source watermark never produces negative evidence.
+4. A source event-sequence gap or epoch change cannot be silently bridged.
+5. A host-side packet count alone does not establish sensor-side event
+   generation completeness. Hardware without a suitable source watermark must
+   report completeness as unknown.
+
+## Test
+
+Run from the workspace root:
+
+cargo test -p photonic-observation
+
+The tests are authored but have not yet been compiled or executed in this
+research cycle. The crate has no external dependencies.
