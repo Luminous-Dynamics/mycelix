@@ -134,9 +134,7 @@ pub fn virtual_eventize(
                     return Err(VirtualEventError::NonFiniteIncrement { sample_index });
                 }
                 if residual >= thresholds.on() || residual <= -thresholds.off() {
-                    return Err(VirtualEventError::UnresolvedMultipleCrossings {
-                        sample_index,
-                    });
+                    return Err(VirtualEventError::UnresolvedMultipleCrossings { sample_index });
                 }
 
                 // The preceding sample is known not to have crossed the threshold.
