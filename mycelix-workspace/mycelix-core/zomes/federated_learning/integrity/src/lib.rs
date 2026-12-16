@@ -1110,30 +1110,17 @@ pub fn validate_aggregation_commitment(c: AggregationCommitment) -> ExternResult
     Ok(ValidateCallbackResult::Valid)
 }
 
-/// Validate AggregationReveal entries
-pub fn validate_aggregation_reveal(r: AggregationReveal) -> ExternResult<ValidateCallbackResult> {
-    if r.aggregator.trim().is_empty() {
-        return Ok(ValidateCallbackResult::Invalid("Aggregator cannot be empty".to_string()));
-    }
-    if r.result_data.is_empty() {
-        return Ok(ValidateCallbackResult::Invalid("Result data cannot be empty".to_string()));
-    }
-    // Result hash must be 64 hex chars (SHA-256 hex-encoded)
-    if r.result_hash.len() != 64 || !r.result_hash.chars().all(|ch| ch.is_ascii_hexdigit()) {
-        return Ok(ValidateCallbackResult::Invalid(
-            format!("Result hash must be 64 hex chars (SHA-256), got {}", r.result_hash.len()),
-        ));
-    }
-    // Verify result_hash matches SHA-256(result_data) — critical integrity check
-    let mut hasher = sha2::Sha256::new();
-    hasher.update(&r.result_data);
-    let computed_hex = format!("{:x}", hasher.finalize());
-    if computed_hex != r.result_hash {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Result hash does not match SHA-256(result_data) — commitment mismatch".to_string(),
-        ));
-    }
-    Ok(ValidateCallbackResult::Valid)
+/// Validate AggregationReveal entries.
+///
+/// Public aggregate release is disabled until an independently verifiable
+/// AggregateReleaseReceipt is part of the integrity model. A matching commitment
+/// hash is not evidence of a minimum cohort, secure-aggregation transcript,
+/// differential-privacy composition, independent evaluation, or output authority.
+pub fn validate_aggregation_reveal(_r: AggregationReveal) -> ExternResult<ValidateCallbackResult> {
+    Ok(ValidateCallbackResult::Invalid(
+        "Public AggregationReveal entries are disabled pending a qualified AggregateReleaseReceipt"
+            .to_string(),
+    ))
 }
 
 /// Validate ConsensusResult entries
@@ -1489,34 +1476,15 @@ mod tests {
 
     // -------------------------------------------------------------------------
     // validate_aggregation_reveal
-    // -------------------------------------------------------------------------
 
     #[test]
-    fn test_valid_reveal() {
+    fn test_aggregation_reveal_rejected_until_release_receipt_exists() {
         let data = vec![1u8, 2, 3, 4, 5];
-        let hash = sha256(&data);
         let r = AggregationReveal {
             round: 1,
             aggregator: "agent-1".to_string(),
-            result_data: data,
-            result_hash: hash,
-            detection_summary_json: "{}".to_string(),
-            shapley_values_json: "[]".to_string(),
-            revealed_at: 1_700_000_000,
-        };
-        let result = validate_aggregation_reveal(r).unwrap();
-        assert_eq!(result, ValidateCallbackResult::Valid);
-    }
-
-    #[test]
-    fn test_reveal_hash_mismatch() {
-        let data = vec![1u8, 2, 3, 4, 5];
-        let wrong_hash = sha256(b"wrong data");
-        let r = AggregationReveal {
-            round: 1,
-            aggregator: "agent-1".to_string(),
-            result_data: data,
-            result_hash: wrong_hash,
+            result_data: data.clone(),
+            result_hash: sha256(&data),
             detection_summary_json: "{}".to_string(),
             shapley_values_json: "[]".to_string(),
             revealed_at: 1_700_000_000,
@@ -1524,54 +1492,15 @@ mod tests {
         let result = validate_aggregation_reveal(r).unwrap();
         match result {
             ValidateCallbackResult::Invalid(msg) => {
-                assert!(msg.contains("commitment mismatch"), "Expected mismatch error, got: {msg}");
+                assert!(
+                    msg.contains("AggregateReleaseReceipt"),
+                    "Expected release-receipt gate error, got: {msg}"
+                );
             }
-            other => panic!("Expected Invalid, got: {other:?}"),
+            other => panic!("Expected public aggregate reveal to be blocked, got: {other:?}"),
         }
     }
 
-    #[test]
-    fn test_reveal_empty_data() {
-        let r = AggregationReveal {
-            round: 1,
-            aggregator: "agent-1".to_string(),
-            result_data: vec![],
-            result_hash: hash_32(),
-            detection_summary_json: "{}".to_string(),
-            shapley_values_json: "[]".to_string(),
-            revealed_at: 1_700_000_000,
-        };
-        let result = validate_aggregation_reveal(r).unwrap();
-        match result {
-            ValidateCallbackResult::Invalid(msg) => {
-                assert!(msg.contains("empty"), "Expected empty-data error, got: {msg}");
-            }
-            other => panic!("Expected Invalid, got: {other:?}"),
-        }
-    }
-
-    #[test]
-    fn test_reveal_wrong_hash_length() {
-        let data = vec![1u8, 2, 3, 4, 5];
-        let r = AggregationReveal {
-            round: 1,
-            aggregator: "agent-1".to_string(),
-            result_data: data,
-            result_hash: hash_16(), // 16 bytes, not 32
-            detection_summary_json: "{}".to_string(),
-            shapley_values_json: "[]".to_string(),
-            revealed_at: 1_700_000_000,
-        };
-        let result = validate_aggregation_reveal(r).unwrap();
-        match result {
-            ValidateCallbackResult::Invalid(msg) => {
-                assert!(msg.contains("64 hex"), "Expected hash-length error, got: {msg}");
-            }
-            other => panic!("Expected Invalid, got: {other:?}"),
-        }
-    }
-
-    // -------------------------------------------------------------------------
     // validate_consensus_result
     // -------------------------------------------------------------------------
 
