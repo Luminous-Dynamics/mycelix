@@ -22,7 +22,6 @@
     isNormalUser = true;
     extraGroups = [ "wheel" ];
     shell = pkgs.bashInteractive;
-    initialPassword = "candidate";
     description = "Disposable assessment candidate account";
   };
 
