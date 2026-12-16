@@ -118,6 +118,16 @@ impl HostLaunchPolicyV1 {
     }
 
     fn validate(&self, observation: &HostLaunchObservationV1) -> Result<(), String> {
+        if !self.require_no_network_devices
+            || !self.require_no_forwarded_ports
+            || !self.require_no_shared_folder_devices
+            || !self.require_no_guest_agent
+            || !self.require_ephemeral_root
+            || !self.require_read_only_store_image
+            || !self.prohibit_host_nix_store_mount
+        {
+            return Err("offline pilot launch policy cannot weaken a required isolation invariant".into());
+        }
         if self.require_no_network_devices && !observation.network_devices.is_empty() {
             return Err("host launch includes a prohibited network device".into());
         }
@@ -704,6 +714,13 @@ mod tests {
         let mut value = receipt();
         value.host_launch.forwarded_ports.push("127.0.0.1:2222".into());
         assert!(value.validate().unwrap_err().contains("forwarded port"));
+    }
+
+    #[test]
+    fn receipt_cannot_weaken_its_own_launch_policy() {
+        let mut value = receipt();
+        value.launch_policy.require_no_network_devices = false;
+        assert!(value.validate().unwrap_err().contains("cannot weaken"));
     }
 
     #[test]
