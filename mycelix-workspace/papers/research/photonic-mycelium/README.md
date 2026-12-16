@@ -32,3 +32,9 @@ The first dependency-free Rust contract/oracle is in the same repository workspa
 - Suggested focused command: `cargo test -p photonic-observation`
 
 The prototype covers qualified no-event intervals, explicit sensor/calibration/clock/transport states, timestamp quantization bins, and source-versus-per-pixel event lineage. It is not a physical camera simulator, point-process estimator, Mueller solver, or hardware result. The tests have not yet been compiled or executed in this cycle.
+
+The package is intentionally excluded from the aggregate Mycelix Cargo workspace
+resolver because the monorepo has unrelated workspace-wide metadata constraints.
+It remains in the same Mycelix repository and has its own focused Cargo test
+boundary. A dedicated path-filtered workflow is included for subsequent eligible
+pull-request or main-branch events; its presence is not itself a test result.
