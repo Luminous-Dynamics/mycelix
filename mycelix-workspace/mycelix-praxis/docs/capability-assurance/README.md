@@ -81,9 +81,13 @@ Critical safety criteria are non-compensatory. A learner cannot offset a failed 
 - Never require unpaid, repeated or unlimited challenge work as a condition of access to an opportunity.
 - Retention, deletion, correction and appeal rules must be visible before evidence is collected.
 
-## Current implementation boundary
+## Native Rust adjudication boundary
 
-This directory defines a proposed contract and validation fixtures. It does not wire the contracts into the current Holochain zomes, change existing credential entries, perform cryptographic VC verification, accredit an issuer, or establish empirical assessment validity.
+The v1 contract, evidence manifest, and holder-authorized challenge request now have typed models in the existing `crates/praxis-core/src/capability_assurance.rs` module. The module validates cross-document references, rubric and scenario coverage, identity/execution requirements, assessor independence declarations, evidence triangulation, challenge consent and safeguards, and non-compensatory critical criteria.
+
+Adjudication reports a performance outcome separately from issuance readiness. Identity, execution, assessor and evidence coverage remain a vector; they are never averaged into a trust score. Infrastructure failure or integrity compromise invalidates an attempt without grading the learner. Unknown attempt validity yields insufficient evidence. Formative Proof of Learning signals are not accepted as adjudication inputs.
+
+The module always returns `credential_issuance_permitted: false`. Proof verification, issuer/assessor authority verification, credential status checking and a production issuer adapter remain external blockers. The Rust code is a native library boundary and is not yet wired into the Holochain zomes or production issuance path.
 
 The repository's existing credential coordinator deliberately fails verification closed because signature and revocation verification are incomplete. Do not treat existing credentials or this draft as high-assurance capability certifications until the blockers in current-state-audit.md are resolved.
 
@@ -97,4 +101,5 @@ The repository's existing credential coordinator deliberately fails verification
 - Implementation roadmap: implementation-roadmap.md
 - Machine-readable contracts: schemas/capability-assurance/ (assessment contract, evidence manifest, challenge request and non-issuable capability envelope)
 - Positive and negative fixtures: examples/capability-assurance/
-- Local validator: scripts/validate_capability_assurance.py
+- Native Rust contract and adjudicator: crates/praxis-core/src/capability_assurance.rs
+- Local Python schema/fixture cross-check: scripts/validate_capability_assurance.py
