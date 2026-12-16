@@ -167,7 +167,7 @@ pub enum ExternalMappingMethod {
     Imported,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MappingReviewStatus {
     Unreviewed,
@@ -2016,6 +2016,27 @@ impl CapabilityEnvelope {
                 );
             }
 
+            let source_mapping_keys: HashSet<(
+                &str,
+                &str,
+                &str,
+                ExternalMappingMethod,
+                MappingReviewStatus,
+                Option<&str>,
+            )> = source_claim
+                .external_mappings
+                .iter()
+                .map(|mapping| {
+                    (
+                        mapping.framework.as_str(),
+                        mapping.version.as_str(),
+                        mapping.concept.as_str(),
+                        mapping.mapping_method,
+                        mapping.review_status,
+                        mapping.reviewer_reference.as_deref(),
+                    )
+                })
+                .collect();
             let mut mapping_keys = HashSet::new();
             for mapping in &claim.external_mappings {
                 let key = (
@@ -2023,6 +2044,8 @@ impl CapabilityEnvelope {
                     mapping.version.as_str(),
                     mapping.concept.as_str(),
                     mapping.mapping_method,
+                    mapping.review_status,
+                    mapping.reviewer_reference.as_deref(),
                 );
                 if !mapping_keys.insert(key) {
                     return Err("claim contains duplicate external taxonomy mappings".into());
@@ -2058,6 +2081,9 @@ impl CapabilityEnvelope {
                         "human-reviewed envelope mapping must retain reviewed status".into(),
                     );
                 }
+            }
+            if mapping_keys != source_mapping_keys {
+                return Err("envelope must preserve all taxonomy mappings and their review provenance".into());
             }
         }
         Ok(())
