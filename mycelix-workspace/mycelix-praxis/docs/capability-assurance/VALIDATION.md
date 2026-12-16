@@ -17,7 +17,7 @@ Expected contract/fixture output:
 
 - all four Draft 2020-12 schemas are valid;
 - all four positive fixtures pass schema and Python semantic checks;
-- thirty-seven deliberate negative controls are rejected.
+- thirty-eight deliberate negative controls are rejected.
 
 The native Rust module lives in the existing praxis-core crate. It deserializes and validates the v1 assessment contract, evidence manifest, holder-authorized challenge request and non-issuable capability envelope. Evidence manifests bind attempts to an environment/runtime profile, blueprint version and digest, task version, and tool-policy version; digest strings are shape-checked and cross-document references are compared, not cryptographically recomputed. Envelope claims are bound to exact criteria, evidence references, full taxonomy review provenance, exact environment/runtime bindings, and the complete contract performance-condition set; issuer and assessor authority remain explicitly unverified. It explicitly invalidates infrastructure-failed or integrity-compromised attempts and abstains when attempt validity is unknown.
 
