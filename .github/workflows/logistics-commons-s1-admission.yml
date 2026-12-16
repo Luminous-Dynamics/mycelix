@@ -1,0 +1,33 @@
+name: Logistics Commons S1 proposal admission
+
+on:
+  pull_request:
+    paths:
+      - "mycelix-workspace/simulations/logistics-commons-s1-admission/**"
+      - ".github/workflows/logistics-commons-s1-admission.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mycelix-workspace/simulations/logistics-commons-s1-admission/**"
+      - ".github/workflows/logistics-commons-s1-admission.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  proposal-admission-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Assert source identity
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD
+      - name: Install pinned test dependency
+        run: python3 -m pip install --disable-pip-version-check -r mycelix-workspace/simulations/logistics-commons-s1-admission/requirements-test.txt
+      - name: Validate JSON Schema and fixtures
+        run: python3 mycelix-workspace/simulations/logistics-commons-s1-admission/scripts_validate_fixtures.py
+      - name: Run independent reference verifier tests
+        run: python3 -m unittest discover -s mycelix-workspace/simulations/logistics-commons-s1-admission/tests -v
