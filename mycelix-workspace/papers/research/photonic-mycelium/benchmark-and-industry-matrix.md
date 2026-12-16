@@ -110,3 +110,15 @@ The Event Ellipsometer default-branch HEAD inspected on 2026-12-16 was `0bcdcb74
 https://github.com/elerac/EventEllipsometer/commit/0bcdcb741c29d79d79c1f0d8a41cb82c31ac1133
 
 Record this exact revision in the run manifest and re-check the upstream head before every reproduction. The inspected recursive upstream tree contained no repository-root LICENSE, COPYING or NOTICE file. Do not copy or redistribute upstream source code into Mycelix without establishing the applicable license or obtaining permission. Reproduce the published algorithm independently where appropriate, preserve attribution, and keep source-code permissions separate from the Zenodo dataset license and terms.
+
+## Executable observation-contract coverage
+
+The dependency-free Rust crate at `mycelix-workspace/crates/photonic-observation/` adds an initial deterministic contract oracle. Its 29 authored tests cover:
+
+- Valid complete empty intervals versus refractory, saturated, masked/unpowered, reconfiguring and unknown sensor states.
+- Unknown/stale calibration, empty calibration identity and uncertain clocks.
+- Packet gaps, unknown transport, discontinuous packet sequence and insufficient source watermark.
+- Source-versus-per-pixel sequence semantics, including interleaved events from other pixels, per-pixel gaps, missing pixel counters, pixel mismatch, timestamp regression and epoch changes.
+- Asymmetric ideal ON/OFF threshold boundaries and timestamp quantization/overflow.
+
+This is contract-level test coverage, not a benchmark result. The tests have not been compiled or run. No likelihood accuracy, physical reconstruction, throughput, photon efficiency or hardware energy claim follows from these tests.
