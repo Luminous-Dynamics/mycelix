@@ -1204,7 +1204,7 @@ mod tests {
     }
 
     #[test]
-    fn test_unbonding_stake_can_be_slashed_or_jailed_by_governance_path() {
+    fn test_unbonding_stake_terminalization_preserves_collateral_rules() {
         let mut original = valid_stake();
         original.status = StakeStatus::Unbonding;
         original.unbonding_until = Some(ts(30_000_000));
