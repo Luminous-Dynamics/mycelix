@@ -116,9 +116,9 @@ pkgs.testers.runNixOSTest {
         property="$1"
         expected="$2"
         actual="$(systemctl show --property="$property" --value praxis-lab-health.service)"
-        normalized="$(printf '%s\\n' "$actual" | tr ' ' '\\n' | sed '/^$/d' | sort | paste -sd ' ' -)"
+        normalized="$(printf '%s\n' "$actual" | tr ' ' '\n' | sed '/^$/d' | sort | paste -sd ' ' -)"
         if [ "$normalized" != "$expected" ]; then
-          printf 'FAIL: %s expected set <%s>, got <%s> (raw <%s>)\\n' "$property" "$expected" "$normalized" "$actual" >&2
+          printf 'FAIL: %s expected set <%s>, got <%s> (raw <%s>)\n' "$property" "$expected" "$normalized" "$actual" >&2
           exit 1
         fi
       }
