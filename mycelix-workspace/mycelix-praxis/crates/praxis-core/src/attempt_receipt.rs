@@ -740,6 +740,48 @@ mod tests {
     }
 
     #[test]
+    fn invalidated_receipt_accepts_a_valid_lifecycle_prefix() {
+        let mut value = receipt();
+        value.receipt_status = ReceiptStatus::Invalidated;
+        value.events.pop();
+        let previous = value.events.last().map(|event| event.event_digest_sha256.clone());
+        value.events.push(event(
+            7,
+            AttemptState::Invalidated,
+            &value.attempt_nonce,
+            previous,
+            7_000,
+            vec![],
+        ));
+        value.validate().expect("valid invalidation prefix");
+    }
+
+    #[test]
+    fn invalidated_receipt_rejects_a_lifecycle_gap() {
+        let mut value = receipt();
+        value.receipt_status = ReceiptStatus::Invalidated;
+        value.events.pop();
+        value.events[2].payload.state = AttemptState::CandidateActive;
+        rehash_event_chain(&mut value.events);
+        let previous = value.events.last().map(|event| event.event_digest_sha256.clone());
+        value.events.push(event(
+            7,
+            AttemptState::Invalidated,
+            &value.attempt_nonce,
+            previous,
+            7_000,
+            vec![],
+        ));
+        rehash_event_chain(&mut value.events);
+        assert!(
+            value
+                .validate()
+                .unwrap_err()
+                .contains("valid lifecycle prefix")
+        );
+    }
+
+    #[test]
     fn valid_offline_receipt_signs_and_verifies() {
         let mut value = receipt();
         value.validate().expect("valid structure");
