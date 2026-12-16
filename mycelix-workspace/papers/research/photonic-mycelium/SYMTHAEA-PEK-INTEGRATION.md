@@ -12,7 +12,7 @@ Symthaea has an open draft PR:
 - Branch: `research/photonic-kernel-fabric-pek-e86`
 - Head inspected: `4888331f8c8d1f24e8c717493de456cc0decd6bd`
 - Three documentation files, three commits, 189 added lines.
-- Open, draft, not merged. The check-run response included 42 check records, of which 30 were skipped; the commit status endpoint was pending with zero status contexts. No CI pass is inferred here.
+- Open, draft, not merged. The check-runs endpoint reported 42 total; the returned first page contained 30 skipped runs. The separate commit-status endpoint was pending with zero contexts. No conclusion is inferred for check runs outside the returned page.
 
 The PR adds:
 - `PEK_EVENT_MUELLER_RFC.md`
