@@ -74,6 +74,16 @@ The private coordinator path is currently the normal writer, so this is not pres
 
 TimeExchange notes are free text, length-bounded but not purpose-classified. If entries are public, ordinary exchange metadata and notes may expose support details. Treat detailed narrative as sensitive; keep it off public entries or encrypt it under a person-controlled disclosure policy. A public immutable evidence record should carry only opaque references, bounded reason codes and minimum event metadata.
 
+## Partial follow-up committed on the research branch
+
+A narrow defensive source change now covers the four existing exchange/credit index link types:
+- `AgentToExchange`: target must be a TimeExchange; base must be either named participant's history anchor; link author must be one of the two parties.
+- `OfferToExchange`: target must be a TimeExchange; base must match its referenced offer hash anchor; link author must be a party.
+- `RequestToExchange`: target must be a TimeExchange; base must match its referenced request hash anchor; link author must be a party.
+- `AgentToCredit`: target must be a TimeCredit; base must match the deterministic anchor derived from that credit's agent. The action author is not forced to be the account owner because the current complete_exchange path may initialize/update both parties' credits from one party's invocation.
+
+Pure negative-control tests cover provider/recipient history anchors, foreign authors, mismatched offer/request anchors and credit-account anchor mismatch. This does not prove that the associated Offer/Request records are the right ones, that the exchange itself is legitimate, or that both participants accepted it. Those P0 findings remain open. The source change is awaiting exact-head Rust CI and multi-conductor link-op tests.
+
 ## Proposed assurance architecture
 
 1. **Listing resolution:** owner-issued append-only withdrawal/closure events, publication freshness and listing migration. Do not accept stale listing hashes as currently actionable.
