@@ -96,6 +96,12 @@ pub struct GradientSubmissionManifest {
     pub privacy_receipt_digest: Digest32,
     /// Digest of the governing federation charter/policy snapshot.
     pub charter_digest: Digest32,
+    /// Digest of the exact secure-aggregation backend configuration.
+    ///
+    /// For Flower SecAgg+, this binds share count, reconstruction threshold,
+    /// clipping range, quantization range, modulus, max weight, timeout, and
+    /// any other protocol-affecting settings.
+    pub backend_config_digest: Digest32,
     /// Stable lowercase backend identifier, e.g. flower-secagg-plus.
     pub backend_id: String,
     /// Pinned backend protocol version, not a floating latest label.
@@ -172,6 +178,7 @@ impl GradientSubmissionManifest {
             ("training_config_digest", &self.training_config_digest),
             ("privacy_receipt_digest", &self.privacy_receipt_digest),
             ("charter_digest", &self.charter_digest),
+            ("backend_config_digest", &self.backend_config_digest),
         ] {
             if digest.is_zero() {
                 return Err(ManifestError::ZeroDigest { field });
@@ -213,8 +220,8 @@ impl GradientSubmissionManifest {
     /// 3. federation_id as 32 bytes.
     /// 4. round_id as u64 big-endian.
     /// 5. round_nonce, participant_ref, model_digest, update_commitment,
-    ///    training_config_digest, privacy_receipt_digest, and charter_digest,
-    ///    each as 32 bytes.
+    ///    training_config_digest, privacy_receipt_digest, charter_digest, and
+    ///    backend_config_digest, each as 32 bytes.
     /// 6. backend_id and backend_protocol_version, each as u16-length-prefixed
     ///    ASCII bytes.
     /// 7. protocol_wire_version as u16 big-endian.
@@ -241,6 +248,7 @@ impl GradientSubmissionManifest {
         encoded.extend_from_slice(&self.training_config_digest.0);
         encoded.extend_from_slice(&self.privacy_receipt_digest.0);
         encoded.extend_from_slice(&self.charter_digest.0);
+        encoded.extend_from_slice(&self.backend_config_digest.0);
         append_identifier(&mut encoded, &self.backend_id)?;
         append_identifier(&mut encoded, &self.backend_protocol_version)?;
         encoded.extend_from_slice(&self.protocol_wire_version.to_be_bytes());
@@ -309,6 +317,7 @@ mod tests {
             training_config_digest: Digest32([6; 32]),
             privacy_receipt_digest: Digest32([7; 32]),
             charter_digest: Digest32([8; 32]),
+            backend_config_digest: Digest32([9; 32]),
             backend_id: "flower-secagg-plus".to_string(),
             backend_protocol_version: "0.0.0-test".to_string(),
             protocol_wire_version: 1,
@@ -336,7 +345,7 @@ mod tests {
 
         assert_eq!(
             hex,
-            "bec375495c315ad39b140b8a0f3714ff8458a770cdefaa1f1b5840d08911dc2d"
+            "135f1a3ba9aeab575fd1aa6a6ac9272639e677cd38ea1ffadd7b3a2aa5acf3ce"
         );
     }
 
@@ -359,7 +368,7 @@ mod tests {
         let original = valid_manifest();
         let original_digest = original.canonical_digest().unwrap();
 
-        for index in 0..8 {
+        for index in 0..9 {
             let mut changed = original.clone();
             let digest = match index {
                 0 => &mut changed.federation_id,
@@ -369,7 +378,8 @@ mod tests {
                 4 => &mut changed.update_commitment,
                 5 => &mut changed.training_config_digest,
                 6 => &mut changed.privacy_receipt_digest,
-                _ => &mut changed.charter_digest,
+                7 => &mut changed.charter_digest,
+                _ => &mut changed.backend_config_digest,
             };
             digest.0[0] ^= 0xff;
 
