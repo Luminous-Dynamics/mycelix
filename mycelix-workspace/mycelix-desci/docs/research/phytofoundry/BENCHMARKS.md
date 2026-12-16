@@ -82,3 +82,14 @@ The realistic wedge is not immediate superiority over major apple/citrus/berry b
 Duplicate fruits from one tree split across train/test; accession-label collisions; clonal replicates treated as independent genotypes; missing maturity/unit/basis; assay batch confounded with species; sensory region confounded with fruit source; unexplained extremes; apparent recovery >100% mislabeled as human bioavailability; strong one-site accuracy but poor new-site calibration; non-random missingness hidden by complete-case analysis.
 
 The benchmark must detect, flag or abstain. Synthetic adversarial tests validate software contracts only.
+
+
+## Statistical upgrade: fixed thresholds and independent-cluster uncertainty
+
+- Use a pre-registered absolute qualification threshold for the primary top-k hit/enrichment endpoint whenever a defensible target exists. A top-quartile threshold calculated from the same evaluation cohort is descriptive, not a stable qualification standard.
+- Report interval coverage **and** mean interval width; coverage alone rewards unhelpfully wide intervals.
+- Compare selection policies on paired, independent site-season/family/provenance blocks and bootstrap those block-level differences. Fruit-level observations and assay injections nested in one tree are not independent bootstrap units.
+- Report the number of independent blocks and avoid broad superiority claims from very small cluster counts.
+- Assay value-of-information must use a declared decision-loss model and a cost in commensurate units. Negative net value must remain visible.
+
+The code includes fixed-threshold enrichment, mean interval width, cluster-bootstrap confidence intervals and value-of-information calculations. These are decision-support metrics, not evidence that a real breeding policy has improved outcomes.
