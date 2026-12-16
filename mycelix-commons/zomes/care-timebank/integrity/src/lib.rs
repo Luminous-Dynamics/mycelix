@@ -863,7 +863,9 @@ fn validate_create_exchange(
         }
     };
 
-    Ok(validate_exchange_listing_binding(&exchange, &offer, &request))
+    Ok(validate_exchange_listing_binding(
+        &exchange, &offer, &request,
+    ))
 }
 
 /// Pure cross-record invariants for an exchange and its immutable listings.
@@ -1856,7 +1858,10 @@ mod tests {
 
     #[test]
     fn create_exchange_valid() {
-        assert_valid(validate_create_exchange_fields(fake_create(), valid_exchange()));
+        assert_valid(validate_create_exchange_fields(
+            fake_create(),
+            valid_exchange(),
+        ));
     }
 
     #[test]
