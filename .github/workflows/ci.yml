@@ -79,6 +79,7 @@ jobs:
               - 'mycelix-workspace/crates/mycelix-fl-core/Cargo.toml'
               - 'mycelix-workspace/crates/mycelix-fl-core/src/lib.rs'
               - 'mycelix-workspace/crates/mycelix-fl-core/src/submission_manifest.rs'
+              - 'mycelix-workspace/crates/mycelix-fl-core/src/flower_secagg_plus.rs'
             cos_conformance:
               - 'mycelix-manufacturing/crates/cos_conformance/**'
               - 'mycelix-manufacturing/Cargo.toml'
@@ -115,7 +116,7 @@ jobs:
           done
           (cd crates/mycelix-bridge-common && cargo fmt --all --check) || status=1
           (cd crates/mycelix-bridge-entry-types && cargo fmt --all --check) || status=1
-          rustfmt --edition 2024 --check --config skip_children=true mycelix-workspace/crates/mycelix-fl-core/src/lib.rs mycelix-workspace/crates/mycelix-fl-core/src/submission_manifest.rs || status=1
+          rustfmt --edition 2024 --check --config skip_children=true mycelix-workspace/crates/mycelix-fl-core/src/lib.rs mycelix-workspace/crates/mycelix-fl-core/src/submission_manifest.rs mycelix-workspace/crates/mycelix-fl-core/src/flower_secagg_plus.rs || status=1
           exit $status
 
   # Per-cluster test jobs
@@ -379,6 +380,8 @@ jobs:
           workspaces: mycelix-workspace/crates/mycelix-fl-core
       - name: Test manifest contract and negative controls
         run: cargo test --manifest-path mycelix-workspace/crates/mycelix-fl-core/Cargo.toml --features replay submission_manifest::tests
+      - name: Test Flower SecAgg+ configuration contract
+        run: cargo test --manifest-path mycelix-workspace/crates/mycelix-fl-core/Cargo.toml --features replay flower_secagg_plus::tests
 
   test-sdk:
     needs: changes
