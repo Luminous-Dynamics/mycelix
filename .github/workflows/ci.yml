@@ -417,8 +417,16 @@ jobs:
           rustfmt --edition 2024 --check \
             mycelix-core/zomes/federated_learning/coordinator/src/hyperfeel.rs \
             mycelix-core/zomes/federated_learning/coordinator/src/proof.rs \
+            mycelix-core/zomes/federated_learning/coordinator/src/consensus.rs \
+            mycelix-core/zomes/federated_learning/coordinator/src/pipeline.rs \
+            mycelix-core/zomes/federated_learning/coordinator/src/lib.rs \
+            mycelix-core/zomes/federated_learning/integrity/src/lib.rs \
             mycelix-workspace/mycelix-core/zomes/federated_learning/coordinator/src/hyperfeel.rs \
-            mycelix-workspace/mycelix-core/zomes/federated_learning/coordinator/src/proof.rs
+            mycelix-workspace/mycelix-core/zomes/federated_learning/coordinator/src/proof.rs \
+            mycelix-workspace/mycelix-core/zomes/federated_learning/coordinator/src/consensus.rs \
+            mycelix-workspace/mycelix-core/zomes/federated_learning/coordinator/src/pipeline.rs \
+            mycelix-workspace/mycelix-core/zomes/federated_learning/coordinator/src/lib.rs \
+            mycelix-workspace/mycelix-core/zomes/federated_learning/integrity/src/lib.rs
       - name: Test FL integrity and coordinator workspace
         run: cargo test --locked --manifest-path mycelix-workspace/mycelix-core/zomes/federated_learning/Cargo.toml --workspace
       - name: Test proof-verification feature negative controls
