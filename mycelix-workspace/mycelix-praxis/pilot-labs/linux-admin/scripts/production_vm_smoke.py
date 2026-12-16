@@ -24,7 +24,7 @@ from typing import Any
 from datetime import datetime, timezone
 
 LAB_DIR = Path(__file__).resolve().parents[1]
-BOOT_MARKER = b"PRAXIS LINUX ADMINISTRATION LAB"
+BOOT_MARKER = b"<<< Welcome to NixOS"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
 
