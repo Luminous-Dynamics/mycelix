@@ -46,7 +46,7 @@ The receipt binds:
 4. Digests of the witness commitment, proof bytes, public inputs and statement.
 5. Proof system/version, AIR ID/version, public-input schema digest and versioned verification-profile digest.
 6. Verifier DID, canonical key ID, positive generation number, exact key-generation action hash and generation digest.
-7. Exact key-admission and agent-to-DID binding receipt references.
+7. Exact key-admission and verifier-DID-to-agent/key binding receipt references.
 8. Verifier executable/build digest, verifier-policy digest and trust/identity snapshot digest.
 9. Explicit signature-scheme ID (v1 is Ed25519 only).
 10. Trusted-time receipt, accepted frontier digest and the full conservative verification-time interval.
@@ -110,7 +110,7 @@ A receipt is not qualified merely because its schema validates or its signature 
 1. **Source binding:** action hash, entry hash, canonical entry digest and repeated dependency/subject fields match the actual DHT record.
 2. **Transcript:** reconstruct canonical TLV bytes; verify receipt ID and Ed25519 signature over those exact bytes.
 3. **Key resolution:** resolve the exact key generation action/digest; reject same-key-ID substitution and competing/ambiguous generations.
-4. **Admission and actor binding:** resolve the admitted verifier identity, role/scope, key generation, key validity and mapping from the Holochain action author to verifier DID. A self-declared public key is never self-authenticating.
+4. **Admission and signer binding:** resolve the admitted verifier identity, role/scope, key generation, key validity and binding from the verifier DID to the exact public key. The Holochain action author is the receipt submitter/relayer; it is not automatically the verifier. If publication policy restricts who may relay a receipt, qualify that submitter authority separately. A self-declared public key is never self-authenticating.
 5. **Trusted time:** verify the time receipt and accepted frontier; require the full uncertainty interval to be within the key-generation and policy validity windows. Holochain action time alone is insufficient.
 6. **Profile/build:** require an admitted proof profile, AIR/public-input schema, verifier build and policy snapshot. Unsupported or revoked profiles are not positive.
 7. **Proof:** run the actual proof verifier on the exact proof and public inputs. Missing or malformed public inputs are `indeterminate` or `rejected` according to the frozen profile; never silently accept.
