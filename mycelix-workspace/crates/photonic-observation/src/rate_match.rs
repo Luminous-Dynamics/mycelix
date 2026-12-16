@@ -94,6 +94,73 @@ pub fn uniform_frame_sample_indices(
     )
 }
 
+
+/// Select approximately uniform frame timestamps from an irregular source trace.
+///
+/// The first and last source samples are included when sample_count is greater
+/// than one. Intermediate target times are equally spaced over the acquisition
+/// duration; the nearest available source sample is selected, with deterministic
+/// earlier-sample tie-breaking and enough remaining indices reserved to avoid
+/// duplicate updates. The trace timestamps must be strictly increasing.
+pub fn uniform_frame_sample_indices_by_time(
+    trace: &[LogIntensitySample],
+    sample_count: usize,
+) -> Option<Vec<usize>> {
+    let source_sample_count = trace.len();
+    if source_sample_count == 0
+        || sample_count == 0
+        || sample_count > source_sample_count
+        || trace
+            .windows(2)
+            .any(|pair| pair[1].timestamp_ns <= pair[0].timestamp_ns)
+    {
+        return None;
+    }
+    if sample_count == 1 {
+        return Some(vec![0]);
+    }
+
+    let start_ns = trace[0].timestamp_ns as u128;
+    let end_ns = trace[source_sample_count - 1].timestamp_ns as u128;
+    let duration_ns = end_ns - start_ns;
+    let denominator = (sample_count - 1) as u128;
+    let mut selected = Vec::with_capacity(sample_count);
+    let mut previous_index = None;
+
+    for sample_position in 0..sample_count {
+        let target_ns =
+            start_ns + duration_ns * sample_position as u128 / denominator;
+        let min_index = previous_index.map_or(0, |index| index + 1);
+        let remaining_after = sample_count - sample_position - 1;
+        let max_index = source_sample_count - 1 - remaining_after;
+        let candidates = &trace[min_index..=max_index];
+        let insertion = candidates.partition_point(|sample| {
+            (sample.timestamp_ns as u128) < target_ns
+        });
+        let upper_index = min_index + insertion;
+
+        let chosen_index = if upper_index > max_index {
+            max_index
+        } else if upper_index == min_index {
+            upper_index
+        } else {
+            let lower_index = upper_index - 1;
+            let lower_distance = target_ns - trace[lower_index].timestamp_ns as u128;
+            let upper_distance = trace[upper_index].timestamp_ns as u128 - target_ns;
+            if lower_distance <= upper_distance {
+                lower_index
+            } else {
+                upper_index
+            }
+        };
+
+        selected.push(chosen_index);
+        previous_index = Some(chosen_index);
+    }
+
+    Some(selected)
+}
+
 fn rmse(expected: &[f64], reconstructed: &[f64]) -> f64 {
     let squared_error = expected
         .iter()
@@ -136,8 +203,9 @@ pub fn compare_rate_matched(
     let eventization = virtual_eventize(trace, thresholds).map_err(RateMatchError::Eventization)?;
 
     let event_update_count = eventization.events.len() + 1;
-    let frame_sample_indices = uniform_frame_sample_indices(trace.len(), event_update_count)
-        .ok_or(RateMatchError::EncodedByteCountOverflow)?;
+    let frame_sample_indices =
+        uniform_frame_sample_indices_by_time(trace, event_update_count)
+            .ok_or(RateMatchError::EncodedByteCountOverflow)?;
     let frame_update_count = frame_sample_indices.len();
 
     let mut event_estimates = Vec::with_capacity(trace.len());
