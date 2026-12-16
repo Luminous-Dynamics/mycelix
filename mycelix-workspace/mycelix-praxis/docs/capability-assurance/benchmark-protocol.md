@@ -105,6 +105,15 @@ For ordinal criterion ratings, investigate rater severity and category functioni
 
 Do not publish subgroup conclusions where sample size is too small to support them. Use privacy-preserving analysis and community review.
 
+### Assurance argument quality
+- proportion of claims with complete context, criterion linkage, evidence references, explicit assumptions and defeaters;
+- independent reviewer agreement on whether each argument actually connects the evidence to the bounded claim;
+- rate of discovered unsupported inferences, hidden assumptions and unhandled defeaters;
+- time to investigate and resolve a material defeater without automatically suspending a valid credential;
+- change-impact coverage when competency definitions, scenarios, assessors or operating conditions change.
+
+Machine-checkable traceability can be measured exactly. Logical soundness and evidence sufficiency require independent human review; a complete graph of references is not proof that its premises are true.
+
 ### Burden and privacy
 - candidate time, direct cost and interruption;
 - assessor time and adjudication cost;

@@ -28,7 +28,21 @@
         "Kubernetes orchestration",
         "Vendor-specific enterprise Linux support"
       ],
-      "externalMappings": []
+      "externalMappings": [],
+      "argument": "The candidate demonstrated all required criteria for linux.service-admin at the contract's minimum performance level. The linked artifacts and assessor observations support this bounded result under the stated lab and tool conditions.",
+      "assumptions": [
+        "The pinned lab image and independent validators behaved according to their reviewed specifications.",
+        "Evidence custody and attempt-to-subject binding remained intact for the duration of this synthetic example."
+      ],
+      "defeaters": [
+        "A material mismatch between the recorded environment digest and the assessed environment is found.",
+        "An evidence artifact is shown to be substituted, corrupted or incorrectly attributed.",
+        "A relevant assessor conflict or scheme-authority defect is discovered during review."
+      ],
+      "evidenceArtifactIds": [
+        "artifact-work",
+        "artifact-observation"
+      ]
     },
     {
       "competencyId": "linux.diagnosis",
@@ -52,7 +66,20 @@
         "Large distributed systems",
         "Cloud provider control planes"
       ],
-      "externalMappings": []
+      "externalMappings": [],
+      "argument": "The candidate demonstrated all required criteria for linux.diagnosis at the contract's minimum performance level. The linked artifacts and assessor observations support this bounded result under the stated lab and tool conditions.",
+      "assumptions": [
+        "The pinned lab image and independent validators behaved according to their reviewed specifications.",
+        "Evidence custody and attempt-to-subject binding remained intact for the duration of this synthetic example."
+      ],
+      "defeaters": [
+        "A material mismatch between the recorded environment digest and the assessed environment is found.",
+        "An evidence artifact is shown to be substituted, corrupted or incorrectly attributed.",
+        "A relevant assessor conflict or scheme-authority defect is discovered during review."
+      ],
+      "evidenceArtifactIds": [
+        "artifact-observation"
+      ]
     },
     {
       "competencyId": "linux.security-boundaries",
@@ -78,7 +105,21 @@
         "Enterprise identity federation",
         "Cloud IAM at scale"
       ],
-      "externalMappings": []
+      "externalMappings": [],
+      "argument": "The candidate demonstrated all required criteria for linux.security-boundaries at the contract's minimum performance level. The linked artifacts and assessor observations support this bounded result under the stated lab and tool conditions.",
+      "assumptions": [
+        "The pinned lab image and independent validators behaved according to their reviewed specifications.",
+        "Evidence custody and attempt-to-subject binding remained intact for the duration of this synthetic example."
+      ],
+      "defeaters": [
+        "A material mismatch between the recorded environment digest and the assessed environment is found.",
+        "An evidence artifact is shown to be substituted, corrupted or incorrectly attributed.",
+        "A relevant assessor conflict or scheme-authority defect is discovered during review."
+      ],
+      "evidenceArtifactIds": [
+        "artifact-work",
+        "artifact-observation"
+      ]
     },
     {
       "competencyId": "linux.recovery",
@@ -104,7 +145,20 @@
         "Complex storage recovery",
         "Live high-availability failover"
       ],
-      "externalMappings": []
+      "externalMappings": [],
+      "argument": "The candidate demonstrated all required criteria for linux.recovery at the contract's minimum performance level. The linked artifacts and assessor observations support this bounded result under the stated lab and tool conditions.",
+      "assumptions": [
+        "The pinned lab image and independent validators behaved according to their reviewed specifications.",
+        "Evidence custody and attempt-to-subject binding remained intact for the duration of this synthetic example."
+      ],
+      "defeaters": [
+        "A material mismatch between the recorded environment digest and the assessed environment is found.",
+        "An evidence artifact is shown to be substituted, corrupted or incorrectly attributed.",
+        "A relevant assessor conflict or scheme-authority defect is discovered during review."
+      ],
+      "evidenceArtifactIds": [
+        "artifact-observation"
+      ]
     }
   ],
   "assessmentContract": {

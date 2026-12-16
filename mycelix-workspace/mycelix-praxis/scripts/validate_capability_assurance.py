@@ -307,6 +307,7 @@ def validate_envelope_semantics(
         if claim["scope"]["aiMode"] != contract["aiPolicy"]["mode"]:
             raise ValueError("envelope AI mode differs from the assessment contract")
 
+        expected_artifacts: set[str] = set()
         for criterion_id in claimed_criteria:
             if criterion_id not in results:
                 raise ValueError(f"claimed criterion {criterion_id} has no result")
@@ -322,6 +323,12 @@ def validate_envelope_semantics(
                 raise ValueError(f"claimed critical criterion {criterion_id} did not pass its gate")
             if not set(result["evidenceArtifactIds"]).issubset(artifact_ids):
                 raise ValueError(f"claimed criterion {criterion_id} references missing evidence")
+            expected_artifacts.update(result["evidenceArtifactIds"])
+
+        if set(claim["evidenceArtifactIds"]) != expected_artifacts:
+            raise ValueError(f"claim {competency_id} evidence references do not match its criteria")
+        if not claim["assumptions"] or not claim["defeaters"]:
+            raise ValueError(f"claim {competency_id} must state assumptions and defeaters")
 
     vector = envelope["assuranceVector"]
     identity = manifest["identityAssurance"]
@@ -517,6 +524,20 @@ def main() -> int:
     )
 
     bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["claims"][0]["evidenceArtifactIds"] = ["missing-artifact"]
+    expect_rejected(
+        "envelope claim evidence does not match criterion evidence",
+        lambda: validate_envelope_semantics(bad_envelope, docs["contract"], docs["manifest"]),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["claims"][0]["defeaters"] = []
+    expect_rejected(
+        "envelope claim omits defeater conditions",
+        lambda: validate_schema(bad_envelope, schemas["envelope"], "envelope"),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
     bad_envelope["issuance"]["state"] = "issued"
     expect_rejected(
         "draft envelope cannot be marked issued",
@@ -560,7 +581,7 @@ def main() -> int:
 
     print("PASS: all 4 JSON Schemas are valid Draft 2020-12 schemas")
     print("PASS: all 4 positive fixtures pass JSON Schema and semantic validation")
-    print("PASS: 28 negative controls rejected")
+    print("PASS: 30 negative controls rejected")
     print("NOTE: validates structure and local invariants only; not cryptographic proofs, authority, assessment validity, Holochain behavior or production security")
     return 0
 

@@ -44,6 +44,14 @@ References:
 - https://www.teqsa.gov.au/guides-resources/protecting-academic-integrity/academic-integrity-toolkit
 - https://www.teqsa.gov.au/guides-resources/protecting-academic-integrity/academic-integrity-toolkit/risks-academic-integrity-ai/adapting-assessment-age-generative-ai-assessment-adaptation-model
 
+### Assurance-case structure
+
+Use ISO/IEC/IEEE 15026-2:2022 as a structural reference for claim/evidence/report organization, with ISO/IEC/IEEE 15026-1:2025 as the current concepts and vocabulary reference. The assurance-case structure is useful for expressing the claim, evidence and context explicitly, but the standard does not guarantee the quality or truth of the contents. Praxis must still test evidence relevance, argument validity, assumptions, uncertainty and defeaters. This is a design reference, not a claim of ISO conformity.
+
+References:
+- ISO/IEC/IEEE 15026-2:2022: https://www.iso.org/standard/80625.html
+- ISO/IEC/IEEE 15026-1:2025: https://www.iso.org/standard/73567.html
+
 ## Industry comparators
 
 | Provider / method | Existing strength | Praxis comparison question |
