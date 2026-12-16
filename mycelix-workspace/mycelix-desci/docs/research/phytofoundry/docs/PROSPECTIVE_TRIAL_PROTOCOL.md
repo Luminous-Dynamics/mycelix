@@ -44,3 +44,12 @@ Cross source region with consumer region to avoid confounding fruit origin with 
 Pre-register primary outcomes, smallest effect of interest, power, multiplicity, missingness, exclusion criteria and confidence-interval method. Do not claim success from underpowered subgroup analysis. Report all sample flow and exclusions.
 
 No experiment or sensory study has been conducted under this protocol.
+
+
+## Uncertainty and assay allocation
+
+Compare policies using paired policy differences at the independent site-season/family/provenance block level. Bootstrap those independent block differences, not fruit-level rows or assay injections. With few independent blocks, confidence intervals remain fragile; report the number of blocks and avoid a superiority claim.
+
+For prospective selection, prefer a pre-registered absolute qualification threshold when one exists. A top-quartile threshold computed from the evaluation cohort is a descriptive ranking metric, not a stable product qualification standard.
+
+For calibration, report interval coverage and mean interval width together; wide intervals can achieve nominal coverage while being operationally unhelpful. For assay allocation, calculate expected loss reduction from a declared decision model and compare it with assay cost in the same units. Preserve negative net value rather than forcing a positive value-of-information result.
