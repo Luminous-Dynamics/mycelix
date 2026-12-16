@@ -396,6 +396,56 @@ fn validate_create_session(
     action: Create,
     session: CareSession,
 ) -> ExternResult<ValidateCallbackResult> {
+    let field_result = validate_create_session_fields(action, session.clone())?;
+    if field_result != ValidateCallbackResult::Valid {
+        return Ok(field_result);
+    }
+
+    let plan_record = must_get_valid_record(session.plan_hash.clone())?;
+    let plan: CarePlan = match plan_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+    {
+        Some(plan) => plan,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(
+                "CareSession plan_hash must reference a CarePlan".into(),
+            ));
+        }
+    };
+
+    Ok(validate_session_plan_binding(&session, &plan))
+}
+
+/// Pure cross-record policy: a session can only be recorded against an active
+/// plan that explicitly assigns the committing caregiver.
+fn validate_session_plan_binding(
+    session: &CareSession,
+    plan: &CarePlan,
+) -> ValidateCallbackResult {
+    if plan.status != PlanStatus::Active {
+        return ValidateCallbackResult::Invalid(
+            "CareSession can only reference an active CarePlan".into(),
+        );
+    }
+    if !plan.caregivers.contains(&session.caregiver) {
+        return ValidateCallbackResult::Invalid(
+            "CareSession caregiver must be assigned to the referenced CarePlan".into(),
+        );
+    }
+    if session.started_at < plan.created_at {
+        return ValidateCallbackResult::Invalid(
+            "CareSession cannot start before the referenced CarePlan was created".into(),
+        );
+    }
+    ValidateCallbackResult::Valid
+}
+
+fn validate_create_session_fields(
+    action: Create,
+    session: CareSession,
+) -> ExternResult<ValidateCallbackResult> {
     if session.caregiver != action.author {
         return Ok(ValidateCallbackResult::Invalid(
             "Care session caregiver must match the committing agent".into(),
@@ -507,6 +557,12 @@ mod tests {
                 "Breakfast assistance".to_string(),
             ],
         }
+    }
+
+    fn plan_assigning_valid_session_caregiver() -> CarePlan {
+        let mut plan = valid_plan();
+        plan.caregivers = vec![valid_agent()];
+        plan
     }
 
     fn mock_create_action() -> Create {
@@ -907,9 +963,54 @@ mod tests {
     // ============================================================================
 
     #[test]
+    fn session_plan_binding_accepts_assigned_caregiver_on_active_plan() {
+        let session = valid_session();
+        let plan = plan_assigning_valid_session_caregiver();
+        assert_eq!(
+            validate_session_plan_binding(&session, &plan),
+            ValidateCallbackResult::Valid
+        );
+    }
+
+    #[test]
+    fn session_plan_binding_rejects_unassigned_caregiver() {
+        let session = valid_session();
+        let plan = valid_plan();
+        assert!(matches!(
+            validate_session_plan_binding(&session, &plan),
+            ValidateCallbackResult::Invalid(msg)
+                if msg.contains("must be assigned")
+        ));
+    }
+
+    #[test]
+    fn session_plan_binding_rejects_inactive_plan() {
+        let session = valid_session();
+        let mut plan = plan_assigning_valid_session_caregiver();
+        plan.status = PlanStatus::Paused;
+        assert!(matches!(
+            validate_session_plan_binding(&session, &plan),
+            ValidateCallbackResult::Invalid(msg)
+                if msg.contains("active CarePlan")
+        ));
+    }
+
+    #[test]
+    fn session_plan_binding_rejects_session_before_plan_creation() {
+        let mut session = valid_session();
+        session.started_at = Timestamp::from_micros(999_999);
+        let plan = plan_assigning_valid_session_caregiver();
+        assert!(matches!(
+            validate_session_plan_binding(&session, &plan),
+            ValidateCallbackResult::Invalid(msg)
+                if msg.contains("before the referenced CarePlan")
+        ));
+    }
+
+    #[test]
     fn test_valid_session_passes() {
         let session = valid_session();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -918,7 +1019,7 @@ mod tests {
         let mut session = valid_session();
         session.caregiver = valid_agent_2();
         // mock_create_action()'s author (valid_agent()) doesn't match caregiver.
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         match result {
             Ok(ValidateCallbackResult::Invalid(msg)) => {
                 assert!(msg.contains("caregiver must match"));
@@ -931,7 +1032,7 @@ mod tests {
     fn test_session_zero_hours() {
         let mut session = valid_session();
         session.hours = 0.0;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -939,7 +1040,7 @@ mod tests {
     fn test_session_negative_hours() {
         let mut session = valid_session();
         session.hours = -1.0;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -947,7 +1048,7 @@ mod tests {
     fn test_session_hours_exceed_24() {
         let mut session = valid_session();
         session.hours = 24.1;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -955,7 +1056,7 @@ mod tests {
     fn test_session_exactly_24_hours() {
         let mut session = valid_session();
         session.hours = 24.0;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -963,7 +1064,7 @@ mod tests {
     fn test_session_23_point_9_hours() {
         let mut session = valid_session();
         session.hours = 23.9;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -971,7 +1072,7 @@ mod tests {
     fn test_session_minimum_positive_hours() {
         let mut session = valid_session();
         session.hours = 0.1;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -979,7 +1080,7 @@ mod tests {
     fn test_session_notes_too_long() {
         let mut session = valid_session();
         session.notes = "x".repeat(4097);
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -987,7 +1088,7 @@ mod tests {
     fn test_session_notes_exactly_4096_chars() {
         let mut session = valid_session();
         session.notes = "x".repeat(4096);
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -995,7 +1096,7 @@ mod tests {
     fn test_session_notes_4095_chars() {
         let mut session = valid_session();
         session.notes = "x".repeat(4095);
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1003,7 +1104,7 @@ mod tests {
     fn test_session_empty_notes() {
         let mut session = valid_session();
         session.notes = "".to_string();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1011,7 +1112,7 @@ mod tests {
     fn test_session_too_many_tasks() {
         let mut session = valid_session();
         session.tasks_completed = (0..51).map(|i| format!("Task {}", i)).collect();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -1019,7 +1120,7 @@ mod tests {
     fn test_session_exactly_50_tasks() {
         let mut session = valid_session();
         session.tasks_completed = (0..50).map(|i| format!("Task {}", i)).collect();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1027,7 +1128,7 @@ mod tests {
     fn test_session_49_tasks() {
         let mut session = valid_session();
         session.tasks_completed = (0..49).map(|i| format!("Task {}", i)).collect();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1035,7 +1136,7 @@ mod tests {
     fn test_session_zero_tasks() {
         let mut session = valid_session();
         session.tasks_completed = vec![];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1043,7 +1144,7 @@ mod tests {
     fn test_session_single_task() {
         let mut session = valid_session();
         session.tasks_completed = vec!["One task".to_string()];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1051,7 +1152,7 @@ mod tests {
     fn test_session_task_too_long() {
         let mut session = valid_session();
         session.tasks_completed = vec!["x".repeat(257)];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -1059,7 +1160,7 @@ mod tests {
     fn test_session_task_exactly_256_chars() {
         let mut session = valid_session();
         session.tasks_completed = vec!["x".repeat(256)];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1067,7 +1168,7 @@ mod tests {
     fn test_session_task_255_chars() {
         let mut session = valid_session();
         session.tasks_completed = vec!["x".repeat(255)];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1079,7 +1180,7 @@ mod tests {
             "x".repeat(257),
             "Another valid task".to_string(),
         ];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -1088,7 +1189,7 @@ mod tests {
         let mut session = valid_session();
         session.started_at = valid_timestamp_end();
         session.ended_at = valid_timestamp_start();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -1096,7 +1197,7 @@ mod tests {
     fn test_session_ended_equals_started() {
         let mut session = valid_session();
         session.ended_at = session.started_at;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -1105,7 +1206,7 @@ mod tests {
         let mut session = valid_session();
         session.started_at = Timestamp::from_micros(1000000);
         session.ended_at = Timestamp::from_micros(1000001);
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1298,7 +1399,7 @@ mod tests {
         let mut session = valid_session();
         // Each task exactly 256 chars (largest valid size)
         session.tasks_completed = (0..50).map(|_| "x".repeat(256)).collect();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1314,7 +1415,7 @@ mod tests {
     fn test_session_with_fractional_hours() {
         let mut session = valid_session();
         session.hours = 2.75;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1453,7 +1554,7 @@ mod tests {
             notes: "".to_string(),
             tasks_completed: vec![],
         };
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1585,7 +1686,7 @@ mod tests {
     fn test_session_task_empty_string() {
         let mut session = valid_session();
         session.tasks_completed = vec!["".to_string()];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -1593,7 +1694,7 @@ mod tests {
     fn test_session_task_whitespace_only() {
         let mut session = valid_session();
         session.tasks_completed = vec!["   ".to_string()];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -1601,7 +1702,7 @@ mod tests {
     fn test_session_mixed_valid_and_empty_task() {
         let mut session = valid_session();
         session.tasks_completed = vec!["Valid task".to_string(), "".to_string()];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 }
