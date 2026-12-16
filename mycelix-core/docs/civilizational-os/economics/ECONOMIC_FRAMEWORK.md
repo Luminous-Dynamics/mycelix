@@ -1261,3 +1261,14 @@ The Mycelix Economic Framework provides a comprehensive, regenerative approach t
 *Document Version: 1.0*
 *Last Updated: 2025*
 *Theoretical Basis: Kate Raworth (Doughnut Economics), Elinor Ostrom (Commons), Bernard Lietaer (Complementary Currencies)*
+
+
+---
+
+## Model Outputs and Evidence Assurance
+
+Economic indicators, simulations and scenario analyses should carry explicit information about their estimand, population scope, data vintage, sampling design, assumptions, uncertainty and verification status. Descriptive, predictive, mechanistic and causal claims must remain distinct. Exact computation within a declared model does not establish that the model is an empirically accurate representation of the economy.
+
+The non-normative [Multiscale Economic Model Assurance](./MULTISCALE_MODEL_ASSURANCE.md) research note and the SDK's `economics::model_assurance` contracts define typed distinctions between hard observations, soft likelihood evidence, structural revisions and causal interventions. They also require explicit limitations and preserve uncertainty sources separately.
+
+These contracts are an evidence and review layer only. They do not change currency mechanics, Economic Charter rules, MIP standards or governance authority. Model outputs must not automatically authorize transfers, demurrage, eligibility decisions, governance weighting or interventions.
