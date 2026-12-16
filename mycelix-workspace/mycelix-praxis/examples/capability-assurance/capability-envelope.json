@@ -28,7 +28,15 @@
         "Kubernetes orchestration",
         "Vendor-specific enterprise Linux support"
       ],
-      "externalMappings": [],
+      "externalMappings": [
+        {
+          "framework": "ESCO",
+          "version": "1.2.1",
+          "concept": "linux-system-administration",
+          "mappingMethod": "machine_suggested",
+          "reviewStatus": "unreviewed"
+        }
+      ],
       "argument": "The candidate demonstrated all required criteria for linux.service-admin at the contract's minimum performance level. The linked artifacts and assessor observations support this bounded result under the stated lab and tool conditions.",
       "assumptions": [
         "The pinned lab image and independent validators behaved according to their reviewed specifications.",
