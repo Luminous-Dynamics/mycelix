@@ -68,8 +68,10 @@ serde_json = "1.0"
 holochain_serialized_bytes = "0.0.57"
 
 # Crypto
+base64 = "0.22"
 blake3 = "1.5"
 ed25519-dalek = "2.1"
+sha2 = "0.10"
 
 # Error handling
 thiserror = "1.0"
