@@ -160,8 +160,9 @@ Event Ellipsometer code/source rights and the licenses for its public recordings
 A deterministic scalar-trace prototype is now implemented in the Rust
 photonic-observation package:
 
-- Virtual-eventizes a high-rate log-intensity trace while retaining an absolute
-  anchor and interval-valued event times.
+- Virtual-eventizes a high-rate log-intensity trace while retaining the first
+  source sample as a trace-domain reference anchor and interval-valued event
+  times. The first sample is not an independent absolute irradiance calibration.
 - Selects frame samples approximately uniformly in source time, not merely
   uniformly by array index, with the same total number of updates as the event
   stream (anchor plus events). For irregular source timestamps it chooses
@@ -171,6 +172,16 @@ photonic-observation package:
   activity fraction and encoded byte totals from explicit caller-supplied record
   sizes.
 
+
+The virtual oracle only sees the supplied source samples. A threshold excursion
+that rises above the event threshold and returns below it entirely between two
+source samples cannot be recovered from that trace and will be missed. The
+sampling density/temporal bandwidth of the source capture must therefore be
+qualified for the event rates being studied. The trace-start anchor is the
+absolute value in the supplied source data, not independent physical scale
+evidence; physical absolute scale still requires a calibrated standard, keyframe
+or monitor measurement with its own evidence receipt.
+
 This makes the first E93 algorithmic comparison executable without waiting for
 hardware. It is intentionally a scalar ideal oracle: the record sizes are not a
 measured camera transport format, and no refractory, low-pass, sensor-noise,
@@ -178,11 +189,12 @@ packet, photon, power or energy model is included. Matched update count,
 matched encoded bytes and matched physical cost remain three different
 comparisons. The prototype only directly implements the first.
 
-The package has 43 authored deterministic tests. The original 38-case interval
+The package has 55 authored deterministic tests. The original 38-case interval
 and virtual-eventization state passed focused CI:
 https://github.com/Luminous-Dynamics/mycelix/actions/runs/49762285274
-The five new rate-match tests await a fresh focused run. No E93 accuracy,
-crossover, energy or hardware result is claimed by adding this oracle.
+The five rate-match, ten calibration-profile and two irregular-time selection
+tests await the current focused run. No E93 accuracy, crossover, energy or
+hardware result is claimed by adding this oracle.
 
 ## 10. Current status and next steps
 
