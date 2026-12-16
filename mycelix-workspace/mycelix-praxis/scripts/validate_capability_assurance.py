@@ -73,6 +73,15 @@ def validate_contract_semantics(contract: dict[str, Any]) -> None:
     if not claim_ids.issubset(required_by_competency):
         raise ValueError("every competency claim needs at least one required rubric criterion")
 
+    for claim in contract["competencyClaims"]:
+        conditions = claim["performanceConditions"]
+        if (
+            not conditions
+            or len(conditions) != len(set(conditions))
+            or any(not isinstance(condition, str) or not condition.strip() for condition in conditions)
+        ):
+            raise ValueError("competency performance conditions must be unique and non-empty")
+
     for criterion in contract["rubricCriteria"]:
         if criterion["competencyId"] not in claim_ids:
             raise ValueError(f"rubric criterion {criterion['id']} references an unknown competency")
@@ -508,6 +517,15 @@ def main() -> int:
     )
 
     bad_contract = copy.deepcopy(docs["contract"])
+    bad_contract["competencyClaims"][0]["performanceConditions"].append(
+        bad_contract["competencyClaims"][0]["performanceConditions"][0]
+    )
+    expect_rejected(
+        "duplicate competency performance condition",
+        lambda: validate_contract_semantics(bad_contract),
+    )
+
+    bad_contract = copy.deepcopy(docs["contract"])
     bad_contract["competencyClaims"].append(copy.deepcopy(bad_contract["competencyClaims"][0]))
     expect_rejected("duplicate competency claim identifier", lambda: validate_contract_semantics(bad_contract))
 
@@ -686,7 +704,7 @@ def main() -> int:
 
     print("PASS: all 4 JSON Schemas are valid Draft 2020-12 schemas")
     print("PASS: all 4 positive fixtures pass JSON Schema and semantic validation")
-    print("PASS: 37 negative controls rejected")
+    print("PASS: 38 negative controls rejected")
     print("NOTE: validates structure and local invariants only; not cryptographic proofs, authority, assessment validity, Holochain behavior or production security")
     return 0
 
