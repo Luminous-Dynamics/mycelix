@@ -168,7 +168,8 @@ pub struct ExchangeProposal {
     pub service_end: Timestamp,
     /// The proposal must be accepted before this timestamp and before service_start.
     pub expires_at: Timestamp,
-    /// SHA-256 digest of the complete terms shown to both participants.
+    /// Client-computed SHA-256 digest of any external terms artifact shown to both parties.
+    /// The proposal ActionHash binds all in-record terms; this opaque digest is length-checked here.
     pub terms_digest: Vec<u8>,
 }
 
