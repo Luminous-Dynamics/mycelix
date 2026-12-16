@@ -51,10 +51,11 @@ one-shot nonce at final admission. Preflight is non-mutating and never authorize
 a later commit by itself. Exact retries return the existing modeled receipt;
 changed operation requests conflict.
 
-The module is deliberately an in-process model. It does not verify signatures,
-issue production credentials, persist nonce consumption across restart, coordinate
-independent replicas, call external providers or prove actual-world effect
-observation. Distributed histories remain with Mycelix #6193; evidence provenance
+The module is deliberately an in-process model. Its capability type has no
+production minting adapter in this increment; the only grant factory is compiled
+for unit tests. It does not verify signatures, issue production credentials,
+persist nonce consumption across restart, coordinate independent replicas,
+call external providers or prove actual-world effect observation. Distributed histories remain with Mycelix #6193; evidence provenance
 and observer independence remain with #6140.
 
 Thirteen focused Rust tests are included in the module. Exact-head CI is required
