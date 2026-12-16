@@ -16,10 +16,12 @@
 
 Before any high-assurance capability claim is issued:
 - resolve the proof-format and verifier audit across Praxis and Mycelix Identity (issues #6902 and #6909);
-- select and document one W3C-compatible securing mechanism and shared implementation;
+- run the standards-library compatibility spike before selecting a W3C-compatible securing mechanism and shared implementation (issue #6912);
+- keep Praxis's Rust runtime model authoritative; Python remains a schema/fixture helper until the native semantic model is implemented (issue #6913);
 - canonicalize and bind all semantically relevant claims, contract version and evidence-manifest digest;
 - validate issuer/assessor keys and scheme authority at the relevant time;
 - implement full proof verification and credential status checks through one shared verifier boundary; unsupported or partially verified suites must not report valid;
+- implement the scheme/assessment semantic decision model in Rust and cross-check it against the machine-readable schema fixtures;
 - add tampering, field-substitution, replay, key-rotation, expiry, suspension and revocation tests;
 - keep verification fail-closed until all required checks are implemented;
 - do not label proof metadata E3 merely because proof-shaped fields are present.

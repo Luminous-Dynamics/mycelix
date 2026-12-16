@@ -47,11 +47,11 @@ References:
 
 | Provider / method | Existing strength | Praxis comparison question |
 |---|---|---|
-| AWS Certification / Microcredentials | Timed practical work in provisioned AWS environments for selected microcredentials | Can Praxis express transferable cloud capability and provide portable evidence without pretending all cloud tasks are equivalent? |
-| Microsoft Applied Skills | Scenario-based assessment of narrower skills tied to specific business problems | Can Praxis make the scenario, criterion, tool policy and evidence manifest inspectable across issuers? |
-| Cisco CCIE | Eight-hour practical lab with separate design and deploy/operate/optimize modules | Can Praxis use critical module gates and lifecycle scenarios for skills where long-form performance is warranted? |
-| HackerRank | Role-specific coding assessment and AI-integrity / AI-fluency assessment modes | Can Praxis extend beyond coding into system operation, safety, reasoning, long-term transfer and credential assurance? |
-| Pearson VUE / OnVUE | Secure test delivery, identity checks, proctoring and human adjudication workflows | Can Praxis offer risk-proportionate identity/execution controls and less data-intensive alternatives where equivalent? |
+| AWS Certification / Microcredentials | AWS role-based exams use scaled pass/fail results and compensatory domain weighting; its separate microcredentials use timed, hands-on tasks in live AWS-provisioned environments, including incident response, troubleshooting, configuration and optimization. | Do not claim practical assessment is novel. Praxis can add platform-independent competency claims, criterion-level evidence, transfer beyond one vendor's service set, assessor assurance and portable disclosure. |
+| Microsoft Applied Skills | Scenario-based assessments validate narrower skills tied to defined business problems and Microsoft technologies. | Make task, rubric, tool/AI policy, evidence and assessor assurance inspectable, with cross-vendor competency mappings rather than a Microsoft-only skill claim. |
+| Cisco CCIE | Current expert practical labs include an eight-hour lifecycle assessment; the current format has a 3-hour design module and a 5-hour deploy/operate/optimize module. Cisco says a new AI Deploy, Operate and Optimize module begins in June 2027; it is not yet part of the current exam as of this review. | Use lifecycle performance, dependencies and critical gates, while adding portable criterion-level evidence and cross-context transfer. |
+| HackerRank | Role-specific coding tests now include AI Fluency evaluation signals based on AI-assistant / IDE interactions and an AI Proctor Mode that can report tab-switching, unauthorized-tool, face/object and conversation anomalies. | Treat this as a direct comparator, not something to dismiss. Evaluate AI collaboration as a capability, but do not equate interaction telemetry or model-generated grades with proof of competence or misconduct. Require practical output validation, candidate explanation, transfer and human adjudication. |
+| Pearson VUE / OnVUE | Secure remote and test-centre delivery uses identity checks, webcam/microphone monitoring, room/environment checks and proctor workflows. | Praxis should apply risk-proportionate identity and execution controls, but measure whether each control adds decision validity enough to justify privacy, accessibility, connectivity and exclusion costs. |
 
 Official product information:
 - AWS: https://aws.amazon.com/certification/microcredentials/
@@ -60,7 +60,27 @@ Official product information:
 - HackerRank: https://www.hackerrank.com/
 - Pearson VUE: https://www.pearsonvue.com/
 
-Competitors already offer meaningful practical and AI-aware assessment. Praxis must not claim that these mechanisms are unique. The research opportunity is their integration with explicit claim scope, AI/tool conditions, criterion-level evidence, independent assessor authority, calibration, transfer, privacy and learner-authorized challenge.
+Competitors already offer meaningful practical assessment, lifecycle labs, AI-fluency evaluation, proctoring and portable credentials. Praxis must not claim these mechanisms are unique. Its differentiation hypothesis is the integration of explicit claim scope, AI/tool conditions, criterion-level evidence, independent assessor authority, calibration, transfer, privacy and learner-authorized challenge across issuers and technology stacks. Compare actual product versions and matched assessment constructs; vendor feature lists do not establish comparative efficacy.
+
+
+## Rust-first proof-verification candidates (research only)
+
+The current Mycelix Identity zome workspace does not depend on a W3C SSI/Data Integrity implementation; its coordinator dependencies are HDK, local Mycelix crypto, and serialization. Before writing a cryptosuite implementation in-house, run the dedicated Holochain compatibility spike in issue #6912.
+
+- SpruceID's \`ssi-data-integrity-suites 0.4.0\` documents an \`EdDsaRdfc2022\` implementation with \`CanonicalizeClaimsAndConfiguration\`, SHA-256 hashing, Multikey verification methods and EdDSA signing/verification. \`ssi-data-integrity-core 0.5.0\` describes itself as a VC Data Integrity 1.0 core; \`ssi 0.16.0\` offers modular VC/DID APIs. This is a strong candidate to evaluate, not a drop-in decision.
+- Holochain integration must prove that a signer adapter can use the agent's authorized key, that DID/verification-method resolution is trusted, that JSON-LD contexts are pinned and available offline, and that the dependency graph builds under the existing \`wasm32-unknown-unknown\` / HDK 0.6.1 environment.
+- The W3C RDFC processor conformance report lists the Rust \`sparq 0.1.8\` implementation at 86/86 test cases. However, the project describes itself as experimental and its canonicalization API as opt-in/non-default; it may be useful as an independent test oracle or candidate component only after security, API stability, resource limits and WASM compatibility review.
+- The separate \`zkp-ld/rdf-canon\` Rust project describes itself as work-in-progress and not intended for production use. Do not select it solely because it passes a conformance test set.
+- The W3C explicitly notes that passing its test suite does not imply complete conformance. Require independent implementation cross-checks, cryptosuite mutation tests, authority/status tests and an external security review.
+
+References:
+- SSI EdDSA suite: https://docs.rs/ssi-data-integrity-suites/latest/ssi_data_integrity_suites/struct.EdDsaRdfc2022.html
+- SSI Data Integrity core: https://docs.rs/ssi-data-integrity-core/latest/ssi_data_integrity_core/
+- SSI library: https://docs.rs/ssi/latest/ssi/
+- W3C RDFC processor report: https://w3c.github.io/rdf-canon/reports/
+- sparq: https://github.com/sparq-org/sparq
+- zkp-ld/rdf-canon: https://github.com/zkp-ld/rdf-canon
+- W3C RDFC-1.0 security considerations: https://www.w3.org/TR/rdf-canon/#security-considerations
 
 ## Workforce crosswalks
 
