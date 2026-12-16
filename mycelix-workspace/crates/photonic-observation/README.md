@@ -162,13 +162,13 @@ The focused test suite has passed at successive milestones:
 - 65 tests: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49766807274
 
 The current suite includes E95's ten per-pixel calibration quality tests.
-The full **75-test** suite passed on current PR head
-`5424a95afe0321ac2f3e2b74bea31e26cf47eaa0`:
+The full **75-test** suite passed on documentation-updated current PR head
+`2c1f2cd63a5d0f4175c448914bb890b841321658`:
 - `cargo fmt -- --check`: passed.
 - `cargo test --offline`: 75 passed, 0 failed.
 - Doc tests: 0 tests, successful.
 
-Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49768693959
+Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49769138896
 
 ## Calibration-to-acquisition binding
 
