@@ -25,6 +25,9 @@ marked point-process likelihood.
   anchor, emits crossing-time intervals and rejects unresolved multiple
   crossings from an inadequately sampled trace. It deliberately omits physical
   low-pass, refractory, noise and transport behavior.
+- A deterministic rate-matched event/frame comparison that gives both encodings
+  equal update counts, reports zero-order-hold trace RMSE and byte counts under
+  explicit record-size assumptions, and leaves physical energy unestimated.
 
 ## Fail-closed invariants
 
@@ -121,3 +124,28 @@ It does not simulate a real event sensor. In particular, it does not include
 refractory suppression, analog low-pass response, shot/read noise, pixel
 threshold dispersion, bus arbitration, event drops or wall-plug energy. Results
 from this oracle belong to the virtual-eventization evidence class only.
+
+## E93 rate-matched virtual benchmark
+
+The rate-match module compares the ideal virtual eventization and uniform-frame
+representations over the same high-rate scalar log-intensity trace. It matches
+the number of updates, reports each method's zero-order-hold RMSE, computes
+encoded byte totals from caller-supplied record sizes, and reports trace event
+and frame-update rates. The record sizes are assumptions supplied by the caller;
+they are not asserted to match any specific camera wire protocol.
+
+The current oracle is scalar, deterministic and offline. It does not include
+pixel coordinates, packet headers/retries, bus arbitration, real sensor
+refractory/low-pass response, noise, photons, electrical power or wall-plug
+energy. Equal update count is not equal byte budget or equal physical budget.
+The returned activity fraction is relative to the supplied source trace's
+sample intervals; it is not a universal event-camera activity coefficient.
+
+The first 38 tests passed focused GitHub Actions on 2026-12-16:
+https://github.com/Luminous-Dynamics/mycelix/actions/runs/49762285274
+
+Five additional tests exercise rate-matched update counts, the uniform sampling
+schedule, encoded-byte accounting, single-sample rate undefinedness and
+undersampled multi-crossing rejection. Those additions bring the suite to 43
+authored tests; they require a new focused run before being described as
+verified.
