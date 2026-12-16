@@ -95,7 +95,9 @@ The focused fix in this branch uses one shared co-owner validator for both creat
 - non-finite, non-positive or >100 shares;
 - aggregate co-owner share >100%.
 
-The existing primary-owner remainder convention is preserved. The patch deliberately does **not** migrate `f64` share values to integer basis points, change the serialized entry schema, or block the legitimate primary-owner change used by the explicit transfer coordinator.
+The existing primary-owner remainder convention is preserved. The patch deliberately does **not** migrate `f64` share values to integer basis points or change the serialized entry schema. A structurally valid change of primary owner remains allowed through the existing explicit transfer path.
+
+**Compatibility hold:** if the proposed new primary owner is already present in `co_owners`, this stricter invariant rejects the resulting duplicate representation. The current transfer coordinator carries the old co-owner vector forward unchanged; it must gain an explicit, auditable share-normalization transition before promoting an existing co-owner to primary owner. That transition must preserve the prior economic claims and evidence frontier; do not silently delete or fold the person's existing share. This PR chooses a fail-closed hold over ambiguous duplicate accounting.
 
 ### Known unresolved authority gap
 
