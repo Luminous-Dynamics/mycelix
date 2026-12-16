@@ -444,7 +444,7 @@ fn validate_offer_index_link(
 
     let (anchor, require_active) = match rule {
         OfferIndexRule::Agent => (format!("agent_offers:{}", offer.provider), false),
-        OfferIndexRule::Category => (format!("cat_offers:{}", offer.category.anchor_key()), false)
+        OfferIndexRule::Category => (format!("cat_offers:{}", offer.category.anchor_key()), false),
         OfferIndexRule::Active => ("all_active_offers".to_string(), true),
     };
     let expected_hash = hash_entry(&EntryTypes::Anchor(Anchor(anchor)))?;
@@ -504,7 +504,7 @@ fn validate_request_index_link(
         RequestIndexRule::Category => (
             format!("cat_requests:{}", request.category.anchor_key()),
             false,
-        )
+        ),
         RequestIndexRule::Open => ("all_open_requests".to_string(), true),
     };
     let expected_hash = hash_entry(&EntryTypes::Anchor(Anchor(anchor)))?;
