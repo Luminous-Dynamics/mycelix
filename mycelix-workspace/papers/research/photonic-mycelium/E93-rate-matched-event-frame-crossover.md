@@ -162,8 +162,10 @@ photonic-observation package:
 
 - Virtual-eventizes a high-rate log-intensity trace while retaining an absolute
   anchor and interval-valued event times.
-- Selects uniformly spaced frame samples with the same total number of updates
-  as the event stream (anchor plus events).
+- Selects frame samples approximately uniformly in source time, not merely
+  uniformly by array index, with the same total number of updates as the event
+  stream (anchor plus events). For irregular source timestamps it chooses
+  unique nearest available samples while preserving first/last endpoints.
 - Reconstructs both traces using zero-order hold and reports log-intensity RMSE.
 - Reports update counts, trace event/frame-update rates, a trace-specific event
   activity fraction and encoded byte totals from explicit caller-supplied record
