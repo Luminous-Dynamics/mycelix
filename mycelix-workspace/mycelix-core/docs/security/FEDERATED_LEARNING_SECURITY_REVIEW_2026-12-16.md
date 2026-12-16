@@ -70,3 +70,12 @@ No universal Byzantine threshold is claimed. Any stated tolerance must be bound 
 ## Claim boundary
 
 This PR is a fail-closed security correction. It does **not** implement encrypted gradient transport, secure aggregation, a RISC Zero receipt verifier in the zome, formal privacy accounting for this coordinator, or a production deployment. The legacy endpoints will reject submissions until those capabilities are implemented and tested.
+
+
+### FL-SEC-004 — Aggregate output is published without a release-privacy gate
+
+The legacy `reveal_aggregation` coordinator endpoint stored `AggregationReveal.result_data` and `shapley_values_json` as public DHT entry content after checking validator membership, a prior byte commitment, and the round window. The convenience `run_and_reveal` pipeline path created the same public entry directly, bypassing the explicit commit/reveal validation.
+
+A byte commitment proves that revealed bytes match a prior commitment; it does not prove that those bytes are the output of a valid secure-aggregation transcript, that the participant cohort is large enough, that differential privacy was correctly applied/accounted, that the aggregation was performed correctly, or that the output is authorized for public distribution. Aggregate output can still disclose sensitive information for small or manipulated cohorts, and per-participant Shapley values are themselves attribution metadata.
+
+**Containment:** both public writers, `reveal_aggregation` and `run_and_reveal`, now reject until an independently qualified `AggregateReleaseReceipt` exists. Historical reveals remain readable; this change does not erase previously published DHT records.
