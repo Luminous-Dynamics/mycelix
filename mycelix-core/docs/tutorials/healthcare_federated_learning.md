@@ -101,7 +101,7 @@ print("Research MATL client initialized; no HIPAA compliance determination")
 
 ## 🏗️ Part 2: Medical Data Handling
 
-### Loading Retinal Images (HIPAA-Safe)
+### Loading Retinal Images (Illustrative Local-Data Workflow)
 
 ```python
 from torch.utils.data import Dataset, DataLoader
@@ -111,8 +111,8 @@ import pandas as pd
 
 class RetinalDataset(Dataset):
     """
-    HIPAA-compliant retinal image dataset.
-    All PHI stays local to the hospital.
+    Illustrative retinal image dataset.
+    Source images are intended to remain local; this does not establish compliance or prevent update leakage.
     """
     def __init__(self, image_dir, labels_csv, transform=None):
         self.image_dir = image_dir
@@ -219,7 +219,7 @@ def train_federated_medical_ai(
     local_epochs=3,
 ):
     """
-    HIPAA-compliant federated learning for medical AI.
+    Research-stage federated learning for medical AI; this example is not compliance-validated.
 
     Key features:
     - No data leaves hospitals
@@ -453,16 +453,16 @@ def plot_medical_fl_results(history):
 
 ---
 
-## 🔒 Part 6: HIPAA Compliance Checklist
+## 🔒 Part 6: Local Privacy/Security Sanity Checks (Not HIPAA Verification)
 
 ### Pre-Deployment Verification
 
 ```python
-def verify_hipaa_compliance(matl_client, hospital_datasets):
+def run_local_privacy_sanity_checks(matl_client, hospital_datasets):
     """
-    Verify HIPAA compliance before production deployment.
+    Run illustrative local configuration checks. This is not a HIPAA or legal compliance assessment.
     """
-    print("\n🔍 HIPAA Compliance Verification")
+    print("\n🔍 Local Privacy/Security Sanity Checks (Not Compliance Verification)")
     print("="*60)
 
     checks = []
@@ -503,7 +503,7 @@ def verify_hipaa_compliance(matl_client, hospital_datasets):
         print("Local demo checks passed; this is NOT evidence of HIPAA compliance")
         print("Demo checks passed; production use requires independent legal, privacy, security, and clinical review")
     else:
-        print("❌ HIPAA COMPLIANCE FAILURES DETECTED")
+        print("❌ Local configuration checks failed")
         print("DO NOT DEPLOY TO PRODUCTION")
         raise RuntimeError("Local controls not met; no compliance determination is made")
 
@@ -518,7 +518,7 @@ def check_for_phi(dataset):
 
 ---
 
-## 🚀 Part 7: Production Deployment
+## 🚀 Part 7: Deployment Considerations (Not a Production Runbook)
 
 ### Hospital Deployment Checklist
 
@@ -534,10 +534,10 @@ export MATL_MODE="MODE2"  # Highest security
 python deploy_medical_fl.py --role coordinator \
     --hospitals hospital_a,hospital_b,hospital_c,hospital_d,hospital_e \
     --audit-db postgresql://secure-db:5432/audit \
-    --compliance hipaa
+    --profile health-data-research
 
 # 3. Verify compliance
-python verify_hipaa.py --full-audit
+python run_local_privacy_sanity_checks.py --full-audit
 ```
 
 #### Participating Hospitals (B, C, D, E)
@@ -551,7 +551,7 @@ export MATL_PRIVATE_KEY="/secure/hsm/hospital_b.pem"
 python deploy_medical_fl.py --role participant \
     --coordinator hospital_a \
     --data-dir /data/hospital_b/retinal_images \
-    --compliance hipaa
+    --profile health-data-research
 
 # 3. Monitor participation
 python monitor_fl_node.py --dashboard
@@ -567,7 +567,7 @@ python monitor_fl_node.py --dashboard
 def create_medical_fl_dashboard(matl_client):
     """
     Real-time monitoring dashboard for medical FL.
-    HIPAA-compliant - no PHI displayed.
+    Demo dashboard omits PHI fields; this does not establish HIPAA compliance.
     """
     import streamlit as st
 
@@ -619,17 +619,17 @@ def create_medical_fl_dashboard(matl_client):
 | Metric | Centralized (Ideal) | FedAvg (Vulnerable) | MATL (Robust) |
 |--------|---------------------|---------------------|---------------|
 | **Accuracy** | 94.2% | 87.3% (corrupted) | 93.8% ✅ |
-| **HIPAA Compliant** | ❌ No | ✅ Yes | ✅ Yes |
+| **Compliance status** | Requires separate legal/security assessment | Not established | Not established |
 | **Byzantine Resistant** | N/A | ❌ No | Research-stage; no universal tolerance claimed |
-| **Privacy Budget** | N/A | No protection | ε = 1.0 ✅ |
+| **Privacy evidence** | Not evaluated | Not established | Example ε value only; no verified accountant or guarantee |
 | **Hospital E Impact** | N/A | -7% accuracy | -0.4% (mitigated) |
 
 ### Key Insights
 
-1. **Byzantine Resistance Works:** Hospital E's bad data is automatically downweighted
-2. **Privacy Preserved:** ε = 1.0 budget provides strong differential privacy
-3. **Near-Centralized Performance:** 93.8% vs 94.2% (only 0.4% gap!)
-4. **HIPAA Compliant:** No PHI ever transmitted between hospitals
+1. **Byzantine behavior:** The example illustrates a defense concept; no measured deployment or universal tolerance is claimed.
+2. **Privacy accounting:** An ε = 1.0 parameter alone is not a verified privacy guarantee; unit, adjacency, sensitivity, composition, and accountant must be established.
+3. **Utility:** The accuracy values below are illustrative placeholders, not a reproduced benchmark.
+4. **Data locality:** Keeping source images local does not prevent leakage through gradients, metadata, logs, or model outputs.
 
 ---
 
@@ -646,17 +646,17 @@ def create_medical_fl_dashboard(matl_client):
 
 You've learned how to:
 
-✅ Set up HIPAA-compliant federated learning
-✅ Handle medical data with proper privacy protections
+✅ Understand an illustrative healthcare FL workflow and its unresolved privacy/compliance requirements
+✅ Identify privacy controls that require independent implementation and validation
 ✅ Deploy Byzantine-resistant training across hospitals
-✅ Monitor and audit FL systems for compliance
+✅ Identify audit requirements; this tutorial does not certify compliance
 ✅ Achieve near-centralized performance without data sharing
 
 **MATL enables medical AI collaboration while maintaining patient privacy and data security.**
 
 ---
 
-**Ready to deploy in production?** Contact us at tristan.stoltz@evolvingresonantcocreationism.com for enterprise support.
+**Before any real deployment:** Contact us at tristan.stoltz@evolvingresonantcocreationism.com for enterprise support.
 
 ---
 
