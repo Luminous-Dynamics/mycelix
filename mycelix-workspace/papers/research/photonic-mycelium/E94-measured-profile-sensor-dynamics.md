@@ -90,11 +90,16 @@ A dependency-free offline prototype is now implemented in
 - A conversion helper for `tau = 1/(2*pi*f_c)`, explicitly scoped to a
   single-pole model.
 
-Seven deterministic tests are authored for ideal-limit equivalence, low-pass
-delay, deferred hold behavior, contrast tracking/discard, invalid inputs,
-under-sampled multiple crossings and corner-frequency conversion. The
-prototype's current focused GitHub Actions run is pending; these seven tests
-must not be counted as passed until that run completes.
+Seven deterministic tests cover ideal-limit equivalence, low-pass delay,
+deferred hold behavior, contrast tracking/discard, invalid inputs,
+under-sampled multiple crossings and corner-frequency conversion. The full
+65-test focused package suite passed on 2026-12-16 with Rust 1.96.0:
+- `cargo fmt -- --check`: passed.
+- `cargo test --offline`: 65 passed, 0 failed.
+- Doc tests: 0 tests, successful.
+
+Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49766807274
+Tested commit: `38d4cf9ffeacbd769c3fc2cac37ddafeac5a02bc`.
 
 The model is intentionally incomplete: no per-pixel maps, sensor noise,
 saturation, background activity, multi-pole transfer, arbitration or transport
