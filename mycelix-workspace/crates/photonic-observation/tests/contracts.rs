@@ -1,6 +1,8 @@
 use photonic_observation::{
-    AcquisitionContext, CalibrationProfileManifest, CalibrationState, CalibrationValidationError,
-    ClockState, EventRecord, FirstOrderSensorProfile, IdealThresholds, LineageError,
+    AcquisitionContext, CalibrationProfileManifest, CalibrationQualityError,
+    CalibrationQualityPolicy, CalibrationState, CalibrationValidationError, ClockState, EventRecord,
+    FirstOrderSensorProfile, IdealThresholds, LineageError, PixelCalibrationQuality,
+    PolarityCalibrationQuality,
     LogIntensitySample, NoEventAssessment, NoEventRejection, ObservationWindow, Polarity,
     RateMatchConfig, RateMatchError, RefractoryReferencePolicy, SensorDynamicsError, SensorState,
     ThresholdClassification, ThresholdError, TimestampBin, TimestampError, TimestampRelation,
@@ -1208,5 +1210,177 @@ fn single_pole_corner_frequency_conversion_is_explicit() {
     assert_eq!(
         time_constant_ns_from_corner_hz(f64::INFINITY),
         Err(SensorDynamicsError::InvalidCornerFrequency)
+    );
+}
+
+
+fn polarity_quality(samples: u32, residual: f64, coverage: f64) -> PolarityCalibrationQuality {
+    PolarityCalibrationQuality {
+        sample_count: samples,
+        max_abs_normalized_residual: residual,
+        empirical_interval_coverage: coverage,
+    }
+}
+
+fn pixel_quality(x: u16, y: u16) -> PixelCalibrationQuality {
+    PixelCalibrationQuality {
+        x,
+        y,
+        on: polarity_quality(100, 1.2, 0.95),
+        off: polarity_quality(100, 1.1, 0.94),
+    }
+}
+
+fn calibration_quality_policy() -> CalibrationQualityPolicy {
+    CalibrationQualityPolicy {
+        minimum_samples_per_polarity: 50,
+        maximum_abs_normalized_residual: 2.0,
+        minimum_empirical_interval_coverage: 0.90,
+    }
+}
+
+#[test]
+fn calibration_quality_accepts_complete_roi_with_independent_on_off_checks() {
+    assert_eq!(
+        validate_calibration_quality(
+            &[(0, 0), (1, 0)],
+            &[pixel_quality(0, 0), pixel_quality(1, 0)],
+            calibration_quality_policy(),
+        ),
+        Ok(())
+    );
+}
+
+#[test]
+fn calibration_quality_rejects_one_missing_pixel() {
+    assert_eq!(
+        validate_calibration_quality(
+            &[(0, 0), (1, 0)],
+            &[pixel_quality(0, 0)],
+            calibration_quality_policy(),
+        ),
+        Err(CalibrationQualityError::MissingPixel { x: 1, y: 0 })
+    );
+}
+
+#[test]
+fn calibration_quality_rejects_duplicate_pixel_records() {
+    assert_eq!(
+        validate_calibration_quality(
+            &[(0, 0)],
+            &[pixel_quality(0, 0), pixel_quality(0, 0)],
+            calibration_quality_policy(),
+        ),
+        Err(CalibrationQualityError::DuplicatePixel { x: 0, y: 0 })
+    );
+}
+
+#[test]
+fn calibration_quality_rejects_unexpected_pixel_records() {
+    assert_eq!(
+        validate_calibration_quality(
+            &[(0, 0)],
+            &[pixel_quality(1, 0)],
+            calibration_quality_policy(),
+        ),
+        Err(CalibrationQualityError::UnexpectedPixel { x: 1, y: 0 })
+    );
+}
+
+#[test]
+fn calibration_quality_rejects_duplicate_expected_pixels() {
+    assert_eq!(
+        validate_calibration_quality(
+            &[(0, 0), (0, 0)],
+            &[pixel_quality(0, 0)],
+            calibration_quality_policy(),
+        ),
+        Err(CalibrationQualityError::DuplicateExpectedPixel { x: 0, y: 0 })
+    );
+}
+
+#[test]
+fn calibration_quality_rejects_insufficient_on_or_off_samples() {
+    let mut metrics = pixel_quality(0, 0);
+    metrics.on.sample_count = 49;
+    assert_eq!(
+        validate_calibration_quality(&[(0, 0)], &[metrics], calibration_quality_policy()),
+        Err(CalibrationQualityError::InsufficientOnSamples { x: 0, y: 0 })
+    );
+
+    metrics = pixel_quality(0, 0);
+    metrics.off.sample_count = 49;
+    assert_eq!(
+        validate_calibration_quality(&[(0, 0)], &[metrics], calibration_quality_policy()),
+        Err(CalibrationQualityError::InsufficientOffSamples { x: 0, y: 0 })
+    );
+}
+
+#[test]
+fn calibration_quality_rejects_polarity_specific_residual_outliers() {
+    let mut metrics = pixel_quality(0, 0);
+    metrics.on.max_abs_normalized_residual = 2.01;
+    assert_eq!(
+        validate_calibration_quality(&[(0, 0)], &[metrics], calibration_quality_policy()),
+        Err(CalibrationQualityError::OnResidualOutOfEnvelope { x: 0, y: 0 })
+    );
+
+    metrics = pixel_quality(0, 0);
+    metrics.off.max_abs_normalized_residual = 2.01;
+    assert_eq!(
+        validate_calibration_quality(&[(0, 0)], &[metrics], calibration_quality_policy()),
+        Err(CalibrationQualityError::OffResidualOutOfEnvelope { x: 0, y: 0 })
+    );
+}
+
+#[test]
+fn calibration_quality_rejects_undercoverage_for_each_polarity() {
+    let mut metrics = pixel_quality(0, 0);
+    metrics.on.empirical_interval_coverage = 0.89;
+    assert_eq!(
+        validate_calibration_quality(&[(0, 0)], &[metrics], calibration_quality_policy()),
+        Err(CalibrationQualityError::OnCoverageBelowMinimum { x: 0, y: 0 })
+    );
+
+    metrics = pixel_quality(0, 0);
+    metrics.off.empirical_interval_coverage = 0.89;
+    assert_eq!(
+        validate_calibration_quality(&[(0, 0)], &[metrics], calibration_quality_policy()),
+        Err(CalibrationQualityError::OffCoverageBelowMinimum { x: 0, y: 0 })
+    );
+}
+
+#[test]
+fn calibration_quality_rejects_non_finite_residual_or_coverage() {
+    let mut metrics = pixel_quality(0, 0);
+    metrics.on.max_abs_normalized_residual = f64::NAN;
+    assert_eq!(
+        validate_calibration_quality(&[(0, 0)], &[metrics], calibration_quality_policy()),
+        Err(CalibrationQualityError::InvalidOnResidual { x: 0, y: 0 })
+    );
+
+    metrics = pixel_quality(0, 0);
+    metrics.off.empirical_interval_coverage = f64::NAN;
+    assert_eq!(
+        validate_calibration_quality(&[(0, 0)], &[metrics], calibration_quality_policy()),
+        Err(CalibrationQualityError::InvalidOffCoverage { x: 0, y: 0 })
+    );
+}
+
+#[test]
+fn calibration_quality_rejects_empty_roi_and_invalid_policy() {
+    assert_eq!(
+        validate_calibration_quality(&[], &[], calibration_quality_policy()),
+        Err(CalibrationQualityError::EmptyExpectedRegion)
+    );
+
+    let invalid_policy = CalibrationQualityPolicy {
+        minimum_samples_per_polarity: 0,
+        maximum_abs_normalized_residual: 2.0,
+        minimum_empirical_interval_coverage: 0.90,
+    };
+    assert_eq!(
+        validate_calibration_quality(&[(0, 0)], &[pixel_quality(0, 0)], invalid_policy),
+        Err(CalibrationQualityError::InvalidPolicy)
     );
 }
