@@ -1,10 +1,4 @@
-"""Thin, fail-closed adapter for Flower 1.46.0 SecAgg+.
-
-No protocol secrets, masks, shares, ciphertexts, model arrays, or per-client
-metrics are logged or persisted here. Mycelix authorization is supplied by
-injected callbacks which must independently verify the relevant authority,
-consent, round and key-epoch receipts before returning the literal bool True.
-"""
+"""Fail-closed Mycelix adapter for Flower 1.46.0 SecAgg+."""
 
 from __future__ import annotations
 
@@ -13,37 +7,44 @@ from typing import Any
 
 from .config import FlowerSecAggPlusConfig
 
-Authorize = Callable[[Any, FlowerSecAggPlusConfig], bool]
+ClientAuthorizer = Callable[[Any, Any, FlowerSecAggPlusConfig], bool]
+RoundAuthorizer = Callable[[Any, FlowerSecAggPlusConfig], bool]
 ClientFactory = Callable[[Any], Any]
 StrategyFactory = Callable[[Any], Any]
 
 
-def guard_client_factory(
-    client_factory: ClientFactory,
-    authorize_client: Authorize,
+def make_client_authorization_mod(
     config: FlowerSecAggPlusConfig,
-) -> ClientFactory:
-    """Authorize before invoking user code that may open local training data."""
-    config.validate()
+    authorize_client: ClientAuthorizer,
+) -> Any:
+    """Create an outer Flower modifier gating every message before SecAgg+.
 
-    def guarded(context: Any) -> Any:
+    The returned modifier must precede secaggplus_mod in ClientApp's mods list.
+    It gates setup/key-exchange messages as well as the masked-vector phase
+    that eventually invokes the local client factory.
+    """
+    config.validate()
+    from flwr.app import Context, Message
+    from flwr.clientapp.typing import ClientAppCallable
+
+    def authorization_mod(
+        message: Message,
+        context: Context,
+        call_next: ClientAppCallable,
+    ) -> Message:
         try:
-            decision = authorize_client(context, config)
+            decision = authorize_client(message, context, config)
         except Exception as exc:
             raise PermissionError("Mycelix client authorization failed") from exc
         if decision is not True:
             raise PermissionError("Mycelix client participation is not authorized")
+        return call_next(message, context)
 
-        client = client_factory(context)
-        if client is None:
-            raise RuntimeError("authorized Flower client factory returned no client")
-        return client
-
-    return guarded
+    return authorization_mod
 
 
 def _validate_strategy(strategy: Any, config: FlowerSecAggPlusConfig) -> None:
-    """Reject strategy settings that would expose client-side evaluation/metrics."""
+    """Reject strategy settings that enable client-side output or weak cohorts."""
     fraction_evaluate = getattr(strategy, "fraction_evaluate", None)
     if type(fraction_evaluate) not in (int, float) or fraction_evaluate != 0:
         raise ValueError("Flower strategy must disable per-client evaluation")
@@ -66,9 +67,9 @@ def _validate_strategy(strategy: Any, config: FlowerSecAggPlusConfig) -> None:
 def make_server_main(
     config: FlowerSecAggPlusConfig,
     strategy_factory: StrategyFactory,
-    authorize_round: Authorize,
+    authorize_round: RoundAuthorizer,
 ) -> Callable[[Any, Any], None]:
-    """Build the ServerApp main callback; authorization runs before strategy setup."""
+    """Build ServerApp's main callback; authorize before strategy construction."""
     config.validate()
 
     def main(grid: Any, context: Any) -> None:
@@ -108,22 +109,31 @@ def make_server_main(
 def build_client_app(
     config: FlowerSecAggPlusConfig,
     client_factory: ClientFactory,
-    authorize_client: Authorize,
+    authorize_client: ClientAuthorizer,
 ) -> Any:
-    """Create a ClientApp guarded before client construction and SecAgg+ wrapping."""
+    """Build ClientApp with the Mycelix authorization gate outside SecAgg+.
+
+    Flower composes ClientApp modifiers in list order from the outside in.
+    The first modifier must therefore be Mycelix authorization. Flower's
+    secaggplus_mod handles setup/key messages itself without calling client_fn,
+    so a check placed only in client_fn would be too late for protocol admission.
+    """
     from flwr.client import ClientApp
     from flwr.client.mod import secaggplus_mod
 
-    guarded_factory = guard_client_factory(client_factory, authorize_client, config)
-    return ClientApp(client_fn=guarded_factory, mods=[secaggplus_mod])
+    authorization_mod = make_client_authorization_mod(config, authorize_client)
+    return ClientApp(
+        client_fn=client_factory,
+        mods=[authorization_mod, secaggplus_mod],
+    )
 
 
 def build_server_app(
     config: FlowerSecAggPlusConfig,
     strategy_factory: StrategyFactory,
-    authorize_round: Authorize,
+    authorize_round: RoundAuthorizer,
 ) -> Any:
-    """Create a ServerApp using only Flower's built-in SecAgg+ workflow."""
+    """Create a ServerApp using Flower's built-in SecAgg+ workflow."""
     from flwr.server import ServerApp
 
     app = ServerApp()

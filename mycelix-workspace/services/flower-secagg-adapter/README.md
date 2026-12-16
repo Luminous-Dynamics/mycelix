@@ -6,15 +6,21 @@ protocol. It does not implement cryptography.
 ## Contract
 
 - Rust FlowerSecAggPlusConfig and Python FlowerSecAggPlusConfig share the
-  same domain-separated canonical encoding and the same checked SHA-256 vector.
+  same domain-separated canonical encoding and checked SHA-256 vector.
 - num_shares and reconstruction_threshold are absolute integer counts;
   floating-point proportions are not accepted.
 - The configuration validates Flower's minimum/ordering constraints, an odd
   share count, power-of-two modulus, quantization bounds, fixed-point ranges,
   and the selected cohort minimum before Flower starts.
-- build_client_app installs Flower's secaggplus_mod. Its authorization
-  callback must return the literal True before the user's client factory is
-  invoked (and therefore before application code can open training data).
+- build_client_app installs a Mycelix authorization modifier OUTSIDE Flower's
+  secaggplus_mod. Flower composes the first modifier as the outermost wrapper,
+  so Mycelix authorization runs before SecAgg+ handles setup, public-key,
+  encrypted-share, masked-vector, or unmask messages. The callback receives
+  the incoming Message, Flower Context, and pinned config and must return the
+  literal True. False, non-bool truthy values, or exceptions deny.
+- The client factory can only run after the outer authorization modifier has
+  allowed the current message. This is important because Flower's SecAgg+
+  modifier handles key-setup messages itself without calling client_fn.
 - build_server_app verifies round authorization before strategy creation,
   then runs Flower's built-in SecAggPlusWorkflow. It rejects strategies that
   enable per-client evaluation, custom fit-metric aggregation, or inadequate
@@ -26,11 +32,12 @@ protocol. It does not implement cryptography.
 
 ## Required integration obligations
 
-The injected authorization callbacks must independently verify Mycelix
-authority, federation membership, purpose, consent, round nonce, charter
-digest, key epoch, expiry, revocation, and the exact backend configuration
-binding. Any uncertainty, missing receipt, exception, or non-True result
-denies participation.
+The injected client/server authorization callbacks are integration points,
+not a completed Mycelix authority connector. They must independently verify
+Mycelix authority, federation membership, purpose, consent, round nonce,
+charter digest, key epoch, expiry, revocation, and exact backend config
+binding. Client policy must be message- and round-aware. Any uncertainty,
+missing receipt, exception, or non-True result denies participation.
 
 Deploy Flower with TLS and authenticated SuperNodes. Do not use Flower's
 demonstration SecAggPlusWorkflowWithLogs: demo logging can print details

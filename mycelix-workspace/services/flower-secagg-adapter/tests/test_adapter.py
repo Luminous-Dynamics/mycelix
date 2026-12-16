@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from flwr.client.mod import secaggplus_mod
 from flwr.server import LegacyContext
 from flwr.server.workflow import SecAggPlusWorkflow
 
@@ -12,7 +13,7 @@ from mycelix_flower_secagg.adapter import (
     _validate_strategy,
     build_client_app,
     build_server_app,
-    guard_client_factory,
+    make_client_authorization_mod,
     make_server_main,
 )
 from mycelix_flower_secagg.config import FlowerSecAggPlusConfig
@@ -30,43 +31,76 @@ def reference_config() -> FlowerSecAggPlusConfig:
     )
 
 
-class AdapterGateTests(unittest.TestCase):
-    def test_client_authorization_precedes_client_factory(self) -> None:
-        calls: list[str] = []
+def fake_message() -> SimpleNamespace:
+    return SimpleNamespace(
+        metadata=SimpleNamespace(message_type="train"),
+        content=SimpleNamespace(),
+    )
 
-        def client_factory(context: object) -> object:
-            calls.append("client")
+
+class AdapterGateTests(unittest.TestCase):
+    def test_client_authorization_denies_before_next_modifier(self) -> None:
+        events: list[str] = []
+        mod = make_client_authorization_mod(
+            reference_config(),
+            lambda message, context, config: events.append("authorize") or False,
+        )
+
+        def call_next(message: object, context: object) -> object:
+            events.append("next")
             return object()
 
-        guarded = guard_client_factory(
-            client_factory,
-            lambda context, config: False,
+        with self.assertRaises(PermissionError):
+            mod(fake_message(), object(), call_next)
+        self.assertEqual(events, ["authorize"])
+
+    def test_truthy_non_boolean_is_not_client_authorization(self) -> None:
+        mod = make_client_authorization_mod(
             reference_config(),
+            lambda message, context, config: 1,
         )
         with self.assertRaises(PermissionError):
-            guarded(object())
-        self.assertEqual(calls, [])
+            mod(fake_message(), object(), lambda message, context: object())
 
-    def test_truthy_non_boolean_is_not_authorization(self) -> None:
-        guarded = guard_client_factory(
-            lambda context: object(),
-            lambda context, config: 1,
-            reference_config(),
-        )
+    def test_client_authorization_exception_fails_closed(self) -> None:
+        def denied(message: object, context: object, config: FlowerSecAggPlusConfig) -> bool:
+            raise RuntimeError("simulated authority service failure")
+
+        mod = make_client_authorization_mod(reference_config(), denied)
         with self.assertRaises(PermissionError):
-            guarded(object())
+            mod(fake_message(), object(), lambda message, context: object())
 
-    def test_authorized_client_factory_is_called_once(self) -> None:
-        expected = object()
-        calls: list[object] = []
-        guarded = guard_client_factory(
-            lambda context: calls.append(context) or expected,
-            lambda context, config: True,
-            reference_config(),
-        )
+    def test_authorized_message_reaches_next_modifier(self) -> None:
+        events: list[str] = []
+        message = fake_message()
         context = object()
-        self.assertIs(guarded(context), expected)
-        self.assertEqual(calls, [context])
+        expected = object()
+        mod = make_client_authorization_mod(
+            reference_config(),
+            lambda received, received_context, config: (
+                events.append("authorize")
+                or (received is message and received_context is context)
+            ),
+        )
+
+        def call_next(received: object, received_context: object) -> object:
+            events.append("secagg")
+            self.assertIs(received, message)
+            self.assertIs(received_context, context)
+            return expected
+
+        self.assertIs(mod(message, context, call_next), expected)
+        self.assertEqual(events, ["authorize", "secagg"])
+
+    def test_client_app_places_authority_gate_outside_flower_secagg_mod(self) -> None:
+        client_app = build_client_app(
+            reference_config(),
+            lambda context: object(),
+            lambda message, context, config: True,
+        )
+        self.assertEqual(len(client_app._mods), 2)
+        self.assertIs(client_app._mods[1], secaggplus_mod)
+        self.assertIsNot(client_app._mods[0], secaggplus_mod)
 
     def test_denied_round_never_constructs_strategy(self) -> None:
         calls: list[str] = []
@@ -83,52 +117,6 @@ class AdapterGateTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             main(object(), object())
         self.assertEqual(calls, [])
-
-    def test_authorizer_exception_fails_closed(self) -> None:
-        def denied(context: object, config: FlowerSecAggPlusConfig) -> bool:
-            raise RuntimeError("simulated authority service failure")
-
-        guarded = guard_client_factory(lambda context: object(), denied, reference_config())
-        with self.assertRaises(PermissionError):
-            guarded(object())
-
-    def test_strategy_must_disable_client_evaluation_and_metrics(self) -> None:
-        config = reference_config()
-        good = SimpleNamespace(
-            fraction_evaluate=0.0,
-            fit_metrics_aggregation_fn=None,
-            min_fit_clients=3,
-            min_available_clients=3,
-        )
-        _validate_strategy(good, config)
-
-        bad_evaluation = SimpleNamespace(
-            fraction_evaluate=0.1,
-            fit_metrics_aggregation_fn=None,
-            min_fit_clients=3,
-            min_available_clients=3,
-        )
-        with self.assertRaises(ValueError):
-            _validate_strategy(bad_evaluation, config)
-
-        bad_metrics = SimpleNamespace(
-            fraction_evaluate=0.0,
-            fit_metrics_aggregation_fn=lambda metrics: {},
-            min_fit_clients=3,
-            min_available_clients=3,
-        )
-        with self.assertRaises(ValueError):
-            _validate_strategy(bad_metrics, config)
-
-    def test_strategy_cohort_minimum_is_checked(self) -> None:
-        bad = SimpleNamespace(
-            fraction_evaluate=0.0,
-            fit_metrics_aggregation_fn=None,
-            min_fit_clients=2,
-            min_available_clients=2,
-        )
-        with self.assertRaises(ValueError):
-            _validate_strategy(bad, reference_config())
 
     def test_authorized_server_round_builds_legacy_context_and_secagg_workflow(self) -> None:
         config = reference_config()
@@ -220,10 +208,58 @@ class AdapterGateTests(unittest.TestCase):
             workflow(object(), legacy_context)
         self.assertEqual(workflow._stage_success, [True, True, True, True])
 
+    def test_authorizer_exception_fails_closed_on_server(self) -> None:
+        def denied(context: object, config: FlowerSecAggPlusConfig) -> bool:
+            raise RuntimeError("simulated authority service failure")
+
+        main = make_server_main(reference_config(), lambda context: object(), denied)
+        with self.assertRaises(PermissionError):
+            main(object(), object())
+
+    def test_strategy_must_disable_client_evaluation_and_metrics(self) -> None:
+        config = reference_config()
+        good = SimpleNamespace(
+            fraction_evaluate=0.0,
+            fit_metrics_aggregation_fn=None,
+            min_fit_clients=3,
+            min_available_clients=3,
+        )
+        _validate_strategy(good, config)
+
+        bad_evaluation = SimpleNamespace(
+            fraction_evaluate=0.1,
+            fit_metrics_aggregation_fn=None,
+            min_fit_clients=3,
+            min_available_clients=3,
+        )
+        with self.assertRaises(ValueError):
+            _validate_strategy(bad_evaluation, config)
+
+        bad_metrics = SimpleNamespace(
+            fraction_evaluate=0.0,
+            fit_metrics_aggregation_fn=lambda metrics: {},
+            min_fit_clients=3,
+            min_available_clients=3,
+        )
+        with self.assertRaises(ValueError):
+            _validate_strategy(bad_metrics, config)
+
+    def test_strategy_cohort_minimum_is_checked(self) -> None:
+        bad = SimpleNamespace(
+            fraction_evaluate=0.0,
+            fit_metrics_aggregation_fn=None,
+            min_fit_clients=2,
+            min_available_clients=2,
+        )
+        with self.assertRaises(ValueError):
+            _validate_strategy(bad, reference_config())
+
     def test_flower_apps_and_workflow_use_pinned_builtin_secagg_plus(self) -> None:
         config = reference_config()
         client_app = build_client_app(
-            config, lambda context: object(), lambda context, cfg: True
+            config,
+            lambda context: object(),
+            lambda message, context, cfg: True,
         )
         server_app = build_server_app(
             config,
