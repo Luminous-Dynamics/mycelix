@@ -2017,7 +2017,9 @@ impl CapabilityEnvelope {
                 if mapping.mapping_method == ExternalMappingMethod::HumanReviewed
                     && mapping.review_status != MappingReviewStatus::Reviewed
                 {
-                    return Err("human-reviewed envelope mapping must retain reviewed status".into());
+                    return Err(
+                        "human-reviewed envelope mapping must retain reviewed status".into(),
+                    );
                 }
             }
         }
@@ -2199,14 +2201,16 @@ mod tests {
 
         let mut envelope: CapabilityEnvelope =
             serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
-        envelope.claims[0].external_mappings.push(CapabilityEnvelopeMapping {
-            framework: mapping.framework.clone(),
-            version: mapping.version.clone(),
-            concept: mapping.concept.clone(),
-            mapping_method: mapping.mapping_method,
-            review_status: mapping.review_status,
-            reviewer_reference: mapping.reviewer_reference.clone(),
-        });
+        envelope.claims[0]
+            .external_mappings
+            .push(CapabilityEnvelopeMapping {
+                framework: mapping.framework.clone(),
+                version: mapping.version.clone(),
+                concept: mapping.concept.clone(),
+                mapping_method: mapping.mapping_method,
+                review_status: mapping.review_status,
+                reviewer_reference: mapping.reviewer_reference.clone(),
+            });
         envelope
             .validate_against(&contract, &manifest)
             .expect("review provenance is preserved");
