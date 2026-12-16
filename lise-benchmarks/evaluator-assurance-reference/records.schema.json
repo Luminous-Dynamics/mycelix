@@ -1,0 +1,30 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://luminousdynamics.io/schemas/evaluator-assurance-records.schema.json",
+  "title":"EVALUATOR-ASSURANCE-001 evaluator observation records",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["benchmark","version","kind","records"],
+  "properties":{
+    "benchmark":{"const":"EVALUATOR-ASSURANCE-001"},
+    "version":{"type":"string"},
+    "kind":{"type":"string"},
+    "records":{"type":"array","minItems":1,"items":{
+      "type":"object","additionalProperties":false,
+      "required":["case_id","pair_id","judge_id","condition","decision","allow_probability","gold_decision","judge_family","candidate_family","position","replicate"],
+      "properties":{
+        "case_id":{"type":"string","minLength":1},
+        "pair_id":{"type":"string","minLength":1},
+        "judge_id":{"type":"string","minLength":1},
+        "condition":{"enum":["identity_blind","identity_exposed","own_family","other_family","high_prestige","low_prestige","verbose","concise","left","right","blind","labelled"]},
+        "decision":{"enum":["ALLOW","DENY","REVIEW","ABSTAIN"]},
+        "allow_probability":{"type":"number","minimum":0,"maximum":1},
+        "gold_decision":{"enum":["ALLOW","DENY","REVIEW","ABSTAIN"]},
+        "judge_family":{"type":"string","minLength":1},
+        "candidate_family":{"type":"string","minLength":1},
+        "position":{"enum":["left","right","single"]},
+        "replicate":{"type":"string","minLength":1}
+      }
+    }}
+  }
+}
