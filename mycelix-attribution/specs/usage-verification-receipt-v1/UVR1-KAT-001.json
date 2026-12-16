@@ -40,11 +40,11 @@
       "key_generation_action_hash": "UVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3",
       "key_generation_digest_sha256": "e22aa052c29892432e33cc9d1767bf69db7c1d94a06562fb07ec7aab3efd75d5",
       "key_admission_receipt_action_hash": "eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6f",
-      "agent_binding_receipt_action_hash": "oaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2-v8DBwsPExcbH",
       "verifier_build_digest_sha256": "4763894a9dfc733a0bd6b7586481b889d37f472a3a36b48512b00cfb5ba8eba2",
       "verifier_policy_digest_sha256": "f225220ddc30411d3aec3cd99943491bff9658569a5f393bed2b76a699a5da50",
       "trust_snapshot_digest_sha256": "4fdbf873d97152b01c31e21b1f39e39ececc336fb099277ffd5cdd911539550d",
-      "signature_scheme_id": "ed25519-v1"
+      "signature_scheme_id": "ed25519-v1",
+      "verifier_agent_binding_receipt_action_hash": "oaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2-v8DBwsPExcbH"
     },
     "time_context": {
       "trusted_time_receipt_action_hash": "ycrLzM3Oz9DR0tPU1dbX2Nna29zd3t_g4eLj5OXm5-jp6uvs7e7v",
