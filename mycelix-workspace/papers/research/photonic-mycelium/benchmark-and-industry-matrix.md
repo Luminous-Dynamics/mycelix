@@ -176,3 +176,22 @@ focused CI; no crossover result is claimed.
 
 See [E93](E93-rate-matched-event-frame-crossover.md). Its central endpoint is not an event-count reduction alone. It is task quality and false-confident risk at three separately reported budgets: matched update count, matched transmitted bytes, and matched physical budget (photons, acquisition time and wall-plug energy). It must include regimes where event sensing loses, and show whether a local hybrid policy safely selects event, frame/keyframe or abstention.
 
+
+### Calibration identity and freshness gate
+
+A calibration receipt is not transferable by calibration ID alone. The Mycelix
+contract now checks exact instrument, firmware, optical-channel and environment
+profile identity and temporal validity over the entire acquisition interval.
+Benchmark stress tests must vary all five dimensions independently and jointly.
+Any profile mismatch or acquisition extending beyond calibration validity must
+be rejected or trigger a fresh independent-standard acquisition; it must not
+be absorbed as a small penalty in a scalar objective.
+
+The check does not authenticate the calibration evidence or prove physical
+stability. The receipt must be independently verified and tied to raw standard
+captures, the measured threshold/temporal-response model, residuals, uncertainty
+and device/environment identity.
+
+The Rust contract suite now has 53 authored tests: 38 previously passed in
+focused CI, plus five E93 rate-match controls and ten calibration binding/
+freshness controls awaiting a new focused run.
