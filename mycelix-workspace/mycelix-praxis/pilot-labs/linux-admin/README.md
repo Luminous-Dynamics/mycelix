@@ -23,10 +23,10 @@ The candidate session opens on the VM's serial console. The initial account is a
 
 The VM variant is configured with:
 
-- QEMU \`-nic none\`, no forwarded ports and NixOS \`virtualisation.restrictNetwork = true\`;
-- no \`sharedDirectories\`, no host filesystem mounts and no host Nix-store mount;
+- QEMU `-nic none`, no forwarded ports and NixOS `virtualisation.restrictNetwork = true`;
+- no `sharedDirectories`, no host filesystem mounts and no host Nix-store mount;
 - a dedicated read-only Nix store image containing the declared guest closure;
-- a tmpfs root filesystem (\`diskImage = null\`), so candidate changes are not persistent after QEMU exits;
+- a tmpfs root filesystem (`diskImage = null`), so candidate changes are not persistent after QEMU exits;
 - no QEMU guest agent;
 - no SSH service;
 - 2 vCPU and 2 GiB RAM.
@@ -37,19 +37,19 @@ These controls reduce accidental host exposure but do not make QEMU a formally v
 
 ## Current task seed
 
-The preconfigured \`praxis-lab-health.service\` has a deterministic executable-path fault. The candidate brief states the recovery objective and safety constraints. The service target is a standard-library HTTP server bound only to \`127.0.0.1:8080\`.
+The preconfigured `praxis-lab-health.service` has a deterministic executable-path fault. The candidate brief states the recovery objective and safety constraints. The service target is a standard-library HTTP server bound only to `127.0.0.1:8080`.
 
-Assessor-only detail and independent acceptance observations are documented in \`assessor-notes.md\`. That file is not copied into the guest. The candidate-visible brief is \`candidate-brief.md\`.
+Assessor-only detail and independent acceptance observations are documented in `assessor-notes.md`. That file is not copied into the guest. The candidate-visible brief is `candidate-brief.md`.
 
 The candidate must restore service without running it as root or weakening the unit's existing hardening. Health alone is not sufficient: the grader must independently inspect process identity, service controls, writable-path boundaries and the exact endpoint response.
 
 ## Validation status
 
 - The Nix flake and VM derivation are declarative and pinned.
-- \`scripts/check-isolation.sh\` asserts the effective NixOS isolation options rather than relying on comments.
+- `scripts/check-isolation.sh` asserts the effective NixOS isolation options rather than relying on comments.
 - CI evaluates and builds the VM derivation; it does not boot the candidate environment.
 - This PR must not claim a completed VM runtime test until an isolated VM has actually booted and passed the independent acceptance checks.
-- This environment seed does not satisfy the full go/no-go gates in \`docs/capability-assurance/linux-admin-pilot-blueprint.md\`.
+- This environment seed does not satisfy the full go/no-go gates in `docs/capability-assurance/linux-admin-pilot-blueprint.md`.
 
 ## Next engineering steps
 
