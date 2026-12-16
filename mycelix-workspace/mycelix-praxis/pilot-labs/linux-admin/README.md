@@ -52,7 +52,7 @@ The candidate must restore service without running it as root or weakening the u
 - The collector's JSON normalization has unit tests; CI builds the VM, emits the binding receipt, and uploads it as a 14-day artifact.
 - CI evaluates and builds the VM derivation; it does not boot the candidate environment.
 - This PR must not claim a completed VM runtime test until an isolated VM has actually booted and passed the independent acceptance checks.
-- The evidence-manifest contract requires the eventual attempt receipt to record the exact environment/runtime profile, environment digest, blueprint digest/version, task version, and tool-policy version. The current JSON fixture uses synthetic digest placeholders; the CI collector now emits actual closure and source-set digests, but no candidate attempt or independently verified assessor attestation is produced.
+- The evidence-manifest contract requires the eventual attempt receipt to record the exact environment/runtime profile, environment digest, blueprint digest/version, task version, and tool-policy version. Each capability-envelope claim must repeat that exact binding and retain all contract performance conditions. The current JSON fixture uses synthetic digest placeholders; the CI collector now emits actual closure and source-set digests, but no candidate attempt or independently verified assessor attestation is produced.
 - This environment seed does not satisfy the full go/no-go gates in `docs/capability-assurance/linux-admin-pilot-blueprint.md`.
 
 ## Next engineering steps
