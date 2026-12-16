@@ -194,3 +194,31 @@ sizes for event and frame records. It reports encoded bytes separately, because
 equal update counts do not imply equal communication budget. It has no measured
 camera transport format and does not estimate photons, electrical power or
 wall-plug energy.
+
+## First-order sensor dynamics oracle (E94)
+
+The sensor-dynamics module is a deterministic offline approximation. It applies
+an explicitly declared first-order low-pass time constant before ON/OFF
+thresholding and models refractory behavior using one of two declared
+comparator-reference policies:
+- Hold the comparator reference during dead time and defer a still-present
+  crossing until refractory release.
+- Track the filtered signal during dead time, discarding contrast accumulated
+  during the refractory interval.
+
+The conversion from corner frequency to time constant is
+`tau = 1 / (2*pi*f_c)` and is valid only for a single-pole first-order model.
+A measured multi-pole temporal transfer function must not be collapsed to one
+corner frequency without a declared fit and held-out residual qualification.
+
+These policies are model alternatives, not assumptions about all event-camera
+hardware. The module omits per-pixel heterogeneity, threshold drift, shot/read
+noise, saturation, background activity, multi-pole transfer, arbitration and
+packet transport. It does not authenticate a physical device profile. Hardware
+promotion requires independent measurements, raw capture digests, uncertainty,
+and an accepted model-adequacy envelope.
+
+Seven E94 tests were added to cover ideal-limit equivalence, low-pass delay,
+deferred/track refractory variants, invalid input, unresolved multiple
+crossings and corner-frequency conversion. They are authored but await their
+current focused CI result.
