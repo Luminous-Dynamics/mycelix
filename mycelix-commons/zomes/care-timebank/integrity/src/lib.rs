@@ -429,13 +429,18 @@ fn validate_offer_index_link(
         }
     };
     let record = must_get_valid_record(target_hash)?;
-    let offer: ServiceOffer = record
+    let offer: ServiceOffer = match record
         .entry()
         .to_app_option()
         .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
-        .ok_or(wasm_error!(WasmErrorInner::Guest(
-            "{label} target is not a ServiceOffer".into()
-        )))?;
+    {
+        Some(offer) => offer,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(format!(
+                "{label} target is not a ServiceOffer"
+            )));
+        }
+    };
 
     let (anchor, require_active) = match rule {
         OfferIndexRule::Agent => (format!("agent_offers:{}", offer.provider), false),
@@ -483,13 +488,18 @@ fn validate_request_index_link(
         }
     };
     let record = must_get_valid_record(target_hash)?;
-    let request: ServiceRequest = record
+    let request: ServiceRequest = match record
         .entry()
         .to_app_option()
         .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
-        .ok_or(wasm_error!(WasmErrorInner::Guest(
-            "{label} target is not a ServiceRequest".into()
-        )))?;
+    {
+        Some(request) => request,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(format!(
+                "{label} target is not a ServiceRequest"
+            )));
+        }
+    };
 
     let (anchor, require_open) = match rule {
         RequestIndexRule::Agent => (format!("agent_requests:{}", request.requester), false),
