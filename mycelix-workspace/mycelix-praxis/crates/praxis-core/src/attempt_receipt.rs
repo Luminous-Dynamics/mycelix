@@ -10,6 +10,9 @@
 //! caller-supplied key; it does not establish that key's authority or
 //! independence. Credential issuance remains a separate, held boundary.
 
+use crate::capability_assurance::{
+    AssessmentOutcome, EvidenceKind, EvidenceManifest,
+};
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use serde::{Deserialize, Serialize};
@@ -506,6 +509,85 @@ impl PraxisAttemptReceiptV1 {
     ) -> Result<(), String> {
         self.verify_signature(expected_key_id, verifying_key)?;
         self.verify_artifact_bundle_bytes(artifact_bytes)
+    }
+
+    /// Verify this receipt and bind it to a unique EnvironmentRecord
+    /// artifact in the capability Evidence Manifest.
+    ///
+    /// The caller must separately run EvidenceManifest::validate_against with
+    /// the source assessment contract. Receipt bytes are hashed as stored;
+    /// the manifest's artifact digest must bind those exact bytes.
+    pub fn verify_against_manifest(
+        &self,
+        manifest: &EvidenceManifest,
+        receipt_artifact_id: &str,
+        receipt_bytes: &[u8],
+        expected_key_id: &str,
+        verifying_key: &VerifyingKey,
+        observation_artifact_bytes: &HashMap<String, Vec<u8>>,
+    ) -> Result<(), String> {
+        self.verify_integrity(
+            expected_key_id,
+            verifying_key,
+            observation_artifact_bytes,
+        )?;
+        require_nonempty(receipt_artifact_id, "attempt receipt artifact id")?;
+
+        let decoded_receipt: PraxisAttemptReceiptV1 = serde_json::from_slice(receipt_bytes)
+            .map_err(|error| format!("stored receipt bytes are not valid v1 JSON: {error}"))?;
+        if decoded_receipt != *self {
+            return Err("stored receipt bytes do not encode the verified receipt object".into());
+        }
+
+        if manifest.attempt_id != self.attempt_id {
+            return Err("attempt receipt ID does not match the evidence manifest".into());
+        }
+        if manifest.environment.environment_id != self.environment.environment_id
+            || manifest.environment.runtime_profile != self.environment.runtime_profile
+            || manifest.environment.environment_digest
+                != self.environment.environment_digest_sha256
+            || manifest.environment.blueprint_id != self.environment.blueprint_id
+            || manifest.environment.blueprint_version != self.environment.blueprint_version
+            || manifest.environment.blueprint_digest
+                != self.environment.blueprint_digest_sha256
+            || manifest.environment.task_version != self.environment.task_version
+            || manifest.environment.tool_policy_version != self.environment.tool_policy_version
+        {
+            return Err("attempt receipt environment binding differs from the evidence manifest".into());
+        }
+        if manifest.decision.issued_as_capability_claim {
+            return Err("attempt receipts cannot bypass the capability issuance hold".into());
+        }
+        if self.receipt_status == ReceiptStatus::Invalidated
+            && !matches!(
+                manifest.decision.outcome,
+                AssessmentOutcome::Invalidated | AssessmentOutcome::InsufficientEvidence
+            )
+        {
+            return Err(
+                "an invalidated host attempt cannot support a positive assessment outcome".into(),
+            );
+        }
+
+        let matching_artifacts: Vec<_> = manifest
+            .artifacts
+            .iter()
+            .filter(|artifact| artifact.id == receipt_artifact_id)
+            .collect();
+        if matching_artifacts.len() != 1 {
+            return Err(
+                "evidence manifest must contain exactly one attempt receipt artifact reference"
+                    .into(),
+            );
+        }
+        let receipt_artifact = matching_artifacts[0];
+        if receipt_artifact.kind != EvidenceKind::EnvironmentRecord {
+            return Err("attempt receipt must be referenced as an environment record".into());
+        }
+        if receipt_artifact.digest != sha256_reference(receipt_bytes) {
+            return Err("evidence manifest attempt receipt digest does not match stored bytes".into());
+        }
+        Ok(())
     }
 
     fn signing_payload(&self) -> Result<Vec<u8>, String> {
