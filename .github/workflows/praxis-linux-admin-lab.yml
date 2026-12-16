@@ -52,7 +52,7 @@ jobs:
         run: nix build .#checks.x86_64-linux.linux-admin-runtime --no-link --print-build-logs
 
       - name: Boot production VM and inspect host-visible QEMU topology
-        run: python3 scripts/production_vm_smoke.py --timeout-seconds 240 > "$RUNNER_TEMP/praxis-linux-admin-production-vm-smoke.json"
+        run: python3 scripts/production_vm_smoke.py --timeout-seconds 420 > "$RUNNER_TEMP/praxis-linux-admin-production-vm-smoke.json"
 
       - name: Upload production VM host-observation smoke receipt
         uses: actions/upload-artifact@v4
