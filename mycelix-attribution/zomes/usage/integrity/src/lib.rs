@@ -194,30 +194,17 @@ pub fn validate_create_usage_attestation(
             UsageAttestation::MAX_PROOF_SIZE
         )));
     }
-    if let Some(ref pk) = att.verifier_pubkey {
-        if pk.len() != 32 {
-            return Ok(ValidateCallbackResult::Invalid(
-                "verifier_pubkey must be exactly 32 bytes (Ed25519)".into(),
-            ));
-        }
-    }
-    if let Some(ref sig) = att.verifier_signature {
-        if sig.len() != 64 {
-            return Ok(ValidateCallbackResult::Invalid(
-                "verifier_signature must be exactly 64 bytes".into(),
-            ));
-        }
-    }
     Ok(ValidateCallbackResult::Valid)
 }
 
 /// Validate the only permitted UsageAttestation update transition.
 ///
 /// The source assertion and proof material are immutable. The original author
-/// may attach one verifier result to an unverified predecessor. This function
-/// deliberately does not establish that the supplied verifier key is trusted
-/// or that its signature is cryptographically valid; that verifier-admission
-/// contract is a separate outstanding requirement.
+/// may attach verifier metadata to an unverified predecessor. This is a
+/// per-update transition check: it does not prove that no competing sibling
+/// update references the same predecessor. It also does not establish that the
+/// supplied verifier key is trusted or that its signature is cryptographically
+/// valid; those are separate outstanding requirements.
 fn validate_usage_attestation_update(
     original_author: &AgentPubKey,
     update_author: &AgentPubKey,
