@@ -44,12 +44,15 @@ pull-request or main-branch events; its presence is not itself a test result.
 - [PMPC-001 measurement-plan compiler](PMPC-001-measurement-plan-compiler.md) — proposed observability-aware compiler for classical optical measurement plans, fail-closed admission and runtime evidence.
 - [E93 rate-matched event/frame crossover](E93-rate-matched-event-frame-crossover.md) — virtual eventization, measured sensor profiles, matched update/byte/physical budgets and event/frame/hybrid operating-envelope evaluation.
 
-The virtual eventization oracle retains an explicit absolute-intensity anchor,
-represents each crossing as an interval between source samples, and fails closed
-when the input sampling cannot resolve multiple threshold crossings. Its E93
-comparator matches update counts against uniformly sampled frames, reports
-zero-order-hold RMSE and explicit modeled bytes, but does not simulate physical
-refractory response, analog low-pass filtering, noise, transport faults or energy.
+The virtual eventization oracle retains the first source sample as a
+trace-domain reference anchor, represents each crossing as an interval between
+source samples, and fails closed when the input sampling cannot resolve
+multiple threshold crossings. It cannot recover an excursion that crosses and
+returns between source samples, and the trace anchor is not independent
+photometric calibration. Its E93 comparator matches update counts against
+time-uniform frame samples, reports zero-order-hold RMSE and explicit modeled
+bytes, but does not simulate physical refractory response, analog low-pass
+filtering, noise, transport faults or energy.
 
 The calibration coverage validator binds a pre-verified calibration manifest to
 instrument, firmware, optical-channel and environmental identity, and requires
