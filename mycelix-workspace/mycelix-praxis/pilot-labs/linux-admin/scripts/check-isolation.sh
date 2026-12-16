@@ -4,7 +4,7 @@ set -euo pipefail
 flake_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$flake_dir"
 
-config=".#nixosConfigurations.linux-admin-lab.config.virtualisation"
+config=".#nixosConfigurations.linux-admin-lab.config.virtualisation.vmVariant.virtualisation"
 
 expect_json() {
   local attribute="$1"
