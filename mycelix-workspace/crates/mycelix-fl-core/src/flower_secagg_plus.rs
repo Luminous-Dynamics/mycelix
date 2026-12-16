@@ -383,10 +383,7 @@ mod tests {
         changed.num_shares = 5;
         let five_share_digest = changed.canonical_digest().unwrap();
         changed.reconstruction_threshold += 1;
-        assert_ne!(
-            changed.canonical_digest().unwrap(),
-            five_share_digest
-        );
+        assert_ne!(changed.canonical_digest().unwrap(), five_share_digest);
 
         let mut changed = original;
         changed.max_weight_micros += 1;
