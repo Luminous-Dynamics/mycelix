@@ -37,13 +37,16 @@ PhytoFoundry develops reproducible methods to discover, characterize, select, do
 - docs/SOTA_2026.md — current frontier and transfer limitations
 - docs/DATASET_ACQUISITION_STATUS.md — five-fruit workbook access status
 - docs/PROSPECTIVE_TRIAL_PROTOCOL.md — prospective selection and sensory design
-- docs/VALIDATION_STATUS_v0.8.md — explicit local validation boundary
+- docs/VALIDATION_STATUS_v0.8.md — explicit local and exact-head remote validation boundary
+- docs/INDUSTRY_BENCHMARK_2026.md — named companies and stage-maturity comparison
+- docs/METHODS_PAPER_BLUEPRINT.md — prospective publishable methods contribution
 - schema/observation-0.8.schema.json — specimen/sample/replicate-aware observation contract
 - tools/audit_workbook.py — non-destructive XLSX inventory
 - tools/validate_observations.py — JSONL schema and semantic validation
 - benchmarks/decision_metrics.py — prospective selection and data-integrity metrics
 - data/COMPETITIVE_BENCHMARKS.csv — proposed benchmark targets
 - data/OPEN_BLOCKERS.csv — unresolved evidence and release gates
+- data/INDUSTRY_COMPARISON.csv — source-graded company and institutional comparators
 
 ## Validation boundary
 
