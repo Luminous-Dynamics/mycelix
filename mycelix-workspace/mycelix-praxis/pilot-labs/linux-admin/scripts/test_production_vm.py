@@ -99,13 +99,16 @@ class ProductionVmInspectionTests(unittest.TestCase):
             validate_block_layout(blocks, self.temp_dir)
 
     def test_rejects_store_image_outside_supervisor_tempdir(self) -> None:
+        # The attacker-controlled path deliberately shares a string prefix
+        # with the allowed temp directory. Resolved path containment, not
+        # substring matching, must reject it.
         blocks = [
             {
                 "device": "drive0",
-                "inserted": {"file": "/nix/store/host-share.img"},
+                "inserted": {"file": "/tmp/praxis-production-vm-test-evil/store.img"},
             }
         ]
-        with self.assertRaisesRegex(RuntimeError, "outside the host supervisor"):
+        with self.assertRaisesRegex(RuntimeError, "escaped the host supervisor"):
             validate_block_layout(blocks, self.temp_dir)
 
 
