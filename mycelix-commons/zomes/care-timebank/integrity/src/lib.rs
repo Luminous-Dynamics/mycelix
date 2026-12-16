@@ -399,7 +399,6 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
     }
 }
 
-
 /// Acceptance links are merely an index; integrity still proves the target
 /// receipt references this exact proposal and was authored by that party.
 fn validate_proposal_acceptance_link(
