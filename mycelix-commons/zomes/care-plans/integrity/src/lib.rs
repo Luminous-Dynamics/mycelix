@@ -966,10 +966,10 @@ mod tests {
     fn session_plan_binding_accepts_assigned_caregiver_on_active_plan() {
         let session = valid_session();
         let plan = plan_assigning_valid_session_caregiver();
-        assert_eq!(
+        assert!(matches!(
             validate_session_plan_binding(&session, &plan),
             ValidateCallbackResult::Valid
-        );
+        ));
     }
 
     #[test]
