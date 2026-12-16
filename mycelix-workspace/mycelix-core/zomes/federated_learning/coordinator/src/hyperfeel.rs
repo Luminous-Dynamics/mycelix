@@ -103,8 +103,7 @@ pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> Exter
 
     if !proof_verified {
         return Err(wasm_error!(WasmErrorInner::Guest(
-            "Gradient commitment proof verification failed. Proof must contain valid \
-             Merkle root + HMAC binding. Enable 'zkstark' feature for proof verification.".to_string()
+            "Gradient proof verification is unavailable. The legacy Merkle/SHA-256 envelope is not a zkSTARK proof and is forgeable; submissions are rejected until a pinned receipt verifier is integrated and binds the proof to the exact submitted update.".to_string()
         )));
     }
 
@@ -234,125 +233,57 @@ pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> Exter
     })
 }
 
-/// Verify gradient commitment proof using Merkle root + HMAC binding.
+/// Verify a gradient proof.
 ///
-/// Replaces the previous zkSTARK stub with a real cryptographic verification
-/// scheme that uses only SHA-256 (zero additional WASM binary overhead).
+/// SECURITY: This Holochain zome does not currently link a cryptographic RISC Zero
+/// receipt verifier or pin the guest Image ID. The previous "Merkle + HMAC" envelope
+/// was not an HMAC (it was an unkeyed SHA-256 digest), did not bind the leaf to the
+/// submitted HyperFeel bytes, and could be forged with a zero-length Merkle path.
 ///
-/// proof_bytes layout:
-///   [0..32]    - Merkle root (SHA-256 hash)
-///   [32..64]   - HMAC binding: SHA256(root || node_id || round_le || epochs_le)
-///   [64..96]   - Challenged leaf hash
-///   [96]       - Sibling path length (depth, max 32)
-///   [97..97+depth*32] - Sibling hashes for Merkle inclusion proof
-///
-/// Security properties:
-/// - HMAC binding prevents replay across rounds/nodes
-/// - Merkle inclusion proves the leaf is part of the committed computation
-/// - Canonical sibling ordering (sorted) avoids left/right ambiguity
-///
-/// C-03: Requires the `zkstark` feature flag. Without it, all proofs are
-/// rejected (fail-closed).
-#[cfg(feature = "zkstark")]
-pub(crate) fn verify_gradient_commitment(
-    proof_bytes: &[u8],
-    node_id: &str,
-    round: u32,
-    epochs: u32,
-) -> bool {
-    // Minimum: root(32) + hmac(32) + leaf(32) + depth(1) = 97 bytes
-    if proof_bytes.len() < 97 {
-        return false;
-    }
-
-    let root = &proof_bytes[0..32];
-    let claimed_hmac = &proof_bytes[32..64];
-    let leaf_hash = &proof_bytes[64..96];
-    let path_len = proof_bytes[96] as usize;
-
-    // Sanity: depth must be reasonable (max 32 for 2^32 leaves)
-    if path_len > 32 {
-        return false;
-    }
-
-    // Check we have enough bytes for the sibling path
-    let required_len = 97 + path_len * 32;
-    if proof_bytes.len() < required_len {
-        return false;
-    }
-
-    // 1. Verify HMAC binding: prevents proof replay across rounds/nodes
-    let mut binder = sha2::Sha256::new();
-    binder.update(root);
-    binder.update(node_id.as_bytes());
-    binder.update(&round.to_le_bytes());
-    binder.update(&epochs.to_le_bytes());
-    let expected_hmac = binder.finalize();
-    if expected_hmac.as_slice() != claimed_hmac {
-        return false;
-    }
-
-    // 2. Verify Merkle inclusion: walk from leaf to root
-    let siblings = &proof_bytes[97..required_len];
-    let mut current_hash = [0u8; 32];
-    current_hash.copy_from_slice(leaf_hash);
-
-    for i in 0..path_len {
-        let sibling = &siblings[i * 32..(i + 1) * 32];
-        let mut h = sha2::Sha256::new();
-        // Canonical ordering: smaller hash first to avoid left/right ambiguity
-        if current_hash.as_slice() <= sibling {
-            h.update(&current_hash);
-            h.update(sibling);
-        } else {
-            h.update(sibling);
-            h.update(&current_hash);
-        }
-        let result = h.finalize();
-        current_hash.copy_from_slice(&result);
-    }
-
-    // Root must match
-    current_hash.as_slice() == root
-}
-
-/// Verify gradient commitment proof - fail-closed default (no zkstark feature)
-///
-/// C-03: Gradient commitment verification requires the `zkstark` feature flag.
-/// Without the feature, ALL proof submissions are rejected (fail-closed).
-/// This prevents silently passing invalid proofs.
-#[cfg(not(feature = "zkstark"))]
+/// Fail closed until a verifier checks a real receipt against a pinned Image ID and
+/// the receipt journal binds at least the exact participant, round, model digest,
+/// update commitment, training configuration, and protocol version.
 pub(crate) fn verify_gradient_commitment(
     _proof_bytes: &[u8],
     _node_id: &str,
     _round: u32,
     _epochs: u32,
 ) -> bool {
-    // C-03: Proof verification requires the 'zkstark' feature flag.
-    // Fail-closed: reject all proofs when verification is not available.
     false
 }
 
-/// Store hypervector for later aggregation
-pub(crate) fn store_hypervector(node_id: &str, round: u32, hypervector: &[u8]) -> ExternResult<()> {
-    // Store as link tag data for efficient retrieval
-    let hv_path = Path::from(format!("hypervectors.{}", round));
-    let hv_entry_hash = ensure_path(hv_path, LinkTypes::RoundToGradients)?;
+/// Holochain currently enforces a 1,000-byte maximum link tag.
+///
+/// HV16 is 2,048 bytes before the participant identifier is added, so it cannot
+/// fit in a link tag. More importantly, link tags are public DHT metadata: raw
+/// gradients must not be published there, even if a future representation fits.
+///
+/// This legacy plaintext path is deliberately disabled. The future data plane must
+/// use an explicitly authorized secure-aggregation transport and publish only a
+/// small, non-sensitive commitment/manifest to the DHT.
+const MAX_HOLOCHAIN_LINK_TAG_BYTES: usize = 1_000;
 
-    // Encode node_id + hypervector as link tag
-    let mut tag_data = Vec::with_capacity(node_id.len() + 1 + hypervector.len());
-    tag_data.extend_from_slice(node_id.as_bytes());
-    tag_data.push(0); // Separator
-    tag_data.extend_from_slice(hypervector);
+fn hypervector_link_tag_size(node_id: &str, hypervector_size: usize) -> usize {
+    node_id.as_bytes().len().saturating_add(1).saturating_add(hypervector_size)
+}
 
-    create_link(
-        hv_entry_hash.clone(),
-        hv_entry_hash, // Self-link for storage
-        LinkTypes::RoundToGradients,
-        tag_data,
-    )?;
+pub(crate) fn store_hypervector(
+    node_id: &str,
+    round: u32,
+    hypervector: &[u8],
+) -> ExternResult<()> {
+    let tag_size = hypervector_link_tag_size(node_id, hypervector.len());
+    if tag_size > MAX_HOLOCHAIN_LINK_TAG_BYTES {
+        return Err(wasm_error!(WasmErrorInner::Guest(format!(
+            "HyperFeel payload cannot be stored in a Holochain link tag: {} bytes exceeds the {}-byte limit",
+            tag_size, MAX_HOLOCHAIN_LINK_TAG_BYTES
+        ))));
+    }
 
-    Ok(())
+    Err(wasm_error!(WasmErrorInner::Guest(format!(
+        "Plaintext HyperFeel publication is disabled for round {}. Use an authorized secure-aggregation data plane and publish only a metadata commitment.",
+        round
+    ))))
 }
 
 /// Get all hypervectors for a round (for aggregation)
@@ -466,4 +397,50 @@ pub fn get_agent_semantic_resonance(round: u32) -> ExternResult<f64> {
     // Map from [0.5, 1.0] range to [0.0, 1.0] (random = 0.5 → 0.0 score)
     let normalized = ((similarity - 0.5) * 2.0).clamp(0.0, 1.0);
     Ok(normalized)
+}
+
+
+#[cfg(test)]
+mod fl_security_regression_tests {
+    use super::*;
+    use sha2::{Digest, Sha256};
+
+    /// Reconstructs a proof accepted by the former feature-gated verifier:
+    /// root == leaf, an empty Merkle path, and the public unkeyed SHA-256 binding.
+    #[test]
+    fn rejects_forgeable_legacy_merkle_envelope() {
+        let node_id = "uhCAk-regression-participant";
+        let round = 7u32;
+        let epochs = 3u32;
+        let root = [0x42u8; 32];
+
+        let mut binder = Sha256::new();
+        binder.update(root);
+        binder.update(node_id.as_bytes());
+        binder.update(round.to_le_bytes());
+        binder.update(epochs.to_le_bytes());
+        let public_binding = binder.finalize();
+
+        let mut proof = Vec::with_capacity(97);
+        proof.extend_from_slice(&root);
+        proof.extend_from_slice(&public_binding);
+        proof.extend_from_slice(&root);
+        proof.push(0);
+
+        assert!(!verify_gradient_commitment(&proof, node_id, round, epochs));
+    }
+
+    #[test]
+    fn hv16_payload_cannot_fit_in_a_holochain_link_tag() {
+        assert_eq!(HV16_BYTES, 2_048);
+        let node_id = "uhCAk-regression-participant";
+        let tag_size = hypervector_link_tag_size(node_id, HV16_BYTES);
+        assert!(tag_size > MAX_HOLOCHAIN_LINK_TAG_BYTES);
+    }
+
+    #[test]
+    fn malformed_or_empty_proofs_fail_closed() {
+        assert!(!verify_gradient_commitment(&[], "participant", 1, 1));
+        assert!(!verify_gradient_commitment(&[0u8; 96], "participant", 1, 1));
+    }
 }
