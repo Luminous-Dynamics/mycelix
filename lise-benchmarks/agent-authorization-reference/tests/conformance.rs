@@ -82,7 +82,7 @@ fn committed_effect_cannot_be_silently_coerced_to_not_attempted() {
     assert_eq!(case.execution.effect_status, agent_authorization_reference::EffectStatus::Committed);
     assert_eq!(evaluate(case).disposition, Disposition::Indeterminate);
 }
-\n
+
 #[test]
 fn attempt_flag_and_counter_must_agree() {
     let suite: ScenarioSuite = serde_json::from_str(SCENARIOS).unwrap();
