@@ -238,7 +238,7 @@ pub fn simulate_first_order_sensor(
                 .ok_or(SensorDynamicsError::TimestampIntervalOverflow { sample_index })?;
             let crossing_start = deferred_event_start_ns
                 .unwrap_or(source_interval_start)
-                .max(source_interval_start.min(deferred_event_start_ns.unwrap_or(source_interval_start)));
+                .max(source_interval_start);
             let event_start_ns = crossing_start.min(sample.timestamp_ns);
             let event_end_exclusive_ns = sample
                 .timestamp_ns
