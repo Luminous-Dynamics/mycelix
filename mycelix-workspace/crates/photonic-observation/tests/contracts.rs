@@ -889,3 +889,38 @@ fn calibration_profile_rejects_blank_identity_and_invalid_validity() {
         Err(CalibrationValidationError::InvalidCalibrationValidityInterval)
     );
 }
+
+
+#[test]
+fn time_uniform_sampler_uses_timestamps_not_irregular_sample_indices() {
+    let trace = [
+        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 1, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 2, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 3, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 90, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 91, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 92, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 93, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 100, log_intensity: 0.0 },
+    ];
+
+    assert_eq!(
+        uniform_frame_sample_indices_by_time(&trace, 4),
+        Some(vec![0, 3, 4, 8])
+    );
+    assert_eq!(
+        uniform_frame_sample_indices(9, 4),
+        Some(vec![0, 2, 5, 8])
+    );
+}
+
+#[test]
+fn time_uniform_sampler_rejects_non_monotonic_timestamps() {
+    let trace = [
+        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 5, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 4, log_intensity: 0.0 },
+    ];
+    assert_eq!(uniform_frame_sample_indices_by_time(&trace, 2), None);
+}
