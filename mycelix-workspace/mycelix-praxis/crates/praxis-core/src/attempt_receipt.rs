@@ -10,9 +10,7 @@
 //! caller-supplied key; it does not establish that key's authority or
 //! independence. Credential issuance remains a separate, held boundary.
 
-use crate::capability_assurance::{
-    AssessmentOutcome, EvidenceKind, EvidenceManifest,
-};
+use crate::capability_assurance::{AssessmentOutcome, EvidenceKind, EvidenceManifest};
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use serde::{Deserialize, Serialize};
@@ -526,11 +524,7 @@ impl PraxisAttemptReceiptV1 {
         verifying_key: &VerifyingKey,
         observation_artifact_bytes: &HashMap<String, Vec<u8>>,
     ) -> Result<(), String> {
-        self.verify_integrity(
-            expected_key_id,
-            verifying_key,
-            observation_artifact_bytes,
-        )?;
+        self.verify_integrity(expected_key_id, verifying_key, observation_artifact_bytes)?;
         require_nonempty(receipt_artifact_id, "attempt receipt artifact id")?;
 
         let decoded_receipt: PraxisAttemptReceiptV1 = serde_json::from_slice(receipt_bytes)
@@ -544,16 +538,16 @@ impl PraxisAttemptReceiptV1 {
         }
         if manifest.environment.environment_id != self.environment.environment_id
             || manifest.environment.runtime_profile != self.environment.runtime_profile
-            || manifest.environment.environment_digest
-                != self.environment.environment_digest_sha256
+            || manifest.environment.environment_digest != self.environment.environment_digest_sha256
             || manifest.environment.blueprint_id != self.environment.blueprint_id
             || manifest.environment.blueprint_version != self.environment.blueprint_version
-            || manifest.environment.blueprint_digest
-                != self.environment.blueprint_digest_sha256
+            || manifest.environment.blueprint_digest != self.environment.blueprint_digest_sha256
             || manifest.environment.task_version != self.environment.task_version
             || manifest.environment.tool_policy_version != self.environment.tool_policy_version
         {
-            return Err("attempt receipt environment binding differs from the evidence manifest".into());
+            return Err(
+                "attempt receipt environment binding differs from the evidence manifest".into(),
+            );
         }
         if manifest.decision.issued_as_capability_claim {
             return Err("attempt receipts cannot bypass the capability issuance hold".into());
@@ -585,7 +579,9 @@ impl PraxisAttemptReceiptV1 {
             return Err("attempt receipt must be referenced as an environment record".into());
         }
         if receipt_artifact.digest != sha256_reference(receipt_bytes) {
-            return Err("evidence manifest attempt receipt digest does not match stored bytes".into());
+            return Err(
+                "evidence manifest attempt receipt digest does not match stored bytes".into(),
+            );
         }
         Ok(())
     }
@@ -778,8 +774,8 @@ mod tests {
         receipt: &PraxisAttemptReceiptV1,
         receipt_bytes: &[u8],
     ) -> EvidenceManifest {
-        let mut manifest: EvidenceManifest = serde_json::from_str(EVIDENCE_MANIFEST_JSON)
-            .expect("typed evidence manifest fixture");
+        let mut manifest: EvidenceManifest =
+            serde_json::from_str(EVIDENCE_MANIFEST_JSON).expect("typed evidence manifest fixture");
         manifest.attempt_id = receipt.attempt_id.clone();
         manifest.environment.environment_id = receipt.environment.environment_id.clone();
         manifest.environment.runtime_profile = receipt.environment.runtime_profile.clone();
@@ -787,18 +783,20 @@ mod tests {
             receipt.environment.environment_digest_sha256.clone();
         manifest.environment.blueprint_id = receipt.environment.blueprint_id.clone();
         manifest.environment.blueprint_version = receipt.environment.blueprint_version.clone();
-        manifest.environment.blueprint_digest =
-            receipt.environment.blueprint_digest_sha256.clone();
+        manifest.environment.blueprint_digest = receipt.environment.blueprint_digest_sha256.clone();
         manifest.environment.task_version = receipt.environment.task_version.clone();
         manifest.environment.tool_policy_version = receipt.environment.tool_policy_version.clone();
-        manifest.artifacts.push(crate::capability_assurance::EvidenceArtifact {
-            id: "attempt-receipt".into(),
-            kind: EvidenceKind::EnvironmentRecord,
-            digest: sha256_reference(receipt_bytes),
-            storage_scope: crate::capability_assurance::EvidenceStorageScope::IndependentCustodian,
-            captured_at: "2026-12-16T10:05:00Z".into(),
-            description: Some("Host-signed attempt receipt".into()),
-        });
+        manifest
+            .artifacts
+            .push(crate::capability_assurance::EvidenceArtifact {
+                id: "attempt-receipt".into(),
+                kind: EvidenceKind::EnvironmentRecord,
+                digest: sha256_reference(receipt_bytes),
+                storage_scope:
+                    crate::capability_assurance::EvidenceStorageScope::IndependentCustodian,
+                captured_at: "2026-12-16T10:05:00Z".into(),
+                description: Some("Host-signed attempt receipt".into()),
+            });
         manifest
     }
 
@@ -814,8 +812,7 @@ mod tests {
         value
             .sign("pilot-supervisor-key-v1", &signing_key)
             .expect("sign synthetic test receipt");
-        let receipt_bytes =
-            serde_json::to_vec(&value).expect("serialize signed synthetic receipt");
+        let receipt_bytes = serde_json::to_vec(&value).expect("serialize signed synthetic receipt");
         (value, signing_key, artifact_bytes, receipt_bytes)
     }
 
@@ -1209,8 +1206,7 @@ mod tests {
         value
             .sign("pilot-supervisor-key-v1", &signing_key)
             .expect("sign invalidated synthetic receipt");
-        let receipt_bytes =
-            serde_json::to_vec(&value).expect("serialize invalidated receipt");
+        let receipt_bytes = serde_json::to_vec(&value).expect("serialize invalidated receipt");
         let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
         manifest.decision.outcome = AssessmentOutcome::Demonstrated;
         assert!(
