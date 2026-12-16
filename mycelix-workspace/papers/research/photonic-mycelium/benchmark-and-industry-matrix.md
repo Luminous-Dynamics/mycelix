@@ -223,3 +223,30 @@ Promotion criteria:
 The Rust implementation is an offline one-pole approximation, not a hardware
 model. Its seven new tests await the current focused workflow. No real-device
 response fit is claimed.
+
+## Commercial event-camera stack comparison (December 2026)
+
+The industry baseline is more mature than a raw event-stream API. Prophesee's Metavision SDK already exposes C++/Python processing APIs, event file reading/recording, tuning, event-to-tensor preprocessing, computer-vision/CV3D/analytics modules, and calibration tools. Its calibration pipeline performs event-based pattern detection, camera intrinsics estimation/validation, and synchronized multi-camera extrinsics estimation/validation. Metavision Studio also exposes bias tuning, ROI/masks, event-signal processing, triggers and recording/export. We should **integrate and qualify these capabilities**, not recreate general-purpose camera viewers, geometric checkerboard calibration or ordinary tracking primitives.
+
+| Industry capability | Current commercial baseline | Photonic Mycelium / Luminous differentiation target |
+|---|---|---|
+| Event sensor hardware | Prophesee/Sony IMX636 class: 1280×720, 4.86 μm pixels, high-speed event output; vendor specs quote sub-100 μs ROI latency at 1 klux and peak event throughput around 1 Geps (sensor/vendor condition dependent). | Treat event rate, pixel latency, bias, ROI, dynamic range and sensor power as device-specific measured profile fields. Never transfer peak throughput into a sustainable application guarantee. |
+| General event processing | Metavision Core/CV/CV3D/Analytics modules: transforms, event-frame generation, event filters, tracking, 3D localization, patterns and measurement utilities. | Consume vendor outputs as inputs; focus on physical inference, uncertainty and measurement admission rather than generic event vision. |
+| Camera geometric calibration | Vendor pipeline: event-based pattern detection; intrinsics estimation and validation; synchronized multi-camera extrinsics estimation and validation. | Add instrument-bound receipts and calibration-profile digests, while distinguishing geometric calibration from photometric/polarimetric calibration, source stability, ON/OFF threshold maps and temporal transfer. |
+| Sensor bias/temporal calibration | Metavision exposes bias tuning and event-rate tools; the 2026 EVK4 study experimentally maps ON/OFF thresholds, refractory periods and low-pass corner frequency. | Preserve raw standard capture, per-pixel distributions, time response, uncertainty, temperature/bias profile and held-out residuals. Compare model policies with measured event traces. |
+| Event/frame combination | SDK supports event-to-frame generation and event tensor preprocessing; this is not itself an inference-optimal acquisition policy. | PMPC chooses event/frame/keyframe/hybrid measurement plans from task observability, activity, uncertainty and a non-compensatory physical cost vector. |
+| Polarimetric event inference | Event Ellipsometer (CVPR 2025) demonstrates event-based Mueller-matrix video using rotating QWPs and an event camera. | Compete on calibration transfer, time-varying ON/OFF response, event-loss custody, physicality, observability and risk/coverage—not by claiming the generic event-Mueller concept is new. |
+| Reproducibility and claim qualification | Vendor SDKs support calibration and recording, but physical calibration and application claims still depend on capture-specific data and analysis. | Mycelix binds device/firmware/bias/optics, raw standard/data digests, event/transport lineage, uncertainty and independent verifier receipts. A digest proves identity of bytes, not truth of the physical claim. |
+
+Vendor SDK references:
+- [Metavision SDK modules](https://docs.prophesee.ai/stable/modules.html)
+- [Metavision calibration samples](https://docs.prophesee.ai/stable/samples/modules/calibration/index.html)
+- [Metavision calibration pipeline](https://docs.prophesee.ai/stable/samples/modules/calibration/calibration_pipeline.html)
+- [IMX636 sensor specification](https://docs.prophesee.ai/stable/hw/sensors/imx636.html)
+- [Metavision Studio functions](https://docs.prophesee.ai/stable/metavision_studio/index.html)
+
+### Vendor integration rule
+
+For any hardware trial, capture the actual SDK version, camera plugin, firmware, bias snapshot, ROI and event-processing settings. Preserve the raw device recording before transforms. For every processed stream, record the exact filter/algorithm chain and configuration digest. Vendor intrinsics/extrinsics output may qualify geometry but must not be silently treated as proof of per-pixel contrast thresholds, refractory response, low-pass dynamics, modulator timing, Mueller physicality or absolute intensity scale.
+
+The strongest path is a compatibility layer that ingests vendor raw events and calibration outputs, wraps them in Mycelix evidence receipts, and evaluates independent Symtropy sensor/optical models. The initial Rust contracts are the first evidence boundary, not a replacement for the Metavision SDK.
