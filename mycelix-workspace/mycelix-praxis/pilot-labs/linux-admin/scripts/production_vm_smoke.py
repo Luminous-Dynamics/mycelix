@@ -172,12 +172,12 @@ def validate_block_layout(block_devices: Any, temp_dir: Path) -> list[str]:
     ]
     if len(files) != 1 or len(inserted_images) != 1:
         raise RuntimeError(f"unexpected block image topology: {files!r}")
-    if inserted_images[0].get("ro") is not True:
-        raise RuntimeError("QEMU store image is not read-only")
     if not path_is_within(files[0], temp_dir):
         raise RuntimeError("QEMU store image escaped the host supervisor temp directory")
     if Path(files[0]).name != "store.img":
         raise RuntimeError(f"unexpected block image topology: {files!r}")
+    if inserted_images[0].get("ro") is not True:
+        raise RuntimeError("QEMU store image is not read-only")
     return files
 
 
