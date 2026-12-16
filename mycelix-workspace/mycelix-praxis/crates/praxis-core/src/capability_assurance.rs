@@ -1548,6 +1548,9 @@ pub struct CapabilityEnvelopeMapping {
     pub version: String,
     pub concept: String,
     pub mapping_method: ExternalMappingMethod,
+    pub review_status: MappingReviewStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reviewer_reference: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1992,11 +1995,29 @@ impl CapabilityEnvelope {
                         && source.version == mapping.version
                         && source.concept == mapping.concept
                         && source.mapping_method == mapping.mapping_method
+                        && source.review_status == mapping.review_status
+                        && source.reviewer_reference == mapping.reviewer_reference
                 });
                 if !exists_in_contract {
                     return Err(
-                        "claim external mapping is not present in its assessment contract".into(),
+                        "claim external mapping or its review provenance is not present in its assessment contract"
+                            .into(),
                     );
+                }
+                if mapping.review_status == MappingReviewStatus::Reviewed
+                    && mapping
+                        .reviewer_reference
+                        .as_deref()
+                        .unwrap_or("")
+                        .trim()
+                        .is_empty()
+                {
+                    return Err("reviewed envelope mapping requires reviewer reference".into());
+                }
+                if mapping.mapping_method == ExternalMappingMethod::HumanReviewed
+                    && mapping.review_status != MappingReviewStatus::Reviewed
+                {
+                    return Err("human-reviewed envelope mapping must retain reviewed status".into());
                 }
             }
         }
@@ -2154,6 +2175,43 @@ mod tests {
         envelope.claims[0]
             .evidence_artifact_ids
             .push("artifact-not-in-manifest".into());
+        assert!(envelope.validate_against(&contract, &manifest).is_err());
+    }
+
+    #[test]
+    fn envelope_preserves_taxonomy_review_provenance_from_contract() {
+        let (mut contract, manifest) = fixtures();
+        let mapping = ExternalCompetencyMapping {
+            framework: "ESCO".into(),
+            version: "1.2.1".into(),
+            concept: "linux-system-administration".into(),
+            mapping_method: ExternalMappingMethod::HumanReviewed,
+            review_status: MappingReviewStatus::Reviewed,
+            reviewer_reference: Some("reviewer-ref-001".into()),
+        };
+        contract
+            .competency_claims
+            .iter_mut()
+            .find(|claim| claim.id == "linux.service-admin")
+            .unwrap()
+            .external_mappings
+            .push(mapping.clone());
+
+        let mut envelope: CapabilityEnvelope =
+            serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
+        envelope.claims[0].external_mappings.push(CapabilityEnvelopeMapping {
+            framework: mapping.framework.clone(),
+            version: mapping.version.clone(),
+            concept: mapping.concept.clone(),
+            mapping_method: mapping.mapping_method,
+            review_status: mapping.review_status,
+            reviewer_reference: mapping.reviewer_reference.clone(),
+        });
+        envelope
+            .validate_against(&contract, &manifest)
+            .expect("review provenance is preserved");
+
+        envelope.claims[0].external_mappings[0].reviewer_reference = None;
         assert!(envelope.validate_against(&contract, &manifest).is_err());
     }
 
