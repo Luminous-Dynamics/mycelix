@@ -35,6 +35,7 @@ jobs:
       attribution: ${{ steps.filter.outputs.attribution }}
       bridge: ${{ steps.filter.outputs.bridge }}
       sdk: ${{ steps.filter.outputs.sdk }}
+      fl: ${{ steps.filter.outputs.fl }}
       prism: ${{ steps.filter.outputs.prism }}
       cos_conformance: ${{ steps.filter.outputs.cos_conformance }}
     steps:
@@ -72,6 +73,12 @@ jobs:
             sdk:
               - 'mycelix-workspace/sdk/**'
               - 'mycelix-workspace/sdk-ts/**'
+            fl:
+              - 'mycelix-workspace/mycelix-core/zomes/federated_learning/**'
+              - 'mycelix-workspace/crates/mycelix-fl/**'
+              - 'mycelix-workspace/crates/mycelix-fl-core/**'
+              - 'mycelix-workspace/crates/mycelix-fl-proofs/**'
+              - 'mycelix-workspace/mycelix-core/0TML/gen7-zkstark/**'
             prism:
               - 'mycelix-workspace/mycelix-prism/**'
             cos_conformance:
@@ -381,6 +388,43 @@ jobs:
         continue-on-error: true
         run: cd mycelix-workspace/sdk-ts && npm ci && npm test
 
+  # The federated-learning Holochain zomes are an independent Cargo workspace
+  # excluded from mycelix-workspace/Cargo.toml. Keep them on an explicit CI path
+  # so proof/publication changes cannot silently receive only skipped checks.
+  test-federated-learning:
+    name: Federated Learning (Holochain)
+    needs: changes
+    if: needs.changes.outputs.fl == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # HDK 0.6 supplies this backend; wasm_js pulls in wasm-bindgen and is
+      # incompatible with the Holochain WASM runtime.
+      CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS: '--cfg getrandom_backend="custom" -C link-args=--import-undefined'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mycelix-workspace/mycelix-core/zomes/federated_learning
+      - name: Check FL workspace formatting
+        working-directory: mycelix-workspace/mycelix-core/zomes/federated_learning
+        run: cargo fmt --all -- --check
+      - name: Test FL integrity and coordinator workspace
+        working-directory: mycelix-workspace/mycelix-core/zomes/federated_learning
+        run: cargo test --locked --workspace
+      - name: Test proof-verification feature negative controls
+        working-directory: mycelix-workspace/mycelix-core/zomes/federated_learning
+        run: cargo test --locked -p federated_learning --features zkstark
+      - name: Build FL zomes for Holochain WASM
+        working-directory: mycelix-workspace/mycelix-core/zomes/federated_learning
+        run: cargo build --locked --workspace --release --target wasm32-unknown-unknown
+
   test-prism:
     needs: changes
     if: needs.changes.outputs.prism == 'true' || github.event_name == 'push'
@@ -451,6 +495,7 @@ jobs:
       - test-attribution
       - test-bridge
       - test-sdk
+      - test-federated-learning
       - test-prism
     runs-on: ubuntu-latest
     steps:
@@ -471,10 +516,11 @@ jobs:
           echo "Attribution: ${{ needs.test-attribution.result }}"
           echo "Bridge: ${{ needs.test-bridge.result }}"
           echo "SDK: ${{ needs.test-sdk.result }}"
+          echo "Federated Learning (Holochain): ${{ needs.test-federated-learning.result }}"
           echo "Prism: ${{ needs.test-prism.result }}"
           if [ "${{ needs.format.result }}" = "failure" ]; then exit 1; fi
           # Skipped jobs are OK (path filter didn't match)
-          for result in "${{ needs.test-cos-conformance.result }}" "${{ needs.test-commons.result }}" "${{ needs.test-civic.result }}" "${{ needs.test-hearth.result }}" "${{ needs.test-finance.result }}" "${{ needs.test-governance.result }}" "${{ needs.test-identity.result }}" "${{ needs.test-personal.result }}" "${{ needs.test-attribution.result }}" "${{ needs.test-bridge.result }}" "${{ needs.test-sdk.result }}" "${{ needs.test-prism.result }}"; do
+          for result in "${{ needs.test-cos-conformance.result }}" "${{ needs.test-commons.result }}" "${{ needs.test-civic.result }}" "${{ needs.test-hearth.result }}" "${{ needs.test-finance.result }}" "${{ needs.test-governance.result }}" "${{ needs.test-identity.result }}" "${{ needs.test-personal.result }}" "${{ needs.test-attribution.result }}" "${{ needs.test-bridge.result }}" "${{ needs.test-sdk.result }}" "${{ needs.test-federated-learning.result }}" "${{ needs.test-prism.result }}"; do
             if [ "$result" = "failure" ]; then exit 1; fi
           done
           echo "All checks passed!"
