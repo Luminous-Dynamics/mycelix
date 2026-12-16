@@ -57,5 +57,9 @@ independent replicas, call external providers or prove actual-world effect
 observation. Distributed histories remain with Mycelix #6193; evidence provenance
 and observer independence remain with #6140.
 
-Ten focused Rust tests are included in the module. Exact-head CI is required
+Eleven focused Rust tests are included in the module. Exact-head CI is required
 before claiming they compile or pass.
+
+
+See [PERMISSION_SET_METRICS_V0_1.md](PERMISSION_SET_METRICS_V0_1.md) for the
+granted/authorized/needed/exercised evaluation crosswalk and measurement rules.
