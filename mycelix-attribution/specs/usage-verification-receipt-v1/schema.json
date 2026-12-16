@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/mycelix-attribution/specs/usage-verification-receipt-v1/schema.json",
+  "title": "Mycelix Usage Verification Receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "schema_version",
+    "outcome",
+    "attestation",
+    "proof_profile",
+    "verifier",
+    "time_context",
+    "signature"
+  ],
+  "properties": {
+    "schema_id": {
+      "const": "mycelix.attribution.usage-verification-receipt"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "outcome": {
+      "enum": [
+        "verified",
+        "rejected",
+        "indeterminate",
+        "not_evaluated"
+      ]
+    },
+    "attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_hash",
+        "entry_hash",
+        "entry_digest_sha256",
+        "dependency_id",
+        "subject_did",
+        "witness_commitment_sha256",
+        "proof_sha256",
+        "public_inputs_sha256",
+        "statement_digest_sha256"
+      ],
+      "properties": {
+        "action_hash": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{52}$"
+        },
+        "entry_hash": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{52}$"
+        },
+        "entry_digest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "dependency_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "subject_did": {
+          "type": "string",
+          "pattern": "^did:[A-Za-z0-9:._%-]{1,512}$"
+        },
+        "witness_commitment_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "proof_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "public_inputs_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "statement_digest_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "proof_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proof_system",
+        "proof_system_version",
+        "air_id",
+        "air_version",
+        "public_inputs_schema_digest_sha256",
+        "verification_profile_id",
+        "verification_profile_version",
+        "verification_profile_digest_sha256"
+      ],
+      "properties": {
+        "proof_system": {
+          "$ref": "#/$defs/identifier"
+        },
+        "proof_system_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "air_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "air_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "public_inputs_schema_digest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "verification_profile_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "verification_profile_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "verification_profile_digest_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "did",
+        "key_id",
+        "key_generation",
+        "key_generation_action_hash",
+        "key_generation_digest_sha256",
+        "key_admission_receipt_action_hash",
+        "agent_binding_receipt_action_hash",
+        "verifier_build_digest_sha256",
+        "verifier_policy_digest_sha256",
+        "trust_snapshot_digest_sha256",
+        "signature_scheme_id"
+      ],
+      "properties": {
+        "did": {
+          "type": "string",
+          "pattern": "^did:[A-Za-z0-9:._%-]{1,512}$"
+        },
+        "key_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "key_generation": {
+          "$ref": "#/$defs/u64_decimal"
+        },
+        "key_generation_action_hash": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{52}$"
+        },
+        "key_generation_digest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "key_admission_receipt_action_hash": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{52}$"
+        },
+        "agent_binding_receipt_action_hash": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{52}$"
+        },
+        "verifier_build_digest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "verifier_policy_digest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "trust_snapshot_digest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "signature_scheme_id": {
+          "const": "ed25519-v1"
+        }
+      }
+    },
+    "time_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trusted_time_receipt_action_hash",
+        "accepted_frontier_digest_sha256",
+        "verification_time_lower_bound_micros",
+        "verification_time_upper_bound_micros",
+        "verification_time_basis"
+      ],
+      "properties": {
+        "trusted_time_receipt_action_hash": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{52}$"
+        },
+        "accepted_frontier_digest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "verification_time_lower_bound_micros": {
+          "$ref": "#/$defs/u64_decimal"
+        },
+        "verification_time_upper_bound_micros": {
+          "$ref": "#/$defs/u64_decimal"
+        },
+        "verification_time_basis": {
+          "const": "trusted-time-receipt-v1"
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "payload_encoding",
+        "signature_b64url"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "ed25519-v1"
+        },
+        "payload_encoding": {
+          "const": "mycelix-attribution-verification-receipt-v1-tlv"
+        },
+        "signature_b64url": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^\\u0000-\\u0020\\u007f]+$"
+    },
+    "u64_decimal": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$"
+    }
+  }
+}
