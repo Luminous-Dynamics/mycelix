@@ -383,8 +383,7 @@ pub fn assess_historical_knowledge(
                     knowledge_uncertain = true;
                 }
                 if matches!(&record.assertion, HistoricalAssertion::PublicRelease { .. }) {
-                    public_availability_unresolved_source_ids
-                        .push(record.target_source_id.clone());
+                    public_availability_unresolved_source_ids.push(record.target_source_id.clone());
                 }
                 records.push(RecordAssessment {
                     evidence_id: record.evidence_id.clone(),
@@ -424,8 +423,7 @@ pub fn assess_historical_knowledge(
                     knowledge_uncertain = true;
                 }
                 if matches!(&record.assertion, HistoricalAssertion::PublicRelease { .. }) {
-                    public_availability_unresolved_source_ids
-                        .push(record.target_source_id.clone());
+                    public_availability_unresolved_source_ids.push(record.target_source_id.clone());
                 }
                 Some(RecordDisposition::UpstreamQualificationUnknown)
             }
@@ -439,8 +437,7 @@ pub fn assess_historical_knowledge(
                     knowledge_uncertain = true;
                 }
                 if matches!(&record.assertion, HistoricalAssertion::PublicRelease { .. }) {
-                    public_availability_unresolved_source_ids
-                        .push(record.target_source_id.clone());
+                    public_availability_unresolved_source_ids.push(record.target_source_id.clone());
                 }
                 Some(RecordDisposition::MissingUpstreamReceipt)
             }
