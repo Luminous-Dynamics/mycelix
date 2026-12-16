@@ -7,7 +7,7 @@ on:
     paths:
       - 'mycelix-workspace/mycelix-desci/docs/research/phytofoundry/**'
   push:
-    branches: [main, research/phytofoundry-evidence-first-v0.7-20261216]
+    branches: [main, 'research/phytofoundry-*']
     paths:
       - 'mycelix-workspace/mycelix-desci/docs/research/phytofoundry/**'
   workflow_dispatch:
