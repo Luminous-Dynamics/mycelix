@@ -37,7 +37,7 @@ Use:
 - repeat assessments for reliability and retention;
 - external workplace or realistic task outcomes for predictive validity.
 
-Avoid training and testing on the same scenario templates. Record candidate prior exposure and control for it.
+Avoid training and testing on the same scenario templates. Record candidate prior exposure and control for it. Hold back scenario families for transfer evaluation and rotate secure parallel forms. Use common anchor tasks and expert review to establish comparability; randomization alone does not establish equivalent difficulty.
 
 ## 4. Red-team cohorts
 
@@ -71,6 +71,18 @@ A false award and false rejection are not interchangeable. Report both. A high-s
 - generalizability across task, rater and context facets;
 - standard error of measurement and decision consistency near the cut score;
 - test-retest stability where the construct should remain stable.
+
+Use a generalizability study (G-study) to estimate variance attributable to candidates, tasks, assessors, candidate-by-task, candidate-by-assessor and residual interactions. Use a subsequent decision study (D-study) to determine how many tasks, scenario families and assessors are required for dependable absolute decisions at the proposed stakes. Model the actual design (crossed or nested facets); do not quote a generalizability coefficient without reporting the design, variance components, confidence interval and decision rule. A coefficient is not a universal property of the rubric.
+
+For ordinal criterion ratings, investigate rater severity and category functioning. A many-facet Rasch model may be useful where its assumptions and sample size are justified, but do not force multidimensional practical competence into a single latent trait. Examine model fit, local dependence, differential item/task functioning and subgroup impacts. Keep criterion-level decisions visible even when a model is used for calibration.
+
+### Standard setting and form equating
+- Convene independent subject-matter experts to define a minimally competent candidate and set criterion-specific performance standards.
+- Use an appropriate criterion-referenced method (for example, modified Angoff for suitable judgement tasks or a body-of-work method for complex performances); document rationale, disagreement and impact analyses.
+- Do not select cut scores solely to achieve a desired pass rate or business conversion target.
+- Calibrate parallel scenario forms using common anchor tasks and blinded expert scoring. Test for form difficulty, construct coverage and differential impact before treating variants as equivalent.
+- Keep scenario exposure, item-bank leakage and version changes in the audit record. A randomized parameter is not automatically an equivalent task.
+- Use a D-study and candidate-burden analysis to select the smallest defensible assessment length; more testing is not always more valid.
 
 ### Validity and transfer
 - content coverage against a published competency framework;

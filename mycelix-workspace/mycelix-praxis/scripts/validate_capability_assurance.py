@@ -241,6 +241,29 @@ def main() -> int:
     bad_manifest["criterionResults"][0]["competencyId"] = "wrong-competency"
     expect_rejected("rubric criterion bound to wrong competency", lambda: validate_manifest_semantics(bad_manifest, docs["contract"]))
 
+    bad_contract = copy.deepcopy(docs["contract"])
+    bad_contract["scenarioFamilies"][0]["assessedCriterionIds"].remove("criterion.service-verify")
+    bad_contract["scenarioFamilies"].append({
+        "id": "linux-fault-extra-01",
+        "family": "fault",
+        "blueprintVersion": "1.0.0",
+        "difficultyBand": "advanced",
+        "assessedCriterionIds": ["criterion.service-verify"],
+    })
+    expect_rejected(
+        "observed scenario set omits a required rubric criterion",
+        lambda: validate_manifest_semantics(docs["manifest"], bad_contract),
+    )
+
+    bad_contract = copy.deepcopy(docs["contract"])
+    bad_contract["assessorRequirements"]["independence"] = "independent_two_stage"
+    bad_manifest = copy.deepcopy(docs["manifest"])
+    bad_manifest["decision"]["issuedAsCapabilityClaim"] = True
+    expect_rejected(
+        "assessor does not meet contract independence threshold",
+        lambda: validate_manifest_semantics(bad_manifest, bad_contract),
+    )
+
     bad_challenge = copy.deepcopy(docs["challenge"])
     bad_challenge["safeguards"]["noAutomaticRevocation"] = False
     expect_rejected("automatic revocation on challenge failure", lambda: validate_challenge_semantics(bad_challenge))
