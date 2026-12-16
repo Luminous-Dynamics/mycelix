@@ -486,3 +486,15 @@ the entire half-open interval.
 The focused Actions workflow is present in the research branch, but no result is
 claimed for the current draft head. The package tests still require a real
 Rust-format and test execution before any implementation pass can be recorded.
+
+## Related Symthaea PEK work and non-duplication boundary
+
+Symthaea's [draft PR #14434](https://github.com/Luminous-Dynamics/symthaea/pull/14434) already documents a Polarimetric Event Kernel (PEK) programme with synthetic E80–E86 results, an E87 modulation-ratio screen and E88–E92 calibration experiments. Its reported synthetic cases include ideal event constraints, packet-loss/predecessor handling, independent ON/OFF calibration, held-out and shifted change detection, low-rank calibration, Mueller ensembles and calibration-profile transfer.
+
+Those outputs are not independently reproduced in this Mycelix PR and do not qualify physical hardware. The Symthaea PR's changed-file list contains three research documents; its RFC refers to a machine-readable receipt under `results/pek_e80_e87_event_mueller_cycle.json`, but that receipt was not among the PR's changed files. The source generator, frozen seed/split manifests and exact machine-readable result artifact should be recovered before these results are cited as independently reproducible.
+
+The Mycelix responsibility is complementary: validate and preserve instrument/calibration identity, source and transport lineage, observation completeness, raw-data/configuration/model digests, authority, signed receipts and independent verification. Do not duplicate the PEK estimator or promote its synthetic results as measurements.
+
+See [SYMTHAEA-PEK-INTEGRATION.md](SYMTHAEA-PEK-INTEGRATION.md) for the detailed experiment mapping, limits and proposed handoff contract.
+
+A separate Symthaea workstream, [QARCH-001](https://github.com/Luminous-Dynamics/symthaea/issues/8878), concerns photonic quantum-computing architectures (DV/FBQC, CV/GKP, hybrid encodings, boson sampling and modular quantum photonics). It is a distinct physical and benchmark domain; its quantum loss thresholds and resource models must not be imported into classical event-camera Mueller inference without a new task-specific derivation.
