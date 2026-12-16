@@ -708,6 +708,9 @@ fn require_nonempty(value: &str, label: &str) -> Result<(), String> {
 mod tests {
     use super::*;
 
+    const EVIDENCE_MANIFEST_JSON: &str =
+        include_str!("../../../examples/capability-assurance/evidence-manifest.json");
+
     fn digest(byte: char) -> String {
         format!("sha256:{}", byte.to_string().repeat(64))
     }
@@ -769,6 +772,51 @@ mod tests {
             bytes_by_id.insert(artifact.artifact_id.clone(), bytes);
         }
         bytes_by_id
+    }
+
+    fn manifest_bound_to_receipt(
+        receipt: &PraxisAttemptReceiptV1,
+        receipt_bytes: &[u8],
+    ) -> EvidenceManifest {
+        let mut manifest: EvidenceManifest = serde_json::from_str(EVIDENCE_MANIFEST_JSON)
+            .expect("typed evidence manifest fixture");
+        manifest.attempt_id = receipt.attempt_id.clone();
+        manifest.environment.environment_id = receipt.environment.environment_id.clone();
+        manifest.environment.runtime_profile = receipt.environment.runtime_profile.clone();
+        manifest.environment.environment_digest =
+            receipt.environment.environment_digest_sha256.clone();
+        manifest.environment.blueprint_id = receipt.environment.blueprint_id.clone();
+        manifest.environment.blueprint_version = receipt.environment.blueprint_version.clone();
+        manifest.environment.blueprint_digest =
+            receipt.environment.blueprint_digest_sha256.clone();
+        manifest.environment.task_version = receipt.environment.task_version.clone();
+        manifest.environment.tool_policy_version = receipt.environment.tool_policy_version.clone();
+        manifest.artifacts.push(crate::capability_assurance::EvidenceArtifact {
+            id: "attempt-receipt".into(),
+            kind: EvidenceKind::EnvironmentRecord,
+            digest: sha256_reference(receipt_bytes),
+            storage_scope: crate::capability_assurance::EvidenceStorageScope::IndependentCustodian,
+            captured_at: "2026-12-16T10:05:00Z".into(),
+            description: Some("Host-signed attempt receipt".into()),
+        });
+        manifest
+    }
+
+    fn make_signed_receipt() -> (
+        PraxisAttemptReceiptV1,
+        SigningKey,
+        HashMap<String, Vec<u8>>,
+        Vec<u8>,
+    ) {
+        let mut value = receipt();
+        let artifact_bytes = bind_test_artifact_bytes(&mut value);
+        let signing_key = SigningKey::from_bytes(&[31u8; 32]);
+        value
+            .sign("pilot-supervisor-key-v1", &signing_key)
+            .expect("sign synthetic test receipt");
+        let receipt_bytes =
+            serde_json::to_vec(&value).expect("serialize signed synthetic receipt");
+        (value, signing_key, artifact_bytes, receipt_bytes)
     }
 
     fn receipt() -> PraxisAttemptReceiptV1 {
@@ -1005,6 +1053,198 @@ mod tests {
                 )
                 .unwrap_err()
                 .contains("digest mismatch")
+        );
+    }
+
+    #[test]
+    fn signed_receipt_binds_to_exact_evidence_manifest() {
+        let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
+        value
+            .verify_against_manifest(
+                &manifest,
+                "attempt-receipt",
+                &receipt_bytes,
+                "pilot-supervisor-key-v1",
+                &signing_key.verifying_key(),
+                &artifact_bytes,
+            )
+            .expect("receipt, manifest and artifact bytes should bind");
+    }
+
+    #[test]
+    fn manifest_binding_rejects_attempt_id_mismatch() {
+        let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
+        manifest.attempt_id = "different-attempt".into();
+        assert!(
+            value
+                .verify_against_manifest(
+                    &manifest,
+                    "attempt-receipt",
+                    &receipt_bytes,
+                    "pilot-supervisor-key-v1",
+                    &signing_key.verifying_key(),
+                    &artifact_bytes,
+                )
+                .unwrap_err()
+                .contains("ID does not match")
+        );
+    }
+
+    #[test]
+    fn manifest_binding_rejects_environment_mismatch() {
+        let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
+        manifest.environment.runtime_profile.push_str("-altered");
+        assert!(
+            value
+                .verify_against_manifest(
+                    &manifest,
+                    "attempt-receipt",
+                    &receipt_bytes,
+                    "pilot-supervisor-key-v1",
+                    &signing_key.verifying_key(),
+                    &artifact_bytes,
+                )
+                .unwrap_err()
+                .contains("environment binding differs")
+        );
+    }
+
+    #[test]
+    fn manifest_binding_rejects_receipt_byte_digest_mismatch() {
+        let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
+        let receipt_artifact = manifest
+            .artifacts
+            .iter_mut()
+            .find(|artifact| artifact.id == "attempt-receipt")
+            .unwrap();
+        receipt_artifact.digest = digest('f');
+        assert!(
+            value
+                .verify_against_manifest(
+                    &manifest,
+                    "attempt-receipt",
+                    &receipt_bytes,
+                    "pilot-supervisor-key-v1",
+                    &signing_key.verifying_key(),
+                    &artifact_bytes,
+                )
+                .unwrap_err()
+                .contains("digest does not match")
+        );
+    }
+
+    #[test]
+    fn manifest_binding_rejects_non_environment_record_receipt_reference() {
+        let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
+        let receipt_artifact = manifest
+            .artifacts
+            .iter_mut()
+            .find(|artifact| artifact.id == "attempt-receipt")
+            .unwrap();
+        receipt_artifact.kind = EvidenceKind::TestResult;
+        assert!(
+            value
+                .verify_against_manifest(
+                    &manifest,
+                    "attempt-receipt",
+                    &receipt_bytes,
+                    "pilot-supervisor-key-v1",
+                    &signing_key.verifying_key(),
+                    &artifact_bytes,
+                )
+                .unwrap_err()
+                .contains("environment record")
+        );
+    }
+
+    #[test]
+    fn manifest_binding_rejects_duplicate_receipt_reference() {
+        let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
+        let mut duplicate = manifest
+            .artifacts
+            .iter()
+            .find(|artifact| artifact.id == "attempt-receipt")
+            .unwrap()
+            .clone();
+        duplicate.description = Some("Duplicate receipt reference".into());
+        manifest.artifacts.push(duplicate);
+        assert!(
+            value
+                .verify_against_manifest(
+                    &manifest,
+                    "attempt-receipt",
+                    &receipt_bytes,
+                    "pilot-supervisor-key-v1",
+                    &signing_key.verifying_key(),
+                    &artifact_bytes,
+                )
+                .unwrap_err()
+                .contains("exactly one")
+        );
+    }
+
+    #[test]
+    fn invalidated_receipt_cannot_bind_to_positive_manifest_outcome() {
+        let (mut value, signing_key, artifact_bytes, _) = make_signed_receipt();
+        value.receipt_status = ReceiptStatus::Invalidated;
+        value.events.pop();
+        let previous = value
+            .events
+            .last()
+            .map(|event| event.event_digest_sha256.clone());
+        value.events.push(event(
+            7,
+            AttemptState::Invalidated,
+            &value.attempt_nonce,
+            previous,
+            7_000,
+            vec![],
+        ));
+        value
+            .sign("pilot-supervisor-key-v1", &signing_key)
+            .expect("sign invalidated synthetic receipt");
+        let receipt_bytes =
+            serde_json::to_vec(&value).expect("serialize invalidated receipt");
+        let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
+        manifest.decision.outcome = AssessmentOutcome::Demonstrated;
+        assert!(
+            value
+                .verify_against_manifest(
+                    &manifest,
+                    "attempt-receipt",
+                    &receipt_bytes,
+                    "pilot-supervisor-key-v1",
+                    &signing_key.verifying_key(),
+                    &artifact_bytes,
+                )
+                .unwrap_err()
+                .contains("cannot support a positive assessment outcome")
+        );
+    }
+
+    #[test]
+    fn manifest_binding_preserves_the_capability_issuance_hold() {
+        let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
+        manifest.decision.issued_as_capability_claim = true;
+        assert!(
+            value
+                .verify_against_manifest(
+                    &manifest,
+                    "attempt-receipt",
+                    &receipt_bytes,
+                    "pilot-supervisor-key-v1",
+                    &signing_key.verifying_key(),
+                    &artifact_bytes,
+                )
+                .unwrap_err()
+                .contains("issuance hold")
         );
     }
 
