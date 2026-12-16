@@ -1,6 +1,6 @@
 # Praxis Linux pilot — host observation and attempt receipt protocol
 
-**Status:** design proposal only. Not implemented, not a security certification, and not an assessment-ready evidence channel.
+**Status:** partial implementation. The native Rust receipt verifier and CI-only production-VM QMP smoke supervisor exist; durable host-supervisor operation, signed attempt capture, independent assessor custody and Evidence Manifest integration do not. This is not a security certification or an assessment-ready evidence channel.
 
 ## 1. Purpose
 
@@ -110,11 +110,13 @@ Implemented in the workspace-integrated `praxis-core::attempt_receipt` module:
 
 The JSON Schema fixture is schema-only: its example signature and event digests are placeholders and are not cryptographically valid. Rust unit tests construct and sign a synthetic receipt and exercise mutation, replay, policy weakening, chain, launch topology and artifact-byte negative controls.
 
-Not yet implemented: a host supervisor that captures QEMU/QMP/serial state, durable key custody, trusted supervisor-key distribution/rotation, artifact storage and retrieval, an independent receipt-verifier CLI/service, Holochain evidence-manifest integration, and a production-VM launch/reset test. The current Evidence Manifest v1 has artifact digests and storage scopes but does not yet model producer domain, observation boundary, capture channel, nonce or event-chain position. Do not overload a generic `test_result` artifact to imply those properties. The new `PraxisAttemptReceiptV1` sidecar is separately versioned and is not yet referenced by the Evidence Manifest.
+A bounded CI smoke supervisor now launches the production VM, observes the QEMU process command line through `/proc`, queries QMP status/network/PCI/block topology, observes the serial boot banner, and emits an explicitly unsigned `ci-launch-smoke-not-attempt-evidence` report. Its Python validators have negative controls for network backends, forwarding, shared filesystems, unexpected PCI networking, extra/persistent block images and path-prefix confusion. The new exact-head workflow is validating this production-launch path; until that workflow passes, no production-launch runtime success is claimed.
+
+Not yet implemented: a durable host supervisor for real candidate attempts, supervisor key custody and rotation, trusted key distribution, protected artifact storage and retrieval, an independent receipt-verifier CLI/service, reset/attempt lifecycle capture integrated with `PraxisAttemptReceiptV1`, Holochain Evidence Manifest integration, and independently administered assessor observation. The CI smoke report is not a signed receipt and must not be converted into candidate evidence. The current Evidence Manifest v1 has artifact digests and storage scopes but does not yet model producer domain, observation boundary, capture channel, nonce or event-chain position. Do not overload a generic `test_result` artifact to imply those properties. The new `PraxisAttemptReceiptV1` sidecar is separately versioned and is not yet referenced by the Evidence Manifest.
 
 ## 6. Production offline VM versus NixOS test harness
 
-The NixOS integration test now boots the shared guest service module through the NixOS test framework. That harness provides its own control transport and tests service behavior. It does not boot the production QEMU `vmVariant` with `-nic none`, no host-store mount and no shared directories.
+The NixOS integration test boots the shared guest service module through the NixOS test framework. That harness provides its own control transport and tests service behavior. It does not boot the production QEMU `vmVariant` with `-nic none`, no host-store mount and no shared directories. A separate CI-only production launcher smoke script has now been added to inspect the actual QEMU process and QMP topology. Until its exact-head workflow passes, its checks are implementation and test coverage, not a successful production-boot result. Even after a pass, it proves only the observed launch topology and boot marker for that CI run—not candidate integrity, a fully sealed attempt or hypervisor security.
 
 Production launch isolation requires a separate host-launched test that:
 
