@@ -10,7 +10,7 @@ class RegisterTests(unittest.TestCase):
     def test_committed_registers_pass(self):
         for name in ("DATASET_REGISTER.csv", "SOURCE_REGISTER.csv", "WORK_PACKAGES.csv"):
             with self.subTest(name=name):
-                self.assertEqual(validate(BASE / name), [])
+                self.assertEqual(validate(BASE / "data" / name), [])
 
     def test_unresolved_unit_cannot_claim_confirmed_tree_identity(self):
         with tempfile.TemporaryDirectory() as directory:
