@@ -566,3 +566,18 @@ standard-capture digest mismatch and malformed digest syntax. The digest check
 compares references and syntax only; the independent verifier must hash and
 authenticate the underlying bytes. The three digest tests are authored but
 require the current focused CI run before being counted as passed.
+
+## E94 — sensor response and refractory model adequacy
+
+E94 adds an explicit one-pole low-pass plus refractory model alternative to the
+ideal threshold oracle. The Rust prototype keeps two comparator-reference
+policies separate: hold and defer a still-present crossing until refractory
+release, or track the filtered input during dead time and discard blocked
+contrast. The choice must be fitted and selected against independently
+measured event-capture data; neither policy is assumed universal.
+
+The first-order corner-frequency conversion is valid only for a single-pole
+model. E94 requires held-out frequency-response residuals, burst/dead-time
+recovery tests, bias/temperature transfer, per-pixel variability and joint
+stress tests before a device profile can be promoted. This is a simulation
+contract, not physical qualification.
