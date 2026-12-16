@@ -246,8 +246,6 @@ pub fn submit_compressed_gradient(
 /// update commitment, training configuration, and protocol version.
 ///
 /// C-03: unconditional fail-closed proof boundary; no feature flag accepts legacy envelopes.
-///
-/// C-03: unconditional fail-closed proof boundary; no feature flag accepts legacy envelopes.
 pub(crate) fn verify_gradient_commitment(
     _proof_bytes: &[u8],
     _node_id: &str,
