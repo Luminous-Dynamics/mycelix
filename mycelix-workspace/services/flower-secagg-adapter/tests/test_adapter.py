@@ -2,6 +2,10 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
+
+from flwr.server import LegacyContext
+from flwr.server.workflow import SecAggPlusWorkflow
 
 from mycelix_flower_secagg.adapter import (
     FailClosedSecAggPlusWorkflow,
@@ -125,6 +129,96 @@ class AdapterGateTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             _validate_strategy(bad, reference_config())
+
+    def test_authorized_server_round_builds_legacy_context_and_secagg_workflow(self) -> None:
+        config = reference_config()
+        context = SimpleNamespace(
+            run_id=1,
+            node_id=0,
+            node_config={},
+            state=SimpleNamespace(),
+            run_config={"num-server-rounds": 2},
+            series_id=0,
+        )
+        strategy = SimpleNamespace(
+            fraction_evaluate=0.0,
+            fit_metrics_aggregation_fn=None,
+            min_fit_clients=3,
+            min_available_clients=3,
+        )
+        observed: dict[str, object] = {}
+
+        class FakeDefaultWorkflow:
+            def __init__(self, *, fit_workflow: object) -> None:
+                observed["fit_workflow"] = fit_workflow
+
+            def __call__(self, grid: object, legacy_context: object) -> None:
+                observed["grid"] = grid
+                observed["legacy_context"] = legacy_context
+
+        grid = object()
+        main = make_server_main(
+            config,
+            lambda received_context: strategy,
+            lambda received_context, received_config: True,
+        )
+        with patch("flwr.server.workflow.DefaultWorkflow", FakeDefaultWorkflow):
+            main(grid, context)
+
+        legacy_context = observed["legacy_context"]
+        self.assertIsInstance(legacy_context, LegacyContext)
+        self.assertIs(observed["grid"], grid)
+        self.assertIs(legacy_context.strategy, strategy)
+        self.assertEqual(legacy_context.config.num_rounds, 2)
+        self.assertIsInstance(observed["fit_workflow"], FailClosedSecAggPlusWorkflow)
+
+    def test_aborted_flower_stage_cannot_be_reported_as_completed(self) -> None:
+        workflow = FailClosedSecAggPlusWorkflow(reference_config())
+        legacy_context = LegacyContext(
+            SimpleNamespace(
+                run_id=1,
+                node_id=0,
+                node_config={},
+                state=SimpleNamespace(),
+                run_config={},
+                series_id=0,
+            )
+        )
+
+        with (
+            patch.object(SecAggPlusWorkflow, "setup_stage", return_value=False),
+            patch.object(SecAggPlusWorkflow, "share_keys_stage", return_value=True),
+            patch.object(
+                SecAggPlusWorkflow, "collect_masked_vectors_stage", return_value=True
+            ),
+            patch.object(SecAggPlusWorkflow, "unmask_stage", return_value=True),
+        ):
+            with self.assertRaises(RuntimeError):
+                workflow(object(), legacy_context)
+
+    def test_flower_stages_must_all_succeed_for_round_acceptance(self) -> None:
+        workflow = FailClosedSecAggPlusWorkflow(reference_config())
+        legacy_context = LegacyContext(
+            SimpleNamespace(
+                run_id=1,
+                node_id=0,
+                node_config={},
+                state=SimpleNamespace(),
+                run_config={},
+                series_id=0,
+            )
+        )
+
+        with (
+            patch.object(SecAggPlusWorkflow, "setup_stage", return_value=True),
+            patch.object(SecAggPlusWorkflow, "share_keys_stage", return_value=True),
+            patch.object(
+                SecAggPlusWorkflow, "collect_masked_vectors_stage", return_value=True
+            ),
+            patch.object(SecAggPlusWorkflow, "unmask_stage", return_value=True),
+        ):
+            workflow(object(), legacy_context)
+        self.assertEqual(workflow._stage_success, [True, True, True, True])
 
     def test_flower_apps_and_workflow_use_pinned_builtin_secagg_plus(self) -> None:
         config = reference_config()
