@@ -32,6 +32,7 @@ pub mod meta_learning;
 pub mod pipeline;
 pub mod plugins;
 pub mod privacy;
+pub mod submission_manifest;
 pub mod types;
 
 #[cfg(feature = "replay")]
@@ -57,6 +58,7 @@ pub use convert::*;
 pub use hybrid_bft::*;
 pub use pipeline::*;
 pub use privacy::*;
+pub use submission_manifest::*;
 pub use types::*;
 
 #[cfg(feature = "replay")]
