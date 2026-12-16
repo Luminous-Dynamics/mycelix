@@ -456,13 +456,13 @@ A global source-event sequence and a pixel-local threshold predecessor sequence 
 - If both events have source-assigned per-pixel sequence counters, those counters must be consecutive for threshold-predecessor use. A global sequence gap may be explained by interleaved events from other pixels.
 - If either per-pixel counter is unavailable, the conservative fallback requires strict global source-sequence adjacency.
 - Per-pixel counters must be assigned before transport. They must not be reconstructed from an incomplete host-side event list.
-- A sensor epoch change, pixel change, timestamp regression or unresolved sequence gap rejects the predecessor relationship.
+- A sensor epoch change, pixel change, definite interval-time reversal or unresolved sequence gap rejects the predecessor relationship. Overlapping timestamp bins preserve unresolved clock order and are not collapsed to exact times.
 
 This distinguishes a pixel-local threshold reference from global transport completeness. Even where a particular pixel's predecessor pair remains valid, a transport gap still prevents treating the entire affected interval as complete no-event evidence.
 
 ### Test status
 
-The crate contains 29 deterministic contract tests, including negative controls for refractory/saturated/unavailable sensor states, unknown calibration, uncertain clocks, transport gaps, insufficient source watermarks, timestamp quantization, per-pixel interleaving, sequence gaps and sensor restarts.
+The crate now contains 38 authored deterministic tests. The original 29 contract tests cover refractory/saturated/unavailable sensor states, unknown calibration, uncertain clocks, transport gaps, insufficient source watermarks, per-pixel interleaving, sequence gaps and sensor restarts. Nine additional tests cover interval-aware timestamp ordering and the ideal virtual-eventization oracle (absolute anchoring, crossing-time intervals, empty/non-finite/non-monotonic inputs and unresolved multiple crossings).
 
 On 2026-12-16, the dedicated GitHub Actions workflow ran with Rust 1.96.0
 on three successive commits:
@@ -530,3 +530,13 @@ This is motivated by two recent measurement-science results: the August 2026 rec
 The sensor model should now include measured temporal transfer and refractory behavior, not only ideal ON/OFF thresholds. A September 2026 EVK4 calibration study reports ON threshold 5–190%, OFF threshold 5–65%, refractory 12–480 μs and low-pass corner frequency 1–11 kHz for its studied profile. Those are measured EVK4-specific ranges, not universal defaults. The JRC 2025 sensor campaign additionally reports event-drop behavior for some high-speed settings.
 
 E93 is a protocol only. No event/frame crossover, hardware energy reduction or physical performance gain has been measured by this workstream.
+
+### New virtual-eventization oracle
+
+A dependency-free Rust oracle now converts high-rate log-intensity samples into
+ideal event observations. It preserves the first sample as an absolute anchor,
+bounds each event time between the last sub-threshold and first threshold-
+crossing source samples, and rejects under-sampled intervals that could contain
+multiple unresolved threshold crossings. It does not model refractory behavior,
+analog low-pass response, noise, event transport or hardware. The new source and
+tests remain subject to the focused CI result before being marked implemented.
