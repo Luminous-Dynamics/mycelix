@@ -1,5 +1,8 @@
 # 🚀 Federated Learning Experiment - Live Progress Report
 
+> **Historical experiment note — not current status.** This document is an old progress snapshot and must not be read as evidence of a completed or currently running experiment. Its accuracy numbers, timing estimates, baseline comparisons, and status labels have not been independently reproduced at the current repository head. The 2026-12-16 federated-learning security review supersedes prior privacy/proof claims: see [security review](../security/FEDERATED_LEARNING_SECURITY_REVIEW_2026-12-16.md) and [PR #6923](https://github.com/Luminous-Dynamics/mycelix/pull/6923). The compressed-gradient/proof submission paths are now fail-closed pending verified proof and secure aggregation.
+
+
 ## Executive Summary
 **STATUS**: Round 6/20 in progress  
 **BREAKTHROUGH**: Already exceeded baseline accuracy (52.23% vs 51.68%)!  
