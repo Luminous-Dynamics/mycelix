@@ -1685,9 +1685,7 @@ impl CapabilityEnvelope {
         manifest: &EvidenceManifest,
     ) -> Result<(), String> {
         manifest.validate_against(contract)?;
-        if self.schema_version != "1.0.0"
-            || self.envelope_type != "MycelixCapabilityEnvelope"
-        {
+        if self.schema_version != "1.0.0" || self.envelope_type != "MycelixCapabilityEnvelope" {
             return Err("unsupported capability envelope version or type".into());
         }
         if !(3..=128).contains(&self.envelope_id.chars().count()) {
@@ -1696,7 +1694,9 @@ impl CapabilityEnvelope {
         if !(8..=128).contains(&self.subject_pseudonym.chars().count())
             || self.subject_pseudonym != manifest.subject_pseudonym
         {
-            return Err("envelope subject is absent, out of bounds, or differs from the manifest".into());
+            return Err(
+                "envelope subject is absent, out of bounds, or differs from the manifest".into(),
+            );
         }
         if self.claims.is_empty() {
             return Err("capability envelope requires at least one scoped claim".into());
@@ -1734,7 +1734,10 @@ impl CapabilityEnvelope {
             return Err("issuer DID does not match the DID method identifier form".into());
         }
         require_nonempty(&self.issuer_authority.scheme_id, "issuer scheme id")?;
-        require_nonempty(&self.issuer_authority.scheme_version, "issuer scheme version")?;
+        require_nonempty(
+            &self.issuer_authority.scheme_version,
+            "issuer scheme version",
+        )?;
         require_nonempty(
             &self.issuer_authority.authority_reference,
             "issuer authority reference",
@@ -1744,10 +1747,16 @@ impl CapabilityEnvelope {
         let valid_from = parse_time(&self.validity.valid_from, "validFrom")?;
         let valid_until = parse_time(&self.validity.valid_until, "validUntil")?;
         if valid_until <= valid_from || assessed_at < valid_from || assessed_at >= valid_until {
-            return Err("envelope assessment time must fall within a non-empty validity interval".into());
+            return Err(
+                "envelope assessment time must fall within a non-empty validity interval".into(),
+            );
         }
         if self.validity.review_triggers.is_empty()
-            || self.validity.review_triggers.iter().any(|item| item.trim().is_empty())
+            || self
+                .validity
+                .review_triggers
+                .iter()
+                .any(|item| item.trim().is_empty())
         {
             return Err("envelope requires non-empty review triggers".into());
         }
@@ -1756,7 +1765,8 @@ impl CapabilityEnvelope {
         {
             return Err("envelope appeal route must be an HTTP(S) URI".into());
         }
-        if self.limitations.is_empty() || self.limitations.iter().any(|item| item.trim().is_empty()) {
+        if self.limitations.is_empty() || self.limitations.iter().any(|item| item.trim().is_empty())
+        {
             return Err("envelope must state at least one non-empty limitation".into());
         }
         if self.privacy.raw_evidence_included || self.privacy.public_raw_evidence {
@@ -1765,7 +1775,9 @@ impl CapabilityEnvelope {
         if self.issuance.state != EnvelopeIssuanceState::NotIssued
             || self.issuance.reason.chars().count() < 20
         {
-            return Err("v1 capability envelope must remain not_issued with an explanatory reason".into());
+            return Err(
+                "v1 capability envelope must remain not_issued with an explanatory reason".into(),
+            );
         }
 
         let identity = &self.assurance_vector.identity;
@@ -1822,7 +1834,12 @@ impl CapabilityEnvelope {
             .iter()
             .map(|result| result.criterion_id.as_str())
             .collect();
-        if observed_scenarios.len() != self.assurance_vector.evidence.observed_scenario_family_ids.len()
+        if observed_scenarios.len()
+            != self
+                .assurance_vector
+                .evidence
+                .observed_scenario_family_ids
+                .len()
             || observed_scenarios != manifest_scenarios
             || observed_kinds.len() != self.assurance_vector.evidence.evidence_kinds_observed.len()
             || observed_kinds != manifest_kinds
@@ -1847,8 +1864,11 @@ impl CapabilityEnvelope {
             .iter()
             .map(|result| (result.criterion_id.as_str(), result))
             .collect();
-        let artifact_ids: HashSet<&str> =
-            manifest.artifacts.iter().map(|artifact| artifact.id.as_str()).collect();
+        let artifact_ids: HashSet<&str> = manifest
+            .artifacts
+            .iter()
+            .map(|artifact| artifact.id.as_str())
+            .collect();
         let mut seen_claims = HashSet::new();
 
         for claim in &self.claims {
@@ -1867,12 +1887,19 @@ impl CapabilityEnvelope {
                 return Err("envelope AI mode differs from the assessment contract".into());
             }
             if claim.scope.operating_constraints.is_empty()
-                || claim.scope.operating_constraints.iter().any(|item| item.trim().is_empty())
+                || claim
+                    .scope
+                    .operating_constraints
+                    .iter()
+                    .any(|item| item.trim().is_empty())
             {
                 return Err("claim scope requires non-empty operating constraints".into());
             }
             if claim.untested_contexts.is_empty()
-                || claim.untested_contexts.iter().any(|item| item.trim().is_empty())
+                || claim
+                    .untested_contexts
+                    .iter()
+                    .any(|item| item.trim().is_empty())
             {
                 return Err("each capability claim must state untested contexts".into());
             }
@@ -1880,7 +1907,10 @@ impl CapabilityEnvelope {
                 return Err("claim exclusions cannot contain empty entries".into());
             }
             if claim.assumptions.is_empty()
-                || claim.assumptions.iter().any(|item| item.chars().count() < 8)
+                || claim
+                    .assumptions
+                    .iter()
+                    .any(|item| item.chars().count() < 8)
             {
                 return Err("each capability claim must state substantive assumptions".into());
             }
@@ -1904,14 +1934,16 @@ impl CapabilityEnvelope {
                 .map(|criterion| criterion.id.as_str())
                 .collect();
             if criterion_ids != required_criteria {
-                return Err("claim must bind all and only the competency's required criteria".into());
+                return Err(
+                    "claim must bind all and only the competency's required criteria".into(),
+                );
             }
 
             let mut expected_artifacts = HashSet::new();
             for criterion_id in &criterion_ids {
-                let criterion = rubric
-                    .get(criterion_id)
-                    .ok_or_else(|| "claim references a criterion outside its contract".to_string())?;
+                let criterion = rubric.get(criterion_id).ok_or_else(|| {
+                    "claim references a criterion outside its contract".to_string()
+                })?;
                 let result = results
                     .get(criterion_id)
                     .ok_or_else(|| "claim criterion has no evidence result".to_string())?;
@@ -1929,13 +1961,18 @@ impl CapabilityEnvelope {
                     expected_artifacts.insert(artifact_id.as_str());
                 }
             }
-            let claim_artifacts: HashSet<&str> =
-                claim.evidence_artifact_ids.iter().map(String::as_str).collect();
+            let claim_artifacts: HashSet<&str> = claim
+                .evidence_artifact_ids
+                .iter()
+                .map(String::as_str)
+                .collect();
             if claim_artifacts.len() != claim.evidence_artifact_ids.len()
                 || claim_artifacts != expected_artifacts
                 || !claim_artifacts.iter().all(|id| artifact_ids.contains(id))
             {
-                return Err("claim evidence references do not exactly match its criterion results".into());
+                return Err(
+                    "claim evidence references do not exactly match its criterion results".into(),
+                );
             }
 
             let mut mapping_keys = HashSet::new();
@@ -1956,7 +1993,9 @@ impl CapabilityEnvelope {
                         && source.mapping_method == mapping.mapping_method
                 });
                 if !exists_in_contract {
-                    return Err("claim external mapping is not present in its assessment contract".into());
+                    return Err(
+                        "claim external mapping is not present in its assessment contract".into(),
+                    );
                 }
             }
         }
@@ -1966,7 +2005,9 @@ impl CapabilityEnvelope {
 
 fn require_min_chars(value: &str, label: &str, minimum: usize) -> Result<(), String> {
     if value.chars().count() < minimum {
-        Err(format!("{label} must contain at least {minimum} characters"))
+        Err(format!(
+            "{label} must contain at least {minimum} characters"
+        ))
     } else {
         Ok(())
     }
@@ -2080,7 +2121,10 @@ mod tests {
         envelope
             .validate_against(&contract, &manifest)
             .expect("envelope source binding");
-        assert_eq!(envelope.issuer_authority.authority_status, EnvelopeAuthorityStatus::Unverified);
+        assert_eq!(
+            envelope.issuer_authority.authority_status,
+            EnvelopeAuthorityStatus::Unverified
+        );
         assert_eq!(envelope.issuance.state, EnvelopeIssuanceState::NotIssued);
     }
 
@@ -2098,7 +2142,9 @@ mod tests {
         let (contract, manifest) = fixtures();
         let mut envelope: CapabilityEnvelope =
             serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
-        envelope.claims[0].evidence_artifact_ids.push("artifact-not-in-manifest".into());
+        envelope.claims[0]
+            .evidence_artifact_ids
+            .push("artifact-not-in-manifest".into());
         assert!(envelope.validate_against(&contract, &manifest).is_err());
     }
 
