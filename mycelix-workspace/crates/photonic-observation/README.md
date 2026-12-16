@@ -38,3 +38,19 @@ cargo test -p photonic-observation
 
 The tests are authored but have not yet been compiled or executed in this
 research cycle. The crate has no external dependencies.
+
+## Event lineage scope
+
+The global source event sequence orders events across the entire sensor. It may
+skip between two events from one pixel because events from other pixels are
+interleaved. The optional pixel event sequence is pixel-local and must be
+assigned at the source before transport.
+
+When both predecessor records contain pixel-local sequence numbers, those
+numbers must be consecutive. If either is absent, the conservative fallback
+requires global source-sequence adjacency. Never reconstruct a pixel-local
+counter by counting only host-received events after a possible transport gap.
+
+Pixel-local predecessor continuity does not prove whole-stream completeness.
+No-event evidence still requires a separate source watermark and continuous
+packet-delivery evidence covering the entire interval.
