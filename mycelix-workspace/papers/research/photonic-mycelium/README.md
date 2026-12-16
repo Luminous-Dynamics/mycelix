@@ -27,7 +27,7 @@ All performance targets are proposed gates until supported by independent measur
 
 The first dependency-free Rust contract/oracle is in the same repository workspace:
 
-- [photonic-observation crate](../../../../crates/photonic-observation/)
+- [photonic-observation crate](../../../crates/photonic-observation/)
 - 29 deterministic contract tests are authored under its tests directory.
 - Suggested focused command: `cargo test -p photonic-observation`
 
