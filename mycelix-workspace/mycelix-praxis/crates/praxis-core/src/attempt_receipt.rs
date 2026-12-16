@@ -386,7 +386,9 @@ impl PraxisAttemptReceiptV1 {
                     ProducerDomain::Host => true,
                     ProducerDomain::Candidate => matches!(
                         payload.state,
-                        AttemptState::CandidateClosed | AttemptState::Observed | AttemptState::Sealed
+                        AttemptState::CandidateClosed
+                            | AttemptState::Observed
+                            | AttemptState::Sealed
                     ),
                     ProducerDomain::Guest => {
                         matches!(payload.state, AttemptState::Observed | AttemptState::Sealed)
@@ -744,7 +746,10 @@ mod tests {
         let mut value = receipt();
         value.receipt_status = ReceiptStatus::Invalidated;
         value.events.pop();
-        let previous = value.events.last().map(|event| event.event_digest_sha256.clone());
+        let previous = value
+            .events
+            .last()
+            .map(|event| event.event_digest_sha256.clone());
         value.events.push(event(
             7,
             AttemptState::Invalidated,
