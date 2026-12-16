@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     # Shared crates
     "crates/civic-types",
+    "crates/participant-consent-core",
 
     # Justice domain (5 zomes)
     "zomes/justice-cases/integrity",
@@ -89,14 +90,3 @@ mycelix-bridge-common = { path = "../crates/mycelix-bridge-common", features = [
 mycelix-bridge-entry-types = { path = "../crates/mycelix-bridge-entry-types" }
 mycelix-zome-helpers = { path = "../crates/mycelix-zome-helpers" }
 commons-types = { path = "../mycelix-commons/crates/commons-types" }
-
-[profile.dev]
-opt-level = "z"
-
-[profile.release]
-opt-level = "z"
-lto = true
-codegen-units = 1
-panic = "abort"
-strip = true
-debug = false

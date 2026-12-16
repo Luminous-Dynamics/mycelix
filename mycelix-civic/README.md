@@ -97,3 +97,16 @@ call(CallTargetCell::Local, "civic_bridge", "broadcast_query", None, query)?;
 | HDK | 0.6.0 |
 | HDI | 0.7.0 |
 | getrandom | 0.3 (`getrandom_backend="custom"`) |
+
+
+### Participant-authored restorative consent (research core)
+
+A separate `participant-consent-core` crate now defines a participant-signed,
+purpose/terms/audience-bound restorative consent proof protocol with fresh
+challenges, nonce replay checks, withdrawal and fail-closed state reduction.
+It deliberately has no Holochain or cryptographic implementation dependency:
+production must use the existing Mycelix Identity/Holochain signature verifier
+and private storage adapter. See
+[`docs/research/participant-authored-consent-v0.1.md`](../docs/research/participant-authored-consent-v0.1.md).
+This crate is not yet wired into `justice-restorative`; the legacy public
+`consented` boolean is not upgraded to a consent proof by this work.
