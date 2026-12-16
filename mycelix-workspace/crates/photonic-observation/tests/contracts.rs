@@ -2,7 +2,7 @@ use photonic_observation::{
     CalibrationState, ClockState, EventRecord, IdealThresholds, LineageError, NoEventAssessment,
     NoEventRejection, ObservationWindow, Polarity, SensorState, ThresholdClassification,
     ThresholdError, TimestampBin, TimestampError, TimestampRelation, TransportEvidence,
-    validate_predecessor,
+    LogIntensitySample, VirtualEventError, validate_predecessor, virtual_eventize,
 };
 
 fn complete_empty_window() -> ObservationWindow {
@@ -458,5 +458,122 @@ fn timestamp_interval_constructor_rejects_empty_and_reversed_bounds() {
             start_ns: 10,
             end_exclusive_ns: 11,
         })
+    );
+}
+
+
+#[test]
+fn virtual_eventization_keeps_absolute_anchor_and_crossing_intervals() {
+    let thresholds = IdealThresholds::new(0.2, 0.3).unwrap();
+    let trace = [
+        LogIntensitySample {
+            timestamp_ns: 0,
+            log_intensity: 0.0,
+        },
+        LogIntensitySample {
+            timestamp_ns: 1,
+            log_intensity: 0.1,
+        },
+        LogIntensitySample {
+            timestamp_ns: 2,
+            log_intensity: 0.2,
+        },
+        LogIntensitySample {
+            timestamp_ns: 3,
+            log_intensity: 0.1,
+        },
+        LogIntensitySample {
+            timestamp_ns: 4,
+            log_intensity: -0.1,
+        },
+    ];
+
+    let result = virtual_eventize(&trace, thresholds).unwrap();
+    assert_eq!(result.anchor.log_intensity, 0.0);
+    assert_eq!(
+        result.anchor.timestamp,
+        TimestampBin {
+            start_ns: 0,
+            end_exclusive_ns: 1,
+        }
+    );
+    assert_eq!(result.events.len(), 2);
+    assert_eq!(result.events[0].polarity, Polarity::On);
+    assert_eq!(
+        result.events[0].timestamp,
+        TimestampBin {
+            start_ns: 2,
+            end_exclusive_ns: 3,
+        }
+    );
+    assert_eq!(result.events[1].polarity, Polarity::Off);
+    assert_eq!(
+        result.events[1].timestamp,
+        TimestampBin {
+            start_ns: 4,
+            end_exclusive_ns: 5,
+        }
+    );
+}
+
+#[test]
+fn virtual_eventization_rejects_an_empty_trace() {
+    assert_eq!(
+        virtual_eventize(&[], IdealThresholds::new(0.2, 0.3).unwrap()),
+        Err(VirtualEventError::EmptyTrace)
+    );
+}
+
+#[test]
+fn virtual_eventization_rejects_non_finite_source_values() {
+    let trace = [
+        LogIntensitySample {
+            timestamp_ns: 0,
+            log_intensity: 0.0,
+        },
+        LogIntensitySample {
+            timestamp_ns: 1,
+            log_intensity: f64::NAN,
+        },
+    ];
+    assert_eq!(
+        virtual_eventize(&trace, IdealThresholds::new(0.2, 0.3).unwrap()),
+        Err(VirtualEventError::NonFiniteLogIntensity { sample_index: 1 })
+    );
+}
+
+#[test]
+fn virtual_eventization_rejects_non_monotonic_source_time() {
+    let trace = [
+        LogIntensitySample {
+            timestamp_ns: 10,
+            log_intensity: 0.0,
+        },
+        LogIntensitySample {
+            timestamp_ns: 10,
+            log_intensity: 0.2,
+        },
+    ];
+    assert_eq!(
+        virtual_eventize(&trace, IdealThresholds::new(0.2, 0.3).unwrap()),
+        Err(VirtualEventError::TimestampNotStrictlyIncreasing { sample_index: 1 })
+    );
+}
+
+#[test]
+fn virtual_eventization_rejects_unresolved_multiple_crossings() {
+    let trace = [
+        LogIntensitySample {
+            timestamp_ns: 0,
+            log_intensity: 0.0,
+        },
+        LogIntensitySample {
+            timestamp_ns: 10,
+            log_intensity: 0.5,
+        },
+    ];
+    assert_eq!(
+        virtual_eventize(&trace, IdealThresholds::new(0.2, 0.3).unwrap()),
+        Err(VirtualEventError::UnresolvedMultipleCrossings { sample_index: 1 })
     );
 }
