@@ -1041,26 +1041,16 @@ mod consensus_logic_tests {
         );
     }
 
-    /// Verify reveal_aggregation computes SHA-256 and checks against commitment hash.
+    /// Public aggregate reveal must remain disabled until the release gate exists.
     #[test]
-    fn test_reveal_verifies_commitment_hash() {
-        // Must compute SHA-256 of result_data
+    fn test_public_aggregation_reveal_fails_closed() {
         assert!(
-            SOURCE.contains("Compute SHA-256 of result_data"),
-            "REGRESSION: reveal_aggregation must compute SHA-256 of the result_data. \
-             Without this, the commit-reveal protocol has no integrity check."
+            SOURCE.contains("Public aggregation reveal is disabled"),
+            "REGRESSION: public aggregate release must fail closed until an AggregateReleaseReceipt is verified."
         );
-        // Must compare result_hash against commitment
         assert!(
-            SOURCE.contains("commitment.commitment_hash != result_hash"),
-            "REGRESSION: reveal_aggregation must verify the computed hash matches the commitment. \
-             This is the core integrity check of the commit-reveal protocol."
-        );
-        // Must return error on mismatch
-        assert!(
-            SOURCE.contains("Reveal hash does not match commitment"),
-            "REGRESSION: reveal_aggregation must return an error when hash doesn't match commitment. \
-             The integrity violation error message is missing."
+            SOURCE.contains("Public aggregation release is disabled"),
+            "REGRESSION: the pipeline convenience path must not publish aggregate bytes directly to the DHT."
         );
     }
 
