@@ -2,7 +2,7 @@
 
 **Status:** Proposed integration contract; documentation-only.
 **Source baseline:** Mycelix `main` at `85e00d2a225169e878032b14357f43b723dd4657` (2026-12-16).
-**Related work:** [#5996](https://github.com/Luminous-Dynamics/mycelix/issues/5996), [#2545](https://github.com/Luminous-Dynamics/mycelix/issues/2545), [#3517](https://github.com/Luminous-Dynamics/mycelix/issues/3517), [#3546](https://github.com/Luminous-Dynamics/mycelix/issues/3546), [#3548](https://github.com/Luminous-Dynamics/mycelix/issues/3548), [#1411](https://github.com/Luminous-Dynamics/mycelix/issues/1411), [#1268](https://github.com/Luminous-Dynamics/mycelix/issues/1268), [#1269](https://github.com/Luminous-Dynamics/mycelix/issues/1269), [#1467](https://github.com/Luminous-Dynamics/mycelix/issues/1467).
+**Related work:** [#5996](https://github.com/Luminous-Dynamics/mycelix/issues/5996), [#2545](https://github.com/Luminous-Dynamics/mycelix/issues/2545), [#3517](https://github.com/Luminous-Dynamics/mycelix/issues/3517), [#3546](https://github.com/Luminous-Dynamics/mycelix/issues/3546), [#3548](https://github.com/Luminous-Dynamics/mycelix/issues/3548), [#1190](https://github.com/Luminous-Dynamics/mycelix/issues/1190), [#309](https://github.com/Luminous-Dynamics/mycelix/issues/309) / [draft PR #312](https://github.com/Luminous-Dynamics/mycelix/pull/312), [#330](https://github.com/Luminous-Dynamics/mycelix/issues/330), [#331](https://github.com/Luminous-Dynamics/mycelix/issues/331), [#332](https://github.com/Luminous-Dynamics/mycelix/issues/332), [#1411](https://github.com/Luminous-Dynamics/mycelix/issues/1411), [#1268](https://github.com/Luminous-Dynamics/mycelix/issues/1268), [#1269](https://github.com/Luminous-Dynamics/mycelix/issues/1269), [#1467](https://github.com/Luminous-Dynamics/mycelix/issues/1467).
 
 ## 1. Purpose
 
@@ -170,9 +170,26 @@ Community ownership and distributional accounting should separately report legal
 
 ## 5. Civic-rights and power constraints
 
-The first comparative profile should use equal civic endowments only when that policy is explicitly authorized by the community mandate. Do not multiply public voting power by wealth, stake, reputation, contribution score, MATL, Phi, inferred consciousness, platform activity, or model-derived trust.
+Do not invent a second constitutional voting model in HFI. Compose the existing Mycelix constitutional work:
 
-Quadratic voting can be evaluated as a distinct, explicitly mandated mechanism; it must not be described as equivalent to MES. Any mechanism comparison must disclose whose preferences it represents and which people are excluded by eligibility and participation design.
+- [#1190 — equal-civic constituent ratification plane](https://github.com/Luminous-Dynamics/mycelix/issues/1190) defines equal baseline political weight for its reserved constituent decision classes, while keeping eligibility, voice and decision authority distinct.
+- [#309 / draft PR #312](https://github.com/Luminous-Dynamics/mycelix/pull/312) separates baseline civic standing from consciousness-, reputation- and stake-derived influence. The core invariant is that a model assessment of a person is not authority over that person.
+- [#330 — authorized voice-credit issuance and monotonic spend](https://github.com/Luminous-Dynamics/mycelix/issues/330), [#331 — delegated civic-mass conservation](https://github.com/Luminous-Dynamics/mycelix/issues/331), and [#332 — delegated ballot lineage and uniqueness](https://github.com/Luminous-Dynamics/mycelix/issues/332) contain important unresolved safeguards for weighted/delegated paths.
+- [#1185](https://github.com/Luminous-Dynamics/mycelix/issues/1185) is the constitutional authority programme umbrella; [#1191](https://github.com/Luminous-Dynamics/mycelix/issues/1191) covers runtime branch-capability enforcement.
+
+The applicable profile must be chosen by the legitimate mandate and constitutional/jurisdictional scope. A budget cycle must not be assumed to be a reserved constituent decision, but neither may an implementation silently route a public/constituent decision through a weighted path.
+
+For a constituent/equal-civic profile:
+
+- eligibility evidence establishes whether a person may participate; evidence quality, reputation or confidence does not multiply that person's baseline civic weight;
+- base civic standing is equal within the applicable constituency;
+- duplicate-vote/Sybil resistance is a separate proof problem, not a reason to introduce wealth or model-derived weighting;
+- automated agents do not count as human constituents or satisfy human quorum;
+- if a constitution requires multiple constituencies or a double-majority, each tally and denominator remains separately visible.
+
+For a quadratic or otherwise weighted allocation profile, it must be explicitly selected and justified in the mandate. It remains a different mechanism from equal-civic ratification and MES. Where existing voice-credit or delegation primitives are used, qualify the relevant authority and conservation requirements in #330–#332; do not infer that a budget's `voice_credits_per_voter` field is automatically covered by a separate governance credit system.
+
+The HFI comparative benchmark should include counterfactual invariance tests: holding eligibility and the declared policy constant, changing wealth, stake, Phi, reputation, contribution or AI-assigned merit alone must not alter baseline equal-civic weight. For quadratic/delegated profiles, separately test authorized issuance, period uniqueness, monotonic spend, ballot uniqueness and scope-aware delegation conservation.
 
 Minimum protections:
 
@@ -230,11 +247,13 @@ These are proposed qualification gates, not claimed achievements. HFI v0.7 curre
 
 ## 7. Required sequencing
 
-1. **Complete and review the existing Governance integrity/toolchain sequence:** #2545, #2579/#3548 and the Holochain 0.7 migration path (#3546 and related work). Do not merge the old 0.6-era feature branch by fast-forward or force.
-2. **Advance the external PB benchmark:** #5996 owns immutable Pabulib intake, supported ballot profiles, reference comparisons and reproducible reports.
-3. **Qualify lifecycle/authorization separately:** #3517 owns exact predecessor-bound transitions; subsequent role/policy authorization and milestone verification remain separate gates.
-4. **Compose with Finance only after prerequisites:** #1268, #1269, #1411 and #1467 plus their qualification dependencies.
-5. **Run a shadow pilot** with a consenting community partner and independent evaluators before any live funding influence.
+1. **Constitutional civic-rights profile:** reconcile with #1185/#1190 and the baseline-standing work #309/PR #312. The budget process must declare whether it is a reserved constituent decision, a member economic decision, or another mandate class before choosing its voting profile.
+2. **Complete and review the existing Governance integrity/toolchain sequence:** #2545, #2579/#3548 and the Holochain 0.7 migration path (#3546 and related work). Do not merge the old 0.6-era feature branch by fast-forward or force.
+3. **Qualify weighted/delegated paths where applicable:** #330–#332 must establish voice-credit authorization/conservation and ballot/delegation lineage before HFI composes with those mechanisms.
+4. **Advance the external PB benchmark:** #5996 owns immutable Pabulib intake, supported ballot profiles, reference comparisons and reproducible reports.
+5. **Qualify lifecycle/authorization separately:** #3517 owns exact predecessor-bound transitions; subsequent role/policy authorization and milestone verification remain separate gates.
+6. **Compose with Finance only after prerequisites:** #1268, #1269, #1411 and #1467 plus their qualification dependencies.
+7. **Run a shadow pilot** with a consenting community partner and independent evaluators before any live funding influence.
 
 ## 8. Standards and interoperability
 
