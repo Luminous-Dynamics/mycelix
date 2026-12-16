@@ -74,6 +74,7 @@ jobs:
               - 'mycelix-workspace/sdk/**'
               - 'mycelix-workspace/sdk-ts/**'
             fl:
+              - 'mycelix-core/zomes/federated_learning/**'
               - 'mycelix-workspace/mycelix-core/zomes/federated_learning/**'
               - 'mycelix-workspace/crates/mycelix-fl/**'
               - 'mycelix-workspace/crates/mycelix-fl-core/**'
