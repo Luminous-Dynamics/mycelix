@@ -560,9 +560,13 @@ fn validate_stake_update_terms(
 
     let collateral_terminalization = matches!(
         (&original.status, &updated.status),
-        (StakeStatus::Active, StakeStatus::Slashed | StakeStatus::Jailed)
-            | (StakeStatus::Unbonding, StakeStatus::Slashed | StakeStatus::Jailed)
-            | (StakeStatus::Unbonding, StakeStatus::Withdrawn)
+        (
+            StakeStatus::Active,
+            StakeStatus::Slashed | StakeStatus::Jailed
+        ) | (
+            StakeStatus::Unbonding,
+            StakeStatus::Slashed | StakeStatus::Jailed
+        ) | (StakeStatus::Unbonding, StakeStatus::Withdrawn)
     );
     if collateral_terminalization {
         if updated.sap_amount != 0 {
@@ -638,26 +642,17 @@ fn validate_stake_update_terms(
             "MYCEL and stake weight are immutable outside Active refresh".into(),
         );
     }
-    if !updated.mycel_score.is_finite()
-        || updated.mycel_score < 0.0
-        || updated.mycel_score > 1.0
-    {
+    if !updated.mycel_score.is_finite() || updated.mycel_score < 0.0 || updated.mycel_score > 1.0 {
         return ValidateCallbackResult::Invalid(
             "MYCEL score must be a finite number in [0.0, 1.0]".into(),
         );
     }
-    if !updated.stake_weight.is_finite()
-        || updated.stake_weight < 1.0
-        || updated.stake_weight > 2.0
+    if !updated.stake_weight.is_finite() || updated.stake_weight < 1.0 || updated.stake_weight > 2.0
     {
-        return ValidateCallbackResult::Invalid(
-            "Stake weight must be in [1.0, 2.0]".into(),
-        );
+        return ValidateCallbackResult::Invalid("Stake weight must be in [1.0, 2.0]".into());
     }
     if (updated.stake_weight - (1.0 + updated.mycel_score)).abs() > 0.001 {
-        return ValidateCallbackResult::Invalid(
-            "Stake weight must equal 1.0 + mycel_score".into(),
-        );
+        return ValidateCallbackResult::Invalid("Stake weight must equal 1.0 + mycel_score".into());
     }
 
     ValidateCallbackResult::Valid
@@ -1097,7 +1092,11 @@ mod tests {
         updated.mycel_score = f32::NAN;
         let action = make_update();
         let result = validate_stake_update_terms(
-            &action.author, &action.author, &action.timestamp, &original, &updated,
+            &action.author,
+            &action.author,
+            &action.timestamp,
+            &original,
+            &updated,
         );
         assert!(matches!(result, ValidateCallbackResult::Invalid(_)));
     }
@@ -1123,7 +1122,11 @@ mod tests {
         let action = make_update();
         let other_author = AgentPubKey::from_raw_36(vec![1; 36]);
         let result = validate_stake_update_terms(
-            &action.author, &other_author, &action.timestamp, &original, &updated,
+            &action.author,
+            &other_author,
+            &action.timestamp,
+            &original,
+            &updated,
         );
         assert!(matches!(result, ValidateCallbackResult::Invalid(message)
             if message.contains("original staker")));
@@ -1136,7 +1139,13 @@ mod tests {
         let mut changed = original.clone();
         changed.id.push_str("-forged");
         assert!(matches!(
-            validate_stake_update_terms(&action.author, &action.author, &action.timestamp, &original, &changed),
+            validate_stake_update_terms(
+                &action.author,
+                &action.author,
+                &action.timestamp,
+                &original,
+                &changed
+            ),
             ValidateCallbackResult::Invalid(_)
         ));
 
@@ -1161,13 +1170,17 @@ mod tests {
         let action = make_update();
         let mut updated = original.clone();
         updated.status = StakeStatus::Unbonding;
-        updated.unbonding_until = Some(ts(
-            action.timestamp.as_micros()
-                + STAKE_UNBONDING_PERIOD_MICROS
-                - STAKE_UNBONDING_CLOCK_TOLERANCE_MICROS,
-        ));
+        updated.unbonding_until = Some(ts(action.timestamp.as_micros()
+            + STAKE_UNBONDING_PERIOD_MICROS
+            - STAKE_UNBONDING_CLOCK_TOLERANCE_MICROS));
         assert!(matches!(
-            validate_stake_update_terms(&action.author, &action.author, &action.timestamp, &original, &updated),
+            validate_stake_update_terms(
+                &action.author,
+                &action.author,
+                &action.timestamp,
+                &original,
+                &updated
+            ),
             ValidateCallbackResult::Valid
         ));
 
@@ -1193,7 +1206,13 @@ mod tests {
             ValidateCallbackResult::Invalid(message) if message.contains("before the unbonding deadline")
         ));
         assert!(matches!(
-            validate_stake_update_terms(&action.author, &action.author, &ts(3_000_000), &original, &updated),
+            validate_stake_update_terms(
+                &action.author,
+                &action.author,
+                &ts(3_000_000),
+                &original,
+                &updated
+            ),
             ValidateCallbackResult::Valid
         ));
         updated.sap_amount = 1;
