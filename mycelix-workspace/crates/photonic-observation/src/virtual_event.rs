@@ -109,11 +109,6 @@ pub fn virtual_eventize(
             return Err(VirtualEventError::TimestampNotStrictlyIncreasing { sample_index });
         }
 
-        let end_exclusive_ns = sample
-            .timestamp_ns
-            .checked_add(1)
-            .ok_or(VirtualEventError::TimestampIntervalOverflow { sample_index })?;
-
         let increment = sample.log_intensity - reference;
         if !increment.is_finite() {
             return Err(VirtualEventError::NonFiniteIncrement { sample_index });
@@ -144,7 +139,17 @@ pub fn virtual_eventize(
                     });
                 }
 
-                let timestamp = TimestampBin::new(previous_timestamp_ns, end_exclusive_ns)
+                // The preceding sample is known not to have crossed the threshold.
+                // For integer-nanosecond source samples, the crossing can therefore
+                // occur no earlier than the next tick after that sample.
+                let start_ns = previous_timestamp_ns
+                    .checked_add(1)
+                    .ok_or(VirtualEventError::TimestampIntervalOverflow { sample_index })?;
+                let end_exclusive_ns = sample
+                    .timestamp_ns
+                    .checked_add(1)
+                    .ok_or(VirtualEventError::TimestampIntervalOverflow { sample_index })?;
+                let timestamp = TimestampBin::new(start_ns, end_exclusive_ns)
                     .map_err(|_| VirtualEventError::TimestampIntervalOverflow { sample_index })?;
 
                 events.push(VirtualEvent {
