@@ -2,7 +2,7 @@
 
 **Status:** research protocol; proposed qualification targets are not measured results.  
 **Parent programme:** MYC-CAP-002 (#912).  
-**Implementation slice:** PROPERTY-OWNERSHIP-INTEGRITY-001 (#6945) / PR #6946.
+**Implementation slice:** PROPERTY-OWNERSHIP-INTEGRITY-001 (#6944) / PR #6946.
 
 ## 1. Benchmark objective
 
