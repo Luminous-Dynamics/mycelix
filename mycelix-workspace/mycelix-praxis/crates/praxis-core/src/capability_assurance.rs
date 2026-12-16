@@ -1927,7 +1927,9 @@ impl CapabilityEnvelope {
             require_min_chars(&claim.scope.task_context, "claim task context", 8)?;
             require_min_chars(&claim.scope.environment, "claim environment", 3)?;
             if claim.scope.environment_binding != manifest.environment {
-                return Err("envelope claim environment binding differs from the evidence manifest".into());
+                return Err(
+                    "envelope claim environment binding differs from the evidence manifest".into(),
+                );
             }
             if claim.scope.ai_mode != contract.ai_policy.mode {
                 return Err("envelope AI mode differs from the assessment contract".into());
@@ -1946,9 +1948,15 @@ impl CapabilityEnvelope {
             if performance_conditions.len() != claim.scope.performance_conditions.len()
                 || performance_conditions.is_empty()
                 || performance_conditions != source_conditions
-                || claim.scope.performance_conditions.iter().any(|item| item.trim().is_empty())
+                || claim
+                    .scope
+                    .performance_conditions
+                    .iter()
+                    .any(|item| item.trim().is_empty())
             {
-                return Err("envelope performance conditions differ from the assessment contract".into());
+                return Err(
+                    "envelope performance conditions differ from the assessment contract".into(),
+                );
             }
             if claim.scope.operating_constraints.is_empty()
                 || claim
@@ -2254,10 +2262,8 @@ mod tests {
         let (contract, manifest) = fixtures();
         let mut envelope: CapabilityEnvelope =
             serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
-        envelope.claims[0]
-            .scope
-            .environment_binding
-            .runtime_profile = "unrelated-runtime-profile".into();
+        envelope.claims[0].scope.environment_binding.runtime_profile =
+            "unrelated-runtime-profile".into();
         assert!(envelope.validate_against(&contract, &manifest).is_err());
     }
 
