@@ -24,7 +24,7 @@ from typing import Any
 from datetime import datetime, timezone
 
 LAB_DIR = Path(__file__).resolve().parents[1]
-BOOT_MARKER = b"<<< Welcome to NixOS"
+BOOT_MARKER = b"Reached target Multi-User System"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
 
@@ -204,6 +204,33 @@ def wait_for_qmp(process: subprocess.Popen[bytes], qmp_path: Path, timeout: floa
     raise RuntimeError(f"QMP socket did not become available: {last_error}")
 
 
+def require_tmpfs_store_overlay() -> dict[str, bool]:
+    """Read the evaluated NixOS VM profile; the image remains read-only."""
+    config = ".#nixosConfigurations.linux-admin-lab.config.virtualisation.vmVariant.virtualisation"
+    values: dict[str, bool] = {}
+    for attribute in ("writableStore", "writableStoreUseTmpfs", "useNixStoreImage", "mountHostNixStore"):
+        result = subprocess.run(
+            ["nix", "eval", "--json", f"{config}.{attribute}"],
+            cwd=LAB_DIR,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        value = json.loads(result.stdout)
+        if not isinstance(value, bool):
+            raise RuntimeError(f"Nix option {attribute} did not evaluate to a boolean")
+        values[attribute] = value
+    expected = {
+        "writableStore": True,
+        "writableStoreUseTmpfs": True,
+        "useNixStoreImage": True,
+        "mountHostNixStore": False,
+    }
+    if values != expected:
+        raise RuntimeError(f"unexpected Nix store isolation profile: {values!r}")
+    return values
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--timeout-seconds", type=int, default=180)
@@ -358,6 +385,9 @@ def main() -> int:
                     "blockImageBasenames": [Path(value).name for value in block_files],
                     "onlyGeneratedNixStoreImageAttached": True,
                     "storeImageReadOnly": True,
+                    "storeOverlayEnabled": True,
+                    "storeOverlayBacking": "tmpfs",
+                    "storeOverlayConfiguration": require_tmpfs_store_overlay(),
                     "qemuVersion": qemu_version_result.stdout.strip(),
                     "qemuArgvSha256": hashlib.sha256(canonical_json(normalized_argv)).hexdigest(),
                     "vmOutputPathDigest": hashlib.sha256(str(vm_path).encode()).hexdigest(),
