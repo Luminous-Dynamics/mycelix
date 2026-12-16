@@ -52,11 +52,11 @@ Every receipt identifies the claim kind:
 - **Mechanistic:** what follows inside a declared structural model;
 - **Causal:** what follows under a named intervention/assignment design and identification assumptions.
 
-An exact computation inside a structural model is not, by itself, empirical validation. A predictive result is not automatically causal. A causal claim cannot use an “exact within model” status as a substitute for design-based identification.
+An exact computation inside a structural model is not, by itself, empirical validation. An `EmpiricallySupported` receipt must cite a versioned validation protocol (for example, a preregistered rolling-origin evaluation or independent replication), and synthetic known-truth evidence cannot satisfy that status. Computational verification method and empirical validation protocol are separate fields. A predictive result is not automatically causal. A causal claim cannot use an “exact within model” status as a substitute for design-based identification.
 
 ## 5. Assurance statuses
 
-The SDK enum distinguishes:
+The SDK receipt uses schema version `1`; enum values and evidence-update tags serialize in `snake_case` so Python reference fixtures and Rust Serde share the same wire vocabulary. Unsupported schema versions are rejected. The SDK enum distinguishes:
 
 - `ExactWithinDeclaredModel`
 - `EmpiricallySupported`
