@@ -540,3 +540,26 @@ crossing source samples, and rejects under-sampled intervals that could contain
 multiple unresolved threshold crossings. It does not model refractory behavior,
 analog low-pass response, noise, event transport or hardware. The new source and
 tests remain subject to the focused CI result before being marked implemented.
+
+## Calibration profile binding and freshness
+
+PEK E91 shows, within its synthetic profile-transfer experiment, that a stale
+calibration profile can be materially worse than a fresh independent-standard
+calibration. The Mycelix Rust contract now has a separate calibration coverage
+validator. It requires exact matches for calibration ID, instrument identity,
+firmware profile, optical channel and environment profile, and requires the
+entire half-open acquisition interval to lie inside the calibration validity
+interval.
+
+This check is metadata consistency only. It does not authenticate the calibration
+signature, prove the standard was traceable, validate residuals or show that the
+sensor response has not drifted. Those remain evidence-custody and physical
+qualification requirements. A verified calibration receipt must be bound to the
+raw standard capture, threshold map/curve, uncertainty, residual envelope,
+firmware/channel and environmental profile before the local coverage predicate
+is called.
+
+Ten new calibration test cases cover matching, instrument/firmware/channel/
+environment mismatch, calibration ID mismatch, not-yet-valid and expired use,
+half-open boundaries and invalid identities/intervals. They are authored but
+require the current focused CI run before being counted as passed.
