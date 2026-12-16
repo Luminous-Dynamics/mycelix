@@ -296,7 +296,8 @@
             "assessorId",
             "role",
             "independence",
-            "schemeAuthorityReference"
+            "schemeAuthorityReference",
+            "authorityStatus"
           ],
           "properties": {
             "assessorId": {
@@ -321,6 +322,9 @@
             "schemeAuthorityReference": {
               "type": "string",
               "minLength": 1
+            },
+            "authorityStatus": {
+              "const": "unverified"
             }
           }
         },
