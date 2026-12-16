@@ -55,5 +55,28 @@ class DecisionMetricTests(unittest.TestCase):
         test = [{"entity": {"entity_id": "fruit-b"}, "replicate": {"biological_parent_entity_id": "tree-2"}}]
         assert_group_disjoint(train, test)
 
+
+    def test_fixed_threshold_enrichment(self):
+        outcomes = {"a": 10, "b": 9, "c": 8, "d": 2, "e": 1, "f": 0}
+        result = top_k_enrichment_at_threshold(["a", "b", "c", "d", "e", "f"], outcomes, 3, 8)
+        self.assertAlmostEqual(result["selected_hit_rate"], 1.0)
+        self.assertAlmostEqual(result["enrichment"], 2.0)
+
+    def test_interval_width_reports_sharpness(self):
+        self.assertAlmostEqual(mean_interval_width([0, 1], [2, 4]), 2.5)
+
+    def test_cluster_bootstrap_uses_independent_block_differences(self):
+        first = cluster_bootstrap_mean_ci([1.0, 2.0, 3.0], n_boot=500, seed=7)
+        second = cluster_bootstrap_mean_ci([1.0, 2.0, 3.0], n_boot=500, seed=7)
+        self.assertEqual(first, second)
+        self.assertEqual(first["cluster_count"], 3)
+        self.assertLessEqual(first["ci_lower"], first["mean_difference"])
+        self.assertGreaterEqual(first["ci_upper"], first["mean_difference"])
+
+    def test_value_of_information_retains_negative_net_value(self):
+        result = value_of_information(100, 95, 10)
+        self.assertEqual(result["net_value"], -5)
+        self.assertEqual(result["avoided_loss_per_cost"], 0.5)
+
 if __name__ == "__main__":
     unittest.main()
