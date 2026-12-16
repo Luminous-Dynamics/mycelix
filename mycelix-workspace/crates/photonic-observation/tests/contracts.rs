@@ -1,5 +1,7 @@
 use photonic_observation::{
-    CalibrationState, ClockState, EventRecord, IdealThresholds, LineageError, LogIntensitySample,
+    AcquisitionContext, CalibrationProfileManifest, CalibrationState,
+    CalibrationValidationError, ClockState, EventRecord, IdealThresholds, LineageError,
+    LogIntensitySample,
     NoEventAssessment, NoEventRejection, ObservationWindow, Polarity, RateMatchConfig,
     RateMatchError, SensorState, ThresholdClassification, ThresholdError, TimestampBin,
     TimestampError, TimestampRelation, TransportEvidence, VirtualEventError, compare_rate_matched,
@@ -721,5 +723,144 @@ fn rate_matched_comparison_rejects_unresolved_virtual_crossings() {
         Err(RateMatchError::Eventization(
             VirtualEventError::UnresolvedMultipleCrossings { sample_index: 1 }
         ))
+    );
+}
+
+
+fn qualified_calibration_profile() -> CalibrationProfileManifest {
+    CalibrationProfileManifest {
+        calibration_id: "cal-7".to_owned(),
+        instrument_id: "event-camera-1".to_owned(),
+        firmware_profile_id: "fw-12".to_owned(),
+        optical_channel_id: "channel-a".to_owned(),
+        environment_profile_id: "env-20c".to_owned(),
+        valid_from_ns: 100,
+        valid_until_ns: 200,
+    }
+}
+
+fn acquisition_using_profile() -> AcquisitionContext {
+    AcquisitionContext {
+        calibration_id: "cal-7".to_owned(),
+        instrument_id: "event-camera-1".to_owned(),
+        firmware_profile_id: "fw-12".to_owned(),
+        optical_channel_id: "channel-a".to_owned(),
+        environment_profile_id: "env-20c".to_owned(),
+        start_ns: 120,
+        end_ns: 180,
+    }
+}
+
+#[test]
+fn calibration_profile_qualifies_matching_acquisition_interval() {
+    assert_eq!(
+        validate_calibration_coverage(
+            &qualified_calibration_profile(),
+            &acquisition_using_profile(),
+        ),
+        Ok(())
+    );
+}
+
+#[test]
+fn calibration_profile_rejects_instrument_mismatch() {
+    let mut acquisition = acquisition_using_profile();
+    acquisition.instrument_id = "event-camera-2".to_owned();
+    assert_eq!(
+        validate_calibration_coverage(&qualified_calibration_profile(), &acquisition),
+        Err(CalibrationValidationError::InstrumentMismatch)
+    );
+}
+
+#[test]
+fn calibration_profile_rejects_firmware_profile_mismatch() {
+    let mut acquisition = acquisition_using_profile();
+    acquisition.firmware_profile_id = "fw-13".to_owned();
+    assert_eq!(
+        validate_calibration_coverage(&qualified_calibration_profile(), &acquisition),
+        Err(CalibrationValidationError::FirmwareProfileMismatch)
+    );
+}
+
+#[test]
+fn calibration_profile_rejects_optical_channel_mismatch() {
+    let mut acquisition = acquisition_using_profile();
+    acquisition.optical_channel_id = "channel-b".to_owned();
+    assert_eq!(
+        validate_calibration_coverage(&qualified_calibration_profile(), &acquisition),
+        Err(CalibrationValidationError::OpticalChannelMismatch)
+    );
+}
+
+#[test]
+fn calibration_profile_rejects_environment_profile_mismatch() {
+    let mut acquisition = acquisition_using_profile();
+    acquisition.environment_profile_id = "env-35c".to_owned();
+    assert_eq!(
+        validate_calibration_coverage(&qualified_calibration_profile(), &acquisition),
+        Err(CalibrationValidationError::EnvironmentProfileMismatch)
+    );
+}
+
+#[test]
+fn calibration_profile_rejects_a_different_calibration_receipt() {
+    let mut acquisition = acquisition_using_profile();
+    acquisition.calibration_id = "cal-8".to_owned();
+    assert_eq!(
+        validate_calibration_coverage(&qualified_calibration_profile(), &acquisition),
+        Err(CalibrationValidationError::CalibrationIdentityMismatch)
+    );
+}
+
+#[test]
+fn calibration_profile_rejects_acquisition_before_validity() {
+    let mut acquisition = acquisition_using_profile();
+    acquisition.start_ns = 99;
+    assert_eq!(
+        validate_calibration_coverage(&qualified_calibration_profile(), &acquisition),
+        Err(CalibrationValidationError::AcquisitionBeforeCalibrationValidity)
+    );
+}
+
+#[test]
+fn calibration_profile_rejects_acquisition_after_expiry() {
+    let mut acquisition = acquisition_using_profile();
+    acquisition.end_ns = 201;
+    assert_eq!(
+        validate_calibration_coverage(&qualified_calibration_profile(), &acquisition),
+        Err(CalibrationValidationError::AcquisitionAfterCalibrationExpiry)
+    );
+}
+
+#[test]
+fn calibration_validity_and_acquisition_intervals_are_half_open() {
+    let mut acquisition = acquisition_using_profile();
+    acquisition.start_ns = 100;
+    acquisition.end_ns = 200;
+    assert_eq!(
+        validate_calibration_coverage(&qualified_calibration_profile(), &acquisition),
+        Ok(())
+    );
+    acquisition.end_ns = acquisition.start_ns;
+    assert_eq!(
+        validate_calibration_coverage(&qualified_calibration_profile(), &acquisition),
+        Err(CalibrationValidationError::InvalidAcquisitionInterval)
+    );
+}
+
+#[test]
+fn calibration_profile_rejects_blank_identity_and_invalid_validity() {
+    let mut profile = qualified_calibration_profile();
+    profile.optical_channel_id = " ".to_owned();
+    assert_eq!(
+        validate_calibration_coverage(&profile, &acquisition_using_profile()),
+        Err(CalibrationValidationError::EmptyIdentity)
+    );
+
+    profile = qualified_calibration_profile();
+    profile.valid_until_ns = profile.valid_from_ns;
+    assert_eq!(
+        validate_calibration_coverage(&profile, &acquisition_using_profile()),
+        Err(CalibrationValidationError::InvalidCalibrationValidityInterval)
     );
 }
