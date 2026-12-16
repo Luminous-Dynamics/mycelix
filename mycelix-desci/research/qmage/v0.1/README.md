@@ -82,4 +82,4 @@ This profile does not execute DFT, MLIP, Phonopy, SSCHA, TDEP, or experiments. I
 
 These are deliberate boundaries. The profile establishes the evidence contract needed before those executors can report qualified results.
 
-See the [integration contract](../../../docs/architecture/QMAGE_MATERIALS_EVIDENCE_INTEGRATION.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md).
+See the [integration contract](../../../docs/architecture/QMAGE_MATERIALS_EVIDENCE_INTEGRATION.md), [benchmark protocol](BENCHMARK_PROTOCOL.md), and the [star-induced mode representation research specification](STAR_INDUCED_MODE_REPRESENTATIONS_RESEARCH.md).

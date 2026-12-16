@@ -31,6 +31,7 @@ validation listed in the repository README before release.
 - [Q-MAGE Materials Evidence integration](architecture/QMAGE_MATERIALS_EVIDENCE_INTEGRATION.md)
 - [Q-MAGE Materials Evidence Profile v0.1](../research/qmage/v0.1/README.md)
 - [Q-MAGE benchmark protocol](../research/qmage/v0.1/BENCHMARK_PROTOCOL.md)
+- [Star-induced mode representations and invariant algebra research specification](../research/qmage/v0.1/STAR_INDUCED_MODE_REPRESENTATIONS_RESEARCH.md)
 
 ## Refoundation implementation records
 
