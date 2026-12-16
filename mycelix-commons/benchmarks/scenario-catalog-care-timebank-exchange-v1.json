@@ -345,7 +345,7 @@
       "id": "CTB-EX-038",
       "title": "Exchange completion timestamp is in the future relative to its authoring action",
       "family": "temporal_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "CompletionTimeBoundedByActionTime",
       "release_gate": true
