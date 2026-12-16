@@ -433,3 +433,35 @@ Pinned browser reference: https://github.com/elerac/EventEllipsometer/commit/0bc
 Use this commit as the starting reproduction reference, not as an unqualified assertion that the repository will remain unchanged. Re-check and record the exact commit and all calibration/data hashes when the experiment is run.
 
 The inspected recursive upstream repository tree contained no repository-root `LICENSE`, `COPYING` or `NOTICE` file. The current research specification therefore treats the upstream implementation as a behavioral/reproducibility reference only: do not copy or redistribute its code into Mycelix unless its licensing terms are established or permission is obtained. Prefer an independent implementation from the published method and publicly documented behavior, with attribution and a clean-room implementation record. Dataset rights and source-code rights must be evaluated separately.
+
+## Initial Rust contract/oracle implementation
+
+A dependency-free Rust crate has been added inside the Mycelix workspace at:
+
+`mycelix-workspace/crates/photonic-observation/`
+
+This is an initial contract layer for E80/E81/E84, not a physical sensor simulator or estimator. It currently provides:
+
+- An explicitly idealized, asymmetric ON/OFF threshold-increment classifier. This helper is not a claim about full real-camera dynamics.
+- Timestamp quantization as a half-open interval, avoiding false exact-time semantics.
+- Explicit sensor availability, calibration identity, clock qualification and transport completeness states.
+- A no-event assessment that accepts negative evidence only when the sensor is active, calibration and clock are qualified, packet sequence continuity is asserted, and a source-side completeness watermark covers the full interval.
+- Event lineage validation across sensor epochs and pixels.
+
+### Global versus per-pixel event lineage
+
+A global source-event sequence and a pixel-local threshold predecessor sequence are different identities. Events from other pixels may legitimately interleave. Therefore:
+
+- The global source sequence must be strictly increasing.
+- If both events have source-assigned per-pixel sequence counters, those counters must be consecutive for threshold-predecessor use. A global sequence gap may be explained by interleaved events from other pixels.
+- If either per-pixel counter is unavailable, the conservative fallback requires strict global source-sequence adjacency.
+- Per-pixel counters must be assigned before transport. They must not be reconstructed from an incomplete host-side event list.
+- A sensor epoch change, pixel change, timestamp regression or unresolved sequence gap rejects the predecessor relationship.
+
+This distinguishes a pixel-local threshold reference from global transport completeness. Even where a particular pixel's predecessor pair remains valid, a transport gap still prevents treating the entire affected interval as complete no-event evidence.
+
+### Test status
+
+The crate contains 29 deterministic contract tests, including negative controls for refractory/saturated/unavailable sensor states, unknown calibration, uncertain clocks, transport gaps, insufficient source watermarks, timestamp quantization, per-pixel interleaving, sequence gaps and sensor restarts.
+
+The tests are authored but have not been compiled or run in this environment. The repository's latest observed Actions checks were all skipped; no CI pass is claimed. No Rust implementation of the marked point-process likelihood, full optical/sensor simulator, Mueller estimator, external data reproduction or hardware validation is included yet.
