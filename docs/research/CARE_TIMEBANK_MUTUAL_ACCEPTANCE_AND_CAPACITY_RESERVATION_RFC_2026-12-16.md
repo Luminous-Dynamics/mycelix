@@ -28,7 +28,7 @@ The current branch adds steps 1–3 and a query to determine whether both accept
 - hours and category;
 - UTC service start and end timestamps;
 - acceptance expiry, no later than service start;
-- exactly 32 bytes of terms digest.
+- exactly 32 bytes containing a client-computed digest of any external terms artifact shown to both participants. The integrity callback currently checks only its length; the on-record terms are independently bound by the proposal ActionHash.
 
 The proposal ActionHash is the canonical digest of the complete serialized proposal. Both acceptances reference that same ActionHash. Material changes require a new proposal and new receipts.
 
