@@ -6,10 +6,22 @@ from emit_environment_binding import (
     canonical_json,
     normalize_closure_metadata,
     sha256_reference,
+    validate_tool_policy_version,
 )
 
 
 class ClosureMetadataTests(unittest.TestCase):
+    def test_tool_policy_version_must_match_versioned_policy_document(self) -> None:
+        profile = {"toolPolicyVersion": "praxis-linux-admin-tool-policy@1.0.0"}
+        policy = {"policyId": "praxis-linux-admin-tool-policy", "version": "1.0.0"}
+        validate_tool_policy_version(profile, policy)
+
+    def test_tool_policy_version_drift_is_rejected(self) -> None:
+        profile = {"toolPolicyVersion": "praxis-linux-admin-tool-policy@0.9.0"}
+        policy = {"policyId": "praxis-linux-admin-tool-policy", "version": "1.0.0"}
+        with self.assertRaises(ValueError):
+            validate_tool_policy_version(profile, policy)
+
     def test_v1_map_ignores_store_dir_and_sorts_records(self) -> None:
         value = {
             "storeDir": "/nix/store",
