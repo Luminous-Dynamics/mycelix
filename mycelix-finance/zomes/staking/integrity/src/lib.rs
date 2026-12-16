@@ -22,6 +22,8 @@ const MAX_ID_LEN: usize = 256;
 const MAX_PURPOSE_LEN: usize = 1024;
 /// Maximum size for serialized slashing evidence (64KB)
 const MAX_EVIDENCE_BYTES: usize = 65536;
+const STAKE_UNBONDING_PERIOD_MICROS: i64 = 21 * 24 * 60 * 60 * 1_000_000;
+const STAKE_UNBONDING_CLOCK_TOLERANCE_MICROS: i64 = 60 * 1_000_000;
 
 /// Collateral Stake Position
 ///
@@ -76,6 +78,8 @@ impl StakeStatus {
                 | (StakeStatus::Active, StakeStatus::Slashed)
                 | (StakeStatus::Active, StakeStatus::Jailed)
                 | (StakeStatus::Unbonding, StakeStatus::Withdrawn)
+                | (StakeStatus::Unbonding, StakeStatus::Slashed)
+                | (StakeStatus::Unbonding, StakeStatus::Jailed)
                 | (StakeStatus::Slashed, StakeStatus::Unbonding)
                 | (StakeStatus::Slashed, StakeStatus::Jailed)
         )
@@ -498,39 +502,198 @@ fn validate_create_stake(
     Ok(ValidateCallbackResult::Valid)
 }
 
-/// Validate stake update — enforces status transition rules
+/// Validate stake update terms against the exact predecessor.
+///
+/// This pure helper is intentionally separate from host-backed predecessor
+/// resolution so the policy matrix can be unit-tested without an HDI host.
+fn validate_stake_update_terms(
+    original_author: &AgentPubKey,
+    update_author: &AgentPubKey,
+    update_timestamp: &Timestamp,
+    original: &CollateralStake,
+    updated: &CollateralStake,
+) -> ValidateCallbackResult {
+    let owner_controlled = matches!(
+        (&original.status, &updated.status),
+        (StakeStatus::Active, StakeStatus::Active)
+            | (StakeStatus::Active, StakeStatus::Unbonding)
+            | (StakeStatus::Unbonding, StakeStatus::Withdrawn)
+    );
+    if owner_controlled && original_author != update_author {
+        return ValidateCallbackResult::Invalid(
+            "Owner-controlled stake updates must be authored by the original staker".into(),
+        );
+    }
+
+    // Identity and provenance are immutable across all stake updates.
+    if original.id != updated.id
+        || original.staker_did != updated.staker_did
+        || original.staked_at != updated.staked_at
+    {
+        return ValidateCallbackResult::Invalid(
+            "Stake identity and staked_at are immutable across updates".into(),
+        );
+    }
+    if original.pending_rewards != updated.pending_rewards
+        || original.last_reward_claim != updated.last_reward_claim
+    {
+        return ValidateCallbackResult::Invalid(
+            "Reward accounting fields require a separate authorized update protocol".into(),
+        );
+    }
+
+    // Status changes are evaluated only against the exact validated predecessor.
+    if original.status != updated.status && !original.status.can_transition_to(&updated.status) {
+        return ValidateCallbackResult::Invalid(format!(
+            "Invalid status transition: {:?} -> {:?}",
+            original.status, updated.status
+        ));
+    }
+
+    // AC-145 will introduce an addressable governance authorization proof for
+    // post-slash mutations. Until then, never permit status escalation from Slashed.
+    if original.status == StakeStatus::Slashed && original.status != updated.status {
+        return ValidateCallbackResult::Invalid(
+            "Slashed stakes require explicit governance authorization for further status transitions".into(),
+        );
+    }
+
+    let collateral_terminalization = matches!(
+        (&original.status, &updated.status),
+        (StakeStatus::Active, StakeStatus::Slashed | StakeStatus::Jailed)
+            | (StakeStatus::Unbonding, StakeStatus::Slashed | StakeStatus::Jailed)
+            | (StakeStatus::Unbonding, StakeStatus::Withdrawn)
+    );
+    if collateral_terminalization {
+        if updated.sap_amount != 0 {
+            return ValidateCallbackResult::Invalid(
+                "Terminal stake update must set sap_amount to zero".into(),
+            );
+        }
+    } else if original.sap_amount != updated.sap_amount {
+        return ValidateCallbackResult::Invalid(
+            "Stake sap_amount is immutable except for documented terminalization".into(),
+        );
+    }
+
+    let active_to_unbonding = matches!(
+        (&original.status, &updated.status),
+        (StakeStatus::Active, StakeStatus::Unbonding)
+    );
+    if active_to_unbonding {
+        if original.unbonding_until.is_some() {
+            return ValidateCallbackResult::Invalid(
+                "Active stake already has an unbonding deadline".into(),
+            );
+        }
+        let Some(deadline) = updated.unbonding_until.as_ref() else {
+            return ValidateCallbackResult::Invalid(
+                "Active -> Unbonding must initialize an unbonding deadline".into(),
+            );
+        };
+        // Coordinator computes the 21-day deadline immediately before update_entry.
+        // Allow at most 60 seconds of host timestamp skew between those operations.
+        let minimum_deadline = update_timestamp
+            .as_micros()
+            .saturating_add(STAKE_UNBONDING_PERIOD_MICROS - STAKE_UNBONDING_CLOCK_TOLERANCE_MICROS);
+        if deadline.as_micros() < minimum_deadline {
+            return ValidateCallbackResult::Invalid(
+                "Unbonding deadline must preserve the 21-day period".into(),
+            );
+        }
+    } else if matches!(
+        (&original.status, &updated.status),
+        (StakeStatus::Unbonding, StakeStatus::Withdrawn)
+    ) {
+        let Some(deadline) = original.unbonding_until.as_ref() else {
+            return ValidateCallbackResult::Invalid(
+                "Cannot withdraw a stake without an unbonding deadline".into(),
+            );
+        };
+        if update_timestamp.as_micros() < deadline.as_micros() {
+            return ValidateCallbackResult::Invalid(
+                "Cannot withdraw before the unbonding deadline".into(),
+            );
+        }
+        if updated.unbonding_until != original.unbonding_until {
+            return ValidateCallbackResult::Invalid(
+                "Withdrawal must preserve the original unbonding deadline".into(),
+            );
+        }
+    } else if original.unbonding_until != updated.unbonding_until {
+        return ValidateCallbackResult::Invalid(
+            "Stake unbonding_until may only change on Active -> Unbonding".into(),
+        );
+    }
+
+    let active_refresh = matches!(
+        (&original.status, &updated.status),
+        (StakeStatus::Active, StakeStatus::Active)
+    );
+    if !active_refresh
+        && (original.mycel_score != updated.mycel_score
+            || original.stake_weight != updated.stake_weight)
+    {
+        return ValidateCallbackResult::Invalid(
+            "MYCEL and stake weight are immutable outside Active refresh".into(),
+        );
+    }
+    if !updated.mycel_score.is_finite()
+        || updated.mycel_score < 0.0
+        || updated.mycel_score > 1.0
+    {
+        return ValidateCallbackResult::Invalid(
+            "MYCEL score must be a finite number in [0.0, 1.0]".into(),
+        );
+    }
+    if !updated.stake_weight.is_finite()
+        || updated.stake_weight < 1.0
+        || updated.stake_weight > 2.0
+    {
+        return ValidateCallbackResult::Invalid(
+            "Stake weight must be in [1.0, 2.0]".into(),
+        );
+    }
+    if (updated.stake_weight - (1.0 + updated.mycel_score)).abs() > 0.001 {
+        return ValidateCallbackResult::Invalid(
+            "Stake weight must equal 1.0 + mycel_score".into(),
+        );
+    }
+
+    ValidateCallbackResult::Valid
+}
+
+/// Resolve the exact valid predecessor and validate the proposed stake update.
+///
+/// must_get_valid_record errors are deliberately propagated as validation
+/// dependencies. Decode failures and wrong entry types are explicit errors;
+/// none may fall through to Valid.
 fn validate_update_stake(
     action: Update,
     stake: CollateralStake,
 ) -> ExternResult<ValidateCallbackResult> {
-    // Validate MYCEL score range — is_finite rejects NaN/Infinity
-    if !stake.mycel_score.is_finite() || stake.mycel_score < 0.0 || stake.mycel_score > 1.0 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "MYCEL score must be a finite number in [0.0, 1.0]".into(),
-        ));
-    }
+    let original_record = must_get_valid_record(action.original_action_address.clone())?;
+    let original = original_record
+        .entry()
+        .to_app_option::<CollateralStake>()
+        .map_err(|e| {
+            wasm_error!(WasmErrorInner::Guest(format!(
+                "Failed to decode original CollateralStake predecessor: {e:?}"
+            )))
+        })?
+        .ok_or_else(|| {
+            wasm_error!(WasmErrorInner::Guest(
+                "Original staking update predecessor is not a CollateralStake entry".into()
+            ))
+        })?;
 
-    // Validate stake weight range
-    if !stake.stake_weight.is_finite() || stake.stake_weight < 1.0 || stake.stake_weight > 2.0 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Stake weight must be in [1.0, 2.0]".into(),
-        ));
-    }
-
-    // Enforce status transition rules via original entry comparison
-    if let Ok(original_record) = must_get_valid_record(action.original_action_address) {
-        if let Ok(Some(original)) = original_record.entry().to_app_option::<CollateralStake>() {
-            if original.status != stake.status && !original.status.can_transition_to(&stake.status)
-            {
-                return Ok(ValidateCallbackResult::Invalid(format!(
-                    "Invalid status transition: {:?} → {:?}",
-                    original.status, stake.status
-                )));
-            }
-        }
-    }
-
-    Ok(ValidateCallbackResult::Valid)
+    Ok(validate_stake_update_terms(
+        original_record.action().author(),
+        &action.author,
+        &action.timestamp,
+        &original,
+        &stake,
+    ))
 }
 
 /// Validate slashing event
@@ -929,18 +1092,150 @@ mod tests {
 
     #[test]
     fn test_stake_update_rejects_nan() {
-        let mut stake = valid_stake();
-        stake.mycel_score = f32::NAN;
-        let result = validate_update_stake(make_update(), stake).unwrap();
+        let original = valid_stake();
+        let mut updated = original.clone();
+        updated.mycel_score = f32::NAN;
+        let action = make_update();
+        let result = validate_stake_update_terms(
+            &action.author, &action.author, &action.timestamp, &original, &updated,
+        );
         assert!(matches!(result, ValidateCallbackResult::Invalid(_)));
     }
 
     #[test]
     fn test_stake_update_rejects_infinity_weight() {
-        let mut stake = valid_stake();
-        stake.stake_weight = f32::INFINITY;
-        let result = validate_update_stake(make_update(), stake).unwrap();
+        let original = valid_stake();
+        let mut updated = original.clone();
+        updated.stake_weight = f32::INFINITY;
+        let action = make_update();
+        let result = validate_stake_update_terms(
+            &action.author, &action.author, &action.timestamp, &original, &updated,
+        );
         assert!(matches!(result, ValidateCallbackResult::Invalid(_)));
+    }
+
+    #[test]
+    fn test_stake_active_refresh_rejects_cross_agent_author() {
+        let original = valid_stake();
+        let mut updated = original.clone();
+        updated.mycel_score = 0.8;
+        updated.stake_weight = 1.8;
+        let action = make_update();
+        let other_author = AgentPubKey::from_raw_36(vec![1; 36]);
+        let result = validate_stake_update_terms(
+            &action.author, &other_author, &action.timestamp, &original, &updated,
+        );
+        assert!(matches!(result, ValidateCallbackResult::Invalid(message)
+            if message.contains("original staker")));
+    }
+
+    #[test]
+    fn test_stake_identity_and_collateral_are_immutable() {
+        let original = valid_stake();
+        let action = make_update();
+        let mut changed = original.clone();
+        changed.id.push_str("-forged");
+        assert!(matches!(
+            validate_stake_update_terms(&action.author, &action.author, &action.timestamp, &original, &changed),
+            ValidateCallbackResult::Invalid(_)
+        ));
+
+        let mut changed = original.clone();
+        changed.staker_did = "did:mycelix:other".into();
+        assert!(matches!(
+            validate_stake_update_terms(&action.author, &action.author, &action.timestamp, &original, &changed),
+            ValidateCallbackResult::Invalid(_)
+        ));
+
+        let mut changed = original.clone();
+        changed.sap_amount += 1;
+        assert!(matches!(
+            validate_stake_update_terms(&action.author, &action.author, &action.timestamp, &original, &changed),
+            ValidateCallbackResult::Invalid(_)
+        ));
+    }
+
+    #[test]
+    fn test_active_to_unbonding_requires_21_day_deadline() {
+        let original = valid_stake();
+        let action = make_update();
+        let mut updated = original.clone();
+        updated.status = StakeStatus::Unbonding;
+        updated.unbonding_until = Some(ts(
+            action.timestamp.as_micros()
+                + STAKE_UNBONDING_PERIOD_MICROS
+                - STAKE_UNBONDING_CLOCK_TOLERANCE_MICROS,
+        ));
+        assert!(matches!(
+            validate_stake_update_terms(&action.author, &action.author, &action.timestamp, &original, &updated),
+            ValidateCallbackResult::Valid
+        ));
+
+        updated.unbonding_until = Some(ts(action.timestamp.as_micros() + 1_000_000));
+        assert!(matches!(
+            validate_stake_update_terms(&action.author, &action.author, &action.timestamp, &original, &updated),
+            ValidateCallbackResult::Invalid(message) if message.contains("21-day")
+        ));
+    }
+
+    #[test]
+    fn test_withdrawal_requires_deadline_and_mature_timestamp() {
+        let mut original = valid_stake();
+        original.status = StakeStatus::Unbonding;
+        original.unbonding_until = Some(ts(3_000_000));
+        let mut updated = original.clone();
+        updated.status = StakeStatus::Withdrawn;
+        updated.sap_amount = 0;
+        let action = make_update();
+
+        assert!(matches!(
+            validate_stake_update_terms(&action.author, &action.author, &ts(2_999_999), &original, &updated),
+            ValidateCallbackResult::Invalid(message) if message.contains("before the unbonding deadline")
+        ));
+        assert!(matches!(
+            validate_stake_update_terms(&action.author, &action.author, &ts(3_000_000), &original, &updated),
+            ValidateCallbackResult::Valid
+        ));
+        updated.sap_amount = 1;
+        assert!(matches!(
+            validate_stake_update_terms(&action.author, &action.author, &ts(3_000_000), &original, &updated),
+            ValidateCallbackResult::Invalid(message) if message.contains("sap_amount")
+        ));
+    }
+
+    #[test]
+    fn test_unbonding_stake_can_be_slashed_or_jailed_by_governance_path() {
+        let mut original = valid_stake();
+        original.status = StakeStatus::Unbonding;
+        original.unbonding_until = Some(ts(30_000_000));
+        let action = make_update();
+
+        for terminal in [StakeStatus::Slashed, StakeStatus::Jailed] {
+            let mut updated = original.clone();
+            updated.status = terminal;
+            updated.sap_amount = 0;
+            assert!(matches!(
+                validate_stake_update_terms(
+                    &action.author,
+                    &AgentPubKey::from_raw_36(vec![1; 36]),
+                    &action.timestamp,
+                    &original,
+                    &updated,
+                ),
+                ValidateCallbackResult::Valid
+            ));
+            updated.sap_amount = 1;
+            assert!(matches!(
+                validate_stake_update_terms(
+                    &action.author,
+                    &AgentPubKey::from_raw_36(vec![1; 36]),
+                    &action.timestamp,
+                    &original,
+                    &updated,
+                ),
+                ValidateCallbackResult::Invalid(message) if message.contains("sap_amount")
+            ));
+        }
     }
 
     // ---- Escrow: release condition float validation ----
@@ -1085,6 +1380,8 @@ mod tests {
         assert!(Active.can_transition_to(&Slashed));
         assert!(Active.can_transition_to(&Jailed));
         assert!(Unbonding.can_transition_to(&Withdrawn));
+        assert!(Unbonding.can_transition_to(&Slashed));
+        assert!(Unbonding.can_transition_to(&Jailed));
         assert!(Slashed.can_transition_to(&Unbonding));
         assert!(Slashed.can_transition_to(&Jailed));
     }
