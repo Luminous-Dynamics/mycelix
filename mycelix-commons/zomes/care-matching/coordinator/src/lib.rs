@@ -1360,6 +1360,4 @@ mod tests {
         assert!(is_requester(&agent_b(), &request));
         assert!(!is_requester(&agent_a(), &request));
     }
-
-
 }
