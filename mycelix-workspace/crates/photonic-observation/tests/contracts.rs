@@ -3,9 +3,10 @@ use photonic_observation::{
     ClockState, EventRecord, IdealThresholds, LineageError, LogIntensitySample, NoEventAssessment,
     NoEventRejection, ObservationWindow, Polarity, RateMatchConfig, RateMatchError, SensorState,
     ThresholdClassification, ThresholdError, TimestampBin, TimestampError, TimestampRelation,
-    TransportEvidence, VirtualEventError, compare_rate_matched, uniform_frame_sample_indices,
+    TransportEvidence, VirtualEventError, compare_rate_matched, simulate_first_order_sensor,
+    time_constant_ns_from_corner_hz, uniform_frame_sample_indices,
     uniform_frame_sample_indices_by_time, validate_calibration_coverage, validate_predecessor,
-    virtual_eventize, simulate_first_order_sensor, time_constant_ns_from_corner_hz,
+    virtual_eventize,
 };
 
 fn complete_empty_window() -> ObservationWindow {
@@ -992,7 +993,6 @@ fn calibration_profile_rejects_malformed_evidence_digest() {
     );
 }
 
-
 fn sensor_trace() -> [LogIntensitySample; 6] {
     [
         LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
@@ -1015,10 +1015,22 @@ fn ideal_sensor_profile() -> FirstOrderSensorProfile {
 #[test]
 fn zero_dynamics_profile_matches_ideal_threshold_events() {
     let trace = [
-        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
-        LogIntensitySample { timestamp_ns: 1, log_intensity: 0.2 },
-        LogIntensitySample { timestamp_ns: 2, log_intensity: 0.1 },
-        LogIntensitySample { timestamp_ns: 3, log_intensity: 0.0 },
+        LogIntensitySample {
+            timestamp_ns: 0,
+            log_intensity: 0.0,
+        },
+        LogIntensitySample {
+            timestamp_ns: 1,
+            log_intensity: 0.2,
+        },
+        LogIntensitySample {
+            timestamp_ns: 2,
+            log_intensity: 0.1,
+        },
+        LogIntensitySample {
+            timestamp_ns: 3,
+            log_intensity: 0.0,
+        },
     ];
     let result = simulate_first_order_sensor(
         &trace,
@@ -1038,10 +1050,22 @@ fn zero_dynamics_profile_matches_ideal_threshold_events() {
 #[test]
 fn first_order_low_pass_delays_threshold_crossing() {
     let trace = [
-        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
-        LogIntensitySample { timestamp_ns: 1, log_intensity: 0.2 },
-        LogIntensitySample { timestamp_ns: 2, log_intensity: 0.2 },
-        LogIntensitySample { timestamp_ns: 3, log_intensity: 0.2 },
+        LogIntensitySample {
+            timestamp_ns: 0,
+            log_intensity: 0.0,
+        },
+        LogIntensitySample {
+            timestamp_ns: 1,
+            log_intensity: 0.2,
+        },
+        LogIntensitySample {
+            timestamp_ns: 2,
+            log_intensity: 0.2,
+        },
+        LogIntensitySample {
+            timestamp_ns: 3,
+            log_intensity: 0.2,
+        },
     ];
     let result = simulate_first_order_sensor(
         &trace,
@@ -1113,8 +1137,14 @@ fn first_order_sensor_rejects_invalid_time_constant_and_bad_trace_time() {
     );
 
     let bad_trace = [
-        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
-        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.2 },
+        LogIntensitySample {
+            timestamp_ns: 0,
+            log_intensity: 0.0,
+        },
+        LogIntensitySample {
+            timestamp_ns: 0,
+            log_intensity: 0.2,
+        },
     ];
     assert_eq!(
         simulate_first_order_sensor(
@@ -1129,8 +1159,14 @@ fn first_order_sensor_rejects_invalid_time_constant_and_bad_trace_time() {
 #[test]
 fn first_order_sensor_rejects_under_sampled_multiple_threshold_crossings() {
     let trace = [
-        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
-        LogIntensitySample { timestamp_ns: 1, log_intensity: 0.5 },
+        LogIntensitySample {
+            timestamp_ns: 0,
+            log_intensity: 0.0,
+        },
+        LogIntensitySample {
+            timestamp_ns: 1,
+            log_intensity: 0.5,
+        },
     ];
     assert_eq!(
         simulate_first_order_sensor(
