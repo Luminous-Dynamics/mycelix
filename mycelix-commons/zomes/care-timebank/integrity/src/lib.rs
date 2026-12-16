@@ -444,9 +444,7 @@ fn validate_offer_index_link(
 
     let (anchor, require_active) = match rule {
         OfferIndexRule::Agent => (format!("agent_offers:{}", offer.provider), false),
-        OfferIndexRule::Category => {
-            (format!("cat_offers:{}", offer.category.anchor_key()), false)
-        }
+        OfferIndexRule::Category => (format!("cat_offers:{}", offer.category.anchor_key()), false)
         OfferIndexRule::Active => ("all_active_offers".to_string(), true),
     };
     let expected_hash = hash_entry(&EntryTypes::Anchor(Anchor(anchor)))?;
@@ -503,9 +501,10 @@ fn validate_request_index_link(
 
     let (anchor, require_open) = match rule {
         RequestIndexRule::Agent => (format!("agent_requests:{}", request.requester), false),
-        RequestIndexRule::Category => {
-            (format!("cat_requests:{}", request.category.anchor_key()), false)
-        }
+        RequestIndexRule::Category => (
+            format!("cat_requests:{}", request.category.anchor_key()),
+            false,
+        )
         RequestIndexRule::Open => ("all_open_requests".to_string(), true),
     };
     let expected_hash = hash_entry(&EntryTypes::Anchor(Anchor(anchor)))?;
@@ -2045,12 +2044,12 @@ mod tests {
         );
     }
 
-
     #[test]
     fn listing_link_accepts_owner_bound_matching_index() {
-        let expected: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(
-            format!("agent_offers:{}", agent_a()),
-        )))
+        let expected: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(format!(
+            "agent_offers:{}",
+            agent_a()
+        ))))
         .unwrap()
         .into();
         assert_valid(Ok(validate_listing_link_fields(
@@ -2066,9 +2065,10 @@ mod tests {
 
     #[test]
     fn listing_link_rejects_foreign_link_author() {
-        let expected: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(
-            format!("agent_offers:{}", agent_a()),
-        )))
+        let expected: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(format!(
+            "agent_offers:{}",
+            agent_a()
+        ))))
         .unwrap()
         .into();
         assert_invalid(
@@ -2113,11 +2113,10 @@ mod tests {
 
     #[test]
     fn active_and_open_indexes_reject_inactive_or_closed_targets() {
-        let expected: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(
-            "all_active_offers".to_string(),
-        )))
-        .unwrap()
-        .into();
+        let expected: AnyLinkableHash =
+            hash_entry(&EntryTypes::Anchor(Anchor("all_active_offers".to_string())))
+                .unwrap()
+                .into();
         assert_invalid(
             Ok(validate_listing_link_fields(
                 "AllActiveOffers",
@@ -2152,11 +2151,10 @@ mod tests {
 
     #[test]
     fn request_open_index_rejects_closed_listing() {
-        let expected: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(
-            "all_open_requests".to_string(),
-        )))
-        .unwrap()
-        .into();
+        let expected: AnyLinkableHash =
+            hash_entry(&EntryTypes::Anchor(Anchor("all_open_requests".to_string())))
+                .unwrap()
+                .into();
         assert_invalid(
             Ok(validate_listing_link_fields(
                 "AllOpenRequests",
