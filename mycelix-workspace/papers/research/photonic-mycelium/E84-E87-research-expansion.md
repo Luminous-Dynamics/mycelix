@@ -472,3 +472,17 @@ an isolated package so a focused test does not require resolving the entire
 Holochain/application workspace graph. A path-filtered format/test workflow is
 provided for eligible future events. No workflow result has been observed for
 the current draft head.
+
+### Contract trust boundary
+
+The Rust predicate evaluates the supplied observation states; it does not
+authenticate the sensor, verify calibration signatures, attest source-side
+counters or prove that hardware telemetry is truthful. A non-empty calibration
+identifier is a reference, not cryptographic evidence. An independent evidence
+custody/verifier path must qualify the source records before an interval is
+presented to the contract as complete. Sensor and transport states must describe
+the entire half-open interval.
+
+The focused Actions workflow is present in the research branch, but no result is
+claimed for the current draft head. The package tests still require a real
+Rust-format and test execution before any implementation pass can be recorded.
