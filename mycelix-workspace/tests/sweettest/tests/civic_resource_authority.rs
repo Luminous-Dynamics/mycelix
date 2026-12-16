@@ -126,64 +126,6 @@ async fn issue_synthetic_peer_attestation(issuer: &TestAgent, subject: &TestAgen
         .await;
 }
 
-async fn assert_proposal_gate_precondition(agent: &TestAgent) {
-    // Check the actual Identity-issued 8D profile and the cross-cluster Civic
-    // bridge route. This prevents a tier-gate failure from being misread as
-    // a request-author / provider-author mismatch.
-    let identity_credential: serde_json::Value = agent
-        .call_zome_fn_on_role(
-            "identity",
-            "identity_bridge",
-            "issue_sovereign_credential",
-            did(agent),
-        )
-        .await;
-
-    let tier = identity_credential
-        .get("tier")
-        .and_then(serde_json::Value::as_str)
-        .unwrap_or("unknown");
-    let d0 = identity_credential
-        .pointer("/profile/epistemic_integrity")
-        .and_then(serde_json::Value::as_f64)
-        .unwrap_or(-1.0);
-
-    assert!(
-        matches!(tier, "Participant" | "Citizen" | "Steward" | "Guardian"),
-        "synthetic test bootstrap did not reach Participant: tier={tier}, credential={identity_credential}"
-    );
-    assert!(
-        d0 >= 0.25,
-        "proposal gate requires the basic identity dimension; got {d0}, credential={identity_credential}"
-    );
-
-    let civic_bridge_credential: serde_json::Value = agent
-        .call_zome_fn_on_role(
-            "civic",
-            "civic_bridge",
-            "get_sovereign_credential",
-            did(agent),
-        )
-        .await;
-
-    let bridge_tier = civic_bridge_credential
-        .get("tier")
-        .and_then(serde_json::Value::as_str)
-        .unwrap_or("unknown");
-    assert!(
-        matches!(bridge_tier, "Participant" | "Citizen" | "Steward" | "Guardian"),
-        "Civic bridge did not return a Participant+ credential: {civic_bridge_credential}"
-    );
-    let bridge_d0 = civic_bridge_credential
-        .pointer("/profile/epistemic_integrity")
-        .and_then(serde_json::Value::as_f64)
-        .unwrap_or(-1.0);
-    assert!(
-        bridge_d0 >= 0.25,
-        "Civic bridge credential does not satisfy proposal identity dimension: {civic_bridge_credential}"
-    );
-}
-
 fn decode_request(record: &Record) -> ResourceRequest {
     record
         .entry()
@@ -288,27 +230,38 @@ async fn provider_fulfillment_is_peer_visible_without_rewriting_request_author()
         .await
         .expect("Identity DHTs must converge before testing Civic gates");
 
-    assert_proposal_gate_precondition(requester).await;
-    assert_proposal_gate_precondition(provider).await;
-
-    // POSITIVE CONTROL: provider B authors and fulfills its own request.
-    let own_resource: Record = provider
-        .call_zome_fn_on_role(
+    // POSITIVE CONTROL: provider B must first pass the real Civic bridge
+    // proposal gate and fulfill its own request. If this fails, the run is
+    // blocked at eligibility/setup and is not evidence of an author mismatch.
+    let own_resource_result: Result<Record, _> = provider
+        .call_zome_fn_on_role_fallible(
             "civic",
             "emergency_resources",
             "register_resource",
             register_resource_input("resource-provider-own"),
         )
         .await;
+    assert!(
+        own_resource_result.is_ok(),
+        "provider Civic proposal-gate/resource positive control failed; do not interpret as author-binding evidence: {:?}",
+        own_resource_result.as_ref().err()
+    );
+    let own_resource = own_resource_result.expect("checked provider resource result");
     let own_disaster = ActionHash::from_raw_36(vec![0x11; 36]);
-    let own_request: Record = provider
-        .call_zome_fn_on_role(
+    let own_request_result: Result<Record, _> = provider
+        .call_zome_fn_on_role_fallible(
             "civic",
             "emergency_resources",
             "request_resource",
             request_resource_input(own_disaster.clone(), "positive-control zone"),
         )
         .await;
+    assert!(
+        own_request_result.is_ok(),
+        "provider basic Civic request precondition failed: {:?}",
+        own_request_result.as_ref().err()
+    );
+    let own_request = own_request_result.expect("checked provider request result");
     let own_fulfillment: Result<Record, _> = provider
         .call_zome_fn_on_role_fallible(
             "civic",
@@ -342,24 +295,38 @@ async fn provider_fulfillment_is_peer_visible_without_rewriting_request_author()
 
     // CROSS-AUTHOR CASE: provider B has a second resource, while requester A
     // remains the author of the request that B is asked to fulfill.
-    let provider_resource: Record = provider
-        .call_zome_fn_on_role(
+    let provider_resource_result: Result<Record, _> = provider
+        .call_zome_fn_on_role_fallible(
             "civic",
             "emergency_resources",
             "register_resource",
             register_resource_input("resource-provider-for-requester"),
         )
         .await;
+    assert!(
+        provider_resource_result.is_ok(),
+        "provider resource precondition failed before cross-author case: {:?}",
+        provider_resource_result.as_ref().err()
+    );
+    let provider_resource =
+        provider_resource_result.expect("checked cross-author provider resource result");
 
     let requester_disaster = ActionHash::from_raw_36(vec![0x22; 36]);
-    let requester_request: Record = requester
-        .call_zome_fn_on_role(
+    let requester_request_result: Result<Record, _> = requester
+        .call_zome_fn_on_role_fallible(
             "civic",
             "emergency_resources",
             "request_resource",
             request_resource_input(requester_disaster.clone(), "cross-author test zone"),
         )
         .await;
+    assert!(
+        requester_request_result.is_ok(),
+        "requester basic Civic gate failed; this is an eligibility precondition, not a provider-author result: {:?}",
+        requester_request_result.as_ref().err()
+    );
+    let requester_request =
+        requester_request_result.expect("checked original requester request result");
 
     // Ensure the provider can retrieve the exact request before attempting
     // fulfillment; a missing peer record is a synchronization/setup failure.
