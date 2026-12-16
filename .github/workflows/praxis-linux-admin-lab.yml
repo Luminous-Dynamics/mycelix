@@ -16,7 +16,7 @@ permissions:
 jobs:
   validate-linux-admin-lab:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: mycelix-workspace/mycelix-praxis/pilot-labs/linux-admin
@@ -47,6 +47,9 @@ jobs:
 
       - name: Build disposable Linux administration VM
         run: nix build .#linux-admin-vm --no-link --print-build-logs
+
+      - name: Boot guest and verify fault diagnosis, repair and runtime controls
+        run: nix build .#checks.x86_64-linux.linux-admin-runtime --no-link --print-build-logs
 
       - name: Emit environment binding from the actual Nix closure
         run: python3 scripts/emit_environment_binding.py > "$RUNNER_TEMP/praxis-linux-admin-environment-binding.json"
