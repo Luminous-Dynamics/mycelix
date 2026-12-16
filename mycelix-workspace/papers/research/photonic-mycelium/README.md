@@ -28,7 +28,7 @@ All performance targets are proposed gates until supported by independent measur
 The first dependency-free Rust contract/oracle is in the same repository workspace:
 
 - [photonic-observation crate](../../../crates/photonic-observation/)
-- 75 deterministic contract tests passed focused CI on current branch head `5424a95afe0321ac2f3e2b74bea31e26cf47eaa0`; Rust formatting passed and all 75 tests passed, with no failures. [Run 49768693959](https://github.com/Luminous-Dynamics/mycelix/actions/runs/49768693959).
+- 75 deterministic contract tests passed focused CI on current branch head `2c1f2cd63a5d0f4175c448914bb890b841321658`; Rust formatting passed and all 75 tests passed, with no failures. [Run 49769138896](https://github.com/Luminous-Dynamics/mycelix/actions/runs/49769138896).
 - Suggested focused command: `cd mycelix-workspace/crates/photonic-observation && cargo test --offline`
 
 The prototype covers qualified no-event intervals, explicit sensor/calibration/clock/transport states, interval-aware timestamp lineage, virtual log-intensity eventization, an equal-update scalar event/frame comparator with timestamp-uniform frame selection, instrument-bound calibration validity and manifest/standard-capture digest binding, first-order sensor response with explicit refractory policies, and non-compensatory per-pixel ON/OFF calibration adequacy. It is not a physical camera simulator, point-process estimator, Mueller solver, cryptographic verifier, or hardware result.
