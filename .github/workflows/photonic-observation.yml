@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: mycelix-workspace
+        working-directory: mycelix-workspace/crates/photonic-observation
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,7 +35,7 @@ jobs:
           components: rustfmt
 
       - name: Check formatting
-        run: cargo fmt --manifest-path crates/photonic-observation/Cargo.toml -- --check
+        run: cargo fmt -- --check
 
       - name: Run deterministic observation-contract tests
-        run: cargo test --manifest-path crates/photonic-observation/Cargo.toml --offline
+        run: cargo test --offline
