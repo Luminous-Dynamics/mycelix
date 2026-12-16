@@ -10,7 +10,9 @@
 //! caller-supplied key; it does not establish that key's authority or
 //! independence. Credential issuance remains a separate, held boundary.
 
-use crate::capability_assurance::{AssessmentOutcome, EvidenceKind, EvidenceManifest};
+use crate::capability_assurance::{
+    AssessmentOutcome, EvidenceKind, EvidenceManifest, EvidenceStorageScope,
+};
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use serde::{Deserialize, Serialize};
@@ -554,15 +556,26 @@ impl PraxisAttemptReceiptV1 {
                 "attempt receipt environment binding differs from the evidence manifest".into(),
             );
         }
-        if self.receipt_status == ReceiptStatus::Invalidated
-            && !matches!(
+        if self.receipt_status == ReceiptStatus::Invalidated {
+            if !matches!(
                 manifest.decision.outcome,
                 AssessmentOutcome::Invalidated | AssessmentOutcome::InsufficientEvidence
-            )
-        {
-            return Err(
-                "an invalidated host attempt cannot support a positive assessment outcome".into(),
-            );
+            ) {
+                return Err(
+                    "an invalidated host attempt cannot support a positive assessment outcome"
+                        .into(),
+                );
+            }
+            if manifest.criterion_results.iter().any(|result| {
+                !matches!(
+                    result.outcome,
+                    AssessmentOutcome::Invalidated | AssessmentOutcome::InsufficientEvidence
+                )
+            }) {
+                return Err(
+                    "an invalidated host attempt cannot contain graded criterion results".into(),
+                );
+            }
         }
 
         let matching_artifacts: Vec<_> = manifest
@@ -579,6 +592,9 @@ impl PraxisAttemptReceiptV1 {
         let receipt_artifact = matching_artifacts[0];
         if receipt_artifact.kind != EvidenceKind::EnvironmentRecord {
             return Err("attempt receipt must be referenced as an environment record".into());
+        }
+        if receipt_artifact.storage_scope != EvidenceStorageScope::IndependentCustodian {
+            return Err("attempt receipt must be stored under independent custodian control".into());
         }
         if receipt_artifact.digest != sha256_reference(receipt_bytes) {
             return Err(
@@ -1184,6 +1200,33 @@ mod tests {
     }
 
     #[test]
+    fn manifest_binding_rejects_receipt_without_independent_custody() {
+        let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let contract = contract_fixture();
+        let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
+        let receipt_artifact = manifest
+            .artifacts
+            .iter_mut()
+            .find(|artifact| artifact.id == "attempt-receipt")
+            .unwrap();
+        receipt_artifact.storage_scope = EvidenceStorageScope::LearnerPrivate;
+        assert!(
+            value
+                .verify_against_manifest(
+                    &manifest,
+                    &contract,
+                    "attempt-receipt",
+                    &receipt_bytes,
+                    "pilot-supervisor-key-v1",
+                    &signing_key.verifying_key(),
+                    &artifact_bytes,
+                )
+                .unwrap_err()
+                .contains("independent custodian control")
+        );
+    }
+
+    #[test]
     fn manifest_binding_rejects_duplicate_receipt_reference() {
         let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
         let contract = contract_fixture();
@@ -1249,6 +1292,50 @@ mod tests {
                 )
                 .unwrap_err()
                 .contains("cannot support a positive assessment outcome")
+        );
+    }
+
+    #[test]
+    fn invalidated_receipt_rejects_per_criterion_grading_even_when_overall_is_insufficient() {
+        let (mut value, signing_key, artifact_bytes, _) = make_signed_receipt();
+        value.receipt_status = ReceiptStatus::Invalidated;
+        value.events.pop();
+        let previous = value
+            .events
+            .last()
+            .map(|event| event.event_digest_sha256.clone());
+        value.events.push(event(
+            7,
+            AttemptState::Invalidated,
+            &value.attempt_nonce,
+            previous,
+            7_000,
+            vec![],
+        ));
+        value
+            .sign("pilot-supervisor-key-v1", &signing_key)
+            .expect("sign invalidated synthetic receipt");
+        let receipt_bytes = serde_json::to_vec(&value).expect("serialize invalidated receipt");
+        let contract = contract_fixture();
+        let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
+        manifest.decision.outcome = AssessmentOutcome::InsufficientEvidence;
+        for result in &mut manifest.criterion_results {
+            result.outcome = AssessmentOutcome::InsufficientEvidence;
+        }
+        manifest.criterion_results[1].outcome = AssessmentOutcome::Demonstrated;
+        assert!(
+            value
+                .verify_against_manifest(
+                    &manifest,
+                    &contract,
+                    "attempt-receipt",
+                    &receipt_bytes,
+                    "pilot-supervisor-key-v1",
+                    &signing_key.verifying_key(),
+                    &artifact_bytes,
+                )
+                .unwrap_err()
+                .contains("cannot contain graded criterion results")
         );
     }
 
