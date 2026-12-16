@@ -192,6 +192,6 @@ stability. The receipt must be independently verified and tied to raw standard
 captures, the measured threshold/temporal-response model, residuals, uncertainty
 and device/environment identity.
 
-The Rust contract suite now has 53 authored tests: 38 previously passed in
-focused CI, plus five E93 rate-match controls and ten calibration binding/
-freshness controls awaiting a new focused run.
+The Rust contract suite now has 55 authored tests: 38 previously passed in
+focused CI, plus five E93 rate-match controls, ten calibration binding/freshness
+controls and two irregular-time sampling controls awaiting a new focused run.
