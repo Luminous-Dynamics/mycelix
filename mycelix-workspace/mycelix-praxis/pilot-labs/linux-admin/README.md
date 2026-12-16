@@ -12,7 +12,7 @@ From this directory:
 
 ~~~bash
 nix flake check --show-trace
-./scripts/check-isolation.sh
+bash scripts/check-isolation.sh
 nix build .#linux-admin-vm --no-link --print-build-logs
 nix run .#linux-admin-vm
 ~~~
