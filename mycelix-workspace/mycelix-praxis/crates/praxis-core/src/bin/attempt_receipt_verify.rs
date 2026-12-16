@@ -35,10 +35,7 @@ struct Options {
     artifact_paths: HashMap<String, PathBuf>,
 }
 
-fn next_value(
-    args: &mut impl Iterator<Item = String>,
-    option: &str,
-) -> Result<String, String> {
+fn next_value(args: &mut impl Iterator<Item = String>, option: &str) -> Result<String, String> {
     args.next()
         .filter(|value| !value.trim().is_empty())
         .ok_or_else(|| format!("{option} requires a non-empty value"))
@@ -90,8 +87,7 @@ fn parse_arguments(args: impl IntoIterator<Item = String>) -> Result<Options, St
         }
     }
 
-    let receipt_path =
-        receipt_path.ok_or_else(|| "missing required --receipt".to_string())?;
+    let receipt_path = receipt_path.ok_or_else(|| "missing required --receipt".to_string())?;
     let key_id = key_id.ok_or_else(|| "missing required --key-id".to_string())?;
     let public_key_hex =
         public_key_hex.ok_or_else(|| "missing required --public-key-hex".to_string())?;
@@ -118,8 +114,10 @@ fn decode_public_key(value: &str) -> Result<[u8; 32], String> {
 
     let mut decoded = [0u8; 32];
     for (index, pair) in value.as_bytes().chunks_exact(2).enumerate() {
-        let high = hex_nibble(pair[0]).ok_or_else(|| "invalid public-key hexadecimal".to_string())?;
-        let low = hex_nibble(pair[1]).ok_or_else(|| "invalid public-key hexadecimal".to_string())?;
+        let high =
+            hex_nibble(pair[0]).ok_or_else(|| "invalid public-key hexadecimal".to_string())?;
+        let low =
+            hex_nibble(pair[1]).ok_or_else(|| "invalid public-key hexadecimal".to_string())?;
         decoded[index] = (high << 4) | low;
     }
     Ok(decoded)
