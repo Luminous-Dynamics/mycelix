@@ -156,18 +156,19 @@ energy. Equal update count is not equal byte budget or equal physical budget.
 The returned activity fraction is relative to the supplied source trace's
 sample intervals; it is not a universal event-camera activity coefficient.
 
-The first 38 tests passed focused GitHub Actions on 2026-12-16:
-https://github.com/Luminous-Dynamics/mycelix/actions/runs/49762285274
+The focused test suite has passed at successive milestones:
+- 38 tests: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49762285274
+- 58 tests: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49764997961
+- 65 tests: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49766807274
 
-Five rate-match tests, ten calibration-profile tests, two time-uniform
-sampling tests and three digest-binding tests bring the suite to 58 authored
-tests. The 20 tests added after the original 38 cover equal-update counts,
-timestamp-uniform frame selection on irregular source traces, encoded-byte
-accounting, single-sample undefined rates, undersampled multiple crossings,
-calibration/device/profile mismatch, not-yet-valid and expired acquisitions,
-half-open validity boundaries, manifest/standard digest mismatch and malformed
-digest syntax. They require a new focused run before being described as
-verified. The latest completed focused run passed the preceding 55-test version.
+The current suite includes E95's ten per-pixel calibration quality tests.
+The full **75-test** suite passed on current PR head
+`5424a95afe0321ac2f3e2b74bea31e26cf47eaa0`:
+- `cargo fmt -- --check`: passed.
+- `cargo test --offline`: 75 passed, 0 failed.
+- Doc tests: 0 tests, successful.
+
+Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49768693959
 
 ## Calibration-to-acquisition binding
 
@@ -243,8 +244,8 @@ capture, verify traceability of the standard or make a physical calibration
 claim. It must be used after evidence verification and a frozen held-out
 calibration protocol.
 
-Ten E95 negative/positive tests have been authored for exact ROI coverage,
+Ten E95 tests cover complete ROI acceptance and negative controls for
 missing/duplicate/unexpected pixels, duplicate expected coordinates,
 per-polarity sample counts, residual limits, empirical coverage, non-finite
-metrics and invalid policy. They await a new focused CI run; the earlier 65-test
-suite passed.
+metrics and invalid policy. They passed as part of the 75-test focused run
+linked above.
