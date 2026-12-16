@@ -5,7 +5,7 @@ use photonic_observation::{
     ThresholdClassification, ThresholdError, TimestampBin, TimestampError, TimestampRelation,
     TransportEvidence, VirtualEventError, compare_rate_matched, uniform_frame_sample_indices,
     uniform_frame_sample_indices_by_time, validate_calibration_coverage, validate_predecessor,
-    virtual_eventize,
+    virtual_eventize, simulate_first_order_sensor, time_constant_ns_from_corner_hz,
 };
 
 fn complete_empty_window() -> ObservationWindow {
@@ -989,5 +989,169 @@ fn calibration_profile_rejects_malformed_evidence_digest() {
     assert_eq!(
         validate_calibration_coverage(&profile, &acquisition_using_profile()),
         Err(CalibrationValidationError::InvalidEvidenceDigest)
+    );
+}
+
+
+fn sensor_trace() -> [LogIntensitySample; 6] {
+    [
+        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 1, log_intensity: 0.2 },
+        LogIntensitySample { timestamp_ns: 2, log_intensity: 0.4 },
+        LogIntensitySample { timestamp_ns: 3, log_intensity: 0.4 },
+        LogIntensitySample { timestamp_ns: 5, log_intensity: 0.4 },
+        LogIntensitySample { timestamp_ns: 6, log_intensity: 0.4 },
+    ]
+}
+
+fn ideal_sensor_profile() -> FirstOrderSensorProfile {
+    FirstOrderSensorProfile {
+        low_pass_time_constant_ns: 0.0,
+        refractory_ns: 0,
+        refractory_reference_policy: RefractoryReferencePolicy::HoldUntilRefractoryEnds,
+    }
+}
+
+#[test]
+fn zero_dynamics_profile_matches_ideal_threshold_events() {
+    let trace = [
+        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 1, log_intensity: 0.2 },
+        LogIntensitySample { timestamp_ns: 2, log_intensity: 0.1 },
+        LogIntensitySample { timestamp_ns: 3, log_intensity: 0.0 },
+    ];
+    let result = simulate_first_order_sensor(
+        &trace,
+        IdealThresholds::new(0.2, 0.2).unwrap(),
+        ideal_sensor_profile(),
+    )
+    .unwrap();
+
+    assert_eq!(result.events.len(), 2);
+    assert_eq!(result.events[0].polarity, Polarity::On);
+    assert_eq!(result.events[0].source_sample_index, 1);
+    assert_eq!(result.events[1].polarity, Polarity::Off);
+    assert_eq!(result.events[1].source_sample_index, 3);
+    assert_eq!(result.refractory_blocked_crossings, 0);
+}
+
+#[test]
+fn first_order_low_pass_delays_threshold_crossing() {
+    let trace = [
+        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 1, log_intensity: 0.2 },
+        LogIntensitySample { timestamp_ns: 2, log_intensity: 0.2 },
+        LogIntensitySample { timestamp_ns: 3, log_intensity: 0.2 },
+    ];
+    let result = simulate_first_order_sensor(
+        &trace,
+        IdealThresholds::new(0.1, 0.1).unwrap(),
+        FirstOrderSensorProfile {
+            low_pass_time_constant_ns: 2.0,
+            refractory_ns: 0,
+            refractory_reference_policy: RefractoryReferencePolicy::HoldUntilRefractoryEnds,
+        },
+    )
+    .unwrap();
+
+    assert_eq!(result.events.len(), 1);
+    assert_eq!(result.events[0].source_sample_index, 2);
+    assert!(result.filtered_samples[1].log_intensity < 0.1);
+    assert!(result.filtered_samples[2].log_intensity >= 0.1);
+}
+
+#[test]
+fn hold_reference_policy_defers_a_refractory_crossing_until_release() {
+    let result = simulate_first_order_sensor(
+        &sensor_trace(),
+        IdealThresholds::new(0.2, 0.2).unwrap(),
+        FirstOrderSensorProfile {
+            low_pass_time_constant_ns: 0.0,
+            refractory_ns: 5,
+            refractory_reference_policy: RefractoryReferencePolicy::HoldUntilRefractoryEnds,
+        },
+    )
+    .unwrap();
+
+    assert_eq!(result.events.len(), 2);
+    assert_eq!(result.refractory_blocked_crossings, 1);
+    assert_eq!(
+        result.events[1].timestamp,
+        TimestampBin {
+            start_ns: 6,
+            end_exclusive_ns: 7,
+        }
+    );
+}
+
+#[test]
+fn tracking_reference_policy_discards_contrast_during_refractory() {
+    let result = simulate_first_order_sensor(
+        &sensor_trace(),
+        IdealThresholds::new(0.2, 0.2).unwrap(),
+        FirstOrderSensorProfile {
+            low_pass_time_constant_ns: 0.0,
+            refractory_ns: 5,
+            refractory_reference_policy:
+                RefractoryReferencePolicy::TrackFilteredSignalDuringRefractory,
+        },
+    )
+    .unwrap();
+
+    assert_eq!(result.events.len(), 1);
+    assert_eq!(result.refractory_blocked_crossings, 1);
+}
+
+#[test]
+fn first_order_sensor_rejects_invalid_time_constant_and_bad_trace_time() {
+    let trace = sensor_trace();
+    let mut profile = ideal_sensor_profile();
+    profile.low_pass_time_constant_ns = f64::NAN;
+    assert_eq!(
+        simulate_first_order_sensor(&trace, IdealThresholds::new(0.2, 0.2).unwrap(), profile),
+        Err(SensorDynamicsError::InvalidLowPassTimeConstant)
+    );
+
+    let bad_trace = [
+        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.2 },
+    ];
+    assert_eq!(
+        simulate_first_order_sensor(
+            &bad_trace,
+            IdealThresholds::new(0.2, 0.2).unwrap(),
+            ideal_sensor_profile()
+        ),
+        Err(SensorDynamicsError::TimestampNotStrictlyIncreasing { sample_index: 1 })
+    );
+}
+
+#[test]
+fn first_order_sensor_rejects_under_sampled_multiple_threshold_crossings() {
+    let trace = [
+        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 1, log_intensity: 0.5 },
+    ];
+    assert_eq!(
+        simulate_first_order_sensor(
+            &trace,
+            IdealThresholds::new(0.2, 0.3).unwrap(),
+            ideal_sensor_profile()
+        ),
+        Err(SensorDynamicsError::UnresolvedMultipleCrossings { sample_index: 1 })
+    );
+}
+
+#[test]
+fn single_pole_corner_frequency_conversion_is_explicit() {
+    let tau_ns = time_constant_ns_from_corner_hz(1_000.0).unwrap();
+    assert!((tau_ns - 159_154.943_091_895_35).abs() < 1e-6);
+    assert_eq!(
+        time_constant_ns_from_corner_hz(0.0),
+        Err(SensorDynamicsError::InvalidCornerFrequency)
+    );
+    assert_eq!(
+        time_constant_ns_from_corner_hz(f64::INFINITY),
+        Err(SensorDynamicsError::InvalidCornerFrequency)
     );
 }
