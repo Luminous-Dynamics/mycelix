@@ -1493,6 +1493,14 @@ mod tests {
         AgentPubKey::from_raw_36(vec![2u8; 36])
     }
 
+    fn fake_action_hash() -> ActionHash {
+        ActionHash::from_raw_36(vec![0u8; 36])
+    }
+
+    fn fake_action_hash_b() -> ActionHash {
+        ActionHash::from_raw_36(vec![10u8; 36])
+    }
+
     fn valid_offer() -> ServiceOffer {
         ServiceOffer {
             provider: agent_a(),
@@ -2892,7 +2900,8 @@ mod tests {
             | LinkTypes::AgentToExchange
             | LinkTypes::AgentToCredit
             | LinkTypes::OfferToExchange
-            | LinkTypes::RequestToExchange => {
+            | LinkTypes::RequestToExchange
+            | LinkTypes::ProposalToAcceptance => {
                 if tag.0.len() > 256 {
                     return Ok(ValidateCallbackResult::Invalid(format!(
                         "{:?} link tag too long (max 256 bytes)",
