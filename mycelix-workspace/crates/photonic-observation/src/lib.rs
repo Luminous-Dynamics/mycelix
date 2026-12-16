@@ -108,10 +108,7 @@ pub enum TimestampError {
 
 impl TimestampBin {
     /// Return the half-open timestamp bin containing the supplied timestamp.
-    pub fn containing(
-        timestamp_ns: u64,
-        quantum_ns: u64,
-    ) -> Result<Self, TimestampError> {
+    pub fn containing(timestamp_ns: u64, quantum_ns: u64) -> Result<Self, TimestampError> {
         if quantum_ns == 0 {
             return Err(TimestampError::ZeroQuantum);
         }
@@ -262,9 +259,7 @@ impl ObservationWindow {
                 }
             }
             CalibrationState::UnknownOrStale => {
-                return NoEventAssessment::Rejected(
-                    NoEventRejection::CalibrationUnqualified,
-                );
+                return NoEventAssessment::Rejected(NoEventRejection::CalibrationUnqualified);
             }
         }
 
