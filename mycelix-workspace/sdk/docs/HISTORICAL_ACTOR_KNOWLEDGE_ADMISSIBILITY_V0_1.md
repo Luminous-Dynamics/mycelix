@@ -1,6 +1,6 @@
 # Historical Actor-Knowledge Admissibility v0.1
 
-**Status:** research/SDK reference slice; draft, not yet Rust-qualified at exact PR head.
+**Status:** research/SDK reference slice. Exact-head Rust formatting and `cargo test --workspace` passed in GitHub Actions run [49690954000](https://github.com/Luminous-Dynamics/mycelix/actions/runs/49690954000) at source commit `6fc0143c0003c9e44d205aed7ef491317e0f8ae3`. This remains a bounded evaluator, not a production historical adjudicator; the fixtures are not independently adjudicated.
 
 ## Purpose
 
