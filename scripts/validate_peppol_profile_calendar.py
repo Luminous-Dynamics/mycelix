@@ -17,8 +17,8 @@ from typing import Any
 
 try:
     from jsonschema import Draft202012Validator, FormatChecker
-except ImportError as exc:  # fail closed; the dependency is pinned in requirements-dev.txt
-    raise SystemExit("jsonschema is required; install requirements-dev.txt") from exc
+except ImportError as exc:  # fail closed; the dependency is pinned in scripts/requirements-peppol-profile-calendar.txt
+    raise SystemExit("jsonschema is required; install scripts/requirements-peppol-profile-calendar.txt") from exc
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REGISTRY = ROOT / "docs/finance/peppol-billing-profile-calendar.v1.json"
