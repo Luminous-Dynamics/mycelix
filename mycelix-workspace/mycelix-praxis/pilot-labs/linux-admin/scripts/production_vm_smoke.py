@@ -163,8 +163,17 @@ def store_block_files(block_devices: Any) -> list[str]:
 
 def validate_block_layout(block_devices: Any, temp_dir: Path) -> list[str]:
     files = store_block_files(block_devices)
-    if len(files) != 1:
+    inserted_images = [
+        device["inserted"]
+        for device in block_devices
+        if isinstance(device, dict)
+        and isinstance(device.get("inserted"), dict)
+        and device["inserted"].get("file")
+    ]
+    if len(files) != 1 or len(inserted_images) != 1:
         raise RuntimeError(f"unexpected block image topology: {files!r}")
+    if inserted_images[0].get("ro") is not True:
+        raise RuntimeError("QEMU store image is not read-only")
     if not path_is_within(files[0], temp_dir):
         raise RuntimeError("QEMU store image escaped the host supervisor temp directory")
     if Path(files[0]).name != "store.img":
@@ -348,6 +357,7 @@ def main() -> int:
                     "qemuGuestAgentDeviceAbsent": True,
                     "blockImageBasenames": [Path(value).name for value in block_files],
                     "onlyGeneratedNixStoreImageAttached": True,
+                    "storeImageReadOnly": True,
                     "qemuVersion": qemu_version_result.stdout.strip(),
                     "qemuArgvSha256": hashlib.sha256(canonical_json(normalized_argv)).hexdigest(),
                     "vmOutputPathDigest": hashlib.sha256(str(vm_path).encode()).hexdigest(),
