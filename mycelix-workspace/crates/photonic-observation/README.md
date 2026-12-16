@@ -63,3 +63,14 @@ repository under the Mycelix workspace tree.
 A dedicated path-filtered GitHub Actions workflow checks formatting and tests
 for qualifying events. A workflow file or authored tests are not evidence of a
 successful run.
+
+## Trust boundary
+
+The contract evaluator checks the state supplied to it; it does not authenticate
+the sensor, verify calibration signatures, attest source-side counters, or prove
+that hardware telemetry is truthful. The sensor/calibration/transport states
+must first be validated by an independent evidence-custody layer. A
+non-empty calibration identifier is a reference, not cryptographic proof.
+
+All supplied sensor and transport states must describe the entire half-open
+observation interval, not merely a point at its end.
