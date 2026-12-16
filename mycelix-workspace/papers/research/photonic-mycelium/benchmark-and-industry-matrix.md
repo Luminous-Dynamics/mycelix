@@ -181,8 +181,10 @@ See [E93](E93-rate-matched-event-frame-crossover.md). Its central endpoint is no
 
 A calibration receipt is not transferable by calibration ID alone. The Mycelix
 contract now checks exact instrument, firmware, optical-channel and environment
-profile identity and temporal validity over the entire acquisition interval.
-Benchmark stress tests must vary all five dimensions independently and jointly.
+profile identity and temporal validity over the entire acquisition interval, and checks exact
+SHA-256 references for both the canonical calibration manifest and raw
+independent-standard capture. Benchmark stress tests must vary all identity,
+digest and validity dimensions independently and jointly.
 Any profile mismatch or acquisition extending beyond calibration validity must
 be rejected or trigger a fresh independent-standard acquisition; it must not
 be absorbed as a small penalty in a scalar objective.
@@ -192,6 +194,7 @@ stability. The receipt must be independently verified and tied to raw standard
 captures, the measured threshold/temporal-response model, residuals, uncertainty
 and device/environment identity.
 
-The Rust contract suite now has 55 authored tests: 38 previously passed in
-focused CI, plus five E93 rate-match controls, ten calibration binding/freshness
-controls and two irregular-time sampling controls awaiting a new focused run.
+The Rust contract suite now has 58 authored tests: 38 previously passed in
+focused CI and the subsequent 55-test version also passed focused CI. Three new
+digest-binding controls (manifest digest mismatch, raw standard digest mismatch
+and malformed digest syntax) await their current-head run.
