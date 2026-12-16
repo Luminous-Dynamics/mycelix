@@ -53,6 +53,12 @@ Before accepting, the coordinator queries the proposer’s agent activity for th
 
 The implementation uses Holochain's agent-activity query. Its exact Holochain 0.6/HDI 0.7 compatibility and behavior are part of the current exact-head CI and must also receive multi-conductor testing.
 
+## 2.4 Exact-action visibility test
+
+The proposer-standing check now requires the exact proposal ActionHash to be present in the queried valid activity. A valid source-chain response containing only unrelated actions is `NotAvailable`, not `GoodSoFar`. This avoids accepting a proposal merely because some other action from the proposer is visible. The corresponding pure negative-control Rust test is included.
+
+The current exact source head before this documentation/benchmark refresh passed CI run [49758646999](https://github.com/Luminous-Dynamics/mycelix/actions/runs/49758646999): format, path detection, Commons tests and aggregate gate succeeded. That run qualified source head `362b2cda27ba5dec3ef59cce11cd34cee403d89c`; any subsequent branch commits have their own CI state.
+
 ## 3. Capacity reservation: design before implementation
 
 ### 3.1 Why the DHT is not an atomic counter
@@ -149,3 +155,14 @@ Pure unit tests are necessary but insufficient. Multi-conductor tests must exerc
 8. Privacy, accessibility, and due-process review passes before live care deployment.
 
 Until those gates pass, proposal/acceptance entries are protocol-stage primitives and the legacy completion path remains an explicit assurance gap.
+
+
+## 7. Holochain validation references
+
+The reservation design follows Holochain's deterministic validation constraints:
+
+- [must_get_* host functions](https://developer.holochain.org/build/must-get-host-functions/): `must_get_agent_activity` supplies a contiguous, bounded source-chain slice and should be used from AgentActivity validation; arbitrary DHT link queries are not deterministic validation dependencies.
+- [Getting an Agent's Status](https://developer.holochain.org/build/getting-an-agents-status/): agreement flows should check proposal visibility/standing before acceptance; `GoodSoFar` is provisional because gossip and warrant discovery are eventually consistent; prior scarce-resource use can be checked by walking source-chain history in AgentActivity validation.
+- [Holochain 0.6 to 0.7 upgrade guide](https://developer.holochain.org/resources/upgrade/upgrade-holochain-0.7/): the workspace's pinned API requires the current fourth `GetOptions` argument to `get_agent_activity`.
+
+These references support the design pattern, not a claim that this repository has implemented source-chain reservations. The pinned hdi version in this workspace is 0.7.0; confirm exact API types and operation variants against the pinned crate and its compiled workspace before implementing the reservation validator.
