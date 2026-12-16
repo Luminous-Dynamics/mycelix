@@ -1,0 +1,54 @@
+name: PhytoFoundry Research Checks
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    paths:
+      - 'mycelix-workspace/mycelix-desci/docs/research/phytofoundry/**'
+  push:
+    branches: [main]
+    paths:
+      - 'mycelix-workspace/mycelix-desci/docs/research/phytofoundry/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phytofoundry-research-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-research-profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mycelix-workspace/mycelix-desci/docs/research/phytofoundry
+    steps:
+      - name: Check out exact event commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: mycelix-workspace/mycelix-desci/docs/research/phytofoundry/requirements-research.txt
+      - name: Install research validation dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-research.txt
+      - name: Validate source and dataset registers
+        run: |
+          python tools/validate_register.py data/DATASET_REGISTER.csv
+          python tools/validate_register.py data/SOURCE_REGISTER.csv
+          python tools/validate_register.py data/WORK_PACKAGES.csv
+      - name: Validate schema and synthetic JSONL fixture
+        run: |
+          python -c "import json; from jsonschema import Draft202012Validator; s=json.load(open('schema/observation-0.8.schema.json')); Draft202012Validator.check_schema(s); print('Draft 2020-12 schema: PASS')"
+          python tools/validate_observations.py --schema schema/observation-0.8.schema.json --input examples/synthetic_observations.jsonl
+      - name: Run synthetic regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Confirm no raw biological dataset is bundled as a test fixture
+        run: |
+          test ! -e "Raw Data_SA Underutilised Fruit Phenolics.xlsx"
+          echo "No unreviewed biological workbook is consumed by this workflow."
