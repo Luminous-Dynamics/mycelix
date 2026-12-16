@@ -227,3 +227,24 @@ focused GitHub Actions on commit `38d4cf9ffeacbd769c3fc2cac37ddafeac5a02bc`:
 - Doc tests: 0 tests, successful.
 
 Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49766807274
+
+## Per-pixel calibration adequacy gate (E95)
+
+The calibration module also provides a non-compensatory held-out quality gate.
+For the exact requested ROI, it requires one and only one quality record per
+pixel. Each pixel must independently meet minimum ON and OFF held-out sample
+counts, maximum normalized residual limits and minimum empirical interval
+coverage limits. One failed polarity or pixel rejects the requested ROI; no
+spatial average can compensate for it.
+
+The validator checks caller-supplied metrics and exact ROI membership. It does
+not compute residuals or predictive intervals, authenticate the raw held-out
+capture, verify traceability of the standard or make a physical calibration
+claim. It must be used after evidence verification and a frozen held-out
+calibration protocol.
+
+Ten E95 negative/positive tests have been authored for exact ROI coverage,
+missing/duplicate/unexpected pixels, duplicate expected coordinates,
+per-polarity sample counts, residual limits, empirical coverage, non-finite
+metrics and invalid policy. They await a new focused CI run; the earlier 65-test
+suite passed.
