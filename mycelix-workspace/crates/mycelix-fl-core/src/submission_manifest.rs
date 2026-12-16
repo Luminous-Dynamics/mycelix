@@ -48,8 +48,7 @@ pub const MAX_CANONICAL_BYTES: usize = 768;
 
 /// Domain separation prevents this digest from being confused with another
 /// SHA-256 use elsewhere in Mycelix.
-const CANONICAL_DOMAIN_SEPARATOR: &[u8] =
-    b"mycelix.fl.gradient-submission-manifest.v1\0";
+const CANONICAL_DOMAIN_SEPARATOR: &[u8] = b"mycelix.fl.gradient-submission-manifest.v1\0";
 
 /// A fixed-width SHA-256-sized value used for identifiers and commitments.
 ///
@@ -181,7 +180,10 @@ impl GradientSubmissionManifest {
 
         for (field, value) in [
             ("round_id", self.round_id),
-            ("protocol_wire_version", u64::from(self.protocol_wire_version)),
+            (
+                "protocol_wire_version",
+                u64::from(self.protocol_wire_version),
+            ),
             ("key_epoch", self.key_epoch),
             ("issued_at_unix_ms", self.issued_at_unix_ms),
         ] {
@@ -191,10 +193,7 @@ impl GradientSubmissionManifest {
         }
 
         validate_identifier("backend_id", &self.backend_id)?;
-        validate_identifier(
-            "backend_protocol_version",
-            &self.backend_protocol_version,
-        )?;
+        validate_identifier("backend_protocol_version", &self.backend_protocol_version)?;
         validate_identifier("runtime_id", &self.runtime_id)?;
         validate_identifier("runtime_version", &self.runtime_version)?;
 
@@ -287,12 +286,8 @@ fn validate_identifier(field: &'static str, value: &str) -> Result<(), ManifestE
     }
 }
 
-fn append_identifier(
-    output: &mut Vec<u8>,
-    value: &str,
-) -> Result<(), ManifestError> {
-    let length = u16::try_from(value.len())
-        .map_err(|_| ManifestError::IdentifierLengthOverflow)?;
+fn append_identifier(output: &mut Vec<u8>, value: &str) -> Result<(), ManifestError> {
+    let length = u16::try_from(value.len()).map_err(|_| ManifestError::IdentifierLengthOverflow)?;
     output.extend_from_slice(&length.to_be_bytes());
     output.extend_from_slice(value.as_bytes());
     Ok(())
@@ -472,10 +467,7 @@ mod tests {
     fn rejects_expired_or_empty_time_windows() {
         let mut manifest = valid_manifest();
         manifest.expires_at_unix_ms = manifest.issued_at_unix_ms;
-        assert_eq!(
-            manifest.validate(),
-            Err(ManifestError::InvalidTimeWindow)
-        );
+        assert_eq!(manifest.validate(), Err(ManifestError::InvalidTimeWindow));
 
         let mut manifest = valid_manifest();
         manifest.expires_at_unix_ms = manifest.issued_at_unix_ms - 1;
