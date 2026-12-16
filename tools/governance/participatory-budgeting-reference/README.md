@@ -16,6 +16,11 @@ make test
 make benchmark-example
 ```
 
+The repository also includes a path-scoped GitHub Actions workflow at
+`.github/workflows/participatory-budgeting-reference.yml`. It runs the same
+checksum, unit-test, compile-check and local-fixture gates without installing
+external packages or waiting for the Holochain workspace CI.
+
 To process an externally acquired corpus, review each dataset's source, terms/license, privacy conditions, offline-ballot coverage and custom-rule metadata first. Preserve exact source URL, retrieval timestamp, Git commit/blob and SHA-256 in a corpus manifest. Use local files only:
 
 ```sh
