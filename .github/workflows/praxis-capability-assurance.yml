@@ -1,0 +1,39 @@
+name: Praxis Capability Assurance Contracts
+
+on:
+  pull_request:
+    paths:
+      - "mycelix-workspace/mycelix-praxis/docs/capability-assurance/**"
+      - "mycelix-workspace/mycelix-praxis/schemas/capability-assurance/**"
+      - "mycelix-workspace/mycelix-praxis/examples/capability-assurance/**"
+      - "mycelix-workspace/mycelix-praxis/scripts/validate_capability_assurance.py"
+      - "mycelix-workspace/mycelix-praxis/scripts/requirements-capability-assurance.txt"
+      - ".github/workflows/praxis-capability-assurance.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mycelix-workspace/mycelix-praxis/docs/capability-assurance/**"
+      - "mycelix-workspace/mycelix-praxis/schemas/capability-assurance/**"
+      - "mycelix-workspace/mycelix-praxis/examples/capability-assurance/**"
+      - "mycelix-workspace/mycelix-praxis/scripts/validate_capability_assurance.py"
+      - "mycelix-workspace/mycelix-praxis/scripts/requirements-capability-assurance.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-contracts:
+    name: validate-capability-assurance-contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned schema validator
+        run: python -m pip install --disable-pip-version-check -r mycelix-workspace/mycelix-praxis/scripts/requirements-capability-assurance.txt
+      - name: Validate schemas, fixtures and negative controls
+        run: python mycelix-workspace/mycelix-praxis/scripts/validate_capability_assurance.py

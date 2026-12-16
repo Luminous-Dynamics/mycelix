@@ -4,74 +4,250 @@
   "title": "Praxis Capability Evidence Manifest v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "manifestId", "assessmentContractDigest", "attemptId", "subjectPseudonym", "artifacts", "criterionResults", "assessor", "decision", "integrity", "privacy"],
+  "required": [
+    "schemaVersion",
+    "manifestId",
+    "assessmentContractDigest",
+    "attemptId",
+    "subjectPseudonym",
+    "artifacts",
+    "criterionResults",
+    "assessor",
+    "decision",
+    "integrity",
+    "privacy"
+  ],
   "properties": {
-    "schemaVersion": { "const": "1.0.0" },
-    "manifestId": { "type": "string", "minLength": 3 },
-    "assessmentContractDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
-    "attemptId": { "type": "string", "minLength": 3 },
-    "subjectPseudonym": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "manifestId": {
+      "type": "string",
+      "minLength": 3
+    },
+    "assessmentContractDigest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "attemptId": {
+      "type": "string",
+      "minLength": 3
+    },
+    "subjectPseudonym": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
     "artifacts": {
-      "type": "array", "minItems": 1, "items": {
-        "type": "object", "additionalProperties": false, "required": ["id", "kind", "digest", "storageScope", "capturedAt"],
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "digest",
+          "storageScope",
+          "capturedAt"
+        ],
         "properties": {
-          "id": { "type": "string", "minLength": 1 },
-          "kind": { "enum": ["work_product", "observed_demonstration", "candidate_explanation", "test_result", "assessor_observation", "environment_record", "authorization_record"] },
-          "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
-          "storageScope": { "enum": ["learner_private", "issuer_restricted", "independent_custodian"] },
-          "capturedAt": { "type": "string", "format": "date-time" },
-          "description": { "type": "string" }
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "work_product",
+              "observed_demonstration",
+              "candidate_explanation",
+              "test_result",
+              "assessor_observation",
+              "environment_record",
+              "authorization_record"
+            ]
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "storageScope": {
+            "enum": [
+              "learner_private",
+              "issuer_restricted",
+              "independent_custodian"
+            ]
+          },
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          }
         }
       }
     },
     "criterionResults": {
-      "type": "array", "minItems": 1, "items": {
-        "type": "object", "additionalProperties": false, "required": ["competencyId", "outcome", "critical", "criticalGatePassed", "evidenceArtifactIds"],
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "competencyId",
+          "outcome",
+          "critical",
+          "criticalGatePassed",
+          "evidenceArtifactIds"
+        ],
         "properties": {
-          "competencyId": { "type": "string", "minLength": 1 },
-          "outcome": { "enum": ["demonstrated", "partially_demonstrated", "not_demonstrated", "insufficient_evidence", "invalidated"] },
-          "critical": { "type": "boolean" },
-          "criticalGatePassed": { "type": "boolean" },
-          "evidenceArtifactIds": { "type": "array", "items": { "type": "string" } },
-          "assessorRationale": { "type": "string" }
+          "competencyId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "enum": [
+              "demonstrated",
+              "partially_demonstrated",
+              "not_demonstrated",
+              "insufficient_evidence",
+              "invalidated"
+            ]
+          },
+          "critical": {
+            "type": "boolean"
+          },
+          "criticalGatePassed": {
+            "type": "boolean"
+          },
+          "evidenceArtifactIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "assessorRationale": {
+            "type": "string"
+          }
         }
       }
     },
     "assessor": {
-      "type": "object", "additionalProperties": false, "required": ["assessorId", "role", "independence", "attestationArtifactId"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assessorId",
+        "role",
+        "independence",
+        "attestationArtifactId",
+        "schemeAuthorityReference"
+      ],
       "properties": {
-        "assessorId": { "type": "string", "minLength": 1 },
-        "role": { "enum": ["instructor", "independent_assessor", "external_assessor", "two_stage_panel"] },
-        "independence": { "enum": ["same_instructor_with_review", "independent_assessor", "independent_two_stage"] },
-        "attestationArtifactId": { "type": "string", "minLength": 1 },
-        "schemeAuthorityReference": { "type": "string" }
+        "assessorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "instructor",
+            "independent_assessor",
+            "external_assessor",
+            "two_stage_panel"
+          ]
+        },
+        "independence": {
+          "enum": [
+            "same_instructor_with_review",
+            "independent_assessor",
+            "independent_two_stage"
+          ]
+        },
+        "attestationArtifactId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schemeAuthorityReference": {
+          "type": "string"
+        }
       }
     },
     "decision": {
-      "type": "object", "additionalProperties": false, "required": ["outcome", "issuedAsCapabilityClaim", "humanReviewCompleted"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "issuedAsCapabilityClaim",
+        "humanReviewCompleted"
+      ],
       "properties": {
-        "outcome": { "enum": ["demonstrated", "partially_demonstrated", "not_demonstrated", "insufficient_evidence", "invalidated"] },
-        "issuedAsCapabilityClaim": { "type": "boolean" },
-        "humanReviewCompleted": { "type": "boolean" },
-        "appealReference": { "type": "string" }
+        "outcome": {
+          "enum": [
+            "demonstrated",
+            "partially_demonstrated",
+            "not_demonstrated",
+            "insufficient_evidence",
+            "invalidated"
+          ]
+        },
+        "issuedAsCapabilityClaim": {
+          "type": "boolean"
+        },
+        "humanReviewCompleted": {
+          "type": "boolean"
+        },
+        "appealReference": {
+          "type": "string"
+        }
       }
     },
     "integrity": {
-      "type": "object", "additionalProperties": false, "required": ["digestAlgorithm", "canonicalization", "manifestDigest"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digestAlgorithm",
+        "canonicalization",
+        "manifestDigest"
+      ],
       "properties": {
-        "digestAlgorithm": { "const": "sha-256" },
-        "canonicalization": { "type": "string", "minLength": 1 },
-        "manifestDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
-        "signatureReference": { "type": "string" },
-        "securingMechanism": { "type": "string" }
+        "digestAlgorithm": {
+          "const": "sha-256"
+        },
+        "canonicalization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manifestDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "signatureReference": {
+          "type": "string"
+        },
+        "securingMechanism": {
+          "type": "string"
+        }
       }
     },
     "privacy": {
-      "type": "object", "additionalProperties": false, "required": ["publicRawEvidence", "biometricEvidenceStored", "disclosureMode"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "publicRawEvidence",
+        "biometricEvidenceStored",
+        "disclosureMode"
+      ],
       "properties": {
-        "publicRawEvidence": { "const": false },
-        "biometricEvidenceStored": { "const": false },
-        "disclosureMode": { "const": "purpose_limited_and_learner_authorized" }
+        "publicRawEvidence": {
+          "const": false
+        },
+        "biometricEvidenceStored": {
+          "const": false
+        },
+        "disclosureMode": {
+          "const": "purpose_limited_and_learner_authorized"
+        }
       }
     }
   }
