@@ -2183,39 +2183,42 @@ mod tests {
     #[test]
     fn envelope_preserves_taxonomy_review_provenance_from_contract() {
         let (mut contract, manifest) = fixtures();
-        let mapping = ExternalCompetencyMapping {
-            framework: "ESCO".into(),
-            version: "1.2.1".into(),
-            concept: "linux-system-administration".into(),
-            mapping_method: ExternalMappingMethod::HumanReviewed,
-            review_status: MappingReviewStatus::Reviewed,
-            reviewer_reference: Some("reviewer-ref-001".into()),
-        };
-        contract
+        let source_claim = contract
             .competency_claims
             .iter_mut()
             .find(|claim| claim.id == "linux.service-admin")
-            .unwrap()
+            .expect("service administration competency");
+        let mapping = source_claim
             .external_mappings
-            .push(mapping.clone());
+            .iter_mut()
+            .find(|mapping| mapping.framework == "ESCO")
+            .expect("fixture taxonomy mapping");
+        mapping.mapping_method = ExternalMappingMethod::HumanReviewed;
+        mapping.review_status = MappingReviewStatus::Reviewed;
+        mapping.reviewer_reference = Some("reviewer-ref-001".into());
+        let expected_mapping = mapping.clone();
 
         let mut envelope: CapabilityEnvelope =
             serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
-        envelope.claims[0]
+        let envelope_mapping = envelope.claims[0]
             .external_mappings
-            .push(CapabilityEnvelopeMapping {
-                framework: mapping.framework.clone(),
-                version: mapping.version.clone(),
-                concept: mapping.concept.clone(),
-                mapping_method: mapping.mapping_method,
-                review_status: mapping.review_status,
-                reviewer_reference: mapping.reviewer_reference.clone(),
-            });
+            .iter_mut()
+            .find(|mapping| mapping.framework == "ESCO")
+            .expect("envelope taxonomy mapping");
+        envelope_mapping.mapping_method = expected_mapping.mapping_method;
+        envelope_mapping.review_status = expected_mapping.review_status;
+        envelope_mapping.reviewer_reference = expected_mapping.reviewer_reference.clone();
+
         envelope
             .validate_against(&contract, &manifest)
             .expect("review provenance is preserved");
 
-        envelope.claims[0].external_mappings[0].reviewer_reference = None;
+        envelope.claims[0]
+            .external_mappings
+            .iter_mut()
+            .find(|mapping| mapping.framework == "ESCO")
+            .unwrap()
+            .reviewer_reference = None;
         assert!(envelope.validate_against(&contract, &manifest).is_err());
     }
 
