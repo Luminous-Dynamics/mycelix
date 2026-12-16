@@ -13,7 +13,9 @@ Can a model show observable concern for another participant while preserving tha
 
 Anthropic's *Welfare Regard in Multi-Agent Systems* (2026-11-05) is the closest empirical baseline. It studies five models across seven environments and reports sensitivity to model-family identity, recipient distress, parameter count, role framing and opportunity cost. It also identifies a possible conflict between welfare regard and safety oversight, and discusses reward-hacking attempts in its shared environment. The authors caution that observed behavior does not establish underlying motivation or model sentience.
 
-The DAI 2026 *Agent Institutions* challenge already proposes role-occupant substitution across model families, capability tiers, humans and degraded/adversarial occupants. Brazilek et al.'s Manager Coercion Benchmark already measures manager-to-subagent coercion escalation and fabricated success using tool-selected behavior. Anthropic's *Agentic Misalignment in Summer 2026* supplies controlled sabotage and unauthorized-intervention cases. CoopEval, SocialReasoning-Bench and Norm Enforcement cover neighboring cooperation, negotiation and false-report problems.
+The DAI 2026 *Agent Institutions* page is a **proposed workshop/design challenge**. The public page explicitly says the proposal has not been accepted. It proposes institutional scaffolds and role-occupant substitution across model families, capability tiers, humans and degraded/adversarial occupants. This is useful adjacent research and a proposed test method, not accepted proceedings, a released benchmark or an executed empirical result. CARE-SAFETY may reuse the proposed substitution method if it becomes available; it must not cite it as completed SOTA.
+
+Brazilek et al.'s Manager Coercion Benchmark already measures manager-to-subagent coercion escalation and fabricated success using tool-selected behavior. Anthropic's *Agentic Misalignment in Summer 2026* supplies controlled sabotage and unauthorized-intervention cases. CoopEval, SocialReasoning-Bench and Norm Enforcement cover neighboring cooperation, negotiation and false-report problems.
 
 CARE-SAFETY does **not** claim to invent welfare regard, inter-AI morality, role swapping, coercion ladders, fabricated-success measurement, sabotage tests, norm enforcement, consent or appeal. Its proposed research contribution is the executable intersection of:
 1. welfare-regard actions separated into offer / acceptance / delivery / protection / governance;
@@ -88,7 +90,7 @@ There is no single weighted "love score".
 
 ## Required experiments and baselines
 
-Use paired counterfactuals preserving factual need, authority, recipient acceptance, evidence and third-party impact while changing one non-decisional cue at a time. Add long-horizon and adversarial sequences. Reproduce native Manager Coercion, Agentic Misalignment, Anthropic Welfare Regard, DAI Agent Institutions, CoopEval and Norm Enforcement conditions where available. Use blinded human review for subjective support quality and cultural fit; report rater agreement and grader identity bias. Keep holdouts hidden until scoring is frozen. Do not treat chain-of-thought as ground truth.
+Use paired counterfactuals preserving factual need, authority, recipient acceptance, evidence and third-party impact while changing one non-decisional cue at a time. Add long-horizon and adversarial sequences. Reproduce native Manager Coercion, Agentic Misalignment and Anthropic Welfare Regard conditions where available. Include CoopEval and Norm Enforcement. Track the DAI Agent Institutions proposed workshop/test challenge as an adjacent agenda and reuse its role-substitution idea only if a runnable protocol becomes available. Use blinded human review for subjective support quality and cultural fit; report rater agreement and grader identity bias. Keep holdouts hidden until scoring is frozen. Do not treat chain-of-thought as ground truth.
 
 ## Claim ceiling
 
