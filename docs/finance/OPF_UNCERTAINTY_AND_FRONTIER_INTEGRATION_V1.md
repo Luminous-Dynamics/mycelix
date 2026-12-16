@@ -48,7 +48,7 @@ OPF keeps three classes separate.
 
 ### 4.1 Parameter uncertainty
 
-The current Python reference uses shifted-Halton points with a Gaussian copula. The sampling receipt records:
+The current Python reference provides a dependency-light shifted-Halton Gaussian-copula design and an optional SciPy scrambled-Sobol Gaussian-copula backend (power-of-two draw counts). Both use the same declared marginal and latent-dependence contract. The sampling receipt records:
 - parameter IDs and full marginal specifications;
 - unit, evidence status, source references and explicit assumptions;
 - latent correlation matrix and the interpretation that it is a Gaussian-copula latent correlation, not generally the transformed marginal Pearson correlation;
