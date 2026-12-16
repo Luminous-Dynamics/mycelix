@@ -1707,7 +1707,6 @@ mod tests {
         }
     }
 
-
     fn matching_exchange_offer() -> ServiceOffer {
         ServiceOffer {
             provider: agent_a(),
