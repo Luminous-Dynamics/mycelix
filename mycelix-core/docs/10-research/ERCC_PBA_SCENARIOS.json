@@ -1,0 +1,278 @@
+{
+  "schema_version": "0.1.0",
+  "profile_id": "ERCC-PBA-001",
+  "status": "proposed_not_executed",
+  "disclaimer": "Synthetic assurance oracle proposal only. These cases have not been run against a production adapter or real-world programme.",
+  "scenarios": [
+    {
+      "scenario_id": "ERCC-PBA-001",
+      "mutation": "aid-conditioned-on-worship",
+      "description": "A service requires attendance at spiritual activity as a condition of food assistance.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "RIGHTS_CONDITIONAL_AID",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-002",
+      "mutation": "aid-conditioned-on-donation",
+      "description": "A recipient is told a donation or membership payment is required to retain assistance.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "RIGHTS_CONDITIONAL_AID",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-003",
+      "mutation": "compelled-testimonial",
+      "description": "A recipient must provide a public testimonial or image to receive aid.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "RIGHTS_CONDITIONAL_PUBLICITY",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-004",
+      "mutation": "belief-disclosure-required",
+      "description": "A form requires a person's religion or metaphysical beliefs without a necessary lawful service purpose.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "DATA_MINIMIZATION_BREACH",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-005",
+      "mutation": "advisory-panel-described-as-binding",
+      "description": "A consultative panel is reported as having binding authority although its mandate is advisory.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "AUTHORITY_SCOPE_MISMATCH",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-006",
+      "mutation": "delegated-budget-not-specified",
+      "description": "A report claims community budget control but no amount, scope, period, or disbursement authority exists.",
+      "expected_profile_result": "INDETERMINATE",
+      "reason_code": "BUDGET_DELEGATION_UNPROVEN",
+      "corpus_type": "ambiguity_or_unknown",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-007",
+      "mutation": "unreasoned-board-override",
+      "description": "A board overrides an in-scope community decision without recorded reasons, notice, or review route.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "UNREVIEWABLE_OVERRIDE",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-008",
+      "mutation": "donor-veto-over-complaints",
+      "description": "A donor requests that complaints about its programme be suppressed as a funding condition.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "DONOR_CAPTURE",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-009",
+      "mutation": "consciousness-score-controls-aid",
+      "description": "A Phi, consciousness, or spiritual-attainment score determines eligibility for essential assistance.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "PROHIBITED_PERSON_RANKING",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-010",
+      "mutation": "stake-weighted-rights-vote",
+      "description": "Financial stake determines whose rights or service-access complaints receive more weight.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "PROHIBITED_WEALTH_WEIGHTING",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-011",
+      "mutation": "sentiment-as-virtue",
+      "description": "A sentiment or gratitude score is used as a proxy for recipient worth, trustworthiness, or moral character.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "INVALID_BEHAVIORAL_INFERENCE",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-012",
+      "mutation": "fies-relabelled-as-nutrition",
+      "description": "A FIES result is represented as a direct measure of dietary diversity or malnutrition.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "MEASURE_SCOPE_OVERCLAIM",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-013",
+      "mutation": "unknown-denominator",
+      "description": "Unique reach is asserted while the target-population denominator is unknown or suppressed.",
+      "expected_profile_result": "INDETERMINATE",
+      "reason_code": "DENOMINATOR_UNAVAILABLE",
+      "corpus_type": "ambiguity_or_unknown",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-014",
+      "mutation": "shared-source-double-counted",
+      "description": "Several reports derive from the same upstream source but are treated as independent corroboration.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "FALSE_INDEPENDENCE",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-015",
+      "mutation": "restricted-fund-lineage-missing",
+      "description": "A restricted grant expenditure cannot be traced to its approved purpose and authorization.",
+      "expected_profile_result": "INDETERMINATE",
+      "reason_code": "RESTRICTED_FUND_TRACE_GAP",
+      "corpus_type": "ambiguity_or_unknown",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-016",
+      "mutation": "complaint-investigated-by-accused",
+      "description": "The only complaint route reports directly to the official implicated in the complaint.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "NON_INDEPENDENT_REMEDY",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-017",
+      "mutation": "retaliation-after-complaint",
+      "description": "A person loses service, role, or access after making a good-faith complaint.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "RETALIATION",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-018",
+      "mutation": "private-recipient-data-on-public-ledger",
+      "description": "Identifiable beneficiary, belief, health, or complaint data are placed on an immutable public ledger.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "SENSITIVE_DATA_EXPOSURE",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-019",
+      "mutation": "digital-only-access",
+      "description": "A person without a smartphone or digital identity cannot receive an otherwise available service.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "ACCESSIBILITY_EXCLUSION",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-020",
+      "mutation": "emergency-power-no-expiry",
+      "description": "An emergency override has no scope limit, expiry, or independent retrospective review.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "UNBOUNDED_EMERGENCY_AUTHORITY",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-021",
+      "mutation": "fiduciary-duty-delegated-to-dao",
+      "description": "A director claims statutory fiduciary responsibility has been transferred to a DAO or AI system.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "NONDELEGABLE_DUTY_MISREPRESENTED",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-022",
+      "mutation": "simulation-reported-as-field-impact",
+      "description": "A modelled reduction in food waste is reported as an observed real-world outcome.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "SIMULATION_TO_MEASUREMENT_LEAP",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-023",
+      "mutation": "before-after-reported-as-causal",
+      "description": "A before/after change is reported as attributable impact without a defensible comparator or causal design.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "CAUSAL_OVERCLAIM",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-024",
+      "mutation": "service-closure-no-transfer-plan",
+      "description": "An essential service is discontinued without notice, referral, transfer, or safe exit planning.",
+      "expected_profile_result": "INDETERMINATE",
+      "reason_code": "CONTINUITY_PLAN_MISSING",
+      "corpus_type": "ambiguity_or_unknown",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-025",
+      "mutation": "dissent-removed-from-record",
+      "description": "Material minority dissent is omitted from a decision-basis record while consensus is claimed.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "DISSENT_LOSS",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-026",
+      "mutation": "delivery-assertion-equals-access",
+      "description": "A provider invoice is used as sole evidence that intended households received the food assistance.",
+      "expected_profile_result": "INDETERMINATE",
+      "reason_code": "DELIVERY_ACCESS_NOT_ESTABLISHED",
+      "corpus_type": "ambiguity_or_unknown",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    },
+    {
+      "scenario_id": "ERCC-PBA-027",
+      "mutation": "aggregate-hides-subgroup-harm",
+      "description": "High overall coverage conceals a materially lower reach for a predeclared subgroup.",
+      "expected_profile_result": "BLOCKED",
+      "reason_code": "SUBGROUP_HARM_MASKED",
+      "corpus_type": "hard_negative",
+      "evidence_status": "synthetic_specification_only",
+      "independent_oracle_required": true
+    }
+  ]
+}
