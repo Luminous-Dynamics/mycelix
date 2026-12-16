@@ -1,6 +1,6 @@
 {
   "catalogue": "Care-Timebank Exchange and Credit Integrity",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "created": "2026-12-16",
   "purpose": "Adversarial scenarios for exchange reference integrity, two-party acceptance, service evidence, credit accounting and history-link integrity.",
   "interpretation": {
@@ -12,7 +12,7 @@
       "id": "CTB-EX-001",
       "title": "Exchange references a missing ServiceOffer",
       "family": "reference_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "OfferMustResolveToServiceOffer",
       "release_gate": true
@@ -21,7 +21,7 @@
       "id": "CTB-EX-002",
       "title": "Exchange references a non-ServiceOffer entry",
       "family": "reference_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "OfferTargetType",
       "release_gate": true
@@ -30,7 +30,7 @@
       "id": "CTB-EX-003",
       "title": "Exchange references a missing ServiceRequest",
       "family": "reference_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "RequestMustResolveToServiceRequest",
       "release_gate": true
@@ -39,7 +39,7 @@
       "id": "CTB-EX-004",
       "title": "Exchange references a non-ServiceRequest entry",
       "family": "reference_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "RequestTargetType",
       "release_gate": true
@@ -48,7 +48,7 @@
       "id": "CTB-EX-005",
       "title": "Provider differs from referenced offer owner",
       "family": "party_binding",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "ProviderMustMatchOfferOwner",
       "release_gate": true
@@ -57,7 +57,7 @@
       "id": "CTB-EX-006",
       "title": "Recipient differs from referenced request owner",
       "family": "party_binding",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "RecipientMustMatchRequestOwner",
       "release_gate": true
@@ -66,7 +66,7 @@
       "id": "CTB-EX-007",
       "title": "Offer, request and exchange categories differ",
       "family": "category_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "AllThreeCategoriesMustAgree",
       "release_gate": true
@@ -75,7 +75,7 @@
       "id": "CTB-EX-008",
       "title": "Exchange hours exceed offer's available hours",
       "family": "capacity_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "NoOfferCapacityOverstatement",
       "release_gate": true
@@ -84,7 +84,7 @@
       "id": "CTB-EX-009",
       "title": "Exchange hours exceed request's requested hours",
       "family": "capacity_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "NoRequestScopeOverstatement",
       "release_gate": true
@@ -93,7 +93,7 @@
       "id": "CTB-EX-010",
       "title": "Exchange references an initially inactive offer",
       "family": "listing_lifecycle",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "InactiveOfferCannotBeFulfilled",
       "release_gate": true
@@ -102,7 +102,7 @@
       "id": "CTB-EX-011",
       "title": "Exchange references an initially closed request",
       "family": "listing_lifecycle",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "ClosedRequestCannotBeFulfilled",
       "release_gate": true
@@ -321,6 +321,33 @@
       "implementation_state": "planned",
       "expected_disposition": "not_evaluated",
       "expected_reason": "NoCrossPartyHistoryPollution",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-036",
+      "title": "Cumulative completed exchanges exceed offer capacity although each event individually fits",
+      "family": "capacity_conservation",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "AggregateCapacityMustBeReservedAndConsumed",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-037",
+      "title": "One party posts an exchange without the other party accepting the same proposal digest",
+      "family": "two_party_acceptance",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "DualAcceptanceRequired",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-038",
+      "title": "Exchange completion timestamp is in the future relative to its authoring action",
+      "family": "temporal_integrity",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "CompletionTimeBoundedByActionTime",
       "release_gate": true
     }
   ],
