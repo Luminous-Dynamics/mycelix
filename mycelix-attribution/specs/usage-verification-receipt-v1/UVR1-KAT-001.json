@@ -47,7 +47,7 @@
       "signature_scheme_id": "ed25519-v1"
     },
     "time_context": {
-      "trusted_time_receipt_action_hash": "ycrLzM3Oz9DR0tPU1dbX2Nna29zd_g4eLj5OXm5-jp6uvs7e7v",
+      "trusted_time_receipt_action_hash": "ycrLzM3Oz9DR0tPU1dbX2Nna29zd3t_g4eLj5OXm5-jp6uvs7e7v",
       "accepted_frontier_digest_sha256": "ac3bf7b675c5adb1ea96edb9dd2961dc55406a190722a3e34bf1713d1c0019e6",
       "verification_time_lower_bound_micros": "1760000000000000",
       "verification_time_upper_bound_micros": "1760000000010000",
