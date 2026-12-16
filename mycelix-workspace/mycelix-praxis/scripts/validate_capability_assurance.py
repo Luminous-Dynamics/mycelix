@@ -55,7 +55,13 @@ def validate_contract_semantics(contract: dict[str, Any]) -> None:
     if not required_families.issubset(families):
         raise ValueError(f"scenario coverage missing: {sorted(required_families - families)}")
 
-    claim_ids = {item["id"] for item in contract["competencyClaims"]}
+    claim_list = [item["id"] for item in contract["competencyClaims"]]
+    claim_ids = set(claim_list)
+    if len(claim_ids) != len(claim_list):
+        raise ValueError("competency claim identifiers must be unique")
+    scenario_ids = [item["id"] for item in contract["scenarioFamilies"]]
+    if len(set(scenario_ids)) != len(scenario_ids):
+        raise ValueError("scenario family identifiers must be unique")
     rubric = {item["id"]: item for item in contract["rubricCriteria"]}
     if len(rubric) != len(contract["rubricCriteria"]):
         raise ValueError("rubric criterion identifiers must be unique")
@@ -82,6 +88,10 @@ def validate_contract_semantics(contract: dict[str, Any]) -> None:
     }
     if covered_criteria != set(rubric):
         raise ValueError("scenario families must cover exactly the defined rubric criteria")
+    for scenario in contract["scenarioFamilies"]:
+        unknown_criteria = set(scenario["assessedCriterionIds"]) - set(rubric)
+        if unknown_criteria:
+            raise ValueError(f"scenario references unknown rubric criteria: {sorted(unknown_criteria)}")
 
     permissions = contract["aiPolicy"]["permissions"]
     tools = [item["tool"] for item in permissions]
@@ -106,6 +116,13 @@ def validate_contract_semantics(contract: dict[str, Any]) -> None:
 
 def validate_manifest_semantics(manifest: dict[str, Any], contract: dict[str, Any]) -> None:
     rubric = {item["id"]: item for item in contract["rubricCriteria"]}
+    identity_rank = {"none": 0, "account_bound": 1, "identity_checked": 2, "supervised_identity_checked": 3}
+    required_identity = contract["identityAssurance"]["method"]
+    actual_identity = manifest["identityAssurance"]["method"]
+    if identity_rank[actual_identity] < identity_rank[required_identity]:
+        raise ValueError("actual identity assurance is weaker than the assessment contract")
+    if manifest["executionControl"]["mode"] != contract["executionControl"]["mode"]:
+        raise ValueError("actual execution mode differs from the assessment contract")
     artifact_ids = {item["id"] for item in manifest["artifacts"]}
     if len(artifact_ids) != len(manifest["artifacts"]):
         raise ValueError("artifact identifiers must be unique")
@@ -131,13 +148,21 @@ def validate_manifest_semantics(manifest: dict[str, Any], contract: dict[str, An
             if manifest["decision"]["issuedAsCapabilityClaim"] or manifest["decision"]["outcome"] == "demonstrated":
                 raise ValueError("failed critical gate cannot produce a demonstrated capability outcome")
 
-    family_by_id = {item["id"]: item["family"] for item in contract["scenarioFamilies"]}
+    family_by_id = {item["id"]: item for item in contract["scenarioFamilies"]}
     observed_ids = set(manifest["observedScenarioFamilyIds"])
     if not observed_ids.issubset(family_by_id):
         raise ValueError("manifest references a scenario family not defined by the contract")
-    observed_families = {family_by_id[item] for item in observed_ids}
+    observed_families = {family_by_id[item]["family"] for item in observed_ids}
     if not {"routine", "fault", "transfer"}.issubset(observed_families):
         raise ValueError("manifest lacks observed routine, fault and transfer scenario families")
+    observed_criteria = {
+        criterion_id
+        for family_id in observed_ids
+        for criterion_id in family_by_id[family_id]["assessedCriterionIds"]
+    }
+    required_criteria = {criterion_id for criterion_id, item in rubric.items() if item["requiredForClaim"]}
+    if not required_criteria.issubset(observed_criteria):
+        raise ValueError("observed scenario families do not cover all required claim criteria")
 
     actual_kinds = {item["kind"] for item in manifest["artifacts"]}
     if not set(manifest["evidenceKindsObserved"]).issubset(actual_kinds):
@@ -158,8 +183,9 @@ def validate_manifest_semantics(manifest: dict[str, Any], contract: dict[str, An
             raise ValueError("capability claim can only be issued for demonstrated outcome")
         if not manifest["decision"]["humanReviewCompleted"]:
             raise ValueError("capability claim requires completed human review")
-        if assessor["independence"] not in {"independent_assessor", "independent_two_stage"}:
-            raise ValueError("capability claim requires independent assessment")
+        independence_rank = {"same_instructor_with_review": 0, "independent_assessor": 1, "independent_two_stage": 2}
+        if independence_rank[assessor["independence"]] < independence_rank[contract["assessorRequirements"]["independence"]]:
+            raise ValueError("actual assessor independence is weaker than the assessment contract")
         if assessor["role"] not in {"independent_assessor", "external_assessor", "two_stage_panel"}:
             raise ValueError("capability claim requires an independent assessor role")
         if not assessor.get("schemeAuthorityReference"):
@@ -169,7 +195,8 @@ def validate_manifest_semantics(manifest: dict[str, Any], contract: dict[str, An
                 result = results[criterion_id]
                 if result["outcome"] != "demonstrated":
                     raise ValueError(f"required criterion {criterion_id} was not demonstrated")
-                if result["performanceLevel"] not in {"meets_standard", "exceeds_standard"}:
+                level_rank = {"not_observed": 0, "below_standard": 1, "meets_standard": 2, "exceeds_standard": 3}
+                if level_rank[result["performanceLevel"]] < level_rank[criterion["minimumPerformanceLevel"]]:
                     raise ValueError(f"required criterion {criterion_id} is below its minimum performance level")
 
 
@@ -264,6 +291,27 @@ def main() -> int:
         lambda: validate_manifest_semantics(bad_manifest, bad_contract),
     )
 
+    bad_contract = copy.deepcopy(docs["contract"])
+    bad_contract["competencyClaims"].append(copy.deepcopy(bad_contract["competencyClaims"][0]))
+    expect_rejected("duplicate competency claim identifier", lambda: validate_contract_semantics(bad_contract))
+
+    bad_contract = copy.deepcopy(docs["contract"])
+    bad_contract["scenarioFamilies"][1]["id"] = bad_contract["scenarioFamilies"][0]["id"]
+    expect_rejected("duplicate scenario family identifier", lambda: validate_contract_semantics(bad_contract))
+
+    bad_manifest = copy.deepcopy(docs["manifest"])
+    bad_manifest["identityAssurance"]["method"] = "account_bound"
+    expect_rejected("identity assurance weaker than contract", lambda: validate_manifest_semantics(bad_manifest, docs["contract"]))
+
+    bad_manifest = copy.deepcopy(docs["manifest"])
+    bad_manifest["executionControl"]["mode"] = "take_home"
+    expect_rejected("execution mode differs from contract", lambda: validate_manifest_semantics(bad_manifest, docs["contract"]))
+
+    bad_manifest = copy.deepcopy(docs["manifest"])
+    bad_manifest["decision"]["issuedAsCapabilityClaim"] = True
+    bad_manifest["criterionResults"][0]["performanceLevel"] = "below_standard"
+    expect_rejected("required criterion below minimum performance", lambda: validate_manifest_semantics(bad_manifest, docs["contract"]))
+
     bad_challenge = copy.deepcopy(docs["challenge"])
     bad_challenge["safeguards"]["noAutomaticRevocation"] = False
     expect_rejected("automatic revocation on challenge failure", lambda: validate_challenge_semantics(bad_challenge))
@@ -274,7 +322,7 @@ def main() -> int:
 
     print("PASS: all 3 JSON Schemas are valid Draft 2020-12 schemas")
     print("PASS: all 3 positive fixtures pass JSON Schema and semantic validation")
-    print("PASS: 9 negative controls rejected")
+    print("PASS: 16 negative controls rejected")
     print("NOTE: validates structure and local invariants only; not cryptographic proofs, authority, assessment validity, Holochain behavior or production security")
     return 0
 
