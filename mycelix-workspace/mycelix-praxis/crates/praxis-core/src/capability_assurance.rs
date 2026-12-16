@@ -17,7 +17,7 @@ const CONTRACT_VERSION: &str = "1.0.0";
 const MANIFEST_VERSION: &str = "1.0.0";
 const CHALLENGE_VERSION: &str = "1.0.0";
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AssessmentOutcome {
     Demonstrated,
@@ -97,7 +97,7 @@ pub enum ExecutionMode {
     LiveWorkplace,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PerformanceLevel {
     NotObserved,
@@ -175,7 +175,7 @@ pub enum MappingReviewStatus {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AssessmentFramework {
     pub id: String,
     pub version: String,
@@ -184,7 +184,7 @@ pub struct AssessmentFramework {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExternalCompetencyMapping {
     pub framework: String,
     pub version: String,
@@ -196,7 +196,7 @@ pub struct ExternalCompetencyMapping {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CompetencyClaim {
     pub id: String,
     pub description: String,
@@ -207,7 +207,7 @@ pub struct CompetencyClaim {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ScenarioFamily {
     pub id: String,
     pub family: ScenarioFamilyKind,
@@ -217,7 +217,7 @@ pub struct ScenarioFamily {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ToolPermissionRule {
     pub tool: AiTool,
     pub permission: ToolPermission,
@@ -228,7 +228,7 @@ pub struct ToolPermissionRule {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AiAssessmentPolicy {
     pub mode: AiMode,
     pub candidate_notice: String,
@@ -237,7 +237,7 @@ pub struct AiAssessmentPolicy {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct IdentityAssuranceRequirement {
     pub method: IdentityMethod,
     pub limitations: String,
@@ -246,7 +246,7 @@ pub struct IdentityAssuranceRequirement {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExecutionControlRequirement {
     pub mode: ExecutionMode,
     pub observability: Vec<String>,
@@ -254,7 +254,7 @@ pub struct ExecutionControlRequirement {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AssessorRequirements {
     pub minimum_qualification: String,
     pub independence: AssessorIndependence,
@@ -263,7 +263,7 @@ pub struct AssessorRequirements {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AssessmentDecisionRule {
     pub method: String,
     pub critical_gates_non_compensatory: bool,
@@ -272,7 +272,7 @@ pub struct AssessmentDecisionRule {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ContractPrivacy {
     pub raw_evidence_storage: String,
     pub public_raw_evidence: bool,
@@ -281,14 +281,14 @@ pub struct ContractPrivacy {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PerformanceAnchor {
     pub level: PerformanceLevel,
     pub description: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RubricCriterion {
     pub id: String,
     pub competency_id: String,
@@ -300,7 +300,7 @@ pub struct RubricCriterion {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AssessmentContract {
     pub schema_version: String,
     pub assessment_id: String,
@@ -492,7 +492,7 @@ impl AssessmentContract {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EvidenceArtifact {
     pub id: String,
     pub kind: EvidenceKind,
@@ -504,7 +504,7 @@ pub struct EvidenceArtifact {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CriterionResult {
     pub criterion_id: String,
     pub competency_id: String,
@@ -518,7 +518,7 @@ pub struct CriterionResult {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EvidenceAssessor {
     pub assessor_id: String,
     pub role: AssessorRole,
@@ -528,7 +528,7 @@ pub struct EvidenceAssessor {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ManifestDecision {
     pub outcome: AssessmentOutcome,
     pub issued_as_capability_claim: bool,
@@ -538,7 +538,7 @@ pub struct ManifestDecision {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ManifestIntegrity {
     pub digest_algorithm: String,
     pub canonicalization: String,
@@ -550,7 +550,7 @@ pub struct ManifestIntegrity {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ManifestPrivacy {
     pub public_raw_evidence: bool,
     pub biometric_evidence_stored: bool,
@@ -558,7 +558,7 @@ pub struct ManifestPrivacy {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ObservedIdentityAssurance {
     pub method: IdentityMethod,
     pub limitations: String,
@@ -567,14 +567,14 @@ pub struct ObservedIdentityAssurance {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ObservedExecutionControl {
     pub mode: ExecutionMode,
     pub limitations: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EvidenceManifest {
     pub schema_version: String,
     pub manifest_id: String,
@@ -842,7 +842,7 @@ pub enum CredentialStatusState {
 /// Independent facts supplied by the attempt, proof, authority and status owners.
 /// No field is inferred from a JSON Schema pass or from another assurance dimension.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AdjudicationContext {
     pub attempt: AttemptDisposition,
     pub proof_verification: VerificationState,
@@ -865,7 +865,7 @@ pub enum IssuanceHold {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct IdentityAssuranceDimension {
     pub required: IdentityMethod,
     pub observed: IdentityMethod,
@@ -873,7 +873,7 @@ pub struct IdentityAssuranceDimension {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExecutionAssuranceDimension {
     pub required: ExecutionMode,
     pub observed: ExecutionMode,
@@ -881,7 +881,7 @@ pub struct ExecutionAssuranceDimension {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AssessorAssuranceDimension {
     pub required_independence: AssessorIndependence,
     pub observed_independence: AssessorIndependence,
@@ -890,7 +890,7 @@ pub struct AssessorAssuranceDimension {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EvidenceCoverageDimension {
     pub required_criterion_ids: Vec<String>,
     pub observed_criterion_ids: Vec<String>,
@@ -899,7 +899,7 @@ pub struct EvidenceCoverageDimension {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AssuranceVector {
     pub identity: IdentityAssuranceDimension,
     pub execution: ExecutionAssuranceDimension,
@@ -908,7 +908,7 @@ pub struct AssuranceVector {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CriterionFinding {
     pub criterion_id: String,
     pub outcome: AssessmentOutcome,
@@ -918,14 +918,14 @@ pub struct CriterionFinding {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct IssuanceDisposition {
     pub credential_issuance_permitted: bool,
     pub holds: Vec<IssuanceHold>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AdjudicationResult {
     pub performance_outcome: AssessmentOutcome,
     pub assurance: AssuranceVector,
@@ -1107,7 +1107,7 @@ pub enum ChallengeCostBearer {
     NoFee,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ChallengeDisclosureField {
     ChallengeResult,
@@ -1117,7 +1117,7 @@ pub enum ChallengeDisclosureField {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ChallengeRequester {
     pub id: String,
     #[serde(rename = "type")]
@@ -1126,7 +1126,7 @@ pub struct ChallengeRequester {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct HolderAuthorization {
     pub status: HolderAuthorizationStatus,
     pub requested_at: String,
@@ -1143,7 +1143,7 @@ pub struct HolderAuthorization {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ChallengeLimits {
     pub maximum_attempts: u8,
     pub time_cap_minutes: u16,
@@ -1152,14 +1152,14 @@ pub struct ChallengeLimits {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ChallengeDisclosure {
     pub fields: Vec<ChallengeDisclosureField>,
     pub raw_evidence_included: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ChallengeSafeguards {
     pub no_automatic_revocation: bool,
     pub failure_is_separate_result: bool,
@@ -1168,7 +1168,7 @@ pub struct ChallengeSafeguards {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ChallengeRequest {
     pub schema_version: String,
     pub request_id: String,
