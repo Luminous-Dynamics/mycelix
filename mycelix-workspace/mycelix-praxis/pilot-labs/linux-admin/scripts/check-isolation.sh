@@ -26,7 +26,7 @@ expect_json writableStore false
 expect_json sharedDirectories '{}'
 expect_json forwardPorts '[]'
 expect_json qemu.networkingOptions '["-nic none"]'
-expect_json guestAgent.enable false
+expect_json qemu.guestAgent.enable false
 
 root_fs_type="$(nix eval --raw '.#nixosConfigurations.linux-admin-lab.config.fileSystems."/".fsType')"
 if [[ "$root_fs_type" != "tmpfs" ]]; then
