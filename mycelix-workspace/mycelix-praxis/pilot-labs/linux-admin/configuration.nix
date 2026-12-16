@@ -6,6 +6,14 @@
   networking.enableIPv6 = false;
   networking.firewall.enable = true;
 
+  # The no-disk VM uses an in-memory root filesystem; no candidate state is
+  # persisted after QEMU exits.
+  fileSystems."/" = {
+    device = "tmpfs";
+    fsType = "tmpfs";
+    options = [ "mode=0755" "size=1G" ];
+  };
+
   system.stateVersion = "25.11";
 
   boot.kernelParams = [ "console=ttyS0,115200n8" ];
@@ -27,6 +35,9 @@
 
   # This account is intentionally administrative inside this disposable,
   # network-isolated VM. The assessed service must still run unprivileged.
+  # The candidate is auto-logged into a console-only, networkless VM.
+  # Explicitly allow this guest-only no-password session; it is not a host policy.
+  users.allowNoPasswordLogin = true;
   security.sudo.wheelNeedsPassword = false;
   services.getty.autologinUser = "candidate";
   services.openssh.enable = false;
