@@ -113,15 +113,16 @@ Record this exact revision in the run manifest and re-check the upstream head be
 
 ## Executable observation-contract coverage
 
-The dependency-free Rust crate at `mycelix-workspace/crates/photonic-observation/` adds an initial deterministic contract oracle. Its 29 authored tests cover:
+The dependency-free Rust crate at `mycelix-workspace/crates/photonic-observation/` now includes 38 authored tests. The original 29 contract tests plus nine interval-time/virtual-eventization controls cover:
 
 - Valid complete empty intervals versus refractory, saturated, masked/unpowered, reconfiguring and unknown sensor states.
 - Unknown/stale calibration, empty calibration identity and uncertain clocks.
 - Packet gaps, unknown transport, discontinuous packet sequence and insufficient source watermark.
 - Source-versus-per-pixel sequence semantics, including interleaved events from other pixels, per-pixel gaps, missing pixel counters, pixel mismatch, timestamp regression and epoch changes.
 - Asymmetric ideal ON/OFF threshold boundaries and timestamp quantization/overflow.
+- Overlapping versus definitely ordered timestamp intervals; ideal virtual eventization with an explicit absolute anchor and bounded event-time intervals.
 
-This is contract-level test coverage, not a benchmark result. The tests have not been compiled or run. No likelihood accuracy, physical reconstruction, throughput, photon efficiency or hardware energy claim follows from these tests.
+This is contract-level test coverage, not a benchmark result. The original 29 tests passed in focused CI; the newest nine timestamp/virtual-eventization additions are awaiting their current-head focused run. No likelihood accuracy, physical reconstruction, throughput, photon efficiency or hardware energy claim follows from these tests.
 
 ## Internal Luminous Dynamics workstreams
 
