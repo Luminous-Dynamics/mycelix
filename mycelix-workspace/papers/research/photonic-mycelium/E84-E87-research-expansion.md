@@ -464,14 +464,27 @@ This distinguishes a pixel-local threshold reference from global transport compl
 
 The crate contains 29 deterministic contract tests, including negative controls for refractory/saturated/unavailable sensor states, unknown calibration, uncertain clocks, transport gaps, insufficient source watermarks, timestamp quantization, per-pixel interleaving, sequence gaps and sensor restarts.
 
-The tests are authored but have not been compiled or run in this environment. The repository's latest observed Actions checks were all skipped; no CI pass is claimed. No Rust implementation of the marked point-process likelihood, full optical/sensor simulator, Mueller estimator, external data reproduction or hardware validation is included yet.
+On 2026-12-16, the dedicated GitHub Actions workflow ran with Rust 1.96.0 on
+commit `efb68277f7675ee74f850ca3057086840aa73b97`:
+- `cargo fmt -- --check`: passed.
+- `cargo test --offline`: 29 passed, 0 failed.
+- Doc tests: 0 tests, successful.
+
+Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49737666241
+
+The current branch head is newer and contains subsequent documentation-only
+commits. The `src/lib.rs`, `tests/contracts.rs` and crate `Cargo.toml` blob
+identities on the current branch were checked against the tested commit and
+are unchanged. No new workflow run has been observed for the later
+documentation-only head. The shared Mycelix CI jobs remain skipped for this
+draft PR; this is a focused crate pass, not an overall repository CI pass.
 
 The package is intentionally listed in the root Mycelix Cargo workspace exclude
 set. It is located inside the repository's Mycelix workspace tree but builds as
 an isolated package so a focused test does not require resolving the entire
-Holochain/application workspace graph. A path-filtered format/test workflow is
-provided for eligible future events. No workflow result has been observed for
-the current draft head.
+Holochain/application workspace graph. No Rust implementation of the marked
+point-process likelihood, full optical/sensor simulator, Mueller estimator,
+external data reproduction or hardware validation is included yet.
 
 ### Contract trust boundary
 
