@@ -1169,7 +1169,13 @@ mod tests {
         let mut changed = original.clone();
         changed.sap_amount += 1;
         assert!(matches!(
-            validate_stake_update_terms(&action.author, &action.author, &action.timestamp, &original, &changed),
+            validate_stake_update_terms(
+                &action.author,
+                &action.author,
+                &action.timestamp,
+                &original,
+                &changed
+            ),
             ValidateCallbackResult::Invalid(_)
         ));
     }
