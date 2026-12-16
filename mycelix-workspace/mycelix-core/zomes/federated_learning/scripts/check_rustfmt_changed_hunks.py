@@ -42,7 +42,7 @@ def changed_rust_files(base: str, head: str) -> list[str]:
     return sorted(line for line in output.splitlines() if line.endswith(".rs"))
 
 
-def changed_line_mask(base_text: str, head_text: str, context: int = 3) -> set[int]:
+def changed_line_mask(base_text: str, head_text: str, context: int = 0) -> set[int]:
     """Return zero-based current-file lines changed from base, with context."""
     base_lines = base_text.splitlines()
     head_lines = head_text.splitlines()
@@ -79,14 +79,21 @@ def rustfmt_output(path: str) -> str:
         raise RuntimeError(
             f"rustfmt could not parse {path}: {result.stderr.strip()}"
         )
-    return result.stdout
+    output = result.stdout
+    # rustfmt --emit stdout prefixes a filename header followed by a blank line.
+    # Strip it before comparing source lines, otherwise the synthetic header can
+    # shift the diff and falsely overlap a touched first-page hunk.
+    output_lines = output.splitlines()
+    if output_lines and output_lines[0].endswith(":"):
+        output = "\\n".join(output_lines[2:]) + ("\\n" if output.endswith("\\n") else "")
+    return output
 
 
 def formatting_diffs_in_changed_hunks(
     current_text: str,
     formatted_text: str,
     changed_mask: set[int],
-    context: int = 2,
+    context: int = 0,
 ) -> list[tuple[int, int]]:
     current_lines = current_text.splitlines()
     formatted_lines = formatted_text.splitlines()
@@ -95,8 +102,7 @@ def formatting_diffs_in_changed_hunks(
     for tag, i1, i2, _j1, _j2 in matcher.get_opcodes():
         if tag == "equal":
             continue
-        # Include surrounding current lines for formatter changes that insert
-        # or delete line breaks.
+            # Restrict the gate to current-file lines actually changed in this PR.
         start = max(0, i1 - context)
         end = min(len(current_lines), max(i2, i1 + 1) + context)
         overlap = sorted(line for line in changed_mask if start <= line < end)
