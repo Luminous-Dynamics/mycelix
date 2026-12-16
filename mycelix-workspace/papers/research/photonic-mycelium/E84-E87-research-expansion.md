@@ -498,3 +498,9 @@ The Mycelix responsibility is complementary: validate and preserve instrument/ca
 See [SYMTHAEA-PEK-INTEGRATION.md](SYMTHAEA-PEK-INTEGRATION.md) for the detailed experiment mapping, limits and proposed handoff contract.
 
 A separate Symthaea workstream, [QARCH-001](https://github.com/Luminous-Dynamics/symthaea/issues/8878), concerns photonic quantum-computing architectures (DV/FBQC, CV/GKP, hybrid encodings, boson sampling and modular quantum photonics). It is a distinct physical and benchmark domain; its quantum loss thresholds and resource models must not be imported into classical event-camera Mueller inference without a new task-specific derivation.
+
+## Measurement-plan compiler direction
+
+E83/E86 should ultimately feed a measurement-plan compiler rather than remain isolated adaptive-acquisition algorithms. The proposal is documented in [PMPC-001](PMPC-001-measurement-plan-compiler.md). It compiles an inference request, measured device capability profile and qualified calibration bundle into an observable, safe measurement plan with explicit event/frame/hybrid alternatives, a non-compensatory cost vector and run-time fallback/abstention policy.
+
+PMPC-001 is not implemented. The compiler must remain on the classical optical-sensing boundary; Symthaea QARCH-001 is a separate quantum-photonics architecture programme with different physical models and benchmarks.
