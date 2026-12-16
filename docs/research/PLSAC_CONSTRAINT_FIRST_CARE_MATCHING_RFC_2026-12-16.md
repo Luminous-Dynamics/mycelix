@@ -61,6 +61,16 @@ Before PLSAC uses listing status as an operational gate, introduce a separately 
 
 Do not simply update the old offer/request in place: that would break the existing immutable-record evidence model. Do not rely on link deletion alone as the only lifecycle proof: it loses an explicit reason and makes reconciliation harder. A link deletion can be a derived index maintenance action, while the append-only lifecycle event remains authoritative.
 
+## 2.3 Discovery index integrity gap and branch hardening
+
+A further source audit found that the six care-listing link types (`AgentToOffer`, `CategoryToOffer`, `AllActiveOffers`, `AgentToRequest`, `CategoryToRequest`, `AllOpenRequests`) previously validated only tag length. They did not bind the link author to the ServiceOffer provider / ServiceRequest requester, did not verify the deterministic base anchor against the target's owner/category, and did not verify that an entry linked into an active/open global index actually had its active/open flag set.
+
+This allowed any agent to publish misleading discovery links to an existing valid offer/request (including a wrong category anchor or another agent's index). Query results should not trust caller-created links without target/owner/anchor coherence.
+
+**Branch change:** the care-timebank integrity callback now resolves the target ActionHash with `must_get_valid_record`, deserializes the expected ServiceOffer/ServiceRequest type, derives the expected deterministic anchor from the target entry, requires link author == listing owner, and enforces `active=true` / `open=true` for the global active/open indexes. Existing tag length bounds remain. Pure negative-control tests cover foreign authors, forged category anchors, inactive active-index targets, and closed open-index targets.
+
+This is a new source change awaiting exact-head Rust CI. It addresses the six listing index types only; exchange and credit link types still require a separate link-provenance audit. It does not solve stale immutable listings or public metadata/privacy concerns.
+
 ## 3. New assessment semantics
 
 The additive assessment API evaluates one request and one offer. Only the requester or offer's provider may invoke the API.
