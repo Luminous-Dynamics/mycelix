@@ -42,7 +42,7 @@ use federated_learning_integrity::*;
 //   [DONE]  matl.rs        — MATL integration, PoGQ, cartel detection (714 lines)
 //   [DONE]  payments.rs    — round payments, ETH address registration (459 lines)
 //   [DONE]  pipeline.rs    — mycelix-fl DecentralizedPipeline integration (331 lines)
-//   [DONE]  proof.rs       — zkSTARK gradient proofs (95 lines)
+//   [DONE]  proof.rs       — disabled proof-submission boundary (fail-closed)
 //   [DONE]  scheduling.rs  — round scheduling, advancement (442 lines)
 //
 // lib.rs now contains only: imports, module declarations, ensure_path(), and tests.
@@ -730,43 +730,27 @@ mod security_fix_tests {
     }
 
     // =========================================================================
-    // C-03: verify_zkstark_proof is gated behind #[cfg(feature = "zkstark")]
+    // C-03: Legacy feature-gated pseudo-verification is permanently disabled.
     // =========================================================================
 
-    /// C-03: Without the `zkstark` feature, proof verification must fail-closed
-    /// (return an error), not silently pass.
+    /// The coordinator must reject the legacy envelope under every feature set.
     #[test]
-    fn test_c03_zkstark_feature_gate() {
-        // The fail-closed implementation must exist
+    fn test_c03_proof_verification_is_unconditionally_fail_closed() {
         assert!(
-            SOURCE.contains("C-03: zkSTARK verification requires the 'zkstark' feature flag"),
-            "C-03 REGRESSION: The fail-closed zkSTARK message is missing. \
-             Without the feature gate, proof verification could silently pass."
-        );
-
-        // Both cfg branches must exist
-        assert!(
-            SOURCE.contains("#[cfg(feature = \"zkstark\")]"),
-            "C-03 REGRESSION: #[cfg(feature = \"zkstark\")] gate is missing on verify_zkstark_proof. \
-             The real verification path requires this feature flag."
+            SOURCE.contains("C-03: unconditional fail-closed proof boundary"),
+            "C-03 REGRESSION: the unconditional fail-closed boundary marker is missing."
         );
         assert!(
-            SOURCE.contains("#[cfg(not(feature = \"zkstark\"))]"),
-            "C-03 REGRESSION: #[cfg(not(feature = \"zkstark\"))] branch is missing. \
-             The fail-closed default path has been removed."
+            SOURCE.contains("pub(crate) fn verify_gradient_commitment("),
+            "C-03 REGRESSION: the proof verification boundary is missing."
         );
-    }
-
-    /// C-03: On default features (no zkstark), verify_zkstark_proof must return Err.
-    /// We verify this by checking that the not(feature) branch returns an error.
-    #[test]
-    fn test_c03_default_is_fail_closed() {
-        // The not-zkstark branch must contain an Err, not Ok(true)
-        // We check that the fail-closed message exists as an error
         assert!(
-            SOURCE.contains("C-03: zkSTARK verification requires the 'zkstark' feature flag. Enable it or use submit_gradient() instead."),
-            "C-03 REGRESSION: The fail-closed error message has been altered. \
-             The default (no zkstark feature) must return an error, not Ok(true)."
+            !SOURCE.contains("#[cfg(feature = \"zkstark\")]"),
+            "C-03 REGRESSION: a feature-gated legacy proof-acceptance path was reintroduced."
+        );
+        assert!(
+            !SOURCE.contains("claimed_hmac"),
+            "C-03 REGRESSION: the forgeable legacy SHA-256/HMAC envelope was reintroduced."
         );
     }
 
