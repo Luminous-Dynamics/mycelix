@@ -1,7 +1,7 @@
 # Community Capital Allocation — HFI Integration Profile v0.1
 
 **Status:** Proposed integration contract; documentation-only.
-**Source baseline:** Mycelix \`main\` at \`85e00d2a225169e878032b14357f43b723dd4657\` (2026-12-16).
+**Source baseline:** Mycelix `main` at `85e00d2a225169e878032b14357f43b723dd4657` (2026-12-16).
 **Related work:** [#5996](https://github.com/Luminous-Dynamics/mycelix/issues/5996), [#2545](https://github.com/Luminous-Dynamics/mycelix/issues/2545), [#3517](https://github.com/Luminous-Dynamics/mycelix/issues/3517), [#3546](https://github.com/Luminous-Dynamics/mycelix/issues/3546), [#3548](https://github.com/Luminous-Dynamics/mycelix/issues/3548), [#1411](https://github.com/Luminous-Dynamics/mycelix/issues/1411), [#1268](https://github.com/Luminous-Dynamics/mycelix/issues/1268), [#1269](https://github.com/Luminous-Dynamics/mycelix/issues/1269), [#1467](https://github.com/Luminous-Dynamics/mycelix/issues/1467).
 
 ## 1. Purpose
@@ -14,7 +14,7 @@ The objective is to make allocation research and reproducible decision evidence 
 
 Core separation:
 
-\`\`\`
+```
 community mandate
   != ballot dataset
   != allocation algorithm output
@@ -22,19 +22,19 @@ community mandate
   != Finance acceptance / capacity reservation
   != payment settlement
   != delivered public benefit
-\`\`\`
+```
 
 Every transition needs its own authority and evidence. A digest, signed claim, vote tally, or allocation receipt is not a substitute for the next transition.
 
 ## 2. Source-grounded Mycelix architecture
 
-The inspected \`main\` source already has the relevant domain boundaries:
+The inspected `main` source already has the relevant domain boundaries:
 
 | Concern | Existing owner | Integration rule |
 |---|---|---|
-| Budget cycles, projects, deliberation/voting phases and project milestones | \`mycelix-governance/zomes/budgeting\` | Keep the community mandate and project lifecycle here. |
-| Proposal types, including \`Funding\`, and governance decision lifecycle | \`mycelix-governance/zomes/proposals\`, \`voting\`, \`execution\` | Do not create a second proposal or voting authority. |
-| Monetary allocation, treasury control, capacity and settlement | \`mycelix-finance\` | Governance may request/authorize; Finance remains authoritative for money. |
+| Budget cycles, projects, deliberation/voting phases and project milestones | `mycelix-governance/zomes/budgeting` | Keep the community mandate and project lifecycle here. |
+| Proposal types, including `Funding`, and governance decision lifecycle | `mycelix-governance/zomes/proposals`, `voting`, `execution` | Do not create a second proposal or voting authority. |
+| Monetary allocation, treasury control, capacity and settlement | `mycelix-finance` | Governance may request/authorize; Finance remains authoritative for money. |
 | Identity, principal, credentials and authorization | Existing Identity / institutional authority primitives | Do not infer eligibility or authority from a dataset row, DID string, score or index link. |
 | Evidence, challenges, appeals and verification | Existing Mycelix evidence / governance primitives | HFI receipts are references and claims, not truth or authority by themselves. |
 
@@ -42,12 +42,12 @@ The inspected \`main\` source already has the relevant domain boundaries:
 
 The following are source observations, not allegations about a live deployment:
 
-1. \`mycelix-governance/zomes/budgeting/integrity/src/lib.rs\` at blob \`cf1101785e5b34377c8fdc819757ac366547d276\` currently has a \`validate(_op)\` callback that returns \`ValidateCallbackResult::Valid\` unconditionally with a TODO for budget and milestone checks.
-2. \`mycelix-governance/zomes/budgeting/coordinator/src/lib.rs\` at blob \`b47c1bde6b51a8ad57defa81ed5a1253b7280ef2\` contains a \`require_consciousness_tier\` stub that returns \`Ok(())\`; it is not an effective identity or eligibility gate.
+1. `mycelix-governance/zomes/budgeting/integrity/src/lib.rs` at blob `cf1101785e5b34377c8fdc819757ac366547d276` currently has a `validate(_op)` callback that returns `ValidateCallbackResult::Valid` unconditionally with a TODO for budget and milestone checks.
+2. `mycelix-governance/zomes/budgeting/coordinator/src/lib.rs` at blob `b47c1bde6b51a8ad57defa81ed5a1253b7280ef2` contains a `require_consciousness_tier` stub that returns `Ok(())`; it is not an effective identity or eligibility gate.
 3. The current Governance budgeting model uses quadratic vote-credit records and effective weights. That is a distinct mechanism from approval-based Method of Equal Shares (MES); the two must not be silently conflated.
 4. The current budgeting coordinator and Finance boundary require the hardening and settlement work already tracked in [#2545](https://github.com/Luminous-Dynamics/mycelix/issues/2545). In particular, a Governance disbursement record is not proof that Finance accepted or settled a payment.
 
-The old branch \`gov-budget-auth-001a-integrity-validation\` is not proposed as a merge target: it is 236 commits behind the inspected \`main\` and uses the older Holochain action/FlatOp API. Its static-validation work should be reconciled through the current toolchain and semantic qualification sequence, not merged blindly.
+The old branch `gov-budget-auth-001a-integrity-validation` is not proposed as a merge target: it is 236 commits behind the inspected `main` and uses the older Holochain action/FlatOp API. Its static-validation work should be reconciled through the current toolchain and semantic qualification sequence, not merged blindly.
 
 ## 3. HFI's role: benchmark and evidence adapter, not an authority domain
 
@@ -64,11 +64,11 @@ HFI v0.7 contains a local reference implementation of one narrow allocation prof
 
 The implementation is advisory and research-only. It must not ration statutory benefits, emergency assistance, essential services, or individual eligibility for support. It must not execute payments or change Governance/Finance state.
 
-The profile is named \`hfi-mes-approval-uncompleted-v0.1\`. It is **not** interchangeable with Mycelix's current quadratic voice-credit mechanism. It is also not automatically equivalent to every Pabulib \`equalshares\`, \`equalshares/add1\`, or comparison rule. Exact replay requires the same completion variant, tie-breaking, costs/units, eligibility rules and other constraints. Otherwise the output is a counterfactual comparison, not a reproduction of the recorded outcome.
+The profile is named `hfi-mes-approval-uncompleted-v0.1`. It is **not** interchangeable with Mycelix's current quadratic voice-credit mechanism. It is also not automatically equivalent to every Pabulib `equalshares`, `equalshares/add1`, or comparison rule. Exact replay requires the same completion variant, tie-breaking, costs/units, eligibility rules and other constraints. Otherwise the output is a counterfactual comparison, not a reproduction of the recorded outcome.
 
 ### Pabulib data boundary
 
-The Pabulib \`.pb\` format describes one instance using \`META\`, \`PROJECTS\`, and \`VOTES\` sections. The format supports approval, ordinal, cumulative and scoring ballots, and may contain voter metadata. HFI's current parser supports a restricted approval/single-global-budget profile and explicitly rejects unsupported ballot/constraint families rather than flattening them.
+The Pabulib `.pb` format describes one instance using `META`, `PROJECTS`, and `VOTES` sections. The format supports approval, ordinal, cumulative and scoring ballots, and may contain voter metadata. HFI's current parser supports a restricted approval/single-global-budget profile and explicitly rejects unsupported ballot/constraint families rather than flattening them.
 
 The upstream benchmark adapter must:
 
@@ -125,7 +125,7 @@ A supported allocator consumes a frozen manifest and returns a reproducible reco
 
 No individual voter identifiers or ballot patterns appear in the public receipt.
 
-The allocation output is a **recommendation/evidence artifact only**. It does not itself set \`BudgetProject.allocated_amount\`, advance a \`BudgetCycle\`, approve a proposal, create a Treasury allocation, reserve capacity, or authorize a payment.
+The allocation output is a **recommendation/evidence artifact only**. It does not itself set `BudgetProject.allocated_amount`, advance a `BudgetCycle`, approve a proposal, create a Treasury allocation, reserve capacity, or authorize a payment.
 
 ### 4.4 Governance ratification — existing authority
 
@@ -137,18 +137,18 @@ Any amendment creates a new decision subject and must preserve the prior result 
 
 A ratified Governance decision may produce an exact Finance allocation intent. It must consume Finance's existing qualified types and authorities; it must not recreate monetary accounting in HFI.
 
-The live path remains gated on the existing Finance work, including canonical \`SapAmount\` (#1268), Treasury V2 representation/migration (#1269), immutable control/approval evidence (#1411), and allocation-to-conserved-capacity binding (#1467), plus the applicable public-fund authorization/execution dependencies.
+The live path remains gated on the existing Finance work, including canonical `SapAmount` (#1268), Treasury V2 representation/migration (#1269), immutable control/approval evidence (#1411), and allocation-to-conserved-capacity binding (#1467), plus the applicable public-fund authorization/execution dependencies.
 
-\`\`\`
+```
 Governance decision reference
   + exact project / recipient / amount / purpose
   + qualified Treasury control and approval evidence
   + exact capacity reservation
   -> Finance acceptance
   -> Finance settlement evidence
-\`\`\`
+```
 
-A Governance \`Disbursement\` record, HFI allocation receipt, successful inter-zome call, or project milestone flag must not be presented as proof of settlement.
+A Governance `Disbursement` record, HFI allocation receipt, successful inter-zome call, or project milestone flag must not be presented as proof of settlement.
 
 ### 4.6 Delivery, covenants and benefit — post-award
 
@@ -226,7 +226,7 @@ A ballot record does not establish project quality, public benefit, causal impac
 - No aggregate fairness score.
 - No production policy or live Finance behavior changes in the benchmark tranche.
 
-These are proposed qualification gates, not claimed achievements. HFI v0.7 currently has two checked-in reference \`.pb\` fixtures; it has not yet run the public Pabulib corpus, the official checker, or a pinned Pabutools differential suite.
+These are proposed qualification gates, not claimed achievements. HFI v0.7 currently has two checked-in reference `.pb` fixtures; it has not yet run the public Pabulib corpus, the official checker, or a pinned Pabutools differential suite.
 
 ## 7. Required sequencing
 
@@ -238,7 +238,7 @@ These are proposed qualification gates, not claimed achievements. HFI v0.7 curre
 
 ## 8. Standards and interoperability
 
-- Pabulib's \`.pb\` format is the source format for the benchmark adapter, not an authority format.
+- Pabulib's `.pb` format is the source format for the benchmark adapter, not an authority format.
 - Use W3C Verifiable Credentials Data Model 2.0 (Recommendation, 15 May 2025) for appropriate issuer/holder/verifier exchanges. Track VC Data Model 2.1 as a Working Draft dated 13 December 2026; do not treat the draft as final.
 - Integrate with existing deliberation/participation systems such as Decidim, CONSUL or Loomio through adapters; do not recreate their front ends as a prerequisite.
 - Credential signature validity establishes tamper-evidence and issuer attribution under a verification method; it does not establish factual truth or legal authority by itself.
