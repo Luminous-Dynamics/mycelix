@@ -131,3 +131,11 @@ This is contract-level test coverage, not a benchmark result. The tests have not
 | Symthaea QARCH-001, issue #8878 / research branch | Quantum photonic architecture families (DV/FBQC, emitter/time-bin, CV/GKP, hybrid, boson sampling, modular quantum networks) and loss-aware architecture/resource models | Adjacent but distinct quantum-computing research. Do not mix quantum logical-loss thresholds or source-success models with classical event-camera/Mueller observability benchmarks. |
 
 PEK's reported numbers are synthetic and the associated Symthaea PR remains a draft. E87's 5:1 modulation ratio is a candidate physical sweep point, not a universal optimum. E91's stale-versus-fresh calibration contrast supports instrument/profile-bound calibration custody, but is not evidence of real device transfer performance. The detailed mapping and evidence limitations are in [SYMTHAEA-PEK-INTEGRATION.md](SYMTHAEA-PEK-INTEGRATION.md).
+
+## Measurement-plan compiler benchmarks
+
+The proposed PMPC-001 design must be evaluated against fixed published-style modulation, development-optimized fixed schedules, Fisher-information design, greedy expected-information-gain, robust task-loss-driven acquisition, frame-only and event-plus-keyframe alternatives. Compare only at matched physical task quality and false-confident-output risk.
+
+Keep the cost vector separate: photons, wall-plug joules, acquisition time, reconstruction latency, data bytes, calibration burden and residual risk. Test stability under calibration/model uncertainty and deliberately unobservable parameter directions. A compiler-produced plan is not evidence that the physical instrument executed it; compare planned versus actual telemetry and independently verified receipts.
+
+The compiler is a specification only; no optimizer or hardware controller is claimed as implemented.
