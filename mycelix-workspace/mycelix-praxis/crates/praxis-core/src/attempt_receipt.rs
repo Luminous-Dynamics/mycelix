@@ -624,6 +624,18 @@ mod tests {
         .expect("test event should encode")
     }
 
+    fn rehash_event_chain(events: &mut [AttemptEventV1]) {
+        let mut previous = None;
+        for (index, event) in events.iter_mut().enumerate() {
+            let mut payload = event.payload.clone();
+            payload.sequence = (index + 1) as u64;
+            payload.previous_event_digest_sha256 = previous.clone();
+            let next = AttemptEventV1::from_payload(payload).expect("event should rehash");
+            previous = Some(next.event_digest_sha256.clone());
+            *event = next;
+        }
+    }
+
     fn receipt() -> PraxisAttemptReceiptV1 {
         let nonce = "b".repeat(64);
         let artifacts = vec![
@@ -773,6 +785,54 @@ mod tests {
         let mut value = receipt();
         value.launch_policy.require_no_network_devices = false;
         assert!(value.validate().unwrap_err().contains("cannot weaken"));
+    }
+
+    #[test]
+    fn receipt_rejects_candidate_artifact_before_candidate_closed() {
+        let mut value = receipt();
+        value.events[2]
+            .payload
+            .artifact_ids
+            .push("candidate-work".into());
+        rehash_event_chain(&mut value.events);
+        assert!(
+            value
+                .validate()
+                .unwrap_err()
+                .contains("Candidate evidence is referenced before its observation phase")
+        );
+    }
+
+    #[test]
+    fn receipt_rejects_guest_artifact_before_observation_phase() {
+        let mut value = receipt();
+        value.events[3]
+            .payload
+            .artifact_ids
+            .push("guest-observation".into());
+        rehash_event_chain(&mut value.events);
+        assert!(
+            value
+                .validate()
+                .unwrap_err()
+                .contains("Guest evidence is referenced before its observation phase")
+        );
+    }
+
+    #[test]
+    fn receipt_rejects_assessor_artifact_before_seal() {
+        let mut value = receipt();
+        value.events[5]
+            .payload
+            .artifact_ids
+            .push("assessor-record".into());
+        rehash_event_chain(&mut value.events);
+        assert!(
+            value
+                .validate()
+                .unwrap_err()
+                .contains("Assessor evidence is referenced before its observation phase")
+        );
     }
 
     #[test]
