@@ -834,6 +834,10 @@ fn validate_create_exchange(
     if fields_result != ValidateCallbackResult::Valid {
         return Ok(fields_result);
     }
+    let time_result = validate_exchange_action_time(&exchange, action.timestamp);
+    if time_result != ValidateCallbackResult::Valid {
+        return Ok(time_result);
+    }
 
     let offer_record = must_get_valid_record(exchange.offer_id.clone())?;
     let offer: ServiceOffer = match offer_record
@@ -866,6 +870,20 @@ fn validate_create_exchange(
     Ok(validate_exchange_listing_binding(
         &exchange, &offer, &request,
     ))
+}
+
+/// A caller cannot claim that a completed service happened in the future
+/// relative to the Holochain action that records it.
+fn validate_exchange_action_time(
+    exchange: &TimeExchange,
+    action_timestamp: Timestamp,
+) -> ValidateCallbackResult {
+    if exchange.completed_at > action_timestamp {
+        return ValidateCallbackResult::Invalid(
+            "TimeExchange completion cannot be later than its creation action".into(),
+        );
+    }
+    ValidateCallbackResult::Valid
 }
 
 /// Pure cross-record invariants for an exchange and its immutable listings.
@@ -1737,6 +1755,23 @@ mod tests {
             created_at: Timestamp::from_micros(200),
             updated_at: Timestamp::from_micros(200),
         }
+    }
+
+    #[test]
+    fn exchange_completion_cannot_be_future_of_authoring_action() {
+        let mut exchange = valid_exchange();
+        exchange.completed_at = Timestamp::from_micros(2_000);
+        assert_invalid(
+            Ok(validate_exchange_action_time(
+                &exchange,
+                Timestamp::from_micros(1_999),
+            )),
+            "cannot be later than its creation action",
+        );
+        assert_valid(Ok(validate_exchange_action_time(
+            &exchange,
+            Timestamp::from_micros(2_000),
+        )));
     }
 
     #[test]
