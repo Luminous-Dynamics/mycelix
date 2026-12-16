@@ -995,12 +995,30 @@ fn calibration_profile_rejects_malformed_evidence_digest() {
 
 fn sensor_trace() -> [LogIntensitySample; 6] {
     [
-        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
-        LogIntensitySample { timestamp_ns: 1, log_intensity: 0.2 },
-        LogIntensitySample { timestamp_ns: 2, log_intensity: 0.4 },
-        LogIntensitySample { timestamp_ns: 3, log_intensity: 0.4 },
-        LogIntensitySample { timestamp_ns: 5, log_intensity: 0.4 },
-        LogIntensitySample { timestamp_ns: 6, log_intensity: 0.4 },
+        LogIntensitySample {
+            timestamp_ns: 0,
+            log_intensity: 0.0,
+        },
+        LogIntensitySample {
+            timestamp_ns: 1,
+            log_intensity: 0.2,
+        },
+        LogIntensitySample {
+            timestamp_ns: 2,
+            log_intensity: 0.4,
+        },
+        LogIntensitySample {
+            timestamp_ns: 3,
+            log_intensity: 0.4,
+        },
+        LogIntensitySample {
+            timestamp_ns: 5,
+            log_intensity: 0.4,
+        },
+        LogIntensitySample {
+            timestamp_ns: 6,
+            log_intensity: 0.4,
+        },
     ]
 }
 
