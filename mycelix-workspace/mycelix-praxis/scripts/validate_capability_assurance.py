@@ -28,6 +28,9 @@ FILES = {
     "manifest": ("evidence-manifest.v1.schema.json", "evidence-manifest.json"),
     "challenge": ("challenge-request.v1.schema.json", "challenge-request.json"),
     "envelope": ("capability-envelope.v1.schema.json", "capability-envelope.json"),
+    # Schema-only fixture: its signature and event digests are placeholders.
+    # Cryptographic verification is exercised by the native Rust tests.
+    "receipt": ("attempt-receipt.v1.schema.json", "attempt-receipt.schema-fixture.json"),
 }
 
 
@@ -702,10 +705,11 @@ def main() -> int:
         lambda: validate_schema(bad_envelope, schemas["envelope"], "envelope"),
     )
 
-    print("PASS: all 4 JSON Schemas are valid Draft 2020-12 schemas")
-    print("PASS: all 4 positive fixtures pass JSON Schema and semantic validation")
+    print("PASS: all 5 JSON Schemas are valid Draft 2020-12 schemas")
+    print("PASS: all 4 semantic fixtures and 1 schema-only receipt fixture pass JSON Schema validation")
     print("PASS: 38 negative controls rejected")
-    print("NOTE: validates structure and local invariants only; not cryptographic proofs, authority, assessment validity, Holochain behavior or production security")
+    print("NOTE: receipt fixture signature/event digests are placeholders; native Rust tests perform receipt digest and Ed25519 verification")
+    print("NOTE: validates structure and local invariants only; not issuer authority, assessor accreditation, assessment validity, Holochain behavior or production security")
     return 0
 
 
