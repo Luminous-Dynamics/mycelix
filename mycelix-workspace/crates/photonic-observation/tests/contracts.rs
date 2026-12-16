@@ -1,11 +1,10 @@
 use photonic_observation::{
-    AcquisitionContext, CalibrationProfileManifest, CalibrationState,
-    CalibrationValidationError, ClockState, EventRecord, IdealThresholds, LineageError,
-    LogIntensitySample,
-    NoEventAssessment, NoEventRejection, ObservationWindow, Polarity, RateMatchConfig,
-    RateMatchError, SensorState, ThresholdClassification, ThresholdError, TimestampBin,
-    TimestampError, TimestampRelation, TransportEvidence, VirtualEventError, compare_rate_matched,
-    uniform_frame_sample_indices, validate_predecessor, virtual_eventize,
+    AcquisitionContext, CalibrationProfileManifest, CalibrationState, CalibrationValidationError,
+    ClockState, EventRecord, IdealThresholds, LineageError, LogIntensitySample, NoEventAssessment,
+    NoEventRejection, ObservationWindow, Polarity, RateMatchConfig, RateMatchError, SensorState,
+    ThresholdClassification, ThresholdError, TimestampBin, TimestampError, TimestampRelation,
+    TransportEvidence, VirtualEventError, compare_rate_matched, uniform_frame_sample_indices,
+    validate_calibration_coverage, validate_predecessor, virtual_eventize,
 };
 
 fn complete_empty_window() -> ObservationWindow {
@@ -582,15 +581,42 @@ fn virtual_eventization_rejects_unresolved_multiple_crossings() {
 
 fn benchmark_trace() -> [LogIntensitySample; 9] {
     [
-        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
-        LogIntensitySample { timestamp_ns: 1, log_intensity: 0.1 },
-        LogIntensitySample { timestamp_ns: 2, log_intensity: 0.2 },
-        LogIntensitySample { timestamp_ns: 3, log_intensity: 0.15 },
-        LogIntensitySample { timestamp_ns: 4, log_intensity: 0.1 },
-        LogIntensitySample { timestamp_ns: 5, log_intensity: 0.0 },
-        LogIntensitySample { timestamp_ns: 6, log_intensity: -0.05 },
-        LogIntensitySample { timestamp_ns: 7, log_intensity: -0.1 },
-        LogIntensitySample { timestamp_ns: 8, log_intensity: -0.1 },
+        LogIntensitySample {
+            timestamp_ns: 0,
+            log_intensity: 0.0,
+        },
+        LogIntensitySample {
+            timestamp_ns: 1,
+            log_intensity: 0.1,
+        },
+        LogIntensitySample {
+            timestamp_ns: 2,
+            log_intensity: 0.2,
+        },
+        LogIntensitySample {
+            timestamp_ns: 3,
+            log_intensity: 0.15,
+        },
+        LogIntensitySample {
+            timestamp_ns: 4,
+            log_intensity: 0.1,
+        },
+        LogIntensitySample {
+            timestamp_ns: 5,
+            log_intensity: 0.0,
+        },
+        LogIntensitySample {
+            timestamp_ns: 6,
+            log_intensity: -0.05,
+        },
+        LogIntensitySample {
+            timestamp_ns: 7,
+            log_intensity: -0.1,
+        },
+        LogIntensitySample {
+            timestamp_ns: 8,
+            log_intensity: -0.1,
+        },
     ]
 }
 
@@ -725,7 +751,6 @@ fn rate_matched_comparison_rejects_unresolved_virtual_crossings() {
         ))
     );
 }
-
 
 fn qualified_calibration_profile() -> CalibrationProfileManifest {
     CalibrationProfileManifest {
