@@ -1,7 +1,7 @@
 // Copyright (C) 2024-2026 Tristan Stoltz / Luminous Dynamics
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Commercial licensing: see COMMERCIAL_LICENSE.md at repository root
-//! HyperFeel compressed gradient submission with Merkle commitment proofs.
+//! Legacy HyperFeel gradient submission boundary. Submission is fail-closed pending real proof verification and secure aggregation.
 
 use hdk::prelude::*;
 use federated_learning_integrity::*;
@@ -18,7 +18,7 @@ use crate::detection::*;
 use crate::pipeline::get_or_create_reputation;
 use super::ensure_path;
 
-/// Input for submitting a compressed gradient with zkSTARK proof
+/// Legacy input shape. This endpoint rejects submissions until real proof verification and secure aggregation are integrated.
 #[derive(Serialize, Deserialize, Debug)]
 pub struct SubmitCompressedGradientInput {
     /// Node identifier
@@ -27,7 +27,7 @@ pub struct SubmitCompressedGradientInput {
     pub round: u32,
     /// HyperFeel compressed hypervector (2KB)
     pub hypervector: Vec<u8>,
-    /// zkSTARK proof bytes
+    /// Untrusted legacy proof envelope; not a zkSTARK receipt.
     pub proof_bytes: Vec<u8>,
     /// Original gradient size (for verification)
     pub original_size: usize,
@@ -51,7 +51,7 @@ pub struct SubmitCompressedGradientInput {
 pub struct CompressedGradientResult {
     /// Action hash of stored gradient
     pub action_hash: ActionHash,
-    /// Whether zkSTARK proof was verified
+    /// Always false while this legacy endpoint is disabled.
     pub proof_verified: bool,
     /// Computed trust score
     pub trust_score: f32,
@@ -59,13 +59,11 @@ pub struct CompressedGradientResult {
     pub compression_ratio: f32,
 }
 
-/// Submit a HyperFeel-compressed gradient with Merkle commitment proof
+/// Legacy HyperFeel-compressed gradient submission (disabled fail-closed).
 ///
-/// This enhanced submission provides:
-/// 1. 2000x bandwidth reduction via HyperFeel encoding
-/// 2. Cryptographic proof of computation via Merkle commitment + HMAC binding
-/// 3. Automatic trust scoring via PoGQ
-/// 4. Byzantine detection with REJECTION of malicious gradients
+/// This path does not currently provide a valid zkSTARK proof or secure-aggregation
+/// confidentiality. It is retained for API compatibility and rejects before storing
+/// participant updates in the public DHT.
 #[hdk_extern]
 pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> ExternResult<CompressedGradientResult> {
     // F-01: Validate node_id
@@ -93,7 +91,7 @@ pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> Exter
         )));
     }
 
-    // Verify gradient commitment proof (Merkle root + HMAC binding)
+    // Fail closed: the legacy envelope is not cryptographic proof verification.
     let proof_verified = verify_gradient_commitment(
         &input.proof_bytes,
         &input.node_id,
