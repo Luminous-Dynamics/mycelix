@@ -10,13 +10,21 @@ marked point-process likelihood.
 
 - Asymmetric ideal ON/OFF threshold classification, clearly scoped to the ideal
   point-increment model.
-- Timestamp quantization represented as a half-open time interval.
+- Timestamp quantization represented as validated half-open intervals.
+- Timestamp-interval ordering that distinguishes definite order from overlap;
+  overlapping bins preserve clock ambiguity instead of being collapsed to an
+  exact timestamp.
 - Explicit sensor, calibration, clock and transport observation states.
 - No-event evidence accepted only when the sensor is active, calibration and
   clock are qualified, packet sequence is continuous, and a source-side
   completeness watermark covers the entire interval.
-- Event predecessor validation requiring consecutive source sequence numbers,
-  monotonic timestamps and an unchanged sensor epoch.
+- Event predecessor validation with global source and optional source-assigned
+  per-pixel counters; a definite timestamp reversal is rejected, while
+  overlapping timestamp intervals remain ambiguous.
+- An ideal virtual-eventization oracle that preserves an absolute log-intensity
+  anchor, emits crossing-time intervals and rejects unresolved multiple
+  crossings from an inadequately sampled trace. It deliberately omits physical
+  low-pass, refractory, noise and transport behavior.
 
 ## Fail-closed invariants
 
@@ -25,16 +33,20 @@ marked point-process likelihood.
 2. Unknown/stale calibration or uncertain clock never produce negative evidence.
 3. A transport gap, discontinuous packet sequence, unknown transport state or
    insufficient source watermark never produces negative evidence.
-4. A source event-sequence gap or epoch change cannot be silently bridged.
+4. A source/per-pixel event-sequence gap or epoch change cannot be silently bridged.
+5. Timestamp quantization is retained as an interval. Overlapping bins are not
+   converted to a false exact-time ordering.
+6. Virtual eventization rejects under-sampled intervals when more than one
+   threshold crossing cannot be localized from the source samples.
 5. A host-side packet count alone does not establish sensor-side event
    generation completeness. Hardware without a suitable source watermark must
    report completeness as unknown.
 
 ## Test
 
-Run from the workspace root:
+Run from this package directory:
 
-cargo test -p photonic-observation
+cargo test --offline
 
 The tests are authored but have not yet been compiled or executed in this
 research cycle. The crate has no external dependencies.
@@ -54,6 +66,12 @@ counter by counting only host-received events after a possible transport gap.
 Pixel-local predecessor continuity does not prove whole-stream completeness.
 No-event evidence still requires a separate source watermark and continuous
 packet-delivery evidence covering the entire interval.
+
+Timestamp intervals must remain attached to events through estimator input.
+A predecessor pair can be valid by source/pixel sequence while its timestamp
+intervals overlap. That pair has valid lineage but unresolved time separation;
+the downstream optical likelihood must propagate the interval rather than use
+a midpoint as if it were exact.
 
 The package is intentionally excluded from the aggregate Mycelix Cargo
 workspace member glob so it can be tested without resolving unrelated
@@ -89,3 +107,17 @@ Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49737666241
 This verifies the package source at that commit. Later changes to the photonic
 research documents did not modify the crate source; this README update itself
 is intended to trigger a fresh focused workflow on the current branch head.
+
+## Virtual eventization scope
+
+The virtual eventization function is a deterministic ideal offline oracle for
+high-rate log-intensity traces. It preserves the first source sample as an
+absolute anchor and bounds a threshold crossing between the last known
+sub-threshold source sample and the first source sample that observes the
+crossing. It rejects multiple unresolved crossings within one source-sample
+interval.
+
+It does not simulate a real event sensor. In particular, it does not include
+refractory suppression, analog low-pass response, shot/read noise, pixel
+threshold dispersion, bus arbitration, event drops or wall-plug energy. Results
+from this oracle belong to the virtual-eventization evidence class only.
