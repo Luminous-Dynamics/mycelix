@@ -2304,10 +2304,14 @@ mod tests {
             )),
             "after proposal expiry",
         );
+        // Expiry may equal service_start, so this timestamp isolates the
+        // service-window guard rather than failing the earlier expiry check.
+        let mut service_started_proposal = proposal;
+        service_started_proposal.expires_at = service_started_proposal.service_start;
         assert_invalid(
             Ok(validate_exchange_acceptance_fields(
                 &acceptance,
-                &proposal,
+                &service_started_proposal,
                 Timestamp::from_micros(3_000),
             )),
             "must precede the service window",
