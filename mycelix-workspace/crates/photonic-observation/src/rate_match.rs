@@ -94,7 +94,6 @@ pub fn uniform_frame_sample_indices(
     )
 }
 
-
 /// Select approximately uniform frame timestamps from an irregular source trace.
 ///
 /// The first and last source samples are included when sample_count is greater
@@ -128,15 +127,13 @@ pub fn uniform_frame_sample_indices_by_time(
     let mut previous_index = None;
 
     for sample_position in 0..sample_count {
-        let target_ns =
-            start_ns + duration_ns * sample_position as u128 / denominator;
+        let target_ns = start_ns + duration_ns * sample_position as u128 / denominator;
         let min_index = previous_index.map_or(0, |index| index + 1);
         let remaining_after = sample_count - sample_position - 1;
         let max_index = source_sample_count - 1 - remaining_after;
         let candidates = &trace[min_index..=max_index];
-        let insertion = candidates.partition_point(|sample| {
-            (sample.timestamp_ns as u128) < target_ns
-        });
+        let insertion =
+            candidates.partition_point(|sample| (sample.timestamp_ns as u128) < target_ns);
         let upper_index = min_index + insertion;
 
         let chosen_index = if upper_index > max_index {
@@ -203,9 +200,8 @@ pub fn compare_rate_matched(
     let eventization = virtual_eventize(trace, thresholds).map_err(RateMatchError::Eventization)?;
 
     let event_update_count = eventization.events.len() + 1;
-    let frame_sample_indices =
-        uniform_frame_sample_indices_by_time(trace, event_update_count)
-            .ok_or(RateMatchError::EncodedByteCountOverflow)?;
+    let frame_sample_indices = uniform_frame_sample_indices_by_time(trace, event_update_count)
+        .ok_or(RateMatchError::EncodedByteCountOverflow)?;
     let frame_update_count = frame_sample_indices.len();
 
     let mut event_estimates = Vec::with_capacity(trace.len());
