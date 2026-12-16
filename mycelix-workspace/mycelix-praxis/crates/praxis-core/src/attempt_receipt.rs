@@ -594,7 +594,9 @@ impl PraxisAttemptReceiptV1 {
             return Err("attempt receipt must be referenced as an environment record".into());
         }
         if receipt_artifact.storage_scope != EvidenceStorageScope::IndependentCustodian {
-            return Err("attempt receipt must be stored under independent custodian control".into());
+            return Err(
+                "attempt receipt must be stored under independent custodian control".into(),
+            );
         }
         if receipt_artifact.digest != sha256_reference(receipt_bytes) {
             return Err(
