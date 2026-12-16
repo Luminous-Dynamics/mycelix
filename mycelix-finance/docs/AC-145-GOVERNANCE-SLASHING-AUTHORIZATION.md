@@ -190,6 +190,16 @@ Do not resolve historical authority by asking for the latest value from mutable 
 
 ## 6. Holochain integrity-layer rules
 
+### 6.1 Portable authority proof across separate DNAs
+
+Because the Governance and Finance DNAs have separate DHTs, the Governance threshold signature and committee certificate must be carried into Finance as a self-contained signed proof bundle. A Finance-local immutable StakeSlashingAuthorization Create entry can contain the exact #1247 action subject, #960 cryptographic authorization material, committee certificate, epoch, scope and policy digest, and the signature chain to a trust anchor pinned by Finance DNA properties or a trust-root record whose digest is pinned by those properties.
+
+The Finance integrity callback can then retrieve that local Create record by ActionHash and verify the portable proof using deterministic cryptographic routines. The root of trust cannot be caller-supplied. Committee rotation must be authorized by the preceding trusted epoch (or a DNA-upgrade/root-transition policy) and preserve historical epoch evidence.
+
+A self-contained certificate does not prove that a later revocation was never published elsewhere. The design must state its currentness model: short-lived signed checkpoints, imported revocation/compromise checkpoints, or independently witnessed source-watermark evidence. A claim such as “authorized under committee epoch E and checkpoint C, observed fresh under policy P” is supportable; “globally current and never revoked” is not established merely by embedding a signed record.
+
+This section refines and constrains the earlier dependency-resolution outline: no Finance integrity check may assume direct access to Governance-DNA records.
+
 **Cross-DNA constraint:** Governance and Finance are separate DNAs with separate DHTs. Finance validation cannot use must_get_valid_record to retrieve an arbitrary ActionHash that exists only in the Governance DNA. It also cannot call a remote Governance coordinator zome or use mutable link collections to decide authorization. The Governance query API from #959 may acquire evidence before the Finance write, but the submitted proof must be portable and independently verifiable inside the Finance DNA.
 
 The Finance integrity callback must not call a remote Governance coordinator zome. It must also not use mutable link queries as the authoritative source of the historical signer set.
@@ -319,14 +329,3 @@ Do not compare this to a general-purpose signature library using only throughput
 ## 12. Current qualification statement
 
 This document records a researched design. It does not qualify the current threshold-signing zome or slashing path. The AC-144 PR #6961 is open and its dedicated Finance Exact-Head Qualification passed on its recorded exact head; its SweetConductor integration remains unqualified. AC-145 implementation must not be represented as complete until the threshold-verification prerequisite, immutable authorization artifact, Finance integrity binding and real multi-conductor tests all pass.
-
-
-## 7A. Portable authority proof across separate DNAs
-
-Because the Governance and Finance DNAs have separate DHTs, the Governance threshold signature and committee certificate must be carried into Finance as a self-contained signed proof bundle. A Finance-local immutable StakeSlashingAuthorization Create entry can contain the exact #1247 action subject, #960 cryptographic authorization material, committee certificate, epoch, scope and policy digest, and the signature chain to a trust anchor pinned by Finance DNA properties or a trust-root record whose digest is pinned by those properties.
-
-The Finance integrity callback can then retrieve that local Create record by ActionHash and verify the portable proof using deterministic cryptographic routines. The root of trust cannot be caller-supplied. Committee rotation must be authorized by the preceding trusted epoch (or a DNA-upgrade/root-transition policy) and preserve historical epoch evidence.
-
-A self-contained certificate does not prove that a later revocation was never published elsewhere. The design must state its currentness model: short-lived signed checkpoints, imported revocation/compromise checkpoints, or independently witnessed source-watermark evidence. A claim such as “authorized under committee epoch E and checkpoint C, observed fresh under policy P” is supportable; “globally current and never revoked” is not established merely by embedding a signed record.
-
-This section refines and constrains the earlier dependency-resolution outline: no Finance integrity check may assume direct access to Governance-DNA records.
