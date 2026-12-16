@@ -159,28 +159,31 @@ sample intervals; it is not a universal event-camera activity coefficient.
 The first 38 tests passed focused GitHub Actions on 2026-12-16:
 https://github.com/Luminous-Dynamics/mycelix/actions/runs/49762285274
 
-Five rate-match tests, ten calibration-profile tests and two time-uniform
-sampling tests bring the suite to 55 authored tests. The 17 newest tests
-exercise equal-update counts, timestamp-uniform frame selection on irregular
-source traces, encoded-byte accounting, single-sample undefined rates,
-undersampled multiple crossings, calibration/device/profile mismatch,
-not-yet-valid and expired acquisitions, half-open validity boundaries and
-invalid profile identity. They require a new focused run before being described
-as verified.
+Five rate-match tests, ten calibration-profile tests, two time-uniform
+sampling tests and three digest-binding tests bring the suite to 58 authored
+tests. The 20 tests added after the original 38 cover equal-update counts,
+timestamp-uniform frame selection on irregular source traces, encoded-byte
+accounting, single-sample undefined rates, undersampled multiple crossings,
+calibration/device/profile mismatch, not-yet-valid and expired acquisitions,
+half-open validity boundaries, manifest/standard digest mismatch and malformed
+digest syntax. They require a new focused run before being described as
+verified. The latest completed focused run passed the preceding 55-test version.
 
 ## Calibration-to-acquisition binding
 
 The calibration module checks that an already verified calibration manifest
 matches the instrument, firmware, optical channel and environmental profile
-used for an acquisition. It also checks that the full half-open acquisition
-interval is contained in the calibration validity interval. This makes stale,
-future-dated, wrong-device and wrong-channel calibration use explicit contract
-failures.
+used for an acquisition. It also checks the exact calibration manifest digest,
+the raw independent-standard capture digest, and that the full half-open
+acquisition interval is contained in the calibration validity interval. This
+makes stale, future-dated, wrong-device, wrong-channel and changed-evidence
+calibration use explicit contract failures.
 
-The function is not a signature verifier and does not establish that the
+The function checks only SHA-256 string syntax and identity equality. It does
+not compute hashes, verify signatures, and does not establish that the
 calibration standard, sensor response or residual envelope is physically valid.
 It must be called only after the independent Mycelix evidence verifier has
-authenticated the calibration receipt and its source digests. A successful
+hashed the source bytes and authenticated the calibration receipt. A successful
 metadata check must never be described as physical calibration qualification
 by itself.
 
