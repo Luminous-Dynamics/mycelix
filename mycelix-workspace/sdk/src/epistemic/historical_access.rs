@@ -359,8 +359,7 @@ pub fn assess_historical_knowledge(
                     knowledge_uncertain = true;
                 }
                 if matches!(&record.assertion, HistoricalAssertion::PublicRelease { .. }) {
-                    public_availability_unresolved_source_ids
-                        .push(record.target_source_id.clone());
+                    public_availability_unresolved_source_ids.push(record.target_source_id.clone());
                 }
                 records.push(RecordAssessment {
                     evidence_id: record.evidence_id.clone(),
@@ -399,8 +398,7 @@ pub fn assess_historical_knowledge(
                 knowledge_uncertain = true;
             }
             if matches!(&record.assertion, HistoricalAssertion::PublicRelease { .. }) {
-                public_availability_unresolved_source_ids
-                    .push(record.target_source_id.clone());
+                public_availability_unresolved_source_ids.push(record.target_source_id.clone());
             }
             records.push(RecordAssessment {
                 evidence_id: record.evidence_id.clone(),
@@ -545,8 +543,8 @@ pub fn assess_historical_knowledge(
     public_availability_unresolved_source_ids.dedup();
     records.sort_by(|left, right| left.evidence_id.cmp(&right.evidence_id));
 
-    let actor_knowledge_demonstrated = stages.content_exposure_demonstrated
-        || stages.comprehension_demonstrated;
+    let actor_knowledge_demonstrated =
+        stages.content_exposure_demonstrated || stages.comprehension_demonstrated;
     let knowledge = if actor_knowledge_demonstrated {
         KnowledgeDisposition::Demonstrated
     } else if knowledge_uncertain {
@@ -582,7 +580,11 @@ mod tests {
         }
     }
 
-    fn actor_record(id: &str, kind: ActorAccessKind, time: Option<TimeInterval>) -> HistoricalEvidenceRecord {
+    fn actor_record(
+        id: &str,
+        kind: ActorAccessKind,
+        time: Option<TimeInterval>,
+    ) -> HistoricalEvidenceRecord {
         HistoricalEvidenceRecord {
             evidence_id: id.to_string(),
             target_source_id: "source-mol-memo".to_string(),
@@ -698,7 +700,10 @@ mod tests {
         );
         record.assertion = HistoricalAssertion::PublicRelease { released_at: 800 };
         let result = assess(vec![record]);
-        assert_eq!(result.publicly_available_source_ids, vec!["source-mol-memo"]);
+        assert_eq!(
+            result.publicly_available_source_ids,
+            vec!["source-mol-memo"]
+        );
         assert!(!result.stages.content_exposure_demonstrated);
         assert_eq!(result.knowledge, KnowledgeDisposition::NotDemonstrated);
     }
@@ -860,7 +865,10 @@ mod tests {
         }
         let result = assess(vec![record]);
         assert_eq!(result.knowledge, KnowledgeDisposition::NotDemonstrated);
-        assert_eq!(result.records[0].disposition, RecordDisposition::DifferentActor);
+        assert_eq!(
+            result.records[0].disposition,
+            RecordDisposition::DifferentActor
+        );
     }
 
     #[test]
@@ -895,7 +903,10 @@ mod tests {
         );
         let result = assess(vec![record]);
         assert_eq!(result.knowledge, KnowledgeDisposition::Indeterminate);
-        assert_eq!(result.records[0].disposition, RecordDisposition::MissingActorEventTime);
+        assert_eq!(
+            result.records[0].disposition,
+            RecordDisposition::MissingActorEventTime
+        );
     }
 
     #[test]
@@ -965,7 +976,8 @@ mod tests {
 
     #[test]
     fn v01_machine_readable_known_answers_match_reference_evaluator() {
-        let source = include_str!("../../benchmarks/historical-actor-knowledge-v0.1/known_answers.json");
+        let source =
+            include_str!("../../benchmarks/historical-actor-knowledge-v0.1/known_answers.json");
         let corpus: KnownAnswerCorpus = match serde_json::from_str(source) {
             Ok(value) => value,
             Err(error) => panic!("known-answer corpus must parse: {error}"),
@@ -983,11 +995,14 @@ mod tests {
                 Ok(value) => value,
                 Err(error) => panic!("case {} must assess: {error}", case.id),
             };
-            assert_eq!(actual.knowledge, case.expected.knowledge, "case {}", case.id);
+            assert_eq!(
+                actual.knowledge, case.expected.knowledge,
+                "case {}",
+                case.id
+            );
             assert_eq!(actual.stages, case.expected.stages, "case {}", case.id);
             assert_eq!(
-                actual.publicly_available_source_ids,
-                case.expected.publicly_available_source_ids,
+                actual.publicly_available_source_ids, case.expected.publicly_available_source_ids,
                 "case {}",
                 case.id
             );
