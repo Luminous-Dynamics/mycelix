@@ -717,16 +717,24 @@ impl EvidenceManifest {
             ("environment id", self.environment.environment_id.as_str()),
             ("runtime profile", self.environment.runtime_profile.as_str()),
             ("blueprint id", self.environment.blueprint_id.as_str()),
-            ("blueprint version", self.environment.blueprint_version.as_str()),
+            (
+                "blueprint version",
+                self.environment.blueprint_version.as_str(),
+            ),
             ("task version", self.environment.task_version.as_str()),
-            ("tool policy version", self.environment.tool_policy_version.as_str()),
+            (
+                "tool policy version",
+                self.environment.tool_policy_version.as_str(),
+            ),
         ] {
             require_nonempty(value, label)?;
         }
         if !is_sha256_reference(&self.environment.environment_digest)
             || !is_sha256_reference(&self.environment.blueprint_digest)
         {
-            return Err("environment and blueprint digests must be lowercase SHA-256 references".into());
+            return Err(
+                "environment and blueprint digests must be lowercase SHA-256 references".into(),
+            );
         }
         if self.decision.issued_as_capability_claim {
             return Err(
