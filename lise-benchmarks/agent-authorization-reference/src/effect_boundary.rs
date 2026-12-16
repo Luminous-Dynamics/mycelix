@@ -30,9 +30,11 @@ pub struct OperationScopeV1 {
     pub authority_epoch: u64,
 }
 
-/// Crate-private facts produced only after owner-native grant verification.
+/// Test-only stand-in for facts produced by a future owner-native verifier.
+/// No production capability-minting adapter is included in this reference slice.
+#[cfg(test)]
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct VerifiedOwnerGrantV1 {
+struct VerifiedOwnerGrantV1 {
     scope: OperationScopeV1,
     maximum_effect_units: u64,
     valid_from_unix: i64,
@@ -40,8 +42,9 @@ pub(crate) struct VerifiedOwnerGrantV1 {
     nonce: String,
 }
 
+#[cfg(test)]
 impl VerifiedOwnerGrantV1 {
-    pub(crate) fn from_owner_verified_facts(
+    fn from_owner_verified_facts(
         scope: OperationScopeV1,
         maximum_effect_units: u64,
         valid_from_unix: i64,
@@ -79,6 +82,10 @@ impl VerifiedOwnerGrantV1 {
 }
 
 /// Opaque, non-serializable and non-cloneable one-shot capability.
+///
+/// This reference slice deliberately has no production minting adapter. The
+/// only constructor below is compiled into unit tests; production construction
+/// must be added by the owner-native authority verifier.
 #[derive(Debug)]
 pub struct EffectCapabilityV1 {
     scope: OperationScopeV1,
@@ -89,7 +96,8 @@ pub struct EffectCapabilityV1 {
 }
 
 impl EffectCapabilityV1 {
-    pub(crate) fn from_verified_owner_grant(grant: VerifiedOwnerGrantV1) -> Self {
+    #[cfg(test)]
+    fn from_verified_owner_grant(grant: VerifiedOwnerGrantV1) -> Self {
         Self {
             scope: grant.scope,
             maximum_effect_units: grant.maximum_effect_units,
@@ -130,7 +138,7 @@ pub enum AdmissionDenial {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PreflightOutcome {
     Ready { operation_digest: String },
-    AlreadyCommitted(EffectReceiptV1),
+    AlreadyCommitted(Box<EffectReceiptV1>),
     Denied(AdmissionDenial),
 }
 
@@ -186,7 +194,7 @@ impl ResourceOwnerV1 {
         }
         if let Some(existing) = self.operations.get(&request.scope.operation_id) {
             return if existing.0 == *request {
-                PreflightOutcome::AlreadyCommitted(existing.1.clone())
+                PreflightOutcome::AlreadyCommitted(Box::new(existing.1.clone()))
             } else {
                 PreflightOutcome::Denied(AdmissionDenial::OperationIdConflict)
             };
