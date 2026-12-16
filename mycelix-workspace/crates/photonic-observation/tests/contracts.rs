@@ -1,13 +1,12 @@
 use photonic_observation::{
     AcquisitionContext, CalibrationProfileManifest, CalibrationQualityError,
     CalibrationQualityPolicy, CalibrationState, CalibrationValidationError, ClockState, EventRecord,
-    FirstOrderSensorProfile, IdealThresholds, LineageError, LogIntensitySample,
+    EventRecord, FirstOrderSensorProfile, IdealThresholds, LineageError, LogIntensitySample,
     NoEventAssessment, NoEventRejection, ObservationWindow, PixelCalibrationQuality, Polarity,
-    PolarityCalibrationQuality,
-    RateMatchConfig, RateMatchError, RefractoryReferencePolicy, SensorDynamicsError, SensorState,
-    ThresholdClassification, ThresholdError, TimestampBin, TimestampError, TimestampRelation,
-    TransportEvidence, VirtualEventError, compare_rate_matched, simulate_first_order_sensor,
-    time_constant_ns_from_corner_hz, uniform_frame_sample_indices,
+    PolarityCalibrationQuality, RateMatchConfig, RateMatchError, RefractoryReferencePolicy,
+    SensorDynamicsError, SensorState, ThresholdClassification, ThresholdError, TimestampBin,
+    TimestampError, TimestampRelation, TransportEvidence, VirtualEventError, compare_rate_matched,
+    simulate_first_order_sensor, time_constant_ns_from_corner_hz, uniform_frame_sample_indices,
     uniform_frame_sample_indices_by_time, validate_calibration_coverage,
     validate_calibration_quality, validate_predecessor, virtual_eventize,
 };
@@ -1212,7 +1211,6 @@ fn single_pole_corner_frequency_conversion_is_explicit() {
         Err(SensorDynamicsError::InvalidCornerFrequency)
     );
 }
-
 
 fn polarity_quality(samples: u32, residual: f64, coverage: f64) -> PolarityCalibrationQuality {
     PolarityCalibrationQuality {
