@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-flake_dir="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+flake_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$flake_dir"
 
 config=".#nixosConfigurations.linux-admin-lab.config.virtualisation"
