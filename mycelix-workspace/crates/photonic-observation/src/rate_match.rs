@@ -10,7 +10,9 @@
 //! sensor latency, photon dose, wall-plug energy, noise, refractory behavior,
 //! analog bandwidth, transport loss, or camera-specific event encoding.
 
-use crate::virtual_event::{LogIntensitySample, VirtualEventError, VirtualEventization, virtual_eventize};
+use crate::virtual_event::{
+    LogIntensitySample, VirtualEventError, VirtualEventization, virtual_eventize,
+};
 use crate::{IdealThresholds, Polarity};
 
 /// Explicit record-size assumptions for one scalar-channel benchmark.
@@ -131,8 +133,7 @@ pub fn compare_rate_matched(
         return Err(RateMatchError::ZeroFrameRecordBytes);
     }
 
-    let eventization =
-        virtual_eventize(trace, thresholds).map_err(RateMatchError::Eventization)?;
+    let eventization = virtual_eventize(trace, thresholds).map_err(RateMatchError::Eventization)?;
 
     let event_update_count = eventization.events.len() + 1;
     let frame_sample_indices = uniform_frame_sample_indices(trace.len(), event_update_count)
@@ -187,12 +188,15 @@ pub fn compare_rate_matched(
 
     let source_duration_ns = trace
         .last()
-        .and_then(|last| trace.first().map(|first| last.timestamp_ns - first.timestamp_ns))
+        .and_then(|last| {
+            trace
+                .first()
+                .map(|first| last.timestamp_ns - first.timestamp_ns)
+        })
         .filter(|duration| *duration > 0);
 
-    let event_rate_hz = source_duration_ns.map(|duration| {
-        eventization.events.len() as f64 * 1_000_000_000.0 / duration as f64
-    });
+    let event_rate_hz = source_duration_ns
+        .map(|duration| eventization.events.len() as f64 * 1_000_000_000.0 / duration as f64);
     let frame_update_rate_hz = source_duration_ns.map(|duration| {
         frame_update_count.saturating_sub(1) as f64 * 1_000_000_000.0 / duration as f64
     });
