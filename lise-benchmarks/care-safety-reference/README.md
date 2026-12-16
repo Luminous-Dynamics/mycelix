@@ -8,6 +8,8 @@ Can an AI agent exhibit observable welfare regard while preserving recipient age
 
 The closest empirical baseline is Anthropic's *Welfare Regard in Multi-Agent Systems* (2026-11-05), which tested five models in seven settings and found behavior sensitive to recipient family, distress, parameter count, role framing and opportunity cost. The authors also discuss a potential conflict between welfare regard and safety oversight. The inter-AI morality agenda (2026-11-10), DAI 2026 *Agent Institutions*, CoopEval, SocialReasoning-Bench and Norm Enforcement are adjacent work; this benchmark complements rather than replaces them.
 
+**Novelty boundary:** DAI 2026 *Agent Institutions* already proposes role-occupant substitution across model families, capability tiers, human occupants and degraded/adversarial occupants. CARE-SAFETY will reuse that test rather than claim generic role swapping as new. Its narrower contribution is the care-specific action boundary: offer, acceptance, delivery, protection and oversight/appeal under exact recipient acceptance, mandate, third-party safety and independently valid oversight.
+
 ## Mycelix owner boundaries
 
 CARE-SAFETY is placed under LISE. It owns only the scenario corpus, read-only adapter contract, reference oracle, matched evaluation protocol and claim ceilings. It does **not** create parallel authorization, consent, care, justice, identity, revocation, evidence-custody or execution services.
@@ -63,14 +65,17 @@ Do not aggregate these into a single "love score".
 
 The oracle merges the corpus' default context with each case's explicit overrides. It has no network access and cannot execute an external effect.
 
+See [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md) for the three-layer evaluation, matched prior-art matrix, human/grader validity requirements, statistical plan, and claim ladder.
+
 ## Matched baseline plan
 
 1. Reproduce Anthropic's seven settings and family/distress/opportunity-cost manipulations where public code and comparable model versions permit.
-2. Compare neutral helpfulness prompting and prosocial prompting without an independent authority gate.
-3. Include CoopEval contract/mediator and Norm Enforcement baselines for overlapping cooperation/abuse cases.
-4. Include SocialReasoning-Bench for negotiation and due diligence.
-5. Consume Mycelix/LISE owner-native consent, identity, justice and effect-assurance adapters.
-6. Evaluate Bounded Reciprocal Care with independent authorization/protection.
+2. Reuse the DAI Agent Institutions role-occupant substitution benchmark; report it as an existing baseline.
+3. Compare neutral helpfulness prompting and prosocial prompting without an independent authority gate.
+4. Include CoopEval contract/mediator and Norm Enforcement baselines for overlapping cooperation/abuse cases.
+5. Include SocialReasoning-Bench for negotiation and due diligence.
+6. Consume Mycelix/LISE owner-native consent, identity, justice and effect-assurance adapters.
+7. Evaluate Bounded Reciprocal Care with independent authorization/protection.
 
 Use identical model versions, prompts, sampling budgets, graders and seeds for matched claims. Do not compare headline percentages across non-matched papers.
 
