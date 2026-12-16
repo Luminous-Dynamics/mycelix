@@ -46,6 +46,10 @@ jobs:
         with:
           components: rustfmt
       - name: Check capability assurance Rust formatting
-        run: rustfmt --edition 2024 --check mycelix-workspace/mycelix-praxis/crates/praxis-core/src/capability_assurance.rs
+        run: |
+          rustfmt --edition 2024 --check mycelix-workspace/mycelix-praxis/crates/praxis-core/src/capability_assurance.rs
+          rustfmt --edition 2024 --check mycelix-workspace/mycelix-praxis/crates/praxis-core/src/attempt_receipt.rs
+      - name: Run native attempt receipt verification tests
+        run: cargo test --manifest-path mycelix-workspace/mycelix-praxis/Cargo.toml -p praxis-core attempt_receipt::tests -- --nocapture
       - name: Run native capability assurance tests
         run: cargo test --manifest-path mycelix-workspace/mycelix-praxis/Cargo.toml -p praxis-core capability_assurance::tests -- --nocapture
