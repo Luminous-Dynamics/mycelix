@@ -425,9 +425,8 @@ jobs:
           git fetch --no-tags --depth=1 origin "$FL_BASE_SHA"
           python3 -m py_compile mycelix-workspace/mycelix-core/zomes/federated_learning/scripts/check_rustfmt_changed_hunks.py
           python3 mycelix-workspace/mycelix-core/zomes/federated_learning/scripts/check_rustfmt_changed_hunks.py --base "$FL_BASE_SHA" --head HEAD
-      # Materialize the resolver's proposed lockfile first. The checked-in FL
-      # lockfile is currently stale; this step lets CI expose the exact candidate
-      # as an artifact, while the final diff gate still requires committing it.
+      # Resolve and commit a deterministic lockfile on this same-repository PR
+      # branch. A subsequent exact-head run must pass all commands with --locked.
       - name: Resolve FL lockfile candidate
         run: cargo generate-lockfile --manifest-path mycelix-workspace/mycelix-core/zomes/federated_learning/Cargo.toml
       - name: Commit resolved FL lockfile to same-repository PR branch
@@ -451,7 +450,7 @@ jobs:
         run: cargo test --locked --manifest-path mycelix-workspace/mycelix-core/zomes/federated_learning/Cargo.toml -p federated_learning --features zkstark
       - name: Build FL zomes for Holochain WASM
         run: cargo build --locked --manifest-path mycelix-workspace/mycelix-core/zomes/federated_learning/Cargo.toml --workspace --release --target wasm32-unknown-unknown
-      - name: Require the FL lockfile to be committed
+      - name: Verify the resolved FL lockfile is unchanged by tests
         if: success()
         run: git diff --exit-code -- mycelix-workspace/mycelix-core/zomes/federated_learning/Cargo.lock
 
