@@ -85,7 +85,7 @@ class ProductionVmInspectionTests(unittest.TestCase):
         blocks = [
             {
                 "device": "drive0",
-                "inserted": {"file": f"{self.temp_dir}/store.img"},
+                "inserted": {"file": f"{self.temp_dir}/store.img", "ro": True},
             }
         ]
         self.assertEqual(
@@ -93,11 +93,24 @@ class ProductionVmInspectionTests(unittest.TestCase):
             [f"{self.temp_dir}/store.img"],
         )
 
+    def test_rejects_writable_store_image(self) -> None:
+        blocks = [
+            {
+                "device": "drive0",
+                "inserted": {
+                    "file": f"{self.temp_dir}/store.img",
+                    "ro": False,
+                },
+            }
+        ]
+        with self.assertRaisesRegex(RuntimeError, "not read-only"):
+            validate_block_layout(blocks, self.temp_dir)
+
     def test_rejects_persistent_root_disk(self) -> None:
         blocks = [
             {
                 "device": "drive0",
-                "inserted": {"file": f"{self.temp_dir}/store.img"},
+                "inserted": {"file": f"{self.temp_dir}/store.img", "ro": True},
             },
             {
                 "device": "drive1",
