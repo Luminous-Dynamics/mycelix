@@ -11,7 +11,13 @@
 
 #![forbid(unsafe_code)]
 
+pub mod rate_match;
 pub mod virtual_event;
+
+pub use rate_match::{
+    RateMatchedComparison, RateMatchConfig, RateMatchError, compare_rate_matched,
+    uniform_frame_sample_indices,
+};
 
 pub use virtual_event::{
     LogIntensityAnchor, LogIntensitySample, VirtualEvent, VirtualEventError, VirtualEventization,
