@@ -10,7 +10,7 @@ The Federated Learning (FL) Zome provides research-stage Byzantine-resistant fed
 - **Gradient Submission**: Submit and retrieve model gradients for training rounds
 - **Reputation Management**: Track node reputation with Bayesian smoothing
 - **Coordinator Bootstrap**: Secure multi-signature coordinator authority (SEC-002)
-- **Compressed Gradients**: 2000x bandwidth reduction via HyperFeel encoding
+- **Compressed Gradients**: research-stage HyperFeel encoding; bandwidth and semantic-preservation claims require matched benchmarks
 - **Cryptographic Proofs**: legacy proof submission is disabled; record presence and the former Merkle/SHA-256 envelope do not constitute cryptographic verification
 
 ---
@@ -276,7 +276,7 @@ pub struct SubmitCompressedGradientInput {
     pub node_id: String,
     pub round: u32,
     pub hypervector: Vec<u8>,     // 2KB HyperFeel vector
-    pub proof_bytes: Vec<u8>,     // zkSTARK proof
+    pub proof_bytes: Vec<u8>,     // legacy proof envelope; endpoint is disabled
     pub original_size: usize,     // Original gradient size
     pub quality_score: f32,
     pub epochs: u32,
@@ -291,7 +291,7 @@ pub struct SubmitCompressedGradientInput {
 ```rust
 pub struct CompressedGradientResult {
     pub action_hash: ActionHash,
-    pub proof_verified: bool,
+    pub proof_verified: bool, // always false while endpoint is disabled
     pub trust_score: f32,
     pub compression_ratio: f32,
 }
