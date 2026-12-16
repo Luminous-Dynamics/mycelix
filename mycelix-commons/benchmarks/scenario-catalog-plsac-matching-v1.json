@@ -1,6 +1,6 @@
 {
   "catalogue": "PLSAC Constraint-First Care Matching",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "created": "2026-12-16",
   "purpose": "Machine-readable adversarial scenario inventory for constraint-first, person-led care candidate assessment and immutable listing lifecycle.",
   "interpretation": {
@@ -394,6 +394,51 @@
       "implementation_state": "planned",
       "expected_disposition": "not_evaluated",
       "expected_reason": "BoundedFreshnessAndFailClosedPartition",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-044",
+      "title": "Non-owner attempts to add another provider's offer to the provider index",
+      "family": "index_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "IndexLinkAuthorMustMatchOfferProvider",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-045",
+      "title": "Offer is linked under a category anchor that differs from its category",
+      "family": "index_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "CategoryAnchorMustMatchTargetEntry",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-046",
+      "title": "Inactive offer is added to the global active-offer index",
+      "family": "index_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ActiveIndexMustRejectInactiveOffer",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-047",
+      "title": "Closed request is added to the global open-request index",
+      "family": "index_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "OpenIndexMustRejectClosedRequest",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-048",
+      "title": "Non-ActionHash target is added to a care listing index",
+      "family": "index_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ListingIndexTargetMustBeActionHash",
       "release_gate": true
     }
   ],
