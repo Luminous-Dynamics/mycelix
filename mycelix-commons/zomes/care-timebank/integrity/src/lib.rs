@@ -244,59 +244,53 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
         },
         FlatOp::RegisterCreateLink {
             link_type,
-            base_address: _,
-            target_address: _,
+            base_address,
+            target_address,
             tag,
-            action: _,
+            action,
         } => match link_type {
-            LinkTypes::AgentToOffer => {
-                if tag.0.len() > 256 {
-                    return Ok(ValidateCallbackResult::Invalid(
-                        "AgentToOffer link tag too long (max 256 bytes)".into(),
-                    ));
-                }
-                Ok(ValidateCallbackResult::Valid)
-            }
-            LinkTypes::AgentToRequest => {
-                if tag.0.len() > 256 {
-                    return Ok(ValidateCallbackResult::Invalid(
-                        "AgentToRequest link tag too long (max 256 bytes)".into(),
-                    ));
-                }
-                Ok(ValidateCallbackResult::Valid)
-            }
-            LinkTypes::CategoryToOffer => {
-                if tag.0.len() > 512 {
-                    return Ok(ValidateCallbackResult::Invalid(
-                        "CategoryToOffer link tag too long (max 512 bytes)".into(),
-                    ));
-                }
-                Ok(ValidateCallbackResult::Valid)
-            }
-            LinkTypes::CategoryToRequest => {
-                if tag.0.len() > 512 {
-                    return Ok(ValidateCallbackResult::Invalid(
-                        "CategoryToRequest link tag too long (max 512 bytes)".into(),
-                    ));
-                }
-                Ok(ValidateCallbackResult::Valid)
-            }
-            LinkTypes::AllActiveOffers => {
-                if tag.0.len() > 256 {
-                    return Ok(ValidateCallbackResult::Invalid(
-                        "AllActiveOffers link tag too long (max 256 bytes)".into(),
-                    ));
-                }
-                Ok(ValidateCallbackResult::Valid)
-            }
-            LinkTypes::AllOpenRequests => {
-                if tag.0.len() > 256 {
-                    return Ok(ValidateCallbackResult::Invalid(
-                        "AllOpenRequests link tag too long (max 256 bytes)".into(),
-                    ));
-                }
-                Ok(ValidateCallbackResult::Valid)
-            }
+            LinkTypes::AgentToOffer => validate_offer_index_link(
+                OfferIndexRule::Agent,
+                base_address,
+                target_address,
+                tag,
+                action,
+            ),
+            LinkTypes::CategoryToOffer => validate_offer_index_link(
+                OfferIndexRule::Category,
+                base_address,
+                target_address,
+                tag,
+                action,
+            ),
+            LinkTypes::AllActiveOffers => validate_offer_index_link(
+                OfferIndexRule::Active,
+                base_address,
+                target_address,
+                tag,
+                action,
+            ),
+            LinkTypes::AgentToRequest => validate_request_index_link(
+                RequestIndexRule::Agent,
+                base_address,
+                target_address,
+                tag,
+                action,
+            ),
+            LinkTypes::CategoryToRequest => validate_request_index_link(
+                RequestIndexRule::Category,
+                base_address,
+                target_address,
+                tag,
+                action,
+            ),
+            LinkTypes::AllOpenRequests => validate_request_index_link(
+                RequestIndexRule::Open,
+                base_address,
+                target_address,
+                tag,
+                action,
+            ),
             LinkTypes::AgentToExchange => {
                 if tag.0.len() > 256 {
                     return Ok(ValidateCallbackResult::Invalid(
@@ -363,6 +357,158 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
             ))
         }
     }
+}
+
+#[derive(Clone, Copy)]
+enum OfferIndexRule {
+    Agent,
+    Category,
+    Active,
+}
+
+#[derive(Clone, Copy)]
+enum RequestIndexRule {
+    Agent,
+    Category,
+    Open,
+}
+
+/// Validate both index provenance and target semantics. Link actions are not
+/// trusted merely because their tag is small: any agent can publish a link
+/// unless the base, target owner and lifecycle flag are checked.
+fn validate_listing_link_fields(
+    label: &str,
+    supplied_base: &AnyLinkableHash,
+    expected_base: &AnyLinkableHash,
+    link_author: &AgentPubKey,
+    listing_owner: &AgentPubKey,
+    require_visible: bool,
+    listing_visible: bool,
+) -> ValidateCallbackResult {
+    if supplied_base != expected_base {
+        return ValidateCallbackResult::Invalid(format!(
+            "{label} link base does not match the target listing"
+        ));
+    }
+    if link_author != listing_owner {
+        return ValidateCallbackResult::Invalid(format!(
+            "{label} link author must match the listing owner"
+        ));
+    }
+    if require_visible && !listing_visible {
+        return ValidateCallbackResult::Invalid(format!(
+            "{label} index cannot contain an inactive or closed listing"
+        ));
+    }
+    ValidateCallbackResult::Valid
+}
+
+fn validate_offer_index_link(
+    rule: OfferIndexRule,
+    base_address: AnyLinkableHash,
+    target_address: AnyLinkableHash,
+    tag: LinkTag,
+    action: CreateLink,
+) -> ExternResult<ValidateCallbackResult> {
+    let (label, max_tag_bytes) = match rule {
+        OfferIndexRule::Agent => ("AgentToOffer", 256),
+        OfferIndexRule::Category => ("CategoryToOffer", 512),
+        OfferIndexRule::Active => ("AllActiveOffers", 256),
+    };
+    if tag.0.len() > max_tag_bytes {
+        return Ok(ValidateCallbackResult::Invalid(format!(
+            "{label} link tag too long (max {max_tag_bytes} bytes)"
+        )));
+    }
+    let target_hash = match target_address.into_action_hash() {
+        Some(hash) => hash,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(format!(
+                "{label} target must be an ActionHash"
+            )));
+        }
+    };
+    let record = must_get_valid_record(target_hash)?;
+    let offer: ServiceOffer = record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "{label} target is not a ServiceOffer".into()
+        )))?;
+
+    let (anchor, require_active) = match rule {
+        OfferIndexRule::Agent => (format!("agent_offers:{}", offer.provider), false),
+        OfferIndexRule::Category => {
+            (format!("cat_offers:{}", offer.category.anchor_key()), false)
+        }
+        OfferIndexRule::Active => ("all_active_offers".to_string(), true),
+    };
+    let expected_hash = hash_entry(&EntryTypes::Anchor(Anchor(anchor)))?;
+    let expected_base: AnyLinkableHash = expected_hash.into();
+    Ok(validate_listing_link_fields(
+        label,
+        &base_address,
+        &expected_base,
+        &action.author,
+        &offer.provider,
+        require_active,
+        offer.active,
+    ))
+}
+
+fn validate_request_index_link(
+    rule: RequestIndexRule,
+    base_address: AnyLinkableHash,
+    target_address: AnyLinkableHash,
+    tag: LinkTag,
+    action: CreateLink,
+) -> ExternResult<ValidateCallbackResult> {
+    let (label, max_tag_bytes) = match rule {
+        RequestIndexRule::Agent => ("AgentToRequest", 256),
+        RequestIndexRule::Category => ("CategoryToRequest", 512),
+        RequestIndexRule::Open => ("AllOpenRequests", 256),
+    };
+    if tag.0.len() > max_tag_bytes {
+        return Ok(ValidateCallbackResult::Invalid(format!(
+            "{label} link tag too long (max {max_tag_bytes} bytes)"
+        )));
+    }
+    let target_hash = match target_address.into_action_hash() {
+        Some(hash) => hash,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(format!(
+                "{label} target must be an ActionHash"
+            )));
+        }
+    };
+    let record = must_get_valid_record(target_hash)?;
+    let request: ServiceRequest = record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "{label} target is not a ServiceRequest".into()
+        )))?;
+
+    let (anchor, require_open) = match rule {
+        RequestIndexRule::Agent => (format!("agent_requests:{}", request.requester), false),
+        RequestIndexRule::Category => {
+            (format!("cat_requests:{}", request.category.anchor_key()), false)
+        }
+        RequestIndexRule::Open => ("all_open_requests".to_string(), true),
+    };
+    let expected_hash = hash_entry(&EntryTypes::Anchor(Anchor(anchor)))?;
+    let expected_base: AnyLinkableHash = expected_hash.into();
+    Ok(validate_listing_link_fields(
+        label,
+        &base_address,
+        &expected_base,
+        &action.author,
+        &request.requester,
+        require_open,
+        request.open,
+    ))
 }
 
 fn validate_service_category_other(category: &ServiceCategory) -> Result<(), String> {
@@ -1886,6 +2032,132 @@ mod tests {
         assert_invalid(
             validate_create_offer(fake_create(), o),
             "Skill name cannot be empty",
+        );
+    }
+
+
+    #[test]
+    fn listing_link_accepts_owner_bound_matching_index() {
+        let expected: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(
+            format!("agent_offers:{}", agent_a()),
+        )))
+        .unwrap()
+        .into();
+        assert_valid(Ok(validate_listing_link_fields(
+            "AgentToOffer",
+            &expected,
+            &expected,
+            &agent_a(),
+            &agent_a(),
+            false,
+            true,
+        )));
+    }
+
+    #[test]
+    fn listing_link_rejects_foreign_link_author() {
+        let expected: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(
+            format!("agent_offers:{}", agent_a()),
+        )))
+        .unwrap()
+        .into();
+        assert_invalid(
+            Ok(validate_listing_link_fields(
+                "AgentToOffer",
+                &expected,
+                &expected,
+                &agent_b(),
+                &agent_a(),
+                false,
+                true,
+            )),
+            "AgentToOffer link author must match the listing owner",
+        );
+    }
+
+    #[test]
+    fn listing_link_rejects_forged_category_anchor() {
+        let expected: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(
+            "cat_offers:childcare".to_string(),
+        )))
+        .unwrap()
+        .into();
+        let forged: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(
+            "cat_offers:cooking".to_string(),
+        )))
+        .unwrap()
+        .into();
+        assert_invalid(
+            Ok(validate_listing_link_fields(
+                "CategoryToOffer",
+                &forged,
+                &expected,
+                &agent_a(),
+                &agent_a(),
+                false,
+                true,
+            )),
+            "CategoryToOffer link base does not match the target listing",
+        );
+    }
+
+    #[test]
+    fn active_and_open_indexes_reject_inactive_or_closed_targets() {
+        let expected: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(
+            "all_active_offers".to_string(),
+        )))
+        .unwrap()
+        .into();
+        assert_invalid(
+            Ok(validate_listing_link_fields(
+                "AllActiveOffers",
+                &expected,
+                &expected,
+                &agent_a(),
+                &agent_a(),
+                true,
+                false,
+            )),
+            "AllActiveOffers index cannot contain an inactive or closed listing",
+        );
+    }
+
+    #[test]
+    fn category_indexes_may_retain_inactive_listing_history() {
+        let expected: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(
+            "cat_offers:childcare".to_string(),
+        )))
+        .unwrap()
+        .into();
+        assert_valid(Ok(validate_listing_link_fields(
+            "CategoryToOffer",
+            &expected,
+            &expected,
+            &agent_a(),
+            &agent_a(),
+            false,
+            false,
+        )));
+    }
+
+    #[test]
+    fn request_open_index_rejects_closed_listing() {
+        let expected: AnyLinkableHash = hash_entry(&EntryTypes::Anchor(Anchor(
+            "all_open_requests".to_string(),
+        )))
+        .unwrap()
+        .into();
+        assert_invalid(
+            Ok(validate_listing_link_fields(
+                "AllOpenRequests",
+                &expected,
+                &expected,
+                &agent_a(),
+                &agent_a(),
+                true,
+                false,
+            )),
+            "AllOpenRequests index cannot contain an inactive or closed listing",
         );
     }
 
