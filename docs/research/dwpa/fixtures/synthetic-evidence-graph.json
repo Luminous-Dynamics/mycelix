@@ -1,0 +1,47 @@
+{
+  "fixture_status": "synthetic_only",
+  "records": [{
+    "observation_id": "SYN-OBS-001",
+    "evidence_kind": "synthetic",
+    "source": {
+      "publisher": "Synthetic Test Publisher",
+      "source_id": "SYN-SOURCE-A",
+      "dataset_id": "SYN-DATASET-1",
+      "release_id": "SYN-RELEASE-2026-01",
+      "upstream_lineage_id": "SYN-LINEAGE-A",
+      "acquisition_mode": "bulk_file",
+      "source_uri": null,
+      "artifact_sha256": null,
+      "license_or_terms": "synthetic fixture; no real records",
+      "published_at": "2026-01-15",
+      "retrieved_at": "2026-12-16"
+    },
+    "scope": {
+      "geography": "ZA-synthetic",
+      "population": "synthetic households",
+      "unit_of_analysis": "household",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31"
+    },
+    "measure": {
+      "variable_id": "synthetic_net_wealth",
+      "concept": "net wealth",
+      "definition": "assets minus liabilities in a generated test row",
+      "unit": "ZAR",
+      "currency": "ZAR",
+      "price_basis": "synthetic current prices",
+      "denominator": "household",
+      "measure_type": "stock"
+    },
+    "value": {
+      "status": "synthetic",
+      "point": 1250000,
+      "lower": 1200000,
+      "upper": 1300000,
+      "confidence_level": null,
+      "notes": "not a real estimate"
+    },
+    "transformations": [],
+    "disclosure_review": "not_required_public_aggregate"
+  }]
+}

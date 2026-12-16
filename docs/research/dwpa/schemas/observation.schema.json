@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.org/schemas/dwpa/observation-v0.1.schema.json",
+  "title": "DWPA observation evidence record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["observation_id", "evidence_kind", "source", "scope", "measure", "value"],
+  "properties": {
+    "observation_id": {"type": "string", "minLength": 1},
+    "evidence_kind": {"enum": ["observed", "derived", "modelled", "synthetic", "legal_record"]},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["publisher", "source_id", "dataset_id", "release_id", "upstream_lineage_id", "acquisition_mode", "published_at", "retrieved_at"],
+      "properties": {
+        "publisher": {"type": "string", "minLength": 1},
+        "source_id": {"type": "string", "minLength": 1},
+        "dataset_id": {"type": "string", "minLength": 1},
+        "release_id": {"type": "string", "minLength": 1},
+        "upstream_lineage_id": {"type": "string", "minLength": 1},
+        "acquisition_mode": {"enum": ["api", "bulk_file", "dashboard_export", "controlled_microdata", "manual_primary_record", "other"]},
+        "source_uri": {"type": ["string", "null"], "format": "uri"},
+        "artifact_sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"},
+        "license_or_terms": {"type": ["string", "null"]},
+        "published_at": {"type": "string", "format": "date"},
+        "retrieved_at": {"type": "string", "format": "date"}
+      }
+    },
+    "scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["geography", "population", "unit_of_analysis", "period_start", "period_end"],
+      "properties": {
+        "geography": {"type": "string", "minLength": 1},
+        "population": {"type": "string", "minLength": 1},
+        "unit_of_analysis": {"enum": ["person", "household", "tax_unit", "firm", "establishment", "market", "institution", "country", "other"]},
+        "period_start": {"type": "string", "format": "date"},
+        "period_end": {"type": "string", "format": "date"}
+      }
+    },
+    "measure": {
+      "type": "object", "additionalProperties": false,
+      "required": ["variable_id", "concept", "definition", "unit", "measure_type"],
+      "properties": {
+        "variable_id": {"type": "string", "minLength": 1},
+        "concept": {"type": "string", "minLength": 1},
+        "definition": {"type": "string", "minLength": 1},
+        "unit": {"type": "string", "minLength": 1},
+        "currency": {"type": ["string", "null"]},
+        "price_basis": {"type": ["string", "null"]},
+        "denominator": {"type": ["string", "null"]},
+        "measure_type": {"enum": ["stock", "flow", "share", "rate", "index", "count", "classification", "other"]}
+      }
+    },
+    "value": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "point"],
+      "properties": {
+        "status": {"enum": ["reported", "estimated", "derived", "modelled", "synthetic", "suppressed", "missing", "not_applicable"]},
+        "point": {"type": ["number", "null"]},
+        "lower": {"type": ["number", "null"]},
+        "upper": {"type": ["number", "null"]},
+        "confidence_level": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "notes": {"type": "string"}
+      }
+    },
+    "transformations": {"type": "array"},
+    "disclosure_review": {"enum": ["not_required_public_aggregate", "passed", "pending", "failed", "unknown"]}
+  }
+}

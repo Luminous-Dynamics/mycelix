@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.org/schemas/dwpa/policy-outcome-v0.1.schema.json",
+  "title": "DWPA policy outcome interval",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["policy_id", "scenario_id", "qualification", "evidence_class", "outcomes"],
+  "properties": {
+    "policy_id": {"type": "string", "minLength": 1},
+    "scenario_id": {"type": "string", "minLength": 1},
+    "qualification": {"enum": ["guardrails_passed", "fails_hard_guardrail", "guardrail_indeterminate", "not_evaluable_missing_evidence"]},
+    "evidence_class": {"enum": ["observed", "estimated", "published_model", "synthetic", "simulation"]},
+    "assumption_set_id": {"type": "string"},
+    "outcomes": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["lower", "upper", "unit", "direction"],
+        "properties": {
+          "lower": {"type": "number"},
+          "upper": {"type": "number"},
+          "unit": {"type": "string", "minLength": 1},
+          "direction": {"enum": ["max", "min"]},
+          "source_claim_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "causal_claims_qualified": {"type": "boolean", "const": false},
+    "single_global_score": {"type": "boolean", "const": false}
+  }
+}
