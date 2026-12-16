@@ -2292,10 +2292,11 @@ mod tests {
         let (contract, manifest) = fixtures();
         let mut envelope: CapabilityEnvelope =
             serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
+        let duplicate = envelope.claims[0].scope.performance_conditions[0].clone();
         envelope.claims[0]
             .scope
             .performance_conditions
-            .push(envelope.claims[0].scope.performance_conditions[0].clone());
+            .push(duplicate);
         assert!(envelope.validate_against(&contract, &manifest).is_err());
     }
 
