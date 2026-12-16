@@ -559,7 +559,10 @@ raw standard capture, threshold map/curve, uncertainty, residual envelope,
 firmware/channel and environmental profile before the local coverage predicate
 is called.
 
-Ten new calibration test cases cover matching, instrument/firmware/channel/
+Thirteen calibration test cases cover matching, instrument/firmware/channel/
 environment mismatch, calibration ID mismatch, not-yet-valid and expired use,
-half-open boundaries and invalid identities/intervals. They are authored but
+half-open boundaries, invalid identities/intervals, manifest digest mismatch,
+standard-capture digest mismatch and malformed digest syntax. The digest check
+compares references and syntax only; the independent verifier must hash and
+authenticate the underlying bytes. The three digest tests are authored but
 require the current focused CI run before being counted as passed.
