@@ -339,9 +339,20 @@ impl AssessmentContract {
         }
         for claim in &self.competency_claims {
             require_nonempty(&claim.id, "competency id")?;
-            if claim.performance_conditions.is_empty() {
+            let condition_set: HashSet<&str> = claim
+                .performance_conditions
+                .iter()
+                .map(String::as_str)
+                .collect();
+            if condition_set.is_empty()
+                || condition_set.len() != claim.performance_conditions.len()
+                || claim
+                    .performance_conditions
+                    .iter()
+                    .any(|condition| condition.trim().is_empty())
+            {
                 return Err(format!(
-                    "competency {} has no performance conditions",
+                    "competency {} requires unique, non-empty performance conditions",
                     claim.id
                 ));
             }
