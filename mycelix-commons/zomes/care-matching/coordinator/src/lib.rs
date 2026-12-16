@@ -138,9 +138,9 @@ pub struct AssessOfferForRequestInput {
 pub fn assess_offer_for_request(
     input: AssessOfferForRequestInput,
 ) -> ExternResult<CandidateAssessment> {
-    let request_record = get(input.request_hash, GetOptions::default())?.ok_or(wasm_error!(
-        WasmErrorInner::Guest("Request not found".into()),
-    ))?;
+    let request_record = get(input.request_hash, GetOptions::default())?.ok_or(
+        wasm_error!(WasmErrorInner::Guest("Request not found".into())),
+    )?;
     let request: ServiceRequest = request_record
         .entry()
         .to_app_option()
@@ -149,8 +149,9 @@ pub fn assess_offer_for_request(
             "Invalid request entry".into()
         )))?;
 
-    let offer_record = get(input.offer_hash, GetOptions::default())?
-        .ok_or(wasm_error!(WasmErrorInner::Guest("Offer not found".into()),))?;
+    let offer_record = get(input.offer_hash, GetOptions::default())?.ok_or(
+        wasm_error!(WasmErrorInner::Guest("Offer not found".into())),
+    )?;
     let offer: ServiceOffer = offer_record
         .entry()
         .to_app_option()
