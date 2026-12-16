@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.org/schemas/phytofoundry/observation-0.7.json",
+  "title": "PhytoFoundry observation record",
+  "description": "Domain payload contract for a specimen-linked biological observation; not a canonical Mycelix-DeSci event envelope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record_id", "study_id", "organism", "biological_unit", "specimen_identity", "observation", "provenance"],
+  "properties": {
+    "record_id": {"type": "string", "minLength": 1},
+    "study_id": {"type": "string", "minLength": 1},
+    "organism": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scientific_name"],
+      "properties": {
+        "scientific_name": {"type": "string", "minLength": 3},
+        "taxon_id": {"type": ["string", "null"]},
+        "identification_basis": {"type": ["string", "null"]}
+      }
+    },
+    "biological_unit": {
+      "type": "string",
+      "enum": ["population", "provenance", "tree", "clone", "family", "plant", "fruit", "pooled_fruits", "tissue_sample", "pooled_sample", "extraction", "technical_replicate", "assay_injection", "sensory_participant_observation"]
+    },
+    "specimen_identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_local_id", "identity_status", "identity_basis"],
+      "properties": {
+        "source_local_id": {"type": "string", "minLength": 1},
+        "tree_or_lineage_id": {"type": ["string", "null"]},
+        "accession_label": {"type": ["string", "null"]},
+        "morphotype_label": {"type": ["string", "null"]},
+        "identity_status": {"type": "string", "enum": ["verified", "provisional", "unresolved"]},
+        "identity_basis": {"type": "array", "minItems": 1, "items": {"type": "string", "enum": ["voucher", "tree_tag_and_map", "genotype_fingerprint", "propagation_record", "author_confirmation", "genebank_record", "accession_label_only", "morphotype_label_only", "other_documented"]}},
+        "identity_evidence_refs": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "observation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["trait", "value", "unit", "measurement_basis", "method_ref", "replicate_type"],
+      "properties": {
+        "trait": {"type": "string", "minLength": 1},
+        "value": {"type": "number"},
+        "unit": {"type": "string", "minLength": 1},
+        "measurement_basis": {"type": "string", "minLength": 1},
+        "tissue_or_fraction": {"type": ["string", "null"]},
+        "maturity_stage": {"type": ["string", "null"]},
+        "method_ref": {"type": "string", "minLength": 1},
+        "instrument_or_assay_batch": {"type": ["string", "null"]},
+        "replicate_type": {"type": "string", "enum": ["biological", "technical", "pooled", "summary_statistic", "unknown"]},
+        "replicate_group_id": {"type": ["string", "null"]},
+        "uncertainty": {"type": ["number", "null"], "minimum": 0},
+        "source_reported": {"type": "boolean", "default": true}
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_uri", "retrieval_or_collection_date", "source_version"],
+      "properties": {
+        "source_uri": {"type": "string", "format": "uri"},
+        "retrieval_or_collection_date": {"type": "string", "format": "date"},
+        "source_version": {"type": "string", "minLength": 1},
+        "sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"},
+        "license_or_permission_ref": {"type": ["string", "null"]}
+      }
+    },
+    "model_readiness": {"type": "string", "enum": ["not_assessed", "blocked_identity", "blocked_units_or_method", "exploratory_only", "eligible_for_reviewed_analysis"], "default": "not_assessed"}
+  }
+}
