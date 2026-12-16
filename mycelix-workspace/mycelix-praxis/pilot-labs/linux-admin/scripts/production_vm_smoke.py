@@ -61,6 +61,15 @@ def qmp_command(sock: socket.socket, reader: Any, command: str, request_id: int)
         return message["return"]
 
 
+def path_is_within(path: str | Path, directory: Path) -> bool:
+    """Resolve path components before checking containment; string prefixes are unsafe."""
+    try:
+        Path(path).resolve().relative_to(directory.resolve())
+        return True
+    except (OSError, ValueError):
+        return False
+
+
 def validate_qemu_argv(argv: list[str], temp_dir: Path, qmp_path: Path) -> None:
     if not argv or "qemu-system-x86_64" not in Path(argv[0]).name:
         raise RuntimeError("launcher did not exec qemu-system-x86_64")
@@ -94,13 +103,19 @@ def validate_qemu_argv(argv: list[str], temp_dir: Path, qmp_path: Path) -> None:
         raise RuntimeError("expected exactly one host-local QMP Unix socket")
 
     drive_values = [argv[index + 1] for index, value in enumerate(argv[:-1]) if value == "-drive"]
-    if len(drive_values) != 1 or "store.img" not in drive_values[0]:
+    if len(drive_values) != 1:
         raise RuntimeError(
             "expected exactly one QEMU block image (the generated Nix store image); "
             f"got {drive_values!r}"
         )
-    if str(temp_dir) not in drive_values[0]:
+    drive_file = next(
+        (token[5:] for token in drive_values[0].split(",") if token.startswith("file=")),
+        None,
+    )
+    if not drive_file or not path_is_within(drive_file, temp_dir):
         raise RuntimeError("Nix store image is not confined to the supervisor temp directory")
+    if Path(drive_file).name != "store.img":
+        raise RuntimeError(f"unexpected QEMU block image path: {drive_file!r}")
 
 
 def walk_pci_devices(value: Any):
@@ -148,10 +163,12 @@ def store_block_files(block_devices: Any) -> list[str]:
 
 def validate_block_layout(block_devices: Any, temp_dir: Path) -> list[str]:
     files = store_block_files(block_devices)
-    if len(files) != 1 or Path(files[0]).name != "store.img":
+    if len(files) != 1:
         raise RuntimeError(f"unexpected block image topology: {files!r}")
-    if str(temp_dir) not in files[0]:
+    if not path_is_within(files[0], temp_dir):
         raise RuntimeError("QEMU store image escaped the host supervisor temp directory")
+    if Path(files[0]).name != "store.img":
+        raise RuntimeError(f"unexpected block image topology: {files!r}")
     return files
 
 
