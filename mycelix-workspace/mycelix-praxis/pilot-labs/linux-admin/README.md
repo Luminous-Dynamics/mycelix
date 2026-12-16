@@ -1,6 +1,6 @@
 # Praxis Linux administration pilot lab — seed v0.1
 
-**Status:** reproducible environment scaffold / one diagnostic scenario seed / not a validated assessment.
+**Status:** reproducible environment scaffold / one diagnostic scenario seed / runtime test added; not a validated assessment.
 
 This directory turns the Linux pilot blueprint into a declarative NixOS VM. It deliberately implements only one fault-diagnosis seed. Routine deployment, transfer forms, a hidden grader, evidence custody, candidate attempt transactions and independent scoring remain unimplemented.
 
@@ -14,6 +14,7 @@ From this directory:
 nix flake check --show-trace
 bash scripts/check-isolation.sh
 nix build .#linux-admin-vm --no-link --print-build-logs
+nix build .#checks.x86_64-linux.linux-admin-runtime --no-link --print-build-logs
 python3 scripts/emit_environment_binding.py > environment-binding.json
 nix run .#linux-admin-vm
 ~~~
@@ -42,23 +43,29 @@ The preconfigured `praxis-lab-health.service` has a deterministic executable-pat
 
 Assessor-only detail and independent acceptance observations are documented in `assessor-notes.md`. That file is not copied into the guest. The candidate-visible brief is `candidate-brief.md`.
 
-The candidate must restore service without running it as root or weakening the unit's existing hardening. Health alone is not sufficient: the grader must independently inspect process identity, service controls, writable-path boundaries and the exact endpoint response.
+## Booted runtime test
+
+`runtime-test.nix` adds a `pkgs.testers.runNixOSTest` check that boots a guest using the same `configuration.nix` module. It checks the seeded `203/EXEC` failure before applying a runtime-only systemd drop-in that corrects `ExecStart`. After recovery it verifies the HTTP response, loopback-only listener, effective service UID/GID, configured systemd hardening properties, and writable `StateDirectory` versus read-only `/etc` from the service's mount namespace.
+
+The NixOS test driver needs its own control channel to inspect the guest. That test-harness transport is not the production VM configuration and does not establish offline isolation. The production `vmVariant` still has separate static assertions in `scripts/check-isolation.sh` for `-nic none`, no forwarded ports, no shared folders, no host Nix-store mount, the read-only store image, tmpfs root, and disabled guest agent.
+
+The test driver runs with administrative test privileges and applies the repair itself. It demonstrates a reproducible guest fault/recovery path and checks runtime invariants; it is not a candidate attempt, independent assessor channel, or proof that candidate actions preserve these controls.
 
 ## Validation status
 
 - The Nix flake and VM derivation are declarative and pinned.
 - `scripts/check-isolation.sh` asserts the effective NixOS isolation options rather than relying on comments.
+- `runtime-test.nix` is wired into the dedicated CI workflow; a runtime pass is not claimed until that exact-head workflow completes successfully.
 - `scripts/emit_environment_binding.py` hashes the normalized Nix closure NAR/reference graph and versioned blueprint source set into the evidence-manifest binding shape.
-- The collector's JSON normalization has unit tests; CI builds the VM, emits the binding receipt, and uploads it as a 14-day artifact.
-- CI evaluates and builds the VM derivation; it does not boot the candidate environment.
-- This PR must not claim a completed VM runtime test until an isolated VM has actually booted and passed the independent acceptance checks.
-- The evidence-manifest contract requires the eventual attempt receipt to record the exact environment/runtime profile, environment digest, blueprint digest/version, task version, and tool-policy version. Each capability-envelope claim must repeat that exact binding and retain all contract performance conditions. The current JSON fixture uses synthetic digest placeholders; the CI collector now emits actual closure and source-set digests, but no candidate attempt or independently verified assessor attestation is produced.
+- The collector's JSON normalization has unit tests; CI evaluates and builds the VM, executes the booted runtime check, emits the binding receipt, and uploads it as a 14-day artifact.
+- The runtime test does not boot the production `vmVariant` with its no-NIC launch flags. It boots the same service module inside the NixOS test harness; production launcher isolation remains a separate checked property.
+- The evidence-manifest contract requires the eventual attempt receipt to record the exact environment/runtime profile, environment digest, blueprint digest/version, task version, and tool-policy version. Each capability-envelope claim must repeat that exact binding and retain all contract performance conditions. The current JSON fixture uses synthetic digest placeholders; the CI collector emits closure and source-set digests, but no candidate attempt or independently verified assessor attestation is produced.
 - This environment seed does not satisfy the full go/no-go gates in `docs/capability-assurance/linux-admin-pilot-blueprint.md`.
 
 ## Next engineering steps
 
-1. Boot the VM on an isolated Linux runner and capture the baseline failure receipt.
-2. Implement a privileged-outside-the-guest, read-only assessor channel (serial/QMP or another reviewed design) that does not share host files or credentials.
-3. Add independent validators for unit identity, service process identity, systemd hardening, writable-path boundaries, loopback health and no-network state.
+1. Inspect the exact-head boot-test logs and repair any test-harness or guest failures without weakening controls.
+2. Boot the production offline VM variant on an isolated host and capture its baseline failure and recovery through a reviewed serial/QMP assessor channel.
+3. Implement an outside-guest, read-only assessor channel that does not share host files or credentials.
 4. Add deterministic reset and attempt receipts, then routine and transfer forms with separate versions and difficulty-equating evidence.
 5. Threat-model the QEMU host/guest boundary and test infrastructure-failure invalidation before any candidate study.
