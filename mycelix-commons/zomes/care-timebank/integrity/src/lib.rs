@@ -442,17 +442,29 @@ fn validate_proposal_acceptance_link(
             ));
         }
     };
-    if acceptance.proposal_hash != proposal_hash {
-        return Ok(ValidateCallbackResult::Invalid(
+    Ok(validate_proposal_acceptance_link_fields(
+        &proposal_hash,
+        &acceptance,
+        &action.author,
+    ))
+}
+
+fn validate_proposal_acceptance_link_fields(
+    proposal_hash: &ActionHash,
+    acceptance: &ExchangeAcceptance,
+    link_author: &AgentPubKey,
+) -> ValidateCallbackResult {
+    if acceptance.proposal_hash != *proposal_hash {
+        return ValidateCallbackResult::Invalid(
             "ProposalToAcceptance base must equal acceptance.proposal_hash".into(),
-        ));
+        );
     }
-    if action.author != acceptance.party {
-        return Ok(ValidateCallbackResult::Invalid(
+    if *link_author != acceptance.party {
+        return ValidateCallbackResult::Invalid(
             "ProposalToAcceptance link author must match accepting party".into(),
-        ));
+        );
     }
-    Ok(ValidateCallbackResult::Valid)
+    ValidateCallbackResult::Valid
 }
 
 #[derive(Clone, Copy)]
@@ -2016,6 +2028,313 @@ mod tests {
             r.urgency = urgency;
             assert_valid(validate_create_request(fake_create(), r));
         }
+    }
+
+
+    fn valid_exchange_proposal() -> ExchangeProposal {
+        ExchangeProposal {
+            offer_id: fake_action_hash(),
+            request_id: fake_action_hash_b(),
+            provider: agent_a(),
+            recipient: agent_b(),
+            hours: 2.0,
+            category: ServiceCategory::Tutoring,
+            service_start: Timestamp::from_micros(3_000),
+            service_end: Timestamp::from_micros(4_000),
+            expires_at: Timestamp::from_micros(2_000),
+            terms_digest: vec![7u8; 32],
+        }
+    }
+
+    #[test]
+    fn exchange_proposal_fields_accept_valid_two_party_terms() {
+        let proposal = valid_exchange_proposal();
+        assert_valid(Ok(validate_exchange_proposal_fields(
+            &agent_a(),
+            &proposal,
+            Timestamp::from_micros(1_000),
+        )));
+        assert_valid(Ok(validate_exchange_proposal_fields(
+            &agent_b(),
+            &proposal,
+            Timestamp::from_micros(1_000),
+        )));
+    }
+
+    #[test]
+    fn exchange_proposal_rejects_non_party_author_and_same_party_pair() {
+        let proposal = valid_exchange_proposal();
+        assert_invalid(
+            Ok(validate_exchange_proposal_fields(
+                &AgentPubKey::from_raw_36(vec![9u8; 36]),
+                &proposal,
+                Timestamp::from_micros(1_000),
+            )),
+            "authored by one of its two parties",
+        );
+        let mut same_party = proposal;
+        same_party.recipient = same_party.provider.clone();
+        assert_invalid(
+            Ok(validate_exchange_proposal_fields(
+                &agent_a(),
+                &same_party,
+                Timestamp::from_micros(1_000),
+            )),
+            "provider and recipient must differ",
+        );
+    }
+
+    #[test]
+    fn exchange_proposal_rejects_non_finite_or_out_of_bounds_hours() {
+        let mut proposal = valid_exchange_proposal();
+        proposal.hours = f32::NAN;
+        assert_invalid(
+            Ok(validate_exchange_proposal_fields(
+                &agent_a(),
+                &proposal,
+                Timestamp::from_micros(1_000),
+            )),
+            "hours must be finite, positive and at most 168",
+        );
+        proposal.hours = 169.0;
+        assert_invalid(
+            Ok(validate_exchange_proposal_fields(
+                &agent_a(),
+                &proposal,
+                Timestamp::from_micros(1_000),
+            )),
+            "hours must be finite, positive and at most 168",
+        );
+    }
+
+    #[test]
+    fn exchange_proposal_rejects_invalid_service_window() {
+        let mut proposal = valid_exchange_proposal();
+        proposal.service_end = proposal.service_start;
+        assert_invalid(
+            Ok(validate_exchange_proposal_fields(
+                &agent_a(),
+                &proposal,
+                Timestamp::from_micros(1_000),
+            )),
+            "service_start must precede service_end",
+        );
+    }
+
+    #[test]
+    fn exchange_proposal_must_expire_after_creation_and_before_service() {
+        let mut proposal = valid_exchange_proposal();
+        proposal.expires_at = Timestamp::from_micros(1_000);
+        assert_invalid(
+            Ok(validate_exchange_proposal_fields(
+                &agent_a(),
+                &proposal,
+                Timestamp::from_micros(1_000),
+            )),
+            "expire after its creation action",
+        );
+        proposal.expires_at = Timestamp::from_micros(3_001);
+        assert_invalid(
+            Ok(validate_exchange_proposal_fields(
+                &agent_a(),
+                &proposal,
+                Timestamp::from_micros(1_000),
+            )),
+            "expire no later than service_start",
+        );
+    }
+
+    #[test]
+    fn exchange_proposal_requires_sha256_terms_digest_length() {
+        let mut proposal = valid_exchange_proposal();
+        proposal.terms_digest.pop();
+        assert_invalid(
+            Ok(validate_exchange_proposal_fields(
+                &agent_a(),
+                &proposal,
+                Timestamp::from_micros(1_000),
+            )),
+            "terms_digest must contain exactly 32 bytes",
+        );
+    }
+
+    #[test]
+    fn exchange_proposal_binding_matches_both_parties_and_listings() {
+        let proposal = valid_exchange_proposal();
+        // The listing fixtures are adjusted to the proposal's category and hashes.
+        let mut offer = matching_exchange_offer();
+        offer.created_at = Timestamp::from_micros(0);
+        let mut request = matching_exchange_request();
+        request.created_at = Timestamp::from_micros(0);
+        assert_valid(Ok(validate_exchange_proposal_listing_binding(
+            &proposal, &offer, &request,
+        )));
+        offer.provider = AgentPubKey::from_raw_36(vec![9u8; 36]);
+        assert_invalid(
+            Ok(validate_exchange_proposal_listing_binding(
+                &proposal, &offer, &request,
+            )),
+            "provider must match ServiceOffer provider",
+        );
+    }
+
+    #[test]
+    fn exchange_proposal_binding_rejects_wrong_recipient_category_inactive_and_closed() {
+        let proposal = valid_exchange_proposal();
+        let mut offer = matching_exchange_offer();
+        offer.created_at = Timestamp::from_micros(0);
+        let mut request = matching_exchange_request();
+        request.created_at = Timestamp::from_micros(0);
+
+        request.requester = AgentPubKey::from_raw_36(vec![9u8; 36]);
+        assert_invalid(
+            Ok(validate_exchange_proposal_listing_binding(
+                &proposal, &offer, &request,
+            )),
+            "recipient must match ServiceRequest requester",
+        );
+
+        request.requester = agent_b();
+        request.category = ServiceCategory::Childcare;
+        assert_invalid(
+            Ok(validate_exchange_proposal_listing_binding(
+                &proposal, &offer, &request,
+            )),
+            "category must match both referenced listings",
+        );
+
+        request.category = ServiceCategory::Tutoring;
+        offer.active = false;
+        assert_invalid(
+            Ok(validate_exchange_proposal_listing_binding(
+                &proposal, &offer, &request,
+            )),
+            "inactive ServiceOffer",
+        );
+
+        offer.active = true;
+        request.open = false;
+        assert_invalid(
+            Ok(validate_exchange_proposal_listing_binding(
+                &proposal, &offer, &request,
+            )),
+            "closed ServiceRequest",
+        );
+    }
+
+    #[test]
+    fn exchange_proposal_binding_rejects_capacity_and_request_overstatement() {
+        let proposal = valid_exchange_proposal();
+        let mut offer = matching_exchange_offer();
+        let mut request = matching_exchange_request();
+        offer.created_at = Timestamp::from_micros(0);
+        request.created_at = Timestamp::from_micros(0);
+        offer.hours_available = 1.0;
+        assert_invalid(
+            Ok(validate_exchange_proposal_listing_binding(
+                &proposal, &offer, &request,
+            )),
+            "exceed ServiceOffer capacity",
+        );
+
+        offer.hours_available = 8.0;
+        request.hours_needed = 1.0;
+        assert_invalid(
+            Ok(validate_exchange_proposal_listing_binding(
+                &proposal, &offer, &request,
+            )),
+            "exceed ServiceRequest scope",
+        );
+    }
+
+    #[test]
+    fn exchange_acceptance_requires_a_named_party_and_unexpired_proposal() {
+        let proposal = valid_exchange_proposal();
+        let provider_acceptance = ExchangeAcceptance {
+            proposal_hash: fake_action_hash_b(),
+            party: agent_a(),
+        };
+        assert_valid(Ok(validate_exchange_acceptance_fields(
+            &provider_acceptance,
+            &proposal,
+            Timestamp::from_micros(1_500),
+        )));
+        let recipient_acceptance = ExchangeAcceptance {
+            proposal_hash: fake_action_hash_b(),
+            party: agent_b(),
+        };
+        assert_valid(Ok(validate_exchange_acceptance_fields(
+            &recipient_acceptance,
+            &proposal,
+            Timestamp::from_micros(1_500),
+        )));
+        let outsider_acceptance = ExchangeAcceptance {
+            proposal_hash: fake_action_hash_b(),
+            party: AgentPubKey::from_raw_36(vec![9u8; 36]),
+        };
+        assert_invalid(
+            Ok(validate_exchange_acceptance_fields(
+                &outsider_acceptance,
+                &proposal,
+                Timestamp::from_micros(1_500),
+            )),
+            "party must be a proposal participant",
+        );
+    }
+
+    #[test]
+    fn exchange_acceptance_rejects_expired_or_started_service_window() {
+        let proposal = valid_exchange_proposal();
+        let acceptance = ExchangeAcceptance {
+            proposal_hash: fake_action_hash_b(),
+            party: agent_a(),
+        };
+        assert_invalid(
+            Ok(validate_exchange_acceptance_fields(
+                &acceptance,
+                &proposal,
+                Timestamp::from_micros(2_001),
+            )),
+            "after proposal expiry",
+        );
+        assert_invalid(
+            Ok(validate_exchange_acceptance_fields(
+                &acceptance,
+                &proposal,
+                Timestamp::from_micros(3_000),
+            )),
+            "must precede the service window",
+        );
+    }
+
+    #[test]
+    fn exchange_acceptance_link_binds_exact_proposal_and_author() {
+        let proposal_hash = fake_action_hash();
+        let acceptance = ExchangeAcceptance {
+            proposal_hash: proposal_hash.clone(),
+            party: agent_a(),
+        };
+        assert_valid(Ok(validate_proposal_acceptance_link_fields(
+            &proposal_hash,
+            &acceptance,
+            &agent_a(),
+        )));
+        assert_invalid(
+            Ok(validate_proposal_acceptance_link_fields(
+                &fake_action_hash_b(),
+                &acceptance,
+                &agent_a(),
+            )),
+            "base must equal acceptance.proposal_hash",
+        );
+        assert_invalid(
+            Ok(validate_proposal_acceptance_link_fields(
+                &proposal_hash,
+                &acceptance,
+                &agent_b(),
+            )),
+            "link author must match accepting party",
+        );
     }
 
     fn matching_exchange_offer() -> ServiceOffer {
