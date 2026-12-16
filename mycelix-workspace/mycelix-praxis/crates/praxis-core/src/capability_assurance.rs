@@ -2064,10 +2064,13 @@ mod tests {
         let (contract, manifest) = fixtures();
         let challenge: ChallengeRequest =
             serde_json::from_str(CHALLENGE_JSON).expect("typed challenge fixture");
+        let envelope: CapabilityEnvelope =
+            serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
 
         let contract_value = serde_json::to_value(&contract).expect("serialize contract");
         let manifest_value = serde_json::to_value(&manifest).expect("serialize manifest");
         let challenge_value = serde_json::to_value(&challenge).expect("serialize challenge");
+        let envelope_value = serde_json::to_value(&envelope).expect("serialize envelope");
 
         fn contains_null(value: &serde_json::Value) -> bool {
             match value {
@@ -2081,6 +2084,8 @@ mod tests {
         assert!(!contains_null(&contract_value));
         assert!(!contains_null(&manifest_value));
         assert!(!contains_null(&challenge_value));
+        assert!(!contains_null(&envelope_value));
+        assert_eq!(serde_json::from_value::<CapabilityEnvelope>(envelope_value).unwrap(), envelope);
         assert_eq!(
             serde_json::from_value::<AssessmentContract>(contract_value).unwrap(),
             contract
