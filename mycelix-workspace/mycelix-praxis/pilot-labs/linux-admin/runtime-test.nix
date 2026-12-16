@@ -108,7 +108,22 @@ pkgs.testers.runNixOSTest {
       check_property RestrictRealtime yes
       check_property LockPersonality yes
       check_property SystemCallArchitectures native
-      check_property 'RestrictAddressFamilies' 'AF_UNIX AF_INET'
+
+      # systemd emits list-valued properties in implementation-defined order.
+      # Compare the exact set so ordering does not create a false failure, while
+      # any missing or additional address family remains a hard failure.
+      check_property_set() {
+        property="$1"
+        expected="$2"
+        actual="$(systemctl show --property="$property" --value praxis-lab-health.service)"
+        normalized="$(printf '%s\\n' "$actual" | tr ' ' '\\n' | sed '/^$/d' | sort | paste -sd ' ' -)"
+        if [ "$normalized" != "$expected" ]; then
+          printf 'FAIL: %s expected set <%s>, got <%s> (raw <%s>)\\n' "$property" "$expected" "$normalized" "$actual" >&2
+          exit 1
+        fi
+      }
+
+      check_property_set RestrictAddressFamilies 'AF_INET AF_UNIX'
       check_property CapabilityBoundingSet ""
       check_property AmbientCapabilities ""
 
