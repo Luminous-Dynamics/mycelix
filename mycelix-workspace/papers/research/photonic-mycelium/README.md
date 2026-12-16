@@ -22,3 +22,13 @@ Photonic Mycelium investigates physical information processing under incomplete 
 - Platform/compiler: selects event, frame or hybrid execution only from qualified measured device profiles.
 
 All performance targets are proposed gates until supported by independent measured hardware evidence. No SOTA advantage is claimed by the research specifications alone.
+
+## Initial executable contract prototype
+
+The first dependency-free Rust contract/oracle is in the same repository workspace:
+
+- [photonic-observation crate](../../../../crates/photonic-observation/)
+- 29 deterministic contract tests are authored under its tests directory.
+- Suggested focused command: `cargo test -p photonic-observation`
+
+The prototype covers qualified no-event intervals, explicit sensor/calibration/clock/transport states, timestamp quantization bins, and source-versus-per-pixel event lineage. It is not a physical camera simulator, point-process estimator, Mueller solver, or hardware result. The tests have not yet been compiled or executed in this cycle.
