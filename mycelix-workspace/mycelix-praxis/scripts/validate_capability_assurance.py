@@ -623,6 +623,13 @@ def main() -> int:
     expect_rejected("reviewed taxonomy mapping missing reviewer reference", lambda: validate_schema(bad_contract, schemas["contract"], "contract"))
 
     bad_manifest = copy.deepcopy(docs["manifest"])
+    bad_manifest["environment"]["toolPolicyVersion"] = " "
+    expect_rejected(
+        "empty environment tool policy version",
+        lambda: validate_manifest_semantics(bad_manifest, docs["contract"]),
+    )
+
+    bad_manifest = copy.deepcopy(docs["manifest"])
     bad_manifest["environment"]["environmentDigest"] = "sha256:NOT-A-DIGEST"
     expect_rejected(
         "malformed environment digest",
@@ -652,7 +659,7 @@ def main() -> int:
 
     print("PASS: all 4 JSON Schemas are valid Draft 2020-12 schemas")
     print("PASS: all 4 positive fixtures pass JSON Schema and semantic validation")
-    print("PASS: 34 negative controls rejected")
+    print("PASS: 35 negative controls rejected")
     print("NOTE: validates structure and local invariants only; not cryptographic proofs, authority, assessment validity, Holochain behavior or production security")
     return 0
 
