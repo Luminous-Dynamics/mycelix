@@ -1,15 +1,15 @@
 use photonic_observation::{
     AcquisitionContext, CalibrationProfileManifest, CalibrationQualityError,
     CalibrationQualityPolicy, CalibrationState, CalibrationValidationError, ClockState, EventRecord,
-    FirstOrderSensorProfile, IdealThresholds, LineageError, PixelCalibrationQuality,
+    FirstOrderSensorProfile, IdealThresholds, LineageError, LogIntensitySample,
+    NoEventAssessment, NoEventRejection, ObservationWindow, PixelCalibrationQuality, Polarity,
     PolarityCalibrationQuality,
-    LogIntensitySample, NoEventAssessment, NoEventRejection, ObservationWindow, Polarity,
     RateMatchConfig, RateMatchError, RefractoryReferencePolicy, SensorDynamicsError, SensorState,
     ThresholdClassification, ThresholdError, TimestampBin, TimestampError, TimestampRelation,
     TransportEvidence, VirtualEventError, compare_rate_matched, simulate_first_order_sensor,
     time_constant_ns_from_corner_hz, uniform_frame_sample_indices,
-    uniform_frame_sample_indices_by_time, validate_calibration_coverage, validate_predecessor,
-    virtual_eventize,
+    uniform_frame_sample_indices_by_time, validate_calibration_coverage,
+    validate_calibration_quality, validate_predecessor, virtual_eventize,
 };
 
 fn complete_empty_window() -> ObservationWindow {
