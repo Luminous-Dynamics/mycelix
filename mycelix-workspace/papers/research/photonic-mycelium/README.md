@@ -28,10 +28,10 @@ All performance targets are proposed gates until supported by independent measur
 The first dependency-free Rust contract/oracle is in the same repository workspace:
 
 - [photonic-observation crate](../../../crates/photonic-observation/)
-- 53 deterministic tests are authored; the 38-case interval and virtual-eventization suite passed focused CI, while five E93 rate-match and ten calibration-binding tests await the current-head run.
+- 75 deterministic contract tests passed focused CI on current branch head `5424a95afe0321ac2f3e2b74bea31e26cf47eaa0`; Rust formatting passed and all 75 tests passed, with no failures. [Run 49768693959](https://github.com/Luminous-Dynamics/mycelix/actions/runs/49768693959).
 - Suggested focused command: `cd mycelix-workspace/crates/photonic-observation && cargo test --offline`
 
-The prototype covers qualified no-event intervals, explicit sensor/calibration/clock/transport states, interval-aware timestamp lineage, virtual log-intensity eventization, an equal-update scalar event/frame comparator with timestamp-uniform frame selection, and instrument-bound calibration validity and manifest/standard-capture digest binding, plus a first-order sensor response model with explicit refractory policies. It is not a physical camera simulator, point-process estimator, Mueller solver, cryptographic verifier, or hardware result. The 15 newest rate-match and calibration tests await focused current-head CI.
+The prototype covers qualified no-event intervals, explicit sensor/calibration/clock/transport states, interval-aware timestamp lineage, virtual log-intensity eventization, an equal-update scalar event/frame comparator with timestamp-uniform frame selection, instrument-bound calibration validity and manifest/standard-capture digest binding, first-order sensor response with explicit refractory policies, and non-compensatory per-pixel ON/OFF calibration adequacy. It is not a physical camera simulator, point-process estimator, Mueller solver, cryptographic verifier, or hardware result.
 
 The package is intentionally excluded from the aggregate Mycelix Cargo workspace
 resolver because the monorepo has unrelated workspace-wide metadata constraints.
