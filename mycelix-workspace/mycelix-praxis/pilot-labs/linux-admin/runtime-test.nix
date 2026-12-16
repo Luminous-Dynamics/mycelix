@@ -17,16 +17,20 @@ pkgs.testers.runNixOSTest {
     # Observe the deliberately broken baseline before applying any repair.
     # systemd reports 203/EXEC when the configured executable cannot be run.
     machine.succeed(r"""
+      # Restart=on-failure intentionally retries in the production unit.
+      # Capture the first observed 203/EXEC outcome, then stop the retry loop
+      # so the repair phase begins from a stable baseline.
+      status=""
       for attempt in $(seq 1 30); do
-        state="$(systemctl show --property=ActiveState --value praxis-lab-health.service)"
-        if [ "$state" = "failed" ]; then
+        status="$(systemctl show --property=ExecMainStatus --value praxis-lab-health.service)"
+        if [ "$status" = "203" ]; then
           break
         fi
         sleep 1
       done
-      test "$(systemctl show --property=ActiveState --value praxis-lab-health.service)" = "failed"
-      test "$(systemctl show --property=ExecMainStatus --value praxis-lab-health.service)" = "203"
+      test "$status" = "203"
       test ! -x /usr/bin/python3
+      systemctl stop praxis-lab-health.service
     """)
 
     # Model the candidate's repair as a runtime-only systemd drop-in. It
