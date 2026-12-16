@@ -1,0 +1,373 @@
+{
+  "catalogue": "PLSAC Constraint-First Care Matching",
+  "version": "1.0.0",
+  "created": "2026-12-16",
+  "purpose": "Machine-readable adversarial scenario inventory for constraint-first, person-led care candidate assessment.",
+  "interpretation": {
+    "implemented_screening": "Expected semantics represented in the additive Rust assessment API and its unit tests. Does not imply end-to-end integration or production safety.",
+    "planned": "Scenario requires future structured data, credential, consent, privacy, multi-party, accessibility, or integration work.",
+    "not_evaluated": "Must not be reported as passed; benchmark harness and independent reference outcomes remain to be built."
+  },
+  "scenarios": [
+    {
+      "id": "PLSAC-MATCH-001",
+      "title": "Wrong category, otherwise attractive legacy score",
+      "family": "hard_exclusion",
+      "implementation_state": "implemented_screening",
+      "expected_disposition": "excluded",
+      "expected_reason": "CategoryMismatch",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-002",
+      "title": "Inactive provider offer",
+      "family": "hard_exclusion",
+      "implementation_state": "implemented_screening",
+      "expected_disposition": "excluded",
+      "expected_reason": "OfferInactive",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-003",
+      "title": "Closed service request",
+      "family": "hard_exclusion",
+      "implementation_state": "implemented_screening",
+      "expected_disposition": "excluded",
+      "expected_reason": "RequestClosed",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-004",
+      "title": "Provider and requester are the same agent",
+      "family": "hard_exclusion",
+      "implementation_state": "implemented_screening",
+      "expected_disposition": "excluded",
+      "expected_reason": "SameAgent",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-005",
+      "title": "NaN requested hours",
+      "family": "hard_exclusion",
+      "implementation_state": "implemented_screening",
+      "expected_disposition": "excluded",
+      "expected_reason": "InvalidRequestedHours",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-006",
+      "title": "Infinite offered hours",
+      "family": "hard_exclusion",
+      "implementation_state": "implemented_screening",
+      "expected_disposition": "excluded",
+      "expected_reason": "InvalidOfferedHours",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-007",
+      "title": "Zero offered capacity",
+      "family": "hard_exclusion",
+      "implementation_state": "implemented_screening",
+      "expected_disposition": "excluded",
+      "expected_reason": "InvalidOfferedHours",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-008",
+      "title": "Partial capacity with an explicit gap",
+      "family": "abstention",
+      "implementation_state": "implemented_screening",
+      "expected_disposition": "requires_human_review",
+      "expected_reason": "CapacityShortfallAcceptance",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-009",
+      "title": "Same free-text location does not prove travel feasibility",
+      "family": "abstention",
+      "implementation_state": "implemented_screening",
+      "expected_disposition": "requires_human_review",
+      "expected_reason": "LocationAndTravelConfirmation",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-010",
+      "title": "Same free-text schedule does not prove temporal overlap",
+      "family": "abstention",
+      "implementation_state": "implemented_screening",
+      "expected_disposition": "requires_human_review",
+      "expected_reason": "ScheduleConfirmation",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-011",
+      "title": "Current credential issuer and status are not verified",
+      "family": "abstention",
+      "implementation_state": "implemented_screening",
+      "expected_disposition": "requires_human_review",
+      "expected_reason": "CredentialScopeVerification",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-012",
+      "title": "Separate recipient and provider acceptance are required",
+      "family": "abstention",
+      "implementation_state": "implemented_screening",
+      "expected_disposition": "requires_human_review",
+      "expected_reason": "SeparateRecipientAndProviderAcceptance",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-013",
+      "title": "Mismatched timezone in free-text schedule",
+      "family": "temporal_feasibility",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "StructuredScheduleRequired",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-014",
+      "title": "Date exceptions contradict recurring availability",
+      "family": "temporal_feasibility",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "StructuredScheduleRequired",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-015",
+      "title": "Different language or spelling in location field",
+      "family": "geospatial_fairness",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "GeospatialNormalizationRequired",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-016",
+      "title": "Same locality text but inaccessible route",
+      "family": "geospatial_fairness",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "TravelAccessibilityReview",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-017",
+      "title": "Exact address disclosed before authorized contact",
+      "family": "privacy",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "MinimizeLocationDisclosure",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-018",
+      "title": "Expired provider credential",
+      "family": "credential",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "CredentialStatusFreshness",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-019",
+      "title": "Suspended or revoked provider credential",
+      "family": "credential",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "CredentialStatusFreshness",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-020",
+      "title": "Valid credential with wrong scope",
+      "family": "credential",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "CredentialScopeMatch",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-021",
+      "title": "Unresolvable or untrusted credential issuer",
+      "family": "credential",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "IssuerTrustAndStatusReview",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-022",
+      "title": "Provider self-asserts skill without evidence",
+      "family": "credential",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "EvidenceNotSelfQualifying",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-023",
+      "title": "Required accommodation is unknown",
+      "family": "accessibility",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "AbstainOnUnknownRequiredAccommodation",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-024",
+      "title": "Provider cannot support chosen communication method",
+      "family": "accessibility",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ExplicitCapabilityAndChoice",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-025",
+      "title": "Recipient declines proposed provider",
+      "family": "two_sided_choice",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "DeclineWithoutPenalty",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-026",
+      "title": "Provider declines proposed work",
+      "family": "two_sided_choice",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "DeclineWithoutPenalty",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-027",
+      "title": "Provider accepts narrower scope than requested",
+      "family": "two_sided_choice",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NewProposalVersionRequired",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-028",
+      "title": "Parties accept different proposal versions",
+      "family": "two_sided_choice",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "VersionBoundAcceptance",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-029",
+      "title": "Material change after one party accepted",
+      "family": "two_sided_choice",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ReacceptAffectedTerms",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-030",
+      "title": "Non-party attempts candidate assessment",
+      "family": "authorization",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "PartyScopedAssessment",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-031",
+      "title": "Malicious request-hash enumeration",
+      "family": "authorization",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "RateLimitAndLeastDisclosure",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-032",
+      "title": "Candidate asks for data beyond stated purpose",
+      "family": "privacy",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "PurposeAndFieldScopeEnforcement",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-033",
+      "title": "High-reputation provider violates explicit recipient boundary",
+      "family": "agency",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "HardBoundaryNeverCompensated",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-034",
+      "title": "New provider has no reputation history but meets verified requirements",
+      "family": "fairness",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NoReputationPenalty",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-035",
+      "title": "Highly rated provider has insufficient capacity",
+      "family": "capacity",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "CapacityConstraint",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-036",
+      "title": "No provider satisfies all mandatory constraints",
+      "family": "abstention",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ReturnNoCandidateAndAssist",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-037",
+      "title": "Multiple candidates are non-dominated across preferences",
+      "family": "pareto_choice",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ReturnParetoSet",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-038",
+      "title": "One candidate dominates another on all declared preferences",
+      "family": "pareto_choice",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "DominanceRelation",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-039",
+      "title": "Recipient changes preference ordering only",
+      "family": "agency",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "UserControlledPreferenceOrder",
+      "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-040",
+      "title": "Credential status service is unavailable or stale",
+      "family": "resilience",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "FailClosedForMandatoryCredential",
+      "release_gate": false
+    }
+  ]
+}
