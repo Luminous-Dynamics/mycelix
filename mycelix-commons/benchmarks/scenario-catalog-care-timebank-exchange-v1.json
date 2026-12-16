@@ -1,6 +1,6 @@
 {
   "catalogue": "Care-Timebank Exchange and Credit Integrity",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "created": "2026-12-16",
   "purpose": "Adversarial scenarios for exchange reference integrity, two-party acceptance, service evidence, credit accounting and history-link integrity.",
   "interpretation": {
@@ -192,7 +192,7 @@
       "id": "CTB-EX-021",
       "title": "AgentToExchange link targets non-TimeExchange entry",
       "family": "exchange_index_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "TargetMustBeTimeExchange",
       "release_gate": true
@@ -201,7 +201,7 @@
       "id": "CTB-EX-022",
       "title": "AgentToExchange link base is neither provider nor recipient",
       "family": "exchange_index_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "BaseMustMatchExchangeParty",
       "release_gate": true
@@ -210,7 +210,7 @@
       "id": "CTB-EX-023",
       "title": "OfferToExchange link base points to another offer",
       "family": "exchange_index_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "BaseMustMatchExchangeOffer",
       "release_gate": true
@@ -219,7 +219,7 @@
       "id": "CTB-EX-024",
       "title": "RequestToExchange link base points to another request",
       "family": "exchange_index_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "BaseMustMatchExchangeRequest",
       "release_gate": true
@@ -228,7 +228,7 @@
       "id": "CTB-EX-025",
       "title": "Exchange index link created by a non-party",
       "family": "exchange_index_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "LinkAuthorMustBeExchangeParty",
       "release_gate": true
@@ -237,7 +237,7 @@
       "id": "CTB-EX-026",
       "title": "AgentToCredit link points to another agent's credit entry",
       "family": "credit_index_integrity",
-      "implementation_state": "planned",
+      "implementation_state": "source_added_ci_pending",
       "expected_disposition": "not_evaluated",
       "expected_reason": "CreditAgentMustMatchAnchor",
       "release_gate": true
@@ -323,5 +323,6 @@
       "expected_reason": "NoCrossPartyHistoryPollution",
       "release_gate": true
     }
-  ]
+  ],
+  "updated": "2026-12-16"
 }
