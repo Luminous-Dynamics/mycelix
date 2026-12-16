@@ -322,6 +322,11 @@ impl PraxisAttemptReceiptV1 {
             return Err("attempt receipt requires at least one observation artifact".into());
         }
         let mut artifact_ids = HashSet::new();
+        let artifacts_by_id: std::collections::HashMap<&str, &ObservationArtifactV1> = self
+            .artifacts
+            .iter()
+            .map(|artifact| (artifact.artifact_id.as_str(), artifact))
+            .collect();
         for artifact in &self.artifacts {
             artifact.validate(&self.attempt_nonce)?;
             if !artifact_ids.insert(artifact.artifact_id.as_str()) {
@@ -372,6 +377,27 @@ impl PraxisAttemptReceiptV1 {
                 }
                 if !current_refs.insert(artifact_id.as_str()) {
                     return Err("an event cannot reference the same artifact more than once".into());
+                }
+                let artifact = artifacts_by_id
+                    .get(artifact_id.as_str())
+                    .copied()
+                    .ok_or_else(|| format!("event references unknown artifact {artifact_id}"))?;
+                let capture_phase_valid = match artifact.producer_domain {
+                    ProducerDomain::Host => true,
+                    ProducerDomain::Candidate => matches!(
+                        payload.state,
+                        AttemptState::CandidateClosed | AttemptState::Observed | AttemptState::Sealed
+                    ),
+                    ProducerDomain::Guest => {
+                        matches!(payload.state, AttemptState::Observed | AttemptState::Sealed)
+                    }
+                    ProducerDomain::Assessor => payload.state == AttemptState::Sealed,
+                };
+                if !capture_phase_valid {
+                    return Err(format!(
+                        "{:?} evidence is referenced before its observation phase",
+                        artifact.producer_domain
+                    ));
                 }
                 referenced_artifact_ids.insert(artifact_id.as_str());
             }
