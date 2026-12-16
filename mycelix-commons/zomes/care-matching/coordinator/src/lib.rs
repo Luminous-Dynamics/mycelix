@@ -172,6 +172,10 @@ pub fn assess_offer_for_request(
 /// Constraint-first assessment. Unknown schedule, location and credential
 /// semantics are surfaced as explicit review requirements, never converted
 /// into reassuring numeric scores.
+fn is_requester(caller: &AgentPubKey, request: &ServiceRequest) -> bool {
+    caller == &request.requester
+}
+
 fn assess_candidate(offer: &ServiceOffer, request: &ServiceRequest) -> CandidateAssessment {
     let mut exclusions = Vec::new();
     let mut review_requirements = vec![
@@ -277,6 +281,14 @@ pub fn find_matches_for_request(input: FindMatchesInput) -> ExternResult<Vec<Rec
         .ok_or(wasm_error!(WasmErrorInner::Guest(
             "Invalid request entry".into()
         )))?;
+
+    let caller = agent_info()?.agent_initial_pubkey;
+    if !is_requester(&caller, &request) {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Only the requester may initiate automated candidate discovery; delegated proposals use suggest_match"
+                .into()
+        )));
+    }
 
     let now = sys_time()?;
     let mut matches: Vec<(f32, Record)> = Vec::new();
@@ -1341,4 +1353,13 @@ mod tests {
         assert!(!json.contains("\"score\""));
         assert!(!json.contains("trust_score"));
     }
+
+    #[test]
+    fn automated_candidate_discovery_is_requester_initiated() {
+        let request = make_request(ServiceCategory::Childcare, "North", "weekdays", 4.0);
+        assert!(is_requester(&agent_b(), &request));
+        assert!(!is_requester(&agent_a(), &request));
+    }
+
+
 }
