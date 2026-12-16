@@ -13,7 +13,7 @@
 //!   Conversion utilities are provided for f64-based SDKs.
 //! - **No heavy dependencies**: Only serde, rand, thiserror. Can be used by both
 //!   Symthaea (burn ecosystem) and Mycelix SDK (holochain ecosystem) without conflicts.
-//! - **Pipeline pattern**: The `UnifiedPipeline` chains all capabilities in the
+//! - **Pipeline pattern**: The UnifiedPipeline chains all capabilities in the
 //!   correct order: validate -> DP -> gate -> detect -> trim -> aggregate.
 //!
 //! # Validated Byzantine Tolerance
@@ -32,6 +32,7 @@ pub mod meta_learning;
 pub mod pipeline;
 pub mod plugins;
 pub mod privacy;
+pub mod submission_manifest;
 pub mod types;
 
 #[cfg(feature = "replay")]
@@ -57,6 +58,7 @@ pub use convert::*;
 pub use hybrid_bft::*;
 pub use pipeline::*;
 pub use privacy::*;
+pub use submission_manifest::*;
 pub use types::*;
 
 #[cfg(feature = "replay")]
