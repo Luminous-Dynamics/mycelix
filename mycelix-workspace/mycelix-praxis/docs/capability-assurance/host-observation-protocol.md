@@ -99,9 +99,18 @@ A future versioned receipt format should require:
 - supervisor signature over the sealed bundle, with the key held outside the guest;
 - independent verification of signature, chain, nonce, digests, policy version and required event set.
 
-A supervisor signature authenticates the supervisor's receipt. It does not establish the supervisor's independence, the scheme issuer's authority, assessor accreditation, candidate identity or truth of guest-reported state. Those remain separate assurance dimensions. Do not reuse the credential issuer key as a runtime-observation key.
+A supervisor signature authenticates the supervisor's receipt under the key supplied by verifier policy. The Rust verifier checks the caller-selected key ID and Ed25519 signature. It does not establish the supervisor's independence, the scheme issuer's authority, assessor accreditation, candidate identity or truth of guest-reported state. Those remain separate assurance dimensions. Do not reuse the credential issuer key as a runtime-observation key.
 
-The current Evidence Manifest v1 has artifact digests and storage scopes but does not yet model producer domain, observation boundary, capture channel, nonce or event-chain position. Do not overload a generic `test_result` artifact to imply those properties. A future `PraxisAttemptReceiptV1` sidecar should be separately versioned, independently validated and referenced by the Evidence Manifest only after its schema and verifier are implemented.
+Implemented in the workspace-integrated `praxis-core::attempt_receipt` module:
+- strict v1 types for environment binding, host launch observation, launch policy, producer-domain-labeled artifacts, lifecycle events and Ed25519 signature;
+- fixed offline-pilot launch requirements that cannot be weakened by changing policy flags inside the receipt;
+- contiguous lifecycle sequencing, host-monotonic event ordering, attempt-nonce binding, previous-event hash links and event payload digest recomputation;
+- artifact digest recomputation from caller-supplied bytes;
+- signature generation and verification over the exact typed receipt payload, with the trusted key ID and public key supplied by the caller.
+
+The JSON Schema fixture is schema-only: its example signature and event digests are placeholders and are not cryptographically valid. Rust unit tests construct and sign a synthetic receipt and exercise mutation, replay, policy weakening, chain, launch topology and artifact-byte negative controls.
+
+Not yet implemented: a host supervisor that captures QEMU/QMP/serial state, durable key custody, trusted supervisor-key distribution/rotation, artifact storage and retrieval, an independent receipt-verifier CLI/service, Holochain evidence-manifest integration, and a production-VM launch/reset test. The current Evidence Manifest v1 has artifact digests and storage scopes but does not yet model producer domain, observation boundary, capture channel, nonce or event-chain position. Do not overload a generic `test_result` artifact to imply those properties. The new `PraxisAttemptReceiptV1` sidecar is separately versioned and is not yet referenced by the Evidence Manifest.
 
 ## 6. Production offline VM versus NixOS test harness
 
@@ -138,6 +147,6 @@ Report rejection rates by attack class. A single aggregate negative-control coun
 
 ## 8. Non-goals and issuance boundary
 
-This protocol does not create a credential, prove identity, accredit an issuer or assessor, establish psychometric validity, or authorize employment decisions. Host receipts establish bounded execution provenance; guest observations establish bounded runtime facts; human assessors interpret demonstrated capability. None can substitute for another.
+This protocol and the current Rust receipt verifier do not create a credential, prove identity, accredit an issuer or assessor, establish psychometric validity, or authorize employment decisions. A valid receipt signature establishes that the payload was signed by the private key corresponding to the verifier-supplied public key. It does not make host observations true, attest the host kernel, defeat guest-root tampering, or prove assessor independence. Host receipts establish bounded execution provenance; guest observations establish bounded runtime facts under an explicit trust assumption; human assessors interpret demonstrated capability. None can substitute for another.
 
 Credential issuance remains held until the separate cryptographic proof, credential-status, identity, issuer-authority, assessor-authority, challenge and appeal obligations are implemented and independently validated.
