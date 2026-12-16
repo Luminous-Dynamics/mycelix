@@ -3,6 +3,7 @@ from benchmarks.decision_metrics import (
     top_k_enrichment, selection_gain, selection_regret, interval_coverage,
     rmsep, external_error_degradation, mass_balance_closure,
     effective_biological_n, assert_group_disjoint,
+    top_k_enrichment_at_threshold, mean_interval_width, cluster_bootstrap_mean_ci, value_of_information,
 )
 
 class DecisionMetricTests(unittest.TestCase):
