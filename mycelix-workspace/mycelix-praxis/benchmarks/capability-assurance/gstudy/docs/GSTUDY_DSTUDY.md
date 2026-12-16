@@ -25,3 +25,9 @@ The D-study distinguishes relative error (for rank-order/generalizability) from 
 - A small calibration sample can produce unstable variance estimates. The supplied 6×4×3 fixture is invented and tests only implementation behavior.
 - More tasks/assessors can improve model-based dependability but also increase candidate/assessor burden. Select the operational design using preregistered D-study analysis, not a universal coefficient threshold.
 - This tool emits no individual score, pass/fail, capability claim, credential or employment recommendation.
+
+## Additional measurement boundary: Phi is not a pass/fail accuracy rate
+
+The absolute dependability coefficient (Phi) summarizes absolute-score dependability under the declared universe of facets. It is not itself the probability that a candidate will be classified correctly at a particular cut score. Before using an assessment for criterion-referenced decisions, the study must separately establish the cut score through a documented standard-setting process, estimate conditional measurement error near that cut, and evaluate classification consistency/accuracy with appropriate uncertainty. Report false-award and false-rejection risks separately where a defensible reference standard exists. Non-compensatory critical criteria remain separate from any overall rubric total.
+
+For ordinal rubric categories, a many-facet Rasch model (MFRM) may be a complementary analysis because it can estimate rater severity, task difficulty and category-threshold behavior. Generalizability Theory estimates variance sources and how a proposed sampling design affects relative/absolute dependability; MFRM examines facet-specific measurement behavior under a different model. Neither automatically establishes construct validity or fairness. Select the model based on the assessment design, assumptions, sample/connectivity, and research question; do not use either as a universal score correction.
