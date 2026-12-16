@@ -59,6 +59,9 @@ No dimension should be inferred from another. A shareholder is not automatically
 | MYC-CAP-002 #912 / #987 / #1021 | Bounded investor claims, capital epochs, purpose lock and anti-capture constitution |
 | Craft #6715 / #6682 | Project formation, capability, plural work/economic agreements and member consent |
 | Economic OS #6602 / #6610 / #6612 | Owner-specific economic effects, typed semantics and interoperation |
+| FIN-SYS-004 #3073 | Evidence-bound link between capital allocation and observed real-economy use/outcomes |
+| CIV-ECON-002 #4806 / CIV-ECON-003 #4808 | Rights/power/dependency observables and stock-flow-consistent financial/physical/intergenerational accounts |
+| NRVCA-001 #5374 | Official national-account, physical-value, capability and distribution bridge; no duplicate macro-accounting engine |
 | GMI | Settlement/clearing and liquidity coordination only after rights, authority and obligation are qualified |
 
 Do not create a second title register, property GIS, membership ledger, governance ledger, finance ledger, asset maintenance database or universal ownership token.
@@ -204,7 +207,11 @@ For each pilot compare:
 
 Match asset type, asset cost, financing cost, service quality, operating duration, participant cohort, maintenance and risk. Compare actual net wealth / service value and control rights, not just nominal distributions or account count.
 
-## 10. Pilot sequence
+## 10. Benchmark protocol
+
+The matched comparison method, effective-productive-ownership vector, accounting and anti-double-counting rules, proposed qualification gates, 20-case adversarial corpus, evidence maturity and pilot measurement design are specified in [OWNERSHIP-COMMONS-BENCHMARK-PROTOCOL-V0_1.md](OWNERSHIP-COMMONS-BENCHMARK-PROTOCOL-V0_1.md). This profile deliberately reports rights, net benefit, use, governance, risk, stewardship, exit, concentration and additionality separately; it does not create a universal ownership score.
+
+## 11. Pilot sequence
 
 Preferred first pilot: a shared productive equipment cooperative (e.g. agricultural machinery or food-processing equipment) because use, maintenance, bookings, utilization, revenue and distributions can be directly observed. A community energy asset is a second candidate but adds grid, energy licensing, power-purchase and engineering dependencies.
 
@@ -220,7 +227,7 @@ Pilot stages:
 
 No partner, asset, capital, or pilot approval is implied by this specification.
 
-## 11. Maturity and claim ceiling
+## 12. Maturity and claim ceiling
 
 - E0: design / architecture only.
 - E1: frozen schema and synthetic fixtures with independently checked expected outcomes.
