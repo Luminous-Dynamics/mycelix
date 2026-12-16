@@ -246,9 +246,9 @@ pub enum ExchangeProposalStanding {
 /// referenced listings rather than trusted from caller-supplied identity fields.
 #[hdk_extern]
 pub fn propose_exchange(input: ProposeExchangeInput) -> ExternResult<Record> {
-    let offer_record = get(input.offer_id.clone(), GetOptions::default())?.ok_or(
-        wasm_error!(WasmErrorInner::Guest("ServiceOffer not found".into())),
-    )?;
+    let offer_record = get(input.offer_id.clone(), GetOptions::default())?.ok_or(wasm_error!(
+        WasmErrorInner::Guest("ServiceOffer not found".into())
+    ))?;
     let offer: ServiceOffer = offer_record
         .entry()
         .to_app_option()
@@ -287,9 +287,9 @@ pub fn propose_exchange(input: ProposeExchangeInput) -> ExternResult<Record> {
         terms_digest: input.terms_digest,
     };
     let proposal_hash = create_entry(&EntryTypes::ExchangeProposal(proposal))?;
-    get(proposal_hash, GetOptions::default())?.ok_or(wasm_error!(
-        WasmErrorInner::Guest("Could not retrieve created ExchangeProposal".into())
-    ))
+    get(proposal_hash, GetOptions::default())?.ok_or(wasm_error!(WasmErrorInner::Guest(
+        "Could not retrieve created ExchangeProposal".into()
+    )))
 }
 
 /// Return whether the proposal is currently visible on an un-forked,
@@ -312,9 +312,10 @@ pub fn check_exchange_proposal_standing(
     let proposer = proposal_record.action().author().clone();
     let status = get_agent_activity(
         proposer,
-        ChainQueryFilter::new().sequence_range(
-            ChainQueryFilterRange::ActionHashTerminated(input.proposal_hash, 0),
-        ),
+        ChainQueryFilter::new().sequence_range(ChainQueryFilterRange::ActionHashTerminated(
+            input.proposal_hash,
+            0,
+        )),
         ActivityRequest::Full,
     )?;
 
@@ -343,9 +344,9 @@ pub fn check_exchange_proposal_standing(
 pub fn accept_exchange_proposal(input: ExchangeProposalInput) -> ExternResult<Record> {
     let standing = check_exchange_proposal_standing(input.clone())?;
     if standing != ExchangeProposalStanding::GoodSoFar {
-        return Err(wasm_error!(WasmErrorInner::Guest(
-            format!("Proposal cannot be accepted while standing is {standing:?}")
-        )));
+        return Err(wasm_error!(WasmErrorInner::Guest(format!(
+            "Proposal cannot be accepted while standing is {standing:?}"
+        ))));
     }
 
     let proposal_record = get(input.proposal_hash.clone(), GetOptions::default())?.ok_or(
@@ -376,9 +377,9 @@ pub fn accept_exchange_proposal(input: ExchangeProposalInput) -> ExternResult<Re
         LinkTypes::ProposalToAcceptance,
         (),
     )?;
-    get(acceptance_hash, GetOptions::default())?.ok_or(wasm_error!(
-        WasmErrorInner::Guest("Could not retrieve created ExchangeAcceptance".into())
-    ))
+    get(acceptance_hash, GetOptions::default())?.ok_or(wasm_error!(WasmErrorInner::Guest(
+        "Could not retrieve created ExchangeAcceptance".into()
+    )))
 }
 
 /// Retrieve immutable acceptance receipts for the exact proposal.
@@ -392,8 +393,11 @@ pub fn get_exchange_proposal_acceptances(
     )?;
     let mut receipts = Vec::new();
     for link in links {
-        let acceptance_hash = ActionHash::try_from(link.target)
-            .map_err(|_| wasm_error!(WasmErrorInner::Guest("Invalid acceptance link target".into())))?;
+        let acceptance_hash = ActionHash::try_from(link.target).map_err(|_| {
+            wasm_error!(WasmErrorInner::Guest(
+                "Invalid acceptance link target".into()
+            ))
+        })?;
         if let Some(record) = get(acceptance_hash, GetOptions::default())? {
             receipts.push(record);
         }
@@ -405,9 +409,7 @@ pub fn get_exchange_proposal_acceptances(
 /// This is not yet wired as a mandatory precondition of the legacy
 /// complete_exchange endpoint; that migration remains explicit follow-up work.
 #[hdk_extern]
-pub fn is_exchange_proposal_mutually_accepted(
-    input: ExchangeProposalInput,
-) -> ExternResult<bool> {
+pub fn is_exchange_proposal_mutually_accepted(input: ExchangeProposalInput) -> ExternResult<bool> {
     let proposal_record = get(input.proposal_hash.clone(), GetOptions::default())?.ok_or(
         wasm_error!(WasmErrorInner::Guest("ExchangeProposal not found".into())),
     )?;
