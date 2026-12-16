@@ -2085,7 +2085,10 @@ mod tests {
         assert!(!contains_null(&manifest_value));
         assert!(!contains_null(&challenge_value));
         assert!(!contains_null(&envelope_value));
-        assert_eq!(serde_json::from_value::<CapabilityEnvelope>(envelope_value).unwrap(), envelope);
+        assert_eq!(
+            serde_json::from_value::<CapabilityEnvelope>(envelope_value).unwrap(),
+            envelope
+        );
         assert_eq!(
             serde_json::from_value::<AssessmentContract>(contract_value).unwrap(),
             contract
