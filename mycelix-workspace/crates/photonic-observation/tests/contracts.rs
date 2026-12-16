@@ -4,7 +4,8 @@ use photonic_observation::{
     NoEventRejection, ObservationWindow, Polarity, RateMatchConfig, RateMatchError, SensorState,
     ThresholdClassification, ThresholdError, TimestampBin, TimestampError, TimestampRelation,
     TransportEvidence, VirtualEventError, compare_rate_matched, uniform_frame_sample_indices,
-    validate_calibration_coverage, validate_predecessor, virtual_eventize,
+    uniform_frame_sample_indices_by_time, validate_calibration_coverage, validate_predecessor,
+    virtual_eventize,
 };
 
 fn complete_empty_window() -> ObservationWindow {
