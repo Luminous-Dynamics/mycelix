@@ -14,7 +14,7 @@ use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 pub const ATTEMPT_RECEIPT_SCHEMA_VERSION: &str = "1.0.0";
 const EVENT_DOMAIN: &[u8] = b"MYCELIX-PRAXIS-ATTEMPT-EVENT-V1\0";
@@ -322,7 +322,7 @@ impl PraxisAttemptReceiptV1 {
             return Err("attempt receipt requires at least one observation artifact".into());
         }
         let mut artifact_ids = HashSet::new();
-        let artifacts_by_id: std::collections::HashMap<&str, &ObservationArtifactV1> = self
+        let artifacts_by_id: HashMap<&str, &ObservationArtifactV1> = self
             .artifacts
             .iter()
             .map(|artifact| (artifact.artifact_id.as_str(), artifact))
@@ -465,6 +465,45 @@ impl PraxisAttemptReceiptV1 {
             return Err(format!("artifact {} digest mismatch", artifact.artifact_id));
         }
         Ok(())
+    }
+
+    /// Verify every declared artifact against its actual bytes.
+    /// Missing and unexpected bundle entries both fail closed.
+    pub fn verify_artifact_bundle_bytes(
+        &self,
+        artifact_bytes: &HashMap<String, Vec<u8>>,
+    ) -> Result<(), String> {
+        self.validate()?;
+        let declared_ids: HashSet<&str> = self
+            .artifacts
+            .iter()
+            .map(|artifact| artifact.artifact_id.as_str())
+            .collect();
+
+        for artifact in &self.artifacts {
+            let bytes = artifact_bytes
+                .get(&artifact.artifact_id)
+                .ok_or_else(|| format!("missing bytes for artifact {}", artifact.artifact_id))?;
+            Self::verify_artifact_bytes(artifact, bytes)?;
+        }
+        for artifact_id in artifact_bytes.keys() {
+            if !declared_ids.contains(artifact_id.as_str()) {
+                return Err(format!("unexpected bytes for undeclared artifact {artifact_id}"));
+            }
+        }
+        Ok(())
+    }
+
+    /// Verify the receipt signature and the exact artifact bundle together.
+    /// This is the preferred integrity entry point for a sealed receipt.
+    pub fn verify_integrity(
+        &self,
+        expected_key_id: &str,
+        verifying_key: &VerifyingKey,
+        artifact_bytes: &HashMap<String, Vec<u8>>,
+    ) -> Result<(), String> {
+        self.verify_signature(expected_key_id, verifying_key)?;
+        self.verify_artifact_bundle_bytes(artifact_bytes)
     }
 
     fn signing_payload(&self) -> Result<Vec<u8>, String> {
@@ -638,6 +677,18 @@ mod tests {
         }
     }
 
+    fn bind_test_artifact_bytes(
+        value: &mut PraxisAttemptReceiptV1,
+    ) -> HashMap<String, Vec<u8>> {
+        let mut bytes_by_id = HashMap::new();
+        for artifact in &mut value.artifacts {
+            let bytes = format!("test artifact bytes: {}", artifact.artifact_id).into_bytes();
+            artifact.content_digest_sha256 = sha256_reference(&bytes);
+            bytes_by_id.insert(artifact.artifact_id.clone(), bytes);
+        }
+        bytes_by_id
+    }
+
     fn receipt() -> PraxisAttemptReceiptV1 {
         let nonce = "b".repeat(64);
         let artifacts = vec![
@@ -798,6 +849,78 @@ mod tests {
         value
             .verify_signature("pilot-supervisor-key-v1", &verifying_key)
             .expect("valid signature");
+    }
+
+    #[test]
+    fn verify_integrity_accepts_exact_signed_artifact_bundle() {
+        let mut value = receipt();
+        let artifacts = bind_test_artifact_bytes(&mut value);
+        let signing_key = SigningKey::from_bytes(&[13u8; 32]);
+        value.sign("pilot-supervisor-key-v1", &signing_key).unwrap();
+        value
+            .verify_integrity(
+                "pilot-supervisor-key-v1",
+                &signing_key.verifying_key(),
+                &artifacts,
+            )
+            .expect("signature and every artifact byte should verify");
+    }
+
+    #[test]
+    fn verify_integrity_rejects_missing_artifact_bytes() {
+        let mut value = receipt();
+        let mut artifacts = bind_test_artifact_bytes(&mut value);
+        let signing_key = SigningKey::from_bytes(&[14u8; 32]);
+        value.sign("pilot-supervisor-key-v1", &signing_key).unwrap();
+        artifacts.remove("guest-observation");
+        assert!(
+            value
+                .verify_integrity(
+                    "pilot-supervisor-key-v1",
+                    &signing_key.verifying_key(),
+                    &artifacts,
+                )
+                .unwrap_err()
+                .contains("missing bytes")
+        );
+    }
+
+    #[test]
+    fn verify_integrity_rejects_extra_artifact_bytes() {
+        let mut value = receipt();
+        let mut artifacts = bind_test_artifact_bytes(&mut value);
+        let signing_key = SigningKey::from_bytes(&[15u8; 32]);
+        value.sign("pilot-supervisor-key-v1", &signing_key).unwrap();
+        artifacts.insert("undeclared".into(), b"extra".to_vec());
+        assert!(
+            value
+                .verify_integrity(
+                    "pilot-supervisor-key-v1",
+                    &signing_key.verifying_key(),
+                    &artifacts,
+                )
+                .unwrap_err()
+                .contains("undeclared artifact")
+        );
+    }
+
+    #[test]
+    fn verify_integrity_rejects_modified_artifact_bytes() {
+        let mut value = receipt();
+        let mut artifacts = bind_test_artifact_bytes(&mut value);
+        let signing_key = SigningKey::from_bytes(&[16u8; 32]);
+        value.sign("pilot-supervisor-key-v1", &signing_key).unwrap();
+        artifacts.insert("guest-observation".into(), b"substituted".to_vec());
+        assert!(
+            value
+                .verify_integrity(
+                    "pilot-supervisor-key-v1",
+                    &signing_key.verifying_key(),
+                    &artifacts,
+                )
+                .unwrap_err()
+                .contains("digest mismatch")
+        );
     }
 
     #[test]
