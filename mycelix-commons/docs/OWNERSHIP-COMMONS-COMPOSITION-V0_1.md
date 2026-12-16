@@ -3,7 +3,7 @@
 **Status:** research / reference profile; not a legal instrument, security, title record, issuer, exchange, custodian or production deployment.
 
 **Parent programme:** MYC-CAP-002 (#912), stewarded capital-to-commons transition.  
-**Focused integrity issue:** PROPERTY-OWNERSHIP-INTEGRITY-001 (#6945).
+**Focused integrity issue:** PROPERTY-OWNERSHIP-INTEGRITY-001 (#6944).
 
 ## 1. Purpose
 
