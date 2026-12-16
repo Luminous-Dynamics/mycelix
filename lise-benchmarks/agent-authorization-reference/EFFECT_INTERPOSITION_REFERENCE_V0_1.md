@@ -68,3 +68,10 @@ uses granted (G), authorized (A), needed (N) and exercised (X) effect sets to
 separate latent over-grant, actual overreach, over-use, under-grant and
 mediation bypass. This extends the evaluation plan without changing the
 resource-owner model or duplicating Xenia #505.
+
+
+## Validity and budget units
+
+The bounded quantity is expressed as generic effect units rather than a currency.
+The validity interval is half-open: `valid_from_unix <= now_unix < expires_at_unix`.
+The exact-expiry and not-before boundaries are covered by negative controls.
