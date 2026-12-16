@@ -14,9 +14,10 @@ This change adds no second identity system, policy engine, evidence store, provi
 ## Implemented model boundary
 
 The new `effect_boundary` module adds a narrow in-process `ResourceOwnerV1` model.
-It accepts an opaque `EffectCapabilityV1` that can only be created inside the
-crate from `VerifiedOwnerGrantV1` facts supplied by a future owner-native
-verification adapter. That adapter is deliberately not implemented here.
+It accepts an opaque `EffectCapabilityV1`. This increment deliberately has no
+production capability-minting adapter: the `VerifiedOwnerGrantV1` stand-in and
+its constructor are compiled only for unit tests. The future owner-native
+verification adapter must be the sole production capability constructor.
 
 Final commit rechecks exact owner/operation scope, the principal, actor and
 workload bindings, recipient, currency, amount ceiling, current authority epoch,
