@@ -116,11 +116,11 @@ Define `StakeSlashingAuthorizationV1` with at least:
 | `issued_at`, `expires_at` | Bounded validity interval |
 | `authority_state_digest` | Digest of trusted authority state used for verification |
 
-Do not sign JSON text without a frozen canonicalization profile. Prefer a versioned canonical binary encoding with explicit field order, length prefixes, integer endianness and enum tags. Include domain separation such as:
+Do not create a second canonical authorization format. The slashing payload is a typed, versioned nested payload inside the canonical action-bound subject owned by #1247. That subject's frozen canonical bytes and profile commitment are what the Governance signer authorizes and what Finance integrity verifies.
 
-`MYCELIX-STAKE-SLASH-AUTHORIZATION-V1\0 || canonical_payload`
+AC-145 must add the slashing-specific fields above to the #1247 subject profile (or a separately versioned nested semantic type consumed by #1247), including exact predecessor ActionHash, slashing event/evidence digest, prior stake state, amount/remainder and committee epoch/policy references. It must not independently serialize the same logical fields using ad-hoc JSON or display strings.
 
-Hash and signature algorithms must be versioned, not inferred from untrusted payload fields.
+The signed bytes must be the exact #1247 canonical subject bytes and profile commitment. Domain separation, integer representation, field order, duplicate rejection, unknown-version behavior and nested semantic-profile commitments remain governed by #1247. #960's cryptographic verification theorem must verify the signature over this exact subject digest. This avoids two competing definitions of the same authorization subject.
 
 ### 4.2 Immutable authorization record
 
@@ -190,6 +190,8 @@ Do not resolve historical authority by asking for the latest value from mutable 
 
 ## 6. Holochain integrity-layer rules
 
+**Cross-DNA constraint:** Governance and Finance are separate DNAs with separate DHTs. Finance validation cannot use must_get_valid_record to retrieve an arbitrary ActionHash that exists only in the Governance DNA. It also cannot call a remote Governance coordinator zome or use mutable link collections to decide authorization. The Governance query API from #959 may acquire evidence before the Finance write, but the submitted proof must be portable and independently verifiable inside the Finance DNA.
+
 The Finance integrity callback must not call a remote Governance coordinator zome. It must also not use mutable link queries as the authoritative source of the historical signer set.
 
 It should:
@@ -197,7 +199,7 @@ It should:
 1. retrieve the exact original stake record via `must_get_valid_record`;
 2. decode the exact expected entry type or fail/defer;
 3. retrieve the exact `StakeSlashingAuthorizationV1` by its addressable ActionHash;
-4. retrieve its exact threshold-signature artifact and immutable committee/authority checkpoint references;
+4. verify the self-contained threshold-signature and committee/authority checkpoint bundle embedded in the local Finance-DHT authorization record (do not dereference Governance-DNA-only ActionHashes);
 5. verify signatures and all payload bindings using deterministic, integrity-compatible code;
 6. verify exact slashing-event digest / evidence digest / arithmetic;
 7. reject replay, expired authorization and prohibited authority epochs.
@@ -276,7 +278,21 @@ Keep the formal model layered:
 
 TLA+/Apalache should cover concurrent slash/unbond/withdraw, concurrent key rotation/revocation, missing dependencies, network partitions, repeated dispatch and crash points. Lean 4 should prove pure canonical encoding, authorization-predicate and arithmetic lemmas first. Do not claim proof of the entire asynchronous Holochain conductor from a sequential model.
 
-## 10. SOTA comparison and measurable targets
+## 10. Existing shared assurance dependencies
+
+AC-145 should integrate with these existing work items rather than create parallel mechanisms:
+
+| Work item | Responsibility consumed by AC-145 |
+|---|---|
+| #959 | Typed/versioned Governance threshold-signing provider/query contract |
+| #960 | Cryptographic signature, committee, threshold, signer and scope authorization theorem |
+| #1247 | Canonical action-bound subject and signing bytes |
+| #1248 | One-shot consumption, deterministic execution identity and effect reconciliation |
+| #1134 / #1151 | Treasury-specific large-value DKG threshold continuity; related dependency chain, not the staking theorem |
+
+The Treasury findings reinforce the shared verifier/API gap, but they do not replace AC-145's stake-specific predecessor, slashing-event and collateral-accounting theorem.
+
+## 11. SOTA comparison and measurable targets
 
 The differentiator should be proof-carrying, predecessor-bound authority, not a bespoke threshold-signature algorithm.
 
@@ -300,6 +316,17 @@ Metrics:
 
 Do not compare this to a general-purpose signature library using only throughput: authority correctness, epoch handling, stale-key rejection and replay resistance are non-compensatory.
 
-## 11. Current qualification statement
+## 12. Current qualification statement
 
 This document records a researched design. It does not qualify the current threshold-signing zome or slashing path. The AC-144 PR #6961 is open and its dedicated Finance Exact-Head Qualification passed on its recorded exact head; its SweetConductor integration remains unqualified. AC-145 implementation must not be represented as complete until the threshold-verification prerequisite, immutable authorization artifact, Finance integrity binding and real multi-conductor tests all pass.
+
+
+## 7A. Portable authority proof across separate DNAs
+
+Because the Governance and Finance DNAs have separate DHTs, the Governance threshold signature and committee certificate must be carried into Finance as a self-contained signed proof bundle. A Finance-local immutable StakeSlashingAuthorization Create entry can contain the exact #1247 action subject, #960 cryptographic authorization material, committee certificate, epoch, scope and policy digest, and the signature chain to a trust anchor pinned by Finance DNA properties or a trust-root record whose digest is pinned by those properties.
+
+The Finance integrity callback can then retrieve that local Create record by ActionHash and verify the portable proof using deterministic cryptographic routines. The root of trust cannot be caller-supplied. Committee rotation must be authorized by the preceding trusted epoch (or a DNA-upgrade/root-transition policy) and preserve historical epoch evidence.
+
+A self-contained certificate does not prove that a later revocation was never published elsewhere. The design must state its currentness model: short-lived signed checkpoints, imported revocation/compromise checkpoints, or independently witnessed source-watermark evidence. A claim such as “authorized under committee epoch E and checkpoint C, observed fresh under policy P” is supportable; “globally current and never revoked” is not established merely by embedding a signed record.
+
+This section refines and constrains the earlier dependency-resolution outline: no Finance integrity check may assume direct access to Governance-DNA records.
