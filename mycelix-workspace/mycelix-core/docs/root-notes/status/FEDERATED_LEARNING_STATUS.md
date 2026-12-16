@@ -1,6 +1,6 @@
 # 🎯 Holochain Federated Learning: Working Implementation Status
 
-> **Historical record — not current implementation status.** This document preserves an earlier development snapshot. Its test counts, deployment claims, security statements, and “complete/production-ready” language have not been revalidated against the current repository head. The federated-learning proof and public-DHT publication issues are documented in [the 2026-12-16 security review](../security/FEDERATED_LEARNING_SECURITY_REVIEW_2026-12-16.md); proof-backed and plaintext HyperFeel submission paths are disabled pending a real verifier and secure-aggregation data plane.
+> **Historical record — not current implementation status.** This document preserves an earlier development snapshot. Its test counts, deployment claims, security statements, and “complete/production-ready” language have not been revalidated against the current repository head. The federated-learning proof and public-DHT publication issues are documented in [the 2026-12-16 security review](../../security/FEDERATED_LEARNING_SECURITY_REVIEW_2026-12-16.md); proof-backed and plaintext HyperFeel submission paths are disabled pending a real verifier and secure-aggregation data plane.
 
 
 ## ✅ What's Working
