@@ -66,6 +66,10 @@ Report results per attack class with confidence intervals. Never claim that a po
 
 A false award and false rejection are not interchangeable. Report both. A high-stakes safety-critical skill may require a more conservative decision threshold, but uncertainty must lead to more evidence or abstention, not fabricated certainty.
 
+Add **selective-risk / coverage** reporting: among cases where the system makes a positive or negative decision, measure error as a function of the fraction of cases it is willing to decide. Report abstention rate, escalation burden and decision latency separately. A system that safely abstains on ambiguous cases should not be penalized as though it made a wrong decision; equally, it must not hide excessive abstention behind an accuracy score.
+
+Add a deterministic **evidence-mutation suite**: alter one claim, criterion result, evidence reference, assessment version, tool policy, identity/assessor reference, status value or validity timestamp at a time. Every mutation that changes claim meaning or required assurance must cause verification failure or an explicit non-issuance hold. Report mutation coverage, not only the number of tests.
+
 ### Reliability
 - inter-rater agreement using a statistic appropriate to the score scale and design (e.g., weighted kappa or ICC);
 - generalizability across task, rater and context facets;
@@ -194,12 +198,14 @@ Publish the protocol, task blueprint versions, rubric versions, participant sele
 
 Do not publish raw learner submissions, private identity data or attack recipes that enable cheating. Provide reproducible synthetic fixtures and independently reviewable analysis code.
 
+Report a separate **evidence traceability rate**: proportion of awarded competency claims for which every required rubric criterion resolves to a result, every result resolves to evidence artifacts, the artifacts resolve to a manifest, and the manifest binds to the exact assessment contract. The target is 100% for issuance-critical references. A traceable hash proves integrity of the referenced bytes only; it does not prove that an artifact is authentic, sufficient or independent. Distinct evidence kinds must not be misreported as independent sources.
+
 ## 9. Pilot sequence
 
 1. Expert content review and cognitive interviews.
 2. Small usability and accessibility pilot; do not claim psychometric validity.
 3. Calibration cohort for task difficulty and rubric reliability.
-4. Preregistered red-team and matched comparator study.
+4. Preregistered red-team and matched comparator study, including the evidence-mutation and selective-risk / coverage suites.
 5. Held-out transfer and retention study.
 6. Prospective employer / workplace validation.
 7. External review of the certification scheme and security controls.

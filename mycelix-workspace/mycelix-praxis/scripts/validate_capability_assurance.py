@@ -27,6 +27,7 @@ FILES = {
     "contract": ("assessment-contract.v1.schema.json", "assessment-contract.json"),
     "manifest": ("evidence-manifest.v1.schema.json", "evidence-manifest.json"),
     "challenge": ("challenge-request.v1.schema.json", "challenge-request.json"),
+    "envelope": ("capability-envelope.v1.schema.json", "capability-envelope.json"),
 }
 
 
@@ -212,6 +213,122 @@ def validate_challenge_semantics(challenge: dict[str, Any]) -> None:
         raise ValueError("challenge response must not expose raw evidence by default")
 
 
+
+def validate_envelope_semantics(
+    envelope: dict[str, Any],
+    contract: dict[str, Any],
+    manifest: dict[str, Any],
+) -> None:
+    """Check that a draft envelope is a faithful, non-issuable summary of its sources."""
+    if envelope["subjectPseudonym"] != manifest["subjectPseudonym"]:
+        raise ValueError("envelope subject does not match evidence manifest")
+
+    contract_ref = envelope["assessmentContract"]
+    if contract_ref["assessmentId"] != contract["assessmentId"]:
+        raise ValueError("envelope references a different assessment contract")
+    if contract_ref["schemaVersion"] != contract["schemaVersion"]:
+        raise ValueError("envelope contract version differs from the source contract")
+    if contract_ref["digest"] != manifest["assessmentContractDigest"]:
+        raise ValueError("envelope contract digest differs from the evidence manifest")
+
+    evidence_ref = envelope["evidenceManifest"]
+    if evidence_ref["manifestId"] != manifest["manifestId"]:
+        raise ValueError("envelope references a different evidence manifest")
+    if evidence_ref["attemptId"] != manifest["attemptId"]:
+        raise ValueError("envelope references a different assessment attempt")
+    if evidence_ref["digest"] != manifest["integrity"]["manifestDigest"]:
+        raise ValueError("envelope evidence digest differs from the manifest")
+
+    claims = envelope["claims"]
+    claim_ids = [item["competencyId"] for item in claims]
+    if len(claim_ids) != len(set(claim_ids)):
+        raise ValueError("envelope competency claims must be unique")
+
+    contract_claim_ids = {item["id"] for item in contract["competencyClaims"]}
+    rubric = {item["id"]: item for item in contract["rubricCriteria"]}
+    results = {item["criterionId"]: item for item in manifest["criterionResults"]}
+    artifact_ids = {item["id"] for item in manifest["artifacts"]}
+
+    if not set(claim_ids).issubset(contract_claim_ids):
+        raise ValueError("envelope contains a competency not defined by the contract")
+
+    level_rank = {
+        "not_observed": 0,
+        "below_standard": 1,
+        "meets_standard": 2,
+        "exceeds_standard": 3,
+    }
+    for claim in claims:
+        competency_id = claim["competencyId"]
+        required_criteria = {
+            criterion_id
+            for criterion_id, criterion in rubric.items()
+            if criterion["competencyId"] == competency_id and criterion["requiredForClaim"]
+        }
+        claimed_criteria = set(claim["criterionIds"])
+        if claimed_criteria != required_criteria:
+            raise ValueError(
+                f"envelope claim {competency_id} must bind all and only its required criteria"
+            )
+        if claim["scope"]["aiMode"] != contract["aiPolicy"]["mode"]:
+            raise ValueError("envelope AI mode differs from the assessment contract")
+
+        for criterion_id in claimed_criteria:
+            if criterion_id not in results:
+                raise ValueError(f"claimed criterion {criterion_id} has no result")
+            result = results[criterion_id]
+            criterion = rubric[criterion_id]
+            if result["competencyId"] != competency_id:
+                raise ValueError(f"criterion {criterion_id} is bound to a different competency")
+            if result["outcome"] != "demonstrated":
+                raise ValueError(f"claimed criterion {criterion_id} was not demonstrated")
+            if level_rank[result["performanceLevel"]] < level_rank[criterion["minimumPerformanceLevel"]]:
+                raise ValueError(f"claimed criterion {criterion_id} is below its minimum performance level")
+            if criterion["critical"] and not result["criticalGatePassed"]:
+                raise ValueError(f"claimed critical criterion {criterion_id} did not pass its gate")
+            if not set(result["evidenceArtifactIds"]).issubset(artifact_ids):
+                raise ValueError(f"claimed criterion {criterion_id} references missing evidence")
+
+    vector = envelope["assuranceVector"]
+    identity = manifest["identityAssurance"]
+    if vector["identity"]["method"] != identity["method"] or vector["identity"]["limitations"] != identity["limitations"]:
+        raise ValueError("envelope identity assurance differs from the evidence manifest")
+    execution = manifest["executionControl"]
+    if vector["execution"]["mode"] != execution["mode"] or vector["execution"]["limitations"] != execution["limitations"]:
+        raise ValueError("envelope execution assurance differs from the evidence manifest")
+
+    assessor = manifest["assessor"]
+    vector_assessor = vector["assessor"]
+    if vector_assessor["assessorId"] != assessor["assessorId"]:
+        raise ValueError("envelope assessor identity differs from the evidence manifest")
+    if vector_assessor["role"] != assessor["role"] or vector_assessor["independence"] != assessor["independence"]:
+        raise ValueError("envelope assessor role or independence differs from the evidence manifest")
+    if vector_assessor["schemeAuthorityReference"] != assessor.get("schemeAuthorityReference"):
+        raise ValueError("envelope assessor authority reference differs from the evidence manifest")
+
+    evidence_vector = vector["evidence"]
+    if set(evidence_vector["observedScenarioFamilyIds"]) != set(manifest["observedScenarioFamilyIds"]):
+        raise ValueError("envelope scenario coverage differs from the evidence manifest")
+    if set(evidence_vector["evidenceKindsObserved"]) != set(manifest["evidenceKindsObserved"]):
+        raise ValueError("envelope evidence kinds differ from the evidence manifest")
+    if set(evidence_vector["criterionIds"]) != set(results):
+        raise ValueError("envelope criterion inventory differs from the evidence manifest")
+
+    if envelope["issuerAuthority"]["authorityStatus"] != "unverified":
+        raise ValueError("draft envelope cannot assert verified issuer authority")
+    if envelope["issuance"]["state"] != "not_issued":
+        raise ValueError("draft envelope must remain non-issuable")
+
+    from datetime import datetime
+    assessed_at = datetime.fromisoformat(envelope["validity"]["assessedAt"].replace("Z", "+00:00"))
+    valid_from = datetime.fromisoformat(envelope["validity"]["validFrom"].replace("Z", "+00:00"))
+    valid_until = datetime.fromisoformat(envelope["validity"]["validUntil"].replace("Z", "+00:00"))
+    if valid_from < assessed_at:
+        raise ValueError("envelope validity cannot begin before its assessment")
+    if valid_until <= valid_from:
+        raise ValueError("envelope validity end must be later than validity start")
+
+
 def expect_rejected(name: str, fn) -> None:
     try:
         fn()
@@ -232,6 +349,7 @@ def main() -> int:
     validate_contract_semantics(docs["contract"])
     validate_manifest_semantics(docs["manifest"], docs["contract"])
     validate_challenge_semantics(docs["challenge"])
+    validate_envelope_semantics(docs["envelope"], docs["contract"], docs["manifest"])
 
     bad_contract = copy.deepcopy(docs["contract"])
     bad_contract["scenarioFamilies"] = [
@@ -320,9 +438,66 @@ def main() -> int:
     bad_challenge["disclosure"]["rawEvidenceIncluded"] = True
     expect_rejected("raw evidence disclosure", lambda: validate_challenge_semantics(bad_challenge))
 
-    print("PASS: all 3 JSON Schemas are valid Draft 2020-12 schemas")
-    print("PASS: all 3 positive fixtures pass JSON Schema and semantic validation")
-    print("PASS: 16 negative controls rejected")
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["assessmentContract"]["assessmentId"] = "different-assessment"
+    expect_rejected(
+        "envelope contract reference mismatch",
+        lambda: validate_envelope_semantics(bad_envelope, docs["contract"], docs["manifest"]),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["evidenceManifest"]["attemptId"] = "different-attempt"
+    expect_rejected(
+        "envelope attempt reference mismatch",
+        lambda: validate_envelope_semantics(bad_envelope, docs["contract"], docs["manifest"]),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["claims"][0]["competencyId"] = "unknown-competency"
+    expect_rejected(
+        "envelope unknown competency",
+        lambda: validate_envelope_semantics(bad_envelope, docs["contract"], docs["manifest"]),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["claims"][0]["criterionIds"].remove("criterion.service-verify")
+    expect_rejected(
+        "envelope omits required criterion",
+        lambda: validate_envelope_semantics(bad_envelope, docs["contract"], docs["manifest"]),
+    )
+
+    bad_manifest = copy.deepcopy(docs["manifest"])
+    bad_manifest["criterionResults"][3]["performanceLevel"] = "below_standard"
+    expect_rejected(
+        "envelope claims criterion below performance standard",
+        lambda: validate_envelope_semantics(docs["envelope"], docs["contract"], bad_manifest),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["assuranceVector"]["identity"]["method"] = "account_bound"
+    expect_rejected(
+        "envelope identity assurance mismatch",
+        lambda: validate_envelope_semantics(bad_envelope, docs["contract"], docs["manifest"]),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["issuance"]["state"] = "issued"
+    expect_rejected(
+        "draft envelope cannot be marked issued",
+        lambda: validate_schema(bad_envelope, schemas["envelope"], "envelope"),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["privacy"]["publicRawEvidence"] = True
+    expect_rejected(
+        "envelope raw evidence disclosure",
+        lambda: validate_schema(bad_envelope, schemas["envelope"], "envelope"),
+    )
+
+    print("PASS: all 4 JSON Schemas are valid Draft 2020-12 schemas")
+    print("PASS: all 4 positive fixtures pass JSON Schema and semantic validation")
+    print("PASS: 24 negative controls rejected")
     print("NOTE: validates structure and local invariants only; not cryptographic proofs, authority, assessment validity, Holochain behavior or production security")
     return 0
 

@@ -4,8 +4,8 @@
 
 ## Stage 0 — Contract and risk baseline (this PR)
 
-- Add versioned assessment-contract, evidence-manifest and challenge-request schemas.
-- Add example fixtures and a deterministic local validator.
+- Add versioned assessment-contract, evidence-manifest, challenge-request and non-issuable capability-envelope schemas.
+- Add synthetic fixtures and a deterministic local validator that checks cross-document references, claim scope, criterion sufficiency and non-issuance.
 - Document AI modes, evidence requirements, privacy boundaries and benchmark protocol.
 - Record the existing credential verification and Proof of Learning limitations.
 - No change to existing Holochain entry types or issuance behavior.

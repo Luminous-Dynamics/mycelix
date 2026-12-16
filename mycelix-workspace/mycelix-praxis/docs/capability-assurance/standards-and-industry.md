@@ -17,13 +17,14 @@ Official references:
 
 ### W3C Verifiable Credentials
 
-Use the W3C Verifiable Credentials Data Model 2.0 Recommendation as the stable interoperability target, with a versioned adapter for the evolving 2.1 work. As of 2026-12-16, VCDM 2.1 is a Working Draft, not a Recommendation. Do not put draft-only semantics into the core credential contract without a compatibility boundary.
+Use the W3C Verifiable Credentials Data Model 2.0 Recommendation as the stable interoperability target, with a versioned adapter for the evolving 2.1 work. As of 2026-12-16, VCDM 2.1 was updated as a Working Draft on 2026-12-13; the Working Group charter lists an expected completion of 2027-04-01. It is not yet a Recommendation. Do not put draft-only semantics into the core credential contract without a compatibility boundary.
 
 References:
 - https://www.w3.org/TR/vc-data-model/
 - https://www.w3.org/standards/history/vc-data-model-2.1/
+- VCDM 2.1 Working Draft history (latest publication 2026-12-13): https://www.w3.org/standards/history/vc-data-model-2.1/
 
-Use a W3C-supported securing mechanism such as an appropriate Data Integrity or JOSE/COSE suite. The choice must be explicit, versioned and tested. For example, W3C Data Integrity EdDSA Cryptosuites v1.0 defines `eddsa-rdfc-2022` using RDF Dataset Canonicalization and the specified SHA-256 proof-configuration/document hashing process. The EdDSA Cryptosuites v1.1 document is still a Working Draft as at 2026-12-16. Do not label a custom selected-field BLAKE2b hash as `eddsa-rdfc-2022`, and do not accept partial or structural-only PQC checks as full verification. A custom delimiter-concatenated signature payload is not a substitute for a defined VC securing mechanism.
+Use a W3C-supported securing mechanism such as an appropriate Data Integrity or JOSE/COSE suite. The choice must be explicit, versioned and tested. For example, W3C Data Integrity EdDSA Cryptosuites v1.0 defines `eddsa-rdfc-2022` using RDF Dataset Canonicalization and the specified SHA-256 proof-configuration/document hashing process. The EdDSA Cryptosuites v1.1 Working Draft was updated on 2026-12-15. It adds the `eddsa-jcs-2022` option alongside `eddsa-rdfc-2022`, and specifies new Ed448-oriented suites. It remains a Working Draft, not a Recommendation, so it belongs in a compatibility watchlist rather than the production baseline. Do not label a custom selected-field BLAKE2b hash as `eddsa-rdfc-2022`, and do not accept partial or structural-only PQC checks as full verification. A custom delimiter-concatenated signature payload is not a substitute for a defined VC securing mechanism.
 
 ### 1EdTech Open Badges and CLR
 
@@ -114,3 +115,23 @@ W3C normative references:
 - Data Integrity EdDSA Cryptosuites v1.0 Recommendation: https://www.w3.org/TR/2025/REC-vc-di-eddsa-20250515/
 - RDF Dataset Canonicalization Recommendation: https://www.w3.org/TR/2024/REC-rdf-canon-20240521/
 - Data Integrity EdDSA Cryptosuites v1.1 Working Draft (2026-12-15): https://www.w3.org/TR/2026/WD-vc-di-eddsa-1.1-20261215/
+- W3C Working Group activity and publication status: https://www.w3.org/TR/ and https://www.w3.org/groups/wg/vc/publications/
+
+
+### December 2026 interoperability watchlist
+
+- VCDM 2.1 is still a Working Draft (latest listed publication 2026-12-13); the Working Group charter lists 2027-04-01 as its expected completion date. Continue to target the VCDM 2.0 Recommendation for the stable profile and isolate compatibility changes behind an adapter.
+- Data Integrity EdDSA Cryptosuites 1.1 was updated on 2026-12-15 as a Working Draft. It describes RDFC and JCS canonicalization variants for Ed25519 as well as newer Ed448 suites. Do not implement draft-specific cryptosuite semantics as a production dependency until the standards status and independent implementations mature.
+- The 1EdTech portal currently lists Open Badges 3.0 and CLR 2.0 as Final, while the Assessment Extension 2.0 and Issuer Accreditation Extension 2.0 remain Public Draft. Keep core portable credential exchange separate from draft extensions.
+
+### State of research on GenAI assessment
+
+A systematic review published on 2026-10-16 screened 72 empirical studies from 2024–2026 across 24 countries and 20 disciplines. It found process-oriented, authentic and oral/dialogical assessment designs among the major responses to GenAI; qualitative methods were the most common. This is useful evidence of field direction, not proof that one design produces better hiring validity or lower error rates. Praxis therefore needs preregistered matched comparisons, prospective work outcomes, blinded ratings and confidence intervals rather than claims of superiority based on design adoption.
+
+Reference: Crompton & Burke (2026), *Higher education assessments in the age of GenAI: a systematic review*, https://doi.org/10.1186/s41239-026-00627-4
+
+### Occupational taxonomy versions
+
+Use versioned occupational taxonomies and retain the exact version used for each crosswalk. O*NET 31.1 is the December 2026 production release; ESCO v1.2.1 is the Commission's current listed release (December 2025). Crosswalks should preserve source concept IDs, dataset versions, mapping method and reviewer status; taxonomy alignment is not evidence of performance.
+- O*NET 31.1: https://www.onetcenter.org/db_releases.html
+- ESCO v1.2.1: https://esco.ec.europa.eu/en/about-esco/escopedia/escopedia/esco-v121

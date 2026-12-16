@@ -43,6 +43,18 @@ A defensible capability claim binds at least:
 
 The mode and every tool permission must be declared before the attempt. AI detector output is never sufficient evidence for an adverse decision.
 
+## Capability envelopes: claims with operating boundaries
+
+The capability envelope is the portable summary of what a particular assessment actually demonstrated. It binds selected competency claims to the exact assessment contract, evidence manifest, criterion set, operating context, tool policy, assessor reference, validity window and known limitations.
+
+It is not a generic badge and must not imply that capability transfers to untested environments. For example, demonstrating Linux service recovery in a controlled lab does not automatically establish enterprise fleet administration, cloud incident command or Kubernetes operations.
+
+The current v1 envelope schema is deliberately non-issuable: issuer authority is marked unverified and issuance state is fixed to `not_issued`. The envelope is an auditable adjudication packet, not a W3C Verifiable Credential or cryptographic proof. A later issuer adapter may map the approved profile into W3C VC 2.0 only after the shared verification boundary is production-ready.
+
+The envelope should minimize public disclosure. Verifiers receive the specific claim, scope and assurance summary; raw artifacts remain in private evidence custody and are shared only through purpose-limited, holder-authorized disclosure.
+
+See [capability-envelope.md](capability-envelope.md).
+
 ## Assurance is a vector, not a grade
 
 Record independently:
@@ -82,6 +94,6 @@ The repository's existing credential coordinator deliberately fails verification
 - Benchmark protocol: benchmark-protocol.md
 - Standards and industry comparison: standards-and-industry.md
 - Implementation roadmap: implementation-roadmap.md
-- Machine-readable contracts: schemas/capability-assurance/
+- Machine-readable contracts: schemas/capability-assurance/ (assessment contract, evidence manifest, challenge request and non-issuable capability envelope)
 - Positive and negative fixtures: examples/capability-assurance/
 - Local validator: scripts/validate_capability_assurance.py
