@@ -189,6 +189,8 @@ pub struct ModelAssuranceReceipt {
     pub verification: VerificationMethod,
     pub evidence_basis: EvidenceBasis,
     pub identification_design: Option<String>,
+    /// Versioned validation protocol or independent evaluation record for empirical support.
+    pub validation_protocol_reference: Option<String>,
     pub provenance: Vec<DataProvenance>,
     pub assumptions: Vec<String>,
     pub uncertainty: Vec<UncertaintyComponent>,
@@ -209,6 +211,17 @@ impl ModelAssuranceReceipt {
         for u in &self.uncertainty { u.validate()?; }
         if let Some(r) = &self.result_reference { required("result_reference", r)?; }
         if let Some(d) = &self.identification_design { required("identification_design", d)?; }
+        if let Some(v) = &self.validation_protocol_reference {
+            required("validation_protocol_reference", v)?;
+        }
+        if self.status == AssuranceStatus::EmpiricallySupported {
+            if self.evidence_basis == EvidenceBasis::SyntheticKnownTruth {
+                return Err(ModelAssuranceError::SimulationCannotSupportEmpiricalClaim);
+            }
+            if self.validation_protocol_reference.is_none() {
+                return Err(ModelAssuranceError::MissingEmpiricalValidationProtocol);
+            }
+        }
         match (self.claim_kind, self.status) {
             (ClaimKind::Causal, AssuranceStatus::ExactWithinDeclaredModel)
             | (ClaimKind::Causal, AssuranceStatus::EmpiricallySupported)
@@ -223,9 +236,6 @@ impl ModelAssuranceReceipt {
         if self.status == AssuranceStatus::ExactWithinDeclaredModel
             && !matches!(self.verification, VerificationMethod::ExhaustiveOracle | VerificationMethod::IndependentChecker | VerificationMethod::AnalyticBound) {
             return Err(ModelAssuranceError::InadequateExactVerification);
-        }
-        if self.status == AssuranceStatus::EmpiricallySupported && self.evidence_basis == EvidenceBasis::SyntheticKnownTruth {
-            return Err(ModelAssuranceError::SimulationCannotSupportEmpiricalClaim);
         }
         Ok(())
     }
@@ -252,6 +262,16 @@ impl CompiledPlanDescriptor {
 
     pub fn requires_recompile(&self, context: &EvidenceContext) -> bool {
         context.requires_structural_recompile()
+    }
+
+    /// Return true only when every plan-identity component matches and the context
+    /// does not contain a structural revision.
+    pub fn can_reuse_for(
+        &self,
+        requested: &CompiledPlanDescriptor,
+        context: &EvidenceContext,
+    ) -> bool {
+        self == requested && !self.requires_recompile(context)
     }
 }
 
@@ -287,6 +307,8 @@ pub enum ModelAssuranceError {
     SimulationCannotSupportEmpiricalClaim,
     #[error("causal identification requires a declared design reference")]
     MissingCausalDesign,
+    #[error("empirical support requires a versioned validation protocol reference")]
+    MissingEmpiricalValidationProtocol,
 }
 
 #[cfg(test)]
