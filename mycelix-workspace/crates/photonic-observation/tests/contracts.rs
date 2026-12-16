@@ -1,7 +1,8 @@
 use photonic_observation::{
     AcquisitionContext, CalibrationProfileManifest, CalibrationState, CalibrationValidationError,
-    ClockState, EventRecord, IdealThresholds, LineageError, LogIntensitySample, NoEventAssessment,
-    NoEventRejection, ObservationWindow, Polarity, RateMatchConfig, RateMatchError, SensorState,
+    ClockState, EventRecord, FirstOrderSensorProfile, IdealThresholds, LineageError,
+    LogIntensitySample, NoEventAssessment, NoEventRejection, ObservationWindow, Polarity,
+    RateMatchConfig, RateMatchError, RefractoryReferencePolicy, SensorDynamicsError, SensorState,
     ThresholdClassification, ThresholdError, TimestampBin, TimestampError, TimestampRelation,
     TransportEvidence, VirtualEventError, compare_rate_matched, simulate_first_order_sensor,
     time_constant_ns_from_corner_hz, uniform_frame_sample_indices,
