@@ -182,3 +182,20 @@ fn compiled_plan_descriptor_validates_identity_components() {
     invalid.backend_id.clear();
     assert_eq!(invalid.validate(), Err(ModelAssuranceError::EmptyField("backend_id")));
 }
+
+#[test]
+fn receipt_serialization_round_trips_claim_basis_and_context() {
+    let mut value = receipt(AssuranceStatus::PartiallyIdentified, ClaimKind::Causal);
+    value.evidence_basis = EvidenceBasis::ObservationalData;
+    value.context.updates.push(EvidenceUpdate::SoftLikelihood {
+        variable_id: "income-observation".into(),
+        likelihood: 0.75,
+    });
+    let encoded = serde_json::to_string(&value);
+    assert!(encoded.is_ok());
+    let Ok(encoded) = encoded else { return };
+    let decoded = serde_json::from_str::<ModelAssuranceReceipt>(&encoded);
+    assert!(decoded.is_ok());
+    let Ok(decoded) = decoded else { return };
+    assert_eq!(decoded, value);
+}
