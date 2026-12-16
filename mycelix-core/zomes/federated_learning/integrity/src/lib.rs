@@ -1116,9 +1116,7 @@ pub fn validate_aggregation_commitment(c: AggregationCommitment) -> ExternResult
 /// AggregateReleaseReceipt is part of the integrity model. A matching commitment
 /// hash is not evidence of a minimum cohort, secure-aggregation transcript,
 /// differential-privacy composition, independent evaluation, or output authority.
-pub fn validate_aggregation_reveal(
-    _r: AggregationReveal,
-) -> ExternResult<ValidateCallbackResult> {
+pub fn validate_aggregation_reveal(_r: AggregationReveal) -> ExternResult<ValidateCallbackResult> {
     Ok(ValidateCallbackResult::Invalid(
         "Public AggregationReveal entries are disabled pending a qualified AggregateReleaseReceipt"
             .to_string(),
