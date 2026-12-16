@@ -9,7 +9,7 @@
 //! policies are model alternatives that must be distinguished against measured
 //! device data.
 
-use crate::virtual_event::{LogIntensitySample, LogIntensityAnchor, VirtualEvent};
+use crate::virtual_event::{LogIntensityAnchor, LogIntensitySample, VirtualEvent};
 use crate::{IdealThresholds, Polarity, ThresholdClassification, TimestampBin};
 
 /// Comparator-reference behavior while an event pixel is refractory.
@@ -105,9 +105,7 @@ pub fn simulate_first_order_sensor(
     thresholds: IdealThresholds,
     profile: FirstOrderSensorProfile,
 ) -> Result<SensorDynamicsResult, SensorDynamicsError> {
-    if !profile.low_pass_time_constant_ns.is_finite()
-        || profile.low_pass_time_constant_ns < 0.0
-    {
+    if !profile.low_pass_time_constant_ns.is_finite() || profile.low_pass_time_constant_ns < 0.0 {
         return Err(SensorDynamicsError::InvalidLowPassTimeConstant);
     }
 
@@ -169,9 +167,8 @@ pub fn simulate_first_order_sensor(
             .classify_increment(increment)
             .map_err(|_| SensorDynamicsError::NonFiniteFilteredValue { sample_index })?;
 
-        let refractory_until_ns = last_emitted_sample_time_ns.map(|last| {
-            last.checked_add(profile.refractory_ns).unwrap_or(u64::MAX)
-        });
+        let refractory_until_ns = last_emitted_sample_time_ns
+            .map(|last| last.checked_add(profile.refractory_ns).unwrap_or(u64::MAX));
         let in_refractory = refractory_until_ns
             .is_some_and(|refractory_until| sample.timestamp_ns < refractory_until);
 
