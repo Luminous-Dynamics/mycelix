@@ -312,11 +312,9 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
                 tag,
                 action,
             ),
-            LinkTypes::AgentToCredit => validate_credit_index_link(
-                base_address,
-                target_address,
-                tag,
-            ),
+            LinkTypes::AgentToCredit => {
+                validate_credit_index_link(base_address, target_address, tag)
+            }
         },
         FlatOp::RegisterDeleteLink { action, .. } => {
             let original_action = must_get_action(action.link_add_address.clone())?;
@@ -368,7 +366,10 @@ fn validate_exchange_link_fields(
     provider: &AgentPubKey,
     recipient: &AgentPubKey,
 ) -> ValidateCallbackResult {
-    if !expected_bases.iter().any(|expected| expected == supplied_base) {
+    if !expected_bases
+        .iter()
+        .any(|expected| expected == supplied_base)
+    {
         return ValidateCallbackResult::Invalid(format!(
             "{label} link base does not match the TimeExchange relationship"
         ));
@@ -2184,7 +2185,6 @@ mod tests {
             "Skill name cannot be empty",
         );
     }
-
 
     fn anchor_base(key: &str) -> AnyLinkableHash {
         hash_entry(&EntryTypes::Anchor(Anchor(key.to_string())))
