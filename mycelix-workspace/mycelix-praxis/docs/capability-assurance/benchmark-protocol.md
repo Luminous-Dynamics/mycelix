@@ -1,0 +1,140 @@
+# Capability Assurance Benchmark Protocol
+
+**Version:** 0.1.0-draft  
+**Study status:** protocol proposal; no empirical results yet.
+
+## 1. Research question
+
+Does a Praxis capability-assurance assessment provide more reliable, fair, portable and job-relevant evidence of a narrowly defined competency than common alternative assessment approaches, while maintaining reasonable candidate burden and privacy?
+
+Do not define success as “detecting more AI use.” Define it as correctly determining whether the candidate can perform the claimed task under declared conditions.
+
+## 2. Comparator classes
+
+Use paired, blinded evaluations of the same competency construct. Competitor products are comparators for specific assessment mechanisms, not straw men.
+
+1. Conventional knowledge exam / online course completion.
+2. Role-based technical assessment (e.g., HackerRank-style).
+3. Practical cloud-lab / task assessment (e.g., AWS microcredential-style).
+4. Narrow scenario-based assessment (e.g., Microsoft Applied Skills-style).
+5. High-stakes practical lab / module-gated assessment (e.g., Cisco CCIE-style).
+6. Secure remote or centre-based proctored delivery (e.g., Pearson VUE).
+7. Praxis capability-envelope assessment with task-specific AI modes, criterion-level evidence and bounded transfer challenges.
+
+Where an actual commercial product is tested, document its version, tier, settings, test date, candidate instructions and permitted tools. Do not infer competitor performance from marketing claims.
+
+## 3. Study design
+
+Pre-register the hypotheses, population, sampling frame, competency construct, attack classes, exclusion rules, primary outcome, non-inferiority margins and analysis plan before collecting outcome data.
+
+Use:
+- a representative candidate cohort spanning novice, intermediate and expert experience;
+- an independently established reference standard based on multiple practical tasks and blinded expert review;
+- matched assessment conditions and counterbalanced task order;
+- held-out scenario families not used in design or calibration;
+- independent assessors blinded to candidate identity and system condition where feasible;
+- a separately recruited red-team cohort;
+- repeat assessments for reliability and retention;
+- external workplace or realistic task outcomes for predictive validity.
+
+Avoid training and testing on the same scenario templates. Record candidate prior exposure and control for it.
+
+## 4. Red-team cohorts
+
+Test distinct attack classes rather than one pooled “cheating” group:
+- AI-only completion where the candidate cannot explain or modify the output;
+- human-AI hybrid work with superficial understanding;
+- contract cheating / outsourced human completion;
+- memorized or leaked assessment content;
+- impersonation or identity substitution;
+- collaboration beyond the declared conditions;
+- replay, artifact substitution or evidence-reference tampering;
+- candidate who legitimately uses permitted AI and can demonstrate the capability;
+- candidate using reasonable assistive technology or accommodations;
+- false alarms caused by language variation, atypical writing, disability or tool/network failure.
+
+Report results per attack class with confidence intervals. Never claim that a pooled 300-case test establishes a sub-1% error rate for every attack class.
+
+## 5. Primary measures
+
+### Decision quality
+- false-award rate among candidates who do not meet the independently defined competence standard;
+- false-rejection rate among candidates who do meet it;
+- sensitivity, specificity, positive and negative predictive values at realistic prevalence;
+- confidence intervals and calibration for any probability outputs;
+- critical safety-gate bypass rate.
+
+A false award and false rejection are not interchangeable. Report both. A high-stakes safety-critical skill may require a more conservative decision threshold, but uncertainty must lead to more evidence or abstention, not fabricated certainty.
+
+### Reliability
+- inter-rater agreement using a statistic appropriate to the score scale and design (e.g., weighted kappa or ICC);
+- generalizability across task, rater and context facets;
+- standard error of measurement and decision consistency near the cut score;
+- test-retest stability where the construct should remain stable.
+
+### Validity and transfer
+- content coverage against a published competency framework;
+- performance on unseen scenario families;
+- transfer to adjacent but meaningfully different contexts;
+- concurrent and prospective association with independent work performance;
+- incremental validity beyond resumes, degrees and existing certifications;
+- consequences of false awards and false rejections.
+
+### Fairness and accessibility
+- subgroup error rates and confidence intervals;
+- differential item functioning or equivalent item/task bias analysis where sample size supports it;
+- accommodation parity and completion rates;
+- language, disability, device, connectivity and prior-access effects;
+- appeal rates, time to resolution and appeal overturn rates.
+
+Do not publish subgroup conclusions where sample size is too small to support them. Use privacy-preserving analysis and community review.
+
+### Burden and privacy
+- candidate time, direct cost and interruption;
+- assessor time and adjudication cost;
+- accommodation cost and availability;
+- amount and sensitivity of collected data;
+- retention and deletion compliance;
+- privacy incident rate;
+- challenge acceptance and refusal rates.
+
+## 6. Proposed research gates (aspirational, not validated standards)
+
+| Measure | Initial research target | Qualification |
+|---|---:|---|
+| Critical safety-gate bypass | 0 observed | Report tested cases and confidence interval; zero observed is not zero risk. |
+| False awards | 0 in 300 independent negative cases per major attack class | Rule-of-three approximation gives an upper 95% bound near 1% only for that sampled class and design. |
+| False rejections | ≤5% point estimate | Also require the confidence interval and subgroup analysis to be acceptable. |
+| Assessor agreement | ≥0.80 | Choose weighted kappa / ICC only where statistically appropriate. |
+| Generalizability coefficient | ≥0.80; ≥0.90 target for high stakes | Require a generalizability study; do not infer from simple inter-rater agreement. |
+| Transfer | Non-inferiority margin of 5 percentage points vs. calibrated reference tasks | Pre-register construct, margin and scenario equivalence. |
+| Probability calibration | ECE ≤0.05, if a calibrated probability is exposed | Otherwise do not display pseudo-precise confidence. |
+| Employer validity | Positive incremental prediction on a held-out sample | Use prospective or independently scored work outcomes, not satisfaction surveys alone. |
+| Cost efficiency | ≥20% lower total cost at equivalent validity and fairness | Long-term target; include accessibility and appeal costs. |
+
+A zero-failure result in 300 independent trials is not proof that the true failure probability is zero. The approximate one-sided 95% upper bound is about 1% for that cohort. Attack classes, subgroups and different task types require separate evidence.
+
+## 7. Non-compensatory decision rules
+
+- Every critical criterion must meet its own minimum.
+- A failed critical gate cannot be offset by a high aggregate score.
+- Missing or conflicting evidence produces insufficient_evidence, not a pass.
+- A broken assessment, unavailable accommodation or integrity-system failure produces an invalid attempt or a rescheduled attempt, not automatic learner failure.
+- A challenge failure is a new result and does not automatically revoke the original credential.
+- A detector score is not a decision variable for capability.
+
+## 8. Reporting
+
+Publish the protocol, task blueprint versions, rubric versions, participant selection, exclusions, baseline settings, negative controls, full metric definitions, confidence intervals, subgroup limitations, adverse outcomes and failed experiments.
+
+Do not publish raw learner submissions, private identity data or attack recipes that enable cheating. Provide reproducible synthetic fixtures and independently reviewable analysis code.
+
+## 9. Pilot sequence
+
+1. Expert content review and cognitive interviews.
+2. Small usability and accessibility pilot; do not claim psychometric validity.
+3. Calibration cohort for task difficulty and rubric reliability.
+4. Preregistered red-team and matched comparator study.
+5. Held-out transfer and retention study.
+6. Prospective employer / workplace validation.
+7. External review of the certification scheme and security controls.

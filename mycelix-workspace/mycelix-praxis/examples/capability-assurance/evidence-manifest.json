@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "manifestId": "manifest-linux-admin-0001",
+  "assessmentContractDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "attemptId": "attempt-2026-0001",
+  "subjectPseudonym": "learner-pseudonym-0001",
+  "artifacts": [
+    { "id": "artifact-work", "kind": "work_product", "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "storageScope": "issuer_restricted", "capturedAt": "2026-12-16T09:00:00Z", "description": "Sanitized configuration diff." },
+    { "id": "artifact-observation", "kind": "observed_demonstration", "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "storageScope": "issuer_restricted", "capturedAt": "2026-12-16T09:05:00Z", "description": "Restricted assessor observation record." },
+    { "id": "artifact-assessor", "kind": "assessor_observation", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "storageScope": "independent_custodian", "capturedAt": "2026-12-16T09:15:00Z", "description": "Signed assessor attestation." }
+  ],
+  "criterionResults": [
+    { "competencyId": "linux.service-admin", "outcome": "demonstrated", "critical": false, "criticalGatePassed": true, "evidenceArtifactIds": ["artifact-work", "artifact-observation"] },
+    { "competencyId": "linux.diagnosis", "outcome": "demonstrated", "critical": false, "criticalGatePassed": true, "evidenceArtifactIds": ["artifact-observation"] },
+    { "competencyId": "linux.security-boundaries", "outcome": "demonstrated", "critical": true, "criticalGatePassed": true, "evidenceArtifactIds": ["artifact-work", "artifact-observation"] },
+    { "competencyId": "linux.recovery", "outcome": "demonstrated", "critical": true, "criticalGatePassed": true, "evidenceArtifactIds": ["artifact-observation"] }
+  ],
+  "assessor": {
+    "assessorId": "did:example:assessor-01",
+    "role": "independent_assessor",
+    "independence": "independent_assessor",
+    "attestationArtifactId": "artifact-assessor",
+    "schemeAuthorityReference": "private://scheme/linux-admin-v1"
+  },
+  "decision": {
+    "outcome": "demonstrated",
+    "issuedAsCapabilityClaim": false,
+    "humanReviewCompleted": true,
+    "appealReference": "https://praxis.mycelix.net/appeals"
+  },
+  "integrity": {
+    "digestAlgorithm": "sha-256",
+    "canonicalization": "RFC8785-JCS",
+    "manifestDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "signatureReference": "private://proof/manifest-0001",
+    "securingMechanism": "placeholder-example-not-a-valid-production-vc-proof"
+  },
+  "privacy": {
+    "publicRawEvidence": false,
+    "biometricEvidenceStored": false,
+    "disclosureMode": "purpose_limited_and_learner_authorized"
+  }
+}

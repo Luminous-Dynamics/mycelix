@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.org/schemas/capability-assurance/assessment-contract.v1.schema.json",
+  "title": "Praxis Capability Assessment Contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "assessmentId", "framework", "competencyClaims", "scenarioFamilies", "aiPolicy", "identityAssurance", "executionControl", "assessorRequirements", "decisionRule", "privacy"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "assessmentId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$" },
+    "framework": {
+      "type": "object", "additionalProperties": false, "required": ["id", "version"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "uri": { "type": "string", "format": "uri" }
+      }
+    },
+    "competencyClaims": {
+      "type": "array", "minItems": 1, "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "description", "critical", "performanceConditions"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 12 },
+          "critical": { "type": "boolean" },
+          "performanceConditions": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+          "externalMappings": { "type": "array", "items": {
+            "type": "object", "additionalProperties": false, "required": ["framework", "version", "concept"],
+            "properties": {
+              "framework": { "type": "string" },
+              "version": { "type": "string" },
+              "concept": { "type": "string" },
+              "mappingMethod": { "enum": ["human_reviewed", "machine_suggested", "imported"] }
+            }
+          }}
+        }
+      }
+    },
+    "scenarioFamilies": {
+      "type": "array", "minItems": 3, "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "family", "blueprintVersion", "difficultyBand"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "family": { "enum": ["routine", "fault", "transfer"] },
+          "blueprintVersion": { "type": "string", "minLength": 1 },
+          "difficultyBand": { "enum": ["foundation", "operational", "advanced", "expert"] }
+        }
+      }
+    },
+    "aiPolicy": {
+      "type": "object", "additionalProperties": false, "required": ["mode", "candidateNotice", "permissions"],
+      "properties": {
+        "mode": { "enum": ["open_intelligence", "ai_collaboration", "independent_demonstration"] },
+        "candidateNotice": { "type": "string", "minLength": 20 },
+        "permissions": {
+          "type": "array", "minItems": 2, "items": {
+            "type": "object", "additionalProperties": false, "required": ["tool", "permission", "scope", "rationale"],
+            "properties": {
+              "tool": { "enum": ["generative_ai", "web_search", "reference_material", "calculator", "specialist_software", "ide_and_compiler", "execution_environment", "human_collaboration", "translation_support", "assistive_technology"] },
+              "permission": { "enum": ["allowed", "limited", "declared", "prohibited"] },
+              "scope": { "type": "string", "minLength": 1 },
+              "rationale": { "type": "string", "minLength": 12 },
+              "relatedCompetencyIds": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "detectorUse": { "const": "advisory_only_never_sole_adverse_evidence" }
+      }
+    },
+    "identityAssurance": {
+      "type": "object", "additionalProperties": false, "required": ["method", "limitations"],
+      "properties": {
+        "method": { "enum": ["none", "account_bound", "identity_checked", "supervised_identity_checked"] },
+        "limitations": { "type": "string", "minLength": 1 },
+        "evidenceReference": { "type": "string" }
+      }
+    },
+    "executionControl": {
+      "type": "object", "additionalProperties": false, "required": ["mode", "observability", "limitations"],
+      "properties": {
+        "mode": { "enum": ["take_home", "controlled_sandbox", "supervised_remote", "in_person", "live_workplace"] },
+        "observability": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "limitations": { "type": "string", "minLength": 1 }
+      }
+    },
+    "assessorRequirements": {
+      "type": "object", "additionalProperties": false, "required": ["minimumQualification", "independence"],
+      "properties": {
+        "minimumQualification": { "type": "string", "minLength": 1 },
+        "independence": { "enum": ["same_instructor_with_review", "independent_assessor", "independent_two_stage"] },
+        "conflictPolicy": { "type": "string", "minLength": 1 }
+      }
+    },
+    "decisionRule": {
+      "type": "object", "additionalProperties": false, "required": ["method", "criticalGatesNonCompensatory", "appealAvailable", "outcomes"],
+      "properties": {
+        "method": { "const": "criterion_level_with_critical_gates" },
+        "criticalGatesNonCompensatory": { "const": true },
+        "appealAvailable": { "const": true },
+        "outcomes": { "type": "array", "minItems": 5, "uniqueItems": true, "items": { "enum": ["demonstrated", "partially_demonstrated", "not_demonstrated", "insufficient_evidence", "invalidated"] } }
+      }
+    },
+    "privacy": {
+      "type": "object", "additionalProperties": false, "required": ["rawEvidenceStorage", "publicRawEvidence", "retentionPolicy", "candidateDisclosure"],
+      "properties": {
+        "rawEvidenceStorage": { "enum": ["learner_controlled_private_store", "issuer_access_controlled_store", "independent_evidence_custodian"] },
+        "publicRawEvidence": { "const": false },
+        "retentionPolicy": { "type": "string", "minLength": 12 },
+        "candidateDisclosure": { "const": "purpose_limited_and_learner_authorized" }
+      }
+    }
+  }
+}

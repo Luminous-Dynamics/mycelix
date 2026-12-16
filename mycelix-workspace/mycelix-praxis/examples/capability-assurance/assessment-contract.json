@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0.0",
+  "assessmentId": "linux-admin-operational-v1",
+  "framework": {
+    "id": "praxis.linux-systems-administration",
+    "version": "1.0.0",
+    "uri": "https://mycelix.org/competencies/linux-systems-administration"
+  },
+  "competencyClaims": [
+    {
+      "id": "linux.service-admin",
+      "description": "Configure and administer Linux services under documented operational conditions.",
+      "critical": false,
+      "performanceConditions": ["Deploy a service", "Inspect state and logs", "Apply and verify a configuration change"]
+    },
+    {
+      "id": "linux.diagnosis",
+      "description": "Diagnose an unfamiliar Linux service failure using relevant system evidence.",
+      "critical": false,
+      "performanceConditions": ["Form a testable hypothesis", "Collect relevant observations", "Distinguish cause from symptom"]
+    },
+    {
+      "id": "linux.security-boundaries",
+      "description": "Apply least-privilege permissions and preserve required security boundaries.",
+      "critical": true,
+      "performanceConditions": ["Use least privilege", "Avoid disabling required controls", "Explain residual risk"]
+    },
+    {
+      "id": "linux.recovery",
+      "description": "Recover a failed service and verify that the system has returned to an acceptable state.",
+      "critical": true,
+      "performanceConditions": ["Use a bounded recovery plan", "Verify service health", "Demonstrate rollback or safe escalation"]
+    }
+  ],
+  "scenarioFamilies": [
+    { "id": "linux-routine-01", "family": "routine", "blueprintVersion": "1.0.0", "difficultyBand": "operational" },
+    { "id": "linux-fault-01", "family": "fault", "blueprintVersion": "1.0.0", "difficultyBand": "operational" },
+    { "id": "linux-transfer-01", "family": "transfer", "blueprintVersion": "1.0.0", "difficultyBand": "advanced" }
+  ],
+  "aiPolicy": {
+    "mode": "independent_demonstration",
+    "candidateNotice": "This supervised practical assesses independent service diagnosis and safe recovery. Generative assistance is prohibited during the bounded demonstration; documentation and the listed accessibility supports remain available.",
+    "permissions": [
+      { "tool": "generative_ai", "permission": "prohibited", "scope": "During the supervised diagnosis and recovery criteria only.", "rationale": "Delegating diagnosis or commands would replace the independent operational capability being assessed.", "relatedCompetencyIds": ["linux.diagnosis", "linux.recovery"] },
+      { "tool": "reference_material", "permission": "allowed", "scope": "Approved local system documentation.", "rationale": "Documentation use is normal operational practice and does not replace diagnosis." },
+      { "tool": "ide_and_compiler", "permission": "allowed", "scope": "Terminal and supplied configuration tools.", "rationale": "The learner must execute and verify the work directly." },
+      { "tool": "execution_environment", "permission": "allowed", "scope": "Disposable supervised Linux lab.", "rationale": "Direct execution provides observable practical evidence." },
+      { "tool": "assistive_technology", "permission": "allowed", "scope": "Approved candidate accessibility supports.", "rationale": "Accessibility supports do not replace the Linux competency." }
+    ],
+    "detectorUse": "advisory_only_never_sole_adverse_evidence"
+  },
+  "identityAssurance": {
+    "method": "supervised_identity_checked",
+    "limitations": "Binds the observed session to the checked candidate; does not prove every keystroke was authored without outside influence.",
+    "evidenceReference": "private://identity/session-2026-001"
+  },
+  "executionControl": {
+    "mode": "controlled_sandbox",
+    "observability": ["Assessor observes the live terminal session", "Lab state and executed commands are retained in restricted evidence storage", "Candidate explains selected decisions"],
+    "limitations": "The environment controls the lab, not every external device or communication channel."
+  },
+  "assessorRequirements": {
+    "minimumQualification": "Documented Linux administration experience and assessor calibration for this rubric.",
+    "independence": "independent_assessor",
+    "conflictPolicy": "An assessor who authored the candidate's submitted work cannot be the sole decision-maker."
+  },
+  "decisionRule": {
+    "method": "criterion_level_with_critical_gates",
+    "criticalGatesNonCompensatory": true,
+    "appealAvailable": true,
+    "outcomes": ["demonstrated", "partially_demonstrated", "not_demonstrated", "insufficient_evidence", "invalidated"]
+  },
+  "privacy": {
+    "rawEvidenceStorage": "issuer_access_controlled_store",
+    "publicRawEvidence": false,
+    "retentionPolicy": "Retain private evidence only for the declared review period and delete on expiry unless a documented lawful hold applies.",
+    "candidateDisclosure": "purpose_limited_and_learner_authorized"
+  }
+}

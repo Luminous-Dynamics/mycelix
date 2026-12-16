@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.org/schemas/capability-assurance/challenge-request.v1.schema.json",
+  "title": "Praxis Learner-Authorized Credential Challenge Request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "credentialId", "requester", "purpose", "competencyIds", "holderAuthorization", "limits", "disclosure", "safeguards"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "requestId": { "type": "string", "minLength": 3 },
+    "credentialId": { "type": "string", "minLength": 3 },
+    "requester": {
+      "type": "object", "additionalProperties": false, "required": ["id", "type", "authorityReference"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["employer", "guild", "professional_body", "education_provider", "learner"] },
+        "authorityReference": { "type": "string", "minLength": 1 }
+      }
+    },
+    "purpose": { "enum": ["role_requirement", "guild_admission", "renewal", "learner_initiated", "appeal_or_review"] },
+    "competencyIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+    "holderAuthorization": {
+      "type": "object", "additionalProperties": false, "required": ["status", "authorizedAt", "authorizationArtifactId"],
+      "properties": {
+        "status": { "enum": ["pending", "approved", "declined", "withdrawn"] },
+        "authorizedAt": { "type": "string", "format": "date-time" },
+        "authorizationArtifactId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "limits": {
+      "type": "object", "additionalProperties": false, "required": ["maximumAttempts", "timeCapMinutes", "costBearer", "expiresAt"],
+      "properties": {
+        "maximumAttempts": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "timeCapMinutes": { "type": "integer", "minimum": 1, "maximum": 480 },
+        "costBearer": { "enum": ["requester", "issuer", "shared_by_agreement", "no_fee"] },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "disclosure": {
+      "type": "object", "additionalProperties": false, "required": ["fields", "rawEvidenceIncluded"],
+      "properties": {
+        "fields": { "type": "array", "minItems": 1, "items": { "enum": ["challenge_result", "criterion_outcomes", "assessor_attestation", "new_credential_status"] } },
+        "rawEvidenceIncluded": { "const": false }
+      }
+    },
+    "safeguards": {
+      "type": "object", "additionalProperties": false, "required": ["noAutomaticRevocation", "failureIsSeparateResult", "declineAllowed", "appealAvailable"],
+      "properties": {
+        "noAutomaticRevocation": { "const": true },
+        "failureIsSeparateResult": { "const": true },
+        "declineAllowed": { "const": true },
+        "appealAvailable": { "const": true }
+      }
+    }
+  }
+}
