@@ -216,6 +216,231 @@ pub fn get_my_requests(_: ()) -> ExternResult<Vec<Record>> {
 }
 
 // ============================================================================
+// EXCHANGE PROPOSALS AND PARTY ACCEPTANCES
+// ============================================================================
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct ProposeExchangeInput {
+    pub offer_id: ActionHash,
+    pub request_id: ActionHash,
+    pub hours: f32,
+    pub service_start: Timestamp,
+    pub service_end: Timestamp,
+    pub expires_at: Timestamp,
+    pub terms_digest: Vec<u8>,
+}
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct ExchangeProposalInput {
+    pub proposal_hash: ActionHash,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub enum ExchangeProposalStanding {
+    NotAvailable,
+    GoodSoFar,
+    BadActor,
+}
+
+/// Publish an immutable proposal. Parties and category are derived from the
+/// referenced listings rather than trusted from caller-supplied identity fields.
+#[hdk_extern]
+pub fn propose_exchange(input: ProposeExchangeInput) -> ExternResult<Record> {
+    let offer_record = get(input.offer_id.clone(), GetOptions::default())?.ok_or(
+        wasm_error!(WasmErrorInner::Guest("ServiceOffer not found".into())),
+    )?;
+    let offer: ServiceOffer = offer_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Invalid ServiceOffer entry".into()
+        )))?;
+
+    let request_record = get(input.request_id.clone(), GetOptions::default())?.ok_or(
+        wasm_error!(WasmErrorInner::Guest("ServiceRequest not found".into())),
+    )?;
+    let request: ServiceRequest = request_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Invalid ServiceRequest entry".into()
+        )))?;
+
+    if offer.category != request.category {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "ServiceOffer and ServiceRequest categories differ".into()
+        )));
+    }
+
+    let proposal = ExchangeProposal {
+        offer_id: input.offer_id,
+        request_id: input.request_id,
+        provider: offer.provider,
+        recipient: request.requester,
+        hours: input.hours,
+        category: offer.category,
+        service_start: input.service_start,
+        service_end: input.service_end,
+        expires_at: input.expires_at,
+        terms_digest: input.terms_digest,
+    };
+    let proposal_hash = create_entry(&EntryTypes::ExchangeProposal(proposal))?;
+    get(proposal_hash, GetOptions::default())?.ok_or(wasm_error!(
+        WasmErrorInner::Guest("Could not retrieve created ExchangeProposal".into())
+    ))
+}
+
+/// Return whether the proposal is currently visible on an un-forked,
+/// warrant-free author chain. "GoodSoFar" is provisional, never a guarantee
+/// that no conflicting fork or later warrant will appear.
+#[hdk_extern]
+pub fn check_exchange_proposal_standing(
+    input: ExchangeProposalInput,
+) -> ExternResult<ExchangeProposalStanding> {
+    let Some(proposal_record) = get(input.proposal_hash.clone(), GetOptions::default())? else {
+        return Ok(ExchangeProposalStanding::NotAvailable);
+    };
+    let proposal: ExchangeProposal = proposal_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Invalid ExchangeProposal entry".into()
+        )))?;
+    let proposer = proposal_record.action().author().clone();
+    let status = get_agent_activity(
+        proposer,
+        ChainQueryFilter::new().sequence_range(
+            ChainQueryFilterRange::ActionHashTerminated(input.proposal_hash, 0),
+        ),
+        ActivityRequest::Full,
+    )?;
+
+    match status.status {
+        ChainStatus::Forked(_) | ChainStatus::Invalid(_) => {
+            Ok(ExchangeProposalStanding::BadActor)
+        }
+        ChainStatus::Empty => Ok(ExchangeProposalStanding::NotAvailable),
+        ChainStatus::Valid(_) => {
+            if !status.warrants.is_empty() {
+                return Ok(ExchangeProposalStanding::BadActor);
+            }
+            if status.valid_activity.is_empty() {
+                Ok(ExchangeProposalStanding::NotAvailable)
+            } else {
+                Ok(ExchangeProposalStanding::GoodSoFar)
+            }
+        }
+    }
+}
+
+/// Record the caller's acceptance of one exact proposal hash. The acceptance
+/// is only written after checking that the proposal is visible and provisionally
+/// valid on the proposer's source chain.
+#[hdk_extern]
+pub fn accept_exchange_proposal(input: ExchangeProposalInput) -> ExternResult<Record> {
+    let standing = check_exchange_proposal_standing(input.clone())?;
+    if standing != ExchangeProposalStanding::GoodSoFar {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            format!("Proposal cannot be accepted while standing is {standing:?}")
+        )));
+    }
+
+    let proposal_record = get(input.proposal_hash.clone(), GetOptions::default())?.ok_or(
+        wasm_error!(WasmErrorInner::Guest("ExchangeProposal not found".into())),
+    )?;
+    let proposal: ExchangeProposal = proposal_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Invalid ExchangeProposal entry".into()
+        )))?;
+    let party = agent_info()?.agent_initial_pubkey;
+    if party != proposal.provider && party != proposal.recipient {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Only the provider or recipient may accept this proposal".into()
+        )));
+    }
+
+    let acceptance = ExchangeAcceptance {
+        proposal_hash: input.proposal_hash.clone(),
+        party,
+    };
+    let acceptance_hash = create_entry(&EntryTypes::ExchangeAcceptance(acceptance))?;
+    create_link(
+        input.proposal_hash,
+        acceptance_hash.clone(),
+        LinkTypes::ProposalToAcceptance,
+        (),
+    )?;
+    get(acceptance_hash, GetOptions::default())?.ok_or(wasm_error!(
+        WasmErrorInner::Guest("Could not retrieve created ExchangeAcceptance".into())
+    ))
+}
+
+/// Retrieve immutable acceptance receipts for the exact proposal.
+#[hdk_extern]
+pub fn get_exchange_proposal_acceptances(
+    input: ExchangeProposalInput,
+) -> ExternResult<Vec<Record>> {
+    let links = get_links(
+        LinkQuery::try_new(input.proposal_hash, LinkTypes::ProposalToAcceptance)?,
+        GetStrategy::default(),
+    )?;
+    let mut receipts = Vec::new();
+    for link in links {
+        let acceptance_hash = ActionHash::try_from(link.target)
+            .map_err(|_| wasm_error!(WasmErrorInner::Guest("Invalid acceptance link target".into())))?;
+        if let Some(record) = get(acceptance_hash, GetOptions::default())? {
+            receipts.push(record);
+        }
+    }
+    Ok(receipts)
+}
+
+/// True only when valid linked receipts from both distinct parties are present.
+/// This is not yet wired as a mandatory precondition of the legacy
+/// complete_exchange endpoint; that migration remains explicit follow-up work.
+#[hdk_extern]
+pub fn is_exchange_proposal_mutually_accepted(
+    input: ExchangeProposalInput,
+) -> ExternResult<bool> {
+    let proposal_record = get(input.proposal_hash.clone(), GetOptions::default())?.ok_or(
+        wasm_error!(WasmErrorInner::Guest("ExchangeProposal not found".into())),
+    )?;
+    let proposal: ExchangeProposal = proposal_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Invalid ExchangeProposal entry".into()
+        )))?;
+    let receipts = get_exchange_proposal_acceptances(input)?;
+    let mut provider_accepted = false;
+    let mut recipient_accepted = false;
+    for record in receipts {
+        if let Some(acceptance) = record
+            .entry()
+            .to_app_option::<ExchangeAcceptance>()
+            .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        {
+            if acceptance.proposal_hash != proposal_record.action().to_hash() {
+                continue;
+            }
+            if acceptance.party == proposal.provider {
+                provider_accepted = true;
+            } else if acceptance.party == proposal.recipient {
+                recipient_accepted = true;
+            }
+        }
+    }
+    Ok(provider_accepted && recipient_accepted)
+}
+
+// ============================================================================
 // TIME EXCHANGES
 // ============================================================================
 
