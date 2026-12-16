@@ -44,6 +44,7 @@ pull-request or main-branch events; its presence is not itself a test result.
 - [PMPC-001 measurement-plan compiler](PMPC-001-measurement-plan-compiler.md) — proposed observability-aware compiler for classical optical measurement plans, fail-closed admission and runtime evidence.
 - [E93 rate-matched event/frame crossover](E93-rate-matched-event-frame-crossover.md) — virtual eventization, measured sensor profiles, matched update/byte/physical budgets and event/frame/hybrid operating-envelope evaluation.
 - [E94 measured-profile sensor dynamics](E94-measured-profile-sensor-dynamics.md) — first-order temporal response, refractory reference policies and device-profile promotion gates.
+- [E95 per-pixel calibration adequacy](E95-per-pixel-calibration-adequacy.md) — exact ROI coverage, per-pixel ON/OFF residual and held-out interval-coverage gates, and low-rank escalation.
 
 The virtual eventization oracle retains the first source sample as a
 trace-domain reference anchor, represents each crossing as an interval between
