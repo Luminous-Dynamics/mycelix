@@ -104,7 +104,18 @@ The `photonic-observation` crate now includes:
 
 The validator checks exact ROI coverage, duplicates/unexpected pixels, ON/OFF sample counts, normalized residual envelopes and empirical interval coverage. It validates supplied metrics only and does not hash raw captures or independently authenticate the receipt.
 
-Ten new deterministic tests cover complete ROI acceptance and negative controls for missing/duplicate/unexpected pixels, duplicate expected ROI entries, ON/OFF sample insufficiency, polarity-specific residual failure, coverage failure, non-finite values and invalid policy. The current suite contains 75 authored tests. The previous 65-test suite passed focused CI; the ten E95 tests are awaiting the current-head focused run.
+Ten deterministic tests cover complete ROI acceptance and negative controls
+for missing/duplicate/unexpected pixels, duplicate expected ROI entries,
+ON/OFF sample insufficiency, polarity-specific residual failure, coverage
+failure, non-finite values and invalid policy.
+
+The complete 75-test suite passed focused GitHub Actions on current PR head
+`5424a95afe0321ac2f3e2b74bea31e26cf47eaa0` with Rust 1.96.0:
+- `cargo fmt -- --check`: passed.
+- `cargo test --offline`: 75 passed, 0 failed.
+- Doc tests: 0 tests, successful.
+
+Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49768693959.
 
 ## 8. Promotion status
 
