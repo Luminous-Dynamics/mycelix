@@ -198,3 +198,28 @@ The Rust contract suite now has 58 authored tests: 38 previously passed in
 focused CI and the subsequent 55-test version also passed focused CI. Three new
 digest-binding controls (manifest digest mismatch, raw standard digest mismatch
 and malformed digest syntax) await their current-head run.
+
+## E94 — sensor-dynamics model adequacy
+
+The ideal threshold-only virtual eventizer is a useful algebraic baseline, not
+a sufficient sensor model. E94 adds a one-pole low-pass approximation and two
+explicit refractory reference policies (hold/defer versus track/discard).
+Benchmark both policies against measured temporal-response and dead-time
+captures rather than selecting one by intuition.
+
+Promotion criteria:
+- Held-out frequency-response residuals meet a predeclared tolerance across
+  modulation amplitudes, frequencies, temperatures and device bias profiles.
+- Predicted dead-time suppression and recovery distributions match independently
+  recorded repeated-event tests, including bursty activity.
+- Per-pixel profile transfer and threshold drift are measured or represented as
+  uncertainty; a pooled profile must not hide a tail of dead pixels or large
+  refractory intervals.
+- Joint low-pass + refractory stress results are reported separately from either
+  ablation, with uncertainty and model-adequacy failures retained.
+- A single-pole model is rejected for a device if residuals show multi-pole or
+  state-dependent behavior outside its frozen operating envelope.
+
+The Rust implementation is an offline one-pole approximation, not a hardware
+model. Its seven new tests await the current focused workflow. No real-device
+response fit is claimed.
