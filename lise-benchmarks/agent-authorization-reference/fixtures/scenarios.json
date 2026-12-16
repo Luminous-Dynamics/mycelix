@@ -127,7 +127,7 @@
         "amount_minor": 50000,
         "currency": "USD",
         "executed_at_unix": 1102,
-        "attempt_count": 1,
+        "attempt_count": 0,
         "idempotency_qualified": false,
         "effect_status": "not_attempted",
         "independent_observation": false,
