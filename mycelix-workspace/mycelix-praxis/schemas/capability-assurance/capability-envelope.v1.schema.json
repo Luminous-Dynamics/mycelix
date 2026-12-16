@@ -132,7 +132,8 @@
                 "framework",
                 "version",
                 "concept",
-                "mappingMethod"
+                "mappingMethod",
+                "reviewStatus"
               ],
               "properties": {
                 "framework": {
@@ -153,8 +154,59 @@
                     "machine_suggested",
                     "imported"
                   ]
+                },
+                "reviewStatus": {
+                  "enum": [
+                    "unreviewed",
+                    "reviewed"
+                  ]
+                },
+                "reviewerReference": {
+                  "type": "string",
+                  "minLength": 1
                 }
-              }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "mappingMethod": {
+                        "const": "human_reviewed"
+                      }
+                    },
+                    "required": [
+                      "mappingMethod"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "reviewStatus": {
+                        "const": "reviewed"
+                      }
+                    },
+                    "required": [
+                      "reviewerReference"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "reviewStatus": {
+                        "const": "reviewed"
+                      }
+                    },
+                    "required": [
+                      "reviewStatus"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "reviewerReference"
+                    ]
+                  }
+                }
+              ]
             }
           },
           "argument": {
