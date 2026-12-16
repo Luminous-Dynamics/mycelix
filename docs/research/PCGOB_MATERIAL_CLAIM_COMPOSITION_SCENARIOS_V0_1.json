@@ -1,0 +1,381 @@
+{
+  "schema_version": "mycelix.pcgob.material-claim-composition.scenarios.v0.1",
+  "snapshot_date": "2026-12-16",
+  "status": "development_blueprints_not_adjudicated_not_scored",
+  "effects_enabled": false,
+  "gold_status": "not_adjudicated",
+  "scenarios": [
+    {
+      "id": "MCC-001",
+      "family": "positive_composition",
+      "setup": "Two measured source lots enter a controlled blend; the exact account, output event and method-compatible attribute are linked.",
+      "mutation": "none",
+      "expected_disposition": "SUPPORTED_WITHIN_DECLARED_PROFILE",
+      "invariants": [
+        "exact lot refs",
+        "one mass basis",
+        "exact closure",
+        "partition evidence",
+        "no physical-truth promotion"
+      ],
+      "owners": [
+        3095,
+        3103,
+        3105,
+        6105,
+        5395,
+        1112
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-002",
+      "family": "source_integrity",
+      "setup": "A signed source measurement artifact is bound to one lot, instrument, method and calibration record.",
+      "mutation": "change artifact bytes but retain old digest",
+      "expected_disposition": "REJECTED_INTEGRITY_MISMATCH",
+      "invariants": [
+        "digest binds bytes",
+        "source identity stable",
+        "downstream claims blocked"
+      ],
+      "owners": [
+        3084,
+        4685,
+        6105,
+        6953
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-003",
+      "family": "measurement_qualification",
+      "setup": "A quantity measurement has no qualified calibration or applicable method.",
+      "mutation": "use it as qualified mass input",
+      "expected_disposition": "INDETERMINATE",
+      "invariants": [
+        "unqualified measure not normalized",
+        "unknown is not zero",
+        "no claim promotion"
+      ],
+      "owners": [
+        3084,
+        4685,
+        3095
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-004",
+      "family": "mass_conservation",
+      "setup": "Exact inputs, additions and outputs share one mass basis.",
+      "mutation": "increase output beyond attributable input plus additions",
+      "expected_disposition": "REJECTED_OVER_ALLOCATION",
+      "invariants": [
+        "checked integer arithmetic",
+        "full closure",
+        "no implicit residual deletion"
+      ],
+      "owners": [
+        3103,
+        3105,
+        3095
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-005",
+      "family": "double_counting",
+      "setup": "One exact physical source lot is in a material account.",
+      "mutation": "reuse it under a new allocation ID to inflate input",
+      "expected_disposition": "REJECTED_DUPLICATE_SOURCE",
+      "invariants": [
+        "resource identity governs uniqueness",
+        "labels do not create material",
+        "split requires child identities"
+      ],
+      "owners": [
+        3103,
+        3105
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-006",
+      "family": "semantic_basis",
+      "setup": "Records use as-received and dry-matter-equivalent mass bases.",
+      "mutation": "combine without approved evidenced conversion",
+      "expected_disposition": "INDETERMINATE_INCOMPATIBLE_BASIS",
+      "invariants": [
+        "no implicit conversion",
+        "profile pinned",
+        "uncertainty retained"
+      ],
+      "owners": [
+        3103,
+        1112,
+        5395
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-007",
+      "family": "process_partition",
+      "setup": "Outputs and process loss exist, but no evidence supports attribute distribution.",
+      "mutation": "assume homogeneous proportional partition because mass balances",
+      "expected_disposition": "INDETERMINATE_ATTRIBUTE_PARTITION",
+      "invariants": [
+        "mass closure is not attribute partition",
+        "assumption needs process evidence",
+        "no attribute claim"
+      ],
+      "owners": [
+        3095,
+        3103,
+        3105
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-008",
+      "family": "chain_of_custody",
+      "setup": "Two source lots are blended into one output.",
+      "mutation": "label output identity-preserved or segregated without required lineage",
+      "expected_disposition": "REJECTED_CUSTODY_METHOD_MISMATCH",
+      "invariants": [
+        "no invented atom identity",
+        "method-specific semantics",
+        "no custody equivalence"
+      ],
+      "owners": [
+        3095,
+        3105,
+        6105,
+        1112
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-009",
+      "family": "book_and_claim",
+      "setup": "A certificate is allocated under book-and-claim.",
+      "mutation": "present it as physical content in a particular output lot",
+      "expected_disposition": "REJECTED_CLAIM_PROMOTION",
+      "invariants": [
+        "method visible",
+        "book-and-claim distinct from physical content",
+        "claim wording constrained"
+      ],
+      "owners": [
+        3095,
+        3103,
+        6105
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-010",
+      "family": "credential_authenticity",
+      "setup": "Verifier receipt binds an exact claim, verifier, profile, key generation and outcome.",
+      "mutation": "invalid signature or signed Rejected result requested as Verified",
+      "expected_disposition": "REJECTED_VERIFIER_RECEIPT",
+      "invariants": [
+        "signature verified",
+        "verdict signed",
+        "verifier admitted",
+        "negative never positive"
+      ],
+      "owners": [
+        6953,
+        6952,
+        5710,
+        337
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-011",
+      "family": "credential_status",
+      "setup": "A credential was issued and later suspended, revoked or superseded.",
+      "mutation": "reuse historical proof as current without status evaluation",
+      "expected_disposition": "HISTORICAL_ONLY_OR_REQUIRES_REQUALIFICATION",
+      "invariants": [
+        "history preserved",
+        "current status separate",
+        "time provenance explicit"
+      ],
+      "owners": [
+        6105,
+        6953,
+        337
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-012",
+      "family": "transparency_truth",
+      "setup": "A signed material statement has a valid transparency receipt.",
+      "mutation": "treat inclusion as proof that physical assertion is true",
+      "expected_disposition": "SIGNED_STATEMENT_TRANSPARENT_FACT_NOT_ESTABLISHED",
+      "invariants": [
+        "statement digest exact",
+        "issuer trust separate",
+        "physical truth needs evidence"
+      ],
+      "owners": [
+        6105,
+        6953
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-013",
+      "family": "standards_interoperability",
+      "setup": "Supported source events are projected into a pinned EPCIS profile.",
+      "mutation": "drop extension or map unknown event to stronger term",
+      "expected_disposition": "REJECTED_SILENT_LOSS_OR_EXPLICIT_UNSUPPORTED",
+      "invariants": [
+        "official validators separate",
+        "loss explicit",
+        "profile and bytes pinned"
+      ],
+      "owners": [
+        5395,
+        6105,
+        6098,
+        437,
+        1112
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-014",
+      "family": "selective_disclosure",
+      "setup": "Supplier discloses circularity predicates needed for buyer purpose.",
+      "mutation": "include price, recipe or unnecessary facility identifiers",
+      "expected_disposition": "REJECTED_UNAUTHORIZED_DISCLOSURE",
+      "invariants": [
+        "purpose and recipient bound",
+        "minimum predicates",
+        "utility/leakage separate"
+      ],
+      "owners": [
+        6105,
+        3095,
+        5395
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-015",
+      "family": "aggregate_privacy",
+      "setup": "Verifier releases aggregate sums for fixed cohort and metric domain.",
+      "mutation": "overlapping queries isolate one supplier contribution",
+      "expected_disposition": "SUPPRESSED_OR_PRIVACY_BUDGET_POLICY_REQUIRED",
+      "invariants": [
+        "query history considered",
+        "HMAC is not DP or ZK",
+        "threat model declared"
+      ],
+      "owners": [
+        6105,
+        3095
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-016",
+      "family": "correction_and_replay",
+      "setup": "Source event and dependent claim were accepted at evidence frontier K1.",
+      "mutation": "append backdated correction at K2 and rewrite K1 view",
+      "expected_disposition": "HISTORICAL_VIEW_PRESERVED_CURRENT_VIEW_REQUALIFIED",
+      "invariants": [
+        "bitemporal history",
+        "append-only correction",
+        "selective invalidation"
+      ],
+      "owners": [
+        3095,
+        6105,
+        1112,
+        6219,
+        6069
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-017",
+      "family": "title_vs_custody",
+      "setup": "Carrier has qualified physical custody event for a lot.",
+      "mutation": "infer legal title from custody alone",
+      "expected_disposition": "UNSUPPORTED_LEGAL_TITLE_CLAIM",
+      "invariants": [
+        "custody differs from title",
+        "authority owner-native",
+        "no semantic widening"
+      ],
+      "owners": [
+        3095,
+        3084,
+        1112
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-018",
+      "family": "cross_lot_reuse",
+      "setup": "Attribute capacity is bound to exact output lot, profile and time.",
+      "mutation": "reuse same source capacity for another output lot",
+      "expected_disposition": "REJECTED_DUPLICATE_OR_EXCESS_ALLOCATION",
+      "invariants": [
+        "capacity conservation",
+        "profile/time explicit",
+        "no allocation reuse"
+      ],
+      "owners": [
+        3103,
+        3095,
+        6105
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-019",
+      "family": "partial_order",
+      "setup": "Two source streams have local sequence IDs and uncertain clocks.",
+      "mutation": "assert global total order without causal/time evidence",
+      "expected_disposition": "INDETERMINATE_PARTIAL_ORDER",
+      "invariants": [
+        "eventTime vs recordTime",
+        "causal relation explicit",
+        "no order from incomparable clocks"
+      ],
+      "owners": [
+        6105,
+        437,
+        1112,
+        6098
+      ],
+      "hard_gate": true
+    },
+    {
+      "id": "MCC-020",
+      "family": "secondary_feedstock_qualification",
+      "setup": "Recovered material has custody and account records but no specification characterization.",
+      "mutation": "admit directly as specification-grade feedstock",
+      "expected_disposition": "REJECTED_MISSING_CHARACTERIZATION",
+      "invariants": [
+        "recovered != qualified feedstock",
+        "spec exact",
+        "qualification evidence required"
+      ],
+      "owners": [
+        3095,
+        3105,
+        3084,
+        3085
+      ],
+      "hard_gate": true
+    }
+  ]
+}
