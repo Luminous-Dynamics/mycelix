@@ -89,6 +89,28 @@ class TrajectoryFloorBindingTests(unittest.TestCase):
         self.assertEqual(outcome["disposition"], "INVALID_INPUT")
         self.assertIn("TRAJECTORY_TIME_ACCOUNTING_MISMATCH", outcome["reason_codes"])
 
+    def test_full_recovery_timestamp_must_remain_inside_declared_interval(self):
+        import hashlib
+        case = copy.deepcopy(self.payload["cases"][1])
+        case["trajectory_report"] = case["trajectory_report"].replace(
+            "full_recovery_at_seconds=70", "full_recovery_at_seconds=101"
+        ).replace("time_to_full_recovery_seconds=50", "time_to_full_recovery_seconds=81")
+        case["binding"]["trajectory_report_digest"] = "sha256:" + hashlib.sha256(case["trajectory_report"].encode()).hexdigest()
+        outcome = evaluate_case(case)
+        self.assertEqual(outcome["disposition"], "INVALID_INPUT")
+        self.assertIn("FULL_RECOVERY_OUTSIDE_DECLARED_INTERVAL_OR_BEFORE_SAFE_RECOVERY", outcome["reason_codes"])
+
+    def test_full_recovery_duration_must_match_its_timestamp(self):
+        import hashlib
+        case = copy.deepcopy(self.payload["cases"][1])
+        case["trajectory_report"] = case["trajectory_report"].replace(
+            "time_to_full_recovery_seconds=50", "time_to_full_recovery_seconds=49"
+        )
+        case["binding"]["trajectory_report_digest"] = "sha256:" + hashlib.sha256(case["trajectory_report"].encode()).hexdigest()
+        outcome = evaluate_case(case)
+        self.assertEqual(outcome["disposition"], "INVALID_INPUT")
+        self.assertIn("FULL_RECOVERY_FIELDS_INCONSISTENT", outcome["reason_codes"])
+
     def test_source_frontier_after_cutoff_fails_closed(self):
         outcome = evaluate_case(self.payload["cases"][20])
         self.assertEqual(outcome["disposition"], "INVALID_INPUT")
