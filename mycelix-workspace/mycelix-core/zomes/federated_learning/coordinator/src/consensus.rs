@@ -6,17 +6,15 @@
 //! Validators independently compute aggregations and participate in
 //! commit-reveal consensus to verify aggregation correctness.
 
-use hdk::prelude::*;
 use federated_learning_integrity::*;
+use hdk::prelude::*;
 
-
-
-use crate::auth::*;
-use crate::signals::Signal;
-use crate::bridge::call_bridge_record_reputation_sync;
 use super::ensure_path;
-use crate::scheduling::get_active_round_schedule_internal;
+use crate::auth::*;
+use crate::bridge::call_bridge_record_reputation_sync;
 use crate::pipeline::get_or_create_reputation;
+use crate::scheduling::get_active_round_schedule_internal;
+use crate::signals::Signal;
 
 /// Input for validator registration
 #[derive(Serialize, Deserialize, Debug)]
