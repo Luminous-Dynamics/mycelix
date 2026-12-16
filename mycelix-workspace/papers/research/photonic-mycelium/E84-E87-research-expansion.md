@@ -464,20 +464,20 @@ This distinguishes a pixel-local threshold reference from global transport compl
 
 The crate contains 29 deterministic contract tests, including negative controls for refractory/saturated/unavailable sensor states, unknown calibration, uncertain clocks, transport gaps, insufficient source watermarks, timestamp quantization, per-pixel interleaving, sequence gaps and sensor restarts.
 
-On 2026-12-16, the dedicated GitHub Actions workflow ran with Rust 1.96.0 on
-commit `efb68277f7675ee74f850ca3057086840aa73b97`:
-- `cargo fmt -- --check`: passed.
-- `cargo test --offline`: 29 passed, 0 failed.
-- Doc tests: 0 tests, successful.
+On 2026-12-16, the dedicated GitHub Actions workflow ran with Rust 1.96.0
+on two successive commits:
+- `efb68277f7675ee74f850ca3057086840aa73b97`: formatting passed; 29 tests
+  passed, 0 failed. Run:
+  https://github.com/Luminous-Dynamics/mycelix/actions/runs/49737666241
+- `970d6118a6140825079974303286db087d597503`: formatting passed; 29 tests
+  passed, 0 failed. Run:
+  https://github.com/Luminous-Dynamics/mycelix/actions/runs/49737984399
 
-Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49737666241
-
-The current branch head is newer and contains subsequent documentation-only
-commits. The `src/lib.rs`, `tests/contracts.rs` and crate `Cargo.toml` blob
-identities on the current branch were checked against the tested commit and
-are unchanged. No new workflow run has been observed for the later
-documentation-only head. The shared Mycelix CI jobs remain skipped for this
-draft PR; this is a focused crate pass, not an overall repository CI pass.
+The `src/lib.rs`, `tests/contracts.rs` and crate `Cargo.toml` blob
+identities on these commits are unchanged. The current branch may contain later
+documentation-only commits; no new test result is inferred for a head without
+its own run. The shared Mycelix CI jobs remain skipped for this draft PR. These
+are focused crate passes, not an overall repository CI pass.
 
 The package is intentionally listed in the root Mycelix Cargo workspace exclude
 set. It is located inside the repository's Mycelix workspace tree but builds as
