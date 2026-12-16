@@ -1,0 +1,365 @@
+// Copyright (C) 2026 Luminous Dynamics
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! Fail-closed observation semantics for event-native photonic inference.
+//!
+//! This crate is deliberately a contract/oracle layer, not a physical event-camera
+//! simulator. It establishes when an interval may contribute negative evidence,
+//! how source-event lineage is validated, and how ideal threshold/timestamp
+//! primitives behave. Device-specific sensor physics and calibrated likelihoods
+//! remain separate research work.
+
+#![forbid(unsafe_code)]
+
+/// Event polarity under the conventional log-intensity increment sign convention.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Polarity {
+    /// Positive log-intensity increment reached the ON threshold.
+    On,
+    /// Negative log-intensity increment reached the OFF threshold.
+    Off,
+}
+
+/// The outcome of a single idealized log-intensity increment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThresholdClassification {
+    /// The positive or negative threshold was crossed.
+    Event(Polarity),
+    /// Neither threshold was crossed by this increment.
+    ///
+    /// This is a pointwise result under the ideal threshold model only. It is not
+    /// sufficient by itself to establish an observed no-event interval.
+    NoCrossing,
+}
+
+/// Errors returned when declaring an ideal threshold model.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThresholdError {
+    InvalidOnThreshold,
+    InvalidOffThreshold,
+    NonFiniteIncrement,
+}
+
+/// Separate positive magnitudes for ON and OFF log-intensity thresholds.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct IdealThresholds {
+    on: f64,
+    off: f64,
+}
+
+impl IdealThresholds {
+    /// Create an ideal threshold model. Both threshold magnitudes must be finite
+    /// and strictly positive.
+    pub fn new(on: f64, off: f64) -> Result<Self, ThresholdError> {
+        if !on.is_finite() || on <= 0.0 {
+            return Err(ThresholdError::InvalidOnThreshold);
+        }
+        if !off.is_finite() || off <= 0.0 {
+            return Err(ThresholdError::InvalidOffThreshold);
+        }
+        Ok(Self { on, off })
+    }
+
+    pub fn on(&self) -> f64 {
+        self.on
+    }
+
+    pub fn off(&self) -> f64 {
+        self.off
+    }
+
+    /// Classify one log-intensity increment under the ideal threshold model.
+    ///
+    /// Equality at either threshold is a crossing. Asymmetric ON/OFF thresholds
+    /// are represented explicitly.
+    pub fn classify_increment(
+        &self,
+        increment: f64,
+    ) -> Result<ThresholdClassification, ThresholdError> {
+        if !increment.is_finite() {
+            return Err(ThresholdError::NonFiniteIncrement);
+        }
+
+        if increment >= self.on {
+            Ok(ThresholdClassification::Event(Polarity::On))
+        } else if increment <= -self.off {
+            Ok(ThresholdClassification::Event(Polarity::Off))
+        } else {
+            Ok(ThresholdClassification::NoCrossing)
+        }
+    }
+}
+
+/// A quantized timestamp is an interval, not an exact physical event time.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TimestampBin {
+    /// Inclusive lower bound of the timestamp bin.
+    pub start_ns: u64,
+    /// Exclusive upper bound of the timestamp bin.
+    pub end_exclusive_ns: u64,
+}
+
+/// Errors from timestamp quantization.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TimestampError {
+    ZeroQuantum,
+    BinEndOverflow,
+}
+
+impl TimestampBin {
+    /// Return the half-open timestamp bin containing the supplied timestamp.
+    pub fn containing(
+        timestamp_ns: u64,
+        quantum_ns: u64,
+    ) -> Result<Self, TimestampError> {
+        if quantum_ns == 0 {
+            return Err(TimestampError::ZeroQuantum);
+        }
+
+        let start_ns = (timestamp_ns / quantum_ns) * quantum_ns;
+        let end_exclusive_ns = start_ns
+            .checked_add(quantum_ns)
+            .ok_or(TimestampError::BinEndOverflow)?;
+
+        Ok(Self {
+            start_ns,
+            end_exclusive_ns,
+        })
+    }
+
+    pub fn contains(&self, timestamp_ns: u64) -> bool {
+        self.start_ns <= timestamp_ns && timestamp_ns < self.end_exclusive_ns
+    }
+}
+
+/// Sensor availability during an observation interval.
+///
+/// Refractory/dead time and saturation are not valid negative evidence.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SensorState {
+    Active,
+    Refractory,
+    Saturated,
+    MaskedOrUnpowered,
+    Reconfiguring,
+    Unknown,
+}
+
+/// Calibration identity and qualification state for an observation interval.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CalibrationState {
+    Qualified { calibration_id: String },
+    UnknownOrStale,
+}
+
+/// Whether event timestamps can be interpreted within the qualified clock model.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ClockState {
+    Synchronized,
+    Uncertain,
+}
+
+/// End-to-end transport evidence.
+///
+/// CompleteThrough must be backed by a source-side watermark proving that the
+/// sensor-generation stream is complete through the stated time, together with
+/// packet continuity after event generation. A host-side packet counter alone
+/// cannot establish analog sensor event-generation completeness.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TransportEvidence {
+    CompleteThrough {
+        source_watermark_ns: u64,
+        packet_sequence_contiguous: bool,
+    },
+    GapDetected {
+        expected_packet_sequence: u64,
+        received_packet_sequence: u64,
+    },
+    Unknown,
+}
+
+/// A candidate interval over which the estimator would like to use no-event
+/// evidence. The interval is half-open: start_ns inclusive, end_ns exclusive.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ObservationWindow {
+    pub start_ns: u64,
+    pub end_ns: u64,
+    pub sensor: SensorState,
+    pub calibration: CalibrationState,
+    pub clock: ClockState,
+    pub transport: TransportEvidence,
+    pub delivered_event_count: u64,
+}
+
+/// Reasons an interval cannot be treated as an observed no-event interval.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NoEventRejection {
+    InvalidInterval,
+    SensorRefractory,
+    SensorSaturated,
+    SensorUnavailable,
+    SensorStateUnknown,
+    CalibrationUnqualified,
+    CalibrationIdentityMissing,
+    ClockUncertain,
+    TransportGap,
+    TransportUnknown,
+    PacketSequenceDiscontinuous,
+    SourceWatermarkInsufficient,
+}
+
+/// Result of evaluating whether a window supplies negative event evidence.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NoEventAssessment {
+    /// No event was delivered, and the source/transport observation interval is
+    /// qualified sufficiently to use the absence of events as evidence.
+    NegativeEvidence,
+    /// The interval is complete, but contains one or more delivered events.
+    NotEmpty { delivered_event_count: u64 },
+    /// The interval cannot be interpreted as a valid no-event interval.
+    Rejected(NoEventRejection),
+}
+
+impl ObservationWindow {
+    /// Fail-closed assessment of a candidate no-event interval.
+    ///
+    /// The source watermark must cover the full half-open interval and packet
+    /// sequence continuity must be established. If hardware cannot provide
+    /// source-side completeness evidence, use the Unknown transport state.
+    pub fn assess_no_event(&self) -> NoEventAssessment {
+        if self.start_ns >= self.end_ns {
+            return NoEventAssessment::Rejected(NoEventRejection::InvalidInterval);
+        }
+
+        match self.sensor {
+            SensorState::Active => {}
+            SensorState::Refractory => {
+                return NoEventAssessment::Rejected(NoEventRejection::SensorRefractory);
+            }
+            SensorState::Saturated => {
+                return NoEventAssessment::Rejected(NoEventRejection::SensorSaturated);
+            }
+            SensorState::MaskedOrUnpowered | SensorState::Reconfiguring => {
+                return NoEventAssessment::Rejected(NoEventRejection::SensorUnavailable);
+            }
+            SensorState::Unknown => {
+                return NoEventAssessment::Rejected(NoEventRejection::SensorStateUnknown);
+            }
+        }
+
+        match &self.calibration {
+            CalibrationState::Qualified { calibration_id } => {
+                if calibration_id.trim().is_empty() {
+                    return NoEventAssessment::Rejected(
+                        NoEventRejection::CalibrationIdentityMissing,
+                    );
+                }
+            }
+            CalibrationState::UnknownOrStale => {
+                return NoEventAssessment::Rejected(
+                    NoEventRejection::CalibrationUnqualified,
+                );
+            }
+        }
+
+        if self.clock != ClockState::Synchronized {
+            return NoEventAssessment::Rejected(NoEventRejection::ClockUncertain);
+        }
+
+        match self.transport {
+            TransportEvidence::CompleteThrough {
+                source_watermark_ns,
+                packet_sequence_contiguous,
+            } => {
+                if !packet_sequence_contiguous {
+                    return NoEventAssessment::Rejected(
+                        NoEventRejection::PacketSequenceDiscontinuous,
+                    );
+                }
+                if source_watermark_ns < self.end_ns {
+                    return NoEventAssessment::Rejected(
+                        NoEventRejection::SourceWatermarkInsufficient,
+                    );
+                }
+            }
+            TransportEvidence::GapDetected { .. } => {
+                return NoEventAssessment::Rejected(NoEventRejection::TransportGap);
+            }
+            TransportEvidence::Unknown => {
+                return NoEventAssessment::Rejected(NoEventRejection::TransportUnknown);
+            }
+        }
+
+        if self.delivered_event_count > 0 {
+            return NoEventAssessment::NotEmpty {
+                delivered_event_count: self.delivered_event_count,
+            };
+        }
+
+        NoEventAssessment::NegativeEvidence
+    }
+}
+
+/// Event identity assigned by the sensor/source before packet transport.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EventRecord {
+    pub epoch_id: u64,
+    pub source_event_sequence: u64,
+    pub timestamp_ns: u64,
+    pub x: u16,
+    pub y: u16,
+    pub polarity: Polarity,
+}
+
+/// Why two events cannot be used as a consecutive threshold-predecessor pair.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LineageError {
+    EpochChanged {
+        previous_epoch: u64,
+        current_epoch: u64,
+    },
+    TimestampRegression {
+        previous_timestamp_ns: u64,
+        current_timestamp_ns: u64,
+    },
+    SequenceOverflow,
+    SequenceGap {
+        expected_sequence: u64,
+        observed_sequence: u64,
+    },
+}
+
+/// Validate that current immediately follows previous in the same sensor epoch.
+/// This is deliberately stricter than merely sorting by timestamp.
+pub fn validate_predecessor(
+    previous: &EventRecord,
+    current: &EventRecord,
+) -> Result<(), LineageError> {
+    if previous.epoch_id != current.epoch_id {
+        return Err(LineageError::EpochChanged {
+            previous_epoch: previous.epoch_id,
+            current_epoch: current.epoch_id,
+        });
+    }
+
+    if current.timestamp_ns < previous.timestamp_ns {
+        return Err(LineageError::TimestampRegression {
+            previous_timestamp_ns: previous.timestamp_ns,
+            current_timestamp_ns: current.timestamp_ns,
+        });
+    }
+
+    let expected_sequence = previous
+        .source_event_sequence
+        .checked_add(1)
+        .ok_or(LineageError::SequenceOverflow)?;
+
+    if current.source_event_sequence != expected_sequence {
+        return Err(LineageError::SequenceGap {
+            expected_sequence,
+            observed_sequence: current.source_event_sequence,
+        });
+    }
+
+    Ok(())
+}
