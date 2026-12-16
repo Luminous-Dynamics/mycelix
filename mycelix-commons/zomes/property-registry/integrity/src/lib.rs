@@ -2027,6 +2027,47 @@ mod tests {
     }
 
     #[test]
+    fn property_update_negative_co_owner_share_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![CoOwner {
+            did: "did:key:z6Mk002".into(),
+            share_percentage: -1.0,
+        }];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_co_owner_share_over_100_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![CoOwner {
+            did: "did:key:z6Mk002".into(),
+            share_percentage: 100.1,
+        }];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_infinite_co_owner_share_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![CoOwner {
+            did: "did:key:z6Mk002".into(),
+            share_percentage: f64::INFINITY,
+        }];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_valid_primary_owner_change_remains_structurally_valid() {
+        let mut property = make_property();
+        property.owner_did = "did:key:z6MkNewPrimaryOwner".into();
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_valid(&result));
+    }
+
+    #[test]
     fn property_update_exact_100_percent_co_owner_share_accepted() {
         let mut property = make_property();
         property.co_owners = vec![CoOwner {
