@@ -92,6 +92,7 @@ The repository's existing credential coordinator deliberately fails verification
 - Current-state audit: current-state-audit.md
 - AI assessment policy: ai-assessment-policy.md
 - Benchmark protocol: benchmark-protocol.md
+- Linux systems-administration pilot blueprint: linux-admin-pilot-blueprint.md
 - Standards and industry comparison: standards-and-industry.md
 - Implementation roadmap: implementation-roadmap.md
 - Machine-readable contracts: schemas/capability-assurance/ (assessment contract, evidence manifest, challenge request and non-issuable capability envelope)

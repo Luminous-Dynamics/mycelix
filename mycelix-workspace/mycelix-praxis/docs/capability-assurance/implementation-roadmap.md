@@ -60,7 +60,7 @@ Before any high-assurance capability claim is issued:
 
 ## Stage 5 — Pilot and research validation
 
-Start with Linux systems administration and cybersecurity. Run expert content review, cognitive interviews, accessibility pilot, calibration study, red-team study, held-out transfer and retention assessment, then prospective employer validation. Add a paired AI-augmented performance study (#6914) so independent competence and AI collaboration are separately measured.
+Start with the Linux systems-administration pilot blueprint (linux-admin-pilot-blueprint.md), then extend to cybersecurity. Build a pinned disposable lab, test deterministic resets and independent behavior validators (#6920). Run expert content review, cognitive interviews, accessibility pilot, calibration study, red-team study, held-out transfer and retention assessment, then prospective employer validation. Add a paired AI-augmented performance study (#6914) so independent competence and AI collaboration are separately measured.
 
 Do not scale before the false-award, false-rejection, reliability, fairness and cost findings are acceptable with confidence intervals.
 
