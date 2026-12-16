@@ -395,7 +395,12 @@ jobs:
   test-federated-learning:
     name: Federated Learning (Holochain)
     needs: changes
-    if: needs.changes.outputs.fl == 'true' || github.event_name == 'push'
+    if: >-
+      (needs.changes.outputs.fl == 'true' || github.event_name == 'push') &&
+      (github.event_name != 'pull_request' ||
+       (github.event.pull_request.number == 6923 &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.actor == 'Tristan-Stoltz-ERC'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -430,7 +435,7 @@ jobs:
       - name: Resolve FL lockfile candidate
         run: cargo generate-lockfile --manifest-path mycelix-workspace/mycelix-core/zomes/federated_learning/Cargo.toml
       - name: Commit resolved FL lockfile to same-repository PR branch
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 6923 && github.event.pull_request.head.repo.full_name == github.repository && github.actor == 'Tristan-Stoltz-ERC'
         env:
           FL_HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
