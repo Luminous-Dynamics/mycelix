@@ -180,6 +180,7 @@ pub enum TransportEvidence {
 
 /// A candidate interval over which the estimator would like to use no-event
 /// evidence. The interval is half-open: start_ns inclusive, end_ns exclusive.
+/// Every state supplied here must describe the entire interval, not only its end.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ObservationWindow {
     pub start_ns: u64,
@@ -226,6 +227,11 @@ impl ObservationWindow {
     /// The source watermark must cover the full half-open interval and packet
     /// sequence continuity must be established. If hardware cannot provide
     /// source-side completeness evidence, use the Unknown transport state.
+    ///
+    /// This checks the supplied contract; it does not authenticate the source,
+    /// verify calibration signatures, or attest that hardware telemetry is true.
+    /// An independent evidence layer must validate those records before callers
+    /// construct a qualified ObservationWindow.
     pub fn assess_no_event(&self) -> NoEventAssessment {
         if self.start_ns >= self.end_ns {
             return NoEventAssessment::Rejected(NoEventRejection::InvalidInterval);
