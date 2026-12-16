@@ -30,8 +30,11 @@ jobs:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           enable_kvm: false
 
-      - name: Validate Python task target syntax
-        run: python3 -m py_compile health-service.py
+      - name: Validate Python lab tooling and task syntax
+        run: python3 -m py_compile health-service.py scripts/emit_environment_binding.py scripts/test_emit_environment_binding.py
+
+      - name: Test deterministic environment binding normalizer
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
 
       - name: Validate shell checker syntax
         run: bash -n scripts/check-isolation.sh
@@ -44,3 +47,14 @@ jobs:
 
       - name: Build disposable Linux administration VM
         run: nix build .#linux-admin-vm --no-link --print-build-logs
+
+      - name: Emit environment binding from the actual Nix closure
+        run: python3 scripts/emit_environment_binding.py > "$RUNNER_TEMP/praxis-linux-admin-environment-binding.json"
+
+      - name: Upload environment binding receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: praxis-linux-admin-environment-binding
+          path: ${{ runner.temp }}/praxis-linux-admin-environment-binding.json
+          if-no-files-found: error
+          retention-days: 14
