@@ -194,10 +194,9 @@ stability. The receipt must be independently verified and tied to raw standard
 captures, the measured threshold/temporal-response model, residuals, uncertainty
 and device/environment identity.
 
-The Rust contract suite now has 58 authored tests: 38 previously passed in
-focused CI and the subsequent 55-test version also passed focused CI. Three new
-digest-binding controls (manifest digest mismatch, raw standard digest mismatch
-and malformed digest syntax) await their current-head run.
+The Rust contract suite now has 65 tests. The full suite passed focused CI on
+2026-12-16: formatting passed and 65 tests passed, 0 failed. Run:
+https://github.com/Luminous-Dynamics/mycelix/actions/runs/49766807274
 
 ## E94 — sensor-dynamics model adequacy
 
