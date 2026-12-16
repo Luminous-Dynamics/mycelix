@@ -4,5 +4,5 @@
   "blueprintId": "linux-systems-administration",
   "blueprintVersion": "1.0.0",
   "taskVersion": "fault-recovery-0.1.0",
-  "toolPolicyVersion": "linux-admin-tool-policy-1.0.0"
+  "toolPolicyVersion": "praxis-linux-admin-tool-policy@1.0.0"
 }
