@@ -27,6 +27,7 @@ const USAGE: &str = "Usage:
 Each declared artifact must be mapped exactly once. The key ID and public key
 must come from verifier policy, not from the untrusted receipt.";
 
+#[derive(Debug)]
 struct Options {
     receipt_path: PathBuf,
     key_id: String,
@@ -134,7 +135,7 @@ fn hex_nibble(value: u8) -> Option<u8> {
 
 fn run() -> Result<(), String> {
     let arguments: Vec<String> = env::args().skip(1).collect();
-    if arguments.as_slice() == ["--help"] || arguments.is_empty() {
+    if (arguments.len() == 1 && arguments[0] == "--help") || arguments.is_empty() {
         println!("{USAGE}");
         return Ok(());
     }
