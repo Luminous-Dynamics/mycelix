@@ -2083,7 +2083,10 @@ impl CapabilityEnvelope {
                 }
             }
             if mapping_keys != source_mapping_keys {
-                return Err("envelope must preserve all taxonomy mappings and their review provenance".into());
+                return Err(
+                    "envelope must preserve all taxonomy mappings and their review provenance"
+                        .into(),
+                );
             }
         }
         Ok(())
