@@ -152,6 +152,36 @@ pub struct TimeExchange {
     pub notes: String,
 }
 
+
+/// Immutable proposed terms for a two-party service exchange.
+/// The ActionHash of this entry is the proposal digest accepted by both parties.
+#[hdk_entry_helper]
+#[derive(Clone, PartialEq)]
+pub struct ExchangeProposal {
+    pub offer_id: ActionHash,
+    pub request_id: ActionHash,
+    pub provider: AgentPubKey,
+    pub recipient: AgentPubKey,
+    pub hours: f32,
+    pub category: ServiceCategory,
+    /// UTC service window; structured timestamps replace free-text schedule matching.
+    pub service_start: Timestamp,
+    pub service_end: Timestamp,
+    /// The proposal must be accepted before this timestamp and before service_start.
+    pub expires_at: Timestamp,
+    /// SHA-256 digest of the complete terms shown to both participants.
+    pub terms_digest: Vec<u8>,
+}
+
+/// A party's immutable acceptance of one exact proposal ActionHash.
+/// There is deliberately no mutable "both accepted" boolean.
+#[hdk_entry_helper]
+#[derive(Clone, PartialEq)]
+pub struct ExchangeAcceptance {
+    pub proposal_hash: ActionHash,
+    pub party: AgentPubKey,
+}
+
 /// Time credit balance for an agent
 #[hdk_entry_helper]
 #[derive(Clone, PartialEq)]
@@ -175,6 +205,8 @@ pub enum EntryTypes {
     ServiceOffer(ServiceOffer),
     ServiceRequest(ServiceRequest),
     TimeExchange(TimeExchange),
+    ExchangeProposal(ExchangeProposal),
+    ExchangeAcceptance(ExchangeAcceptance),
     TimeCredit(TimeCredit),
 }
 
@@ -200,6 +232,8 @@ pub enum LinkTypes {
     OfferToExchange,
     /// Request to exchanges that fulfilled it
     RequestToExchange,
+    /// A proposal to its immutable party acceptance receipts
+    ProposalToAcceptance,
 }
 
 /// Genesis self-check
@@ -218,6 +252,12 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
                 EntryTypes::ServiceOffer(offer) => validate_create_offer(action, offer),
                 EntryTypes::ServiceRequest(request) => validate_create_request(action, request),
                 EntryTypes::TimeExchange(exchange) => validate_create_exchange(action, exchange),
+                EntryTypes::ExchangeProposal(proposal) => {
+                    validate_create_exchange_proposal(action, proposal)
+                }
+                EntryTypes::ExchangeAcceptance(acceptance) => {
+                    validate_create_exchange_acceptance(action, acceptance)
+                }
                 EntryTypes::TimeCredit(credit) => validate_create_credit(action, credit),
             },
             OpEntry::UpdateEntry {
@@ -235,6 +275,11 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
                 )),
                 EntryTypes::TimeExchange(exchange) => {
                     validate_update_exchange(action, exchange, original_action_hash)
+                }
+                EntryTypes::ExchangeProposal(_) | EntryTypes::ExchangeAcceptance(_) => {
+                    Ok(ValidateCallbackResult::Invalid(
+                        "Exchange proposals and acceptance receipts are immutable".into(),
+                    ))
                 }
                 EntryTypes::TimeCredit(credit) => {
                     validate_update_credit(action, credit, original_action_hash)
@@ -315,6 +360,9 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
             LinkTypes::AgentToCredit => {
                 validate_credit_index_link(base_address, target_address, tag)
             }
+            LinkTypes::ProposalToAcceptance => {
+                validate_proposal_acceptance_link(base_address, target_address, tag, action)
+            }
         },
         FlatOp::RegisterDeleteLink { action, .. } => {
             let original_action = must_get_action(action.link_add_address.clone())?;
@@ -349,6 +397,62 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
             ))
         }
     }
+}
+
+
+/// Acceptance links are merely an index; integrity still proves the target
+/// receipt references this exact proposal and was authored by that party.
+fn validate_proposal_acceptance_link(
+    base_address: AnyLinkableHash,
+    target_address: AnyLinkableHash,
+    tag: LinkTag,
+    action: CreateLink,
+) -> ExternResult<ValidateCallbackResult> {
+    if tag.0.len() > 256 {
+        return Ok(ValidateCallbackResult::Invalid(
+            "ProposalToAcceptance tag too long (max 256 bytes)".into(),
+        ));
+    }
+    let proposal_hash = match base_address.into_action_hash() {
+        Some(hash) => hash,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(
+                "ProposalToAcceptance base must be a proposal ActionHash".into(),
+            ));
+        }
+    };
+    let acceptance_hash = match target_address.into_action_hash() {
+        Some(hash) => hash,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(
+                "ProposalToAcceptance target must be an acceptance ActionHash".into(),
+            ));
+        }
+    };
+    let acceptance_record = must_get_valid_record(acceptance_hash)?;
+    let acceptance: ExchangeAcceptance = match acceptance_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+    {
+        Some(acceptance) => acceptance,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(
+                "ProposalToAcceptance target must be ExchangeAcceptance".into(),
+            ));
+        }
+    };
+    if acceptance.proposal_hash != proposal_hash {
+        return Ok(ValidateCallbackResult::Invalid(
+            "ProposalToAcceptance base must equal acceptance.proposal_hash".into(),
+        ));
+    }
+    if action.author != acceptance.party {
+        return Ok(ValidateCallbackResult::Invalid(
+            "ProposalToAcceptance link author must match accepting party".into(),
+        ));
+    }
+    Ok(ValidateCallbackResult::Valid)
 }
 
 #[derive(Clone, Copy)]
@@ -821,6 +925,195 @@ fn validate_create_request(
         return Ok(ValidateCallbackResult::Invalid(msg));
     }
     Ok(ValidateCallbackResult::Valid)
+}
+
+
+/// Validate a proposal against both immutable listings. Its own ActionHash
+/// becomes the digest that each party must accept.
+fn validate_create_exchange_proposal(
+    action: Create,
+    proposal: ExchangeProposal,
+) -> ExternResult<ValidateCallbackResult> {
+    let fields = validate_exchange_proposal_fields(&action.author, &proposal, action.timestamp);
+    if fields != ValidateCallbackResult::Valid {
+        return Ok(fields);
+    }
+
+    let offer_record = must_get_valid_record(proposal.offer_id.clone())?;
+    let offer: ServiceOffer = match offer_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+    {
+        Some(offer) => offer,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(
+                "ExchangeProposal offer_id must reference a ServiceOffer".into(),
+            ));
+        }
+    };
+
+    let request_record = must_get_valid_record(proposal.request_id.clone())?;
+    let request: ServiceRequest = match request_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+    {
+        Some(request) => request,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(
+                "ExchangeProposal request_id must reference a ServiceRequest".into(),
+            ));
+        }
+    };
+
+    Ok(validate_exchange_proposal_listing_binding(
+        &proposal, &offer, &request,
+    ))
+}
+
+/// Pure field rules for an immutable proposal.
+fn validate_exchange_proposal_fields(
+    author: &AgentPubKey,
+    proposal: &ExchangeProposal,
+    action_timestamp: Timestamp,
+) -> ValidateCallbackResult {
+    if author != &proposal.provider && author != &proposal.recipient {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal must be authored by one of its two parties".into(),
+        );
+    }
+    if proposal.provider == proposal.recipient {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal provider and recipient must differ".into(),
+        );
+    }
+    if !proposal.hours.is_finite() || proposal.hours <= 0.0 || proposal.hours > 168.0 {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal hours must be finite, positive and at most 168".into(),
+        );
+    }
+    if proposal.service_start >= proposal.service_end {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal service_start must precede service_end".into(),
+        );
+    }
+    if proposal.expires_at <= action_timestamp {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal must expire after its creation action".into(),
+        );
+    }
+    if proposal.expires_at > proposal.service_start {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal must expire no later than service_start".into(),
+        );
+    }
+    if proposal.terms_digest.len() != 32 {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal terms_digest must contain exactly 32 bytes".into(),
+        );
+    }
+    if let Err(msg) = validate_service_category_other(&proposal.category) {
+        return ValidateCallbackResult::Invalid(msg);
+    }
+    ValidateCallbackResult::Valid
+}
+
+/// A proposal is a two-sided offer only when its terms match both listings.
+fn validate_exchange_proposal_listing_binding(
+    proposal: &ExchangeProposal,
+    offer: &ServiceOffer,
+    request: &ServiceRequest,
+) -> ValidateCallbackResult {
+    if proposal.provider != offer.provider {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal provider must match ServiceOffer provider".into(),
+        );
+    }
+    if proposal.recipient != request.requester {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal recipient must match ServiceRequest requester".into(),
+        );
+    }
+    if proposal.category != offer.category || proposal.category != request.category {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal category must match both referenced listings".into(),
+        );
+    }
+    if !offer.active {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal cannot reference an inactive ServiceOffer".into(),
+        );
+    }
+    if !request.open {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal cannot reference a closed ServiceRequest".into(),
+        );
+    }
+    if proposal.hours > offer.hours_available {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal hours cannot exceed ServiceOffer capacity".into(),
+        );
+    }
+    if proposal.hours > request.hours_needed {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeProposal hours cannot exceed ServiceRequest scope".into(),
+        );
+    }
+    ValidateCallbackResult::Valid
+}
+
+/// Each acceptance is authored by the participant named in the receipt and
+/// references one immutable proposal. Silence is not acceptance.
+fn validate_create_exchange_acceptance(
+    action: Create,
+    acceptance: ExchangeAcceptance,
+) -> ExternResult<ValidateCallbackResult> {
+    if action.author != acceptance.party {
+        return Ok(ValidateCallbackResult::Invalid(
+            "ExchangeAcceptance author must match its party".into(),
+        ));
+    }
+    let proposal_record = must_get_valid_record(acceptance.proposal_hash.clone())?;
+    let proposal: ExchangeProposal = match proposal_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+    {
+        Some(proposal) => proposal,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(
+                "ExchangeAcceptance proposal_hash must reference an ExchangeProposal".into(),
+            ));
+        }
+    };
+    Ok(validate_exchange_acceptance_fields(
+        &acceptance, &proposal, action.timestamp,
+    ))
+}
+
+/// Pure party/proposal/expiry binding for an acceptance receipt.
+fn validate_exchange_acceptance_fields(
+    acceptance: &ExchangeAcceptance,
+    proposal: &ExchangeProposal,
+    action_timestamp: Timestamp,
+) -> ValidateCallbackResult {
+    if acceptance.party != proposal.provider && acceptance.party != proposal.recipient {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeAcceptance party must be a proposal participant".into(),
+        );
+    }
+    if action_timestamp > proposal.expires_at {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeAcceptance cannot be created after proposal expiry".into(),
+        );
+    }
+    if action_timestamp >= proposal.service_start {
+        return ValidateCallbackResult::Invalid(
+            "ExchangeAcceptance must precede the service window".into(),
+        );
+    }
+    ValidateCallbackResult::Valid
 }
 
 /// Validate that the exchange references real, correctly-owned listings.
