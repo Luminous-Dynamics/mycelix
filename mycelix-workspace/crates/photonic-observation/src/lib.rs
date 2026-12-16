@@ -15,7 +15,7 @@ pub mod rate_match;
 pub mod virtual_event;
 
 pub use rate_match::{
-    RateMatchedComparison, RateMatchConfig, RateMatchError, compare_rate_matched,
+    RateMatchConfig, RateMatchError, RateMatchedComparison, compare_rate_matched,
     uniform_frame_sample_indices,
 };
 
