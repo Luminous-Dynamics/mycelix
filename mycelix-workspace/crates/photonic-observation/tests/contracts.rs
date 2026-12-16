@@ -368,7 +368,6 @@ fn timestamp_bin_end_overflow_is_rejected() {
     );
 }
 
-
 fn event_with_interval(
     source_sequence: u64,
     pixel_sequence: Option<u64>,
