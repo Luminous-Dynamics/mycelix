@@ -178,3 +178,7 @@ path = "tests/unified_happ_integration.rs"
 [[test]]
 name = "sweettest_cross_cluster_consciousness"
 path = "../../tests/sweettest_cross_cluster_consciousness.rs"
+
+[[test]]
+name = "civic_resource_authority"
+path = "tests/civic_resource_authority.rs"
