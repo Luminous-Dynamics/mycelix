@@ -26,7 +26,7 @@ pub struct OperationScopeV1 {
     pub operation_id: String,
     pub operation_digest: String,
     pub recipient: String,
-    pub currency: String,
+    pub unit: String,
     pub authority_epoch: u64,
 }
 
@@ -34,7 +34,7 @@ pub struct OperationScopeV1 {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct VerifiedOwnerGrantV1 {
     scope: OperationScopeV1,
-    maximum_amount_minor: u64,
+    maximum_effect_units: u64,
     valid_from_unix: i64,
     expires_at_unix: i64,
     nonce: String,
@@ -43,7 +43,7 @@ pub(crate) struct VerifiedOwnerGrantV1 {
 impl VerifiedOwnerGrantV1 {
     pub(crate) fn from_owner_verified_facts(
         scope: OperationScopeV1,
-        maximum_amount_minor: u64,
+        maximum_effect_units: u64,
         valid_from_unix: i64,
         expires_at_unix: i64,
         nonce: String,
@@ -53,7 +53,7 @@ impl VerifiedOwnerGrantV1 {
             scope.actor_id.as_str(), scope.workload_id.as_str(),
             scope.action.as_str(), scope.resource.as_str(), scope.purpose.as_str(),
             scope.operation_id.as_str(), scope.operation_digest.as_str(),
-            scope.recipient.as_str(), scope.currency.as_str(), nonce.as_str(),
+            scope.recipient.as_str(), scope.unit.as_str(), nonce.as_str(),
         ];
         if required.iter().any(|value| value.trim().is_empty()) {
             return Err(CapabilityConstructionError::EmptyRequiredField);
@@ -61,7 +61,7 @@ impl VerifiedOwnerGrantV1 {
         if valid_from_unix > expires_at_unix {
             return Err(CapabilityConstructionError::InvalidValidityWindow);
         }
-        Ok(Self { scope, maximum_amount_minor, valid_from_unix, expires_at_unix, nonce })
+        Ok(Self { scope, maximum_effect_units, valid_from_unix, expires_at_unix, nonce })
     }
 }
 
@@ -69,7 +69,7 @@ impl VerifiedOwnerGrantV1 {
 #[derive(Debug)]
 pub struct EffectCapabilityV1 {
     scope: OperationScopeV1,
-    maximum_amount_minor: u64,
+    maximum_effect_units: u64,
     valid_from_unix: i64,
     expires_at_unix: i64,
     nonce: String,
@@ -79,7 +79,7 @@ impl EffectCapabilityV1 {
     pub(crate) fn from_verified_owner_grant(grant: VerifiedOwnerGrantV1) -> Self {
         Self {
             scope: grant.scope,
-            maximum_amount_minor: grant.maximum_amount_minor,
+            maximum_effect_units: grant.maximum_effect_units,
             valid_from_unix: grant.valid_from_unix,
             expires_at_unix: grant.expires_at_unix,
             nonce: grant.nonce,
@@ -90,7 +90,7 @@ impl EffectCapabilityV1 {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EffectRequestV1 {
     pub scope: OperationScopeV1,
-    pub amount_minor: u64,
+    pub effect_units: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -98,13 +98,13 @@ pub struct EffectReceiptV1 {
     pub scope: OperationScopeV1,
     pub capability_nonce: String,
     pub owner_sequence: u64,
-    pub amount_minor: u64,
+    pub effect_units: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AdmissionDenial {
     ScopeMismatch,
-    AmountExceeded,
+    BudgetExceeded,
     StaleAuthorityEpoch,
     NotYetValid,
     Expired,
@@ -206,7 +206,7 @@ impl ResourceOwnerV1 {
         };
         let receipt = EffectReceiptV1 {
             scope: request.scope.clone(), capability_nonce: capability.nonce.clone(),
-            owner_sequence: self.next_sequence, amount_minor: request.amount_minor,
+            owner_sequence: self.next_sequence, effect_units: request.effect_units,
         };
         self.consumed_nonces.insert(capability.nonce.clone());
         self.operations.insert(
@@ -225,8 +225,8 @@ impl ResourceOwnerV1 {
         if request.scope != capability.scope || request.scope.owner_id != self.owner_id {
             return Err(AdmissionDenial::ScopeMismatch);
         }
-        if request.amount_minor > capability.maximum_amount_minor {
-            return Err(AdmissionDenial::AmountExceeded);
+        if request.effect_units > capability.maximum_effect_units {
+            return Err(AdmissionDenial::BudgetExceeded);
         }
         if self.authority_epoch != capability.scope.authority_epoch {
             return Err(AdmissionDenial::StaleAuthorityEpoch);
@@ -234,7 +234,7 @@ impl ResourceOwnerV1 {
         if now_unix < capability.valid_from_unix {
             return Err(AdmissionDenial::NotYetValid);
         }
-        if now_unix > capability.expires_at_unix {
+        if now_unix >= capability.expires_at_unix {
             return Err(AdmissionDenial::Expired);
         }
         if self.consumed_nonces.contains(&capability.nonce) {
@@ -257,7 +257,7 @@ mod tests {
             action: "write".into(), resource: "repo-1".into(),
             purpose: "approved-change".into(), operation_id: operation_id.into(),
             operation_digest: digest.into(), recipient: "repo-1".into(),
-            currency: "mutation".into(), authority_epoch: 7,
+            unit: "mutation".into(), authority_epoch: 7,
         }
     }
 
@@ -269,7 +269,7 @@ mod tests {
     }
 
     fn request(operation_id: &str, digest: &str) -> EffectRequestV1 {
-        EffectRequestV1 { scope: scope(operation_id, digest), amount_minor: 3 }
+        EffectRequestV1 { scope: scope(operation_id, digest), effect_units: 3 }
     }
 
     #[test]
@@ -316,6 +316,28 @@ mod tests {
     }
 
     #[test]
+    fn expiry_is_exclusive_at_the_exact_boundary() {
+        let mut owner = ResourceOwnerV1::new("owner-1", 7);
+        let capability = capability("nonce-1", "op-1", "digest-1");
+        let request = request("op-1", "digest-1");
+        assert_eq!(
+            owner.commit(&capability, &request, 200),
+            CommitOutcome::Denied(AdmissionDenial::Expired)
+        );
+    }
+
+    #[test]
+    fn not_before_is_checked_at_commit() {
+        let mut owner = ResourceOwnerV1::new("owner-1", 7);
+        let capability = capability("nonce-1", "op-1", "digest-1");
+        let request = request("op-1", "digest-1");
+        assert_eq!(
+            owner.commit(&capability, &request, 99),
+            CommitOutcome::Denied(AdmissionDenial::NotYetValid)
+        );
+    }
+
+    #[test]
     fn exact_retry_returns_existing_receipt_without_second_effect() {
         let mut owner = ResourceOwnerV1::new("owner-1", 7);
         let capability = capability("nonce-1", "op-1", "digest-1");
@@ -335,7 +357,7 @@ mod tests {
         let request = request("op-1", "digest-1");
         assert!(matches!(owner.commit(&capability, &request, 120), CommitOutcome::Committed(_)));
         let mut changed = request;
-        changed.amount_minor = 4;
+        changed.effect_units = 4;
         assert_eq!(owner.commit(&capability, &changed, 120), CommitOutcome::Denied(AdmissionDenial::OperationIdConflict));
         assert_eq!(owner.committed_effect_count(), 1);
     }
@@ -354,8 +376,8 @@ mod tests {
         let mut owner = ResourceOwnerV1::new("owner-1", 7);
         let capability = capability("nonce-1", "op-1", "digest-1");
         let mut changed = request("op-1", "digest-1");
-        changed.amount_minor = 6;
-        assert_eq!(owner.commit(&capability, &changed, 120), CommitOutcome::Denied(AdmissionDenial::AmountExceeded));
+        changed.effect_units = 6;
+        assert_eq!(owner.commit(&capability, &changed, 120), CommitOutcome::Denied(AdmissionDenial::BudgetExceeded));
         changed = request("op-1", "digest-1");
         changed.scope.recipient = "other-recipient".into();
         assert_eq!(owner.commit(&capability, &changed, 120), CommitOutcome::Denied(AdmissionDenial::ScopeMismatch));
