@@ -3,20 +3,20 @@
 // Commercial licensing: see COMMERCIAL_LICENSE.md at repository root
 //! Legacy HyperFeel gradient submission boundary. Submission is fail-closed pending real proof verification and secure aggregation.
 
-use hdk::prelude::*;
 use federated_learning_integrity::*;
+use hdk::prelude::*;
 
 use sha2::Digest;
 
 use mycelix_sdk::hyperfeel::HV16_BYTES;
 use mycelix_sdk::matl::ProofOfGradientQuality;
 
-use crate::config::*;
+use super::ensure_path;
 use crate::auth::*;
-use crate::signals::Signal;
+use crate::config::*;
 use crate::detection::*;
 use crate::pipeline::get_or_create_reputation;
-use super::ensure_path;
+use crate::signals::Signal;
 
 /// Legacy input shape. This endpoint rejects submissions until real proof verification and secure aggregation are integrated.
 #[derive(Serialize, Deserialize, Debug)]
@@ -65,7 +65,9 @@ pub struct CompressedGradientResult {
 /// confidentiality. It is retained for API compatibility and rejects before storing
 /// participant updates in the public DHT.
 #[hdk_extern]
-pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> ExternResult<CompressedGradientResult> {
+pub fn submit_compressed_gradient(
+    input: SubmitCompressedGradientInput,
+) -> ExternResult<CompressedGradientResult> {
     // F-01: Validate node_id
     validate_node_id(&input.node_id)?;
 
@@ -86,9 +88,11 @@ pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> Exter
 
     // Validate hypervector size
     if input.hypervector.len() != HV16_BYTES {
-        return Err(wasm_error!(WasmErrorInner::Guest(
-            format!("Invalid hypervector size: expected {} bytes, got {}", HV16_BYTES, input.hypervector.len())
-        )));
+        return Err(wasm_error!(WasmErrorInner::Guest(format!(
+            "Invalid hypervector size: expected {} bytes, got {}",
+            HV16_BYTES,
+            input.hypervector.len()
+        ))));
     }
 
     // Fail closed: the legacy envelope is not cryptographic proof verification.
@@ -146,12 +150,10 @@ pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> Exter
         )?;
 
         // REJECT: Do not store the gradient
-        return Err(wasm_error!(WasmErrorInner::Guest(
-            format!(
-                "Byzantine gradient detected and rejected: node={}, round={}, confidence={:.2}, proof_valid={}",
-                input.node_id, input.round, combined_confidence, proof_verified
-            )
-        )));
+        return Err(wasm_error!(WasmErrorInner::Guest(format!(
+            "Byzantine gradient detected and rejected: node={}, round={}, confidence={:.2}, proof_valid={}",
+            input.node_id, input.round, combined_confidence, proof_verified
+        ))));
     }
 
     // ==========================================================================
@@ -162,8 +164,8 @@ pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> Exter
     let pogq_ts = sys_time()?.0 as u64 / 1_000_000;
     let pogq = ProofOfGradientQuality::with_timestamp(
         input.quality_score as f64,
-        0.9,  // Default consistency (would come from temporal tracking)
-        0.1,  // Default entropy
+        0.9, // Default consistency (would come from temporal tracking)
+        0.1, // Default entropy
         pogq_ts,
     );
     let reputation = get_or_create_reputation(&input.node_id)?;
@@ -262,14 +264,14 @@ pub(crate) fn verify_gradient_commitment(
 const MAX_HOLOCHAIN_LINK_TAG_BYTES: usize = 1_000;
 
 fn hypervector_link_tag_size(node_id: &str, hypervector_size: usize) -> usize {
-    node_id.as_bytes().len().saturating_add(1).saturating_add(hypervector_size)
+    node_id
+        .as_bytes()
+        .len()
+        .saturating_add(1)
+        .saturating_add(hypervector_size)
 }
 
-pub(crate) fn store_hypervector(
-    node_id: &str,
-    round: u32,
-    hypervector: &[u8],
-) -> ExternResult<()> {
+pub(crate) fn store_hypervector(node_id: &str, round: u32, hypervector: &[u8]) -> ExternResult<()> {
     let tag_size = hypervector_link_tag_size(node_id, hypervector.len());
     if tag_size > MAX_HOLOCHAIN_LINK_TAG_BYTES {
         return Err(wasm_error!(WasmErrorInner::Guest(format!(
@@ -339,7 +341,13 @@ pub fn aggregate_round_hypervectors(round: u32) -> ExternResult<Vec<u8>> {
             let mask = 1u8 << (7 - bit_idx);
             let ones: usize = hypervectors
                 .iter()
-                .map(|(_, hv)| if hv.get(byte_idx).map_or(false, |&b| b & mask != 0) { 1 } else { 0 })
+                .map(|(_, hv)| {
+                    if hv.get(byte_idx).map_or(false, |&b| b & mask != 0) {
+                        1
+                    } else {
+                        0
+                    }
+                })
                 .sum();
 
             if ones > threshold {
@@ -371,7 +379,8 @@ pub fn get_agent_semantic_resonance(round: u32) -> ExternResult<f64> {
     }
 
     // Find the agent's HV
-    let agent_hv = all_hvs.iter()
+    let agent_hv = all_hvs
+        .iter()
         .find(|(id, _)| id == &agent_id)
         .map(|(_, hv)| hv.clone());
 
@@ -385,7 +394,8 @@ pub fn get_agent_semantic_resonance(round: u32) -> ExternResult<f64> {
 
     // Hamming similarity: matching bits / total bits
     let total_bits = (HV16_BYTES * 8) as f64;
-    let matching_bits: u32 = agent_hv.iter()
+    let matching_bits: u32 = agent_hv
+        .iter()
         .zip(community_hv.iter())
         .map(|(a, b)| (!(a ^ b)).count_ones())
         .sum();
@@ -396,7 +406,6 @@ pub fn get_agent_semantic_resonance(round: u32) -> ExternResult<f64> {
     let normalized = ((similarity - 0.5) * 2.0).clamp(0.0, 1.0);
     Ok(normalized)
 }
-
 
 #[cfg(test)]
 mod fl_security_regression_tests {
