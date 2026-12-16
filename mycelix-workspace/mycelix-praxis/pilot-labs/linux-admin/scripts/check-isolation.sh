@@ -22,7 +22,8 @@ expect_json restrictNetwork true
 expect_json diskImage null
 expect_json mountHostNixStore false
 expect_json useNixStoreImage true
-expect_json writableStore false
+expect_json writableStore true
+expect_json writableStoreUseTmpfs true
 expect_json sharedDirectories '{}'
 expect_json forwardPorts '[]'
 expect_json qemu.networkingOptions '["-nic none"]'
