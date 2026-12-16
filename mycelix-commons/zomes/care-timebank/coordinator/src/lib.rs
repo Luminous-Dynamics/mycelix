@@ -338,10 +338,7 @@ pub fn check_exchange_proposal_standing(
 
 /// True only when the exact target action is included in the queried valid
 /// activity, not merely when some unrelated valid activity is present.
-fn activity_contains_action(
-    valid_activity: &[(u32, ActionHash)],
-    target: &ActionHash,
-) -> bool {
+fn activity_contains_action(valid_activity: &[(u32, ActionHash)], target: &ActionHash) -> bool {
     valid_activity
         .iter()
         .any(|(_, action_hash)| action_hash == target)
@@ -1180,6 +1177,4 @@ mod tests {
         assert!(!activity_contains_action(&[(1, unrelated)], &target));
         assert!(!activity_contains_action(&[], &target));
     }
-
-
 }
