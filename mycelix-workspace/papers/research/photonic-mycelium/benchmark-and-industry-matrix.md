@@ -249,3 +249,18 @@ Vendor SDK references:
 For any hardware trial, capture the actual SDK version, camera plugin, firmware, bias snapshot, ROI and event-processing settings. Preserve the raw device recording before transforms. For every processed stream, record the exact filter/algorithm chain and configuration digest. Vendor intrinsics/extrinsics output may qualify geometry but must not be silently treated as proof of per-pixel contrast thresholds, refractory response, low-pass dynamics, modulator timing, Mueller physicality or absolute intensity scale.
 
 The strongest path is a compatibility layer that ingests vendor raw events and calibration outputs, wraps them in Mycelix evidence receipts, and evaluates independent Symtropy sensor/optical models. The initial Rust contracts are the first evidence boundary, not a replacement for the Metavision SDK.
+
+## E95 — per-pixel calibration adequacy
+
+E95 prevents pooled calibration statistics from hiding weak pixels or polarity-
+specific failure. Each requested ROI must have exactly one held-out quality
+record per pixel. ON and OFF sample counts, maximum normalized residual and
+empirical interval coverage are each checked separately. Missing, duplicated or
+unexpected pixels reject the request. A single failed pixel/polarity rejects
+the full ROI under this policy; the caller may propose a smaller explicitly
+re-scoped ROI as a new measurement request, not silently omit failures.
+
+The Rust contract implements the acceptance predicate, while the raw standard
+capture, residual and coverage computation remain in the measurement pipeline
+and must be independently verified. Ten E95 tests are authored and await
+focused CI; the earlier 65-test package run passed.
