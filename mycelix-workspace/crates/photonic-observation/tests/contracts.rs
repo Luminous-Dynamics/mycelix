@@ -962,7 +962,6 @@ fn time_uniform_sampler_rejects_non_monotonic_timestamps() {
     assert_eq!(uniform_frame_sample_indices_by_time(&trace, 2), None);
 }
 
-
 #[test]
 fn calibration_profile_rejects_manifest_digest_mismatch() {
     let mut acquisition = acquisition_using_profile();
