@@ -1,8 +1,8 @@
 {
   "catalogue": "PLSAC Constraint-First Care Matching",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "created": "2026-12-16",
-  "purpose": "Machine-readable adversarial scenario inventory for constraint-first, person-led care candidate assessment.",
+  "purpose": "Machine-readable adversarial scenario inventory for constraint-first, person-led care candidate assessment and immutable listing lifecycle.",
   "interpretation": {
     "implemented_screening": "Expected semantics represented in the additive Rust assessment API and its unit tests. Does not imply end-to-end integration or production safety.",
     "planned": "Scenario requires future structured data, credential, consent, privacy, multi-party, accessibility, or integration work.",
@@ -368,6 +368,34 @@
       "expected_disposition": "not_evaluated",
       "expected_reason": "FailClosedForMandatoryCredential",
       "release_gate": false
+    },
+    {
+      "id": "PLSAC-MATCH-041",
+      "title": "Provider reposts inactive offer but previous active offer remains indexed",
+      "family": "listing_lifecycle",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "AppendOnlyOfferWithdrawalAndFreshness",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-042",
+      "title": "Requester reposts closed request but previous open request remains indexed",
+      "family": "listing_lifecycle",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "AppendOnlyRequestClosureAndFreshness",
+      "release_gate": true
+    },
+    {
+      "id": "PLSAC-MATCH-043",
+      "title": "Offline peer evaluates a listing after publication lease expiry",
+      "family": "resilience",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "BoundedFreshnessAndFailClosedPartition",
+      "release_gate": true
     }
-  ]
+  ],
+  "updated": "2026-12-16"
 }
