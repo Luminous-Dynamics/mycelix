@@ -1,8 +1,9 @@
 use photonic_observation::{
     CalibrationState, ClockState, EventRecord, IdealThresholds, LineageError, LogIntensitySample,
-    NoEventAssessment, NoEventRejection, ObservationWindow, Polarity, SensorState,
-    ThresholdClassification, ThresholdError, TimestampBin, TimestampError, TimestampRelation,
-    TransportEvidence, VirtualEventError, validate_predecessor, virtual_eventize,
+    NoEventAssessment, NoEventRejection, ObservationWindow, Polarity, RateMatchConfig,
+    RateMatchError, SensorState, ThresholdClassification, ThresholdError, TimestampBin,
+    TimestampError, TimestampRelation, TransportEvidence, VirtualEventError,
+    compare_rate_matched, uniform_frame_sample_indices, validate_predecessor, virtual_eventize,
 };
 
 fn complete_empty_window() -> ObservationWindow {
@@ -574,5 +575,149 @@ fn virtual_eventization_rejects_unresolved_multiple_crossings() {
     assert_eq!(
         virtual_eventize(&trace, IdealThresholds::new(0.2, 0.3).unwrap()),
         Err(VirtualEventError::UnresolvedMultipleCrossings { sample_index: 1 })
+    );
+}
+
+
+fn benchmark_trace() -> [LogIntensitySample; 9] {
+    [
+        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 1, log_intensity: 0.1 },
+        LogIntensitySample { timestamp_ns: 2, log_intensity: 0.2 },
+        LogIntensitySample { timestamp_ns: 3, log_intensity: 0.15 },
+        LogIntensitySample { timestamp_ns: 4, log_intensity: 0.1 },
+        LogIntensitySample { timestamp_ns: 5, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 6, log_intensity: -0.05 },
+        LogIntensitySample { timestamp_ns: 7, log_intensity: -0.1 },
+        LogIntensitySample { timestamp_ns: 8, log_intensity: -0.1 },
+    ]
+}
+
+#[test]
+fn uniform_frame_sampler_includes_endpoints_without_duplicate_updates() {
+    assert_eq!(
+        uniform_frame_sample_indices(9, 3),
+        Some(vec![0, 4, 8])
+    );
+    assert_eq!(uniform_frame_sample_indices(9, 1), Some(vec![0]));
+    assert_eq!(uniform_frame_sample_indices(9, 0), None);
+    assert_eq!(uniform_frame_sample_indices(2, 3), None);
+    assert_eq!(uniform_frame_sample_indices(0, 1), None);
+}
+
+#[test]
+fn rate_matched_comparison_equalizes_update_count_and_reports_bytes_separately() {
+    let comparison = compare_rate_matched(
+        &benchmark_trace(),
+        IdealThresholds::new(0.2, 0.3).unwrap(),
+        RateMatchConfig {
+            event_anchor_record_bytes: 8,
+            event_record_bytes: 6,
+            frame_record_bytes: 4,
+        },
+    )
+    .unwrap();
+
+    assert_eq!(comparison.event_update_count, 3);
+    assert_eq!(comparison.frame_update_count, 3);
+    assert_eq!(comparison.frame_sample_indices, vec![0, 4, 8]);
+    assert_eq!(comparison.eventization.events.len(), 2);
+    assert_eq!(comparison.event_encoded_bytes, 20);
+    assert_eq!(comparison.frame_encoded_bytes, 12);
+    assert_eq!(comparison.source_duration_ns, Some(8));
+    assert_eq!(comparison.event_activity_fraction, Some(0.25));
+    assert!(comparison.event_rmse.is_finite());
+    assert!(comparison.frame_rmse.is_finite());
+    assert_eq!(comparison.event_rate_hz, Some(250_000_000.0));
+    assert_eq!(comparison.frame_update_rate_hz, Some(250_000_000.0));
+}
+
+#[test]
+fn rate_matched_comparison_rejects_zero_record_sizes() {
+    let trace = benchmark_trace();
+    let thresholds = IdealThresholds::new(0.2, 0.3).unwrap();
+
+    assert_eq!(
+        compare_rate_matched(
+            &trace,
+            thresholds,
+            RateMatchConfig {
+                event_anchor_record_bytes: 0,
+                event_record_bytes: 6,
+                frame_record_bytes: 4,
+            }
+        ),
+        Err(RateMatchError::ZeroEventAnchorRecordBytes)
+    );
+    assert_eq!(
+        compare_rate_matched(
+            &trace,
+            thresholds,
+            RateMatchConfig {
+                event_anchor_record_bytes: 8,
+                event_record_bytes: 0,
+                frame_record_bytes: 4,
+            }
+        ),
+        Err(RateMatchError::ZeroEventRecordBytes)
+    );
+    assert_eq!(
+        compare_rate_matched(
+            &trace,
+            thresholds,
+            RateMatchConfig {
+                event_anchor_record_bytes: 8,
+                event_record_bytes: 6,
+                frame_record_bytes: 0,
+            }
+        ),
+        Err(RateMatchError::ZeroFrameRecordBytes)
+    );
+}
+
+#[test]
+fn rate_matched_comparison_preserves_undefined_rate_for_single_sample() {
+    let trace = [LogIntensitySample {
+        timestamp_ns: 42,
+        log_intensity: 0.25,
+    }];
+    let comparison = compare_rate_matched(
+        &trace,
+        IdealThresholds::new(0.2, 0.3).unwrap(),
+        RateMatchConfig {
+            event_anchor_record_bytes: 8,
+            event_record_bytes: 6,
+            frame_record_bytes: 4,
+        },
+    )
+    .unwrap();
+
+    assert_eq!(comparison.event_update_count, 1);
+    assert_eq!(comparison.frame_update_count, 1);
+    assert_eq!(comparison.source_duration_ns, None);
+    assert_eq!(comparison.event_rate_hz, None);
+    assert_eq!(comparison.frame_update_rate_hz, None);
+    assert_eq!(comparison.event_activity_fraction, None);
+}
+
+#[test]
+fn rate_matched_comparison_rejects_unresolved_virtual_crossings() {
+    let trace = [
+        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
+        LogIntensitySample { timestamp_ns: 10, log_intensity: 0.5 },
+    ];
+    assert_eq!(
+        compare_rate_matched(
+            &trace,
+            IdealThresholds::new(0.2, 0.3).unwrap(),
+            RateMatchConfig {
+                event_anchor_record_bytes: 8,
+                event_record_bytes: 6,
+                frame_record_bytes: 4,
+            },
+        ),
+        Err(RateMatchError::Eventization(
+            VirtualEventError::UnresolvedMultipleCrossings { sample_index: 1 }
+        ))
     );
 }
