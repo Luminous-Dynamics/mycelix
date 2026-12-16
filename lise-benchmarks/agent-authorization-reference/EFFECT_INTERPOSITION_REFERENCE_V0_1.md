@@ -59,3 +59,12 @@ Passing this reference suite demonstrates only the declared in-process model.
 It does not establish production security, cryptographic authority, durable or
 distributed one-shot consumption, complete effect-route mediation, provider-side
 completion, independent real-world observation or SOTA superiority.
+
+
+## Permission-set benchmark alignment
+
+The companion [permission-set metrics crosswalk](PERMISSION_SET_METRICS_V0_1.md)
+uses granted (G), authorized (A), needed (N) and exercised (X) effect sets to
+separate latent over-grant, actual overreach, over-use, under-grant and
+mediation bypass. This extends the evaluation plan without changing the
+resource-owner model or duplicating Xenia #505.
