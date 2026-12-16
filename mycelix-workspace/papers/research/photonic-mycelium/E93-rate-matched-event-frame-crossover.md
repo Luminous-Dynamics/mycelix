@@ -154,14 +154,42 @@ The MMPD-Bench Hugging Face dataset card lists CC BY-NC 4.0. Treat that as non-c
 
 Event Ellipsometer code/source rights and the licenses for its public recordings remain separate questions; do not infer source-code permission from a dataset record or a paper link.
 
+
+## Initial executable oracle
+
+A deterministic scalar-trace prototype is now implemented in the Rust
+photonic-observation package:
+
+- Virtual-eventizes a high-rate log-intensity trace while retaining an absolute
+  anchor and interval-valued event times.
+- Selects uniformly spaced frame samples with the same total number of updates
+  as the event stream (anchor plus events).
+- Reconstructs both traces using zero-order hold and reports log-intensity RMSE.
+- Reports update counts, trace event/frame-update rates, a trace-specific event
+  activity fraction and encoded byte totals from explicit caller-supplied record
+  sizes.
+
+This makes the first E93 algorithmic comparison executable without waiting for
+hardware. It is intentionally a scalar ideal oracle: the record sizes are not a
+measured camera transport format, and no refractory, low-pass, sensor-noise,
+packet, photon, power or energy model is included. Matched update count,
+matched encoded bytes and matched physical cost remain three different
+comparisons. The prototype only directly implements the first.
+
+The package has 43 authored deterministic tests. The original 38-case interval
+and virtual-eventization state passed focused CI:
+https://github.com/Luminous-Dynamics/mycelix/actions/runs/49762285274
+The five new rate-match tests await a fresh focused run. No E93 accuracy,
+crossover, energy or hardware result is claimed by adding this oracle.
+
 ## 10. Current status and next steps
 
-This document is a benchmark design, not an experiment result. The immediate implementation sequence is:
-1. Interval-aware event timestamp and lineage contracts.
-2. Deterministic virtual-eventization oracle on synthetic log-intensity traces.
-3. Matched-update and matched-byte benchmark harness.
-4. Frozen held-out split/receipt schema.
-5. Public baseline reproduction and data-rights check.
-6. Physical calibration and hardware-in-the-loop campaign.
+This document is a benchmark protocol plus an initial scalar virtual-comparison oracle, not an experiment result. The interval-aware timestamp/lineage contract, ideal virtual-eventizer and equal-update event/frame comparator are now implemented in Rust. The next implementation sequence is:
+1. Version the wire-record layout and count real packet headers, batching, retries and spatial coordinates.
+2. Add sensor-profile transfer functions (per-pixel ON/OFF thresholds, first-order low-pass response, refractory and saturation) with explicit evidence class.
+3. Add matched-byte frame and event selection, without confusing it with matched update count.
+4. Freeze held-out specimen/device/session split and evidence-receipt schema.
+5. Reproduce the public Event Ellipsometer baseline and MMPD-Bench's aligned static decomposition task, respecting their separate data/code licenses.
+6. Run physical calibration and hardware-in-the-loop acquisition before claiming latency, energy or crossover.
 
 No event/frame crossover threshold, accuracy improvement, energy saving or hardware qualification is claimed yet.
