@@ -143,7 +143,7 @@
       restrictNetwork = true;
       forwardPorts = [ ];
 
-      guestAgent.enable = false;
+      qemu.guestAgent.enable = false;
     };
   };
 }
