@@ -11,7 +11,13 @@
 
 #![forbid(unsafe_code)]
 
+pub mod calibration;
 pub mod rate_match;
+
+pub use calibration::{
+    AcquisitionContext, CalibrationProfileManifest, CalibrationValidationError,
+    validate_calibration_coverage,
+};
 pub mod virtual_event;
 
 pub use rate_match::{
