@@ -93,3 +93,27 @@ Use signed digests and learner-controlled, purpose-limited disclosure for verifi
 ## Gate
 
 Until CA-001, CA-002 and CA-005 are resolved and verified, the new assurance schemas are design contracts only. The safe operational result is “not yet eligible for high-assurance capability issuance,” not a lower-quality signature or an optimistic verification status.
+
+
+### CA-007 — Shared Mycelix Identity VC verifier is not a drop-in high-assurance verifier
+
+File: \`mycelix-workspace/mycelix-identity/zomes/verifiable_credential/coordinator/src/lib.rs\`  
+Related issue: #6909
+
+The shared Identity VC coordinator is useful prior art for the W3C VC entry model, issuer links, status checks and Ed25519 key operations. It must not yet be treated as the high-assurance Praxis verification boundary.
+
+The current \`AlgorithmId::Ed25519.cryptosuite()\` identifies the proof suite as \`eddsa-rdfc-2022\`. However, \`compute_credential_hash\` constructs a custom sequence from credential ID, issuer DID, subject DID, valid-from, serialized claims and schema ID, then hashes it using BLAKE2b-256. It does not implement the W3C Data Integrity EdDSA v1.0 transformation for \`eddsa-rdfc-2022\`, which requires RDF Dataset Canonicalization and the specified SHA-256 proof-configuration/document hashing process. A matching cryptosuite label does not make a custom hash conformant.
+
+The current hash also omits semantically relevant properties including credential type, validity end, credential status, contexts, full schema reference and proof configuration. The verifier should not treat mutation of those unsigned fields as harmless.
+
+Algorithm dispatch also needs a fail-closed verification state:
+- pure ML-DSA/SLH-DSA branches currently check expected signature length rather than executing cryptographic verification in the coordinator;
+- the hybrid path verifies the Ed25519 component but leaves the PQC component to off-chain verification;
+- the caller can interpret the returned boolean as full signature success;
+- the returned \`checks_passed\` list is static and can name checks that also appear in the errors list.
+
+A pure structural check or partial hybrid verification must never be reported as full cryptographic verification or satisfy high-assurance credential policy.
+
+**Required boundary:** use a single versioned, interoperable proof-verification implementation across Praxis and Identity. It must bind the complete semantic credential and proof configuration; check the authorized verification method and proof purpose; perform every required algorithm component; verify issuer and assessor authority; and check current credential status. Model full verification, partial verification, unsupported suites, invalid proofs, unknown authority, unknown status and operational errors as distinct outcomes. Only a fully verified result with satisfied authority, time and status policy can proceed to high-assurance capability adjudication.
+
+Do not reuse the Identity verifier as-is, weaken Praxis's fail-closed verifier, or label a custom payload hash as W3C Data Integrity.

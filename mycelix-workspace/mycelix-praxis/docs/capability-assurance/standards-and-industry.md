@@ -23,7 +23,7 @@ References:
 - https://www.w3.org/TR/vc-data-model/
 - https://www.w3.org/standards/history/vc-data-model-2.1/
 
-Use a W3C-supported securing mechanism such as an appropriate Data Integrity or JOSE/COSE suite. The choice must be explicit, versioned and tested. A custom delimiter-concatenated signature payload is not a substitute for a defined VC securing mechanism.
+Use a W3C-supported securing mechanism such as an appropriate Data Integrity or JOSE/COSE suite. The choice must be explicit, versioned and tested. For example, W3C Data Integrity EdDSA Cryptosuites v1.0 defines `eddsa-rdfc-2022` using RDF Dataset Canonicalization and the specified SHA-256 proof-configuration/document hashing process. The EdDSA Cryptosuites v1.1 document is still a Working Draft as at 2026-12-16. Do not label a custom selected-field BLAKE2b hash as `eddsa-rdfc-2022`, and do not accept partial or structural-only PQC checks as full verification. A custom delimiter-concatenated signature payload is not a substitute for a defined VC securing mechanism.
 
 ### 1EdTech Open Badges and CLR
 
@@ -80,3 +80,11 @@ Reference:
 ## Positioning
 
 Praxis should not position itself as a replacement for universities, accrediting bodies, testing providers or occupational taxonomies. Its differentiator should be a transparent, portable evidence layer that lets multiple institutions make bounded capability claims under common, inspectable assurance rules.
+
+
+Implementation audit note: the shared Mycelix Identity coordinator currently labels its Ed25519 proof suite \`eddsa-rdfc-2022\` while its \`compute_credential_hash\` function uses a custom selected-field BLAKE2b-256 hash rather than the W3C RDF canonicalization / SHA-256 transformation. It also has partial/structural post-quantum verification paths. See issue #6909 and the Praxis current-state audit CA-007. Do not treat that implementation as proof of W3C cryptosuite interoperability until independently corrected and tested.
+
+W3C normative references:
+- Data Integrity EdDSA Cryptosuites v1.0 Recommendation: https://www.w3.org/TR/2025/REC-vc-di-eddsa-20250515/
+- RDF Dataset Canonicalization Recommendation: https://www.w3.org/TR/2024/REC-rdf-canon-20240521/
+- Data Integrity EdDSA Cryptosuites v1.1 Working Draft (2026-12-15): https://www.w3.org/TR/2026/WD-vc-di-eddsa-1.1-20261215/

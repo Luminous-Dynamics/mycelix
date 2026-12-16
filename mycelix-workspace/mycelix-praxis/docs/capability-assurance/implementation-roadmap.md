@@ -15,10 +15,11 @@
 ## Stage 1 — Correct credential cryptographic binding
 
 Before any high-assurance capability claim is issued:
-- select and document a W3C-compatible securing mechanism;
+- resolve the proof-format and verifier audit across Praxis and Mycelix Identity (issues #6902 and #6909);
+- select and document one W3C-compatible securing mechanism and shared implementation;
 - canonicalize and bind all semantically relevant claims, contract version and evidence-manifest digest;
 - validate issuer/assessor keys and scheme authority at the relevant time;
-- implement signature verification and credential status checks;
+- implement full proof verification and credential status checks through one shared verifier boundary; unsupported or partially verified suites must not report valid;
 - add tampering, field-substitution, replay, key-rotation, expiry, suspension and revocation tests;
 - keep verification fail-closed until all required checks are implemented;
 - do not label proof metadata E3 merely because proof-shaped fields are present.
