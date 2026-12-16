@@ -512,12 +512,14 @@ impl PraxisAttemptReceiptV1 {
     /// Verify this receipt and bind it to a unique EnvironmentRecord
     /// artifact in the capability Evidence Manifest.
     ///
-    /// The caller must separately run EvidenceManifest::validate_against with
-    /// the source assessment contract. Receipt bytes are hashed as stored;
-    /// the manifest's artifact digest must bind those exact bytes.
+    /// The source contract is required so the manifest's semantic bindings are
+    /// checked here rather than left as an easy-to-forget caller obligation.
+    /// Receipt bytes are hashed as stored; the manifest artifact digest must
+    /// bind those exact bytes.
     pub fn verify_against_manifest(
         &self,
         manifest: &EvidenceManifest,
+        contract: &crate::capability_assurance::AssessmentContract,
         receipt_artifact_id: &str,
         receipt_bytes: &[u8],
         expected_key_id: &str,
@@ -536,6 +538,13 @@ impl PraxisAttemptReceiptV1 {
         if manifest.attempt_id != self.attempt_id {
             return Err("attempt receipt ID does not match the evidence manifest".into());
         }
+        if manifest.decision.issued_as_capability_claim {
+            return Err("attempt receipts cannot bypass the capability issuance hold".into());
+        }
+        manifest
+            .validate_against(contract)
+            .map_err(|error| format!("evidence manifest validation failed: {error}"))?;
+
         if manifest.environment.environment_id != self.environment.environment_id
             || manifest.environment.runtime_profile != self.environment.runtime_profile
             || manifest.environment.environment_digest != self.environment.environment_digest_sha256
@@ -548,9 +557,6 @@ impl PraxisAttemptReceiptV1 {
             return Err(
                 "attempt receipt environment binding differs from the evidence manifest".into(),
             );
-        }
-        if manifest.decision.issued_as_capability_claim {
-            return Err("attempt receipts cannot bypass the capability issuance hold".into());
         }
         if self.receipt_status == ReceiptStatus::Invalidated
             && !matches!(
@@ -706,6 +712,12 @@ mod tests {
 
     const EVIDENCE_MANIFEST_JSON: &str =
         include_str!("../../../examples/capability-assurance/evidence-manifest.json");
+    const ASSESSMENT_CONTRACT_JSON: &str =
+        include_str!("../../../examples/capability-assurance/assessment-contract.json");
+
+    fn contract_fixture() -> crate::capability_assurance::AssessmentContract {
+        serde_json::from_str(ASSESSMENT_CONTRACT_JSON).expect("typed assessment contract fixture")
+    }
 
     fn digest(byte: char) -> String {
         format!("sha256:{}", byte.to_string().repeat(64))
@@ -797,6 +809,7 @@ mod tests {
                 captured_at: "2026-12-16T10:05:00Z".into(),
                 description: Some("Host-signed attempt receipt".into()),
             });
+        manifest.evidence_kinds_observed.push(EvidenceKind::EnvironmentRecord);
         manifest
     }
 
@@ -1056,10 +1069,12 @@ mod tests {
     #[test]
     fn signed_receipt_binds_to_exact_evidence_manifest() {
         let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let contract = contract_fixture();
         let manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
         value
             .verify_against_manifest(
                 &manifest,
+                &contract,
                 "attempt-receipt",
                 &receipt_bytes,
                 "pilot-supervisor-key-v1",
@@ -1072,12 +1087,14 @@ mod tests {
     #[test]
     fn manifest_binding_rejects_attempt_id_mismatch() {
         let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let contract = contract_fixture();
         let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
         manifest.attempt_id = "different-attempt".into();
         assert!(
             value
                 .verify_against_manifest(
                     &manifest,
+                    &contract,
                     "attempt-receipt",
                     &receipt_bytes,
                     "pilot-supervisor-key-v1",
@@ -1092,12 +1109,14 @@ mod tests {
     #[test]
     fn manifest_binding_rejects_environment_mismatch() {
         let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let contract = contract_fixture();
         let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
         manifest.environment.runtime_profile.push_str("-altered");
         assert!(
             value
                 .verify_against_manifest(
                     &manifest,
+                    &contract,
                     "attempt-receipt",
                     &receipt_bytes,
                     "pilot-supervisor-key-v1",
@@ -1112,6 +1131,7 @@ mod tests {
     #[test]
     fn manifest_binding_rejects_receipt_byte_digest_mismatch() {
         let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let contract = contract_fixture();
         let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
         let receipt_artifact = manifest
             .artifacts
@@ -1123,6 +1143,7 @@ mod tests {
             value
                 .verify_against_manifest(
                     &manifest,
+                    &contract,
                     "attempt-receipt",
                     &receipt_bytes,
                     "pilot-supervisor-key-v1",
@@ -1137,6 +1158,7 @@ mod tests {
     #[test]
     fn manifest_binding_rejects_non_environment_record_receipt_reference() {
         let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let contract = contract_fixture();
         let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
         let receipt_artifact = manifest
             .artifacts
@@ -1148,6 +1170,7 @@ mod tests {
             value
                 .verify_against_manifest(
                     &manifest,
+                    &contract,
                     "attempt-receipt",
                     &receipt_bytes,
                     "pilot-supervisor-key-v1",
@@ -1162,6 +1185,7 @@ mod tests {
     #[test]
     fn manifest_binding_rejects_duplicate_receipt_reference() {
         let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let contract = contract_fixture();
         let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
         let mut duplicate = manifest
             .artifacts
@@ -1175,6 +1199,7 @@ mod tests {
             value
                 .verify_against_manifest(
                     &manifest,
+                    &contract,
                     "attempt-receipt",
                     &receipt_bytes,
                     "pilot-supervisor-key-v1",
@@ -1207,12 +1232,14 @@ mod tests {
             .sign("pilot-supervisor-key-v1", &signing_key)
             .expect("sign invalidated synthetic receipt");
         let receipt_bytes = serde_json::to_vec(&value).expect("serialize invalidated receipt");
+        let contract = contract_fixture();
         let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
         manifest.decision.outcome = AssessmentOutcome::Demonstrated;
         assert!(
             value
                 .verify_against_manifest(
                     &manifest,
+                    &contract,
                     "attempt-receipt",
                     &receipt_bytes,
                     "pilot-supervisor-key-v1",
@@ -1227,12 +1254,14 @@ mod tests {
     #[test]
     fn manifest_binding_preserves_the_capability_issuance_hold() {
         let (value, signing_key, artifact_bytes, receipt_bytes) = make_signed_receipt();
+        let contract = contract_fixture();
         let mut manifest = manifest_bound_to_receipt(&value, &receipt_bytes);
         manifest.decision.issued_as_capability_claim = true;
         assert!(
             value
                 .verify_against_manifest(
                     &manifest,
+                    &contract,
                     "attempt-receipt",
                     &receipt_bytes,
                     "pilot-supervisor-key-v1",
