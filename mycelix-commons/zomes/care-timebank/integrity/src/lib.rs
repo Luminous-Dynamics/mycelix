@@ -823,7 +823,100 @@ fn validate_create_request(
     Ok(ValidateCallbackResult::Valid)
 }
 
+/// Validate that the exchange references real, correctly-owned listings.
+/// Missing dependencies defer validation; wrong entry types and inconsistent
+/// listing relationships are rejected.
 fn validate_create_exchange(
+    action: Create,
+    exchange: TimeExchange,
+) -> ExternResult<ValidateCallbackResult> {
+    let fields_result = validate_create_exchange_fields(action.clone(), exchange.clone())?;
+    if fields_result != ValidateCallbackResult::Valid {
+        return Ok(fields_result);
+    }
+
+    let offer_record = must_get_valid_record(exchange.offer_id.clone())?;
+    let offer: ServiceOffer = match offer_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+    {
+        Some(offer) => offer,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(
+                "TimeExchange offer_id must reference a ServiceOffer".into(),
+            ));
+        }
+    };
+
+    let request_record = must_get_valid_record(exchange.request_id.clone())?;
+    let request: ServiceRequest = match request_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+    {
+        Some(request) => request,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(
+                "TimeExchange request_id must reference a ServiceRequest".into(),
+            ));
+        }
+    };
+
+    Ok(validate_exchange_listing_binding(&exchange, &offer, &request))
+}
+
+/// Pure cross-record invariants for an exchange and its immutable listings.
+/// This is unit-tested independently of HDI dependency lookup.
+fn validate_exchange_listing_binding(
+    exchange: &TimeExchange,
+    offer: &ServiceOffer,
+    request: &ServiceRequest,
+) -> ValidateCallbackResult {
+    if exchange.provider != offer.provider {
+        return ValidateCallbackResult::Invalid(
+            "TimeExchange provider must match ServiceOffer provider".into(),
+        );
+    }
+    if exchange.recipient != request.requester {
+        return ValidateCallbackResult::Invalid(
+            "TimeExchange recipient must match ServiceRequest requester".into(),
+        );
+    }
+    if exchange.category != offer.category || exchange.category != request.category {
+        return ValidateCallbackResult::Invalid(
+            "TimeExchange category must match both referenced listings".into(),
+        );
+    }
+    if !offer.active {
+        return ValidateCallbackResult::Invalid(
+            "TimeExchange cannot reference an inactive ServiceOffer".into(),
+        );
+    }
+    if !request.open {
+        return ValidateCallbackResult::Invalid(
+            "TimeExchange cannot reference a closed ServiceRequest".into(),
+        );
+    }
+    if exchange.hours > offer.hours_available {
+        return ValidateCallbackResult::Invalid(
+            "TimeExchange hours cannot exceed ServiceOffer capacity".into(),
+        );
+    }
+    if exchange.hours > request.hours_needed {
+        return ValidateCallbackResult::Invalid(
+            "TimeExchange hours cannot exceed ServiceRequest scope".into(),
+        );
+    }
+    if exchange.completed_at < offer.created_at || exchange.completed_at < request.created_at {
+        return ValidateCallbackResult::Invalid(
+            "TimeExchange completion cannot predate either referenced listing".into(),
+        );
+    }
+    ValidateCallbackResult::Valid
+}
+
+fn validate_create_exchange_fields(
     action: Create,
     exchange: TimeExchange,
 ) -> ExternResult<ValidateCallbackResult> {
@@ -1612,11 +1705,158 @@ mod tests {
         }
     }
 
+
+    fn matching_exchange_offer() -> ServiceOffer {
+        ServiceOffer {
+            provider: agent_a(),
+            category: ServiceCategory::Tutoring,
+            title: "Tutoring offer".to_string(),
+            description: "Offer details".to_string(),
+            hours_available: 8.0,
+            availability: "Weekdays".to_string(),
+            location: "North".to_string(),
+            skills_required: vec![],
+            active: true,
+            created_at: Timestamp::from_micros(100),
+            updated_at: Timestamp::from_micros(100),
+        }
+    }
+
+    fn matching_exchange_request() -> ServiceRequest {
+        ServiceRequest {
+            requester: agent_b(),
+            category: ServiceCategory::Tutoring,
+            title: "Tutoring request".to_string(),
+            description: "Request details".to_string(),
+            hours_needed: 6.0,
+            preferred_schedule: "Weekdays".to_string(),
+            location: "North".to_string(),
+            urgency: UrgencyLevel::Medium,
+            open: true,
+            created_at: Timestamp::from_micros(200),
+            updated_at: Timestamp::from_micros(200),
+        }
+    }
+
+    #[test]
+    fn exchange_listing_binding_accepts_matching_parties_category_and_scope() {
+        assert_valid(Ok(validate_exchange_listing_binding(
+            &valid_exchange(),
+            &matching_exchange_offer(),
+            &matching_exchange_request(),
+        )));
+    }
+
+    #[test]
+    fn exchange_listing_binding_rejects_wrong_offer_provider() {
+        let mut offer = matching_exchange_offer();
+        offer.provider = AgentPubKey::from_raw_36(vec![3u8; 36]);
+        assert_invalid(
+            Ok(validate_exchange_listing_binding(
+                &valid_exchange(),
+                &offer,
+                &matching_exchange_request(),
+            )),
+            "provider must match ServiceOffer provider",
+        );
+    }
+
+    #[test]
+    fn exchange_listing_binding_rejects_wrong_request_recipient() {
+        let mut request = matching_exchange_request();
+        request.requester = AgentPubKey::from_raw_36(vec![3u8; 36]);
+        assert_invalid(
+            Ok(validate_exchange_listing_binding(
+                &valid_exchange(),
+                &matching_exchange_offer(),
+                &request,
+            )),
+            "recipient must match ServiceRequest requester",
+        );
+    }
+
+    #[test]
+    fn exchange_listing_binding_rejects_category_mismatch() {
+        let mut request = matching_exchange_request();
+        request.category = ServiceCategory::Childcare;
+        assert_invalid(
+            Ok(validate_exchange_listing_binding(
+                &valid_exchange(),
+                &matching_exchange_offer(),
+                &request,
+            )),
+            "category must match both referenced listings",
+        );
+    }
+
+    #[test]
+    fn exchange_listing_binding_rejects_inactive_or_closed_listings() {
+        let mut offer = matching_exchange_offer();
+        offer.active = false;
+        assert_invalid(
+            Ok(validate_exchange_listing_binding(
+                &valid_exchange(),
+                &offer,
+                &matching_exchange_request(),
+            )),
+            "inactive ServiceOffer",
+        );
+
+        let mut request = matching_exchange_request();
+        request.open = false;
+        assert_invalid(
+            Ok(validate_exchange_listing_binding(
+                &valid_exchange(),
+                &matching_exchange_offer(),
+                &request,
+            )),
+            "closed ServiceRequest",
+        );
+    }
+
+    #[test]
+    fn exchange_listing_binding_rejects_hours_beyond_offer_or_request() {
+        let mut exchange = valid_exchange();
+        exchange.hours = 9.0;
+        assert_invalid(
+            Ok(validate_exchange_listing_binding(
+                &exchange,
+                &matching_exchange_offer(),
+                &matching_exchange_request(),
+            )),
+            "exceed ServiceOffer capacity",
+        );
+
+        exchange.hours = 7.0;
+        assert_invalid(
+            Ok(validate_exchange_listing_binding(
+                &exchange,
+                &matching_exchange_offer(),
+                &matching_exchange_request(),
+            )),
+            "exceed ServiceRequest scope",
+        );
+    }
+
+    #[test]
+    fn exchange_listing_binding_rejects_completion_before_listing_creation() {
+        let mut exchange = valid_exchange();
+        exchange.completed_at = Timestamp::from_micros(150);
+        assert_invalid(
+            Ok(validate_exchange_listing_binding(
+                &exchange,
+                &matching_exchange_offer(),
+                &matching_exchange_request(),
+            )),
+            "cannot predate either referenced listing",
+        );
+    }
+
     // ── validate_create_exchange tests ──────────────────────────────────
 
     #[test]
     fn create_exchange_valid() {
-        assert_valid(validate_create_exchange(fake_create(), valid_exchange()));
+        assert_valid(validate_create_exchange_fields(fake_create(), valid_exchange()));
     }
 
     #[test]
@@ -1624,7 +1864,7 @@ mod tests {
         let mut e = valid_exchange();
         e.rating_provider = None;
         e.rating_recipient = None;
-        assert_valid(validate_create_exchange(fake_create(), e));
+        assert_valid(validate_create_exchange_fields(fake_create(), e));
     }
 
     #[test]
@@ -1632,7 +1872,7 @@ mod tests {
         let mut e = valid_exchange();
         e.hours = 0.0;
         assert_invalid(
-            validate_create_exchange(fake_create(), e),
+            validate_create_exchange_fields(fake_create(), e),
             "Exchange hours must be positive",
         );
     }
@@ -1642,7 +1882,7 @@ mod tests {
         let mut e = valid_exchange();
         e.hours = -2.0;
         assert_invalid(
-            validate_create_exchange(fake_create(), e),
+            validate_create_exchange_fields(fake_create(), e),
             "Exchange hours must be positive",
         );
     }
@@ -1652,7 +1892,7 @@ mod tests {
         let mut e = valid_exchange();
         e.hours = 168.5;
         assert_invalid(
-            validate_create_exchange(fake_create(), e),
+            validate_create_exchange_fields(fake_create(), e),
             "Exchange hours cannot exceed 168",
         );
     }
@@ -1661,7 +1901,7 @@ mod tests {
     fn create_exchange_hours_at_max_boundary() {
         let mut e = valid_exchange();
         e.hours = 168.0;
-        assert_valid(validate_create_exchange(fake_create(), e));
+        assert_valid(validate_create_exchange_fields(fake_create(), e));
     }
 
     #[test]
@@ -1669,7 +1909,7 @@ mod tests {
         let mut e = valid_exchange();
         e.recipient = e.provider.clone();
         assert_invalid(
-            validate_create_exchange(fake_create(), e),
+            validate_create_exchange_fields(fake_create(), e),
             "Provider and recipient cannot be the same agent",
         );
     }
@@ -1680,7 +1920,7 @@ mod tests {
         let mut e = valid_exchange();
         e.rating_provider = Some(3);
         assert_invalid(
-            validate_create_exchange(fake_create(), e),
+            validate_create_exchange_fields(fake_create(), e),
             "New exchanges cannot have ratings set",
         );
     }
@@ -1690,7 +1930,7 @@ mod tests {
         let mut e = valid_exchange();
         e.rating_recipient = Some(3);
         assert_invalid(
-            validate_create_exchange(fake_create(), e),
+            validate_create_exchange_fields(fake_create(), e),
             "New exchanges cannot have ratings set",
         );
     }
@@ -1699,7 +1939,7 @@ mod tests {
     fn create_exchange_empty_notes_ok() {
         let mut e = valid_exchange();
         e.notes = String::new();
-        assert_valid(validate_create_exchange(fake_create(), e));
+        assert_valid(validate_create_exchange_fields(fake_create(), e));
     }
 
     // ── validate_create_credit tests ────────────────────────────────────
@@ -1972,7 +2212,7 @@ mod tests {
     fn create_exchange_notes_at_max_length() {
         let mut e = valid_exchange();
         e.notes = "n".repeat(4096);
-        assert_valid(validate_create_exchange(fake_create(), e));
+        assert_valid(validate_create_exchange_fields(fake_create(), e));
     }
 
     #[test]
@@ -1980,7 +2220,7 @@ mod tests {
         let mut e = valid_exchange();
         e.notes = "n".repeat(4097);
         assert_invalid(
-            validate_create_exchange(fake_create(), e),
+            validate_create_exchange_fields(fake_create(), e),
             "Notes must be 4096 characters or fewer",
         );
     }
@@ -2141,7 +2381,7 @@ mod tests {
     fn create_exchange_other_category_at_limit() {
         let mut e = valid_exchange();
         e.category = ServiceCategory::Other("a".repeat(128));
-        assert_valid(validate_create_exchange(fake_create(), e));
+        assert_valid(validate_create_exchange_fields(fake_create(), e));
     }
 
     #[test]
@@ -2149,7 +2389,7 @@ mod tests {
         let mut e = valid_exchange();
         e.category = ServiceCategory::Other("a".repeat(129));
         assert_invalid(
-            validate_create_exchange(fake_create(), e),
+            validate_create_exchange_fields(fake_create(), e),
             "Custom service category label must be 128 characters or fewer",
         );
     }
@@ -2159,7 +2399,7 @@ mod tests {
         let mut e = valid_exchange();
         e.category = ServiceCategory::Other("".to_string());
         assert_invalid(
-            validate_create_exchange(fake_create(), e),
+            validate_create_exchange_fields(fake_create(), e),
             "Custom service category label cannot be empty",
         );
     }
