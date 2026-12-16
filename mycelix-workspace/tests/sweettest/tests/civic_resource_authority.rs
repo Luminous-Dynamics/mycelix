@@ -15,7 +15,7 @@ mod harness;
 
 use harness::{DnaPaths, TestAgent, setup_test_agents_from_roles};
 use holochain::prelude::*;
-use holochain::sweettest::{await_consistency};
+use holochain::sweettest::await_consistency;
 use serial_test::serial;
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -217,8 +217,9 @@ async fn provider_fulfillment_is_peer_visible_without_rewriting_request_author()
             .await;
     }
 
-    // Reciprocal test-only attestations raise the community-derived dimensions
-    // enough to exercise the Civic proposal gate. They deliberately use
+    // Reciprocal test-only attestations are intended to raise community-derived
+    // dimensions. The real Civic proposal gate is verified by the positive
+    // control below; the test does not assume bootstrap succeeded. They use
     // synthetic proof bytes; cryptographic proof validity is out of scope and
     // explicitly tracked by #6935.
     issue_synthetic_peer_attestation(requester, provider, 0xA1).await;
