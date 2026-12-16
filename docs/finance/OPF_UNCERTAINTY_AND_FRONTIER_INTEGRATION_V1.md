@@ -48,7 +48,7 @@ OPF keeps three classes separate.
 
 ### 4.1 Parameter uncertainty
 
-The current Python reference provides a dependency-light shifted-Halton Gaussian-copula design and an optional SciPy scrambled-Sobol Gaussian-copula backend (power-of-two draw counts). Both use the same declared marginal and latent-dependence contract. The sampling receipt records:
+The current Python reference provides a dependency-light shifted-Halton Gaussian-copula design and an optional SciPy scrambled-Sobol Gaussian-copula backend (power-of-two draw counts). Both use the same declared marginal and latent-dependence contract. In a finite OPF synthetic stress suite (32 conditions spanning 4/16 dimensions and smooth/discontinuous integrands, 24 replications per condition), scrambled Sobol had lower RMSE in all tested conditions; this is a narrow numerical-method result, not a universal sampler or economic-model superiority claim. Keep both backends and continue broader challenge testing. The sampling receipt records:
 - parameter IDs and full marginal specifications;
 - unit, evidence status, source references and explicit assumptions;
 - latent correlation matrix and the interpretation that it is a Gaussian-copula latent correlation, not generally the transformed marginal Pearson correlation;
