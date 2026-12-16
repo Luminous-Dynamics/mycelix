@@ -149,9 +149,8 @@ pub fn assess_offer_for_request(
             "Invalid request entry".into()
         )))?;
 
-    let offer_record = get(input.offer_hash, GetOptions::default())?.ok_or(wasm_error!(
-        WasmErrorInner::Guest("Offer not found".into()),
-    ))?;
+    let offer_record = get(input.offer_hash, GetOptions::default())?
+        .ok_or(wasm_error!(WasmErrorInner::Guest("Offer not found".into()),))?;
     let offer: ServiceOffer = offer_record
         .entry()
         .to_app_option()
@@ -1297,9 +1296,11 @@ mod tests {
             CandidateDisposition::RequiresHumanReview
         );
         assert!((result.capacity_shortfall_hours - 2.0).abs() < f32::EPSILON);
-        assert!(result.review_requirements.contains(
-            &CandidateReviewRequirement::CapacityShortfallAcceptance
-        ));
+        assert!(
+            result
+                .review_requirements
+                .contains(&CandidateReviewRequirement::CapacityShortfallAcceptance)
+        );
     }
 
     #[test]
