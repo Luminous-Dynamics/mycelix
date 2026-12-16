@@ -89,6 +89,8 @@ Adjudication reports a performance outcome separately from issuance readiness. I
 
 The module always returns `credential_issuance_permitted: false`. Proof verification, issuer/assessor authority verification, credential status checking and a production issuer adapter remain external blockers. The Rust code is a native library boundary and is not yet wired into the Holochain zomes or production issuance path.
 
+A separate `crates/praxis-core/src/attempt_receipt.rs` module defines a host-supervisor-signed attempt receipt. It validates the fixed offline-pilot launch policy, strict lifecycle ordering, attempt nonce, event digest chain, producer/capture-method pairs and artifact references; it can recompute artifact SHA-256 from supplied bytes and verify Ed25519 signatures against a caller-supplied trusted key. Its JSON schema is checked in CI and its native tests cover replay, tampering, chain, policy and launch-topology negative controls. This authenticates a bounded receipt payload under a selected key; it does not create the host supervisor, attest the guest kernel, prove candidate authorship, establish supervisor authority or change the issuance hold. See `host-observation-protocol.md` for the implementation boundary and remaining work.
+
 The repository's existing credential coordinator deliberately fails verification closed because signature and revocation verification are incomplete. Do not treat existing credentials or this draft as high-assurance capability certifications until the blockers in current-state-audit.md are resolved.
 
 ## Contents
@@ -103,4 +105,4 @@ The repository's existing credential coordinator deliberately fails verification
 - Positive and negative fixtures: examples/capability-assurance/
 - Native Rust contract and adjudicator: crates/praxis-core/src/capability_assurance.rs
 - Local Python schema/fixture cross-check: scripts/validate_capability_assurance.py
-- Host observation and attempt receipt boundaries: host-observation-protocol.md (design only)
+- Host observation and attempt receipts: host-observation-protocol.md (receipt schema and native Rust verifier implemented; host capture supervisor and production QEMU launch verification remain outstanding)
