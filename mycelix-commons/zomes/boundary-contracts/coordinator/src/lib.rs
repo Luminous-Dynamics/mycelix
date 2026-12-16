@@ -225,7 +225,7 @@ pub fn sign_contract(contract_hash: ActionHash) -> ExternResult<Record> {
         WasmErrorInner::Guest("Contract not found".into())
     ))?;
 
-    let contract: BoundaryContract = record
+    let mut contract: BoundaryContract = record
         .entry()
         .to_app_option()
         .map_err(|e| wasm_error!(WasmErrorInner::Guest(format!("Deserialize: {e}"))))?
@@ -466,7 +466,7 @@ pub fn report_violation(input: ReportViolationInput) -> ExternResult<Record> {
         WasmErrorInner::Guest("Contract not found".into())
     ))?;
 
-    let mut contract: BoundaryContract = record
+    let contract: BoundaryContract = record
         .entry()
         .to_app_option()
         .map_err(|e| wasm_error!(WasmErrorInner::Guest(format!("Deserialize: {e}"))))?
