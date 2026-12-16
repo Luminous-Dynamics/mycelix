@@ -122,3 +122,12 @@ The dependency-free Rust crate at `mycelix-workspace/crates/photonic-observation
 - Asymmetric ideal ON/OFF threshold boundaries and timestamp quantization/overflow.
 
 This is contract-level test coverage, not a benchmark result. The tests have not been compiled or run. No likelihood accuracy, physical reconstruction, throughput, photon efficiency or hardware energy claim follows from these tests.
+
+## Internal Luminous Dynamics workstreams
+
+| Workstream | Existing scope | How Photonic Mycelium should relate |
+|---|---|---|
+| Symthaea PEK, draft PR #14434 | Event-Mueller RFC; synthetic E80–E86 experiments; E87 modulation-ratio screen; synthetic E88–E92 calibration and Mueller-ensemble results | Reuse as research hypotheses and development targets after obtaining exact source, seeds, splits and result receipts. Mycelix supplies instrument/calibration/event lineage, evidence custody and independent verification rather than duplicating the estimator. |
+| Symthaea QARCH-001, issue #8878 / research branch | Quantum photonic architecture families (DV/FBQC, emitter/time-bin, CV/GKP, hybrid, boson sampling, modular quantum networks) and loss-aware architecture/resource models | Adjacent but distinct quantum-computing research. Do not mix quantum logical-loss thresholds or source-success models with classical event-camera/Mueller observability benchmarks. |
+
+PEK's reported numbers are synthetic and the associated Symthaea PR remains a draft. E87's 5:1 modulation ratio is a candidate physical sweep point, not a universal optimum. E91's stale-versus-fresh calibration contrast supports instrument/profile-bound calibration custody, but is not evidence of real device transfer performance. The detailed mapping and evidence limitations are in [SYMTHAEA-PEK-INTEGRATION.md](SYMTHAEA-PEK-INTEGRATION.md).
