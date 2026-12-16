@@ -119,3 +119,28 @@ The shared cross-cutting principle is to account for optical loss, uncertainty, 
 7. Only then run held-out scene/device/profile tests and complete wall-plug/photon/latency accounting.
 
 No cross-project evidence is promoted merely because a branch or draft PR exists. No synthetic result is relabelled as a physical measurement, and no estimator is allowed to self-authorize or self-certify its hardware execution.
+
+## E79 provenance status
+
+On 2026-12-16, an organization-scoped search was made across the connected
+Luminous-Dynamics GitHub code search, issues, pull requests and commit search
+for an E79 photonic/Mueller artifact. No matching E79 source, issue, PR or
+commit was returned. This is not proof that no artifact exists: branch-local,
+unindexed or differently named work may not appear in those search surfaces.
+
+Until the original E79 source, result receipt, exact seed/configuration and raw
+inputs are located, E79 remains an unresolved provenance item. Do not cite an
+E79 pass count or reproduce an E79 result from memory or a secondary summary.
+
+## E93 event/frame crossover connection
+
+Mycelix's new [E93 benchmark protocol](E93-rate-matched-event-frame-crossover.md)
+compares event, frame and hybrid acquisition at matched update count,
+communication bytes and physical budget. It incorporates recent measurement-
+science work on virtual eventization and activity-dependent throughput, plus
+measured EVK4 threshold/refractory/low-pass profiles. This is complementary
+to PEK: PEK owns the Mueller estimator; Mycelix specifies source/transport
+evidence and mode-admission receipts; Symtropy owns deterministic sensor/optical
+models and independent numerical qualification.
+
+No E93 experiment result is claimed yet.
