@@ -2,8 +2,8 @@ use photonic_observation::{
     CalibrationState, ClockState, EventRecord, IdealThresholds, LineageError, LogIntensitySample,
     NoEventAssessment, NoEventRejection, ObservationWindow, Polarity, RateMatchConfig,
     RateMatchError, SensorState, ThresholdClassification, ThresholdError, TimestampBin,
-    TimestampError, TimestampRelation, TransportEvidence, VirtualEventError,
-    compare_rate_matched, uniform_frame_sample_indices, validate_predecessor, virtual_eventize,
+    TimestampError, TimestampRelation, TransportEvidence, VirtualEventError, compare_rate_matched,
+    uniform_frame_sample_indices, validate_predecessor, virtual_eventize,
 };
 
 fn complete_empty_window() -> ObservationWindow {
@@ -578,7 +578,6 @@ fn virtual_eventization_rejects_unresolved_multiple_crossings() {
     );
 }
 
-
 fn benchmark_trace() -> [LogIntensitySample; 9] {
     [
         LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
@@ -595,10 +594,7 @@ fn benchmark_trace() -> [LogIntensitySample; 9] {
 
 #[test]
 fn uniform_frame_sampler_includes_endpoints_without_duplicate_updates() {
-    assert_eq!(
-        uniform_frame_sample_indices(9, 3),
-        Some(vec![0, 4, 8])
-    );
+    assert_eq!(uniform_frame_sample_indices(9, 3), Some(vec![0, 4, 8]));
     assert_eq!(uniform_frame_sample_indices(9, 1), Some(vec![0]));
     assert_eq!(uniform_frame_sample_indices(9, 0), None);
     assert_eq!(uniform_frame_sample_indices(2, 3), None);
@@ -703,8 +699,14 @@ fn rate_matched_comparison_preserves_undefined_rate_for_single_sample() {
 #[test]
 fn rate_matched_comparison_rejects_unresolved_virtual_crossings() {
     let trace = [
-        LogIntensitySample { timestamp_ns: 0, log_intensity: 0.0 },
-        LogIntensitySample { timestamp_ns: 10, log_intensity: 0.5 },
+        LogIntensitySample {
+            timestamp_ns: 0,
+            log_intensity: 0.0,
+        },
+        LogIntensitySample {
+            timestamp_ns: 10,
+            log_intensity: 0.5,
+        },
     ];
     assert_eq!(
         compare_rate_matched(
