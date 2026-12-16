@@ -1,8 +1,8 @@
 # Federated Learning Security Review — 2026-12-16
 
-**Scope:** Holochain FL coordinator, integrity zome, proof submission path, HyperFeel update publication, and current API claims.  
+**Scope:** Holochain FL coordinator, integrity zome, proof submission path, HyperFeel update publication, aggregate release/reveal paths, and current API claims.  
 **Repository base:** `main` at `85e00d2a225169e878032b14357f43b723dd4657`.  
-**Status:** Source-level audit and fail-closed containment proposal. Rust compilation and Holochain multi-agent execution are pending local toolchain/CI verification.
+**Status:** Source-level security review with fail-closed containment. The exact PR head `d68be8ce80ac11f46c26240ae75d66c29b32694b` passed the read-only GitHub Actions run on 2026-12-16: changed-hunk Rustfmt (12 Rust files), native FL workspace tests (coordinator 62/62; integrity 24/24), `--features zkstark` coordinator tests (62/62), release `wasm32-unknown-unknown` build, and committed-lockfile cleanliness. Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49711560503. Holochain multi-agent runtime tests, secure-aggregation deployment, and independent external audit remain outstanding.
 
 ## Executive finding
 
