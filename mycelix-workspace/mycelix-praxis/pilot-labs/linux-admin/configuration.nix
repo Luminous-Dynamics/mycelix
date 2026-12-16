@@ -129,11 +129,15 @@
       # A tmpfs root makes candidate changes disappear when QEMU exits.
       diskImage = null;
 
-      # Do not expose or mount the host Nix store. Copy only the declared
-      # system closure into a read-only Nix store image for the guest.
+      # Do not expose or mount the host Nix store. The declared system
+      # closure is copied into an immutable read-only store image. NixOS needs
+      # a small writable store upper layer for boot-time metadata such as
+      # /nix/store/.links, so keep that upper layer on tmpfs: it is guest-local,
+      # volatile, and discarded when QEMU exits.
       useNixStoreImage = true;
       mountHostNixStore = false;
-      writableStore = false;
+      writableStore = true;
+      writableStoreUseTmpfs = true;
 
       # No host folders, credentials, SSH agent, or other shared directories.
       sharedDirectories = lib.mkForce { };
