@@ -301,10 +301,15 @@ impl ObservationWindow {
 }
 
 /// Event identity assigned by the sensor/source before packet transport.
+///
+/// source_event_sequence is global to the source stream. pixel_event_sequence,
+/// when present, must be assigned at the source before packet transport; it must
+/// never be reconstructed from a possibly incomplete host-side event list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EventRecord {
     pub epoch_id: u64,
     pub source_event_sequence: u64,
+    pub pixel_event_sequence: Option<u64>,
     pub timestamp_ns: u64,
     pub x: u16,
     pub y: u16,
@@ -318,19 +323,38 @@ pub enum LineageError {
         previous_epoch: u64,
         current_epoch: u64,
     },
+    PixelChanged {
+        previous_x: u16,
+        previous_y: u16,
+        current_x: u16,
+        current_y: u16,
+    },
     TimestampRegression {
         previous_timestamp_ns: u64,
         current_timestamp_ns: u64,
     },
-    SequenceOverflow,
-    SequenceGap {
+    SourceSequenceRegression {
+        previous_sequence: u64,
+        current_sequence: u64,
+    },
+    SourceSequenceOverflow,
+    PixelSequenceOverflow,
+    SourceSequenceGap {
+        expected_sequence: u64,
+        observed_sequence: u64,
+    },
+    PixelSequenceGap {
         expected_sequence: u64,
         observed_sequence: u64,
     },
 }
 
-/// Validate that current immediately follows previous in the same sensor epoch.
-/// This is deliberately stricter than merely sorting by timestamp.
+/// Validate that current is the next event for the same pixel in the same epoch.
+///
+/// Source-global sequence numbers may skip because events from other pixels are
+/// interleaved. If both records carry source-assigned per-pixel counters, those
+/// counters must be consecutive. If either counter is unavailable, the
+/// conservative fallback requires global source sequences to be consecutive.
 pub fn validate_predecessor(
     previous: &EventRecord,
     current: &EventRecord,
@@ -342,6 +366,15 @@ pub fn validate_predecessor(
         });
     }
 
+    if previous.x != current.x || previous.y != current.y {
+        return Err(LineageError::PixelChanged {
+            previous_x: previous.x,
+            previous_y: previous.y,
+            current_x: current.x,
+            current_y: current.y,
+        });
+    }
+
     if current.timestamp_ns < previous.timestamp_ns {
         return Err(LineageError::TimestampRegression {
             previous_timestamp_ns: previous.timestamp_ns,
@@ -349,16 +382,37 @@ pub fn validate_predecessor(
         });
     }
 
-    let expected_sequence = previous
-        .source_event_sequence
-        .checked_add(1)
-        .ok_or(LineageError::SequenceOverflow)?;
-
-    if current.source_event_sequence != expected_sequence {
-        return Err(LineageError::SequenceGap {
-            expected_sequence,
-            observed_sequence: current.source_event_sequence,
+    if current.source_event_sequence <= previous.source_event_sequence {
+        return Err(LineageError::SourceSequenceRegression {
+            previous_sequence: previous.source_event_sequence,
+            current_sequence: current.source_event_sequence,
         });
+    }
+
+    match (previous.pixel_event_sequence, current.pixel_event_sequence) {
+        (Some(previous_sequence), Some(current_sequence)) => {
+            let expected_sequence = previous_sequence
+                .checked_add(1)
+                .ok_or(LineageError::PixelSequenceOverflow)?;
+            if current_sequence != expected_sequence {
+                return Err(LineageError::PixelSequenceGap {
+                    expected_sequence,
+                    observed_sequence: current_sequence,
+                });
+            }
+        }
+        _ => {
+            let expected_sequence = previous
+                .source_event_sequence
+                .checked_add(1)
+                .ok_or(LineageError::SourceSequenceOverflow)?;
+            if current.source_event_sequence != expected_sequence {
+                return Err(LineageError::SourceSequenceGap {
+                    expected_sequence,
+                    observed_sequence: current.source_event_sequence,
+                });
+            }
+        }
     }
 
     Ok(())
