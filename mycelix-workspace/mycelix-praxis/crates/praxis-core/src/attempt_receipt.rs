@@ -808,7 +808,9 @@ mod tests {
                 captured_at: "2026-12-16T10:05:00Z".into(),
                 description: Some("Host-signed attempt receipt".into()),
             });
-        manifest.evidence_kinds_observed.push(EvidenceKind::EnvironmentRecord);
+        manifest
+            .evidence_kinds_observed
+            .push(EvidenceKind::EnvironmentRecord);
         manifest
     }
 
