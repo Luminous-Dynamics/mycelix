@@ -84,6 +84,21 @@ A narrow defensive source change now covers the four existing exchange/credit in
 
 Pure negative-control tests cover provider/recipient history anchors, foreign authors, mismatched offer/request anchors and credit-account anchor mismatch. This does not prove that the associated Offer/Request records are the right ones, that the exchange itself is legitimate, or that both participants accepted it. Those P0 findings remain open. The source change is awaiting exact-head Rust CI and multi-conductor link-op tests.
 
+## Additional cross-record validation committed on the research branch
+
+The exchange create-validation path now has an additive dependency-aware wrapper. It loads the referenced offer and request via `must_get_valid_record`, requires the entries to deserialize as `ServiceOffer` and `ServiceRequest`, then checks a pure cross-record predicate:
+
+- exchange provider equals the immutable offer provider;
+- exchange recipient equals the immutable request requester;
+- exchange category equals both referenced listing categories;
+- offer is active and request is open;
+- exchange hours do not exceed either the offer's per-week capacity or the request's stated hours;
+- completion timestamp does not predate either listing's creation.
+
+The field-shape validation remains a separate pure function. Seven focused Rust tests cover the cross-record predicate. Missing dependency records defer through Holochain's dependency mechanism; resolved records of the wrong entry type are rejected.
+
+**Qualification:** source is committed but current-head CI is pending. The predicate checks each exchange against listing fields; it does not aggregate prior exchanges, prove unused remaining capacity, establish latest listing state, or prove the parties accepted/delivered the service. The old listing lifecycle gap remains P0, and dual acceptance remains a separate protocol requirement.
+
 ## Proposed assurance architecture
 
 1. **Listing resolution:** owner-issued append-only withdrawal/closure events, publication freshness and listing migration. Do not accept stale listing hashes as currently actionable.
