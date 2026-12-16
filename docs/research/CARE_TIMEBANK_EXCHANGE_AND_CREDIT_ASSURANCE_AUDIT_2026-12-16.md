@@ -95,7 +95,7 @@ The exchange create-validation path now has an additive dependency-aware wrapper
 - exchange hours do not exceed either the offer's per-week capacity or the request's stated hours;
 - completion timestamp does not predate either listing's creation.
 
-The field-shape validation remains a separate pure function. Seven focused Rust tests cover the cross-record predicate. Missing dependency records defer through Holochain's dependency mechanism; resolved records of the wrong entry type are rejected.
+The field-shape validation remains a separate pure function. Seven focused Rust tests cover the cross-record predicate. An additional action-time predicate rejects a completion timestamp later than the Holochain action that records it; a dedicated Rust test covers the future-time rejection and equality boundary. Missing dependency records defer through Holochain's dependency mechanism; resolved records of the wrong entry type are rejected.
 
 **Qualification:** source is committed but current-head CI is pending. The predicate checks each exchange against listing fields; it does not aggregate prior exchanges, prove unused remaining capacity, establish latest listing state, or prove the parties accepted/delivered the service. The old listing lifecycle gap remains P0, and dual acceptance remains a separate protocol requirement.
 
