@@ -1108,7 +1108,11 @@ mod tests {
         updated.stake_weight = f32::INFINITY;
         let action = make_update();
         let result = validate_stake_update_terms(
-            &action.author, &action.author, &action.timestamp, &original, &updated,
+            &action.author,
+            &action.author,
+            &action.timestamp,
+            &original,
+            &updated,
         );
         assert!(matches!(result, ValidateCallbackResult::Invalid(_)));
     }
@@ -1152,7 +1156,13 @@ mod tests {
         let mut changed = original.clone();
         changed.staker_did = "did:mycelix:other".into();
         assert!(matches!(
-            validate_stake_update_terms(&action.author, &action.author, &action.timestamp, &original, &changed),
+            validate_stake_update_terms(
+                &action.author,
+                &action.author,
+                &action.timestamp,
+                &original,
+                &changed
+            ),
             ValidateCallbackResult::Invalid(_)
         ));
 
