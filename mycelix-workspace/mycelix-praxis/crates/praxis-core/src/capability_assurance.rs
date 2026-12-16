@@ -1514,6 +1514,464 @@ impl ChallengeRequest {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EnvelopeAuthorityStatus {
+    Unverified,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EnvelopeIssuanceState {
+    NotIssued,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EnvelopeDisclosureMode {
+    HolderAuthorizedPurposeLimited,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CapabilityEnvelopeScope {
+    pub task_context: String,
+    pub environment: String,
+    pub ai_mode: AiMode,
+    pub operating_constraints: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CapabilityEnvelopeMapping {
+    pub framework: String,
+    pub version: String,
+    pub concept: String,
+    pub mapping_method: ExternalMappingMethod,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CapabilityEnvelopeClaim {
+    pub competency_id: String,
+    pub claim_statement: String,
+    pub criterion_ids: Vec<String>,
+    pub scope: CapabilityEnvelopeScope,
+    pub exclusions: Vec<String>,
+    pub untested_contexts: Vec<String>,
+    pub external_mappings: Vec<CapabilityEnvelopeMapping>,
+    pub argument: String,
+    pub assumptions: Vec<String>,
+    pub defeaters: Vec<String>,
+    pub evidence_artifact_ids: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EnvelopeAssessmentContractReference {
+    pub assessment_id: String,
+    pub schema_version: String,
+    pub digest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EnvelopeEvidenceManifestReference {
+    pub manifest_id: String,
+    pub attempt_id: String,
+    pub digest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EnvelopeIdentityAssurance {
+    pub method: IdentityMethod,
+    pub limitations: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EnvelopeExecutionAssurance {
+    pub mode: ExecutionMode,
+    pub limitations: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EnvelopeAssessorAssurance {
+    pub assessor_id: String,
+    pub role: AssessorRole,
+    pub independence: AssessorIndependence,
+    pub scheme_authority_reference: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EnvelopeEvidenceAssurance {
+    pub observed_scenario_family_ids: Vec<String>,
+    pub evidence_kinds_observed: Vec<EvidenceKind>,
+    pub criterion_ids: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EnvelopeAssuranceVector {
+    pub identity: EnvelopeIdentityAssurance,
+    pub execution: EnvelopeExecutionAssurance,
+    pub assessor: EnvelopeAssessorAssurance,
+    pub evidence: EnvelopeEvidenceAssurance,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EnvelopeIssuerAuthority {
+    pub issuer_did: String,
+    pub scheme_id: String,
+    pub scheme_version: String,
+    pub authority_reference: String,
+    pub authority_status: EnvelopeAuthorityStatus,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EnvelopeValidity {
+    pub assessed_at: String,
+    pub valid_from: String,
+    pub valid_until: String,
+    pub review_triggers: Vec<String>,
+    pub appeal_route: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EnvelopePrivacy {
+    pub raw_evidence_included: bool,
+    pub public_raw_evidence: bool,
+    pub disclosure_mode: EnvelopeDisclosureMode,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EnvelopeIssuance {
+    pub state: EnvelopeIssuanceState,
+    pub reason: String,
+}
+
+/// Portable, scope-bounded capability summary. This v1 model can only represent
+/// an explicitly unverified, not-issued draft; it is not a VC or proof object.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CapabilityEnvelope {
+    pub schema_version: String,
+    pub envelope_id: String,
+    pub envelope_type: String,
+    pub subject_pseudonym: String,
+    pub claims: Vec<CapabilityEnvelopeClaim>,
+    pub assessment_contract: EnvelopeAssessmentContractReference,
+    pub evidence_manifest: EnvelopeEvidenceManifestReference,
+    pub assurance_vector: EnvelopeAssuranceVector,
+    pub issuer_authority: EnvelopeIssuerAuthority,
+    pub validity: EnvelopeValidity,
+    pub limitations: Vec<String>,
+    pub privacy: EnvelopePrivacy,
+    pub issuance: EnvelopeIssuance,
+}
+
+impl CapabilityEnvelope {
+    /// Check that the non-issuable envelope exactly summarizes its contract and manifest.
+    pub fn validate_against(
+        &self,
+        contract: &AssessmentContract,
+        manifest: &EvidenceManifest,
+    ) -> Result<(), String> {
+        manifest.validate_against(contract)?;
+        if self.schema_version != "1.0.0"
+            || self.envelope_type != "MycelixCapabilityEnvelope"
+        {
+            return Err("unsupported capability envelope version or type".into());
+        }
+        if !(3..=128).contains(&self.envelope_id.chars().count()) {
+            return Err("envelope id length must be between 3 and 128 characters".into());
+        }
+        if !(8..=128).contains(&self.subject_pseudonym.chars().count())
+            || self.subject_pseudonym != manifest.subject_pseudonym
+        {
+            return Err("envelope subject is absent, out of bounds, or differs from the manifest".into());
+        }
+        if self.claims.is_empty() {
+            return Err("capability envelope requires at least one scoped claim".into());
+        }
+
+        let contract_reference = &self.assessment_contract;
+        if contract_reference.assessment_id != contract.assessment_id
+            || contract_reference.schema_version != contract.schema_version
+            || contract_reference.digest != manifest.assessment_contract_digest
+            || !is_sha256_reference(&contract_reference.digest)
+        {
+            return Err("envelope assessment contract reference does not match its source".into());
+        }
+        let manifest_reference = &self.evidence_manifest;
+        if manifest_reference.manifest_id != manifest.manifest_id
+            || manifest_reference.attempt_id != manifest.attempt_id
+            || manifest_reference.digest != manifest.integrity.manifest_digest
+            || !is_sha256_reference(&manifest_reference.digest)
+        {
+            return Err("envelope evidence manifest reference does not match its source".into());
+        }
+
+        if self.issuer_authority.authority_status != EnvelopeAuthorityStatus::Unverified {
+            return Err("v1 capability envelope cannot assert verified issuer authority".into());
+        }
+        let did_parts: Vec<&str> = self.issuer_authority.issuer_did.splitn(3, ':').collect();
+        if did_parts.len() != 3
+            || did_parts[0] != "did"
+            || did_parts[1].is_empty()
+            || !did_parts[1]
+                .bytes()
+                .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
+            || did_parts[2].is_empty()
+        {
+            return Err("issuer DID does not match the DID method identifier form".into());
+        }
+        require_nonempty(&self.issuer_authority.scheme_id, "issuer scheme id")?;
+        require_nonempty(&self.issuer_authority.scheme_version, "issuer scheme version")?;
+        require_nonempty(
+            &self.issuer_authority.authority_reference,
+            "issuer authority reference",
+        )?;
+
+        let assessed_at = parse_time(&self.validity.assessed_at, "assessedAt")?;
+        let valid_from = parse_time(&self.validity.valid_from, "validFrom")?;
+        let valid_until = parse_time(&self.validity.valid_until, "validUntil")?;
+        if valid_until <= valid_from || assessed_at < valid_from || assessed_at >= valid_until {
+            return Err("envelope assessment time must fall within a non-empty validity interval".into());
+        }
+        if self.validity.review_triggers.is_empty()
+            || self.validity.review_triggers.iter().any(|item| item.trim().is_empty())
+        {
+            return Err("envelope requires non-empty review triggers".into());
+        }
+        if !(self.validity.appeal_route.starts_with("https://")
+            || self.validity.appeal_route.starts_with("http://"))
+        {
+            return Err("envelope appeal route must be an HTTP(S) URI".into());
+        }
+        if self.limitations.is_empty() || self.limitations.iter().any(|item| item.trim().is_empty()) {
+            return Err("envelope must state at least one non-empty limitation".into());
+        }
+        if self.privacy.raw_evidence_included || self.privacy.public_raw_evidence {
+            return Err("capability envelope must not include or publish raw evidence".into());
+        }
+        if self.issuance.state != EnvelopeIssuanceState::NotIssued
+            || self.issuance.reason.chars().count() < 20
+        {
+            return Err("v1 capability envelope must remain not_issued with an explanatory reason".into());
+        }
+
+        let identity = &self.assurance_vector.identity;
+        if identity.method != manifest.identity_assurance.method
+            || identity.limitations != manifest.identity_assurance.limitations
+        {
+            return Err("envelope identity assurance differs from the source manifest".into());
+        }
+        let execution = &self.assurance_vector.execution;
+        if execution.mode != manifest.execution_control.mode
+            || execution.limitations != manifest.execution_control.limitations
+        {
+            return Err("envelope execution assurance differs from the source manifest".into());
+        }
+        let assessor = &self.assurance_vector.assessor;
+        if assessor.assessor_id != manifest.assessor.assessor_id
+            || assessor.role != manifest.assessor.role
+            || assessor.independence != manifest.assessor.independence
+            || assessor.scheme_authority_reference != manifest.assessor.scheme_authority_reference
+        {
+            return Err("envelope assessor assurance differs from the source manifest".into());
+        }
+
+        let observed_scenarios: HashSet<&str> = self
+            .assurance_vector
+            .evidence
+            .observed_scenario_family_ids
+            .iter()
+            .map(String::as_str)
+            .collect();
+        let manifest_scenarios: HashSet<&str> = manifest
+            .observed_scenario_family_ids
+            .iter()
+            .map(String::as_str)
+            .collect();
+        let observed_kinds: HashSet<EvidenceKind> = self
+            .assurance_vector
+            .evidence
+            .evidence_kinds_observed
+            .iter()
+            .copied()
+            .collect();
+        let manifest_kinds: HashSet<EvidenceKind> =
+            manifest.evidence_kinds_observed.iter().copied().collect();
+        let observed_criteria: HashSet<&str> = self
+            .assurance_vector
+            .evidence
+            .criterion_ids
+            .iter()
+            .map(String::as_str)
+            .collect();
+        let manifest_criteria: HashSet<&str> = manifest
+            .criterion_results
+            .iter()
+            .map(|result| result.criterion_id.as_str())
+            .collect();
+        if observed_scenarios.len() != self.assurance_vector.evidence.observed_scenario_family_ids.len()
+            || observed_scenarios != manifest_scenarios
+            || observed_kinds.len() != self.assurance_vector.evidence.evidence_kinds_observed.len()
+            || observed_kinds != manifest_kinds
+            || observed_criteria.len() != self.assurance_vector.evidence.criterion_ids.len()
+            || observed_criteria != manifest_criteria
+        {
+            return Err("envelope evidence coverage differs from the source manifest".into());
+        }
+
+        let contract_claims: std::collections::BTreeMap<&str, &CompetencyClaim> = contract
+            .competency_claims
+            .iter()
+            .map(|claim| (claim.id.as_str(), claim))
+            .collect();
+        let rubric: std::collections::BTreeMap<&str, &RubricCriterion> = contract
+            .rubric_criteria
+            .iter()
+            .map(|criterion| (criterion.id.as_str(), criterion))
+            .collect();
+        let results: std::collections::BTreeMap<&str, &CriterionResult> = manifest
+            .criterion_results
+            .iter()
+            .map(|result| (result.criterion_id.as_str(), result))
+            .collect();
+        let artifact_ids: HashSet<&str> =
+            manifest.artifacts.iter().map(|artifact| artifact.id.as_str()).collect();
+        let mut seen_claims = HashSet::new();
+
+        for claim in &self.claims {
+            require_min_chars(&claim.claim_statement, "claim statement", 12)?;
+            require_min_chars(&claim.argument, "claim argument", 40)?;
+            if !seen_claims.insert(claim.competency_id.as_str()) {
+                return Err("envelope competency claims must be unique".into());
+            }
+            let source_claim = contract_claims
+                .get(claim.competency_id.as_str())
+                .ok_or_else(|| "envelope claim references an unknown competency".to_string())?;
+            require_nonempty(&source_claim.id, "source competency id")?;
+            require_min_chars(&claim.scope.task_context, "claim task context", 8)?;
+            require_min_chars(&claim.scope.environment, "claim environment", 3)?;
+            if claim.scope.ai_mode != contract.ai_policy.mode {
+                return Err("envelope AI mode differs from the assessment contract".into());
+            }
+            if claim.scope.operating_constraints.is_empty()
+                || claim.scope.operating_constraints.iter().any(|item| item.trim().is_empty())
+            {
+                return Err("claim scope requires non-empty operating constraints".into());
+            }
+            if claim.untested_contexts.is_empty()
+                || claim.untested_contexts.iter().any(|item| item.trim().is_empty())
+            {
+                return Err("each capability claim must state untested contexts".into());
+            }
+            if claim.exclusions.iter().any(|item| item.trim().is_empty()) {
+                return Err("claim exclusions cannot contain empty entries".into());
+            }
+            if claim.assumptions.is_empty()
+                || claim.assumptions.iter().any(|item| item.chars().count() < 8)
+            {
+                return Err("each capability claim must state substantive assumptions".into());
+            }
+            if claim.defeaters.is_empty()
+                || claim.defeaters.iter().any(|item| item.chars().count() < 8)
+            {
+                return Err("each capability claim must state substantive defeaters".into());
+            }
+
+            let criterion_ids: HashSet<&str> =
+                claim.criterion_ids.iter().map(String::as_str).collect();
+            if criterion_ids.len() != claim.criterion_ids.len() || criterion_ids.is_empty() {
+                return Err("claim criterion identifiers must be unique and non-empty".into());
+            }
+            let required_criteria: HashSet<&str> = contract
+                .rubric_criteria
+                .iter()
+                .filter(|criterion| {
+                    criterion.competency_id == claim.competency_id && criterion.required_for_claim
+                })
+                .map(|criterion| criterion.id.as_str())
+                .collect();
+            if criterion_ids != required_criteria {
+                return Err("claim must bind all and only the competency's required criteria".into());
+            }
+
+            let mut expected_artifacts = HashSet::new();
+            for criterion_id in &criterion_ids {
+                let criterion = rubric
+                    .get(criterion_id)
+                    .ok_or_else(|| "claim references a criterion outside its contract".to_string())?;
+                let result = results
+                    .get(criterion_id)
+                    .ok_or_else(|| "claim criterion has no evidence result".to_string())?;
+                if result.competency_id != claim.competency_id
+                    || result.outcome != AssessmentOutcome::Demonstrated
+                    || result.performance_level < criterion.minimum_performance_level
+                    || (criterion.critical && !result.critical_gate_passed)
+                {
+                    return Err(format!(
+                        "claim criterion {} is not demonstrated at its required level",
+                        criterion_id
+                    ));
+                }
+                for artifact_id in &result.evidence_artifact_ids {
+                    expected_artifacts.insert(artifact_id.as_str());
+                }
+            }
+            let claim_artifacts: HashSet<&str> =
+                claim.evidence_artifact_ids.iter().map(String::as_str).collect();
+            if claim_artifacts.len() != claim.evidence_artifact_ids.len()
+                || claim_artifacts != expected_artifacts
+                || !claim_artifacts.iter().all(|id| artifact_ids.contains(id))
+            {
+                return Err("claim evidence references do not exactly match its criterion results".into());
+            }
+
+            let mut mapping_keys = HashSet::new();
+            for mapping in &claim.external_mappings {
+                let key = (
+                    mapping.framework.as_str(),
+                    mapping.version.as_str(),
+                    mapping.concept.as_str(),
+                    mapping.mapping_method,
+                );
+                if !mapping_keys.insert(key) {
+                    return Err("claim contains duplicate external taxonomy mappings".into());
+                }
+                let exists_in_contract = source_claim.external_mappings.iter().any(|source| {
+                    source.framework == mapping.framework
+                        && source.version == mapping.version
+                        && source.concept == mapping.concept
+                        && source.mapping_method == mapping.mapping_method
+                });
+                if !exists_in_contract {
+                    return Err("claim external mapping is not present in its assessment contract".into());
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+fn require_min_chars(value: &str, label: &str, minimum: usize) -> Result<(), String> {
+    if value.chars().count() < minimum {
+        Err(format!("{label} must contain at least {minimum} characters"))
+    } else {
+        Ok(())
+    }
+}
+
 fn parse_time(value: &str, label: &str) -> Result<chrono::DateTime<chrono::FixedOffset>, String> {
     chrono::DateTime::parse_from_rfc3339(value)
         .map_err(|_| format!("{label} must be an RFC 3339 timestamp"))
@@ -1529,6 +1987,8 @@ mod tests {
         include_str!("../../../examples/capability-assurance/evidence-manifest.json");
     const CHALLENGE_JSON: &str =
         include_str!("../../../examples/capability-assurance/challenge-request.json");
+    const CAPABILITY_ENVELOPE_JSON: &str =
+        include_str!("../../../examples/capability-assurance/capability-envelope.json");
 
     fn fixtures() -> (AssessmentContract, EvidenceManifest) {
         let contract: AssessmentContract =
@@ -1610,6 +2070,47 @@ mod tests {
         challenge.holder_authorization.declined_at = Some("2027-02-01T10:00:00Z".into());
         challenge.holder_authorization.decline_reason = Some("Declined after expiry".into());
         assert!(challenge.validate().is_err());
+    }
+
+    #[test]
+    fn non_issuable_capability_envelope_matches_contract_and_manifest() {
+        let (contract, manifest) = fixtures();
+        let envelope: CapabilityEnvelope =
+            serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
+        envelope
+            .validate_against(&contract, &manifest)
+            .expect("envelope source binding");
+        assert_eq!(envelope.issuer_authority.authority_status, EnvelopeAuthorityStatus::Unverified);
+        assert_eq!(envelope.issuance.state, EnvelopeIssuanceState::NotIssued);
+    }
+
+    #[test]
+    fn envelope_claim_cannot_expand_ai_mode_beyond_assessment_contract() {
+        let (contract, manifest) = fixtures();
+        let mut envelope: CapabilityEnvelope =
+            serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
+        envelope.claims[0].scope.ai_mode = AiMode::OpenIntelligence;
+        assert!(envelope.validate_against(&contract, &manifest).is_err());
+    }
+
+    #[test]
+    fn envelope_cannot_claim_evidence_not_bound_to_criterion_results() {
+        let (contract, manifest) = fixtures();
+        let mut envelope: CapabilityEnvelope =
+            serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
+        envelope.claims[0].evidence_artifact_ids.push("artifact-not-in-manifest".into());
+        assert!(envelope.validate_against(&contract, &manifest).is_err());
+    }
+
+    #[test]
+    fn envelope_rejects_issuance_or_verified_authority_status() {
+        let value: serde_json::Value = serde_json::from_str(CAPABILITY_ENVELOPE_JSON).unwrap();
+        let mut issued = value.clone();
+        issued["issuance"]["state"] = serde_json::json!("issued");
+        assert!(serde_json::from_value::<CapabilityEnvelope>(issued).is_err());
+        let mut verified = value;
+        verified["issuerAuthority"]["authorityStatus"] = serde_json::json!("verified");
+        assert!(serde_json::from_value::<CapabilityEnvelope>(verified).is_err());
     }
 
     #[test]
