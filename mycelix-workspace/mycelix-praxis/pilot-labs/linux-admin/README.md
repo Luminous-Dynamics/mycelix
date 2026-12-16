@@ -1,6 +1,6 @@
 # Praxis Linux administration pilot lab — seed v0.1
 
-**Status:** reproducible environment scaffold / one diagnostic scenario seed / booted NixOS integration test passed at exact head `5136c9e637c018a8b8699d1812f6f72617ee7c67`; not a validated assessment.
+**Status:** reproducible environment scaffold / one diagnostic scenario seed / NixOS guest integration test passed at exact head `5136c9e637c018a8b8699d1812f6f72617ee7c67` / production VM QMP smoke supervisor added; current exact-head production-launch validation is pending.
 
 This directory turns the Linux pilot blueprint into a declarative NixOS VM. It deliberately implements only one fault-diagnosis seed. Routine deployment, transfer forms, a hidden grader, evidence custody, candidate attempt transactions and independent scoring remain unimplemented.
 
@@ -15,6 +15,7 @@ nix flake check --show-trace
 bash scripts/check-isolation.sh
 nix build .#linux-admin-vm --no-link --print-build-logs
 nix build .#checks.x86_64-linux.linux-admin-runtime --no-link --print-build-logs
+python3 scripts/production_vm_smoke.py --timeout-seconds 240 > production-vm-smoke.json
 python3 scripts/emit_environment_binding.py > environment-binding.json
 nix run .#linux-admin-vm
 ~~~
@@ -47,7 +48,7 @@ Assessor-only detail and independent acceptance observations are documented in `
 
 `runtime-test.nix` adds a `pkgs.testers.runNixOSTest` check that boots a guest using the same `configuration.nix` module. At exact head `5136c9e637c018a8b8699d1812f6f72617ee7c67`, the dedicated workflow passed: the guest reproduced the seeded `203/EXEC` failure, a runtime-only systemd drop-in corrected `ExecStart`, and the test verified the HTTP health response, loopback-only listener, effective service UID/GID, configured systemd hardening properties, and writable `StateDirectory` versus read-only `/etc` from the service's mount namespace. The readiness check is bounded; a service that does not become healthy fails.
 
-The NixOS test driver needs its own control channel to inspect the guest. That test-harness transport is not the production VM configuration and does not establish offline isolation. The host/guest trust boundary and proposed outside-guest receipt lifecycle are specified, as a design-only document, in [host-observation-protocol.md](../../docs/capability-assurance/host-observation-protocol.md). The production `vmVariant` still has separate static assertions in `scripts/check-isolation.sh` for `-nic none`, no forwarded ports, no shared folders, no host Nix-store mount, the read-only store image, tmpfs root, and disabled guest agent.
+The NixOS test driver needs its own control channel to inspect the guest. That test-harness transport is not the production VM configuration and does not establish offline isolation. The separate `scripts/production_vm_smoke.py` launches the actual production VM variant with a host-local QMP Unix socket and inspects the QEMU process command line, QMP network/PCI/block topology and guest serial boot marker. The smoke receipt is unsigned and explicitly labelled `ci-launch-smoke-not-attempt-evidence`; it is not a candidate attempt or cryptographic attestation. The host/guest trust boundary and remaining signed-attempt design are specified in [host-observation-protocol.md](../../docs/capability-assurance/host-observation-protocol.md). Static `scripts/check-isolation.sh` assertions still cover the evaluated `-nic none`, no forwarded ports, no shared folders, no host Nix-store mount, read-only store image, tmpfs root and disabled guest agent.
 
 The test driver runs with administrative test privileges and applies the repair itself. It demonstrates a reproducible guest fault/recovery path and checks runtime invariants; it is not a candidate attempt, independent assessor channel, or proof that candidate actions preserve these controls.
 
@@ -55,6 +56,7 @@ The test driver runs with administrative test privileges and applies the repair 
 
 - The Nix flake and VM derivation are declarative and pinned.
 - `scripts/check-isolation.sh` asserts the effective NixOS isolation options rather than relying on comments.
+- `scripts/production_vm_smoke.py` performs host-side runtime checks of the generated production QEMU launcher; `scripts/test_production_vm.py` exercises acceptance and rejection cases, including path-prefix confusion. The exact-head production-boot workflow is pending; do not count the smoke as passed until its upload step completes.
 - [Exact-head Linux pilot workflow #49765548210](https://github.com/Luminous-Dynamics/mycelix/actions/runs/49765548210) passed, including the booted NixOS integration test. The baseline fault was observed as systemd `203/EXEC`; post-repair checks verified the HTTP 200 JSON health response, the `127.0.0.1:8080` listener, process identity `praxis-lab`, systemd hardening values, the exact allowed address-family set, a writable service `StateDirectory`, and rejection of writes to `/etc` from the service mount namespace.
 - `scripts/emit_environment_binding.py` hashes the normalized Nix closure NAR/reference graph and versioned blueprint source set into the evidence-manifest binding shape.
 - The collector's JSON normalization has unit tests. The passing CI run evaluated and built the production VM derivation, executed the booted NixOS runtime check, emitted the binding receipt, and uploaded it as [artifact #16983181845](https://github.com/Luminous-Dynamics/mycelix/actions/runs/49765548210/artifacts/16983181845), with 14-day retention (expires 2026-12-30). The downloaded receipt records environment digest `sha256:e8e8435bab40c38d5cc373d91ba815663ae9b108bb2e09be24aaf100f99f8387`, blueprint digest `sha256:d188c8dd7d7e4ae9e2b55955a95d7ae9bf9ad9e9500a61872b8bed9c08728f42`, and tool policy `praxis-linux-admin-tool-policy@1.0.0`. The artifact ZIP digest is `sha256:52faa86f0e0872986eb34aa50e21216df623f513adbb75f1d35ff31356b51dbf`. These are reproducibility/integrity digests, not signatures or independent attestations.
@@ -64,7 +66,7 @@ The test driver runs with administrative test privileges and applies the repair 
 
 ## Next engineering steps
 
-1. Boot the **production offline VM variant** on an isolated Linux host and independently verify actual QEMU devices/arguments, no NIC, no shared directories, no host Nix-store mount, ephemeral root and reset behavior. The NixOS test harness result does not establish these launch properties.
+1. Resolve any exact-head failures in the production QEMU smoke workflow, then extend it to verify destruction/reset and absence of retained candidate state across sequential boots. The current smoke covers launch topology and a boot marker only.
 2. Implement the outside-guest host supervisor and read-only assessor channel described in [host-observation-protocol.md](../../docs/capability-assurance/host-observation-protocol.md), with no guest-mounted host files or credentials.
 3. Add deterministic reset, host/guest/candidate/assessor-separated attempt receipts, nonce/event-chain verification and infrastructure-failure invalidation.
 4. Add routine and transfer task forms with independent validation, held-out variants and difficulty-equating evidence.
