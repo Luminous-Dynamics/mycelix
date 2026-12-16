@@ -54,3 +54,12 @@ counter by counting only host-received events after a possible transport gap.
 Pixel-local predecessor continuity does not prove whole-stream completeness.
 No-event evidence still requires a separate source watermark and continuous
 packet-delivery evidence covering the entire interval.
+
+The package is intentionally excluded from the aggregate Mycelix Cargo
+workspace member glob so it can be tested without resolving unrelated
+application/Holochain workspace members. It is still maintained in this
+repository under the Mycelix workspace tree.
+
+A dedicated path-filtered GitHub Actions workflow checks formatting and tests
+for qualifying events. A workflow file or authored tests are not evidence of a
+successful run.
