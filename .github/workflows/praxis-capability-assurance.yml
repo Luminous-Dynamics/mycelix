@@ -49,6 +49,9 @@ jobs:
         run: |
           rustfmt --edition 2024 --check mycelix-workspace/mycelix-praxis/crates/praxis-core/src/capability_assurance.rs
           rustfmt --edition 2024 --check mycelix-workspace/mycelix-praxis/crates/praxis-core/src/attempt_receipt.rs
+          rustfmt --edition 2024 --check mycelix-workspace/mycelix-praxis/crates/praxis-core/src/bin/attempt_receipt_verify.rs
+      - name: Run independent receipt verifier CLI tests
+        run: cargo test --manifest-path mycelix-workspace/mycelix-praxis/Cargo.toml -p praxis-core --bin praxis-attempt-receipt-verify -- --nocapture
       - name: Run native attempt receipt verification tests
         run: cargo test --manifest-path mycelix-workspace/mycelix-praxis/Cargo.toml -p praxis-core attempt_receipt::tests -- --nocapture
       - name: Run native capability assurance tests
