@@ -74,3 +74,30 @@ No simulation parameter is promoted to a device default merely because it reprod
 ## 7. Current status
 
 This document specifies E94. The initial implementation is intended as a deterministic offline oracle to explore model consequences, not a physical camera simulator or hardware result. It will remain separate from the ideal E80/E93 eventizer and report its model assumptions in each result.
+
+## 8. Initial Rust prototype
+
+A dependency-free offline prototype is now implemented in
+`mycelix-workspace/crates/photonic-observation/src/sensor_dynamics.rs`:
+
+- One-pole exponential low-pass response over irregularly sampled source
+  timestamps.
+- Independent ideal ON/OFF thresholds applied to the filtered log-intensity.
+- Refractory hold/defer and track/discard reference policies as two explicit
+  hypotheses.
+- Crossing-time intervals clipped to refractory expiry where a held crossing
+  is emitted after dead time.
+- A conversion helper for `tau = 1/(2*pi*f_c)`, explicitly scoped to a
+  single-pole model.
+
+Seven deterministic tests are authored for ideal-limit equivalence, low-pass
+delay, deferred hold behavior, contrast tracking/discard, invalid inputs,
+under-sampled multiple crossings and corner-frequency conversion. The
+prototype's current focused GitHub Actions run is pending; these seven tests
+must not be counted as passed until that run completes.
+
+The model is intentionally incomplete: no per-pixel maps, sensor noise,
+saturation, background activity, multi-pole transfer, arbitration or transport
+is implemented. The device profile must be supported by measured data and
+held-out residuals before promotion.
+
