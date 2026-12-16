@@ -760,6 +760,8 @@ fn qualified_calibration_profile() -> CalibrationProfileManifest {
         firmware_profile_id: "fw-12".to_owned(),
         optical_channel_id: "channel-a".to_owned(),
         environment_profile_id: "env-20c".to_owned(),
+        calibration_manifest_digest: format!("sha256:{}", "a".repeat(64)),
+        standard_capture_digest: format!("sha256:{}", "b".repeat(64)),
         valid_from_ns: 100,
         valid_until_ns: 200,
     }
@@ -772,6 +774,8 @@ fn acquisition_using_profile() -> AcquisitionContext {
         firmware_profile_id: "fw-12".to_owned(),
         optical_channel_id: "channel-a".to_owned(),
         environment_profile_id: "env-20c".to_owned(),
+        calibration_manifest_digest: format!("sha256:{}", "a".repeat(64)),
+        standard_capture_digest: format!("sha256:{}", "b".repeat(64)),
         start_ns: 120,
         end_ns: 180,
     }
@@ -956,4 +960,35 @@ fn time_uniform_sampler_rejects_non_monotonic_timestamps() {
         },
     ];
     assert_eq!(uniform_frame_sample_indices_by_time(&trace, 2), None);
+}
+
+
+#[test]
+fn calibration_profile_rejects_manifest_digest_mismatch() {
+    let mut acquisition = acquisition_using_profile();
+    acquisition.calibration_manifest_digest = format!("sha256:{}", "c".repeat(64));
+    assert_eq!(
+        validate_calibration_coverage(&qualified_calibration_profile(), &acquisition),
+        Err(CalibrationValidationError::CalibrationManifestDigestMismatch)
+    );
+}
+
+#[test]
+fn calibration_profile_rejects_standard_capture_digest_mismatch() {
+    let mut acquisition = acquisition_using_profile();
+    acquisition.standard_capture_digest = format!("sha256:{}", "d".repeat(64));
+    assert_eq!(
+        validate_calibration_coverage(&qualified_calibration_profile(), &acquisition),
+        Err(CalibrationValidationError::StandardCaptureDigestMismatch)
+    );
+}
+
+#[test]
+fn calibration_profile_rejects_malformed_evidence_digest() {
+    let mut profile = qualified_calibration_profile();
+    profile.standard_capture_digest = "sha256:not-a-digest".to_owned();
+    assert_eq!(
+        validate_calibration_coverage(&profile, &acquisition_using_profile()),
+        Err(CalibrationValidationError::InvalidEvidenceDigest)
+    );
 }
