@@ -21,8 +21,9 @@ pub use sensor_dynamics::{
 };
 
 pub use calibration::{
-    AcquisitionContext, CalibrationProfileManifest, CalibrationValidationError,
-    validate_calibration_coverage,
+    AcquisitionContext, CalibrationProfileManifest, CalibrationQualityError, CalibrationQualityPolicy,
+    CalibrationValidationError, PixelCalibrationQuality, PolarityCalibrationQuality,
+    validate_calibration_coverage, validate_calibration_quality,
 };
 pub mod virtual_event;
 
