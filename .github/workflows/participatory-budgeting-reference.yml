@@ -1,0 +1,42 @@
+name: Participatory Budgeting Reference
+
+on:
+  pull_request:
+    paths:
+      - "tools/governance/participatory-budgeting-reference/**"
+  push:
+    paths:
+      - "tools/governance/participatory-budgeting-reference/**"
+
+permissions:
+  contents: read
+
+jobs:
+  reference-tool:
+    name: Python reference qualification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify source checksums
+        working-directory: tools/governance/participatory-budgeting-reference
+        run: sha256sum --check SHA256SUMS.txt
+
+      - name: Run unit tests
+        working-directory: tools/governance/participatory-budgeting-reference
+        run: make test
+
+      - name: Compile Python sources
+        working-directory: tools/governance/participatory-budgeting-reference
+        run: make compile-check
+
+      - name: Run local benchmark fixtures
+        working-directory: tools/governance/participatory-budgeting-reference
+        run: make benchmark-example
