@@ -291,38 +291,32 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
                 tag,
                 action,
             ),
-            LinkTypes::AgentToExchange => {
-                if tag.0.len() > 256 {
-                    return Ok(ValidateCallbackResult::Invalid(
-                        "AgentToExchange link tag too long (max 256 bytes)".into(),
-                    ));
-                }
-                Ok(ValidateCallbackResult::Valid)
-            }
-            LinkTypes::AgentToCredit => {
-                if tag.0.len() > 256 {
-                    return Ok(ValidateCallbackResult::Invalid(
-                        "AgentToCredit link tag too long (max 256 bytes)".into(),
-                    ));
-                }
-                Ok(ValidateCallbackResult::Valid)
-            }
-            LinkTypes::OfferToExchange => {
-                if tag.0.len() > 256 {
-                    return Ok(ValidateCallbackResult::Invalid(
-                        "OfferToExchange link tag too long (max 256 bytes)".into(),
-                    ));
-                }
-                Ok(ValidateCallbackResult::Valid)
-            }
-            LinkTypes::RequestToExchange => {
-                if tag.0.len() > 256 {
-                    return Ok(ValidateCallbackResult::Invalid(
-                        "RequestToExchange link tag too long (max 256 bytes)".into(),
-                    ));
-                }
-                Ok(ValidateCallbackResult::Valid)
-            }
+            LinkTypes::AgentToExchange => validate_exchange_index_link(
+                ExchangeIndexRule::Agent,
+                base_address,
+                target_address,
+                tag,
+                action,
+            ),
+            LinkTypes::OfferToExchange => validate_exchange_index_link(
+                ExchangeIndexRule::Offer,
+                base_address,
+                target_address,
+                tag,
+                action,
+            ),
+            LinkTypes::RequestToExchange => validate_exchange_index_link(
+                ExchangeIndexRule::Request,
+                base_address,
+                target_address,
+                tag,
+                action,
+            ),
+            LinkTypes::AgentToCredit => validate_credit_index_link(
+                base_address,
+                target_address,
+                tag,
+            ),
         },
         FlatOp::RegisterDeleteLink { action, .. } => {
             let original_action = must_get_action(action.link_add_address.clone())?;
@@ -357,6 +351,146 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
             ))
         }
     }
+}
+
+#[derive(Clone, Copy)]
+enum ExchangeIndexRule {
+    Agent,
+    Offer,
+    Request,
+}
+
+fn validate_exchange_link_fields(
+    label: &str,
+    supplied_base: &AnyLinkableHash,
+    expected_bases: &[AnyLinkableHash],
+    link_author: &AgentPubKey,
+    provider: &AgentPubKey,
+    recipient: &AgentPubKey,
+) -> ValidateCallbackResult {
+    if !expected_bases.iter().any(|expected| expected == supplied_base) {
+        return ValidateCallbackResult::Invalid(format!(
+            "{label} link base does not match the TimeExchange relationship"
+        ));
+    }
+    if link_author != provider && link_author != recipient {
+        return ValidateCallbackResult::Invalid(format!(
+            "{label} link author must be the exchange provider or recipient"
+        ));
+    }
+    ValidateCallbackResult::Valid
+}
+
+/// Bind exchange-history links to the immutable TimeExchange target.
+/// The action author may be either party because complete_exchange creates
+/// history links for both parties in one coordinator operation.
+fn validate_exchange_index_link(
+    rule: ExchangeIndexRule,
+    base_address: AnyLinkableHash,
+    target_address: AnyLinkableHash,
+    tag: LinkTag,
+    action: CreateLink,
+) -> ExternResult<ValidateCallbackResult> {
+    let (label, anchor) = match rule {
+        ExchangeIndexRule::Agent => ("AgentToExchange", None),
+        ExchangeIndexRule::Offer => ("OfferToExchange", None),
+        ExchangeIndexRule::Request => ("RequestToExchange", None),
+    };
+    if tag.0.len() > 256 {
+        return Ok(ValidateCallbackResult::Invalid(format!(
+            "{label} link tag too long (max 256 bytes)"
+        )));
+    }
+    let target_hash = match target_address.into_action_hash() {
+        Some(hash) => hash,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(format!(
+                "{label} target must be an ActionHash"
+            )));
+        }
+    };
+    let record = must_get_valid_record(target_hash)?;
+    let exchange: TimeExchange = match record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+    {
+        Some(exchange) => exchange,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(format!(
+                "{label} target is not a TimeExchange"
+            )));
+        }
+    };
+
+    let expected_anchors = match rule {
+        ExchangeIndexRule::Agent => vec![
+            format!("agent_exchanges:{}", exchange.provider),
+            format!("agent_exchanges:{}", exchange.recipient),
+        ],
+        ExchangeIndexRule::Offer => vec![format!("offer_exchanges:{}", exchange.offer_id)],
+        ExchangeIndexRule::Request => vec![format!("request_exchanges:{}", exchange.request_id)],
+    };
+    let mut expected_bases = Vec::with_capacity(expected_anchors.len());
+    for key in expected_anchors {
+        let hash = hash_entry(&EntryTypes::Anchor(Anchor(key)))?;
+        let base: AnyLinkableHash = hash.into();
+        expected_bases.push(base);
+    }
+
+    Ok(validate_exchange_link_fields(
+        label,
+        &base_address,
+        &expected_bases,
+        &action.author,
+        &exchange.provider,
+        &exchange.recipient,
+    ))
+}
+
+/// A credit link may be created by the other party while complete_exchange
+/// initializes or updates both accounts. Bind the target to its own account
+/// anchor; do not incorrectly require the link author to equal the account owner.
+fn validate_credit_index_link(
+    base_address: AnyLinkableHash,
+    target_address: AnyLinkableHash,
+    tag: LinkTag,
+) -> ExternResult<ValidateCallbackResult> {
+    if tag.0.len() > 256 {
+        return Ok(ValidateCallbackResult::Invalid(
+            "AgentToCredit link tag too long (max 256 bytes)".into(),
+        ));
+    }
+    let target_hash = match target_address.into_action_hash() {
+        Some(hash) => hash,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(
+                "AgentToCredit target must be an ActionHash".into(),
+            ));
+        }
+    };
+    let record = must_get_valid_record(target_hash)?;
+    let credit: TimeCredit = match record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+    {
+        Some(credit) => credit,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(
+                "AgentToCredit target is not a TimeCredit".into(),
+            ));
+        }
+    };
+    let anchor = format!("agent_credit:{}", credit.agent);
+    let expected_hash = hash_entry(&EntryTypes::Anchor(Anchor(anchor)))?;
+    let expected_base: AnyLinkableHash = expected_hash.into();
+    if base_address != expected_base {
+        return Ok(ValidateCallbackResult::Invalid(
+            "AgentToCredit link base does not match the TimeCredit agent".into(),
+        ));
+    }
+    Ok(ValidateCallbackResult::Valid)
 }
 
 #[derive(Clone, Copy)]
@@ -2041,6 +2175,105 @@ mod tests {
         assert_invalid(
             validate_create_offer(fake_create(), o),
             "Skill name cannot be empty",
+        );
+    }
+
+
+    fn anchor_base(key: &str) -> AnyLinkableHash {
+        hash_entry(&EntryTypes::Anchor(Anchor(key.to_string())))
+            .unwrap()
+            .into()
+    }
+
+    #[test]
+    fn agent_exchange_link_accepts_either_named_party() {
+        let provider_base = anchor_base(&format!("agent_exchanges:{}", agent_a()));
+        let recipient_base = anchor_base(&format!("agent_exchanges:{}", agent_b()));
+        let expected = vec![provider_base.clone(), recipient_base.clone()];
+        assert_valid(Ok(validate_exchange_link_fields(
+            "AgentToExchange",
+            &provider_base,
+            &expected,
+            &agent_a(),
+            &agent_a(),
+            &agent_b(),
+        )));
+        assert_valid(Ok(validate_exchange_link_fields(
+            "AgentToExchange",
+            &recipient_base,
+            &expected,
+            &agent_a(),
+            &agent_a(),
+            &agent_b(),
+        )));
+    }
+
+    #[test]
+    fn exchange_link_rejects_non_party_author() {
+        let base = anchor_base(&format!("agent_exchanges:{}", agent_a()));
+        let expected = vec![base.clone()];
+        assert_invalid(
+            Ok(validate_exchange_link_fields(
+                "AgentToExchange",
+                &base,
+                &expected,
+                &AgentPubKey::from_raw_36(vec![3u8; 36]),
+                &agent_a(),
+                &agent_b(),
+            )),
+            "link author must be the exchange provider or recipient",
+        );
+    }
+
+    #[test]
+    fn exchange_offer_link_rejects_wrong_offer_anchor() {
+        let expected = vec![anchor_base("offer_exchanges:offer-1")];
+        let supplied = anchor_base("offer_exchanges:offer-2");
+        assert_invalid(
+            Ok(validate_exchange_link_fields(
+                "OfferToExchange",
+                &supplied,
+                &expected,
+                &agent_a(),
+                &agent_a(),
+                &agent_b(),
+            )),
+            "base does not match the TimeExchange relationship",
+        );
+    }
+
+    #[test]
+    fn exchange_request_link_rejects_wrong_request_anchor() {
+        let expected = vec![anchor_base("request_exchanges:request-1")];
+        let supplied = anchor_base("request_exchanges:request-2");
+        assert_invalid(
+            Ok(validate_exchange_link_fields(
+                "RequestToExchange",
+                &supplied,
+                &expected,
+                &agent_a(),
+                &agent_a(),
+                &agent_b(),
+            )),
+            "base does not match the TimeExchange relationship",
+        );
+    }
+
+    #[test]
+    fn credit_link_requires_account_anchor_to_match_credit_agent() {
+        let expected = anchor_base(&format!("agent_credit:{}", agent_a()));
+        let forged = anchor_base(&format!("agent_credit:{}", agent_b()));
+        assert_invalid(
+            Ok(validate_listing_link_fields(
+                "AgentToCredit",
+                &forged,
+                &expected,
+                &agent_b(),
+                &agent_a(),
+                false,
+                true,
+            )),
+            "base does not match the target listing",
         );
     }
 
