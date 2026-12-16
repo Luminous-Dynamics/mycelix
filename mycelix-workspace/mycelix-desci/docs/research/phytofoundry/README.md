@@ -6,62 +6,55 @@
 
 PhytoFoundry develops reproducible methods to discover, characterize, select, domesticate and validate fruit crops, initially focusing on underutilized Southern African species.
 
-## v0.7 changes
+## v0.8 changes
 
-- Prospective selection utility replaces retrospective model score as the primary success criterion.
-- Biological units are explicit: population, provenance, tree, clone, family, fruit, pooled sample, tissue sample, extraction and technical replicate.
-- Accession/morphotype labels are aliases or categories, never proof of physical specimen identity.
-- Product-specific Pareto profiles replace one universal “best fruit” score.
-- Grouped, site/season-held-out and forward-in-time validation are required.
-- Identity, food safety, rights and conservation are non-compensable qualification gates.
-- The profile reuses the existing Mycelix-DeSci canonical event/evidence system. It does not create a second trust score, identity registry or mutable claim store.
+- Separates biological entities from fruits, tissue samples, extracts, technical replicates and assay injections.
+- Requires primary evidence beyond accession/morphotype labels for verified physical identity.
+- Adds non-destructive workbook inventory and JSONL observation-validation tools in the companion research package.
+- Adds prospective selection, tree-group leakage, interval calibration, cross-cultivar transfer and mass-balance metrics.
+- Reframes the target as tree-to-product value: propagation, harvestability, edible fraction, processing, storage, market access and ecology.
+- Adds updated 2026 genomic, sensor-transfer and South African postharvest research.
+- Reuses Mycelix-DeSci's canonical evidence kernel; no competing ledger, trust score or identity authority.
 
 ## Initial research cases
 
-1. *Strychnos spinosa*: reconstruct morphology, SSR, nutrition, metabolomics and digestion evidence.
-2. Five-fruit ARC phenolics dataset: *Dovyalis caffra*, *Carissa edulis*, *Dovyalis longispina*, *Vangueria infausta* and *Sclerocarya birrea*.
-3. *Mimusops zeyheri*: audit sensory source/consumer-region confounding and the phenotype/genotype sample denominator.
-4. Marula, wild medlar and Kei apple: provenance, propagation and product-specific qualification.
+- Strychnos spinosa: morphology, SSR, nutrition, metabolomics and digestion evidence reconstruction.
+- Five-fruit ARC phenolics dataset: Dovyalis caffra, Carissa edulis, Dovyalis longispina, Vangueria infausta and Sclerocarya birrea.
+- Mimusops zeyheri: crossed source/consumer-region sensory design and nuclear-genetic identity.
+- Marula, wild medlar and Kei apple: provenance, propagation and product-specific qualification.
 
 ## Evidence status
 
-- Mendeley dataset DOI 10.17632/f67xvywyjz.1 is CC BY 4.0; metadata and a PDF accession-code preview were reviewed. The raw XLSX is not yet ingested.
-- *Strychnos* labels overlap across publications at morphotype-panel level; physical tree/sample identity is not proven.
-- Published *Mimusops* aggregate statistics were arithmetically reproduced in earlier local work; raw observations and causal interpretation were not reproduced.
-- Synthetic benchmark fixtures test software calculations only, not biological performance.
-- No field collection, laboratory experiment, cross, genetic transformation, regulatory submission or institutional collaboration is claimed.
+- Five-fruit Mendeley dataset is CC BY 4.0. The Mendeley record and two GALA PDF previews were reviewed; the 282 KB XLSX is identified by filename but has not been acquired or inspected.
+- Strychnos study labels overlap at morphotype-panel level; physical tree/sample identity is not proven.
+- Mimusops published aggregate statistics were arithmetically reproduced earlier; raw data and causal interpretation were not reproduced.
+- Synthetic fixtures validate software contracts only, not biological performance.
+- No field/lab work, germplasm collection, new cultivar, health claim or institutional collaboration is claimed.
 
-## Files
+## v0.8 files
 
-- [PROGRAMME_SPEC.md](./PROGRAMME_SPEC.md)
-- [PROTOCOL.md](./PROTOCOL.md)
-- [BENCHMARKS.md](./BENCHMARKS.md)
-- [RIGHTS_AND_SAFETY.md](./RIGHTS_AND_SAFETY.md)
-- [DATASET_REGISTER.csv](./DATASET_REGISTER.csv)
-- [SOURCE_REGISTER.csv](./SOURCE_REGISTER.csv)
-- [WORK_PACKAGES.csv](./WORK_PACKAGES.csv)
-- [observation.schema.json](./observation.schema.json)
-- [tools/validate_register.py](./tools/validate_register.py)
-- [tests/test_validate_register.py](./tests/test_validate_register.py)
-- [VALIDATION_STATUS.md](./VALIDATION_STATUS.md)
+- docs/PROGRAMME_UPDATE_0.8.md — paradigm shifts and tree-to-product strategy
+- docs/SOTA_2026.md — current frontier and transfer limitations
+- docs/DATASET_ACQUISITION_STATUS.md — five-fruit workbook access status
+- docs/PROSPECTIVE_TRIAL_PROTOCOL.md — prospective selection and sensory design
+- docs/VALIDATION_STATUS_v0.8.md — explicit local validation boundary
+- schema/observation-0.8.schema.json — specimen/sample/replicate-aware observation contract
+- tools/audit_workbook.py — non-destructive XLSX inventory
+- tools/validate_observations.py — JSONL schema and semantic validation
+- benchmarks/decision_metrics.py — prospective selection and data-integrity metrics
+- data/COMPETITIVE_BENCHMARKS.csv — proposed benchmark targets
+- data/OPEN_BLOCKERS.csv — unresolved evidence and release gates
 
-## Validation
+## Validation boundary
 
-```bash
-python3 tools/validate_register.py DATASET_REGISTER.csv
-python3 tools/validate_register.py SOURCE_REGISTER.csv
-python3 tools/validate_register.py WORK_PACKAGES.csv
-python3 -m unittest discover -s tests -v
-```
-
-These checks validate local data contracts and scripts only. They do not validate underlying biological measurements, scientific claims or production integration.
+The companion v0.8 research package includes local scripts and synthetic tests. A passing software check does not validate biological measurements, crop quality, food safety, field performance or Mycelix production integration. The raw five-fruit XLSX remains un-ingested.
 
 ## Selected references
 
-- Five-species phenolics dataset, DOI [10.17632/f67xvywyjz.1](https://doi.org/10.17632/f67xvywyjz.1), CC BY 4.0.
-- *S. spinosa* SSR study: https://pmc.ncbi.nlm.nih.gov/articles/PMC10421500/
-- *S. spinosa* nutrition study: https://doi.org/10.1007/s10722-024-01982-9
-- *S. spinosa* metabolomics study: https://doi.org/10.1016/j.sajb.2026.10.018
-- Digital orchard review: https://doi.org/10.3389/fpls.2025.1725617
-- Genomic forecasting in fruit trees: https://doi.org/10.1111/nph.71352
+- Five-species dataset, DOI 10.17632/f67xvywyjz.1: https://data.mendeley.com/datasets/f67xvywyjz/1
+- Strychnos SSR study: https://pmc.ncbi.nlm.nih.gov/articles/PMC10421500/
+- Fruit agriculture multi-omics review: https://doi.org/10.3389/fpls.2025.1707289
+- Genomic forecasting for fruit trees: https://doi.org/10.1111/nph.71352
+- Cross-cultivar apple SSC calibration transfer: https://doi.org/10.1016/j.foodres.2026.120436
+- South African underutilized-fruit postharvest review: https://doi.org/10.17660/ActaHortic.2026.1460.41
 - South African DFFE bioprospecting guidance: https://www.dffe.gov.za/bioprospecting-economy
