@@ -3,22 +3,23 @@
 // Commercial licensing: see COMMERCIAL_LICENSE.md at repository root
 //! Unified pipeline integration with mycelix-fl for decentralized aggregation.
 
-use hdk::prelude::*;
 use federated_learning_integrity::*;
+use hdk::prelude::*;
 
+use mycelix_fl::fl_core::{
+    AdaptiveDefenseConfig, AdaptiveDefenseManager, ReplayDetector, ReplayDetectorConfig,
+};
+use mycelix_fl::holochain::{
+    to_zome_commitment, DetectionSummary as FlDetectionSummary, ZomeAggregationCommitment,
+};
 use mycelix_fl::pipeline::{DecentralizedPipeline, PipelineConfig};
 use mycelix_fl::types::{CompressedGradient, GradientMetadata as FlGradientMetadata};
-use mycelix_fl::holochain::{
-    ZomeAggregationCommitment, DetectionSummary as FlDetectionSummary,
-    to_zome_commitment,
-};
-use mycelix_fl::fl_core::{ReplayDetector, ReplayDetectorConfig, AdaptiveDefenseManager, AdaptiveDefenseConfig};
 use mycelix_sdk::hyperfeel::HV16_BYTES;
 
-use crate::signals::Signal;
 use super::ensure_path;
-use crate::hyperfeel::get_round_hypervectors;
 use crate::consensus::get_active_validators_internal;
+use crate::hyperfeel::get_round_hypervectors;
+use crate::signals::Signal;
 
 /// Convert HV16 binary bytes to bipolar f32: bit=1 → +1.0, bit=0 → -1.0
 ///
