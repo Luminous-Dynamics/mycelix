@@ -149,17 +149,12 @@ impl TimestampBin {
     }
 
     pub fn contains(&self, timestamp_ns: u64) -> bool {
-        self.is_valid()
-            && self.start_ns <= timestamp_ns
-            && timestamp_ns < self.end_exclusive_ns
+        self.is_valid() && self.start_ns <= timestamp_ns && timestamp_ns < self.end_exclusive_ns
     }
 
     /// Compare this interval with another without replacing either interval by
     /// its midpoint or lower-bound timestamp.
-    pub fn relation_to(
-        &self,
-        other: &Self,
-    ) -> Result<TimestampRelation, TimestampError> {
+    pub fn relation_to(&self, other: &Self) -> Result<TimestampRelation, TimestampError> {
         if !self.is_valid() || !other.is_valid() {
             return Err(TimestampError::InvalidBounds);
         }
