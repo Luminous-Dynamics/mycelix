@@ -74,3 +74,18 @@ non-empty calibration identifier is a reference, not cryptographic proof.
 
 All supplied sensor and transport states must describe the entire half-open
 observation interval, not merely a point at its end.
+
+## CI verification record
+
+On 2026-12-16, GitHub Actions ran the focused workflow with Rust 1.96.0 on
+commit `efb68277f7675ee74f850ca3057086840aa73b97`:
+
+- `cargo fmt -- --check`: passed.
+- `cargo test --offline`: 29 passed, 0 failed.
+- Doc tests: 0 tests, successful.
+
+Run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49737666241
+
+This verifies the package source at that commit. Later changes to the photonic
+research documents did not modify the crate source; this README update itself
+is intended to trigger a fresh focused workflow on the current branch head.
