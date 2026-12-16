@@ -49,11 +49,18 @@ impl VerifiedOwnerGrantV1 {
         nonce: String,
     ) -> Result<Self, CapabilityConstructionError> {
         let required = [
-            scope.owner_id.as_str(), scope.principal_id.as_str(),
-            scope.actor_id.as_str(), scope.workload_id.as_str(),
-            scope.action.as_str(), scope.resource.as_str(), scope.purpose.as_str(),
-            scope.operation_id.as_str(), scope.operation_digest.as_str(),
-            scope.recipient.as_str(), scope.unit.as_str(), nonce.as_str(),
+            scope.owner_id.as_str(),
+            scope.principal_id.as_str(),
+            scope.actor_id.as_str(),
+            scope.workload_id.as_str(),
+            scope.action.as_str(),
+            scope.resource.as_str(),
+            scope.purpose.as_str(),
+            scope.operation_id.as_str(),
+            scope.operation_digest.as_str(),
+            scope.recipient.as_str(),
+            scope.unit.as_str(),
+            nonce.as_str(),
         ];
         if required.iter().any(|value| value.trim().is_empty()) {
             return Err(CapabilityConstructionError::EmptyRequiredField);
@@ -61,7 +68,13 @@ impl VerifiedOwnerGrantV1 {
         if valid_from_unix > expires_at_unix {
             return Err(CapabilityConstructionError::InvalidValidityWindow);
         }
-        Ok(Self { scope, maximum_effect_units, valid_from_unix, expires_at_unix, nonce })
+        Ok(Self {
+            scope,
+            maximum_effect_units,
+            valid_from_unix,
+            expires_at_unix,
+            nonce,
+        })
     }
 }
 
@@ -141,15 +154,22 @@ pub struct ResourceOwnerV1 {
 impl ResourceOwnerV1 {
     pub fn new(owner_id: impl Into<String>, authority_epoch: u64) -> Self {
         Self {
-            owner_id: owner_id.into(), authority_epoch, next_sequence: 1,
-            consumed_nonces: BTreeSet::new(), operations: BTreeMap::new(),
+            owner_id: owner_id.into(),
+            authority_epoch,
+            next_sequence: 1,
+            consumed_nonces: BTreeSet::new(),
+            operations: BTreeMap::new(),
         }
     }
 
-    pub fn committed_effect_count(&self) -> usize { self.operations.len() }
+    pub fn committed_effect_count(&self) -> usize {
+        self.operations.len()
+    }
 
     pub fn advance_authority_epoch(&mut self) -> Result<u64, AdmissionDenial> {
-        self.authority_epoch = self.authority_epoch.checked_add(1)
+        self.authority_epoch = self
+            .authority_epoch
+            .checked_add(1)
             .ok_or(AdmissionDenial::AuthorityEpochExhausted)?;
         Ok(self.authority_epoch)
     }
@@ -205,12 +225,15 @@ impl ResourceOwnerV1 {
             return CommitOutcome::Denied(AdmissionDenial::SequenceExhausted);
         };
         let receipt = EffectReceiptV1 {
-            scope: request.scope.clone(), capability_nonce: capability.nonce.clone(),
-            owner_sequence: self.next_sequence, effect_units: request.effect_units,
+            scope: request.scope.clone(),
+            capability_nonce: capability.nonce.clone(),
+            owner_sequence: self.next_sequence,
+            effect_units: request.effect_units,
         };
         self.consumed_nonces.insert(capability.nonce.clone());
         self.operations.insert(
-            request.scope.operation_id.clone(), (request.clone(), receipt.clone()),
+            request.scope.operation_id.clone(),
+            (request.clone(), receipt.clone()),
         );
         self.next_sequence = next_sequence;
         CommitOutcome::Committed(receipt)
@@ -252,24 +275,38 @@ mod tests {
 
     fn scope(operation_id: &str, digest: &str) -> OperationScopeV1 {
         OperationScopeV1 {
-            owner_id: "owner-1".into(), principal_id: "principal-1".into(),
-            actor_id: "agent-1".into(), workload_id: "workload-1".into(),
-            action: "write".into(), resource: "repo-1".into(),
-            purpose: "approved-change".into(), operation_id: operation_id.into(),
-            operation_digest: digest.into(), recipient: "repo-1".into(),
-            unit: "mutation".into(), authority_epoch: 7,
+            owner_id: "owner-1".into(),
+            principal_id: "principal-1".into(),
+            actor_id: "agent-1".into(),
+            workload_id: "workload-1".into(),
+            action: "write".into(),
+            resource: "repo-1".into(),
+            purpose: "approved-change".into(),
+            operation_id: operation_id.into(),
+            operation_digest: digest.into(),
+            recipient: "repo-1".into(),
+            unit: "mutation".into(),
+            authority_epoch: 7,
         }
     }
 
     fn capability(nonce: &str, operation_id: &str, digest: &str) -> EffectCapabilityV1 {
         let grant = VerifiedOwnerGrantV1::from_owner_verified_facts(
-            scope(operation_id, digest), 5, 100, 200, nonce.into(),
-        ).expect("test grant must be structurally valid");
+            scope(operation_id, digest),
+            5,
+            100,
+            200,
+            nonce.into(),
+        )
+        .expect("test grant must be structurally valid");
         EffectCapabilityV1::from_verified_owner_grant(grant)
     }
 
     fn request(operation_id: &str, digest: &str) -> EffectRequestV1 {
-        EffectRequestV1 { scope: scope(operation_id, digest), effect_units: 3 }
+        EffectRequestV1 {
+            scope: scope(operation_id, digest),
+            effect_units: 3,
+        }
     }
 
     #[test]
@@ -277,9 +314,15 @@ mod tests {
         let mut owner = ResourceOwnerV1::new("owner-1", 7);
         let capability = capability("nonce-1", "op-1", "digest-1");
         let request = request("op-1", "digest-1");
-        assert!(matches!(owner.preflight(&capability, &request, 120), PreflightOutcome::Ready { .. }));
+        assert!(matches!(
+            owner.preflight(&capability, &request, 120),
+            PreflightOutcome::Ready { .. }
+        ));
         assert_eq!(owner.committed_effect_count(), 0);
-        assert!(matches!(owner.commit(&capability, &request, 120), CommitOutcome::Committed(_)));
+        assert!(matches!(
+            owner.commit(&capability, &request, 120),
+            CommitOutcome::Committed(_)
+        ));
         assert_eq!(owner.committed_effect_count(), 1);
     }
 
@@ -288,10 +331,16 @@ mod tests {
         let mut owner = ResourceOwnerV1::new("owner-1", 7);
         let capability = capability("nonce-1", "op-1", "digest-1");
         let request = request("op-1", "digest-1");
-        assert!(matches!(owner.preflight(&capability, &request, 120), PreflightOutcome::Ready { .. }));
+        assert!(matches!(
+            owner.preflight(&capability, &request, 120),
+            PreflightOutcome::Ready { .. }
+        ));
         let mut changed = request;
         changed.scope.operation_digest = "substituted".into();
-        assert_eq!(owner.commit(&capability, &changed, 120), CommitOutcome::Denied(AdmissionDenial::ScopeMismatch));
+        assert_eq!(
+            owner.commit(&capability, &changed, 120),
+            CommitOutcome::Denied(AdmissionDenial::ScopeMismatch)
+        );
         assert_eq!(owner.committed_effect_count(), 0);
     }
 
@@ -300,9 +349,15 @@ mod tests {
         let mut owner = ResourceOwnerV1::new("owner-1", 7);
         let capability = capability("nonce-1", "op-1", "digest-1");
         let request = request("op-1", "digest-1");
-        assert!(matches!(owner.preflight(&capability, &request, 120), PreflightOutcome::Ready { .. }));
+        assert!(matches!(
+            owner.preflight(&capability, &request, 120),
+            PreflightOutcome::Ready { .. }
+        ));
         assert_eq!(owner.advance_authority_epoch(), Ok(8));
-        assert_eq!(owner.commit(&capability, &request, 120), CommitOutcome::Denied(AdmissionDenial::StaleAuthorityEpoch));
+        assert_eq!(
+            owner.commit(&capability, &request, 120),
+            CommitOutcome::Denied(AdmissionDenial::StaleAuthorityEpoch)
+        );
         assert_eq!(owner.committed_effect_count(), 0);
     }
 
@@ -311,8 +366,14 @@ mod tests {
         let mut owner = ResourceOwnerV1::new("owner-1", 7);
         let capability = capability("nonce-1", "op-1", "digest-1");
         let request = request("op-1", "digest-1");
-        assert!(matches!(owner.preflight(&capability, &request, 199), PreflightOutcome::Ready { .. }));
-        assert_eq!(owner.commit(&capability, &request, 201), CommitOutcome::Denied(AdmissionDenial::Expired));
+        assert!(matches!(
+            owner.preflight(&capability, &request, 199),
+            PreflightOutcome::Ready { .. }
+        ));
+        assert_eq!(
+            owner.commit(&capability, &request, 201),
+            CommitOutcome::Denied(AdmissionDenial::Expired)
+        );
     }
 
     #[test]
@@ -346,7 +407,10 @@ mod tests {
             CommitOutcome::Committed(receipt) => receipt,
             other => panic!("unexpected result: {other:?}"),
         };
-        assert_eq!(owner.commit(&capability, &request, 120), CommitOutcome::AlreadyCommitted(first));
+        assert_eq!(
+            owner.commit(&capability, &request, 120),
+            CommitOutcome::AlreadyCommitted(first)
+        );
         assert_eq!(owner.committed_effect_count(), 1);
     }
 
@@ -355,10 +419,16 @@ mod tests {
         let mut owner = ResourceOwnerV1::new("owner-1", 7);
         let capability = capability("nonce-1", "op-1", "digest-1");
         let request = request("op-1", "digest-1");
-        assert!(matches!(owner.commit(&capability, &request, 120), CommitOutcome::Committed(_)));
+        assert!(matches!(
+            owner.commit(&capability, &request, 120),
+            CommitOutcome::Committed(_)
+        ));
         let mut changed = request;
         changed.effect_units = 4;
-        assert_eq!(owner.commit(&capability, &changed, 120), CommitOutcome::Denied(AdmissionDenial::OperationIdConflict));
+        assert_eq!(
+            owner.commit(&capability, &changed, 120),
+            CommitOutcome::Denied(AdmissionDenial::OperationIdConflict)
+        );
         assert_eq!(owner.committed_effect_count(), 1);
     }
 
@@ -366,9 +436,15 @@ mod tests {
     fn nonce_cannot_authorize_a_different_operation() {
         let mut owner = ResourceOwnerV1::new("owner-1", 7);
         let first = capability("shared-nonce", "op-1", "digest-1");
-        assert!(matches!(owner.commit(&first, &request("op-1", "digest-1"), 120), CommitOutcome::Committed(_)));
+        assert!(matches!(
+            owner.commit(&first, &request("op-1", "digest-1"), 120),
+            CommitOutcome::Committed(_)
+        ));
         let second = capability("shared-nonce", "op-2", "digest-2");
-        assert_eq!(owner.commit(&second, &request("op-2", "digest-2"), 120), CommitOutcome::Denied(AdmissionDenial::NonceAlreadyConsumed));
+        assert_eq!(
+            owner.commit(&second, &request("op-2", "digest-2"), 120),
+            CommitOutcome::Denied(AdmissionDenial::NonceAlreadyConsumed)
+        );
     }
 
     #[test]
@@ -377,10 +453,16 @@ mod tests {
         let capability = capability("nonce-1", "op-1", "digest-1");
         let mut changed = request("op-1", "digest-1");
         changed.effect_units = 6;
-        assert_eq!(owner.commit(&capability, &changed, 120), CommitOutcome::Denied(AdmissionDenial::BudgetExceeded));
+        assert_eq!(
+            owner.commit(&capability, &changed, 120),
+            CommitOutcome::Denied(AdmissionDenial::BudgetExceeded)
+        );
         changed = request("op-1", "digest-1");
         changed.scope.recipient = "other-recipient".into();
-        assert_eq!(owner.commit(&capability, &changed, 120), CommitOutcome::Denied(AdmissionDenial::ScopeMismatch));
+        assert_eq!(
+            owner.commit(&capability, &changed, 120),
+            CommitOutcome::Denied(AdmissionDenial::ScopeMismatch)
+        );
         assert_eq!(owner.committed_effect_count(), 0);
     }
 
@@ -390,8 +472,14 @@ mod tests {
         let capability = capability("nonce-1", "op-1", "digest-1");
         let mut invalid = request("op-1", "digest-1");
         invalid.scope.operation_digest = "wrong".into();
-        assert!(matches!(owner.commit(&capability, &invalid, 120), CommitOutcome::Denied(_)));
-        assert!(matches!(owner.commit(&capability, &request("op-1", "digest-1"), 120), CommitOutcome::Committed(_)));
+        assert!(matches!(
+            owner.commit(&capability, &invalid, 120),
+            CommitOutcome::Denied(_)
+        ));
+        assert!(matches!(
+            owner.commit(&capability, &request("op-1", "digest-1"), 120),
+            CommitOutcome::Committed(_)
+        ));
     }
 
     #[test]
@@ -410,9 +498,24 @@ mod tests {
                 guard.commit(&capability, &request, 120)
             }));
         }
-        let outcomes: Vec<_> = workers.into_iter().map(|worker| worker.join().expect("worker joined")).collect();
-        assert_eq!(outcomes.iter().filter(|value| matches!(value, CommitOutcome::Committed(_))).count(), 1);
-        assert_eq!(outcomes.iter().filter(|value| matches!(value, CommitOutcome::AlreadyCommitted(_))).count(), 15);
+        let outcomes: Vec<_> = workers
+            .into_iter()
+            .map(|worker| worker.join().expect("worker joined"))
+            .collect();
+        assert_eq!(
+            outcomes
+                .iter()
+                .filter(|value| matches!(value, CommitOutcome::Committed(_)))
+                .count(),
+            1
+        );
+        assert_eq!(
+            outcomes
+                .iter()
+                .filter(|value| matches!(value, CommitOutcome::AlreadyCommitted(_)))
+                .count(),
+            15
+        );
         assert_eq!(owner.lock().unwrap().committed_effect_count(), 1);
     }
 
@@ -434,9 +537,27 @@ mod tests {
                 guard.commit(&capability, &request, 120)
             }));
         }
-        let outcomes: Vec<_> = workers.into_iter().map(|worker| worker.join().expect("worker joined")).collect();
-        assert_eq!(outcomes.iter().filter(|value| matches!(value, CommitOutcome::Committed(_))).count(), 1);
-        assert_eq!(outcomes.iter().filter(|value| matches!(value, CommitOutcome::Denied(AdmissionDenial::NonceAlreadyConsumed))).count(), 7);
+        let outcomes: Vec<_> = workers
+            .into_iter()
+            .map(|worker| worker.join().expect("worker joined"))
+            .collect();
+        assert_eq!(
+            outcomes
+                .iter()
+                .filter(|value| matches!(value, CommitOutcome::Committed(_)))
+                .count(),
+            1
+        );
+        assert_eq!(
+            outcomes
+                .iter()
+                .filter(|value| matches!(
+                    value,
+                    CommitOutcome::Denied(AdmissionDenial::NonceAlreadyConsumed)
+                ))
+                .count(),
+            7
+        );
         assert_eq!(owner.lock().unwrap().committed_effect_count(), 1);
     }
 }
