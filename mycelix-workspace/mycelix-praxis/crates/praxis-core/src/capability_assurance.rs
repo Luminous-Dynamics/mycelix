@@ -1574,8 +1574,10 @@ pub enum EnvelopeDisclosureMode {
 pub struct CapabilityEnvelopeScope {
     pub task_context: String,
     pub environment: String,
+    pub environment_binding: EvidenceEnvironmentBinding,
     pub ai_mode: AiMode,
     pub operating_constraints: Vec<String>,
+    pub performance_conditions: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1924,8 +1926,29 @@ impl CapabilityEnvelope {
             require_nonempty(&source_claim.id, "source competency id")?;
             require_min_chars(&claim.scope.task_context, "claim task context", 8)?;
             require_min_chars(&claim.scope.environment, "claim environment", 3)?;
+            if claim.scope.environment_binding != manifest.environment {
+                return Err("envelope claim environment binding differs from the evidence manifest".into());
+            }
             if claim.scope.ai_mode != contract.ai_policy.mode {
                 return Err("envelope AI mode differs from the assessment contract".into());
+            }
+            let performance_conditions: HashSet<&str> = claim
+                .scope
+                .performance_conditions
+                .iter()
+                .map(String::as_str)
+                .collect();
+            let source_conditions: HashSet<&str> = source_claim
+                .performance_conditions
+                .iter()
+                .map(String::as_str)
+                .collect();
+            if performance_conditions.len() != claim.scope.performance_conditions.len()
+                || performance_conditions.is_empty()
+                || performance_conditions != source_conditions
+                || claim.scope.performance_conditions.iter().any(|item| item.trim().is_empty())
+            {
+                return Err("envelope performance conditions differ from the assessment contract".into());
             }
             if claim.scope.operating_constraints.is_empty()
                 || claim
@@ -2224,6 +2247,39 @@ mod tests {
             EnvelopeAuthorityStatus::Unverified
         );
         assert_eq!(envelope.issuance.state, EnvelopeIssuanceState::NotIssued);
+    }
+
+    #[test]
+    fn envelope_claim_cannot_change_runtime_environment_binding() {
+        let (contract, manifest) = fixtures();
+        let mut envelope: CapabilityEnvelope =
+            serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
+        envelope.claims[0]
+            .scope
+            .environment_binding
+            .runtime_profile = "unrelated-runtime-profile".into();
+        assert!(envelope.validate_against(&contract, &manifest).is_err());
+    }
+
+    #[test]
+    fn envelope_claim_cannot_omit_contract_performance_conditions() {
+        let (contract, manifest) = fixtures();
+        let mut envelope: CapabilityEnvelope =
+            serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
+        envelope.claims[0].scope.performance_conditions.pop();
+        assert!(envelope.validate_against(&contract, &manifest).is_err());
+    }
+
+    #[test]
+    fn envelope_claim_cannot_duplicate_performance_conditions() {
+        let (contract, manifest) = fixtures();
+        let mut envelope: CapabilityEnvelope =
+            serde_json::from_str(CAPABILITY_ENVELOPE_JSON).expect("typed envelope fixture");
+        envelope.claims[0]
+            .scope
+            .performance_conditions
+            .push(envelope.claims[0].scope.performance_conditions[0].clone());
+        assert!(envelope.validate_against(&contract, &manifest).is_err());
     }
 
     #[test]
