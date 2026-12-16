@@ -113,7 +113,7 @@ Record this exact revision in the run manifest and re-check the upstream head be
 
 ## Executable observation-contract coverage
 
-The dependency-free Rust crate at `mycelix-workspace/crates/photonic-observation/` now includes 38 authored tests. The original 29 contract tests plus nine interval-time/virtual-eventization controls cover:
+The dependency-free Rust crate at `mycelix-workspace/crates/photonic-observation/` now includes 75 passing focused tests. Coverage includes:
 
 - Valid complete empty intervals versus refractory, saturated, masked/unpowered, reconfiguring and unknown sensor states.
 - Unknown/stale calibration, empty calibration identity and uncertain clocks.
@@ -122,7 +122,7 @@ The dependency-free Rust crate at `mycelix-workspace/crates/photonic-observation
 - Asymmetric ideal ON/OFF threshold boundaries and timestamp quantization/overflow.
 - Overlapping versus definitely ordered timestamp intervals; ideal virtual eventization with an explicit absolute anchor and bounded event-time intervals.
 
-This is contract-level test coverage, not a benchmark result. The original 29 tests passed in focused CI; the newest nine timestamp/virtual-eventization additions are awaiting their current-head focused run. No likelihood accuracy, physical reconstruction, throughput, photon efficiency or hardware energy claim follows from these tests.
+This is contract-level test coverage, not a benchmark result. The full 75-test suite passed formatting and offline Rust tests on current PR head `5424a95afe0321ac2f3e2b74bea31e26cf47eaa0`: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49768693959. No likelihood accuracy, physical reconstruction, throughput, photon efficiency or hardware energy claim follows from these tests.
 
 ## Internal Luminous Dynamics workstreams
 
@@ -163,14 +163,15 @@ The currently published Hugging Face dataset card identifies the dataset license
 ### E93 executable status
 
 A first scalar rate-matched oracle now exists in the Rust crate. It virtual-
-eventizes a high-rate log-intensity trace, chooses uniform frame indices with
-the same number of updates (anchor plus events), reconstructs both with
-zero-order hold, and reports RMSE, update rates and encoded bytes from explicit
-record-size assumptions. It is suitable for checking the comparison protocol
-and for synthetic development only. It does not yet model pixel coordinates,
-batching, headers/retries, measured camera latency, calibrated sensor dynamics,
-photon budget or wall-plug energy. The five additional rate-match tests await
-focused CI; no crossover result is claimed.
+eventizes a high-rate log-intensity trace, chooses frame indices approximately
+uniformly in source time (including irregular timestamps) with the same number
+of updates (anchor plus events), reconstructs both with zero-order hold, and
+reports RMSE, update rates and encoded bytes from explicit record-size
+assumptions. It is suitable for checking the comparison protocol and synthetic
+development only. It does not model pixel coordinates, batching, headers/retries,
+measured camera latency, calibrated sensor dynamics, photon budget or wall-plug
+energy. Its five rate-match tests passed in the 75-test focused run; no physical
+crossover result is claimed.
 
 ### E93 promotion test
 
@@ -194,9 +195,9 @@ stability. The receipt must be independently verified and tied to raw standard
 captures, the measured threshold/temporal-response model, residuals, uncertainty
 and device/environment identity.
 
-The Rust contract suite now has 65 tests. The full suite passed focused CI on
-2026-12-16: formatting passed and 65 tests passed, 0 failed. Run:
-https://github.com/Luminous-Dynamics/mycelix/actions/runs/49766807274
+The Rust contract suite now has 75 tests. The full suite passed focused CI on
+2026-12-16: formatting passed and 75 tests passed, 0 failed. Run:
+https://github.com/Luminous-Dynamics/mycelix/actions/runs/49768693959
 
 ## E94 — sensor-dynamics model adequacy
 
@@ -220,7 +221,7 @@ Promotion criteria:
   state-dependent behavior outside its frozen operating envelope.
 
 The Rust implementation is an offline one-pole approximation, not a hardware
-model. Its seven new tests await the current focused workflow. No real-device
+model. Its seven tests passed in the 75-test focused workflow. No real-device
 response fit is claimed.
 
 ## Commercial event-camera stack comparison (December 2026)
@@ -262,5 +263,5 @@ re-scoped ROI as a new measurement request, not silently omit failures.
 
 The Rust contract implements the acceptance predicate, while the raw standard
 capture, residual and coverage computation remain in the measurement pipeline
-and must be independently verified. Ten E95 tests are authored and await
-focused CI; the earlier 65-test package run passed.
+and must be independently verified. The ten E95 tests passed in the 75-test
+focused package run: https://github.com/Luminous-Dynamics/mycelix/actions/runs/49768693959.
