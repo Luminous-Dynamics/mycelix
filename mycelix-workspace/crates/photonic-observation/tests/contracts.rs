@@ -1,7 +1,8 @@
 use photonic_observation::{
     CalibrationState, ClockState, EventRecord, IdealThresholds, LineageError, NoEventAssessment,
     NoEventRejection, ObservationWindow, Polarity, SensorState, ThresholdClassification,
-    ThresholdError, TimestampBin, TimestampError, TransportEvidence, validate_predecessor,
+    ThresholdError, TimestampBin, TimestampError, TimestampRelation, TransportEvidence,
+    validate_predecessor,
 };
 
 fn complete_empty_window() -> ObservationWindow {
@@ -31,7 +32,10 @@ fn event(
         epoch_id,
         source_event_sequence: source_sequence,
         pixel_event_sequence: pixel_sequence,
-        timestamp_ns,
+        timestamp: TimestampBin {
+            start_ns: timestamp_ns,
+            end_exclusive_ns: timestamp_ns + 1,
+        },
         x: 4,
         y: 7,
         polarity: Polarity::On,
@@ -268,8 +272,14 @@ fn timestamp_regression_is_rejected_even_with_contiguous_sequences() {
     assert_eq!(
         validate_predecessor(&event(8, Some(4), 120, 2), &event(9, Some(5), 100, 2),),
         Err(LineageError::TimestampRegression {
-            previous_timestamp_ns: 120,
-            current_timestamp_ns: 100,
+            previous: TimestampBin {
+                start_ns: 120,
+                end_exclusive_ns: 121,
+            },
+            current: TimestampBin {
+                start_ns: 100,
+                end_exclusive_ns: 101,
+            },
         })
     );
 }
@@ -355,5 +365,99 @@ fn timestamp_bin_end_overflow_is_rejected() {
     assert_eq!(
         TimestampBin::containing(u64::MAX, 2),
         Err(TimestampError::BinEndOverflow)
+    );
+}
+
+
+fn event_with_interval(
+    source_sequence: u64,
+    pixel_sequence: Option<u64>,
+    timestamp: TimestampBin,
+    epoch_id: u64,
+) -> EventRecord {
+    EventRecord {
+        epoch_id,
+        source_event_sequence: source_sequence,
+        pixel_event_sequence: pixel_sequence,
+        timestamp,
+        x: 4,
+        y: 7,
+        polarity: Polarity::On,
+    }
+}
+
+#[test]
+fn overlapping_timestamp_intervals_preserve_uncertainty_but_not_lineage() {
+    let previous = event_with_interval(
+        8,
+        Some(4),
+        TimestampBin {
+            start_ns: 100,
+            end_exclusive_ns: 110,
+        },
+        2,
+    );
+    let current = event_with_interval(
+        10,
+        Some(5),
+        TimestampBin {
+            start_ns: 105,
+            end_exclusive_ns: 115,
+        },
+        2,
+    );
+
+    assert_eq!(
+        previous.timestamp.relation_to(&current.timestamp),
+        Ok(TimestampRelation::Overlapping)
+    );
+    assert_eq!(validate_predecessor(&previous, &current), Ok(()));
+}
+
+#[test]
+fn touching_half_open_timestamp_bins_have_definite_order() {
+    let previous = TimestampBin {
+        start_ns: 100,
+        end_exclusive_ns: 110,
+    };
+    let current = TimestampBin {
+        start_ns: 110,
+        end_exclusive_ns: 120,
+    };
+
+    assert_eq!(
+        previous.relation_to(&current),
+        Ok(TimestampRelation::Before)
+    );
+}
+
+#[test]
+fn invalid_event_timestamp_interval_fails_closed() {
+    let mut previous = event(8, Some(4), 100, 2);
+    previous.timestamp.end_exclusive_ns = previous.timestamp.start_ns;
+    let current = event(9, Some(5), 120, 2);
+
+    assert_eq!(
+        validate_predecessor(&previous, &current),
+        Err(LineageError::InvalidTimestampInterval)
+    );
+}
+
+#[test]
+fn timestamp_interval_constructor_rejects_empty_and_reversed_bounds() {
+    assert_eq!(
+        TimestampBin::new(10, 10),
+        Err(TimestampError::InvalidBounds)
+    );
+    assert_eq!(
+        TimestampBin::new(11, 10),
+        Err(TimestampError::InvalidBounds)
+    );
+    assert_eq!(
+        TimestampBin::new(10, 11),
+        Ok(TimestampBin {
+            start_ns: 10,
+            end_exclusive_ns: 11,
+        })
     );
 }
