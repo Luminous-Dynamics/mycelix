@@ -105,8 +105,11 @@ Implemented in the workspace-integrated `praxis-core::attempt_receipt` module:
 - strict v1 types for environment binding, host launch observation, launch policy, producer-domain-labeled artifacts, lifecycle events and Ed25519 signature;
 - fixed offline-pilot launch requirements that cannot be weakened by changing policy flags inside the receipt;
 - contiguous lifecycle sequencing, host-monotonic event ordering, attempt-nonce binding, previous-event hash links and event payload digest recomputation;
-- artifact digest recomputation from caller-supplied bytes;
+- artifact digest recomputation from caller-supplied bytes, with a bundle verifier that rejects missing, substituted and extra artifacts;
+- a preferred `verify_integrity` entry point that requires both Ed25519 signature verification and complete artifact-bundle byte verification;
 - signature generation and verification over the exact typed receipt payload, with the trusted key ID and public key supplied by the caller.
+
+The native tests include lifecycle-prefix invalidation, producer-phase ordering, receipt mutation, replay, self-weakened policy, launch-topology negative controls, missing/extra/substituted artifact bytes, and valid/invalid Ed25519 key/signature cases.
 
 The JSON Schema fixture is schema-only: its example signature and event digests are placeholders and are not cryptographically valid. Rust unit tests construct and sign a synthetic receipt and exercise mutation, replay, policy weakening, chain, launch topology and artifact-byte negative controls.
 
