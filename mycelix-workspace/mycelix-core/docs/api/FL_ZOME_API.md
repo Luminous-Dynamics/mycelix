@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Federated Learning (FL) Zome implements Byzantine-resistant federated machine learning on Holochain 0.6. It integrates with the Mycelix SDK for Proof of Gradient Quality (PoGQ), hierarchical Byzantine detection, cartel detection, and HyperFeel gradient compression with zkSTARK proofs.
+The Federated Learning (FL) Zome provides research-stage Byzantine-resistant federated-learning coordination on Holochain 0.6. It integrates with Mycelix FL primitives for PoGQ, hierarchical detection, and HyperFeel encoding. Important security boundary: the legacy compressed-gradient and proof-backed submission paths are disabled fail-closed until a real receipt verifier and an authorized secure-aggregation data plane are integrated.
 
 ## Purpose
 
@@ -11,7 +11,7 @@ The Federated Learning (FL) Zome implements Byzantine-resistant federated machin
 - **Reputation Management**: Track node reputation with Bayesian smoothing
 - **Coordinator Bootstrap**: Secure multi-signature coordinator authority (SEC-002)
 - **Compressed Gradients**: 2000x bandwidth reduction via HyperFeel encoding
-- **Cryptographic Proofs**: zkSTARK verification of honest computation
+- **Cryptographic Proofs**: legacy proof submission is disabled; record presence and the former Merkle/SHA-256 envelope do not constitute cryptographic verification
 
 ---
 
@@ -263,7 +263,7 @@ pub struct PoGQResult {
 
 #### submit_compressed_gradient
 
-Submit a HyperFeel-compressed gradient with zkSTARK proof.
+Legacy endpoint (disabled): HyperFeel-compressed gradient submission.
 
 ```rust
 #[hdk_extern]
@@ -297,10 +297,11 @@ pub struct CompressedGradientResult {
 }
 ```
 
-**Benefits:**
-- 2000x bandwidth reduction via HyperFeel encoding
-- Cryptographic proof of honest computation
-- Automatic trust scoring
+**Security status:** DISABLED (fail-closed).
+
+The former implementation attempted to place a 2,048-byte HV16 payload plus a participant identifier in a Holochain link tag, exceeding Holochain's 1,000-byte link-tag limit. Link tags are public DHT metadata. Do not treat HyperFeel compression as encryption or this endpoint as privacy-preserving. Re-enable only after the payload is carried by an authorized secure-aggregation transport and the DHT stores only a non-sensitive manifest/commitment.
+
+The previous Merkle/SHA-256 proof envelope was forgeable and was not a zkSTARK proof. A real RISC Zero receipt verifier must check a pinned Image ID and bind the public journal to the exact update, model, participant, round, and training configuration.
 
 ---
 
