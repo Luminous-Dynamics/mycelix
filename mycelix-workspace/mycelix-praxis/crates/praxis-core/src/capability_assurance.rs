@@ -1603,6 +1603,7 @@ pub struct EnvelopeAssessorAssurance {
     pub role: AssessorRole,
     pub independence: AssessorIndependence,
     pub scheme_authority_reference: String,
+    pub authority_status: EnvelopeAuthorityStatus,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -2154,9 +2155,13 @@ mod tests {
         let mut issued = value.clone();
         issued["issuance"]["state"] = serde_json::json!("issued");
         assert!(serde_json::from_value::<CapabilityEnvelope>(issued).is_err());
-        let mut verified = value;
-        verified["issuerAuthority"]["authorityStatus"] = serde_json::json!("verified");
-        assert!(serde_json::from_value::<CapabilityEnvelope>(verified).is_err());
+        let mut verified_issuer = value.clone();
+        verified_issuer["issuerAuthority"]["authorityStatus"] = serde_json::json!("verified");
+        assert!(serde_json::from_value::<CapabilityEnvelope>(verified_issuer).is_err());
+        let mut verified_assessor = value;
+        verified_assessor["assuranceVector"]["assessor"]["authorityStatus"] =
+            serde_json::json!("verified");
+        assert!(serde_json::from_value::<CapabilityEnvelope>(verified_assessor).is_err());
     }
 
     #[test]
