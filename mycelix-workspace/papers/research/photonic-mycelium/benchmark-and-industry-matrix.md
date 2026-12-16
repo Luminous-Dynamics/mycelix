@@ -159,6 +159,19 @@ MMPD-Bench maps Mueller-matrix tensors to six Lu–Chipman decomposition referen
 
 The currently published Hugging Face dataset card identifies the dataset license as **CC BY-NC 4.0** and lists healthy-bone-cell train/validation/test data plus external waveplate and multi-wavelength configurations. Treat this as non-commercial data: do not mirror it into the Mycelix repository, train a commercial model on it or incorporate it into a product workflow without obtaining compatible written rights. Keep the paper/code license, dataset license and any raw-capture terms separate.
 
+
+### E93 executable status
+
+A first scalar rate-matched oracle now exists in the Rust crate. It virtual-
+eventizes a high-rate log-intensity trace, chooses uniform frame indices with
+the same number of updates (anchor plus events), reconstructs both with
+zero-order hold, and reports RMSE, update rates and encoded bytes from explicit
+record-size assumptions. It is suitable for checking the comparison protocol
+and for synthetic development only. It does not yet model pixel coordinates,
+batching, headers/retries, measured camera latency, calibrated sensor dynamics,
+photon budget or wall-plug energy. The five additional rate-match tests await
+focused CI; no crossover result is claimed.
+
 ### E93 promotion test
 
 See [E93](E93-rate-matched-event-frame-crossover.md). Its central endpoint is not an event-count reduction alone. It is task quality and false-confident risk at three separately reported budgets: matched update count, matched transmitted bytes, and matched physical budget (photons, acquisition time and wall-plug energy). It must include regimes where event sensing loses, and show whether a local hybrid policy safely selects event, frame/keyframe or abstention.
