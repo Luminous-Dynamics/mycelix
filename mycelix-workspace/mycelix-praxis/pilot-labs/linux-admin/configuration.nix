@@ -136,7 +136,7 @@
       writableStore = false;
 
       # No host folders, credentials, SSH agent, or other shared directories.
-      sharedDirectories = { };
+      sharedDirectories = lib.mkForce { };
 
       # Defense in depth: disable guest networking and host/egress routing.
       # Override (not append to) NixOS default -net/-netdev arguments.
