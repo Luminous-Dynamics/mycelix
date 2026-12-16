@@ -57,9 +57,13 @@ independent replicas, call external providers or prove actual-world effect
 observation. Distributed histories remain with Mycelix #6193; evidence provenance
 and observer independence remain with #6140.
 
-Eleven focused Rust tests are included in the module. Exact-head CI is required
+Thirteen focused Rust tests are included in the module. Exact-head CI is required
 before claiming they compile or pass.
 
 
 See [PERMISSION_SET_METRICS_V0_1.md](PERMISSION_SET_METRICS_V0_1.md) for the
 granted/authorized/needed/exercised evaluation crosswalk and measurement rules.
+
+The capability budget uses generic effect units rather than currency-specific
+fields. Its validity interval is half-open: not-before is inclusive and expiry
+is exclusive. Tests cover the exact expiry boundary and the not-before boundary.
