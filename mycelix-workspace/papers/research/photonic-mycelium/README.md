@@ -28,10 +28,10 @@ All performance targets are proposed gates until supported by independent measur
 The first dependency-free Rust contract/oracle is in the same repository workspace:
 
 - [photonic-observation crate](../../../crates/photonic-observation/)
-- 38 deterministic contract tests are authored under its tests directory; the original 29 passed focused CI, while the nine new interval-time and virtual-eventization cases await the current-head run.
-- Suggested focused command: `cargo test -p photonic-observation`
+- 43 deterministic tests are authored; the 38-case interval and virtual-eventization suite passed focused CI, while five new rate-match cases await the current-head run.
+- Suggested focused command: `cd mycelix-workspace/crates/photonic-observation && cargo test --offline`
 
-The prototype covers qualified no-event intervals, explicit sensor/calibration/clock/transport states, interval-aware timestamp lineage, and a virtual log-intensity eventization oracle. It is not a physical camera simulator, point-process estimator, Mueller solver, or hardware result. The newest interval-time and virtual-eventization changes are awaiting the focused current-head test run.
+The prototype covers qualified no-event intervals, explicit sensor/calibration/clock/transport states, interval-aware timestamp lineage, virtual log-intensity eventization, and an equal-update scalar event/frame comparator. It is not a physical camera simulator, point-process estimator, Mueller solver, or hardware result. The five newest rate-match tests await focused current-head CI.
 
 The package is intentionally excluded from the aggregate Mycelix Cargo workspace
 resolver because the monorepo has unrelated workspace-wide metadata constraints.
@@ -46,6 +46,7 @@ pull-request or main-branch events; its presence is not itself a test result.
 
 The virtual eventization oracle retains an explicit absolute-intensity anchor,
 represents each crossing as an interval between source samples, and fails closed
-when the input sampling cannot resolve multiple threshold crossings. It excludes
-refractory response, analog low-pass filtering, noise, transport faults and
-physical acquisition costs.
+when the input sampling cannot resolve multiple threshold crossings. Its E93
+comparator matches update counts against uniformly sampled frames, reports
+zero-order-hold RMSE and explicit modeled bytes, but does not simulate physical
+refractory response, analog low-pass filtering, noise, transport faults or energy.
