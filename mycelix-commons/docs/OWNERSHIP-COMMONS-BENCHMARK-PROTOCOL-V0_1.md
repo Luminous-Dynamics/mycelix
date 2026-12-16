@@ -180,3 +180,74 @@ Measure at baseline and 3, 6, 12 and 24 months. Publish negative results and fai
 ## 9. Claim ceiling
 
 This protocol is a benchmark design. It does not demonstrate that Mycelix outperforms public markets, cooperatives, ESOPs, CLTs or crowdfunding; does not determine the best legal vehicle; and does not create securities, property rights, title, a financial product, a return promise or an investment offer.
+
+
+## 4A. Research anchors and comparator caveats (reviewed 2026-12-16)
+
+These sources are reference points, not evidence that a single ownership vehicle is universally superior.
+
+### South African broad-based ownership structures
+
+The B-BBEE Commission's FY2023/24 Analysis of Major B-BBEE Transactions reports trusts, broad-based ownership schemes and ESOPs in 15 of 42 major transactions. It cautions that the relevant beneficiaries are not always the immediate/direct beneficiaries of value creation: they may only receive value later through dividends or a future sale, subject to the scheme's legal conditions and trustee obligations.
+
+Benchmark consequence: record the beneficial-holder set, vesting/eligibility, debt funding and recourse, trustee fees, voting authority, actual distribution dates/amounts, sale conditions and beneficiary exit. A nominal trust shareholding is not a realized household benefit.
+
+Source: [B-BBEE Commission, Analysis of Major B-BBEE Transactions FY2023/24](https://www.bbbeecommission.co.za/wp-content/uploads/2025/04/2023-2024-ANALYSIS-OF-MAJOR-B-BBEE-TRANSACTION-Final-Reprot.pdf).
+
+A South African policy/research review of ownership inequality also raises design questions about whether employee shares are directly held or held through trusts, whether financing is highly leveraged, how long workers remain locked in, how retired workers are treated, and whether ownership is passive or accompanied by control. These are benchmark variables rather than assumptions about every South African scheme.
+
+Source: [Ownership and inequality: Policy interventions in South Africa and possible ways forward](https://www.tandfonline.com/doi/full/10.1080/0376835X.2024.2419128).
+
+### Worker ownership is not one model
+
+The US Department of Labor distinguishes:
+- ESOP: a federally regulated retirement plan/trust that owns company shares for participants/beneficiaries;
+- worker cooperative: workers own and control the business, with membership and governance rights;
+- employee ownership trust: a trust holds shares for employees, potentially on a long-term/perpetual basis.
+
+The names do not imply equal rights or equal economic outcomes. Benchmark the actual instrument, allocation, vesting, voice, risk, exit, retirement/succession and business financing.
+
+Source: [U.S. Department of Labor — Types of Employee Ownership](https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/programs-and-initiatives/employee-ownership-initiative/tools-and-resources/employee-ownership).
+
+A 2026 scoping review of US ESOPs and worker cooperatives reports consistent gains in job quality and economic security in the literature it reviewed, while also identifying substantial gaps in intersectional disaggregation and evidence about whether gains extend across marginalized worker cohorts. This is not South African evidence and does not establish causal outcomes for every design.
+
+Source: [US ESOPs, worker cooperatives, and employee outcomes through an intersectional lens (2026)](https://www.tandfonline.com/doi/full/10.1080/02692171.2026.2743857).
+
+The OECD's 2026 work treats financial employee participation and worker voice as distinct but potentially complementary. A plan may distribute shares without giving workers meaningful influence.
+
+Source: [OECD — Earnings Inequality as an Investor Issue (2026)](https://www.oecd.org/content/dam/oecd/en/publications/reports/2026/11/earnings-inequality-as-an-investor-issue_1f39ed48/308e86a9-en.pdf).
+
+A 2026 Aspen Institute study of different employee-ownership forms documents variation in how financial stakes are allocated, how long ownership is intended to persist, and how governance participation works in practice. It supports measuring implementation rather than inferring employee voice from the vehicle's label.
+
+Source: [Aspen Institute — What Employee Ownership Means to Workers (2026)](https://www.aspeninstitute.org/publications/what-employee-ownership-means-to-workers/).
+
+### REITs and retail property access
+
+The US SEC Investor.gov explains that REITs let individuals participate in income-producing real estate without directly buying and managing the property. It distinguishes exchange-traded REITs from non-traded REITs and warns that non-traded forms may have limited liquidity, less transparent valuations, distributions funded partly from offering proceeds or borrowing, and manager conflicts.
+
+Benchmark consequence: compare minimum entry, diversification, fees, leverage, valuation frequency, liquidity and governance. Do not treat REIT units as direct title or local community control.
+
+Source: [Investor.gov — Real Estate Investment Trusts (REITs)](https://www.investor.gov/introduction-investing/investing-basics/investment-products/real-estate-investment-trusts-reits).
+
+### Community asset acquisition
+
+The UK Community Ownership Fund interim evaluation uses mixed methods, including case studies and comparison analysis, and identifies the importance of professional support, governance and operational sustainability in community asset acquisition. These findings should be treated as jurisdiction-specific evaluation evidence, not assumed to transfer unchanged to South Africa.
+
+Source: [UK Government — Community Ownership Fund interim evaluation (14 January 2026)](https://www.gov.uk/government/publications/community-ownership-fund-evaluation-interim-report/community-ownership-fund-evaluation-interim-report).
+
+## 4B. What this means for Mycelix's SOTA claim
+
+The state of the art already includes legally distinct and operationally developed vehicles for listed equity, property participation, employee ownership, worker cooperatives, community land stewardship and community asset acquisition.
+
+Mycelix should not claim to invent those vehicles or outperform them from synthetic schemas.
+
+The research differentiation to test is a federated, owner-native assurance composition that:
+1. binds each claim to its real legal/contractual source owner;
+2. keeps title, income, vote, use, stewardship, operating authority, debt and exit as separate dimensions;
+3. links capital flows to verified productive-capacity and service outcomes;
+4. reports realized net benefits and exclusions by cohort;
+5. preserves capital-to-commons return envelopes and non-resetting capital epochs;
+6. measures structural dependency and exit power alongside wealth concentration;
+7. can interoperate with existing legal, cooperative, financial and service systems without asserting that a Mycelix record replaces their authority.
+
+That claim becomes evidence-qualified only after matched real-project comparisons and independent field evaluation.
