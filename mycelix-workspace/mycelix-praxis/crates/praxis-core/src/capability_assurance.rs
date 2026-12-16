@@ -329,15 +329,21 @@ impl AssessmentContract {
             return Err("contract requires competency claims and rubric criteria".into());
         }
 
-        let competency_ids: HashSet<&str> =
-            self.competency_claims.iter().map(|item| item.id.as_str()).collect();
+        let competency_ids: HashSet<&str> = self
+            .competency_claims
+            .iter()
+            .map(|item| item.id.as_str())
+            .collect();
         if competency_ids.len() != self.competency_claims.len() {
             return Err("competency identifiers must be unique".into());
         }
         for claim in &self.competency_claims {
             require_nonempty(&claim.id, "competency id")?;
             if claim.performance_conditions.is_empty() {
-                return Err(format!("competency {} has no performance conditions", claim.id));
+                return Err(format!(
+                    "competency {} has no performance conditions",
+                    claim.id
+                ));
             }
             let mut mappings = HashSet::new();
             for mapping in &claim.external_mappings {
@@ -347,12 +353,25 @@ impl AssessmentContract {
                 }
                 if mapping.mapping_method == ExternalMappingMethod::HumanReviewed
                     && (mapping.review_status != MappingReviewStatus::Reviewed
-                        || mapping.reviewer_reference.as_deref().unwrap_or("").trim().is_empty())
+                        || mapping
+                            .reviewer_reference
+                            .as_deref()
+                            .unwrap_or("")
+                            .trim()
+                            .is_empty())
                 {
-                    return Err("human-reviewed mapping requires reviewed status and reviewer reference".into());
+                    return Err(
+                        "human-reviewed mapping requires reviewed status and reviewer reference"
+                            .into(),
+                    );
                 }
                 if mapping.review_status == MappingReviewStatus::Reviewed
-                    && mapping.reviewer_reference.as_deref().unwrap_or("").trim().is_empty()
+                    && mapping
+                        .reviewer_reference
+                        .as_deref()
+                        .unwrap_or("")
+                        .trim()
+                        .is_empty()
                 {
                     return Err("reviewed taxonomy mapping requires reviewer reference".into());
                 }
@@ -371,7 +390,10 @@ impl AssessmentContract {
         for criterion in &self.rubric_criteria {
             require_nonempty(&criterion.id, "criterion id")?;
             if !competency_ids.contains(criterion.competency_id.as_str()) {
-                return Err(format!("criterion {} references an unknown competency", criterion.id));
+                return Err(format!(
+                    "criterion {} references an unknown competency",
+                    criterion.id
+                ));
             }
             if criterion.critical && !criterion.required_for_claim {
                 return Err("critical criteria must be required for the capability claim".into());
@@ -379,8 +401,11 @@ impl AssessmentContract {
             if criterion.required_for_claim {
                 required_competencies.insert(criterion.competency_id.as_str());
             }
-            let levels: HashSet<PerformanceLevel> =
-                criterion.performance_anchors.iter().map(|anchor| anchor.level).collect();
+            let levels: HashSet<PerformanceLevel> = criterion
+                .performance_anchors
+                .iter()
+                .map(|anchor| anchor.level)
+                .collect();
             let expected: HashSet<PerformanceLevel> = [
                 PerformanceLevel::NotObserved,
                 PerformanceLevel::BelowStandard,
@@ -390,14 +415,22 @@ impl AssessmentContract {
             .into_iter()
             .collect();
             if criterion.performance_anchors.len() != 4 || levels != expected {
-                return Err(format!("criterion {} must define each of four performance anchors exactly once", criterion.id));
+                return Err(format!(
+                    "criterion {} must define each of four performance anchors exactly once",
+                    criterion.id
+                ));
             }
             if criterion.minimum_performance_level < PerformanceLevel::MeetsStandard {
-                return Err(format!("criterion {} has a below-standard claim threshold", criterion.id));
+                return Err(format!(
+                    "criterion {} has a below-standard claim threshold",
+                    criterion.id
+                ));
             }
         }
         if required_competencies != competency_ids {
-            return Err("every competency claim must have at least one required rubric criterion".into());
+            return Err(
+                "every competency claim must have at least one required rubric criterion".into(),
+            );
         }
 
         if self.scenario_families.len() < 3 {
@@ -412,12 +445,18 @@ impl AssessmentContract {
                 return Err("scenario family identifiers must be unique".into());
             }
             if family.assessed_criterion_ids.is_empty() {
-                return Err(format!("scenario family {} has no assessed criteria", family.id));
+                return Err(format!(
+                    "scenario family {} has no assessed criteria",
+                    family.id
+                ));
             }
             family_kinds.insert(family.family);
             for criterion_id in &family.assessed_criterion_ids {
                 if !rubric_by_id.contains_key(criterion_id.as_str()) {
-                    return Err(format!("scenario family {} references an unknown criterion", family.id));
+                    return Err(format!(
+                        "scenario family {} references an unknown criterion",
+                        family.id
+                    ));
                 }
                 covered_criteria.insert(criterion_id.as_str());
             }
@@ -457,7 +496,8 @@ impl AssessmentContract {
             return Err("assistive technology requires an explicit permission".into());
         }
         if self.ai_policy.permissions.iter().any(|rule| {
-            rule.tool == AiTool::AssistiveTechnology && rule.permission == ToolPermission::Prohibited
+            rule.tool == AiTool::AssistiveTechnology
+                && rule.permission == ToolPermission::Prohibited
         }) {
             return Err("assistive technology cannot be generically prohibited".into());
         }
@@ -481,7 +521,9 @@ impl AssessmentContract {
         ]
         .into_iter()
         .collect();
-        if declared_outcomes != required_outcomes || declared_outcomes.len() != self.decision_rule.outcomes.len() {
+        if declared_outcomes != required_outcomes
+            || declared_outcomes.len() != self.decision_rule.outcomes.len()
+        {
             return Err("decision rule must declare each distinct assessment outcome".into());
         }
         if self.privacy.public_raw_evidence {
@@ -609,28 +651,39 @@ impl EvidenceManifest {
             return Err("assessment contract digest must be a SHA-256 digest reference".into());
         }
         if self.decision.issued_as_capability_claim {
-            return Err("this runtime cannot issue capability credentials; issuance must remain false".into());
+            return Err(
+                "this runtime cannot issue capability credentials; issuance must remain false"
+                    .into(),
+            );
         }
         if self.privacy.public_raw_evidence || self.privacy.biometric_evidence_stored {
-            return Err("raw or biometric evidence cannot be published or stored by this manifest".into());
+            return Err(
+                "raw or biometric evidence cannot be published or stored by this manifest".into(),
+            );
         }
         if self.identity_assurance.method.assurance_rank()
             < contract.identity_assurance.method.assurance_rank()
         {
-            return Err("observed identity assurance is weaker than the contract requirement".into());
+            return Err(
+                "observed identity assurance is weaker than the contract requirement".into(),
+            );
         }
         if self.execution_control.mode != contract.execution_control.mode {
             return Err("observed execution mode differs from the contract".into());
         }
 
-        let artifact_ids: HashSet<&str> = self.artifacts.iter().map(|item| item.id.as_str()).collect();
+        let artifact_ids: HashSet<&str> =
+            self.artifacts.iter().map(|item| item.id.as_str()).collect();
         if artifact_ids.len() != self.artifacts.len() {
             return Err("evidence artifact identifiers must be unique".into());
         }
         for artifact in &self.artifacts {
             require_nonempty(&artifact.id, "evidence artifact id")?;
             if !artifact.digest.starts_with("sha256:") || artifact.digest.len() != 71 {
-                return Err(format!("artifact {} has an invalid digest reference", artifact.id));
+                return Err(format!(
+                    "artifact {} has an invalid digest reference",
+                    artifact.id
+                ));
             }
         }
 
@@ -656,30 +709,52 @@ impl EvidenceManifest {
                 .get(result.criterion_id.as_str())
                 .ok_or_else(|| format!("unknown criterion result {}", result.criterion_id))?;
             if result.competency_id != criterion.competency_id {
-                return Err(format!("criterion {} is bound to the wrong competency", result.criterion_id));
+                return Err(format!(
+                    "criterion {} is bound to the wrong competency",
+                    result.criterion_id
+                ));
             }
             if result.critical != criterion.critical {
-                return Err(format!("criterion {} criticality differs from the contract", result.criterion_id));
+                return Err(format!(
+                    "criterion {} criticality differs from the contract",
+                    result.criterion_id
+                ));
             }
             if result.evidence_artifact_ids.is_empty() {
-                return Err(format!("criterion {} has no evidence references", result.criterion_id));
+                return Err(format!(
+                    "criterion {} has no evidence references",
+                    result.criterion_id
+                ));
             }
-            let evidence_ids: HashSet<&str> =
-                result.evidence_artifact_ids.iter().map(String::as_str).collect();
+            let evidence_ids: HashSet<&str> = result
+                .evidence_artifact_ids
+                .iter()
+                .map(String::as_str)
+                .collect();
             if evidence_ids.len() != result.evidence_artifact_ids.len()
                 || !evidence_ids.iter().all(|id| artifact_ids.contains(id))
             {
-                return Err(format!("criterion {} has duplicate or unresolved evidence references", result.criterion_id));
+                return Err(format!(
+                    "criterion {} has duplicate or unresolved evidence references",
+                    result.criterion_id
+                ));
             }
-            if result.critical && !result.critical_gate_passed
+            if result.critical
+                && !result.critical_gate_passed
                 && result.outcome == AssessmentOutcome::Demonstrated
             {
-                return Err(format!("critical criterion {} cannot be demonstrated when its gate failed", result.criterion_id));
+                return Err(format!(
+                    "critical criterion {} cannot be demonstrated when its gate failed",
+                    result.criterion_id
+                ));
             }
             if result.outcome == AssessmentOutcome::Demonstrated
                 && result.performance_level < criterion.minimum_performance_level
             {
-                return Err(format!("criterion {} is labelled demonstrated below its claim threshold", result.criterion_id));
+                return Err(format!(
+                    "criterion {} is labelled demonstrated below its claim threshold",
+                    result.criterion_id
+                ));
             }
         }
 
@@ -711,11 +786,18 @@ impl EvidenceManifest {
         .into_iter()
         .all(|kind| observed_families.contains(&kind))
         {
-            return Err("manifest lacks observed routine, fault or transfer scenario coverage".into());
+            return Err(
+                "manifest lacks observed routine, fault or transfer scenario coverage".into(),
+            );
         }
         let observed_criteria: HashSet<&str> = observed_ids
             .iter()
-            .flat_map(|id| scenarios.get(id).into_iter().flat_map(|family| family.assessed_criterion_ids.iter().map(String::as_str)))
+            .flat_map(|id| {
+                scenarios
+                    .get(id)
+                    .into_iter()
+                    .flat_map(|family| family.assessed_criterion_ids.iter().map(String::as_str))
+            })
             .collect();
         let required_criteria: HashSet<&str> = contract
             .rubric_criteria
@@ -727,7 +809,8 @@ impl EvidenceManifest {
             return Err("observed scenarios do not cover all required claim criteria".into());
         }
 
-        let actual_kinds: HashSet<EvidenceKind> = self.artifacts.iter().map(|item| item.kind).collect();
+        let actual_kinds: HashSet<EvidenceKind> =
+            self.artifacts.iter().map(|item| item.kind).collect();
         let declared_kinds: HashSet<EvidenceKind> =
             self.evidence_kinds_observed.iter().copied().collect();
         if declared_kinds.len() != self.evidence_kinds_observed.len()
@@ -743,7 +826,9 @@ impl EvidenceManifest {
             .find(|artifact| artifact.id == self.assessor.attestation_artifact_id)
             .ok_or_else(|| "assessor attestation artifact is absent".to_string())?;
         if attestation.kind != EvidenceKind::AssessorObservation {
-            return Err("assessor attestation must reference an assessor_observation artifact".into());
+            return Err(
+                "assessor attestation must reference an assessor_observation artifact".into(),
+            );
         }
         require_nonempty(&self.assessor.assessor_id, "assessor id")?;
         if self.assessor.role == AssessorRole::Instructor
@@ -775,7 +860,11 @@ impl EvidenceManifest {
         {
             return AssessmentOutcome::InsufficientEvidence;
         }
-        for criterion in contract.rubric_criteria.iter().filter(|item| item.required_for_claim) {
+        for criterion in contract
+            .rubric_criteria
+            .iter()
+            .filter(|item| item.required_for_claim)
+        {
             let Some(result) = self
                 .criterion_results
                 .iter()
@@ -1191,13 +1280,17 @@ impl ChallengeRequest {
         require_nonempty(&self.request_id, "challenge request id")?;
         require_nonempty(&self.credential_id, "challenge credential id")?;
         require_nonempty(&self.requester.id, "challenge requester id")?;
-        require_nonempty(&self.requester.authority_reference, "requester authority reference")?;
+        require_nonempty(
+            &self.requester.authority_reference,
+            "requester authority reference",
+        )?;
         if self.competency_ids.is_empty()
             || self.competency_ids.iter().any(|id| id.trim().is_empty())
         {
             return Err("challenge must identify at least one competency".into());
         }
-        let competency_ids: HashSet<&str> = self.competency_ids.iter().map(String::as_str).collect();
+        let competency_ids: HashSet<&str> =
+            self.competency_ids.iter().map(String::as_str).collect();
         if competency_ids.len() != self.competency_ids.len() {
             return Err("challenge competency identifiers must be unique".into());
         }
@@ -1222,7 +1315,9 @@ impl ChallengeRequest {
             || !self.safeguards.decline_allowed
             || !self.safeguards.appeal_available
         {
-            return Err("challenge must preserve decline, appeal and non-revocation safeguards".into());
+            return Err(
+                "challenge must preserve decline, appeal and non-revocation safeguards".into(),
+            );
         }
 
         let requested_at = parse_time(&self.holder_authorization.requested_at, "requestedAt")?;
@@ -1241,27 +1336,38 @@ impl ChallengeRequest {
                     .holder_authorization
                     .authorization_artifact_id
                     .as_deref()
-                    .ok_or_else(|| "approved challenge requires authorizationArtifactId".to_string())?;
+                    .ok_or_else(|| {
+                        "approved challenge requires authorizationArtifactId".to_string()
+                    })?;
                 require_nonempty(artifact, "authorization artifact id")?;
                 let authorized_at = parse_time(authorized, "authorizedAt")?;
                 if authorized_at < requested_at || authorized_at >= expires_at {
-                    return Err("holder authorization is outside the request validity window".into());
+                    return Err(
+                        "holder authorization is outside the request validity window".into(),
+                    );
                 }
                 if self.holder_authorization.declined_at.is_some()
                     || self.holder_authorization.decline_reason.is_some()
                     || self.holder_authorization.withdrawn_at.is_some()
                 {
-                    return Err("approved challenge contains a conflicting authorization outcome".into());
+                    return Err(
+                        "approved challenge contains a conflicting authorization outcome".into(),
+                    );
                 }
             }
             HolderAuthorizationStatus::Pending => {
                 if self.holder_authorization.authorized_at.is_some()
-                    || self.holder_authorization.authorization_artifact_id.is_some()
+                    || self
+                        .holder_authorization
+                        .authorization_artifact_id
+                        .is_some()
                     || self.holder_authorization.declined_at.is_some()
                     || self.holder_authorization.decline_reason.is_some()
                     || self.holder_authorization.withdrawn_at.is_some()
                 {
-                    return Err("pending challenge cannot contain a terminal authorization decision".into());
+                    return Err(
+                        "pending challenge cannot contain a terminal authorization decision".into(),
+                    );
                 }
             }
             HolderAuthorizationStatus::Declined => {
@@ -1278,7 +1384,10 @@ impl ChallengeRequest {
                 parse_time(declined_at, "declinedAt")?;
                 require_nonempty(reason, "decline reason")?;
                 if self.holder_authorization.authorized_at.is_some()
-                    || self.holder_authorization.authorization_artifact_id.is_some()
+                    || self
+                        .holder_authorization
+                        .authorization_artifact_id
+                        .is_some()
                     || self.holder_authorization.withdrawn_at.is_some()
                 {
                     return Err("declined challenge cannot also be approved or withdrawn".into());
@@ -1292,7 +1401,10 @@ impl ChallengeRequest {
                     .ok_or_else(|| "withdrawn challenge requires withdrawnAt".to_string())?;
                 parse_time(withdrawn_at, "withdrawnAt")?;
                 if self.holder_authorization.authorized_at.is_some()
-                    || self.holder_authorization.authorization_artifact_id.is_some()
+                    || self
+                        .holder_authorization
+                        .authorization_artifact_id
+                        .is_some()
                     || self.holder_authorization.declined_at.is_some()
                     || self.holder_authorization.decline_reason.is_some()
                 {
@@ -1360,19 +1472,28 @@ mod tests {
         let result = adjudicate(&contract, &manifest, verified_context()).expect("adjudication");
         assert_eq!(result.performance_outcome, AssessmentOutcome::Demonstrated);
         assert!(!result.issuance.credential_issuance_permitted);
-        assert!(result
-            .issuance
-            .holds
-            .contains(&IssuanceHold::ProofVerificationIncomplete));
-        assert!(result
-            .issuance
-            .holds
-            .contains(&IssuanceHold::IssuerAuthorityUnverified));
-        assert!(result
-            .issuance
-            .holds
-            .contains(&IssuanceHold::ProductionIssuerAdapterNotImplemented));
-        assert_eq!(result.assurance.identity.required, IdentityMethod::SupervisedIdentityChecked);
+        assert!(
+            result
+                .issuance
+                .holds
+                .contains(&IssuanceHold::ProofVerificationIncomplete)
+        );
+        assert!(
+            result
+                .issuance
+                .holds
+                .contains(&IssuanceHold::IssuerAuthorityUnverified)
+        );
+        assert!(
+            result
+                .issuance
+                .holds
+                .contains(&IssuanceHold::ProductionIssuerAdapterNotImplemented)
+        );
+        assert_eq!(
+            result.assurance.identity.required,
+            IdentityMethod::SupervisedIdentityChecked
+        );
     }
 
     #[test]
@@ -1387,7 +1508,10 @@ mod tests {
         result.critical_gate_passed = false;
         manifest.decision.outcome = AssessmentOutcome::NotDemonstrated;
         let decision = adjudicate(&contract, &manifest, verified_context()).expect("adjudication");
-        assert_eq!(decision.performance_outcome, AssessmentOutcome::NotDemonstrated);
+        assert_eq!(
+            decision.performance_outcome,
+            AssessmentOutcome::NotDemonstrated
+        );
         assert!(!decision.issuance.credential_issuance_permitted);
     }
 
@@ -1436,7 +1560,12 @@ mod tests {
         assert_eq!(result.performance_outcome, AssessmentOutcome::Invalidated);
         assert!(result.criterion_findings.is_empty());
         assert!(!result.issuance.credential_issuance_permitted);
-        assert!(result.issuance.holds.contains(&IssuanceHold::AttemptNotQualified));
+        assert!(
+            result
+                .issuance
+                .holds
+                .contains(&IssuanceHold::AttemptNotQualified)
+        );
     }
 
     #[test]
@@ -1446,7 +1575,10 @@ mod tests {
         let mut context = verified_context();
         context.attempt = AttemptDisposition::Unknown;
         let result = adjudicate(&contract, &manifest, context).expect("unknown attempt");
-        assert_eq!(result.performance_outcome, AssessmentOutcome::InsufficientEvidence);
+        assert_eq!(
+            result.performance_outcome,
+            AssessmentOutcome::InsufficientEvidence
+        );
         assert!(result.criterion_findings.is_empty());
     }
 
@@ -1464,8 +1596,7 @@ mod tests {
     fn challenge_approval_outside_validity_window_is_rejected() {
         let mut challenge: ChallengeRequest =
             serde_json::from_str(CHALLENGE_JSON).expect("typed challenge fixture");
-        challenge.holder_authorization.authorized_at =
-            Some("2027-02-01T10:00:00Z".into());
+        challenge.holder_authorization.authorized_at = Some("2027-02-01T10:00:00Z".into());
         assert!(challenge.validate().is_err());
     }
 
