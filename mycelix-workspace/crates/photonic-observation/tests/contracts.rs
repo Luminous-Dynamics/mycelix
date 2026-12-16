@@ -22,10 +22,16 @@ fn complete_empty_window() -> ObservationWindow {
     }
 }
 
-fn event(sequence: u64, timestamp_ns: u64, epoch_id: u64) -> EventRecord {
+fn event(
+    source_sequence: u64,
+    pixel_sequence: Option<u64>,
+    timestamp_ns: u64,
+    epoch_id: u64,
+) -> EventRecord {
     EventRecord {
         epoch_id,
-        source_event_sequence: sequence,
+        source_event_sequence: source_sequence,
+        pixel_event_sequence: pixel_sequence,
         timestamp_ns,
         x: 4,
         y: 7,
@@ -65,6 +71,16 @@ fn saturation_is_not_negative_evidence() {
 fn masked_or_unpowered_sensor_is_not_negative_evidence() {
     let mut window = complete_empty_window();
     window.sensor = SensorState::MaskedOrUnpowered;
+    assert_eq!(
+        window.assess_no_event(),
+        NoEventAssessment::Rejected(NoEventRejection::SensorUnavailable)
+    );
+}
+
+#[test]
+fn reconfiguring_sensor_is_not_negative_evidence() {
+    let mut window = complete_empty_window();
+    window.sensor = SensorState::Reconfiguring;
     assert_eq!(
         window.assess_no_event(),
         NoEventAssessment::Rejected(NoEventRejection::SensorUnavailable)
@@ -185,18 +201,38 @@ fn delivered_events_mean_the_window_is_not_empty() {
 }
 
 #[test]
-fn consecutive_source_events_can_form_a_predecessor_pair() {
+fn consecutive_per_pixel_events_allow_interleaved_other_pixels() {
     assert_eq!(
-        validate_predecessor(&event(8, 100, 2), &event(9, 100, 2)),
+        validate_predecessor(
+            &event(8, Some(4), 100, 2),
+            &event(10, Some(5), 120, 2),
+        ),
         Ok(())
     );
 }
 
 #[test]
-fn a_missing_source_event_cannot_be_silently_bridged() {
+fn a_per_pixel_sequence_gap_cannot_be_silently_bridged() {
     assert_eq!(
-        validate_predecessor(&event(8, 100, 2), &event(10, 120, 2)),
-        Err(LineageError::SequenceGap {
+        validate_predecessor(
+            &event(8, Some(4), 100, 2),
+            &event(10, Some(6), 120, 2),
+        ),
+        Err(LineageError::PixelSequenceGap {
+            expected_sequence: 5,
+            observed_sequence: 6,
+        })
+    );
+}
+
+#[test]
+fn absent_pixel_counters_require_global_source_adjacency() {
+    assert_eq!(
+        validate_predecessor(
+            &event(8, None, 100, 2),
+            &event(10, None, 120, 2),
+        ),
+        Err(LineageError::SourceSequenceGap {
             expected_sequence: 9,
             observed_sequence: 10,
         })
@@ -204,9 +240,38 @@ fn a_missing_source_event_cannot_be_silently_bridged() {
 }
 
 #[test]
+fn mixed_pixel_counter_availability_uses_conservative_global_fallback() {
+    assert_eq!(
+        validate_predecessor(
+            &event(8, Some(4), 100, 2),
+            &event(9, None, 120, 2),
+        ),
+        Ok(())
+    );
+}
+
+#[test]
+fn events_from_different_pixels_cannot_be_predecessors() {
+    let mut next = event(9, Some(5), 120, 2);
+    next.x = 5;
+    assert_eq!(
+        validate_predecessor(&event(8, Some(4), 100, 2), &next),
+        Err(LineageError::PixelChanged {
+            previous_x: 4,
+            previous_y: 7,
+            current_x: 5,
+            current_y: 7,
+        })
+    );
+}
+
+#[test]
 fn a_sensor_restart_starts_a_new_lineage_epoch() {
     assert_eq!(
-        validate_predecessor(&event(8, 100, 2), &event(9, 120, 3)),
+        validate_predecessor(
+            &event(8, Some(4), 100, 2),
+            &event(9, Some(5), 120, 3),
+        ),
         Err(LineageError::EpochChanged {
             previous_epoch: 2,
             current_epoch: 3,
@@ -215,12 +280,29 @@ fn a_sensor_restart_starts_a_new_lineage_epoch() {
 }
 
 #[test]
-fn timestamp_regression_is_rejected_even_with_contiguous_sequence() {
+fn timestamp_regression_is_rejected_even_with_contiguous_sequences() {
     assert_eq!(
-        validate_predecessor(&event(8, 120, 2), &event(9, 100, 2)),
+        validate_predecessor(
+            &event(8, Some(4), 120, 2),
+            &event(9, Some(5), 100, 2),
+        ),
         Err(LineageError::TimestampRegression {
             previous_timestamp_ns: 120,
             current_timestamp_ns: 100,
+        })
+    );
+}
+
+#[test]
+fn source_sequence_regression_is_rejected() {
+    assert_eq!(
+        validate_predecessor(
+            &event(10, Some(4), 100, 2),
+            &event(9, Some(5), 120, 2),
+        ),
+        Err(LineageError::SourceSequenceRegression {
+            previous_sequence: 10,
+            current_sequence: 9,
         })
     );
 }
