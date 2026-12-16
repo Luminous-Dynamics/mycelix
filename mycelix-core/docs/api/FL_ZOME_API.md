@@ -795,3 +795,8 @@ pub enum Signal {
 - [Agents Zome API](./AGENTS_ZOME_API.md) - Basic agent registration
 - [Bridge Zome API](./BRIDGE_ZOME_API.md) - Cross-hApp communication
 - [MATL Specification](../MATL_SPECIFICATION.md) - Multi-Agent Trust Layer details
+
+
+## Public aggregation release security boundary
+
+The legacy `reveal_aggregation` and `run_and_reveal` paths are disabled fail-closed. They previously wrote full aggregate result bytes and per-participant Shapley values into public DHT entries. A commitment hash is not a privacy or release-authorization receipt. Re-enable public release only after the secure-aggregation transcript, minimum cohort, privacy accountant, independent applicability evaluation, and output authorization are verified by an `AggregateReleaseReceipt`.
