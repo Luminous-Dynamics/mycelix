@@ -21,3 +21,7 @@ holo_hash.workspace = true
 
 [dev-dependencies]
 anyhow.workspace = true
+
+[[bin]]
+name = "praxis-attempt-receipt-verify"
+path = "src/bin/attempt_receipt_verify.rs"
