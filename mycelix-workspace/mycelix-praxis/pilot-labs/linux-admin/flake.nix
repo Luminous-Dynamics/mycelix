@@ -15,11 +15,11 @@
     {
       nixosConfigurations.linux-admin-lab = lab;
 
-      packages.\${system}.linux-admin-vm = vm;
+      packages.${system}.linux-admin-vm = vm;
 
-      apps.\${system}.linux-admin-vm = {
+      apps.${system}.linux-admin-vm = {
         type = "app";
-        program = "\${vm}/bin/run-\${lab.config.system.name}-vm";
+        program = "${vm}/bin/run-${lab.config.system.name}-vm";
       };
     };
 }
