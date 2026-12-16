@@ -13,6 +13,12 @@
 
 pub mod calibration;
 pub mod rate_match;
+pub mod sensor_dynamics;
+
+pub use sensor_dynamics::{
+    FirstOrderSensorProfile, RefractoryReferencePolicy, SensorDynamicsError,
+    SensorDynamicsResult, simulate_first_order_sensor, time_constant_ns_from_corner_hz,
+};
 
 pub use calibration::{
     AcquisitionContext, CalibrationProfileManifest, CalibrationValidationError,
