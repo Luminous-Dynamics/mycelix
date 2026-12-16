@@ -391,10 +391,10 @@ fn validate_exchange_index_link(
     tag: LinkTag,
     action: CreateLink,
 ) -> ExternResult<ValidateCallbackResult> {
-    let (label, anchor) = match rule {
-        ExchangeIndexRule::Agent => ("AgentToExchange", None),
-        ExchangeIndexRule::Offer => ("OfferToExchange", None),
-        ExchangeIndexRule::Request => ("RequestToExchange", None),
+    let label = match rule {
+        ExchangeIndexRule::Agent => "AgentToExchange",
+        ExchangeIndexRule::Offer => "OfferToExchange",
+        ExchangeIndexRule::Request => "RequestToExchange",
     };
     if tag.0.len() > 256 {
         return Ok(ValidateCallbackResult::Invalid(format!(
@@ -448,6 +448,18 @@ fn validate_exchange_index_link(
     ))
 }
 
+fn validate_credit_index_fields(
+    supplied_base: &AnyLinkableHash,
+    expected_base: &AnyLinkableHash,
+) -> ValidateCallbackResult {
+    if supplied_base != expected_base {
+        return ValidateCallbackResult::Invalid(
+            "AgentToCredit link base does not match the TimeCredit agent".into(),
+        );
+    }
+    ValidateCallbackResult::Valid
+}
+
 /// A credit link may be created by the other party while complete_exchange
 /// initializes or updates both accounts. Bind the target to its own account
 /// anchor; do not incorrectly require the link author to equal the account owner.
@@ -485,12 +497,7 @@ fn validate_credit_index_link(
     let anchor = format!("agent_credit:{}", credit.agent);
     let expected_hash = hash_entry(&EntryTypes::Anchor(Anchor(anchor)))?;
     let expected_base: AnyLinkableHash = expected_hash.into();
-    if base_address != expected_base {
-        return Ok(ValidateCallbackResult::Invalid(
-            "AgentToCredit link base does not match the TimeCredit agent".into(),
-        ));
-    }
-    Ok(ValidateCallbackResult::Valid)
+    Ok(validate_credit_index_fields(&base_address, &expected_base))
 }
 
 #[derive(Clone, Copy)]
@@ -2264,16 +2271,8 @@ mod tests {
         let expected = anchor_base(&format!("agent_credit:{}", agent_a()));
         let forged = anchor_base(&format!("agent_credit:{}", agent_b()));
         assert_invalid(
-            Ok(validate_listing_link_fields(
-                "AgentToCredit",
-                &forged,
-                &expected,
-                &agent_b(),
-                &agent_a(),
-                false,
-                true,
-            )),
-            "base does not match the target listing",
+            Ok(validate_credit_index_fields(&forged, &expected)),
+            "AgentToCredit link base does not match the TimeCredit agent",
         );
     }
 
