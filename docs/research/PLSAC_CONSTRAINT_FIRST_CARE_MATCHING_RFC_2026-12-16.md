@@ -28,6 +28,12 @@ This is a heuristic, not a validated suitability model. Its aggregation permits 
 
 The legacy path is not silently rebranded as safe or state-of-the-art by this RFC.
 
+## 2.1 Requester-initiated discovery boundary
+
+Automated `find_matches_for_request` is now restricted to the request's own requester. A third party cannot cause candidate records to be persisted on another person's request merely by supplying its action hash. The separate `suggest_match` organizer path remains protected by the Commons civic-proposal requirement and is the explicit route for authorized delegated proposals.
+
+The assessment-only endpoint accepts either the requester or the provider for a given offer/request pair. This endpoint check is not a confidentiality guarantee: existing request, offer and CareMatch DHT records have their own visibility and metadata exposure, which remain part of the privacy migration.
+
 ## 3. New assessment semantics
 
 The additive assessment API evaluates one request and one offer. Only the requester or offer's provider may invoke the API.
