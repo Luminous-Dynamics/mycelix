@@ -1,0 +1,60 @@
+{
+  "profile": "mycelix.privacy-release-authority-composition.v1",
+  "version": 1,
+  "scope": "commerce:privacy:release:example-resource",
+  "upstream_owners": [
+    {"owner": "Directory Fabric request-scoped causal dependency closure", "issue": "#6441", "responsibility": "Verify exact request-scoped authority dependency cut and currentness frontier.", "commerce_must_not_reimplement": true},
+    {"owner": "Directory Fabric multi-owner revocation barrier", "issue": "#6476", "responsibility": "Fence every inventoried effect owner and ACK only after exact durable owner-set coverage.", "commerce_must_not_reimplement": true},
+    {"owner": "Directory Fabric authority proof receipts", "issue": "#6562", "responsibility": "Verify typed signed high-water and owner-native fencing proof envelopes.", "commerce_must_not_reimplement": true},
+    {"owner": "LISE exact-operation finality", "issue": "#6136", "responsibility": "Bind exact effect operation, current authority, idempotency and unknown-outcome reconciliation.", "commerce_must_not_reimplement": true}
+  ],
+  "required_receipts": [
+    "request_scoped_authority_dependency_cut",
+    "independently_verified_effect_surface_inventory",
+    "signed_revocation_request",
+    "full_signed_owner_fence_acknowledgements",
+    "barrier_receipt_with_embedded_proofs",
+    "committed_privacy_budget_receipt",
+    "release_decision",
+    "execution_and_artifact_receipt",
+    "exact_operation_outcome_or_reconciliation"
+  ],
+  "barrier_completion": {
+    "owner_set_source": "independently_verified_frozen_effect_surface_inventory",
+    "acknowledgement_set": "exact_one_to_one_coverage_no_missing_extra_duplicate_or_substitution",
+    "owner_local_linearization": "fence_commit_and_durable_readback_after_old_generation_effects_drain",
+    "anti_rollback": "independently_retained_monotonic_high_water",
+    "inventory_drift": "invalidates_pending_barrier_and_requires_reclosure"
+  },
+  "release_preflight": {
+    "decision_after_barrier": true,
+    "exact_request_cut": true,
+    "budget_committed": true,
+    "exact_artifact_and_recipient": true,
+    "owner_generations": "exact_match_to_current_completed_barrier",
+    "same_operation_retry": "idempotent_only_when_artifact_and_recipient_bindings_match"
+  },
+  "dispositions": {
+    "incomplete_evidence": "HOLD_OR_PENDING",
+    "invalid_evidence": "DENY",
+    "unknown_effect": "INDETERMINATE_UNTIL_SAME_OPERATION_RECONCILIATION",
+    "materialized": "MATERIALIZED_FOR_RESPONSE_NOT_NETWORK_DELIVERED"
+  },
+  "non_compensatory_invariants": [
+    "No global barrier ACK with incomplete effect-owner coverage.",
+    "No owner ACK before durable fence commit and independent read-back.",
+    "No old-generation effect after the relevant owner ACK.",
+    "No old-generation effect after global barrier ACK.",
+    "No release with an incomplete request authority cut.",
+    "No release with an uncommitted privacy budget receipt.",
+    "No changed artifact or recipient under an existing logical operation ID.",
+    "No unknown effect outcome treated as failure-no-effect."
+  ],
+  "claim_ceiling": [
+    "This contract does not establish production multi-host security.",
+    "This contract does not make Holochain DHT propagation linearizable.",
+    "This contract does not recall bytes previously disclosed to an external recipient.",
+    "This contract does not demonstrate DP accountant or mechanism correctness.",
+    "This contract does not claim superiority to SOTA without matched experiments."
+  ]
+}
