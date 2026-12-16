@@ -28,10 +28,10 @@ All performance targets are proposed gates until supported by independent measur
 The first dependency-free Rust contract/oracle is in the same repository workspace:
 
 - [photonic-observation crate](../../../crates/photonic-observation/)
-- 29 deterministic contract tests are authored under its tests directory.
+- 38 deterministic contract tests are authored under its tests directory; the original 29 passed focused CI, while the nine new interval-time and virtual-eventization cases await the current-head run.
 - Suggested focused command: `cargo test -p photonic-observation`
 
-The prototype covers qualified no-event intervals, explicit sensor/calibration/clock/transport states, timestamp quantization bins, and source-versus-per-pixel event lineage. It is not a physical camera simulator, point-process estimator, Mueller solver, or hardware result. The tests have not yet been compiled or executed in this cycle.
+The prototype covers qualified no-event intervals, explicit sensor/calibration/clock/transport states, interval-aware timestamp lineage, and a virtual log-intensity eventization oracle. It is not a physical camera simulator, point-process estimator, Mueller solver, or hardware result. The newest interval-time and virtual-eventization changes are awaiting the focused current-head test run.
 
 The package is intentionally excluded from the aggregate Mycelix Cargo workspace
 resolver because the monorepo has unrelated workspace-wide metadata constraints.
@@ -43,3 +43,9 @@ pull-request or main-branch events; its presence is not itself a test result.
 
 - [PMPC-001 measurement-plan compiler](PMPC-001-measurement-plan-compiler.md) — proposed observability-aware compiler for classical optical measurement plans, fail-closed admission and runtime evidence.
 - [E93 rate-matched event/frame crossover](E93-rate-matched-event-frame-crossover.md) — virtual eventization, measured sensor profiles, matched update/byte/physical budgets and event/frame/hybrid operating-envelope evaluation.
+
+The virtual eventization oracle retains an explicit absolute-intensity anchor,
+represents each crossing as an interval between source samples, and fails closed
+when the input sampling cannot resolve multiple threshold crossings. It excludes
+refractory response, analog low-pass filtering, noise, transport faults and
+physical acquisition costs.
