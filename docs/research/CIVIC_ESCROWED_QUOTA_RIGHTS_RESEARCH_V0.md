@@ -68,3 +68,20 @@ Measure local spend p50/p95/p99, accepted local operations during partitions, st
 ## Decision
 
 Do not replace the current request-side CAS ledger with escrow rights yet. First prove the invariant formally, enforce single-writer wallet identity, authenticate transfers, test wallet clone/fork and stale revocation, and measure quota stranding under realistic provider demand. Escrow should be retained only if matched benchmarks show a meaningful availability/latency benefit without unacceptable fairness or service delay.
+
+
+## Initial synthetic workload result (companion reference, not production)
+
+A deterministic 45-case companion-package study compares a central linearizable counter, fixed equal escrow quotas, and demand-aware quota rebalancing. The matrix covers 2, 5, 10, 50 and 100 holders; equal, Zipf-like and bursty demand; and total demand at 0.8x, 0.95x and 1.2x a 10,000-unit quota. It uses largest-remainder integer allocation and records no wall-clock latency, throughput or network behavior.
+
+A 10-holder case with quota 10,000 and demand 8,000 produced:
+
+| Demand shape | Central accepted | Fixed equal quotas accepted | Avoidable denial from quota skew | Rebalanced accepted | Pre-partition transfer transactions |
+|---|---:|---:|---:|---:|---:|
+| Equal | 8,000 | 8,000 | 0 | 8,000 | 0 |
+| Zipf-like | 8,000 | 5,484 | 2,516 | 8,000 | 9 |
+| Bursty | 8,000 | 4,400 | 3,600 | 8,000 | 8 |
+
+The rebalanced case assumes the demand profile is known before partition and all planned rights transfers complete. It is therefore an upper-bound structural illustration, not an online rebalancing algorithm or a distributed-system result. It does show why static equal quotas can be inequitable under skew: idle quota at one holder cannot serve another holder's urgent demand without a transfer. Transfer delay, forecast errors, failed delivery, wallet forks and fairness of the initial grants are not represented.
+
+The decision remains unchanged: central request-side CAS is the safe baseline until realistic trace replay, wallet-fork safety, signed transfer verification, policy fairness and partition recovery qualify. No SOTA advantage or production performance claim is made.
