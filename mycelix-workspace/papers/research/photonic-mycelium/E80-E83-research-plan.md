@@ -121,3 +121,44 @@ These are research targets. Synthetic success cannot satisfy hardware qualificat
 4. Implement blind change-point detector with held-out stationary controls (E82).
 5. Only then evaluate adaptive modulation (E83).
 6. Reproduce at least one published dataset or hardware trace before any SOTA claim.
+
+
+## 2026-12-16 baseline-reproduction findings and E84–E87 expansion
+
+The follow-on specification is [E84–E87-research-expansion.md](E84-E87-research-expansion.md). It is part of this same research workstream and does not claim implementation or hardware validation.
+
+### Direct Event Ellipsometer baseline: calibration already exists
+
+The public [Event Ellipsometer implementation](https://github.com/elerac/EventEllipsometer) and its [CVPR 2025 paper](https://openaccess.thecvf.com/content/CVPR2025/papers/Maeda_Event_Ellipsometer_Event-based_Mueller-Matrix_Video_Imaging_CVPR_2025_paper.pdf) are the primary reproduction target.
+
+Inspection of its public reconstruction and calibration scripts confirms that the baseline already includes:
+- Separate calibrated, per-pixel ON and OFF threshold maps.
+- QWP offset calibration.
+- Refractory-period calibration and use during event-map construction.
+- Per-pixel Mueller estimation followed by spatial/temporal propagation and refinement.
+- Public example event recordings and a path to the raw Zenodo records.
+
+These features are established baseline capabilities. Photonic Mycelium must not describe generic per-pixel threshold calibration, ON/OFF asymmetry, QWP-offset calibration, refractory calibration or event-based Mueller video as novel.
+
+The paper's reported 500 × 500, 30-frame software example processes an average event rate of approximately 153 million events/s and reports 62 s for per-pixel estimation plus 68 s for propagation/refinement on an AMD Ryzen 7 7800X3D. Reproduce these conditions before using them as a software comparison; they are not hardware-independent throughput claims.
+
+### Point-process novelty boundary
+
+The 2026 work *Receding-Horizon Maximum-Likelihood Estimation of Neural-ODE Dynamics and Thresholds from Event Cameras* already formulates event-camera inference using a history-dependent marked point process, with a compensator/no-event contribution and joint threshold estimation. Therefore, the generic use of a point-process likelihood or no-event information is not a standalone novelty claim.
+
+The narrower proposed contribution is the integration of polarimetric forward physics, measured sensor response and dead-time semantics, explicit source/transport missingness, Mueller physicality, observability qualification and acquisition control in one tested pipeline.
+
+### Important observation-integrity qualification
+
+A host-side packet counter can detect loss after packet generation only when the transport protocol exposes the necessary sequence/watermark information. It does not prove that the sensor's analog front end generated every event expected from the optical signal. Archived event arrays without sensor-side and transport-side integrity telemetry cannot, by themselves, establish complete observation history.
+
+Valid no-event intervals may contribute negative evidence only over intervals for which sensor operation, calibration, reference epoch and observation/transport completeness are established. Refractory/dead-time, saturation, unpowered/masked intervals, transport gaps and unknown sensor histories must not be silently represented as no-event intervals.
+
+### E84–E87 relationship to E80–E83
+
+- E84 formalizes the end-to-end physical/sensor/event/transport likelihood and the observation-state contract.
+- E85 adds observability certificates and partial-identification/abstention semantics.
+- E86 extends E83 to risk-sensitive, task-loss-driven dual control with measured acquisition costs.
+- E87 studies physical information preservation and photonic memory, distinguishing recoverable physical information from information supplied by priors.
+
+The execution priority remains: recover E79 evidence; reproduce Event Ellipsometer; implement a small deterministic event/sensor/transport oracle; qualify lineage and observability; then scale blind change detection and active acquisition. E87 requires a separately identified physical memory platform and does not block the core E80/E84 experiments.
