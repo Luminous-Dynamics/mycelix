@@ -105,7 +105,6 @@
           "criticalGatePassed",
           "evidenceArtifactIds",
           "criterionId",
-          "competencyId",
           "performanceLevel"
         ],
         "properties": {
