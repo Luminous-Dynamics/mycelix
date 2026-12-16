@@ -448,7 +448,10 @@ impl AssessmentContract {
             if !["foundation", "operational", "advanced", "expert"]
                 .contains(&family.difficulty_band.as_str())
             {
-                return Err(format!("scenario family {} has an unsupported difficulty band", family.id));
+                return Err(format!(
+                    "scenario family {} has an unsupported difficulty band",
+                    family.id
+                ));
             }
             if family.assessed_criterion_ids.is_empty() {
                 return Err(format!(
@@ -506,11 +509,15 @@ impl AssessmentContract {
             .permissions
             .iter()
             .find(|rule| rule.tool == AiTool::GenerativeAi)
-            .ok_or_else(|| "assessment requires an explicit generative AI permission".to_string())?;
+            .ok_or_else(|| {
+                "assessment requires an explicit generative AI permission".to_string()
+            })?;
         if self.ai_policy.mode != AiMode::IndependentDemonstration
             && generative_ai.permission == ToolPermission::Prohibited
         {
-            return Err("open intelligence and AI collaboration modes cannot prohibit generative AI".into());
+            return Err(
+                "open intelligence and AI collaboration modes cannot prohibit generative AI".into(),
+            );
         }
         if self.ai_policy.candidate_notice.chars().count() < 20 {
             return Err("assessment candidate notice must contain at least 20 characters".into());
@@ -563,7 +570,10 @@ impl AssessmentContract {
         }
         require_nonempty(&self.privacy.retention_policy, "evidence retention policy")?;
         if self.privacy.candidate_disclosure != "purpose_limited_and_learner_authorized" {
-            return Err("candidate evidence disclosure must be purpose-limited and holder-authorized".into());
+            return Err(
+                "candidate evidence disclosure must be purpose-limited and holder-authorized"
+                    .into(),
+            );
         }
         require_nonempty(
             &self.assessor_requirements.minimum_qualification,
@@ -730,12 +740,21 @@ impl EvidenceManifest {
         if self.integrity.digest_algorithm != "sha-256" {
             return Err("evidence manifest digest algorithm must be sha-256".into());
         }
-        require_nonempty(&self.integrity.canonicalization, "manifest canonicalization")?;
+        require_nonempty(
+            &self.integrity.canonicalization,
+            "manifest canonicalization",
+        )?;
         if !is_sha256_reference(&self.integrity.manifest_digest) {
             return Err("manifest digest must be a lowercase SHA-256 reference".into());
         }
-        require_nonempty(&self.identity_assurance.limitations, "identity assurance limitations")?;
-        require_nonempty(&self.execution_control.limitations, "execution control limitations")?;
+        require_nonempty(
+            &self.identity_assurance.limitations,
+            "identity assurance limitations",
+        )?;
+        require_nonempty(
+            &self.execution_control.limitations,
+            "execution control limitations",
+        )?;
 
         let rubric: std::collections::BTreeMap<&str, &RubricCriterion> = contract
             .rubric_criteria
@@ -1475,7 +1494,9 @@ impl ChallengeRequest {
                     .ok_or_else(|| "withdrawn challenge requires withdrawnAt".to_string())?;
                 let withdrawn_at = parse_time(withdrawn_at, "withdrawnAt")?;
                 if withdrawn_at < requested_at || withdrawn_at >= expires_at {
-                    return Err("withdrawal timestamp is outside the challenge validity window".into());
+                    return Err(
+                        "withdrawal timestamp is outside the challenge validity window".into(),
+                    );
                 }
                 if self.holder_authorization.authorized_at.is_some()
                     || self
