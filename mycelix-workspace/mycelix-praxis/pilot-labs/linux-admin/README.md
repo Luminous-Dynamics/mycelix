@@ -31,7 +31,7 @@ The VM variant is configured with:
 - no SSH service;
 - 2 vCPU and 2 GiB RAM.
 
-The VM's candidate account has passwordless wheel access to allow system administration. This is deliberately restricted to the disposable guest; it is not a production user policy and must not be mistaken for a least-privilege candidate account. The service under assessment has its own unprivileged identity and systemd sandbox controls.
+The VM auto-logs into a console-only candidate account and explicitly enables no-password login; the account has passwordless wheel access to allow system administration. These are guest-only conveniences for the offline disposable VM, not production policies and not a least-privilege candidate-account design. The service under assessment has its own unprivileged identity and systemd sandbox controls.
 
 These controls reduce accidental host exposure but do not make QEMU a formally verified security boundary. Run the VM on a patched host and do not mount sensitive host data into it.
 
