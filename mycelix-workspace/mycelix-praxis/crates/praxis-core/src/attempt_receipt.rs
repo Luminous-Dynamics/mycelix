@@ -765,12 +765,7 @@ mod tests {
     fn receipt_rejects_event_digest_tampering() {
         let mut value = receipt();
         value.events[3].payload.state = AttemptState::Observed;
-        assert!(
-            value
-                .validate()
-                .unwrap_err()
-                .contains("event digest")
-        );
+        assert!(value.validate().unwrap_err().contains("event digest"));
     }
 
     #[test]
