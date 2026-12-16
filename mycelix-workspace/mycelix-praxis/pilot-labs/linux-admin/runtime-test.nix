@@ -90,8 +90,8 @@ pkgs.testers.runNixOSTest {
       check_property LockPersonality yes
       check_property SystemCallArchitectures native
       check_property 'RestrictAddressFamilies' 'AF_UNIX AF_INET'
-      check_property CapabilityBoundingSet ''
-      check_property AmbientCapabilities ''
+      check_property CapabilityBoundingSet ""
+      check_property AmbientCapabilities ""
 
       # Enter the service's mount namespace. StateDirectory must remain
       # writable to the service identity, while the system configuration
