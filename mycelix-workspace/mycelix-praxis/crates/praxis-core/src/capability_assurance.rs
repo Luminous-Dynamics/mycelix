@@ -386,7 +386,7 @@ impl AssessmentContract {
         if rubric_by_id.len() != self.rubric_criteria.len() {
             return Err("rubric criterion identifiers must be unique".into());
         }
-        let mut required_competencies = BTreeSet::new();
+        let mut required_competencies = HashSet::new();
         for criterion in &self.rubric_criteria {
             require_nonempty(&criterion.id, "criterion id")?;
             if !competency_ids.contains(criterion.competency_id.as_str()) {
