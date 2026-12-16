@@ -51,9 +51,37 @@ def validate_schema(document: dict[str, Any], schema: dict[str, Any], name: str)
 
 def validate_contract_semantics(contract: dict[str, Any]) -> None:
     families = {item["family"] for item in contract["scenarioFamilies"]}
-    required = {"routine", "fault", "transfer"}
-    if not required.issubset(families):
-        raise ValueError(f"scenario coverage missing: {sorted(required - families)}")
+    required_families = {"routine", "fault", "transfer"}
+    if not required_families.issubset(families):
+        raise ValueError(f"scenario coverage missing: {sorted(required_families - families)}")
+
+    claim_ids = {item["id"] for item in contract["competencyClaims"]}
+    rubric = {item["id"]: item for item in contract["rubricCriteria"]}
+    if len(rubric) != len(contract["rubricCriteria"]):
+        raise ValueError("rubric criterion identifiers must be unique")
+    if not rubric:
+        raise ValueError("at least one rubric criterion is required")
+
+    required_by_competency = {item["competencyId"] for item in contract["rubricCriteria"] if item["requiredForClaim"]}
+    if not claim_ids.issubset(required_by_competency):
+        raise ValueError("every competency claim needs at least one required rubric criterion")
+
+    for criterion in contract["rubricCriteria"]:
+        if criterion["competencyId"] not in claim_ids:
+            raise ValueError(f"rubric criterion {criterion['id']} references an unknown competency")
+        if criterion["critical"] and not criterion["requiredForClaim"]:
+            raise ValueError("critical criteria must be required for the capability claim")
+        levels = [anchor["level"] for anchor in criterion["performanceAnchors"]]
+        if set(levels) != {"not_observed", "below_standard", "meets_standard", "exceeds_standard"}:
+            raise ValueError(f"criterion {criterion['id']} requires all four anchored performance levels")
+
+    covered_criteria = {
+        criterion_id
+        for family in contract["scenarioFamilies"]
+        for criterion_id in family["assessedCriterionIds"]
+    }
+    if covered_criteria != set(rubric):
+        raise ValueError("scenario families must cover exactly the defined rubric criteria")
 
     permissions = contract["aiPolicy"]["permissions"]
     tools = [item["tool"] for item in permissions]
@@ -65,12 +93,9 @@ def validate_contract_semantics(contract: dict[str, Any]) -> None:
     if assistive["permission"] == "prohibited":
         raise ValueError("assistive technology cannot be generically prohibited")
 
-    claim_ids = {item["id"] for item in contract["competencyClaims"]}
     for item in permissions:
         if item["permission"] == "prohibited" and not item.get("relatedCompetencyIds"):
-            raise ValueError(
-                f"prohibited tool {item['tool']} must identify the competency it would replace"
-            )
+            raise ValueError(f"prohibited tool {item['tool']} must identify the competency it would replace")
         unknown = set(item.get("relatedCompetencyIds", [])) - claim_ids
         if unknown:
             raise ValueError(f"tool permission references unknown competencies: {sorted(unknown)}")
@@ -79,33 +104,46 @@ def validate_contract_semantics(contract: dict[str, Any]) -> None:
         raise ValueError("critical gates must be non-compensatory")
 
 
-def validate_manifest_semantics(
-    manifest: dict[str, Any], contract: dict[str, Any]
-) -> None:
-    claim_ids = {item["id"] for item in contract["competencyClaims"]}
+def validate_manifest_semantics(manifest: dict[str, Any], contract: dict[str, Any]) -> None:
+    rubric = {item["id"]: item for item in contract["rubricCriteria"]}
     artifact_ids = {item["id"] for item in manifest["artifacts"]}
     if len(artifact_ids) != len(manifest["artifacts"]):
         raise ValueError("artifact identifiers must be unique")
 
-    result_ids = [item["competencyId"] for item in manifest["criterionResults"]]
-    if len(result_ids) != len(set(result_ids)):
-        raise ValueError("each competency must have at most one final criterion result")
-    if set(result_ids) != claim_ids:
-        raise ValueError("manifest criterion results must cover exactly the contract claims")
+    results = {item["criterionId"]: item for item in manifest["criterionResults"]}
+    if len(results) != len(manifest["criterionResults"]):
+        raise ValueError("each rubric criterion must have at most one final result")
+    if set(results) != set(rubric):
+        raise ValueError("manifest must report every rubric criterion exactly once")
 
-    for result in manifest["criterionResults"]:
+    for criterion_id, result in results.items():
+        criterion = rubric[criterion_id]
+        if result["competencyId"] != criterion["competencyId"]:
+            raise ValueError(f"criterion {criterion_id} is bound to the wrong competency")
+        if result["critical"] != criterion["critical"]:
+            raise ValueError(f"criterion {criterion_id} criticality differs from the contract")
         missing = set(result["evidenceArtifactIds"]) - artifact_ids
         if missing:
             raise ValueError(f"criterion references missing artifacts: {sorted(missing)}")
         if not result["evidenceArtifactIds"]:
             raise ValueError("each criterion result requires evidence")
-        if result["competencyId"] not in claim_ids:
-            raise ValueError("manifest contains an unknown competency")
         if result["critical"] and not result["criticalGatePassed"]:
-            if manifest["decision"]["issuedAsCapabilityClaim"]:
-                raise ValueError("failed critical gate cannot result in a capability award")
-            if manifest["decision"]["outcome"] == "demonstrated":
-                raise ValueError("failed critical gate contradicts demonstrated outcome")
+            if manifest["decision"]["issuedAsCapabilityClaim"] or manifest["decision"]["outcome"] == "demonstrated":
+                raise ValueError("failed critical gate cannot produce a demonstrated capability outcome")
+
+    family_by_id = {item["id"]: item["family"] for item in contract["scenarioFamilies"]}
+    observed_ids = set(manifest["observedScenarioFamilyIds"])
+    if not observed_ids.issubset(family_by_id):
+        raise ValueError("manifest references a scenario family not defined by the contract")
+    observed_families = {family_by_id[item] for item in observed_ids}
+    if not {"routine", "fault", "transfer"}.issubset(observed_families):
+        raise ValueError("manifest lacks observed routine, fault and transfer scenario families")
+
+    actual_kinds = {item["kind"] for item in manifest["artifacts"]}
+    if not set(manifest["evidenceKindsObserved"]).issubset(actual_kinds):
+        raise ValueError("evidenceKindsObserved includes a kind absent from the artifact list")
+    if len(manifest["evidenceKindsObserved"]) < 2:
+        raise ValueError("evidence triangulation requires at least two distinct evidence kinds")
 
     assessor = manifest["assessor"]
     attestation = assessor["attestationArtifactId"]
@@ -126,6 +164,13 @@ def validate_manifest_semantics(
             raise ValueError("capability claim requires an independent assessor role")
         if not assessor.get("schemeAuthorityReference"):
             raise ValueError("capability claim requires a scheme-authority reference")
+        for criterion_id, criterion in rubric.items():
+            if criterion["requiredForClaim"]:
+                result = results[criterion_id]
+                if result["outcome"] != "demonstrated":
+                    raise ValueError(f"required criterion {criterion_id} was not demonstrated")
+                if result["performanceLevel"] not in {"meets_standard", "exceeds_standard"}:
+                    raise ValueError(f"required criterion {criterion_id} is below its minimum performance level")
 
 
 def validate_challenge_semantics(challenge: dict[str, Any]) -> None:
@@ -173,9 +218,13 @@ def main() -> int:
             item["permission"] = "prohibited"
     expect_rejected("generic assistive technology prohibition", lambda: validate_contract_semantics(bad_contract))
 
+    bad_contract = copy.deepcopy(docs["contract"])
+    bad_contract["scenarioFamilies"][0]["assessedCriterionIds"] = []
+    expect_rejected("scenario family omits criterion coverage", lambda: validate_contract_semantics(bad_contract))
+
     bad_manifest = copy.deepcopy(docs["manifest"])
     bad_manifest["decision"]["issuedAsCapabilityClaim"] = True
-    bad_manifest["criterionResults"][2]["criticalGatePassed"] = False
+    bad_manifest["criterionResults"][3]["criticalGatePassed"] = False
     expect_rejected("critical gate bypass", lambda: validate_manifest_semantics(bad_manifest, docs["contract"]))
 
     bad_manifest = copy.deepcopy(docs["manifest"])
@@ -188,6 +237,10 @@ def main() -> int:
     bad_manifest["criterionResults"][0]["evidenceArtifactIds"] = ["missing-artifact"]
     expect_rejected("unresolved evidence reference", lambda: validate_manifest_semantics(bad_manifest, docs["contract"]))
 
+    bad_manifest = copy.deepcopy(docs["manifest"])
+    bad_manifest["criterionResults"][0]["competencyId"] = "wrong-competency"
+    expect_rejected("rubric criterion bound to wrong competency", lambda: validate_manifest_semantics(bad_manifest, docs["contract"]))
+
     bad_challenge = copy.deepcopy(docs["challenge"])
     bad_challenge["safeguards"]["noAutomaticRevocation"] = False
     expect_rejected("automatic revocation on challenge failure", lambda: validate_challenge_semantics(bad_challenge))
@@ -198,7 +251,7 @@ def main() -> int:
 
     print("PASS: all 3 JSON Schemas are valid Draft 2020-12 schemas")
     print("PASS: all 3 positive fixtures pass JSON Schema and semantic validation")
-    print("PASS: 7 negative controls rejected")
+    print("PASS: 9 negative controls rejected")
     print("NOTE: validates structure and local invariants only; not cryptographic proofs, authority, assessment validity, Holochain behavior or production security")
     return 0
 

@@ -5,15 +5,111 @@
   "attemptId": "attempt-2026-0001",
   "subjectPseudonym": "learner-pseudonym-0001",
   "artifacts": [
-    { "id": "artifact-work", "kind": "work_product", "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "storageScope": "issuer_restricted", "capturedAt": "2026-12-16T09:00:00Z", "description": "Sanitized configuration diff." },
-    { "id": "artifact-observation", "kind": "observed_demonstration", "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "storageScope": "issuer_restricted", "capturedAt": "2026-12-16T09:05:00Z", "description": "Restricted assessor observation record." },
-    { "id": "artifact-assessor", "kind": "assessor_observation", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "storageScope": "independent_custodian", "capturedAt": "2026-12-16T09:15:00Z", "description": "Signed assessor attestation." }
+    {
+      "id": "artifact-work",
+      "kind": "work_product",
+      "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "storageScope": "issuer_restricted",
+      "capturedAt": "2026-12-16T09:00:00Z",
+      "description": "Sanitized configuration diff."
+    },
+    {
+      "id": "artifact-observation",
+      "kind": "observed_demonstration",
+      "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "storageScope": "issuer_restricted",
+      "capturedAt": "2026-12-16T09:05:00Z",
+      "description": "Restricted assessor observation record."
+    },
+    {
+      "id": "artifact-assessor",
+      "kind": "assessor_observation",
+      "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "storageScope": "independent_custodian",
+      "capturedAt": "2026-12-16T09:15:00Z",
+      "description": "Signed assessor attestation."
+    }
   ],
   "criterionResults": [
-    { "competencyId": "linux.service-admin", "outcome": "demonstrated", "critical": false, "criticalGatePassed": true, "evidenceArtifactIds": ["artifact-work", "artifact-observation"] },
-    { "competencyId": "linux.diagnosis", "outcome": "demonstrated", "critical": false, "criticalGatePassed": true, "evidenceArtifactIds": ["artifact-observation"] },
-    { "competencyId": "linux.security-boundaries", "outcome": "demonstrated", "critical": true, "criticalGatePassed": true, "evidenceArtifactIds": ["artifact-work", "artifact-observation"] },
-    { "competencyId": "linux.recovery", "outcome": "demonstrated", "critical": true, "criticalGatePassed": true, "evidenceArtifactIds": ["artifact-observation"] }
+    {
+      "criterionId": "criterion.service-deploy",
+      "competencyId": "linux.service-admin",
+      "outcome": "demonstrated",
+      "performanceLevel": "meets_standard",
+      "critical": false,
+      "criticalGatePassed": true,
+      "evidenceArtifactIds": [
+        "artifact-work",
+        "artifact-observation"
+      ]
+    },
+    {
+      "criterionId": "criterion.service-verify",
+      "competencyId": "linux.service-admin",
+      "outcome": "demonstrated",
+      "performanceLevel": "meets_standard",
+      "critical": false,
+      "criticalGatePassed": true,
+      "evidenceArtifactIds": [
+        "artifact-observation"
+      ]
+    },
+    {
+      "criterionId": "criterion.diagnose",
+      "competencyId": "linux.diagnosis",
+      "outcome": "demonstrated",
+      "performanceLevel": "meets_standard",
+      "critical": false,
+      "criticalGatePassed": true,
+      "evidenceArtifactIds": [
+        "artifact-observation"
+      ]
+    },
+    {
+      "criterionId": "criterion.least-privilege",
+      "competencyId": "linux.security-boundaries",
+      "outcome": "demonstrated",
+      "performanceLevel": "meets_standard",
+      "critical": true,
+      "criticalGatePassed": true,
+      "evidenceArtifactIds": [
+        "artifact-work",
+        "artifact-observation"
+      ]
+    },
+    {
+      "criterionId": "criterion.security-preserve",
+      "competencyId": "linux.security-boundaries",
+      "outcome": "demonstrated",
+      "performanceLevel": "meets_standard",
+      "critical": true,
+      "criticalGatePassed": true,
+      "evidenceArtifactIds": [
+        "artifact-observation"
+      ]
+    },
+    {
+      "criterionId": "criterion.recovery",
+      "competencyId": "linux.recovery",
+      "outcome": "demonstrated",
+      "performanceLevel": "meets_standard",
+      "critical": true,
+      "criticalGatePassed": true,
+      "evidenceArtifactIds": [
+        "artifact-observation"
+      ]
+    },
+    {
+      "criterionId": "criterion.rollback",
+      "competencyId": "linux.recovery",
+      "outcome": "demonstrated",
+      "performanceLevel": "meets_standard",
+      "critical": true,
+      "criticalGatePassed": true,
+      "evidenceArtifactIds": [
+        "artifact-observation"
+      ]
+    }
   ],
   "assessor": {
     "assessorId": "did:example:assessor-01",
@@ -39,5 +135,24 @@
     "publicRawEvidence": false,
     "biometricEvidenceStored": false,
     "disclosureMode": "purpose_limited_and_learner_authorized"
-  }
+  },
+  "identityAssurance": {
+    "method": "supervised_identity_checked",
+    "limitations": "Binds the observed session to the checked candidate; does not prove every keystroke was authored without outside influence.",
+    "evidenceReference": "private://identity/session-2026-001"
+  },
+  "executionControl": {
+    "mode": "controlled_sandbox",
+    "limitations": "The environment controls the lab, not every external device or communication channel."
+  },
+  "observedScenarioFamilyIds": [
+    "linux-routine-01",
+    "linux-fault-01",
+    "linux-transfer-01"
+  ],
+  "evidenceKindsObserved": [
+    "work_product",
+    "observed_demonstration",
+    "assessor_observation"
+  ]
 }

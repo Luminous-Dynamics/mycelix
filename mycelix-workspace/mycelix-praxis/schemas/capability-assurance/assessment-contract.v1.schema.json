@@ -15,7 +15,8 @@
     "executionControl",
     "assessorRequirements",
     "decisionRule",
-    "privacy"
+    "privacy",
+    "rubricCriteria"
   ],
   "properties": {
     "schemaVersion": {
@@ -124,7 +125,8 @@
           "id",
           "family",
           "blueprintVersion",
-          "difficultyBand"
+          "difficultyBand",
+          "assessedCriterionIds"
         ],
         "properties": {
           "id": {
@@ -149,6 +151,15 @@
               "advanced",
               "expert"
             ]
+          },
+          "assessedCriterionIds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         }
       }
@@ -373,6 +384,75 @@
         },
         "candidateDisclosure": {
           "const": "purpose_limited_and_learner_authorized"
+        }
+      }
+    },
+    "rubricCriteria": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "competencyId",
+          "description",
+          "requiredForClaim",
+          "critical",
+          "minimumPerformanceLevel",
+          "performanceAnchors"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "competencyId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 12
+          },
+          "requiredForClaim": {
+            "type": "boolean"
+          },
+          "critical": {
+            "type": "boolean"
+          },
+          "minimumPerformanceLevel": {
+            "enum": [
+              "meets_standard",
+              "exceeds_standard"
+            ]
+          },
+          "performanceAnchors": {
+            "type": "array",
+            "minItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "level",
+                "description"
+              ],
+              "properties": {
+                "level": {
+                  "enum": [
+                    "not_observed",
+                    "below_standard",
+                    "meets_standard",
+                    "exceeds_standard"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 8
+                }
+              }
+            }
+          }
         }
       }
     }

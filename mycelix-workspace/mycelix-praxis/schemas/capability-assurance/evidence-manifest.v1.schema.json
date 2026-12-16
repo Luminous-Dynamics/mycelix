@@ -15,7 +15,11 @@
     "assessor",
     "decision",
     "integrity",
-    "privacy"
+    "privacy",
+    "identityAssurance",
+    "executionControl",
+    "observedScenarioFamilyIds",
+    "evidenceKindsObserved"
   ],
   "properties": {
     "schemaVersion": {
@@ -99,7 +103,10 @@
           "outcome",
           "critical",
           "criticalGatePassed",
-          "evidenceArtifactIds"
+          "evidenceArtifactIds",
+          "criterionId",
+          "competencyId",
+          "performanceLevel"
         ],
         "properties": {
           "competencyId": {
@@ -130,6 +137,18 @@
           },
           "assessorRationale": {
             "type": "string"
+          },
+          "criterionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "performanceLevel": {
+            "enum": [
+              "not_observed",
+              "below_standard",
+              "meets_standard",
+              "exceeds_standard"
+            ]
           }
         }
       }
@@ -248,6 +267,79 @@
         "disclosureMode": {
           "const": "purpose_limited_and_learner_authorized"
         }
+      }
+    },
+    "identityAssurance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "limitations"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "none",
+            "account_bound",
+            "identity_checked",
+            "supervised_identity_checked"
+          ]
+        },
+        "limitations": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceReference": {
+          "type": "string"
+        }
+      }
+    },
+    "executionControl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "limitations"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "take_home",
+            "controlled_sandbox",
+            "supervised_remote",
+            "in_person",
+            "live_workplace"
+          ]
+        },
+        "limitations": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "observedScenarioFamilyIds": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "evidenceKindsObserved": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "work_product",
+          "observed_demonstration",
+          "candidate_explanation",
+          "test_result",
+          "assessor_observation",
+          "environment_record",
+          "authorization_record"
+        ]
       }
     }
   }

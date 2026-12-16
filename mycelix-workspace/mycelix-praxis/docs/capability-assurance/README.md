@@ -17,7 +17,7 @@ A credential is a scoped, falsifiable claim supported by evidence and a declared
 A defensible capability claim binds at least:
 
 1. competency definition and version;
-2. assessment contract and scenario-family versions;
+2. assessment contract, criterion-level rubric and scenario-family versions;
 3. task-specific AI and tool permissions;
 4. candidate identity-binding method and its assurance limits;
 5. criterion-level results and non-compensatory critical gates;
