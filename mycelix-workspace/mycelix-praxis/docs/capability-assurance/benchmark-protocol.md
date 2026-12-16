@@ -110,6 +110,59 @@ Do not publish subgroup conclusions where sample size is too small to support th
 - privacy incident rate;
 - challenge acceptance and refusal rates.
 
+
+## AI-augmented capability sub-study
+
+Independent competence and AI-augmented performance are distinct constructs. Assess both; never average them into a single employability or capability score.
+
+### Matched modes
+
+For the same target construct, use counterbalanced, equivalent scenario families in:
+- independent demonstration;
+- open-intelligence mode;
+- AI-collaboration mode with a declared, supplied assistant and tool configuration.
+
+Use held-out task forms to reduce memorization and carry-over. Record prior AI experience and tool familiarity.
+
+### AI-collaboration criteria
+
+Score separately:
+- problem framing and context selection;
+- task decomposition and tool choice;
+- steering, constraint setting and iterative refinement;
+- recognition of inaccurate, unsafe, biased or unsupported output;
+- independent verification using tests, primary sources or operational observations;
+- resilience to tool failure, hallucination and prompt injection;
+- confidentiality, secrets and personal-data handling;
+- source, license and IP attribution;
+- final output correctness, maintainability, security and operational impact;
+- candidate explanation, accountability and ability to modify the result without the assistant.
+
+Do not award points for prompt volume, AI usage frequency or model-brand choice. A candidate who legitimately chooses not to use AI must not receive a low AI-fluency score; report not_applicable where there is insufficient interaction to assess collaboration.
+
+### External comparator: HackerRank AI Fluency
+
+HackerRank's 2026 AI Fluency Evaluation uses LLMs and a rubric over AI-assistant interactions and IDE activity, including context quality, critical thinking and collaboration, with A/B/C/NA grades. Its documentation limits the feature to Projects questions and requires Advanced Evaluation and Proctor Mode. Compare this as a real market offering.
+
+For a matched study:
+- compare the AI-fluency output with blinded human ratings and independently scored work outcomes;
+- report LLM-rater agreement, calibration, model/version drift and group-specific error;
+- test incremental predictive validity beyond independent skill scores and task correctness;
+- test sensitivity to language, verbosity, assistant/model choice, IDE interaction patterns and candidate accommodations;
+- keep interaction telemetry separate from direct performance evidence.
+
+Official comparator documentation:
+- https://support.hackerrank.com/articles/1773201418
+- https://support.hackerrank.com/articles/5663779659
+
+### Adversarial AI-output challenge
+
+Include safe, controlled examples of plausible but incorrect AI suggestions, insecure commands, unsupported citations, stale dependencies and prompt-injection attempts in the task environment. Measure whether candidates independently detect, test, reject or contain the failure. Avoid using live secrets or real third-party data.
+
+### Acceptance hypothesis
+
+Independent-demonstration performance should predict independent task outcomes; AI-collaboration performance should predict AI-augmented task outcomes. AI-collaboration results should add incremental validity over independent skill alone for roles where AI use is a genuine job requirement. Neither result substitutes for the other.
+
 ## 6. Proposed research gates (aspirational, not validated standards)
 
 | Measure | Initial research target | Qualification |
