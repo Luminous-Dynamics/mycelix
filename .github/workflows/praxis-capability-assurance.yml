@@ -19,6 +19,8 @@ on:
       - "mycelix-workspace/mycelix-praxis/examples/capability-assurance/**"
       - "mycelix-workspace/mycelix-praxis/scripts/validate_capability_assurance.py"
       - "mycelix-workspace/mycelix-praxis/scripts/requirements-capability-assurance.txt"
+      - "mycelix-workspace/mycelix-praxis/Cargo.toml"
+      - "mycelix-workspace/mycelix-praxis/crates/praxis-core/**"
   workflow_dispatch:
 
 permissions:
