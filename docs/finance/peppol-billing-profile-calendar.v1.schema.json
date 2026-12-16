@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/docs/finance/peppol-billing-profile-calendar.v1.schema.json",
+  "title": "Peppol billing profile-family calendar v1.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "registry_id", "snapshot_as_of", "status", "date_basis",
+    "selection_requires", "peppol_bis_billing", "pint_bis_billing_global_base",
+    "independent_syntax_standard", "jurisdiction_profiles", "non_equivalences", "sources"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.1.0"},
+    "registry_id": {"const": "peppol-bis-billing-mandatory-use-calendar-v1"},
+    "snapshot_as_of": {"type": "string", "format": "date"},
+    "status": {"const": "source_pinned_profile_calendar_not_conformance_evidence"},
+    "date_basis": {"const": "participant_network_conformance_as_of_not_invoice_issue_date"},
+    "selection_requires": {"type": "array", "minItems": 7, "uniqueItems": true, "items": {"type": "string"}},
+    "peppol_bis_billing": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profile_id", "jurisdiction", "applicability", "versions", "current_mandatory_use_version_at_snapshot", "current_mandatory_use_version_source", "profile_conformance_ready", "not_ready_reason"],
+      "properties": {
+        "profile_id": {"const": "PEPPOL_BIS_BILLING_3_EU"},
+        "jurisdiction": {"const": "EU"},
+        "applicability": {"const": "EU_network_profile_only_not_a_global_Peppol_calendar"},
+        "versions": {"type": "array", "minItems": 4, "items": {"$ref": "#/$defs/bisVersion"}},
+        "current_mandatory_use_version_at_snapshot": {"type": "string"},
+        "current_mandatory_use_version_source": {"type": "string", "format": "uri"},
+        "profile_conformance_ready": {"const": false},
+        "not_ready_reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "pint_bis_billing_global_base": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profile_id", "scope", "requires_localization_profile", "versions", "current_global_base_version_at_snapshot", "source_mandatory_use_calendar", "profile_conformance_ready", "not_ready_reason"],
+      "properties": {
+        "profile_id": {"const": "PEPPOL_PINT_BIS_BILLING_GLOBAL_BASE"},
+        "scope": {"const": "global_base_model_requires_jurisdictional_specialization"},
+        "requires_localization_profile": {"const": true},
+        "versions": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/pintVersion"}},
+        "current_global_base_version_at_snapshot": {"type": "string"},
+        "source_mandatory_use_calendar": {"type": "string", "format": "uri"},
+        "profile_conformance_ready": {"const": false},
+        "not_ready_reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "independent_syntax_standard": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profile_id", "version", "status", "standard_date", "authoritative_specification", "not_equivalent_to_peppol_bis_profile", "not_sufficient_for_jurisdictional_tax_conformance"],
+      "properties": {
+        "profile_id": {"const": "OASIS_UBL_2_5"},
+        "version": {"const": "2.5"},
+        "status": {"const": "OASIS_Standard"},
+        "standard_date": {"type": "string", "format": "date"},
+        "authoritative_specification": {"type": "string", "format": "uri"},
+        "not_equivalent_to_peppol_bis_profile": {"const": true},
+        "not_sufficient_for_jurisdictional_tax_conformance": {"const": true}
+      }
+    },
+    "jurisdiction_profiles": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/jurisdictionProfile"}},
+    "non_equivalences": {"type": "array", "minItems": 9, "uniqueItems": true, "items": {"type": "string"}},
+    "sources": {"type": "array", "minItems": 7, "items": {"$ref": "#/$defs/source"}}
+  },
+  "$defs": {
+    "bisVersion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "jurisdiction", "release_date", "schedule_publication_date", "mandatory_use_from", "mandatory_use_until", "status_at_snapshot", "validation_artifact_bundle_sha256", "source_release_notes"],
+      "properties": {
+        "version": {"type": "string"},
+        "jurisdiction": {"const": "EU"},
+        "release_date": {"type": "string", "format": "date"},
+        "schedule_publication_date": {"type": "string", "format": "date"},
+        "mandatory_use_from": {"type": "string", "format": "date"},
+        "mandatory_use_until": {"type": ["string", "null"], "format": "date"},
+        "status_at_snapshot": {"type": "string"},
+        "validation_artifact_bundle_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "source_release_notes": {"type": "string", "format": "uri"},
+        "validation_artifact_release": {"type": "string"},
+        "validation_artifact_publication_date": {"type": "string", "format": "date"}
+      }
+    },
+    "pintVersion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "publication_date", "mandatory_use_from", "mandatory_use_until", "status_at_snapshot", "validation_artifact_bundle_sha256", "source_release_notes"],
+      "properties": {
+        "version": {"type": "string"},
+        "publication_date": {"type": "string", "format": "date"},
+        "mandatory_use_from": {"type": "string", "format": "date"},
+        "mandatory_use_until": {"type": ["string", "null"], "format": "date"},
+        "status_at_snapshot": {"type": "string"},
+        "validation_artifact_bundle_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "source_release_notes": {"type": "string", "format": "uri"}
+      }
+    },
+    "jurisdictionProfile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profile_id", "jurisdiction", "status", "consultation_opened", "consultation_deadline", "model", "initial_participation", "mandatory_adoption", "indicative_phased_implementation_from", "timeline_qualifier", "technical_profile_digest", "validation_artifact_bundle_sha256", "accreditation_profile_digest", "may_be_substituted_by_peppol", "source_faq", "source_consultation_page"],
+      "properties": {
+        "profile_id": {"const": "SARS_VAT_MODERNISATION_ZA"},
+        "jurisdiction": {"const": "ZA"},
+        "status": {"const": "regulatory_profile_pending"},
+        "consultation_opened": {"type": "string", "format": "date"},
+        "consultation_deadline": {"type": "string", "format": "date"},
+        "model": {"type": "string"},
+        "initial_participation": {"type": "string"},
+        "mandatory_adoption": {"type": "string"},
+        "indicative_phased_implementation_from": {"const": "2030"},
+        "timeline_qualifier": {"type": "string"},
+        "technical_profile_digest": {"type": "null"},
+        "validation_artifact_bundle_sha256": {"type": "null"},
+        "accreditation_profile_digest": {"type": "null"},
+        "may_be_substituted_by_peppol": {"const": false},
+        "source_faq": {"type": "string", "format": "uri"},
+        "source_consultation_page": {"type": "string", "format": "uri"}
+      }
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["authority", "url", "supports"],
+      "properties": {
+        "authority": {"type": "string"},
+        "url": {"type": "string", "format": "uri"},
+        "supports": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    }
+  }
+}
