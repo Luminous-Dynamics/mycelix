@@ -180,3 +180,42 @@ Current code containment: [PR #6923](https://github.com/Luminous-Dynamics/myceli
 The legacy `reveal_aggregation` and convenience `run_and_reveal` paths published `AggregationReveal.result_data` and per-participant Shapley values to the shared DHT. A hash commitment proves byte consistency only. It does not establish a valid secure-aggregation transcript, minimum cohort size, correct DP composition, independent utility/applicability evaluation, or output distribution authority.
 
 Both writers are disabled fail-closed in PR #6923, and the integrity zome rejects all new `AggregationReveal` entries until the release-receipt mechanism exists. The future `AggregateReleaseReceipt` must bind the round/model digest, transcript commitment, cohort/quorum evidence, privacy-accountant event and cumulative budget, independent evaluation/applicability evidence, distribution policy, expiry and rollback reference. Historical DHT reveals are not retroactively erased.
+
+
+## 12. Competitive research baseline — checked 2026-12-16
+
+### Flower 1.46.0 (stable, 2026-12-09)
+
+The official release notes identify two relevant security changes: SecAgg+ clients reject reconstruction thresholds below two and reject duplicate/overlapping unmask lists before releasing shares; adaptive DP clipping was corrected so the clipping norm moves in the correct direction toward its configured target quantile. Mycelix's Flower adapter benchmark must include both conditions as regression cases rather than assume secure aggregation is safe by virtue of being enabled.
+
+Source: https://preview.flower.ai/blog/2026-12-09-announcing-flower-1-46-release
+
+### NVIDIA FLARE 2.9 security architecture
+
+FLARE documents PKI/RBAC and per-site policies, TLS/mTLS, DP and homomorphic-encryption filter chains, correlated audit logging, unsafe-component detection, and confidential-computing integrations. Its confidential-computing documentation labels the feature a technical preview and makes guarantees deployment-/hardware-specific. We should benchmark site-local policy and audit interoperability, while recording the actual TEE/hardware trust and validation status for a selected deployment.
+
+Sources:
+- https://nvflare.readthedocs.io/en/main/system_architecture/security_overview.html
+- https://nvflare.readthedocs.io/en/main/user_guide/confidential_computing/index.html
+
+### PRoVeFL (arXiv preprint, 2026-07-07)
+
+PRoVeFL is a research comparator for the privacy–robustness–verifiability problem. It uses multiple servers and multi-key fully homomorphic encryption to support encrypted updates and robust aggregation with a minimal honest-server assumption. The paper reports runtime improvements over prior Prio and ELSA approaches. Treat it as a preprint benchmark candidate—not a production dependency or a result we can claim to reproduce—until its assumptions, artifact, workloads, and measurements are independently checked.
+
+Source: https://arxiv.org/abs/2607.06612
+
+### FCPJS — UAI 2026, PMLR 337
+
+FCPJS addresses joint covariate, label and conditional distribution shift across federated clients. It aggregates privacy-preserving sketches of nonconformity-score distributions and performs client-side importance-weighted calibration. The paper states approximate marginal coverage with finite-sample/sketch error and reports a 12.64% predictive-efficiency improvement over its strongest baseline across four heterogeneous benchmarks. Reproduce the actual algorithm and assumptions before adopting the reported number as a baseline.
+
+Source: https://proceedings.mlr.press/v337/shi26a.html
+
+### GC-FCP — UAI 2026, PMLR 337
+
+GC-FCP targets group-conditional conformal guarantees for potentially overlapping groups using mergeable atom-stratified calibration coresets. This is directly relevant to site × attack-family × device-class and similar intersectional Mycelix applicability scopes. Its guarantees are for specified groups/target mixtures and should not be overstated as arbitrary conditional coverage for every subgroup.
+
+Source: https://proceedings.mlr.press/v337/wen26a.html
+
+### Consequence for Mycelix
+
+The comparative edge cannot be “we have secure aggregation,” “we have a proof,” or “we have robust aggregation.” Current systems and research already address each of those components. Mycelix should demonstrate their composition into an independently verifiable institutional lifecycle: a negotiated charter, executable purpose restrictions, a secure data-plane transcript, verified computation binding, privacy-budget composition, group-/site-specific applicability, a qualified aggregate-release receipt, and auditable withdrawal/dispute semantics.
