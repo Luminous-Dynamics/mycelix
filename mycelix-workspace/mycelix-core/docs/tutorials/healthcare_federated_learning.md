@@ -650,7 +650,7 @@ You've learned how to:
 ✅ Identify privacy controls that require independent implementation and validation
 ✅ Deploy Byzantine-resistant training across hospitals
 ✅ Identify audit requirements; this tutorial does not certify compliance
-✅ Achieve near-centralized performance without data sharing
+✅ Understand utility and privacy trade-offs; no benchmark result is established by this tutorial
 
 **MATL enables medical AI collaboration while maintaining patient privacy and data security.**
 
