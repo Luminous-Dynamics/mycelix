@@ -18,6 +18,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 PROFILE_PATH = ROOT / "profile.json"
+TOOL_POLICY_PATH = ROOT / "tool-policy.json"
 BLUEPRINT_FILES = (
     "flake.nix",
     "flake.lock",
@@ -118,8 +119,28 @@ def build_vm_path() -> str:
     return paths[0]
 
 
+def validate_tool_policy_version(
+    profile: dict[str, str],
+    policy: dict[str, Any],
+) -> None:
+    policy_id = policy.get("policyId")
+    policy_version = policy.get("version")
+    if not isinstance(policy_id, str) or not policy_id.strip():
+        raise ValueError("tool policy must declare a non-empty policyId")
+    if not isinstance(policy_version, str) or not policy_version.strip():
+        raise ValueError("tool policy must declare a non-empty version")
+    expected_reference = f"{policy_id}@{policy_version}"
+    if profile.get("toolPolicyVersion") != expected_reference:
+        raise ValueError(
+            "profile toolPolicyVersion does not match tool-policy.json "
+            f"(expected {expected_reference})"
+        )
+
+
 def load_profile() -> dict[str, str]:
     profile = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
+    policy = json.loads(TOOL_POLICY_PATH.read_text(encoding="utf-8"))
+    validate_tool_policy_version(profile, policy)
     expected = (
         "environmentId",
         "runtimeProfile",
