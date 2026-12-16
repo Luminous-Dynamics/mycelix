@@ -341,7 +341,9 @@ def main() -> int:
             }
 
             qmp_command(qmp_sock, qmp_reader, "quit", 6)
-            process.wait(timeout=15)
+            exit_code = process.wait(timeout=15)
+            if exit_code != 0:
+                raise RuntimeError(f"QEMU exited unsuccessfully after QMP quit: {exit_code}")
         finally:
             if qmp_reader is not None:
                 qmp_reader.close()
