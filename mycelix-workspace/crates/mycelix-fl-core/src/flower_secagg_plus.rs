@@ -376,12 +376,17 @@ mod tests {
         let original_digest = original.canonical_digest().unwrap();
 
         let mut changed = original;
-        changed.num_shares += 1;
+        changed.num_shares += 2;
         assert_ne!(changed.canonical_digest().unwrap(), original_digest);
 
         let mut changed = original;
+        changed.num_shares = 5;
+        let five_share_digest = changed.canonical_digest().unwrap();
         changed.reconstruction_threshold += 1;
-        assert_ne!(changed.canonical_digest().unwrap(), original_digest);
+        assert_ne!(
+            changed.canonical_digest().unwrap(),
+            five_share_digest
+        );
 
         let mut changed = original;
         changed.max_weight_micros += 1;
@@ -396,7 +401,7 @@ mod tests {
         assert_ne!(changed.canonical_digest().unwrap(), original_digest);
 
         let mut changed = original;
-        changed.modulus_range += 1;
+        changed.modulus_range *= 2;
         assert_ne!(changed.canonical_digest().unwrap(), original_digest);
 
         let mut changed = original;
