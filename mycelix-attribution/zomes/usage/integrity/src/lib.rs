@@ -285,8 +285,10 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
                     // DHT peers must enforce the transition. Coordinator-only
                     // checks are bypassable by a peer with a different coordinator.
                     let original_record = must_get_valid_record(original_action_hash)?;
-                    let original_att: Option<UsageAttestation> =
-                        original_record.entry().to_app_option()?;
+                    let original_att: Option<UsageAttestation> = original_record
+                        .entry()
+                        .to_app_option()
+                        .map_err(|error| wasm_error!(WasmErrorInner::Guest(error.to_string())))?;
                     let Some(original_att) = original_att else {
                         return Ok(ValidateCallbackResult::Invalid(
                             "UsageAttestation update must reference an existing UsageAttestation"
