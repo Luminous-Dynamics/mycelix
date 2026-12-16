@@ -23,6 +23,7 @@ fn receipt(status: AssuranceStatus, claim_kind: ClaimKind) -> ModelAssuranceRece
         verification: VerificationMethod::IndependentChecker,
         evidence_basis: EvidenceBasis::SyntheticKnownTruth,
         identification_design: None,
+        validation_protocol_reference: None,
         provenance: vec![DataProvenance {
             source_id: "fixture".into(),
             source_version: "v1".into(),
@@ -198,4 +199,60 @@ fn receipt_serialization_round_trips_claim_basis_and_context() {
     assert!(decoded.is_ok());
     let Ok(decoded) = decoded else { return };
     assert_eq!(decoded, value);
+}
+
+
+#[test]
+fn empirical_support_requires_a_validation_protocol_reference() {
+    let mut value = receipt(AssuranceStatus::EmpiricallySupported, ClaimKind::Predictive);
+    value.evidence_basis = EvidenceBasis::ObservationalData;
+    assert_eq!(
+        value.validate(),
+        Err(ModelAssuranceError::MissingEmpiricalValidationProtocol)
+    );
+    value.validation_protocol_reference = Some("validation://rolling-origin-v1".into());
+    assert!(value.validate().is_ok());
+}
+
+#[test]
+fn empirical_support_cannot_use_synthetic_known_truth() {
+    let mut value = receipt(AssuranceStatus::EmpiricallySupported, ClaimKind::Predictive);
+    value.validation_protocol_reference = Some("validation://synthetic-only".into());
+    assert_eq!(
+        value.validate(),
+        Err(ModelAssuranceError::SimulationCannotSupportEmpiricalClaim)
+    );
+}
+
+#[test]
+fn compiled_plan_reuse_requires_full_identity_match_and_no_structural_revision() {
+    let descriptor = CompiledPlanDescriptor {
+        structure_fingerprint: "sha256:structure".into(),
+        query_fingerprint: "sha256:query".into(),
+        backend_id: "factor-elimination".into(),
+        backend_version: "0.1.0".into(),
+        numeric_semantics: "log-domain-f64".into(),
+    };
+    let ordinary_context = EvidenceContext {
+        context_id: "soft-update".into(),
+        updates: vec![EvidenceUpdate::SoftLikelihood {
+            variable_id: "income".into(),
+            likelihood: 0.8,
+        }],
+    };
+    assert!(descriptor.can_reuse_for(&descriptor, &ordinary_context));
+
+    let mut different_query = descriptor.clone();
+    different_query.query_fingerprint = "sha256:other-query".into();
+    assert!(!descriptor.can_reuse_for(&different_query, &ordinary_context));
+
+    let structural_context = EvidenceContext {
+        context_id: "network-revision".into(),
+        updates: vec![EvidenceUpdate::StructuralRevision {
+            structure_id: "supplier-network".into(),
+            source_reference: "catalogue://v2".into(),
+            reason: "verified edge update".into(),
+        }],
+    };
+    assert!(!descriptor.can_reuse_for(&descriptor, &structural_context));
 }
