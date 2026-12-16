@@ -217,7 +217,7 @@ pub fn validate_calibration_quality(
     pixel_quality: &[PixelCalibrationQuality],
     policy: CalibrationQualityPolicy,
 ) -> Result<(), CalibrationQualityError> {
-    use std::collections::BTreeSet;
+    use std::collections::{BTreeMap, BTreeSet};
 
     if expected_pixels.is_empty() {
         return Err(CalibrationQualityError::EmptyExpectedRegion);
@@ -239,32 +239,32 @@ pub fn validate_calibration_quality(
         }
     }
 
-    let mut observed = BTreeSet::new();
+    let mut observed = BTreeMap::new();
     for quality in pixel_quality {
         let pixel = (quality.x, quality.y);
-        if !observed.insert(pixel) {
+        if observed.insert(pixel, quality).is_some() {
             return Err(CalibrationQualityError::DuplicatePixel {
                 x: quality.x,
                 y: quality.y,
             });
         }
-        if !expected.contains(&pixel) {
-            return Err(CalibrationQualityError::UnexpectedPixel {
-                x: quality.x,
-                y: quality.y,
-            });
-        }
     }
 
+    for &(x, y) in observed.keys() {
+        if !expected.contains(&(x, y)) {
+            return Err(CalibrationQualityError::UnexpectedPixel { x, y });
+        }
+    }
     for &(x, y) in &expected {
-        if !observed.contains(&(x, y)) {
+        if !observed.contains_key(&(x, y)) {
             return Err(CalibrationQualityError::MissingPixel { x, y });
         }
     }
 
-    for quality in pixel_quality {
-        let x = quality.x;
-        let y = quality.y;
+    // Evaluate in coordinate order so the first failure is stable even if the
+    // caller serializes the quality records in a different order.
+    for &(x, y) in &expected {
+        let quality = observed.get(&(x, y)).expect("expected pixel was checked above");
 
         if quality.on.sample_count < policy.minimum_samples_per_polarity {
             return Err(CalibrationQualityError::InsufficientOnSamples { x, y });
