@@ -31,7 +31,7 @@ The first dependency-free Rust contract/oracle is in the same repository workspa
 - 53 deterministic tests are authored; the 38-case interval and virtual-eventization suite passed focused CI, while five E93 rate-match and ten calibration-binding tests await the current-head run.
 - Suggested focused command: `cd mycelix-workspace/crates/photonic-observation && cargo test --offline`
 
-The prototype covers qualified no-event intervals, explicit sensor/calibration/clock/transport states, interval-aware timestamp lineage, virtual log-intensity eventization, an equal-update scalar event/frame comparator, and instrument-bound calibration validity. It is not a physical camera simulator, point-process estimator, Mueller solver, cryptographic verifier, or hardware result. The 15 newest rate-match and calibration tests await focused current-head CI.
+The prototype covers qualified no-event intervals, explicit sensor/calibration/clock/transport states, interval-aware timestamp lineage, virtual log-intensity eventization, an equal-update scalar event/frame comparator with timestamp-uniform frame selection, and instrument-bound calibration validity. It is not a physical camera simulator, point-process estimator, Mueller solver, cryptographic verifier, or hardware result. The 15 newest rate-match and calibration tests await focused current-head CI.
 
 The package is intentionally excluded from the aggregate Mycelix Cargo workspace
 resolver because the monorepo has unrelated workspace-wide metadata constraints.
