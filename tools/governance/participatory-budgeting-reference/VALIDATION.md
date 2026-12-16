@@ -43,3 +43,6 @@ It does not establish:
 - equal-civic constitutional legitimacy;
 - Finance acceptance, capacity reservation, payment settlement or project delivery;
 - production readiness or deployment safety.
+## Focused GitHub Actions workflow
+
+A path-scoped workflow was added at `.github/workflows/participatory-budgeting-reference.yml`. It runs checksum verification, the 48-test suite, compileall and the two local fixtures. The first workflow run (`49859542789`) was queued at the time this record was updated; no CI pass is claimed here.
