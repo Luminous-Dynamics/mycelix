@@ -184,7 +184,8 @@
       "assessorId": "did:example:assessor-01",
       "role": "independent_assessor",
       "independence": "independent_assessor",
-      "schemeAuthorityReference": "private://scheme/linux-admin-v1"
+      "schemeAuthorityReference": "private://scheme/linux-admin-v1",
+      "authorityStatus": "unverified"
     },
     "evidence": {
       "observedScenarioFamilyIds": [
