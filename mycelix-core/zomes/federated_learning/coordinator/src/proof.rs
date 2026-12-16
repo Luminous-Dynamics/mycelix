@@ -8,8 +8,9 @@
 //! a real receipt verifier is linked and checks the pinned program identity and
 //! exact public inputs for the submitted update.
 
-use crate::matl::{GradientWithPoGQInput, PoGQResult};
 use hdk::prelude::*;
+
+use crate::matl::{GradientWithPoGQInput, PoGQResult};
 
 /// Submit a gradient with cryptographic proof.
 ///
