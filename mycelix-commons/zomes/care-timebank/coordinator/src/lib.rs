@@ -427,7 +427,7 @@ pub fn is_exchange_proposal_mutually_accepted(
             .to_app_option::<ExchangeAcceptance>()
             .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
         {
-            if acceptance.proposal_hash != proposal_record.action().to_hash() {
+            if acceptance.proposal_hash != proposal_record.action_address().clone() {
                 continue;
             }
             if acceptance.party == proposal.provider {
