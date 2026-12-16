@@ -34,6 +34,33 @@ Automated `find_matches_for_request` is now restricted to the request's own requ
 
 The assessment-only endpoint accepts either the requester or the provider for a given offer/request pair. This endpoint check is not a confidentiality guarantee: existing request, offer and CareMatch DHT records have their own visibility and metadata exposure, which remain part of the privacy migration.
 
+## 2.2 Critical lifecycle gap: immutable offers and requests need withdrawal semantics
+
+The current canonical `care-timebank` integrity zome rejects direct updates to `ServiceOffer` and `ServiceRequest` entries, requiring users to repost to change details. The coordinator adds active offers and open requests to DHT link indexes only at creation time. The current source does not provide a corresponding append-only withdrawal/closure event or remove the original active/open index link when an owner reposts an inactive/closed version.
+
+Consequences:
+- An old `ServiceOffer { active: true }` remains a valid historical record and remains linked under the active-offer index even after its provider posts a newer inactive offer.
+- An old `ServiceRequest { open: true }` can remain discoverable after the requester posts a newer closed request.
+- The matching coordinator accepts caller-supplied offer hashes, so a stale active offer hash can be submitted even when a newer inactive version exists.
+- The new hard-screening helper checks the `active`/`open` values on the specific records supplied. It does not establish that those records are the latest authorized listing versions.
+
+This is a source-level lifecycle gap, not evidence that a particular real user's listing is stale or exploitable.
+
+### Required follow-up: append-only closure and bounded freshness
+
+Before PLSAC uses listing status as an operational gate, introduce a separately validated append-only lifecycle event bound to the original listing hash:
+- `OfferWithdrawn`: only the original offer provider may issue it.
+- `RequestClosed`: only the original requester may issue it.
+- Each event names the immutable listing hash, actor, bounded reason code, event timestamp, and authority/version proof.
+- Integrity validation loads the original record and verifies exact listing type and owner. Events cannot rewrite or delete prior evidence.
+- A listing is matchable only when its original record is active/open, no valid withdrawal/closure event exists, and its publication lease has not expired.
+- Re-listing creates a new immutable listing version with a new hash and fresh offer/request acceptance; it does not revive the withdrawn hash.
+- The query path and direct matching path must consult the same lifecycle resolver. A stale index entry or caller-supplied hash must not bypass it.
+- In a partition, status unknown must not be silently interpreted as active. Use a bounded short-lived publication lease and report the maximum stale window; do not claim instantaneous global revocation across disconnected peers.
+- Historical indexes and clients need a migration plan, since existing records have no closure event or expiry. Legacy records must be marked as legacy/unbounded and cannot silently inherit a new freshness guarantee.
+
+Do not simply update the old offer/request in place: that would break the existing immutable-record evidence model. Do not rely on link deletion alone as the only lifecycle proof: it loses an explicit reason and makes reconciliation harder. A link deletion can be a derived index maintenance action, while the append-only lifecycle event remains authoritative.
+
 ## 3. New assessment semantics
 
 The additive assessment API evaluates one request and one offer. Only the requester or offer's provider may invoke the API.
