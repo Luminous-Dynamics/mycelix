@@ -1,12 +1,13 @@
 {
   "catalogue": "Care-Timebank Mutual Acceptance and Capacity Reservation",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "created": "2026-12-16",
   "purpose": "Adversarial scenarios for immutable proposal hashes, separately authored acceptance receipts, proposer standing and capacity reservation.",
   "interpretation": {
     "source_added_ci_pending": "Source primitives have been added, but exact-head Rust CI and/or multi-conductor protocol tests have not yet qualified them.",
     "planned": "Not implemented. Must not be reported as passed.",
-    "not_evaluated": "No executable benchmark result exists until fixtures and a harness are implemented."
+    "not_evaluated": "No executable benchmark result exists until fixtures and a harness are implemented.",
+    "reference_model_only_not_production": "Scenario semantics are covered only by the local sequential Python reference oracle. No corresponding Rust/Holochain reservation event or multi-conductor proof exists."
   },
   "scenarios": [
     {
@@ -332,6 +333,52 @@
       "expected_disposition": "not_evaluated",
       "expected_reason": "GoodSoFarRequiresExactActionVisibility",
       "release_gate": true
+    },
+    {
+      "id": "CTB-AC-037",
+      "title": "Valid chain response contains unrelated actions but omits the exact proposal hash",
+      "family": "standing",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ExactProposalActionMustAppearInValidActivity",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-038",
+      "title": "Retry publishes the same immutable reservation proposal twice",
+      "family": "reservation_idempotency",
+      "implementation_state": "reference_model_only_not_production",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "SameProposalRetryMustNotDoubleReserve",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-039",
+      "title": "Provider releases a reservation before service start and then reallocates capacity",
+      "family": "reservation_release",
+      "implementation_state": "reference_model_only_not_production",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "AppendOnlyPreStartReleaseAndRecomputeCapacity",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-040",
+      "title": "Provider attempts to release capacity at or after service start",
+      "family": "reservation_release",
+      "implementation_state": "reference_model_only_not_production",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "PostStartRequiresServiceRecourse",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-041",
+      "title": "Unknown, zero or non-finite capacity is presented for reservation",
+      "family": "capacity",
+      "implementation_state": "reference_model_only_not_production",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "UnknownCapacityFailsClosed",
+      "release_gate": true
     }
-  ]
+  ],
+  "updated": "2026-12-16"
 }
