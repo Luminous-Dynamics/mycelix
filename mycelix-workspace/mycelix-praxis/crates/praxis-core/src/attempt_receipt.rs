@@ -541,10 +541,6 @@ impl PraxisAttemptReceiptV1 {
         if manifest.decision.issued_as_capability_claim {
             return Err("attempt receipts cannot bypass the capability issuance hold".into());
         }
-        manifest
-            .validate_against(contract)
-            .map_err(|error| format!("evidence manifest validation failed: {error}"))?;
-
         if manifest.environment.environment_id != self.environment.environment_id
             || manifest.environment.runtime_profile != self.environment.runtime_profile
             || manifest.environment.environment_digest != self.environment.environment_digest_sha256
@@ -589,6 +585,9 @@ impl PraxisAttemptReceiptV1 {
                 "evidence manifest attempt receipt digest does not match stored bytes".into(),
             );
         }
+        manifest
+            .validate_against(contract)
+            .map_err(|error| format!("evidence manifest validation failed: {error}"))?;
         Ok(())
     }
 
