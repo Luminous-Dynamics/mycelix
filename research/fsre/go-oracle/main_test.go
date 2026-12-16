@@ -1,8 +1,11 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -61,6 +64,31 @@ func TestForecastAndObservedRemainDistinct(t *testing.T) {
 	out := outputsForFixture(t)
 	if out[10].Disposition != unknown || out[11].Disposition != observedOnly {
 		t.Fatalf("forecast/observed promotion: %s / %s", out[10].Disposition, out[11].Disposition)
+	}
+}
+
+func TestFullRecoveryTimestampMustRemainInsideInterval(t *testing.T) {
+	fixture := loadFixture(t)
+	c := fixture.Cases[1]
+	c.TrajectoryReport = strings.Replace(c.TrajectoryReport, "full_recovery_at_seconds=70", "full_recovery_at_seconds=101", 1)
+	c.TrajectoryReport = strings.Replace(c.TrajectoryReport, "time_to_full_recovery_seconds=50", "time_to_full_recovery_seconds=81", 1)
+	sum := sha256.Sum256([]byte(c.TrajectoryReport))
+	c.Binding["trajectory_report_digest"] = "sha256:" + hex.EncodeToString(sum[:])
+	out := evaluateCase(c)
+	if out.Disposition != invalid || out.ReasonCodes[0] != "FULL_RECOVERY_OUTSIDE_DECLARED_INTERVAL_OR_BEFORE_SAFE_RECOVERY" {
+		t.Fatalf("unexpected output: %+v", out)
+	}
+}
+
+func TestFullRecoveryDurationMustMatchTimestamp(t *testing.T) {
+	fixture := loadFixture(t)
+	c := fixture.Cases[1]
+	c.TrajectoryReport = strings.Replace(c.TrajectoryReport, "time_to_full_recovery_seconds=50", "time_to_full_recovery_seconds=49", 1)
+	sum := sha256.Sum256([]byte(c.TrajectoryReport))
+	c.Binding["trajectory_report_digest"] = "sha256:" + hex.EncodeToString(sum[:])
+	out := evaluateCase(c)
+	if out.Disposition != invalid || out.ReasonCodes[0] != "FULL_RECOVERY_FIELDS_INCONSISTENT" {
+		t.Fatalf("unexpected output: %+v", out)
 	}
 }
 
