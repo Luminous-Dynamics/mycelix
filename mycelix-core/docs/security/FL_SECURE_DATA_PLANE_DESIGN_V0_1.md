@@ -174,3 +174,9 @@ Current code containment: [PR #6923](https://github.com/Luminous-Dynamics/myceli
 - GC-FCP, UAI/PMLR 337 (2026): https://proceedings.mlr.press/v337/wen26a.html
 
 **Claim boundary:** This document is a proposed architecture and benchmark protocol. It is not an implementation, security certification, privacy guarantee, compliance determination, or SOTA result.
+
+## 11. Public aggregate release is a separate security boundary
+
+The legacy `reveal_aggregation` and convenience `run_and_reveal` paths published `AggregationReveal.result_data` and per-participant Shapley values to the shared DHT. A hash commitment proves byte consistency only. It does not establish a valid secure-aggregation transcript, minimum cohort size, correct DP composition, independent utility/applicability evaluation, or output distribution authority.
+
+Both writers are disabled fail-closed in PR #6923. The future `AggregateReleaseReceipt` must bind the round/model digest, transcript commitment, cohort/quorum evidence, privacy-accountant event and cumulative budget, independent evaluation/applicability evidence, distribution policy, expiry and rollback reference. Historical DHT reveals are not retroactively erased.
