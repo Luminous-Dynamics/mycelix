@@ -488,7 +488,9 @@ impl PraxisAttemptReceiptV1 {
         }
         for artifact_id in artifact_bytes.keys() {
             if !declared_ids.contains(artifact_id.as_str()) {
-                return Err(format!("unexpected bytes for undeclared artifact {artifact_id}"));
+                return Err(format!(
+                    "unexpected bytes for undeclared artifact {artifact_id}"
+                ));
             }
         }
         Ok(())
@@ -677,9 +679,7 @@ mod tests {
         }
     }
 
-    fn bind_test_artifact_bytes(
-        value: &mut PraxisAttemptReceiptV1,
-    ) -> HashMap<String, Vec<u8>> {
+    fn bind_test_artifact_bytes(value: &mut PraxisAttemptReceiptV1) -> HashMap<String, Vec<u8>> {
         let mut bytes_by_id = HashMap::new();
         for artifact in &mut value.artifacts {
             let bytes = format!("test artifact bytes: {}", artifact.artifact_id).into_bytes();
@@ -819,7 +819,10 @@ mod tests {
         value.events.pop();
         value.events[2].payload.state = AttemptState::CandidateActive;
         rehash_event_chain(&mut value.events);
-        let previous = value.events.last().map(|event| event.event_digest_sha256.clone());
+        let previous = value
+            .events
+            .last()
+            .map(|event| event.event_digest_sha256.clone());
         value.events.push(event(
             7,
             AttemptState::Invalidated,
