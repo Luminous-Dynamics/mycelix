@@ -230,7 +230,7 @@ pub struct ProposeExchangeInput {
     pub terms_digest: Vec<u8>,
 }
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ExchangeProposalInput {
     pub proposal_hash: ActionHash,
 }
@@ -317,12 +317,11 @@ pub fn check_exchange_proposal_standing(
             0,
         )),
         ActivityRequest::Full,
+        GetOptions::default(),
     )?;
 
     match status.status {
-        ChainStatus::Forked(_) | ChainStatus::Invalid(_) => {
-            Ok(ExchangeProposalStanding::BadActor)
-        }
+        ChainStatus::Forked(_) | ChainStatus::Invalid(_) => Ok(ExchangeProposalStanding::BadActor),
         ChainStatus::Empty => Ok(ExchangeProposalStanding::NotAvailable),
         ChainStatus::Valid(_) => {
             if !status.warrants.is_empty() {
