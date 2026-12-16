@@ -471,9 +471,6 @@ mod tests {
 
         let mut manifest = valid_manifest();
         manifest.expires_at_unix_ms = manifest.issued_at_unix_ms - 1;
-        assert_eq!(
-            manifest.validate(),
-            Err(ManifestError::InvalidTimeWindow)
-        );
+        assert_eq!(manifest.validate(), Err(ManifestError::InvalidTimeWindow));
     }
 }
