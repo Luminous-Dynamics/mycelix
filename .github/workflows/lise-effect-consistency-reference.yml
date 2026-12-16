@@ -1,0 +1,33 @@
+name: LISE effect consistency reference
+on:
+  pull_request:
+    paths:
+      - "lise-benchmarks/effect-consistency-reference/**"
+      - ".github/workflows/lise-effect-consistency-reference.yml"
+  push:
+    branches:
+      - "research/lise-effect-consistency-reference-v0.1-20261216"
+    paths:
+      - "lise-benchmarks/effect-consistency-reference/**"
+      - ".github/workflows/lise-effect-consistency-reference.yml"
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lise-benchmarks/effect-consistency-reference
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Verify frozen fixture bytes
+        run: echo "9c771d46c29500b297852ce32a27eec5cf00fc79e90129104d5db44008b66338  fixtures/histories.v1.json.gz" | sha256sum -c -
+      - name: Expand checker source
+        run: gzip -dc checker.py.gz > checker.py
+      - name: Check frozen histories
+        run: python3 checker.py
+      - name: Independent and metamorphic tests
+        run: python3 -m unittest discover -s tests -v
