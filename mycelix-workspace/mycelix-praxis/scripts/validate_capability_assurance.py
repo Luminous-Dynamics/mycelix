@@ -316,7 +316,20 @@ def validate_envelope_semantics(
     }
     for claim in claims:
         competency_id = claim["competencyId"]
-        source_mappings = contract_claim_by_id[competency_id].get("externalMappings", [])
+        source_claim = contract_claim_by_id[competency_id]
+        if claim["scope"]["environmentBinding"] != manifest["environment"]:
+            raise ValueError("envelope claim environment binding differs from the evidence manifest")
+        performance_conditions = claim["scope"]["performanceConditions"]
+        source_conditions = source_claim["performanceConditions"]
+        if (
+            len(performance_conditions) != len(set(performance_conditions))
+            or not performance_conditions
+            or set(performance_conditions) != set(source_conditions)
+            or any(not condition.strip() for condition in performance_conditions)
+        ):
+            raise ValueError("envelope performance conditions differ from the assessment contract")
+
+        source_mappings = source_claim.get("externalMappings", [])
         def mapping_key(mapping: dict[str, Any]) -> tuple[str, str, str, str, str, str | None]:
             return (
                 mapping["framework"],
@@ -637,6 +650,20 @@ def main() -> int:
     )
 
     bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["claims"][0]["scope"]["environmentBinding"]["runtimeProfile"] = "other-runtime"
+    expect_rejected(
+        "envelope claim environment binding mismatch",
+        lambda: validate_envelope_semantics(bad_envelope, docs["contract"], docs["manifest"]),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
+    bad_envelope["claims"][0]["scope"]["performanceConditions"].pop()
+    expect_rejected(
+        "envelope claim omits performance condition",
+        lambda: validate_envelope_semantics(bad_envelope, docs["contract"], docs["manifest"]),
+    )
+
+    bad_envelope = copy.deepcopy(docs["envelope"])
     bad_envelope["claims"][0]["externalMappings"] = []
     expect_rejected(
         "envelope omits source taxonomy mapping",
@@ -659,7 +686,7 @@ def main() -> int:
 
     print("PASS: all 4 JSON Schemas are valid Draft 2020-12 schemas")
     print("PASS: all 4 positive fixtures pass JSON Schema and semantic validation")
-    print("PASS: 35 negative controls rejected")
+    print("PASS: 37 negative controls rejected")
     print("NOTE: validates structure and local invariants only; not cryptographic proofs, authority, assessment validity, Holochain behavior or production security")
     return 0
 
