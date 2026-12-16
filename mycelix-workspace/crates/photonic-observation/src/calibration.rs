@@ -150,7 +150,6 @@ pub fn validate_calibration_coverage(
     Ok(())
 }
 
-
 /// Held-out calibration quality for one event polarity at one pixel.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PolarityCalibrationQuality {
