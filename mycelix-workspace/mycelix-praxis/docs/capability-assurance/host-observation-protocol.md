@@ -1,6 +1,6 @@
 # Praxis Linux pilot — host observation and attempt receipt protocol
 
-**Status:** partial implementation. The native Rust receipt verifier and CI-only production-VM QMP smoke supervisor exist; durable host-supervisor operation, signed attempt capture, independent assessor custody and Evidence Manifest integration do not. This is not a security certification or an assessment-ready evidence channel.
+**Status:** partial implementation. The native Rust receipt verifier, CLI, contract-aware receipt-to-manifest binding method and CI-only production-VM QMP smoke supervisor exist. Durable host-supervisor operation, signing-key custody, real signed attempt capture, independent assessor custody and production pipeline/Holochain integration do not. This is not a security certification or an assessment-ready evidence channel.
 
 ## 1. Purpose
 
@@ -87,17 +87,16 @@ Infrastructure invalidation is not a candidate failure. Do not assign a performa
 
 ## 5. Event-chain and receipt rules
 
-A future versioned receipt format should require:
+The v1 Rust receipt profile now enforces:
 
-- canonical JSON serialization before hashing;
-- SHA-256 recomputation by the host over every stored artifact;
-- monotonically increasing event sequence numbers;
-- a previous-event digest to make deletion/reordering detectable;
-- a fresh unpredictable nonce for each attempt and each final observation request;
-- explicit producer domain (`host`, `guest`, `candidate`, `assessor`) and capture method;
-- UTC wall-clock timestamps plus host monotonic ordering; wall-clock timestamps alone must not establish event order;
-- supervisor signature over the sealed bundle, with the key held outside the guest;
-- independent verification of signature, chain, nonce, digests, policy version and required event set.
+- fixed typed-struct JSON serialization with declared Rust field order and domain-separated SHA-256 event hashes; this is an implementation-defined v1 encoding, **not** W3C RDFC, general-purpose JCS or a cross-language canonical JSON profile;
+- SHA-256 recomputation over caller-supplied artifact bytes; the exact bundle verifier rejects missing, extra or substituted artifacts;
+- monotonically increasing event sequence numbers, strictly increasing host-monotonic timestamps and previous-event digest links;
+- a 32-byte lowercase-hex attempt nonce bound to every artifact and event; the host supervisor must generate it with a CSPRNG, but nonce generation/custody is not yet implemented;
+- explicit producer domain (`host`, `guest`, `candidate`, `assessor`) and compatible capture method, plus lifecycle-phase restrictions on candidate, guest and assessor artifact references;
+- RFC 3339 wall-clock timestamps plus host monotonic ordering; wall-clock timestamps alone do not establish event order;
+- Ed25519 signature over the versioned receipt payload, including artifact digest metadata, with the public key selected by verifier policy; the signature does not sign raw artifact bytes directly, so callers must also use the complete artifact-byte verifier;
+- caller-side verification of signature, chain, nonce, actual artifact bytes, offline launch policy and required event set.
 
 A supervisor signature authenticates the supervisor's receipt under the key supplied by verifier policy. The Rust verifier checks the caller-selected key ID and Ed25519 signature. It does not establish the supervisor's independence, the scheme issuer's authority, assessor accreditation, candidate identity or truth of guest-reported state. Those remain separate assurance dimensions. Do not reuse the credential issuer key as a runtime-observation key.
 
@@ -107,6 +106,8 @@ Implemented in the workspace-integrated `praxis-core::attempt_receipt` module:
 - contiguous lifecycle sequencing, host-monotonic event ordering, attempt-nonce binding, previous-event hash links and event payload digest recomputation;
 - artifact digest recomputation from caller-supplied bytes, with a bundle verifier that rejects missing, substituted and extra artifacts;
 - a preferred `verify_integrity` entry point that requires both Ed25519 signature verification and complete artifact-bundle byte verification;
+- `verify_against_manifest`, which requires the source `AssessmentContract`, calls `EvidenceManifest::validate_against`, binds the exact attempt ID and all environment/runtime/task/policy fields, and requires a unique `EnvironmentRecord` artifact with an `IndependentCustodian` storage scope and a digest over the exact serialized signed receipt bytes;
+- invalidated-receipt binding rules: overall outcome must be `invalidated` or `insufficient_evidence`, and no criterion may contain a graded outcome (`demonstrated`, `partially_demonstrated`, or `not_demonstrated`);
 - signature generation and verification over the exact typed receipt payload, with the trusted key ID and public key supplied by the caller;
 - a native `praxis-attempt-receipt-verify` CLI that accepts an explicit receipt, verifier-selected key ID/public key, and explicit artifact-ID-to-file mappings, then calls the combined integrity verifier.
 
@@ -116,7 +117,9 @@ The JSON Schema fixture is schema-only: its example signature and event digests 
 
 A bounded CI smoke supervisor now launches the production VM, observes the QEMU process command line through `/proc`, queries QMP status/network/PCI/block topology, observes the serial boot banner, and emits an explicitly unsigned `ci-launch-smoke-not-attempt-evidence` report. Its Python validators have negative controls for network backends, forwarding, shared filesystems, unexpected PCI networking, extra/persistent block images and path-prefix confusion. The new exact-head workflow is validating this production-launch path; until that workflow passes, no production-launch runtime success is claimed.
 
-Not yet implemented: a durable host supervisor for real candidate attempts, supervisor key custody and rotation, trusted key distribution/rotation policy, protected artifact storage and retrieval, reset/attempt lifecycle capture integrated with `PraxisAttemptReceiptV1`, Holochain Evidence Manifest integration, and independently administered assessor observation. The CLI is only a verifier: it trusts the key ID/public key supplied by the operator and is not a key registry or authority service. The CI smoke report is not a signed receipt and must not be converted into candidate evidence. The current Evidence Manifest v1 has artifact digests and storage scopes but does not yet model producer domain, observation boundary, capture channel, nonce or event-chain position. Do not overload a generic `test_result` artifact to imply those properties. The new `PraxisAttemptReceiptV1` sidecar is separately versioned and is not yet referenced by the Evidence Manifest.
+The Rust binding API now references the receipt from an existing Evidence Manifest as an `EnvironmentRecord`; it does not change the v1 manifest schema or add a required field. The caller still has to add the receipt artifact before computing/attesting the manifest's own integrity digest. The API is not yet called by a durable capture pipeline or Holochain zome.
+
+Not yet implemented: a durable host supervisor for real candidate attempts, CSPRNG nonce generation, supervisor key custody and rotation, trusted key distribution/rotation policy, protected artifact storage and retrieval, reset/attempt lifecycle capture integrated with `PraxisAttemptReceiptV1`, Evidence Manifest persistence/integrity-digest production, and independently administered assessor observation. The CLI is only a verifier: it trusts the key ID/public key supplied by the operator and is not a key registry or authority service. The CI smoke report is not a signed receipt and must not be converted into candidate evidence. The `PraxisAttemptReceiptV1` sidecar remains separately versioned; the caller must bind it to the manifest through the explicit Rust method and retain private artifact bytes under independent custody.
 
 ## 6. Production offline VM versus NixOS test harness
 
