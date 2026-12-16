@@ -53,6 +53,15 @@ class ProductionVmInspectionTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "network or shared-filesystem"):
             validate_qemu_argv(argv, self.temp_dir, self.qmp_path)
 
+    def test_rejects_drive_path_with_allowed_directory_string_prefix(self) -> None:
+        argv = self.valid_argv()
+        drive_index = argv.index("-drive") + 1
+        argv[drive_index] = (
+            f"file={self.temp_dir}-evil/store.img,format=raw"
+        )
+        with self.assertRaisesRegex(RuntimeError, "not confined"):
+            validate_qemu_argv(argv, self.temp_dir, self.qmp_path)
+
     def test_rejects_missing_nic_none(self) -> None:
         argv = [item for item in self.valid_argv() if item not in {"-nic", "none"}]
         with self.assertRaisesRegex(RuntimeError, "exactly one '-nic none'"):
