@@ -87,33 +87,19 @@ pub fn get_source_readings(source_hash: ActionHash) -> ExternResult<Vec<Record>>
                 "Invalid quality reading entry".into()
             )))?;
 
-        timestamped.push((
-            reading.timestamp,
-            record.action().timestamp(),
-            record,
-        ));
+        timestamped.push((reading.timestamp, record.action().timestamp(), record));
     }
 
     Ok(order_by_sample_then_commit(timestamped))
 }
 
-
 /// Order quality records by physical sample time, then DHT commit time.
 ///
 /// The commit timestamp is only a deterministic tie-breaker. It must not
 /// override the time at which the water sample was physically collected.
-fn order_by_sample_then_commit<T>(
-    mut records: Vec<(Timestamp, Timestamp, T)>,
-) -> Vec<T> {
-    records.sort_by(|left, right| {
-        left.0
-            .cmp(&right.0)
-            .then_with(|| left.1.cmp(&right.1))
-    });
-    records
-        .into_iter()
-        .map(|(_, _, record)| record)
-        .collect()
+fn order_by_sample_then_commit<T>(mut records: Vec<(Timestamp, Timestamp, T)>) -> Vec<T> {
+    records.sort_by(|left, right| left.0.cmp(&right.0).then_with(|| left.1.cmp(&right.1)));
+    records.into_iter().map(|(_, _, record)| record).collect()
 }
 
 /// Check potability of a water source based on latest reading
@@ -373,7 +359,6 @@ pub struct CompleteRemediationInput {
     pub post_treatment_reading: Option<ActionHash>,
     pub notes: Option<String>,
 }
-
 
 #[cfg(test)]
 mod sample_time_order_tests {
