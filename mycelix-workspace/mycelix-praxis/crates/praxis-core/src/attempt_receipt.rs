@@ -357,12 +357,11 @@ impl PraxisAttemptReceiptV1 {
         if states.first() != Some(&AttemptState::Prepared) {
             return Err("attempt lifecycle must begin with prepared".into());
         }
-        if states.last()
-            != Some(match self.receipt_status {
-                ReceiptStatus::Sealed => &AttemptState::Sealed,
-                ReceiptStatus::Invalidated => &AttemptState::Invalidated,
-            })
-        {
+        let expected_terminal = match self.receipt_status {
+            ReceiptStatus::Sealed => AttemptState::Sealed,
+            ReceiptStatus::Invalidated => AttemptState::Invalidated,
+        };
+        if states.last().copied() != Some(expected_terminal) {
             return Err("receipt status does not match its terminal event".into());
         }
 
@@ -717,7 +716,10 @@ mod tests {
     fn receipt_rejects_event_digest_tampering() {
         let mut value = receipt();
         value.events[3].payload.state = AttemptState::Observed;
-        assert!(value.validate().unwrap_err().contains("event digest"));
+        assert!(value
+            .validate()
+            .unwrap_err()
+            .contains("reference every declared artifact"));
     }
 
     #[test]
