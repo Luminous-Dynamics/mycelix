@@ -668,10 +668,24 @@ pub struct ObservedExecutionControl {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EvidenceEnvironmentBinding {
+    pub environment_id: String,
+    pub runtime_profile: String,
+    pub environment_digest: String,
+    pub blueprint_id: String,
+    pub blueprint_version: String,
+    pub blueprint_digest: String,
+    pub task_version: String,
+    pub tool_policy_version: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EvidenceManifest {
     pub schema_version: String,
     pub manifest_id: String,
     pub assessment_contract_digest: String,
+    pub environment: EvidenceEnvironmentBinding,
     pub attempt_id: String,
     pub subject_pseudonym: String,
     pub artifacts: Vec<EvidenceArtifact>,
@@ -698,6 +712,21 @@ impl EvidenceManifest {
         require_nonempty(&self.subject_pseudonym, "subject pseudonym")?;
         if !is_sha256_reference(&self.assessment_contract_digest) {
             return Err("assessment contract digest must be a SHA-256 digest reference".into());
+        }
+        for (label, value) in [
+            ("environment id", self.environment.environment_id.as_str()),
+            ("runtime profile", self.environment.runtime_profile.as_str()),
+            ("blueprint id", self.environment.blueprint_id.as_str()),
+            ("blueprint version", self.environment.blueprint_version.as_str()),
+            ("task version", self.environment.task_version.as_str()),
+            ("tool policy version", self.environment.tool_policy_version.as_str()),
+        ] {
+            require_nonempty(value, label)?;
+        }
+        if !is_sha256_reference(&self.environment.environment_digest)
+            || !is_sha256_reference(&self.environment.blueprint_digest)
+        {
+            return Err("environment and blueprint digests must be lowercase SHA-256 references".into());
         }
         if self.decision.issued_as_capability_claim {
             return Err(
