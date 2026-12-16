@@ -66,7 +66,7 @@ Every output sets `service_delivery_established=false` and `underlying_need_reso
 
 ## 6. Benchmark corpus
 
-The public corpus has 28 deterministic synthetic cases. It includes a full-horizon safe simulation; quantity and quality breaches; unknown and stale gaps; service/cohort/scenario/time-base mismatches; missing policy; forecast abstention; historical-only observations; out-of-domain model; future-data leakage; altered report bytes; altered source-manifest bytes; a base report that overclaims delivery; and orthogonal handoff/base-qualification combinations.
+The public corpus has 28 deterministic synthetic cases. The shared profile bounds time/duration integers to 1,000,000,000,000 seconds; source-manifest and substitutability JSON to 1 MiB each; trajectory report text to 64 KiB; decoded fixture JSON to 16 MiB; and fixture count to 1,000 cases. It includes a full-horizon safe simulation; quantity and quality breaches; unknown and stale gaps; service/cohort/scenario/time-base mismatches; missing policy; forecast abstention; historical-only observations; out-of-domain model; future-data leakage; altered report bytes; altered source-manifest bytes; a base report that overclaims delivery; and orthogonal handoff/base-qualification combinations.
 
 It is an open regression corpus, not a sealed holdout or field validation. Python and Go are separately authored implementations of the same written contract and frozen fixture set. Exact equality is implementation-diversity evidence, not proof that the shared contract is true or that either codebase is free of common specification errors.
 
@@ -91,4 +91,4 @@ Stop or simplify this adapter if the native FSRE owner interfaces provide an equ
 
 ## 8. Validation boundary
 
-The local test corpus includes 35 Python unit tests and a separately authored Go implementation with exact JSON parity over all 28 cases. JSON Schema Draft 2020-12 validates the fixture. These checks do not run the native Rust trajectory engine, authenticate live observations, reproduce source owner signatures, or prove physical service outcomes. The PR workflow runs the frozen Python/Go/schema suite without requiring an external CI runner to establish the local result.
+The local test corpus includes 44 Python unit tests and a separately authored Go implementation with 19 tests and exact JSON parity over all 28 cases. Both implementations enforce LF-only report parsing, an identical numeric bound and per-artifact/fixture-size limits; the Go deficit-range check uses exact rational arithmetic. JSON Schema Draft 2020-12 validates the fixture. These checks do not run the native Rust trajectory engine, authenticate live observations, reproduce source owner signatures, or prove physical service outcomes. The PR workflow runs the frozen Python/Go/schema suite without requiring an external CI runner to establish the local result.
