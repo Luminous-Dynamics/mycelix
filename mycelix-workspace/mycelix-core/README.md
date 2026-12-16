@@ -15,7 +15,9 @@
 [![Grafana](https://img.shields.io/badge/Grafana-monitoring-F46800.svg?logo=grafana)](http://localhost:3001)
 [![Prometheus](https://img.shields.io/badge/Prometheus-metrics-E6522C.svg?logo=prometheus)](https://prometheus.io/)
 
-**Production-grade Byzantine-resilient federated learning with validated performance guarantees.**
+> **Current security and maturity notice (2026-12-16):** This README preserves historical FL research and benchmark claims; it is not evidence of production readiness or external validation. The Holochain coordinator's legacy proof-backed and compressed-gradient submission paths are disabled fail-closed in [PR #6923](https://github.com/Luminous-Dynamics/mycelix/pull/6923). The former Merkle/SHA-256 envelope was not a zkSTARK proof, and the former HyperFeel path attempted to publish a 2,048-byte update in public DHT link metadata. The 45% Byzantine figures below are historical, workload-specific claims and must not be interpreted as a general guarantee. See the [2026-12-16 security review](../docs/security/FEDERATED_LEARNING_SECURITY_REVIEW_2026-12-16.md) and [secure-aggregation follow-up](https://github.com/Luminous-Dynamics/mycelix/issues/6925).
+
+**Research-stage Byzantine-resilient federated learning; performance, privacy and fault-tolerance guarantees must be independently reproduced under explicit threat and data-distribution assumptions.**
 
 ## 📌 Continuous Improvement (Jan 2026)
 
