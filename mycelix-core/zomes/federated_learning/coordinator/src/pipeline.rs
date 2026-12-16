@@ -10,7 +10,7 @@ use mycelix_fl::fl_core::{
     AdaptiveDefenseConfig, AdaptiveDefenseManager, ReplayDetector, ReplayDetectorConfig,
 };
 use mycelix_fl::holochain::{
-    to_zome_commitment, DetectionSummary as FlDetectionSummary, ZomeAggregationCommitment,
+    DetectionSummary as FlDetectionSummary, ZomeAggregationCommitment, to_zome_commitment,
 };
 use mycelix_fl::pipeline::{DecentralizedPipeline, PipelineConfig};
 use mycelix_fl::types::{CompressedGradient, GradientMetadata as FlGradientMetadata};
