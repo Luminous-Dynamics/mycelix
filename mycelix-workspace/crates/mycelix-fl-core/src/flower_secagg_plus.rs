@@ -20,9 +20,9 @@
 //! micro_units as f64 / 1_000_000.0. The exact integer inputs, not a JSON
 //! float rendering, are committed by canonical_digest.
 
+use crate::submission_manifest::{Digest32, GradientSubmissionManifest, ManifestError};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as ShaDigest, Sha256};
-use crate::submission_manifest::{Digest32, GradientSubmissionManifest, ManifestError};
 use thiserror::Error;
 
 /// Canonical encoding schema for Flower SecAgg+ configuration.
