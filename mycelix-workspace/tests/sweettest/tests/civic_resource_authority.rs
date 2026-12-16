@@ -121,9 +121,19 @@ async fn issue_synthetic_peer_attestation(issuer: &TestAgent, subject: &TestAgen
         supersedes: None,
     };
 
-    let _: Record = issuer
-        .call_zome_fn_on_role("identity", "trust_credential", "issue_trust_credential", input)
+    let result: Result<Record, _> = issuer
+        .call_zome_fn_on_role_fallible(
+            "identity",
+            "trust_credential",
+            "issue_trust_credential",
+            input,
+        )
         .await;
+    assert!(
+        result.is_ok(),
+        "synthetic trust credential fixture failed during setup; do not interpret this as evidence about cross-agent fulfillment: {:?}",
+        result.as_ref().err()
+    );
 }
 
 fn decode_request(record: &Record) -> ResourceRequest {
@@ -212,9 +222,14 @@ async fn provider_fulfillment_is_peer_visible_without_rewriting_request_author()
     // Foundational DID creation auto-creates the initial MFA state inside the
     // Identity DNA. No production policy or author-binding rule is changed.
     for agent in [requester, provider] {
-        let _: Record = agent
-            .call_zome_fn_on_role("identity", "did_registry", "create_did", ())
+        let did_result: Result<Record, _> = agent
+            .call_zome_fn_on_role_fallible("identity", "did_registry", "create_did", ())
             .await;
+        assert!(
+            did_result.is_ok(),
+            "DID fixture setup failed; do not interpret this as evidence about cross-agent fulfillment: {:?}",
+            did_result.as_ref().err()
+        );
     }
 
     // Reciprocal test-only attestations are intended to raise community-derived
