@@ -44,7 +44,7 @@ The harness must confirm distinct agent public keys and both named roles on both
 
 ### Synthetic identity bootstrap
 
-The qualification test seeds reciprocal test-only trust attestations so both agents can reach the Participant-level Civic gate. The test deliberately uses structurally valid but **synthetic proof bytes**. These records are test fixtures only; they do not establish cryptographic K-Vector proof validity, real trust, or a production issuer policy.
+The qualification test attempts to seed reciprocal test-only trust attestations so both agents can reach the Participant-level Civic gate. Whether that fixture is sufficient is not assumed: the same-author positive control must successfully exercise the real Civic proposal gate before the cross-author result is interpreted. The test deliberately uses structurally valid but **synthetic proof bytes**. These records are test fixtures only; they do not establish cryptographic K-Vector proof validity, real trust, or a production issuer policy.
 
 The test calls the Identity bridge to inspect the resulting profile and checks the actual Civic proposal requirement's minimum tier and identity dimension before beginning resource operations. If either agent cannot satisfy the real gate, the experiment stops at setup and reports an eligibility precondition failure. A gate denial must not be misreported as an author-binding finding.
 
