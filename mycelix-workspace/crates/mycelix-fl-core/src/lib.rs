@@ -27,13 +27,13 @@ pub mod aggregation;
 pub mod byzantine;
 pub mod consciousness_plugin;
 pub mod convert;
+pub mod flower_secagg_plus;
 pub mod hybrid_bft;
 pub mod meta_learning;
 pub mod pipeline;
 pub mod plugins;
 pub mod privacy;
 pub mod submission_manifest;
-pub mod flower_secagg_plus;
 pub mod types;
 
 #[cfg(feature = "replay")]
@@ -56,11 +56,11 @@ pub use aggregation::*;
 pub use byzantine::*;
 pub use consciousness_plugin::*;
 pub use convert::*;
+pub use flower_secagg_plus::*;
 pub use hybrid_bft::*;
 pub use pipeline::*;
 pub use privacy::*;
 pub use submission_manifest::*;
-pub use flower_secagg_plus::*;
 pub use types::*;
 
 #[cfg(feature = "replay")]

@@ -34,8 +34,7 @@ pub const FLOWER_DECIMAL_SCALE: u64 = 1_000_000;
 const MAX_EXACT_F64_INTEGER: u64 = 1_u64 << 53;
 
 /// Domain separator for Flower SecAgg+ configuration commitments.
-const FLOWER_CONFIG_DOMAIN_SEPARATOR: &[u8] =
-    b"mycelix.fl.flower-secagg-plus-config.v1\0";
+const FLOWER_CONFIG_DOMAIN_SEPARATOR: &[u8] = b"mycelix.fl.flower-secagg-plus-config.v1\0";
 
 /// Exact, versioned configuration for Flower 1.46.0 SecAgg+.
 ///
@@ -265,7 +264,10 @@ mod tests {
             .map(|byte| format!("{byte:02x}"))
             .collect::<String>();
 
-        assert_eq!(hex, "a401d3d5c1e62a743eb5e0daf6289b1f2a897d6dbc4428911d4c1888a4f055aa");
+        assert_eq!(
+            hex,
+            "a401d3d5c1e62a743eb5e0daf6289b1f2a897d6dbc4428911d4c1888a4f055aa"
+        );
     }
 
     #[test]
