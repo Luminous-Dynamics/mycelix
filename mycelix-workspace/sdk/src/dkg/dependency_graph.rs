@@ -91,6 +91,31 @@ pub enum DependencyRelation {
     ObservedUnder,
 }
 
+/// Minimum failure dimensions implied by a dependency relation.
+/// These are minimums: profiles may add dimensions, but cannot omit them.
+fn minimum_failure_modes_for_relation(relation: DependencyRelation) -> &'static [FailureMode] {
+    use DependencyRelation::*;
+    use FailureMode::*;
+
+    match relation {
+        MeasuredBy
+        | CollectedBy
+        | DerivedFrom
+        | CopiedFrom
+        | SharesUpstreamSource
+        | ReplayedFrom
+        | OperatedBy => &[MeasurementValue],
+        CalibratedWith => &[Calibration],
+        TransformedBy | TrainedOn => &[Transformation],
+        PoweredBy | ObservedUnder => &[CommonCause],
+        ClockedBy => &[Timebase],
+        TransportedBy => &[Availability],
+        StoredBy => &[Custody],
+        AuthenticatedBy => &[Integrity],
+        IndependentlyReplicatedUnder => &[],
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DependencyVerificationStatus {
@@ -336,6 +361,8 @@ pub enum TypedDependencyError {
     DuplicateCoverageRecord,
     #[error("empty dependency edge failure-mode set")]
     EmptyFailureModes,
+    #[error("dependency relation omits a required failure mode")]
+    RelationMissingRequiredFailureMode,
     #[error("empty attestation reference")]
     EmptyAttestationReference,
     #[error("verified attestation lacks evidence, issuer, or signature reference")]
@@ -861,6 +888,13 @@ fn validate_edges<'a>(
         {
             return Err(TypedDependencyError::EmptyFailureModes);
         }
+        let minimum_modes = minimum_failure_modes_for_relation(edge.relation);
+        if !minimum_modes
+            .iter()
+            .all(|mode| edge.failure_modes.contains(mode))
+        {
+            return Err(TypedDependencyError::RelationMissingRequiredFailureMode);
+        }
         let _ = assess_attestation(&edge.attestation, evaluation_time, counters)?;
         adjacency
             .entry(edge.from_node_id.as_str())
@@ -1368,6 +1402,56 @@ mod tests {
             minimum_independent_origins: minimum,
             evaluation_time: 100,
             policy_attestation: verified_attestation("claim-policy"),
+        }
+    }
+
+    #[test]
+    fn rust_sdk_enforces_every_relation_implied_minimum_failure_mode() {
+        let cases = [
+            (DependencyRelation::MeasuredBy, FailureMode::MeasurementValue),
+            (DependencyRelation::CollectedBy, FailureMode::MeasurementValue),
+            (DependencyRelation::DerivedFrom, FailureMode::MeasurementValue),
+            (DependencyRelation::CopiedFrom, FailureMode::MeasurementValue),
+            (DependencyRelation::SharesUpstreamSource, FailureMode::MeasurementValue),
+            (DependencyRelation::ReplayedFrom, FailureMode::MeasurementValue),
+            (DependencyRelation::OperatedBy, FailureMode::MeasurementValue),
+            (DependencyRelation::CalibratedWith, FailureMode::Calibration),
+            (DependencyRelation::TransformedBy, FailureMode::Transformation),
+            (DependencyRelation::TrainedOn, FailureMode::Transformation),
+            (DependencyRelation::PoweredBy, FailureMode::CommonCause),
+            (DependencyRelation::ObservedUnder, FailureMode::CommonCause),
+            (DependencyRelation::ClockedBy, FailureMode::Timebase),
+            (DependencyRelation::TransportedBy, FailureMode::Availability),
+            (DependencyRelation::StoredBy, FailureMode::Custody),
+            (DependencyRelation::AuthenticatedBy, FailureMode::Integrity),
+        ];
+
+        for (index, (relation, required_mode)) in cases.into_iter().enumerate() {
+            let wrong_mode = if required_mode == FailureMode::Availability {
+                FailureMode::MeasurementValue
+            } else {
+                FailureMode::Availability
+            };
+            let graph = graph(
+                &["origin-a"],
+                vec![edge(
+                    &format!("edge-{index}"),
+                    "origin-a",
+                    "dependency-a",
+                    relation,
+                    &[wrong_mode],
+                )],
+            );
+            let result = assess_typed_dependencies(
+                &base_profile(&["origin-a"]),
+                &graph,
+                &policy(&[FailureMode::MeasurementValue], 1),
+            );
+            assert_eq!(
+                result,
+                Err(TypedDependencyError::RelationMissingRequiredFailureMode),
+                "relation {relation:?} accepted without its implied {required_mode:?} mode"
+            );
         }
     }
 
