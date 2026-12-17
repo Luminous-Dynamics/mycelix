@@ -413,4 +413,114 @@ mod tests {
             })
         );
     }
+    #[test]
+    fn release_is_idempotent_and_cannot_be_reversed_by_consumption() {
+        let mut ledger = ReservationLedger::new(7);
+        ledger
+            .apply(ReservationEvent::Reserve(reservation("i1", "r1", 4)))
+            .unwrap();
+
+        assert_eq!(
+            ledger.apply(ReservationEvent::Release { intent_id: "i1".into() }),
+            Ok(ApplyOutcome::Applied)
+        );
+        assert_eq!(
+            ledger.apply(ReservationEvent::Release { intent_id: "i1".into() }),
+            Ok(ApplyOutcome::Idempotent)
+        );
+        assert_eq!(
+            ledger.apply(ReservationEvent::Consume { intent_id: "i1".into() }),
+            Err(ReservationError::AlreadyReleased { intent_id: "i1".into() })
+        );
+        assert_eq!(ledger.active_reserved(), 0);
+        assert_eq!(ledger.available(), 7);
+        assert!(matches!(
+            ledger.state("i1"),
+            Some(ReservationState::Released(_))
+        ));
+    }
+
+    #[test]
+    fn replaying_a_terminal_reservation_does_not_reactivate_it() {
+        let mut ledger = ReservationLedger::new(5);
+        let event = ReservationEvent::Reserve(reservation("i1", "r1", 3));
+        assert_eq!(ledger.apply(event.clone()), Ok(ApplyOutcome::Applied));
+        ledger
+            .apply(ReservationEvent::Consume { intent_id: "i1".into() })
+            .unwrap();
+
+        assert_eq!(ledger.apply(event), Ok(ApplyOutcome::Idempotent));
+        assert_eq!(ledger.capacity(), 2);
+        assert_eq!(ledger.active_reserved(), 0);
+        assert_eq!(ledger.available(), 2);
+        assert!(matches!(
+            ledger.state("i1"),
+            Some(ReservationState::Consumed(_))
+        ));
+    }
+
+    #[test]
+    fn unknown_terminal_intent_is_rejected_without_mutation() {
+        let mut ledger = ReservationLedger::new(5);
+        assert_eq!(
+            ledger.apply(ReservationEvent::Release { intent_id: "missing".into() }),
+            Err(ReservationError::UnknownIntent { intent_id: "missing".into() })
+        );
+        assert_eq!(
+            ledger.apply(ReservationEvent::Consume { intent_id: "missing".into() }),
+            Err(ReservationError::UnknownIntent { intent_id: "missing".into() })
+        );
+        assert_eq!(ledger.capacity(), 5);
+        assert_eq!(ledger.active_reserved(), 0);
+    }
+
+    #[test]
+    fn available_plus_active_reserved_equals_remaining_capacity() {
+        for initial_capacity in 0..=12 {
+            for first_quantity in 1..=5 {
+                for second_quantity in 1..=5 {
+                    let mut ledger = ReservationLedger::new(initial_capacity);
+                    let _ = ledger.apply(ReservationEvent::Reserve(reservation(
+                        "first",
+                        "revision-a",
+                        first_quantity,
+                    )));
+                    let _ = ledger.apply(ReservationEvent::Reserve(reservation(
+                        "second",
+                        "revision-a",
+                        second_quantity,
+                    )));
+
+                    assert!(ledger.active_reserved() <= ledger.capacity());
+                    assert_eq!(
+                        ledger.available().saturating_add(ledger.active_reserved()),
+                        ledger.capacity()
+                    );
+
+                    if ledger.state("first").is_some() {
+                        let _ = ledger.apply(ReservationEvent::Release {
+                            intent_id: "first".into(),
+                        });
+                    }
+                    assert!(ledger.active_reserved() <= ledger.capacity());
+                    assert_eq!(
+                        ledger.available().saturating_add(ledger.active_reserved()),
+                        ledger.capacity()
+                    );
+
+                    if ledger.state("second").is_some() {
+                        let _ = ledger.apply(ReservationEvent::Consume {
+                            intent_id: "second".into(),
+                        });
+                    }
+                    assert!(ledger.active_reserved() <= ledger.capacity());
+                    assert_eq!(
+                        ledger.available().saturating_add(ledger.active_reserved()),
+                        ledger.capacity()
+                    );
+                }
+            }
+        }
+    }
+
 }
