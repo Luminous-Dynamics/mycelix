@@ -432,10 +432,10 @@
       "status": "open_draft_exact_head_ci_in_progress",
       "branch": "research/sym-fin-minsky-cashflow-kernel-2026-12-17",
       "base": "main",
-      "head_sha": "0d8b952699c86ae3faf11beb56ff49de77ff0c89",
+      "head_sha": "8b5e8c622c70c3c48ad3d9aa8a815250dce99857",
       "exact_head_workflows": [],
       "workflow_observation": {
-        "run_id": 50026438936,
+        "run_id": 50027757248,
         "event": "pull_request",
         "status": "queued",
         "conclusion": null,
@@ -453,6 +453,16 @@
         {
           "run_id": 50026438936,
           "head_sha": "0d8b952699c86ae3faf11beb56ff49de77ff0c89",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "failure",
+          "observed_at": "2026-12-17",
+          "failure_stage": "cargo_fmt_workspace_metadata",
+          "failure_detail": "examples-only crates/core/symthaea directory had no Cargo.toml"
+        },
+        {
+          "run_id": 50027757248,
+          "head_sha": "8b5e8c622c70c3c48ad3d9aa8a815250dce99857",
           "event": "pull_request",
           "status": "queued",
           "conclusion": null,
@@ -501,7 +511,7 @@
     "mycelix_civ_econ_009_has_no_implementation_pr_at_capture",
     "causal_path_legacy_in_memory_snapshot_id_remains_opaque_even_with_separate_python_output_digest_receipt",
     "Minsky_unit_classifier_is_a_synthetic_borrower_level_profile_not_a_macro_system_classifier",
-    "Symthaea_Minsky_classifier_exact_head_CI_in_progress_and_full_hidden_oracle_not_complete"
+    "Symthaea_Minsky_classifier_corrected_exact_head_CI_queued_after_workspace_glob_exclusion; full hidden-oracle and empirical validation remain outstanding"
   ],
   "qualification": {
     "local_runtime_tests": "standalone Python verifier mirror: 8/8 tests passed; synthetic CSV receipt generation passed; Rust Cargo not available locally",
