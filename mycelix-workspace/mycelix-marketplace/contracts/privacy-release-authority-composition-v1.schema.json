@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/privacy-release-authority-composition-v1.schema.json",
+  "title": "Mycelix Privacy Release Authority Composition Contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "version", "scope", "upstream_owners", "required_receipts", "barrier_completion", "release_preflight", "dispositions", "non_compensatory_invariants", "claim_ceiling"],
+  "properties": {
+    "profile": {"const": "mycelix.privacy-release-authority-composition.v1"},
+    "version": {"const": 1},
+    "scope": {"type": "string", "minLength": 1},
+    "upstream_owners": {"type": "array", "minItems": 4, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["owner", "issue", "responsibility", "commerce_must_not_reimplement"],
+      "properties": {
+        "owner": {"type": "string", "minLength": 1},
+        "issue": {"type": "string", "pattern": "^#[0-9]+$"},
+        "responsibility": {"type": "string", "minLength": 1},
+        "commerce_must_not_reimplement": {"const": true}
+      }
+    }},
+    "required_receipts": {"type": "array", "minItems": 6, "uniqueItems": true, "items": {"enum": [
+      "request_scoped_authority_dependency_cut",
+      "independently_verified_effect_surface_inventory",
+      "signed_revocation_request",
+      "full_signed_owner_fence_acknowledgements",
+      "barrier_receipt_with_embedded_proofs",
+      "committed_privacy_budget_receipt",
+      "release_decision",
+      "execution_and_artifact_receipt",
+      "exact_operation_outcome_or_reconciliation"
+    ]}},
+    "barrier_completion": {"type": "object", "additionalProperties": false,
+      "required": ["owner_set_source", "acknowledgement_set", "owner_local_linearization", "anti_rollback", "inventory_drift"],
+      "properties": {
+        "owner_set_source": {"const": "independently_verified_frozen_effect_surface_inventory"},
+        "acknowledgement_set": {"const": "exact_one_to_one_coverage_no_missing_extra_duplicate_or_substitution"},
+        "owner_local_linearization": {"const": "fence_commit_and_durable_readback_after_old_generation_effects_drain"},
+        "anti_rollback": {"const": "independently_retained_monotonic_high_water"},
+        "inventory_drift": {"const": "invalidates_pending_barrier_and_requires_reclosure"}
+      }
+    },
+    "release_preflight": {"type": "object", "additionalProperties": false,
+      "required": ["decision_after_barrier", "exact_request_cut", "budget_committed", "exact_artifact_and_recipient", "owner_generations", "same_operation_retry"],
+      "properties": {
+        "decision_after_barrier": {"const": true},
+        "exact_request_cut": {"const": true},
+        "budget_committed": {"const": true},
+        "exact_artifact_and_recipient": {"const": true},
+        "owner_generations": {"const": "exact_match_to_current_completed_barrier"},
+        "same_operation_retry": {"const": "idempotent_only_when_artifact_and_recipient_bindings_match"}
+      }
+    },
+    "dispositions": {"type": "object", "additionalProperties": false,
+      "required": ["incomplete_evidence", "invalid_evidence", "unknown_effect", "materialized"],
+      "properties": {
+        "incomplete_evidence": {"const": "HOLD_OR_PENDING"},
+        "invalid_evidence": {"const": "DENY"},
+        "unknown_effect": {"const": "INDETERMINATE_UNTIL_SAME_OPERATION_RECONCILIATION"},
+        "materialized": {"const": "MATERIALIZED_FOR_RESPONSE_NOT_NETWORK_DELIVERED"}
+      }
+    },
+    "non_compensatory_invariants": {"type": "array", "minItems": 8, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "claim_ceiling": {"type": "array", "minItems": 4, "items": {"type": "string", "minLength": 1}}
+  }
+}
