@@ -740,16 +740,27 @@ pub fn assess_typed_dependencies(
     // the exact conflict search completed, the exact independence number is
     // a tighter bound. Missing origins or incomplete lineage keep the result
     // conservative.
-    let possible_independent_origin_count_upper_bound = if unresolved_origin_ids.is_empty()
-        && states.len() == base.canonical_supporting_origin_ids.len()
-        && independent_set.exact
-    {
-        Some(independent_origin_count_lower_bound)
-    } else if base.upper_bound_status == UpperBoundStatus::Verified {
+    let authenticated_origin_upper = if base.upper_bound_status == UpperBoundStatus::Verified {
         base.possible_supporting_origins_upper_bound.map(|value| value as usize)
     } else {
         None
     };
+    let all_visible_origins_resolved =
+        unresolved_origin_ids.is_empty()
+            && states.len() == base.canonical_supporting_origin_ids.len();
+    // The exact conflict-graph optimum is an upper bound over the entire
+    // claim only when OIRB proves that no additional supporting origins are
+    // possible. Otherwise retain OIRB's wider authenticated upper bound.
+    let possible_independent_origin_count_upper_bound =
+        if all_visible_origins_resolved
+            && independent_set.exact
+            && authenticated_origin_upper
+                == Some(base.canonical_supporting_origin_ids.len())
+        {
+            Some(independent_origin_count_lower_bound)
+        } else {
+            authenticated_origin_upper
+        };
 
     if possible_independent_origin_count_upper_bound
         .is_some_and(|upper| upper < independent_origin_count_lower_bound)
@@ -1615,6 +1626,21 @@ mod tests {
             ),
             Err(TypedDependencyError::DependencyCycle)
         );
+    }
+
+    #[test]
+    fn exact_visible_graph_does_not_shrink_wider_authenticated_upper_bound() {
+        let mut base = base_profile(&["a", "b"]);
+        base.possible_supporting_origins_upper_bound = Some(3);
+        let graph = graph(&["a", "b"], Vec::new());
+        let result = assess_typed_dependencies(
+            &base,
+            &graph,
+            &policy(&[FailureMode::MeasurementValue], 3),
+        ).unwrap();
+        assert_eq!(result.independent_origin_count_lower_bound, 2);
+        assert_eq!(result.possible_independent_origin_count_upper_bound, Some(3));
+        assert_eq!(result.decision, TypedDependencyDecision::Indeterminate);
     }
 
     #[test]
