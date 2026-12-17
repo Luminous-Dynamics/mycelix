@@ -780,8 +780,8 @@ fn validate_maintenance(maintenance: Maintenance) -> ExternResult<ValidateCallba
 /// Validate link creation
 fn validate_create_link(
     link_type: LinkTypes,
-    _base_address: AnyLinkableHash,
-    _target_address: AnyLinkableHash,
+    base_address: AnyLinkableHash,
+    target_address: AnyLinkableHash,
     tag: LinkTag,
 ) -> ExternResult<ValidateCallbackResult> {
     match link_type {
