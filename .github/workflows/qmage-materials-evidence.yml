@@ -1,0 +1,47 @@
+name: Q-MAGE materials evidence profile
+
+on:
+  pull_request:
+    paths:
+      - "mycelix-desci/research/qmage/**"
+      - "mycelix-desci/docs/architecture/QMAGE_MATERIALS_EVIDENCE_INTEGRATION.md"
+      - ".github/workflows/qmage-materials-evidence.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mycelix-desci/research/qmage/**"
+      - "mycelix-desci/docs/architecture/QMAGE_MATERIALS_EVIDENCE_INTEGRATION.md"
+      - ".github/workflows/qmage-materials-evidence.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: mycelix-desci/research/qmage/v0.1/requirements-dev.txt
+      - name: Install validator dependency
+        run: python -m pip install -r mycelix-desci/research/qmage/v0.1/requirements-dev.txt
+      - name: Meta-validate JSON Schema
+        working-directory: mycelix-desci/research/qmage/v0.1
+        run: |
+          python - <<'PY'
+          import json
+          from jsonschema import Draft202012Validator
+          with open("manifest.schema.json", encoding="utf-8") as handle:
+              Draft202012Validator.check_schema(json.load(handle))
+          print("Draft 2020-12 schema: valid")
+          PY
+      - name: Validate fail-closed example
+        working-directory: mycelix-desci/research/qmage/v0.1
+        run: python tools/validate_manifest.py fixtures/schema-only-incomplete.json
+      - name: Run negative-control tests
+        working-directory: mycelix-desci/research/qmage/v0.1
+        run: python -m unittest discover -s tests -v

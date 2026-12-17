@@ -1,0 +1,169 @@
+{
+  "profile": "qmage.materials-evidence/0.1",
+  "manifest_id": "qmage:example:schema-only-si-diamond",
+  "created_at": "2026-12-16T00:00:00Z",
+  "subject": {
+    "formula": "Si",
+    "chemical_system": [
+      "Si"
+    ],
+    "material_class": "elemental semiconductor",
+    "sample_id": null,
+    "sample_batch": null
+  },
+  "scope": {
+    "proposition": "Illustrate the evidence-manifest shape for a primitive diamond-structure input; this fixture makes no computed symmetry, phonon, stability, or experimental claim.",
+    "intended_use": "schema and validator conformance only",
+    "domain": {
+      "temperature_K": null,
+      "pressure_GPa": null,
+      "composition_scope": "pure silicon only",
+      "magnetic_order_scope": null,
+      "defect_scope": null
+    },
+    "claim_ids": [],
+    "evaluation_policy_id": "qmage.schema-only-conformance",
+    "evaluation_policy_version": "0.1.0",
+    "required_evaluation_categories": [
+      "structure_symmetry",
+      "mode_representation"
+    ]
+  },
+  "structure": {
+    "format": "json",
+    "coordinate_convention": "fractional_row_coordinates; direct operation x_prime = x W + t",
+    "lattice_vectors_A": [
+      [
+        0.0,
+        2.7155,
+        2.7155
+      ],
+      [
+        2.7155,
+        0.0,
+        2.7155
+      ],
+      [
+        2.7155,
+        2.7155,
+        0.0
+      ]
+    ],
+    "sites": [
+      {
+        "species": "Si",
+        "fractional_position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "occupancy": 1.0,
+        "mass_amu": 28.085
+      },
+      {
+        "species": "Si",
+        "fractional_position": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "occupancy": 1.0,
+        "mass_amu": 28.085
+      }
+    ],
+    "cell_type": "primitive_fcc_diamond_basis",
+    "structure_sha256": null
+  },
+  "symmetry": {
+    "status": "not_run",
+    "symprec_A": 1e-05,
+    "convention": "direct: x_prime = x W + t; reciprocal: q_prime = q W^-T; fractional reciprocal coordinates",
+    "software": [],
+    "q_points": [
+      {
+        "coordinates": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.0
+        ],
+        "coordinate_system": "fractional_reciprocal",
+        "rationality_basis": "exact_input",
+        "rational_coordinates": [
+          "1/3",
+          "1/3",
+          "0/1"
+        ]
+      }
+    ],
+    "reason": "No symmetry executable was run for this schema-only fixture. Rational q coordinates are declared as exact input strings, not inferred from the floating-point display values."
+  },
+  "computations": [],
+  "evaluations": [
+    {
+      "evaluation_id": "structure-symmetry-spglib",
+      "category": "structure_symmetry",
+      "required": true,
+      "status": "not_run",
+      "comparator": "Spglib",
+      "comparator_version": "not_recorded",
+      "independent_implementation": true,
+      "independent_organization": null,
+      "evidence_artifact_ids": [],
+      "output_sha256": null,
+      "reason": "Not executed: this is a schema-only example."
+    },
+    {
+      "evaluation_id": "phonon-little-group-phonopy",
+      "category": "mode_representation",
+      "required": true,
+      "status": "unavailable",
+      "comparator": "Phonopy",
+      "comparator_version": "not_recorded",
+      "independent_implementation": true,
+      "independent_organization": null,
+      "evidence_artifact_ids": [],
+      "output_sha256": null,
+      "reason": "No Phonopy run or output is included in this fixture."
+    }
+  ],
+  "artifacts": [],
+  "provenance": {
+    "workflow_id": "qmage-profile-schema-example",
+    "workflow_version": "0.1.0",
+    "execution_state": "not_executed",
+    "environment": {
+      "os": "not_applicable",
+      "architecture": "not_applicable",
+      "toolchain": "documentation_fixture",
+      "container_digest": null,
+      "hardware": null
+    },
+    "command": "none; schema-only fixture",
+    "dependency_lock_sha256": null,
+    "dataset_split": {
+      "strategy": "not_applicable_schema_only",
+      "train_ids": [],
+      "validation_ids": [],
+      "test_ids": [],
+      "dataset_snapshot": null
+    }
+  },
+  "uncertainty": {
+    "numerical": null,
+    "model_form": null,
+    "data": null,
+    "experimental": null,
+    "calibration_protocol_artifact_id": null
+  },
+  "claim_boundary": {
+    "statement": "This fixture validates a manifest contract only; it is not evidence that silicon symmetry, phonons, stability, or any physical property was computed or independently confirmed.",
+    "evidence_class": "schema_fixture",
+    "must_not_infer_truth_from_integrity": true,
+    "known_limitations": [
+      "No calculations executed.",
+      "No third-party comparators executed.",
+      "No experimental data included."
+    ]
+  },
+  "disposition": "incomplete"
+}
