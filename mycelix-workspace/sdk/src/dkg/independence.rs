@@ -476,12 +476,12 @@ mod tests {
         let data = input(vec![assertion("a", "a"), assertion("b", "b")], 2);
         let verifier = MockVerifier::default()
             .with("a", verified("root-a"))
-            .with("b", verified("root-b"))
-            .with_upper_bound("lineage-closure:complete", UpperBoundVerification::Verified);
+            .with("b", verified("root-b"));
         let result = assess_independence(&data, &verifier).unwrap();
         assert_eq!(result.decision, IndependenceDecision::Sufficient);
         assert_eq!(result.verified_independent_origins_lower_bound, 2);
         assert_eq!(result.possible_independent_origins_upper_bound, None);
+        assert_eq!(result.upper_bound_status, UpperBoundStatus::NotProvided);
     }
 
     #[test]
