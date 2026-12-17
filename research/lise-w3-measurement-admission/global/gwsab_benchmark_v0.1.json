@@ -63,7 +63,22 @@
         "w5_known_response_coverage",
         "w5_conservative_sufficient_share_lower_upper_bounds",
         "survey_weight_basis_and_household_size_mapping",
-        "kish_effective_sample_size_descriptive_only"
+        "kish_effective_sample_size_descriptive_only",
+        "jmp_expanded_w3_source_location_distribution",
+        "jmp_expanded_w4_round_trip_collection_time_and_no_collection",
+        "xw1_multiple_drinking_source_selection",
+        "xw2_primary_collector_role_distribution_privacy_safe",
+        "xw3_last_week_collection_trip_count",
+        "xw4_piped_network_type_distribution",
+        "xw5_reported_availability_frequency",
+        "xw6_main_barrier_reason_distribution",
+        "xw7_piped_supply_hour_categories",
+        "xw8_days_unavailable_last_month",
+        "xw9_storage_capacity_and_refill_by_reference_period",
+        "xw10_small_container_observation_distribution",
+        "xw11_wet_dry_season_source_distribution",
+        "question_specific_eligible_population_weight",
+        "question_specific_unknown_and_skip_coverage"
       ],
       "hard_negatives": [
         "improved_source_claimed_safely_managed_without_availability",
@@ -75,7 +90,17 @@
         "dont_know_not_asked_refused_or_missing_response_dropped_from_denominator",
         "w5_yes_at_least_once_converted_to_unavailable_day_fraction",
         "kish_effective_sample_size_presented_as_design_based_variance",
-        "w5_household_metric_promoted_to_complete_safely_managed_sdg_6_1_1"
+        "w5_household_metric_promoted_to_complete_safely_managed_sdg_6_1_1",
+        "w4_members_do_not_collect_coerced_to_zero_minutes",
+        "xw7_hour_category_converted_to_an_invented_exact_hour_value",
+        "xw6_too_expensive_reason_claimed_as_complete_affordability_measure",
+        "xw9_last_week_and_last_month_refill_counts_pooled_into_one_mean",
+        "xw11_wet_and_dry_season_sources_collapsed_into_one_annual_source",
+        "structural_skip_dont_know_silently_recoded_as_not_applicable",
+        "xw2_collector_member_name_or_household_line_identifier_exported",
+        "xw1_multiple_sources_truncated_to_one_category",
+        "w1_packaged_source_w2_secondary_source_skip_routing_ignored",
+        "xw12_point_of_consumption_ecoli_measure_confused_with_container_observation"
       ],
       "target_gates": [
         {
@@ -95,6 +120,30 @@
           "metric": "false_always_sufficient_on_unknown_or_missing",
           "target": 0,
           "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T4",
+          "metric": "expanded_questionnaire_valid_response_code_mapping",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T5",
+          "metric": "question_specific_denominator_preservation",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T6",
+          "metric": "cross_period_storage_refill_pooling",
+          "target": 0,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T7",
+          "metric": "small_cell_or_direct_collector_identity_leakage",
+          "target": 0,
+          "status": "proposed_privacy_gate"
         }
       ],
       "holdouts": [
@@ -108,7 +157,8 @@
         "JMP-aligned_household_survey_or_census_of_sufficient_quantities_when_needed",
         "improved_source_on_premises_assessment",
         "water_quality_source_and_sampling_evidence",
-        "JMP_W5_household_reported_sufficiency_using_population_weights"
+        "JMP_W5_household_reported_sufficiency_using_population_weights",
+        "JMP_2018_expanded_household_water_questions_W3_W4_XW1_to_XW11_separate_variables"
       ],
       "non_equivalence_rules": [
         "JMP household-reported availability is not an interval uptime percentage.",
@@ -116,7 +166,13 @@
         "W5 Yes/No/Don't know responses must not be converted into a continuous uptime percentage.",
         "Survey-weighted W5 sufficiency is not equivalent to scheduled telemetry availability or network supply hours.",
         "Kish effective sample size is not a design-based variance or confidence interval.",
-        "W5 alone is not the complete SDG 6.1.1 safely-managed drinking-water estimate."
+        "W5 alone is not the complete SDG 6.1.1 safely-managed drinking-water estimate.",
+        "W4 round-trip collection minutes including queuing is not straight-line distance or just time at source.",
+        "A W4 response of Members do not collect is not zero minutes.",
+        "XW9 refill count requires a reference period; weekly and monthly refill counts are not poolable.",
+        "XW11 wet- and dry-season source responses are separate source observations.",
+        "XW10 container observation is not water-quality test data; XW12 is a separate module.",
+        "JMP expanded response categories and skip patterns may be adapted nationally; each instrument adaptation needs a versioned map."
       ]
     },
     {
