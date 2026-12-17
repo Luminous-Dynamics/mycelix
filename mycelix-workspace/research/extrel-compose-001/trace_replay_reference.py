@@ -72,7 +72,7 @@ def validate(trace):
         if e.get("kind")=="provider_acknowledgement" and p.get("independence_claim") in {"independent","qualified_independent"}: errors.append("provider_ack_claims_independence")
         if e.get("kind")=="sample_measurement_recorded":
             try: datetime.fromisoformat(p["sample_time"].replace("Z","+00:00"))
-            except (KeyError,TypeError,ValueError): errors.append(f"invalid_sample_time:{e.get(chr(105)+chr(100))}")
+            except (KeyError,TypeError,ValueError): errors.append(f"invalid_sample_time:{e.get("id")}")
     for name,frontier in trace.get("frontiers",{}).items():
         included={i for i,e in by_id.items() if e.get("owner_seq",0)<=frontier.get(e.get("owner_stream"),0)}
         for src,targets in edges.items():
