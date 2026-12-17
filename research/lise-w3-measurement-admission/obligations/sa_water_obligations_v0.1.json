@@ -278,6 +278,121 @@
         "schema_version"
       ],
       "claim_ceiling": "Submission evidence only; does not validate physical correctness of reported measurements"
+    },
+    {
+      "obligation_id": "SA-WATER-NRW-KPI-2025",
+      "clause": "16(8)(a)",
+      "requirement": "Non-revenue water target band 20–30%; progressive reduction/maintenance to referenced international accepted standard",
+      "metric": "non_revenue_water_percent",
+      "threshold": {
+        "operator": "within_target_band",
+        "min": 20,
+        "max": 30,
+        "unit": "percent"
+      },
+      "population": "All declared WSA service systems and reporting periods covered by the applicable WCWDM strategy and KPI record",
+      "denominator": "System input volume under the applicable IWA water-balance method",
+      "numerator": "Not a numerator/denominator compliance fraction; preserve reported KPI value, uncertainty, method, trend and distance to target band",
+      "missing_data_rule": "Missing source components, incompatible definitions, or incomplete water balance are INDETERMINATE; do not calculate from incompatible inputs.",
+      "required_evidence": [
+        "metric_definition_version",
+        "IWA_method_reference",
+        "reporting_period",
+        "system_input_volume",
+        "reported_value",
+        "unit",
+        "uncertainty_or_data_grade",
+        "source_artifact_digest",
+        "progressive_target_or_strategy_reference"
+      ],
+      "claim_ceiling": "Reported aggregate NRW and trend for declared system and period; not household-level service, physical loss alone or causal impact."
+    },
+    {
+      "obligation_id": "SA-WATER-LOSSES-KPI-2025",
+      "clause": "16(8)(b)",
+      "requirement": "Water-loss target band 10–20%; progressive reduction/maintenance to referenced international accepted standard",
+      "metric": "water_losses_percent",
+      "threshold": {
+        "operator": "within_target_band",
+        "min": 10,
+        "max": 20,
+        "unit": "percent"
+      },
+      "population": "All declared WSA service systems and reporting periods covered by the applicable WCWDM strategy and KPI record",
+      "denominator": "System input volume under applicable IWA definition",
+      "numerator": "Not a numerator/denominator compliance fraction; preserve reported KPI value, uncertainty, method, trend and distance to target band",
+      "missing_data_rule": "Physical/real and apparent/commercial loss definitions and components must be preserved; missing components are INDETERMINATE.",
+      "required_evidence": [
+        "metric_definition_version",
+        "IWA_method_reference",
+        "reporting_period",
+        "system_input_volume",
+        "real_loss_component",
+        "apparent_loss_component",
+        "reported_value",
+        "unit",
+        "uncertainty_or_data_grade",
+        "source_artifact_digest"
+      ],
+      "claim_ceiling": "Reported water-loss KPI for declared system/period; not total NRW, service continuity or causal impact."
+    },
+    {
+      "obligation_id": "SA-WATER-ILI-KPI-2025",
+      "clause": "16(8)(c)",
+      "requirement": "Infrastructure Leakage Index target band 2–4; progressive reduction/maintenance to referenced international accepted standard",
+      "metric": "infrastructure_leakage_index",
+      "threshold": {
+        "operator": "within_target_band",
+        "min": 2,
+        "max": 4,
+        "unit": "dimensionless"
+      },
+      "population": "All declared WSA service systems and reporting periods covered by applicable WCWDM strategy and KPI record",
+      "denominator": "Applicable unavoidable annual real-loss method and system-specific input variables",
+      "numerator": "Not a fraction; preserve computed ILI, method, input uncertainty, pressure/service connection and mains information",
+      "missing_data_rule": "Missing or incompatible ILI inputs make result INDETERMINATE; do not treat a generic leakage percentage as ILI.",
+      "required_evidence": [
+        "ILI_method_reference",
+        "reporting_period",
+        "real_losses",
+        "unavoidable_annual_real_losses",
+        "pressure_inputs",
+        "service_connection_inputs",
+        "mains_inputs",
+        "reported_value",
+        "unit",
+        "uncertainty_or_data_grade",
+        "source_artifact_digest"
+      ],
+      "claim_ceiling": "ILI under declared method and system scope; not direct leakage volume or household service."
+    },
+    {
+      "obligation_id": "SA-WATER-PCU-KPI-2025",
+      "clause": "16(8)(d)",
+      "requirement": "Per-capita usage target band 120–180 litres per capita per day; progressive reduction/maintenance to referenced international accepted standard",
+      "metric": "per_capita_usage_litres_per_capita_day",
+      "threshold": {
+        "operator": "within_target_band",
+        "min": 120,
+        "max": 180,
+        "unit": "L/capita/day"
+      },
+      "population": "Population served in the declared WSA/system/reporting period",
+      "denominator": "Versioned population denominator and matching authorized consumption/use definition",
+      "numerator": "Not a fraction; preserve calculated per-capita use, population estimate, method and uncertainty",
+      "missing_data_rule": "Population denominator uncertainty, population coverage mismatch or ambiguous use definition makes result INDETERMINATE.",
+      "required_evidence": [
+        "population_estimate_version",
+        "population_source",
+        "reporting_period",
+        "authorized_use_definition",
+        "consumption_volume",
+        "reported_value",
+        "unit",
+        "uncertainty",
+        "source_artifact_digest"
+      ],
+      "claim_ceiling": "Aggregate per-capita usage for declared population/system/period; not household-level access or equity."
     }
   ]
 }
