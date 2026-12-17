@@ -323,6 +323,8 @@ pub enum TypedDependencyError {
     InvalidOriginNode,
     #[error("duplicate canonical origin record")]
     DuplicateOriginRecord,
+    #[error("dependency graph contains an origin absent from the OIRB supporting-origin set")]
+    UnexpectedOriginRecord,
     #[error("duplicate failure-mode coverage record")]
     DuplicateCoverageRecord,
     #[error("empty dependency edge failure-mode set")]
@@ -440,8 +442,16 @@ pub fn assess_typed_dependencies(
     )?;
     ensure_acyclic(&graph.nodes, &graph.edges, policy.evaluation_time)?;
 
+    let base_origin_ids: BTreeSet<&str> = base
+        .canonical_supporting_origin_ids
+        .iter()
+        .map(String::as_str)
+        .collect();
     let mut origin_records = BTreeMap::new();
     for record in &graph.origins {
+        if !base_origin_ids.contains(record.canonical_origin_id.as_str()) {
+            return Err(TypedDependencyError::UnexpectedOriginRecord);
+        }
         let node = node_map
             .get(record.evidence_node_id.as_str())
             .ok_or(TypedDependencyError::InvalidOriginNode)?;
@@ -647,7 +657,9 @@ fn validate_edges<'a>(
         {
             return Err(TypedDependencyError::DanglingEdge);
         }
-        if edge.failure_modes.is_empty() {
+        if edge.failure_modes.is_empty()
+            && edge.relation != DependencyRelation::IndependentlyReplicatedUnder
+        {
             return Err(TypedDependencyError::EmptyFailureModes);
         }
         let _ = assess_attestation(&edge.attestation, evaluation_time, counters)?;
@@ -738,6 +750,12 @@ fn collect_origin_dependencies(
                 .intersection(required)
                 .copied()
                 .collect();
+            // An independently-replicated-under edge is a positive context
+            // attestation, not a shared failure dependency. It is retained in
+            // the graph but contributes no conflict edge by itself.
+            if edge_modes.is_empty() {
+                continue;
+            }
             let path_modes = match &inherited_modes {
                 None => edge_modes,
                 Some(previous) => previous.intersection(&edge_modes).copied().collect(),
@@ -1196,6 +1214,50 @@ mod tests {
         assert_eq!(result.decision, TypedDependencyDecision::Insufficient);
         assert_eq!(result.independent_origin_count_lower_bound, 1);
         assert_eq!(result.shared_dependencies.len(), 1);
+    }
+
+    #[test]
+    fn independently_replicated_under_shared_protocol_is_not_a_dependency() {
+        let mut protocol_edge_a = edge(
+            "a-independent-protocol",
+            "a",
+            "protocol",
+            DependencyRelation::IndependentlyReplicatedUnder,
+            &[],
+        );
+        protocol_edge_a.attestation = verified_attestation("a-independent-protocol");
+        let mut protocol_edge_b = edge(
+            "b-independent-protocol",
+            "b",
+            "protocol",
+            DependencyRelation::IndependentlyReplicatedUnder,
+            &[],
+        );
+        protocol_edge_b.attestation = verified_attestation("b-independent-protocol");
+        let graph = graph(&["a", "b"], vec![protocol_edge_a, protocol_edge_b]);
+        let result = assess_typed_dependencies(
+            &base_profile(&["a", "b"]),
+            &graph,
+            &policy(&[FailureMode::MeasurementValue], 2),
+        ).unwrap();
+        assert_eq!(result.independent_origin_count_lower_bound, 2);
+        assert_eq!(result.decision, TypedDependencyDecision::Sufficient);
+    }
+
+    #[test]
+    fn graph_cannot_introduce_non_supporting_origins() {
+        let mut graph = graph(&["a"], Vec::new());
+        let mut extra = graph.origins[0].clone();
+        extra.canonical_origin_id = "not-in-oirb-support".into();
+        graph.origins.push(extra);
+        assert_eq!(
+            assess_typed_dependencies(
+                &base_profile(&["a"]),
+                &graph,
+                &policy(&[FailureMode::MeasurementValue], 1),
+            ),
+            Err(TypedDependencyError::UnexpectedOriginRecord)
+        );
     }
 
     #[test]
