@@ -506,7 +506,9 @@
               "sequence",
               "organization_id",
               "actor_did",
-              "action"
+              "action",
+              "actor_key_id",
+              "scope"
             ],
             "properties": {
               "idempotency_key": {
@@ -537,6 +539,43 @@
                   "wil.offer.suspend",
                   "wil.offer.revoke"
                 ]
+              },
+              "actor_key_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "programme_id",
+                  "task_scope_id",
+                  "qualification_route_id",
+                  "site_id",
+                  "region"
+                ],
+                "properties": {
+                  "programme_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "task_scope_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "qualification_route_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "site_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "region": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
               }
             }
           }
