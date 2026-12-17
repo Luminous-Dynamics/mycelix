@@ -27,6 +27,8 @@
     "observation_count",
     "split",
     "controls",
+    "target_engagement_artifact",
+    "orthogonal_outcome_artifact",
     "induction_without_upstream_driver",
     "recovery_outcome_preregistered",
     "replication",
@@ -190,6 +192,26 @@
     "data_collection_ended_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "target_engagement_artifact": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/artifact"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "orthogonal_outcome_artifact": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/artifact"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "$defs": {

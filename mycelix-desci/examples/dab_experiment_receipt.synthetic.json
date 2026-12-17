@@ -122,5 +122,19 @@
     "necessity"
   ],
   "data_collection_started_at": "2026-12-11T09:00:00Z",
-  "data_collection_ended_at": "2026-12-17T09:00:00Z"
+  "data_collection_ended_at": "2026-12-17T09:00:00Z",
+  "target_engagement_artifact": {
+    "blake3_hex": "3333333333333333333333333333333333333333333333333333333333333333",
+    "media_type": "application/json",
+    "locator": "urn:synthetic:target-engagement",
+    "license": "CC0-1.0",
+    "availability": "public"
+  },
+  "orthogonal_outcome_artifact": {
+    "blake3_hex": "4444444444444444444444444444444444444444444444444444444444444444",
+    "media_type": "application/json",
+    "locator": "urn:synthetic:orthogonal-outcome",
+    "license": "CC0-1.0",
+    "availability": "public"
+  }
 }

@@ -174,6 +174,12 @@ pub struct DabExperimentReceipt {
     pub observation_count: u64,
     pub split: Option<DabDatasetSplit>,
     pub controls: DabExperimentalControls,
+    /// Content-addressed measurement payload documenting target engagement.
+    /// Required for mechanistic necessity/sufficiency/restoration claims.
+    pub target_engagement_artifact: Option<DabArtifactReference>,
+    /// Content-addressed orthogonal phenotype/measurement payload.
+    /// A Boolean flag alone cannot satisfy the mechanistic evidence gate.
+    pub orthogonal_outcome_artifact: Option<DabArtifactReference>,
     pub induction_without_upstream_driver: bool,
     pub recovery_outcome_preregistered: bool,
     pub replication: Option<DabReplicationProvenance>,
@@ -188,7 +194,8 @@ pub enum DabEvidenceIssueCode {
     ObservationCountBelowIndependentUnits, MissingCalibration, CalibrationExpired,
     InvalidPrimaryOutcome, MissingPreRegistration, PreRegistrationAfterOutcomeAccess,
     ModelNotFrozenBeforeOutcome, MissingOrInvalidSplit, MissingControl,
-    MissingTargetEngagement, MissingOrthogonalMeasurement, MissingInductionIsolation,
+    MissingTargetEngagement, MissingTargetEngagementArtifact,
+    MissingOrthogonalMeasurement, MissingOrthogonalOutcomeArtifact, MissingInductionIsolation,
     MissingRescueOrReversal, MissingRecoveryRegistration, MissingReplicationProvenance,
     SameLaboratoryReplication, SameStudyReplication, SameDatasetReplication,
     MissingIndependenceAudit, NonDisjointIndependentUnits, NoRequestedCapabilities,
@@ -242,6 +249,8 @@ impl DabExperimentReceipt {
                 return Err(Error::Validation("calibration expires before calibration date".into()));
             }
         }
+        if let Some(artifact) = &self.target_engagement_artifact { artifact.validate()?; }
+        if let Some(artifact) = &self.orthogonal_outcome_artifact { artifact.validate()?; }
         if let Some(split) = &self.split { split.validate()?; }
         if let Some(rep) = &self.replication {
             if rep.original_laboratory_id.trim().is_empty() {
@@ -309,6 +318,11 @@ impl DabExperimentReceipt {
                 "Instrument calibration must cover the data-collection period.");
         }
 
+        let target_engagement_artifact_ok = self.target_engagement_artifact
+            .as_ref().map(|artifact| artifact.validate().is_ok()).unwrap_or(false);
+        let orthogonal_outcome_artifact_ok = self.orthogonal_outcome_artifact
+            .as_ref().map(|artifact| artifact.validate().is_ok()).unwrap_or(false);
+
         let base_ok = structure_ok && modalities_ok && units_ok && outcome_ok && calibration_ok;
         let prereg_before_outcome = self.preregistration.as_ref()
             .zip(self.outcome_first_accessed_at.as_ref())
@@ -370,15 +384,22 @@ impl DabExperimentReceipt {
                 DabCapability::Necessity => {
                     let ok = self.design == DabStudyDesign::SelectivePerturbation && prereg_before_outcome
                         && self.controls.sham_control && self.controls.target_engagement_verified
-                        && self.controls.orthogonal_measurement;
+                        && target_engagement_artifact_ok
+                        && self.controls.orthogonal_measurement && orthogonal_outcome_artifact_ok;
                     if !self.controls.sham_control {
                         issue(&mut issues, DabEvidenceIssueCode::MissingControl, Some(capability), "Necessity requires a sham control.");
                     }
                     if !self.controls.target_engagement_verified {
                         issue(&mut issues, DabEvidenceIssueCode::MissingTargetEngagement, Some(capability), "Necessity requires target engagement.");
                     }
+                    if !target_engagement_artifact_ok {
+                        issue(&mut issues, DabEvidenceIssueCode::MissingTargetEngagementArtifact, Some(capability), "Necessity requires a content-addressed target-engagement artifact.");
+                    }
                     if !self.controls.orthogonal_measurement {
                         issue(&mut issues, DabEvidenceIssueCode::MissingOrthogonalMeasurement, Some(capability), "Necessity requires orthogonal measurement.");
+                    }
+                    if !orthogonal_outcome_artifact_ok {
+                        issue(&mut issues, DabEvidenceIssueCode::MissingOrthogonalOutcomeArtifact, Some(capability), "Necessity requires a content-addressed orthogonal-outcome artifact.");
                     }
                     if !prereg_before_outcome {
                         issue(&mut issues, DabEvidenceIssueCode::MissingPreRegistration, Some(capability), "Necessity requires preregistration before outcome access.");
@@ -387,28 +408,48 @@ impl DabExperimentReceipt {
                 }
                 DabCapability::Sufficiency => {
                     let ok = self.design == DabStudyDesign::ControlledInduction && prereg_before_outcome
-                        && self.controls.sham_control && self.controls.orthogonal_measurement
-                        && self.induction_without_upstream_driver;
+                        && self.controls.sham_control && self.controls.target_engagement_verified
+                        && target_engagement_artifact_ok && self.controls.orthogonal_measurement
+                        && orthogonal_outcome_artifact_ok && self.induction_without_upstream_driver;
                     if !self.induction_without_upstream_driver {
                         issue(&mut issues, DabEvidenceIssueCode::MissingInductionIsolation, Some(capability), "Sufficiency requires isolated induction.");
                     }
                     if !self.controls.sham_control {
                         issue(&mut issues, DabEvidenceIssueCode::MissingControl, Some(capability), "Sufficiency requires a sham control.");
                     }
+                    if !self.controls.target_engagement_verified {
+                        issue(&mut issues, DabEvidenceIssueCode::MissingTargetEngagement, Some(capability), "Sufficiency requires target engagement.");
+                    }
+                    if !target_engagement_artifact_ok {
+                        issue(&mut issues, DabEvidenceIssueCode::MissingTargetEngagementArtifact, Some(capability), "Sufficiency requires a content-addressed target-engagement artifact.");
+                    }
                     if !self.controls.orthogonal_measurement {
                         issue(&mut issues, DabEvidenceIssueCode::MissingOrthogonalMeasurement, Some(capability), "Sufficiency requires orthogonal measurement.");
+                    }
+                    if !orthogonal_outcome_artifact_ok {
+                        issue(&mut issues, DabEvidenceIssueCode::MissingOrthogonalOutcomeArtifact, Some(capability), "Sufficiency requires a content-addressed orthogonal-outcome artifact.");
                     }
                     ok && base_ok
                 }
                 DabCapability::Restoration => {
                     let ok = self.design == DabStudyDesign::Restoration && prereg_before_outcome
-                        && self.controls.rescue_or_reversal && self.controls.orthogonal_measurement
-                        && self.recovery_outcome_preregistered;
+                        && self.controls.rescue_or_reversal && self.controls.target_engagement_verified
+                        && target_engagement_artifact_ok && self.controls.orthogonal_measurement
+                        && orthogonal_outcome_artifact_ok && self.recovery_outcome_preregistered;
                     if !self.controls.rescue_or_reversal {
                         issue(&mut issues, DabEvidenceIssueCode::MissingRescueOrReversal, Some(capability), "Restoration requires rescue or reversal.");
                     }
+                    if !self.controls.target_engagement_verified {
+                        issue(&mut issues, DabEvidenceIssueCode::MissingTargetEngagement, Some(capability), "Restoration requires target engagement.");
+                    }
+                    if !target_engagement_artifact_ok {
+                        issue(&mut issues, DabEvidenceIssueCode::MissingTargetEngagementArtifact, Some(capability), "Restoration requires a content-addressed target-engagement artifact.");
+                    }
                     if !self.controls.orthogonal_measurement {
                         issue(&mut issues, DabEvidenceIssueCode::MissingOrthogonalMeasurement, Some(capability), "Restoration requires orthogonal measurement.");
+                    }
+                    if !orthogonal_outcome_artifact_ok {
+                        issue(&mut issues, DabEvidenceIssueCode::MissingOrthogonalOutcomeArtifact, Some(capability), "Restoration requires a content-addressed orthogonal-outcome artifact.");
                     }
                     if !self.recovery_outcome_preregistered {
                         issue(&mut issues, DabEvidenceIssueCode::MissingRecoveryRegistration, Some(capability), "Recovery endpoint must be preregistered.");
@@ -526,6 +567,7 @@ mod tests {
             ],
             independent_unit:"biological_replicate".into(), independent_unit_count:12, observation_count:120,
             split:None, controls:DabExperimentalControls::default(),
+            target_engagement_artifact:None, orthogonal_outcome_artifact:None,
             induction_without_upstream_driver:false, recovery_outcome_preregistered:false,
             replication:None,
             primary_outcome:DabPrimaryOutcome { name:"growth_rate".into(),
@@ -534,6 +576,10 @@ mod tests {
                 interval_level:0.95, interval_method:"synthetic Wald interval".into() },
             requested_capabilities:vec![DabCapability::Association],
         }
+    }
+    fn add_mechanistic_evidence(receipt: &mut DabExperimentReceipt) {
+        receipt.target_engagement_artifact = Some(artifact("target-engagement"));
+        receipt.orthogonal_outcome_artifact = Some(artifact("orthogonal-outcome"));
     }
     fn preregister(receipt: &mut DabExperimentReceipt) {
         let now=Utc::now();
@@ -556,6 +602,7 @@ mod tests {
     #[test] fn necessity_requires_target_engagement() {
         let mut r=base(); preregister(&mut r); r.design=DabStudyDesign::SelectivePerturbation;
         r.controls.sham_control=true; r.controls.target_engagement_verified=true; r.controls.orthogonal_measurement=true;
+        add_mechanistic_evidence(&mut r);
         r.requested_capabilities=vec![DabCapability::Necessity];
         assert_eq!(r.audit().design_eligible_capabilities,vec![DabCapability::Necessity]);
         r.controls.target_engagement_verified=false;
@@ -563,13 +610,17 @@ mod tests {
     }
     #[test] fn sufficiency_requires_isolated_induction() {
         let mut r=base(); preregister(&mut r); r.design=DabStudyDesign::ControlledInduction;
-        r.controls.sham_control=true; r.controls.orthogonal_measurement=true; r.induction_without_upstream_driver=true;
+        r.controls.sham_control=true; r.controls.target_engagement_verified=true;
+        r.controls.orthogonal_measurement=true; r.induction_without_upstream_driver=true;
+        add_mechanistic_evidence(&mut r);
         r.requested_capabilities=vec![DabCapability::Sufficiency];
         assert_eq!(r.audit().design_eligible_capabilities,vec![DabCapability::Sufficiency]);
     }
     #[test] fn restoration_requires_rescue_and_preregistered_recovery() {
         let mut r=base(); preregister(&mut r); r.design=DabStudyDesign::Restoration;
-        r.controls.rescue_or_reversal=true; r.controls.orthogonal_measurement=true; r.recovery_outcome_preregistered=true;
+        r.controls.rescue_or_reversal=true; r.controls.target_engagement_verified=true;
+        r.controls.orthogonal_measurement=true; r.recovery_outcome_preregistered=true;
+        add_mechanistic_evidence(&mut r);
         r.requested_capabilities=vec![DabCapability::Restoration];
         assert_eq!(r.audit().design_eligible_capabilities,vec![DabCapability::Restoration]);
     }
@@ -616,5 +667,15 @@ mod tests {
         let mut r=base();
         r.data_collection_ended_at=r.data_collection_started_at-chrono::Duration::seconds(1);
         assert!(!r.audit().receipt_structure_valid);
+    }
+
+    #[test] fn mechanistic_booleans_without_artifacts_do_not_satisfy_claim_gate() {
+        let mut r=base(); preregister(&mut r); r.design=DabStudyDesign::SelectivePerturbation;
+        r.controls.sham_control=true; r.controls.target_engagement_verified=true; r.controls.orthogonal_measurement=true;
+        r.requested_capabilities=vec![DabCapability::Necessity];
+        let audit=r.audit();
+        assert!(audit.design_ineligible_capabilities.contains(&DabCapability::Necessity));
+        assert!(audit.issues.iter().any(|x| x.code==DabEvidenceIssueCode::MissingTargetEngagementArtifact));
+        assert!(audit.issues.iter().any(|x| x.code==DabEvidenceIssueCode::MissingOrthogonalOutcomeArtifact));
     }
 }
