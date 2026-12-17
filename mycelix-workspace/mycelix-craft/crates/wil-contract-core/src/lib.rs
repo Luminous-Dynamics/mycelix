@@ -773,6 +773,10 @@ pub fn validate_agreement(
         return Err(ContractError::OfferNotStartReady);
     }
 
+    if !commitment_ids_are_consistent(commitments) {
+        return Err(ContractError::CommitmentUnavailable);
+    }
+
     let has_matching_commitment = commitments.iter().any(|commitment| {
         commitment.offer_id == agreement.offer_id
             && commitment.offer_revision == agreement.offer_revision
@@ -794,15 +798,18 @@ pub fn validate_agreement(
     let has_interrupted = agreement.event_states.contains(&PlacementEventState::Interrupted);
     let has_completed = agreement.event_states.contains(&PlacementEventState::Completed);
     let latest_lifecycle_event = agreement.event_states.iter().rev().find(|event| {
-        matches!(
-            event,
-            PlacementEventState::Reserved
-                | PlacementEventState::Accepted
-                | PlacementEventState::Started
-                | PlacementEventState::Interrupted
-                | PlacementEventState::Completed
-        )
+        let event = *event;
+        event == &PlacementEventState::Reserved
+            || event == &PlacementEventState::Accepted
+            || event == &PlacementEventState::Started
+            || event == &PlacementEventState::Interrupted
+            || event == &PlacementEventState::Completed
     });
+    let latest_is_reserved = latest_lifecycle_event == Some(&PlacementEventState::Reserved);
+    let latest_is_accepted = latest_lifecycle_event == Some(&PlacementEventState::Accepted);
+    let latest_is_started = latest_lifecycle_event == Some(&PlacementEventState::Started);
+    let latest_is_interrupted = latest_lifecycle_event == Some(&PlacementEventState::Interrupted);
+    let latest_is_completed = latest_lifecycle_event == Some(&PlacementEventState::Completed);
 
     match &agreement.status {
         AgreementStatus::Proposed
@@ -810,25 +817,14 @@ pub fn validate_agreement(
                 && !has_started
                 && !has_interrupted
                 && !has_completed
-                && matches!(
-                    latest_lifecycle_event,
-                    None | Some(PlacementEventState::Reserved)
-                ) => {}
+                && (latest_lifecycle_event.is_none() || latest_is_reserved) => {}
         AgreementStatus::Accepted
-            if has_accepted
-                && !has_started
-                && latest_lifecycle_event == Some(&PlacementEventState::Accepted) => {}
+            if has_accepted && !has_started && latest_is_accepted => {}
         AgreementStatus::Started
-            if has_accepted
-                && has_started
-                && latest_lifecycle_event == Some(&PlacementEventState::Started) => {}
+            if has_accepted && has_started && latest_is_started => {}
         AgreementStatus::Interrupted
-            if has_started
-                && has_interrupted
-                && latest_lifecycle_event == Some(&PlacementEventState::Interrupted) => {}
-        AgreementStatus::Completed
-            if has_completed
-                && latest_lifecycle_event == Some(&PlacementEventState::Completed) => {}
+            if has_started && has_interrupted && latest_is_interrupted => {}
+        AgreementStatus::Completed if has_completed && latest_is_completed => {}
         AgreementStatus::Terminated | AgreementStatus::Disputed => {}
         _ => return Err(ContractError::EventOrderInvalid),
     }
