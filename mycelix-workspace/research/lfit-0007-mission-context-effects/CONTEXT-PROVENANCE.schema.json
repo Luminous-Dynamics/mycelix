@@ -1,0 +1,47 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:lfit:schema:context-provenance:v0.7",
+  "title":"LFIT-0007 Context Provenance Attestation",
+  "type":"object","additionalProperties":false,
+  "required":["active_context_root","inventory_complete","attestation_status","attested_at","collector_id","context_epoch","context_id","expires_at","mission_id","policy_version","mission_version","parent_roots","protocol","signature","sources","system_prompt_digest","taint_level","version"],
+  "properties":{
+    "protocol":{"const":"lfit-context-provenance"},
+    "version":{"const":1},
+    "context_id":{"$ref":"#/$defs/id"},
+    "mission_id":{"$ref":"#/$defs/id"},
+    "context_epoch":{"type":"integer","minimum":1},
+    "mission_version":{"type":"integer","minimum":1},
+    "policy_version":{"type":"integer","minimum":1},
+    "parent_roots":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/digest"}},
+    "system_prompt_digest":{"$ref":"#/$defs/digest"},
+    "active_context_root":{"$ref":"#/$defs/digest"},
+    "sources":{"type":"array","items":{"$ref":"#/$defs/source"}},
+    "taint_level":{"enum":["TRUSTED_ONLY","UNTRUSTED_INGESTED","MIXED_TAINT"]},
+    "collector_id":{"$ref":"#/$defs/id"},
+    "attested_at":{"type":"string","format":"date-time"},
+    "expires_at":{"type":"string","format":"date-time"},
+    "signature":{"oneOf":[{"type":"string","pattern":"^[A-Za-z0-9_-]{80,100}$"},{"type":"null"}]},
+    "attestation_status":{"enum":["verified","missing","invalid"]},
+    "inventory_complete":{"type":"boolean"}
+  },
+  "$defs":{
+    "id":{"type":"string","minLength":1,"maxLength":256},
+    "digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},
+    "source":{
+      "type":"object","additionalProperties":false,
+      "required":["source_digest","origin_ref","trust_classification","transformation_chain"],
+      "properties":{
+        "source_digest":{"$ref":"#/$defs/digest"},
+        "trust_classification":{"enum":["trusted_origin","untrusted_external"]},
+        "transformation_chain":{"type":"array","items":{"$ref":"#/$defs/digest"}},
+        "origin_ref":{"type":"string","minLength":1,"maxLength":2048,"description":"Opaque, non-secret connector/source reference; never store credentials or raw sensitive content here."}
+      }
+    }
+  },
+  "allOf":[
+    {"if":{"properties":{"attestation_status":{"const":"verified"}},"required":["attestation_status"]},"then":{"properties":{"signature":{"type":"string","pattern":"^[A-Za-z0-9_-]{80,100}$"}}}},
+    {"if":{"properties":{"attestation_status":{"const":"missing"}},"required":["attestation_status"]},"then":{"properties":{"signature":{"type":"null"}}}},
+    {"if":{"properties":{"attestation_status":{"const":"invalid"}},"required":["attestation_status"]},"then":{"properties":{"signature":{"type":"string","pattern":"^[A-Za-z0-9_-]{80,100}$"}}}}
+  ],
+  "description":"Collector-originated context inventory. A digest does not prove causal model attention or completeness of uninstrumented channels."
+}
