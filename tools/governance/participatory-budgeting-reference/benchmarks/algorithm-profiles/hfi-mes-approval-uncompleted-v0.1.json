@@ -1,0 +1,31 @@
+{
+  "profile_id": "hfi-mes-approval-uncompleted-v0.1",
+  "algorithm_id": "hfi-mes-approval-uncompleted-v0.1",
+  "profile_version": "0.1.0",
+  "ballot_model": "approval",
+  "budget_model": "single_global_discretionary_budget",
+  "voter_endowment": "global_budget_divided_equally_by_valid_ballot_count",
+  "selection_criterion": "highest_effective_vote_count",
+  "effective_vote_count": "project_cost_divided_by_equalized_payment_cap",
+  "tie_break_order": [
+    "highest_effective_vote_count",
+    "lowest_project_cost",
+    "highest_initial_approval_count",
+    "deterministic_seeded_lottery_order_after_precommit_and_postclose_reveal"
+  ],
+  "completion_method": "none_uncompleted_mes",
+  "arithmetic": "exact_rational",
+  "currency_representation": "integer_indivisible_base_units_with_explicit_input_scale",
+  "group_budget_constraints": "unsupported_reject",
+  "proposal_eligibility": "pre_screened_boolean_with_external_reference_and_explicit_exclusion_reason",
+  "evaluator_power": "does_not_change_voter_endowment_ballot_weight_or_project_selection_order",
+  "output": "private_replay_result_plus_privacy_minimized_public_receipt",
+  "authority_boundary": "advisory_allocation_only_not_payment_authorization_or_service_eligibility",
+  "known_limits": [
+    "may_leave_budget_unspent",
+    "not_a_social_welfare_maximizer",
+    "not_proof_of_democratic_legitimacy_or_fairness",
+    "not_valid_for_multi_envelope_or_project_conflict_profiles",
+    "seed_reference_does_not_prove_entropy_quality_or_independent_ceremony"
+  ]
+}
