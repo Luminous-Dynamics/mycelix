@@ -386,6 +386,150 @@ pub fn assess_independence<V: OriginVerifier>(
     })
 }
 
+
+/// Wire-schema version shared with Symthaea's symthaea-epistemic-types crate.
+pub const EVIDENCE_INDEPENDENCE_PROFILE_SCHEMA_VERSION: u16 = 1;
+
+/// Stable JSON contract consumed by Symthaea.
+///
+/// Field names intentionally match Symthaea's EvidenceIndependenceProfile
+/// exactly so the integration adapter does not need lossy renaming. The
+/// profile is an assessment receipt, not a cryptographic signature or truth
+/// proof. The receiver must authenticate its envelope and verifier identity.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EvidenceIndependenceProfile {
+    pub schema_version: u16,
+    pub claim_digest: String,
+    pub minimum_supporting_origins: u32,
+    pub verified_independent_origins_lower_bound: u32,
+    pub possible_supporting_origins_upper_bound: Option<u32>,
+    pub upper_bound_status: UpperBoundStatus,
+    pub decision: IndependenceDecision,
+    pub lineage_coverage: LineageCoverage,
+    pub canonical_supporting_origin_ids: Vec<String>,
+    pub canonical_refuting_origin_ids: Vec<String>,
+    pub canonical_mixed_origin_ids: Vec<String>,
+    pub canonical_contextual_origin_ids: Vec<String>,
+    pub canonical_unclear_origin_ids: Vec<String>,
+    pub verifier_profile_ref: Option<String>,
+    pub policy_profile_ref: Option<String>,
+    pub unverified_assertion_count: u32,
+    pub invalid_assertion_count: u32,
+    pub unclear_relation_assertion_count: u32,
+    pub duplicate_assertion_count: u32,
+}
+
+/// Failure to export an assessment into the versioned cross-system contract.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum ProfileExportError {
+    #[error("claim_digest must not be empty")]
+    EmptyClaimDigest,
+    #[error("assessment threshold {assessment} differs from input threshold {input}")]
+    ThresholdMismatch { input: usize, assessment: usize },
+    #[error("profile field {field} exceeds the v1 u32 wire range")]
+    CountOverflow { field: &'static str },
+    #[error("supporting-origin lower bound does not match canonical origin list")]
+    LowerBoundMismatch,
+    #[error("upper-bound status and numeric bound are inconsistent")]
+    UpperBoundStatusMismatch,
+}
+
+/// Convert a verified DKG assessment into Symthaea's versioned wire profile.
+///
+/// The method copies only the verifier-approved assessment result. It does
+/// not re-run cryptographic checks. The verifier and policy references
+/// identify the issuer and policy versions and should be immutable references.
+impl EvidenceIndependenceProfile {
+    pub fn from_assessment(
+        input: &EvidenceIndependenceInput,
+        assessment: &IndependenceAssessment,
+        verifier_profile_ref: Option<String>,
+        policy_profile_ref: Option<String>,
+    ) -> Result<Self, ProfileExportError> {
+        if input.claim_digest.trim().is_empty() {
+            return Err(ProfileExportError::EmptyClaimDigest);
+        }
+        if input.minimum_supporting_origins != assessment.minimum_supporting_origins {
+            return Err(ProfileExportError::ThresholdMismatch {
+                input: input.minimum_supporting_origins,
+                assessment: assessment.minimum_supporting_origins,
+            });
+        }
+
+        let to_u32 = |field, value: usize| {
+            u32::try_from(value).map_err(|_| ProfileExportError::CountOverflow { field })
+        };
+        let minimum_supporting_origins = to_u32(
+            "minimum_supporting_origins",
+            assessment.minimum_supporting_origins,
+        )?;
+        let verified_independent_origins_lower_bound = to_u32(
+            "verified_independent_origins_lower_bound",
+            assessment.verified_independent_origins_lower_bound,
+        )?;
+        let computed_lower = to_u32(
+            "canonical_supporting_origin_ids",
+            assessment.canonical_supporting_origin_ids.len(),
+        )?;
+        if verified_independent_origins_lower_bound != computed_lower {
+            return Err(ProfileExportError::LowerBoundMismatch);
+        }
+        let possible_supporting_origins_upper_bound = assessment
+            .possible_supporting_origins_upper_bound
+            .map(|value| to_u32("possible_supporting_origins_upper_bound", value))
+            .transpose()?;
+
+        match (assessment.upper_bound_status, possible_supporting_origins_upper_bound) {
+            (UpperBoundStatus::Verified, Some(upper)) => {
+                if upper < verified_independent_origins_lower_bound {
+                    return Err(ProfileExportError::UpperBoundStatusMismatch);
+                }
+            }
+            (UpperBoundStatus::Verified, None) => {
+                return Err(ProfileExportError::UpperBoundStatusMismatch);
+            }
+            (UpperBoundStatus::NotProvided, None)
+            | (UpperBoundStatus::Unverified, None)
+            | (UpperBoundStatus::Invalid, None) => {}
+            (_, Some(_)) => return Err(ProfileExportError::UpperBoundStatusMismatch),
+        }
+
+        Ok(Self {
+            schema_version: EVIDENCE_INDEPENDENCE_PROFILE_SCHEMA_VERSION,
+            claim_digest: input.claim_digest.clone(),
+            minimum_supporting_origins,
+            verified_independent_origins_lower_bound,
+            possible_supporting_origins_upper_bound,
+            upper_bound_status: assessment.upper_bound_status,
+            decision: assessment.decision,
+            lineage_coverage: assessment.lineage_coverage,
+            canonical_supporting_origin_ids: assessment.canonical_supporting_origin_ids.clone(),
+            canonical_refuting_origin_ids: assessment.canonical_refuting_origin_ids.clone(),
+            canonical_mixed_origin_ids: assessment.canonical_mixed_origin_ids.clone(),
+            canonical_contextual_origin_ids: assessment.canonical_contextual_origin_ids.clone(),
+            canonical_unclear_origin_ids: assessment.canonical_unclear_origin_ids.clone(),
+            verifier_profile_ref,
+            policy_profile_ref,
+            unverified_assertion_count: to_u32(
+                "unverified_assertion_count",
+                assessment.unverified_assertion_count,
+            )?,
+            invalid_assertion_count: to_u32(
+                "invalid_assertion_count",
+                assessment.invalid_assertion_count,
+            )?,
+            unclear_relation_assertion_count: to_u32(
+                "unclear_relation_assertion_count",
+                assessment.unclear_relation_assertion_count,
+            )?,
+            duplicate_assertion_count: to_u32(
+                "duplicate_assertion_count",
+                assessment.duplicate_assertion_count,
+            )?,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -529,6 +673,62 @@ mod tests {
         }
     }
 
+
+
+    #[test]
+    fn assessment_exports_symthaea_v1_wire_field_names_and_counterevidence() {
+        let data = input(
+            vec![assertion("support-a", "a"), assertion("support-b", "b"), assertion("counter", "c")],
+            2,
+        );
+        let verifier = MockVerifier::default()
+            .with("support-a", verified("root-a"))
+            .with("support-b", verified("root-b"))
+            .with("counter", verified_relation("root-c", EvidenceRelation::Refutes));
+        let assessment = assess_independence(&data, &verifier).unwrap();
+        let profile = EvidenceIndependenceProfile::from_assessment(
+            &data,
+            &assessment,
+            Some("mycelix-origin-verifier:v1".into()),
+            Some("scientific-k2:v1".into()),
+        ).unwrap();
+        let wire = serde_json::to_value(&profile).unwrap();
+        assert_eq!(wire["schema_version"], 1);
+        assert_eq!(wire["minimum_supporting_origins"], 2);
+        assert_eq!(wire["verified_independent_origins_lower_bound"], 2);
+        assert_eq!(wire["canonical_supporting_origin_ids"].as_array().unwrap().len(), 2);
+        assert_eq!(wire["canonical_refuting_origin_ids"][0], "root-c");
+        assert!(wire.get("supporting_origin_ids").is_none());
+        assert_eq!(wire["verifier_profile_ref"], "mycelix-origin-verifier:v1");
+    }
+
+    #[test]
+    fn profile_export_rejects_threshold_mismatch() {
+        let data = input(vec![assertion("a", "a")], 1);
+        let verifier = MockVerifier::default().with("a", verified("root-a"));
+        let assessment = assess_independence(&data, &verifier).unwrap();
+        let mut mismatched = assessment.clone();
+        mismatched.minimum_supporting_origins = 2;
+        assert_eq!(
+            EvidenceIndependenceProfile::from_assessment(&data, &mismatched, None, None),
+            Err(ProfileExportError::ThresholdMismatch { input: 1, assessment: 2 })
+        );
+    }
+
+    #[test]
+    fn profile_export_preserves_verified_supporting_upper_bound() {
+        let mut data = input(vec![assertion("a", "a")], 2);
+        data.maximum_possible_supporting_origins = Some(1);
+        data.upper_bound_evidence_ref = Some("cap-proof".into());
+        let verifier = MockVerifier::default()
+            .with("a", verified("root-a"))
+            .with_upper_bound("cap-proof", UpperBoundVerification::Verified);
+        let assessment = assess_independence(&data, &verifier).unwrap();
+        let profile = EvidenceIndependenceProfile::from_assessment(&data, &assessment, None, None).unwrap();
+        assert_eq!(profile.decision, IndependenceDecision::Insufficient);
+        assert_eq!(profile.possible_supporting_origins_upper_bound, Some(1));
+        assert_eq!(profile.upper_bound_status, UpperBoundStatus::Verified);
+    }
 
     #[test]
     fn refuting_evidence_is_preserved_but_not_counted_as_support() {
