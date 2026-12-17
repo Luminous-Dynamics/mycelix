@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from jsonschema import Draft202012Validator
 root = Path(__file__).resolve().parents[1]
-schema_paths = ["schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json"]
+schema_paths = ["schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json", "global/schemas/scheduled_window_availability_input_v0.1.schema.json"]
 for rel in schema_paths:
     schema = json.loads((root / rel).read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
@@ -49,4 +49,9 @@ from src.obligation_metrics import evaluator_support
 support = [evaluator_support(item["metric"]) for item in obligations["obligations"]]
 assert all(item["status"] in {"SUPPORTED_NOT_EVALUATED", "UNSUPPORTED"} for item in support)
 print("OBLIGATION_EVALUATOR_SUPPORT_CLASSIFICATION_PASS", len(support))
+
+availability_schema = json.loads((root / "global/schemas/scheduled_window_availability_input_v0.1.schema.json").read_text(encoding="utf-8"))
+availability_example = json.loads((root / "global/examples/scheduled_window_availability_input_example_v0.1.json").read_text(encoding="utf-8"))
+Draft202012Validator(availability_schema).validate(availability_example)
+print("GLOBAL_AVAILABILITY_INPUT_SCHEMA_PASS")
 
