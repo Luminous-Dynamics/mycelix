@@ -1,0 +1,282 @@
+{
+  "schema_version": "0.1.0",
+  "package_id": "SYNTHETIC-MULTISOURCE-WASH-DEMO-001",
+  "survey_round_id": "DEMO-ROUND-A",
+  "assessment_cutoff": "2026-12-18T00:00:00Z",
+  "target_population": "Two synthetic households in one synthetic survey round; not a representative sample.",
+  "weight_basis": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
+  "survey_design_binding": {
+    "profile_id": "SYNTHETIC-WASH-SURVEY-DESIGN-DEMO-v0.1",
+    "profile_sha256": "203b4b9023c8886c209798d32b3eb0ea4d3bc641dcc0dc888f5b46b27d915a30"
+  },
+  "source_classification_binding": {
+    "profile_id": "JMP-2018-DRINKING-WATER-SOURCE-CROSSWALK-v0.1",
+    "profile_sha256": "0122b254c6a2d70384f56a8a70ee4b9b9fda71bf66a5f09a7d6ade4a77c53b23"
+  },
+  "source_use_mapping_binding": {
+    "profile_id": "GLOBAL-MULTISOURCE-USE-ROLE-MAPPING-v0.1",
+    "profile_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "expected_households": [
+    {
+      "household_id": "hh-001",
+      "household_weight": 2,
+      "de_jure_household_size": 4,
+      "domain_labels": {
+        "area": "URBAN",
+        "stratum": "LOW_INCOME"
+      },
+      "privacy_class": "LOCAL_ONLY"
+    },
+    {
+      "household_id": "hh-002",
+      "household_weight": 1,
+      "de_jure_household_size": 3,
+      "domain_labels": {
+        "area": "RURAL"
+      },
+      "privacy_class": "LOCAL_ONLY"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "src-bottled-01",
+      "source_modality": "BOTTLED",
+      "source_classification": "IMPROVED",
+      "source_identity_status": "IDENTIFIED",
+      "operator_ref": null,
+      "service_point_ref": null,
+      "location_ref": null,
+      "location_precision": "HIDDEN",
+      "source_profile_code": "81"
+    },
+    {
+      "source_id": "src-standpipe-01",
+      "source_modality": "SHARED_TAP_STANDPIPE",
+      "source_classification": "IMPROVED",
+      "source_identity_status": "PARTIALLY_IDENTIFIED",
+      "operator_ref": "community-water-committee-01",
+      "service_point_ref": "point-standpipe-01",
+      "location_ref": null,
+      "location_precision": "COARSE",
+      "source_profile_code": "14"
+    },
+    {
+      "source_id": "src-tanker-01",
+      "source_modality": "TANKER_TRUCK",
+      "source_classification": "IMPROVED",
+      "source_identity_status": "PARTIALLY_IDENTIFIED",
+      "operator_ref": "vendor-07",
+      "service_point_ref": null,
+      "location_ref": null,
+      "location_precision": "HIDDEN",
+      "source_profile_code": "61"
+    },
+    {
+      "source_id": "src-piped-02",
+      "source_modality": "CONTINUOUS_PIPED",
+      "source_classification": "IMPROVED",
+      "source_identity_status": "IDENTIFIED",
+      "operator_ref": "utility-02",
+      "service_point_ref": "connection-hh002",
+      "location_ref": null,
+      "location_precision": "HIDDEN",
+      "source_profile_code": "11"
+    },
+    {
+      "source_id": "src-rain-02",
+      "source_modality": "RAINWATER",
+      "source_classification": "IMPROVED",
+      "source_identity_status": "PARTIALLY_IDENTIFIED",
+      "operator_ref": null,
+      "service_point_ref": "rain-tank-hh002",
+      "location_ref": null,
+      "location_precision": "HIDDEN",
+      "source_profile_code": "51"
+    }
+  ],
+  "source_use_relations": [
+    {
+      "relation_id": "rel-001-w1-bottled-drinking",
+      "household_id": "hh-001",
+      "source_id": "src-bottled-01",
+      "role": "MAIN",
+      "purposes": [
+        "DRINKING"
+      ],
+      "questionnaire_context": {
+        "instrument_id": "JMP-HH-2018",
+        "instrument_version": "2018-update",
+        "question_id": "W1",
+        "source_question": "W1",
+        "source_response_code": "81",
+        "skip_mapping_profile_id": "JMP-2018-W3-W4-ACCESSIBILITY-SKIP-MAPPING-v0.1",
+        "skip_mapping_profile_sha256": null
+      },
+      "use_status": "USED",
+      "service_status": "AVAILABLE",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": null,
+      "recorded_at": "2026-12-16T12:00:00Z",
+      "collection_mode": "VENDOR_PICKUP",
+      "premises_status": "NOT_ESTABLISHED",
+      "collection_trip_minutes": null,
+      "collection_time_reference": "NOT_REPORTED",
+      "season_or_context": "PRIMARY_DRINKING_SOURCE",
+      "supersedes_relation_id": null,
+      "evidence_class": "HOUSEHOLD_SURVEY",
+      "evidence_ref": "survey:DEMO-ROUND-A:hh-001:W1",
+      "evidence_digest_sha256": null,
+      "quality_state": "VALID",
+      "uncertainty_note": "W1 bottled source routes to W2 in the questionnaire; W2 is represented as a separate secondary-use relation below."
+    },
+    {
+      "relation_id": "rel-002-w2-standpipe-other-domestic",
+      "household_id": "hh-001",
+      "source_id": "src-standpipe-01",
+      "role": "SECONDARY",
+      "purposes": [
+        "COOKING",
+        "HYGIENE",
+        "OTHER_DOMESTIC"
+      ],
+      "questionnaire_context": {
+        "instrument_id": "JMP-HH-2018",
+        "instrument_version": "2018-update",
+        "question_id": "W2/W3/W4",
+        "source_question": "W2",
+        "source_response_code": "14",
+        "skip_mapping_profile_id": "JMP-2018-W3-W4-ACCESSIBILITY-SKIP-MAPPING-v0.1",
+        "skip_mapping_profile_sha256": null
+      },
+      "use_status": "USED",
+      "service_status": "INTERMITTENT",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": null,
+      "recorded_at": "2026-12-16T12:10:00Z",
+      "collection_mode": "COMMUNITY_POINT",
+      "premises_status": "OFF_PREMISES",
+      "collection_trip_minutes": 20,
+      "collection_time_reference": "SINGLE_ROUND_TRIP_INCLUDING_QUEUE",
+      "season_or_context": "SECONDARY_WATER_SOURCE_OTHER_DOMESTIC_USES",
+      "supersedes_relation_id": null,
+      "evidence_class": "HOUSEHOLD_SURVEY",
+      "evidence_ref": "survey:DEMO-ROUND-A:hh-001:W2-W3-W4",
+      "evidence_digest_sha256": null,
+      "quality_state": "VALID",
+      "uncertainty_note": "W2 is secondary-use source; it does not redefine the W1 drinking-water source."
+    },
+    {
+      "relation_id": "rel-003-emergency-tanker",
+      "household_id": "hh-001",
+      "source_id": "src-tanker-01",
+      "role": "EMERGENCY",
+      "purposes": [
+        "DRINKING",
+        "COOKING"
+      ],
+      "questionnaire_context": {
+        "instrument_id": "LISE-LOCAL-OBSERVATION",
+        "instrument_version": "0.1",
+        "question_id": "EMERGENCY_SOURCE",
+        "source_question": "OTHER",
+        "source_response_code": null,
+        "skip_mapping_profile_id": null,
+        "skip_mapping_profile_sha256": null
+      },
+      "use_status": "USED",
+      "service_status": "EMERGENCY_ONLY",
+      "valid_from": "2026-12-17T00:00:00Z",
+      "valid_to": null,
+      "recorded_at": "2026-12-17T08:00:00Z",
+      "collection_mode": "DELIVERED_TO_PREMISES",
+      "premises_status": "ON_PREMISES",
+      "collection_trip_minutes": null,
+      "collection_time_reference": "NOT_APPLICABLE",
+      "season_or_context": "OUTAGE_RESPONSE",
+      "supersedes_relation_id": null,
+      "evidence_class": "MANUAL_LOG",
+      "evidence_ref": "delivery-log:DEMO:001",
+      "evidence_digest_sha256": null,
+      "quality_state": "UNQUALIFIED",
+      "uncertainty_note": "Emergency source is time-scoped and does not overwrite the historic W1 main-source response; water quality requires separate verification."
+    },
+    {
+      "relation_id": "rel-004-w1-piped-main",
+      "household_id": "hh-002",
+      "source_id": "src-piped-02",
+      "role": "MAIN",
+      "purposes": [
+        "DRINKING",
+        "COOKING",
+        "HYGIENE"
+      ],
+      "questionnaire_context": {
+        "instrument_id": "JMP-HH-2018",
+        "instrument_version": "2018-update",
+        "question_id": "W1",
+        "source_question": "W1",
+        "source_response_code": "11",
+        "skip_mapping_profile_id": "JMP-2018-W3-W4-ACCESSIBILITY-SKIP-MAPPING-v0.1",
+        "skip_mapping_profile_sha256": null
+      },
+      "use_status": "USED",
+      "service_status": "AVAILABLE",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": null,
+      "recorded_at": "2026-12-16T14:00:00Z",
+      "collection_mode": "NETWORK_CONNECTION",
+      "premises_status": "ON_PREMISES",
+      "collection_trip_minutes": null,
+      "collection_time_reference": "NOT_APPLICABLE",
+      "season_or_context": null,
+      "supersedes_relation_id": null,
+      "evidence_class": "HOUSEHOLD_SURVEY",
+      "evidence_ref": "survey:DEMO-ROUND-A:hh-002:W1",
+      "evidence_digest_sha256": null,
+      "quality_state": "VALID",
+      "uncertainty_note": "W1 source code 11 implies piped into dwelling; this does not by itself establish availability, sufficiency or water quality."
+    },
+    {
+      "relation_id": "rel-005-rainwater-seasonal",
+      "household_id": "hh-002",
+      "source_id": "src-rain-02",
+      "role": "SEASONAL",
+      "purposes": [
+        "OTHER_DOMESTIC"
+      ],
+      "questionnaire_context": {
+        "instrument_id": "LISE-LOCAL-OBSERVATION",
+        "instrument_version": "0.1",
+        "question_id": "SEASONAL_SOURCE",
+        "source_question": "OTHER",
+        "source_response_code": null,
+        "skip_mapping_profile_id": null,
+        "skip_mapping_profile_sha256": null
+      },
+      "use_status": "USED",
+      "service_status": "SEASONAL",
+      "valid_from": "2026-11-01T00:00:00Z",
+      "valid_to": "2027-03-31T23:59:59Z",
+      "recorded_at": "2026-12-16T14:30:00Z",
+      "collection_mode": "STORED_FROM_PRIOR_SOURCE",
+      "premises_status": "ON_PREMISES",
+      "collection_trip_minutes": null,
+      "collection_time_reference": "NOT_APPLICABLE",
+      "season_or_context": "RAINY_SEASON",
+      "supersedes_relation_id": null,
+      "evidence_class": "HOUSEHOLD_SURVEY",
+      "evidence_ref": "survey:DEMO-ROUND-A:hh-002:SEASONAL",
+      "evidence_digest_sha256": null,
+      "quality_state": "VALID",
+      "uncertainty_note": "Seasonal supplementary source; not the main drinking-water source or a substitute for quality testing."
+    }
+  ],
+  "claim_ceiling": "MULTI_SOURCE_RELATIONSHIP_STRUCTURE_ONLY_NOT_SERVICE_COMPLIANCE",
+  "notes": [
+    "Expected household denominator is two households; five source-use edges do not create five households.",
+    "W1 primary drinking-water source and W2 secondary other-domestic source remain separate.",
+    "Emergency tanker relation is time-scoped and does not overwrite the pre-emergency source.",
+    "Seasonal rainwater use is represented as a separate valid-time edge."
+  ]
+}
