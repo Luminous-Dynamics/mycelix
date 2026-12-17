@@ -52,8 +52,16 @@ describe('PQC provider boundary (test-only primitive)', () => {
 
   beforeEach(() => {
     provider = new TestOnlyHmacProvider();
-    manager = new PQCKeyManager(provider);
-    service = new PQCSignatureService(manager, provider);
+    manager = new PQCKeyManager(provider, { allowTestOnlyProvider: true });
+    service = new PQCSignatureService(manager, provider, { allowTestOnlyProvider: true });
+  });
+
+  it('rejects an injected test-only provider unless the test opt-in is explicit', () => {
+    const unapprovedManager = new PQCKeyManager(provider);
+    expect(() => unapprovedManager.generateKeyPair('ML-DSA-65', 'did:test:alice'))
+      .toThrow(/Test-only cryptographic providers are disabled by default/);
+    expect(() => configurePQCProvider(provider))
+      .toThrow(/requires allowTestOnlyProvider/);
   });
 
   it('requires an explicit provider before generating key material', () => {
@@ -129,7 +137,7 @@ describe('PQC provider boundary (test-only primitive)', () => {
   });
 
   it('does not drop replay history by clearing the entire cache', () => {
-    const serviceWithShortWindow = new PQCSignatureService(manager, provider);
+    const serviceWithShortWindow = new PQCSignatureService(manager, provider, { allowTestOnlyProvider: true });
     serviceWithShortWindow.setNonceWindow(1);
     expect(() => serviceWithShortWindow.setNonceWindow(0)).toThrow(/positive/);
   });
@@ -185,7 +193,7 @@ describe('SignedMessageBridge', () => {
 
   it('signs canonical message bodies and rejects an outer signer mismatch', async () => {
     const provider = new TestOnlyHmacProvider();
-    const manager = new PQCKeyManager(provider);
+    const manager = new PQCKeyManager(provider, { allowTestOnlyProvider: true });
     const service = new PQCSignatureService(manager, provider);
     const bridge = new SignedMessageBridge(service);
     bridge.generateHappKeyPair('governance', 'did:test:gov');
@@ -208,7 +216,7 @@ describe('SignedMessageBridge', () => {
 
   it('configures singleton provider only before first singleton use', () => {
     resetPQCSingletons();
-    configurePQCProvider(new TestOnlyHmacProvider());
+    configurePQCProvider(new TestOnlyHmacProvider(), { allowTestOnlyProvider: true });
     const manager = getPQCKeyManager();
     expect(manager.primitiveProvider?.providerId).toBe('unit-test-only-hmac');
     expect(getPQCSignatureService()).toBe(getPQCSignatureService());
