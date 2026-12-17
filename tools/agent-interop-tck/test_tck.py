@@ -16,8 +16,8 @@ class ProjectionTckTests(unittest.TestCase):
     def test_fixture_gold_labels_reproduce(self):
         report = run(FIXTURES)
         self.assertEqual(report["status"], "PASS")
-        self.assertEqual(report["case_count"], 13)
-        self.assertEqual(report["passed"], 13)
+        self.assertEqual(report["case_count"], 15)
+        self.assertEqual(report["passed"], 15)
         self.assertEqual(report["failed"], 0)
         self.assertIs(report["identity_established"], False)
         self.assertIs(report["authentication_verified"], False)
@@ -73,6 +73,16 @@ class ProjectionTckTests(unittest.TestCase):
         output = project_case(self.by_id["A2A-CARD-004"])
         self.assertEqual(output["disposition"], "INVALID_INPUT")
         self.assertEqual(output["candidate_evidence"], [])
+
+    def test_camel_case_secret_material_is_rejected(self):
+        output = project_case(self.by_id["A2A-CARD-008"])
+        self.assertEqual(output["disposition"], "INVALID_INPUT")
+        self.assertIn("SECRET_MATERIAL_FORBIDDEN_IN_AGENT_CARD", output["findings"])
+
+    def test_malformed_security_scheme_shape_is_rejected(self):
+        output = project_case(self.by_id["A2A-CARD-009"])
+        self.assertEqual(output["disposition"], "INVALID_INPUT")
+        self.assertIn("SECURITY_SCHEMES_MUST_BE_OBJECT", output["findings"])
 
     def test_required_unknown_extension_has_no_automatic_downgrade(self):
         output = project_case(self.by_id["A2A-CARD-005"])
