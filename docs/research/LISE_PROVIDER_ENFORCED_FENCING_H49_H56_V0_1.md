@@ -98,3 +98,8 @@ The activation protocol distinguishes the request, resource-side mutation and au
 ## No overlapping handoffs while an activation acknowledgement is pending
 
 An exact retry of the currently outstanding generation request returns `ALREADY_REQUESTED`. If the resource has advanced beyond the authority's last acknowledged generation, a request for a *new* generation returns `ACTIVATION_ACK_PENDING`. The authority must first reconcile the provider's active generation; only then may it begin another generation handoff. This prevents a later request from overwriting the recovery context for a provider activation whose acknowledgement was lost.
+
+
+## No superseding an unacknowledged activation request
+
+The authority must not replace an outstanding generation request with a different generation until the outstanding request is resolved. This applies both while the request may still be in transit and after the provider has applied it but the acknowledgement is lost. Exact retries of the same requested generation return `ALREADY_REQUESTED`; a different generation returns `ACTIVATION_ACK_PENDING` until the authority can establish the resource state through read-only reconciliation. This avoids losing the correlation needed to recover an activation whose delivery/application status is uncertain.
