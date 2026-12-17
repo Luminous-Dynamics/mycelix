@@ -308,6 +308,59 @@
           "contract_sha": {
             "type": "string",
             "pattern": "^[0-9a-f]{40}$"
+          },
+          "workflow_observation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run_id",
+              "event",
+              "status",
+              "conclusion",
+              "observed_at"
+            ],
+            "properties": {
+              "run_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "event": {
+                "type": "string",
+                "enum": [
+                  "pull_request",
+                  "push",
+                  "workflow_dispatch"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "in_progress",
+                  "completed"
+                ]
+              },
+              "conclusion": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "success",
+                  "failure",
+                  "skipped",
+                  "cancelled",
+                  "timed_out",
+                  "action_required",
+                  "neutral",
+                  null
+                ]
+              },
+              "observed_at": {
+                "type": "string",
+                "format": "date"
+              }
+            }
           }
         },
         "allOf": [
