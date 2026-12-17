@@ -95,7 +95,7 @@ For the water vertical, a composition receipt must reference (not copy as a seco
 
 ### Integrity gaps that remain open
 
-1. **In-memory snapshot ID remains opaque:** PR #3803 still compares `exogenous_snapshot_id` as a protocol string. The new stacked [PR #8152](https://github.com/Luminous-Dynamics/symtropy/pull/8152) emits the actual declared exogenous input fields and independently recomputes a canonical SHA-256 receipt in Python CI. This is a separate output-evidence layer; it does not change the Rust in-memory identifier into a verified digest. PR #8152 is draft and its exact-head workflow was queued at this capture.
+1. **In-memory snapshot ID remains opaque:** PR #3803 still compares `exogenous_snapshot_id` as a protocol string. The new stacked [PR #8152](https://github.com/Luminous-Dynamics/symtropy/pull/8152) emits the actual declared exogenous input fields and independently recomputes a canonical SHA-256 receipt in Python CI. This is a separate output-evidence layer; it does not change the Rust in-memory identifier into a verified digest. PR #8152 is draft. Its first exact-head workflow failed only in the demo step because snapshot fields widened rows already allocated to the final schema width; the producer was corrected to populate reserved columns in place. The corrected exact-head workflow was queued at this capture.
 2. **Deterministic row key remains unauthenticated:** PR #3803 describes `source_record_id` as a deterministic CSV row key, not a ledger-issued signature. PR #8152 hashes the complete output CSV and binds its source commit, but it does not turn that row key into an authenticated ledger receipt. Preserve that distinction.
 3. **Shared wrapper not yet implemented:** this document defines the Mycelix-side crosswalk; it does not add a runtime adapter or silently translate project-native schemas.
 4. **Evidence profile:** current water inputs are synthetic assumptions, not observed Johannesburg or other regional water data.
@@ -110,7 +110,7 @@ Validation state was retrieved from GitHub for the exact PR head commits below o
 | Symtropy water oracle #3320 | `40bf3ad0acd2e1f70b15e0ca598a12333a494483` | Runs `41511223718`, `41511223772`: success | Open, draft, base `main` |
 | Symtropy resource ledger #3391 | `71b6f46e61f2803fe670e3437fcf7fd0689a6d4f` | Runs `41529979207`, `41529979167`: success | Open, draft, base `main` |
 | Symtropy causal path #3803 | `61363bd8f334a55bbb125ce1fbd9f08d2913c4c4` | Run `42342176640`: success | Open, draft, base `research/civdyn-resource-ledger-2026-11` |
-| Symtropy snapshot/output integrity #8152 | `c5ed1ed6d5fe02ad9e7a55ad6e5870fca060e9f1` | Run `50022695379`: queued at capture | Open, draft, base `research/civdyn-causal-path-2026-11` |
+| Symtropy snapshot/output integrity #8152 | `312543a49a64d623ae3f7e85f22c1db729e735df` | Initial run `50022695379`: failed at CSV row-width assertion; corrected head `312543a49a64d623ae3f7e85f22c1db729e735df`, run `50024902412`: queued at capture | Open, draft, base `research/civdyn-causal-path-2026-11` |
 | Symthaea CSS interchange #9970 | `c42ae98ace31368176f4f43f64c58254844bb11a` | Run `41869554681`: success; run `41869554692`: failure; other listed jobs skipped | Open, draft, base `main` |
 | Sol Atlas evidence envelope #452 | `1c7e6433faf3fed3ad0d7e78826cdc78c8f12950` | Run `41526628720`: success | Open, draft, base `main` |
 | Sol Atlas relationship projection #974 | `bd71fda934236b16803d28a7ad037dc615f8de22` | Run `45977987794`: success | Open, draft, base `research/civilizational-evidence-layer-2026-11` |
