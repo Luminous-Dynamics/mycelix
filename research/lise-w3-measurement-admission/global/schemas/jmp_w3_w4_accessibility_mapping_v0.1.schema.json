@@ -196,11 +196,10 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "source_question",
           "code",
           "name",
           "flow",
-          "w3_eligibility",
-          "w4_eligibility",
           "premises_claim"
         ],
         "properties": {
@@ -217,7 +216,8 @@
               "SKIP_W3_W4_ON_PREMISES",
               "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
               "ASK_W4_ONLY",
-              "SKIP_W3_W4_TO_W5"
+              "SKIP_W3_W4_TO_W5",
+              "USE_W2_SECONDARY_SOURCE"
             ]
           },
           "w3_eligibility": {
@@ -238,7 +238,14 @@
               "ON_PREMISES_BY_SOURCE_CATEGORY",
               "FROM_W3_RESPONSE_ONLY",
               "NOT_ESTABLISHED_BY_W3_SKIP",
-              "NOT_ESTABLISHED_BY_W3_W4_SKIP"
+              "NOT_ESTABLISHED_BY_W3_W4_SKIP",
+              "NOT_ESTABLISHED_UNTIL_W2_SECONDARY_SOURCE"
+            ]
+          },
+          "source_question": {
+            "enum": [
+              "W1",
+              "W2"
             ]
           }
         }
