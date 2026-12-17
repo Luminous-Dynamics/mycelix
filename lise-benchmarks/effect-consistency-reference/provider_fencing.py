@@ -15,6 +15,8 @@ from typing import Any
 @dataclass
 class Model:
     generations: dict[tuple[str, str], int] = field(default_factory=dict)
+    requested_generations: dict[tuple[str, str], int] = field(default_factory=dict)
+    acknowledged_generations: dict[tuple[str, str], int] = field(default_factory=dict)
     capabilities: dict[str, dict[str, Any]] = field(default_factory=dict)
     idempotency: dict[tuple[str, str, str], str] = field(default_factory=dict)
     effects: list[tuple[str, str, str]] = field(default_factory=list)
@@ -46,7 +48,47 @@ class Model:
             if generation < current:
                 return "REJECTED_NON_MONOTONIC"
             self.generations[key] = generation
+            self.requested_generations[key] = generation
+            self.acknowledged_generations[key] = generation
             return "GENERATION_ACTIVATED"
+
+        if kind == "request_generation_activation":
+            key = (event["owner"], event["resource"])
+            generation = int(event["generation"])
+            if not self.authority_available:
+                return "AUTHORITY_UNAVAILABLE"
+            current = self.generations.get(key, 0)
+            requested = self.requested_generations.get(key, current)
+            if generation <= max(current, requested):
+                return "REJECTED_NON_MONOTONIC_REQUEST"
+            self.requested_generations[key] = generation
+            return "GENERATION_ACTIVATION_REQUESTED"
+
+        if kind == "resource_activate_generation":
+            key = (event["owner"], event["resource"])
+            generation = int(event["generation"])
+            if not self.fencing_available:
+                return "FENCING_UNAVAILABLE"
+            if self.requested_generations.get(key) != generation:
+                return "ACTIVATION_NOT_REQUESTED"
+            current = self.generations.get(key, 0)
+            if generation < current:
+                return "REJECTED_NON_MONOTONIC"
+            if generation == current:
+                return "RESOURCE_GENERATION_ALREADY_ACTIVE"
+            # Provider/resource mutation; authority acknowledgement is separate.
+            self.generations[key] = generation
+            return "RESOURCE_GENERATION_ACTIVATED"
+
+        if kind == "reconcile_generation_activation":
+            key = (event["owner"], event["resource"])
+            generation = int(event["generation"])
+            if self.requested_generations.get(key) != generation:
+                return "NO_MATCHING_ACTIVATION_REQUEST"
+            if self.generations.get(key, 0) != generation:
+                return "RESOURCE_GENERATION_NOT_CONFIRMED"
+            self.acknowledged_generations[key] = generation
+            return "GENERATION_ACTIVATION_ACKNOWLEDGED"
 
         if kind == "issue_capability":
             capability_id = event["capability_id"]
@@ -58,9 +100,13 @@ class Model:
                 return "AUTHORITY_UNAVAILABLE"
             if not self.fencing_available:
                 return "FENCING_UNAVAILABLE"
-            if self.generations.get(key, 0) != generation:
-                self.violations.append("E_CAPABILITY_ISSUED_WITHOUT_RESOURCE_ACTIVATION")
-                return "NOT_ISSUED"
+            resource_generation = self.generations.get(key, 0)
+            if resource_generation != generation:
+                if resource_generation < generation:
+                    return "GENERATION_NOT_ACTIVATED"
+                return "RESOURCE_GENERATION_ALREADY_ADVANCED"
+            if self.acknowledged_generations.get(key, 0) != generation:
+                return "ACTIVATION_NOT_ACKNOWLEDGED"
             capability = {
                 "owner": owner,
                 "resource": resource,
