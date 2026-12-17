@@ -90,6 +90,8 @@ A delegation must not:
 - survive parent suspension/revocation;
 - grant sub-delegation unless the parent explicitly allows it.
 
+Delegated actions also require a separate current membership record for the delegatee in the same organization. A delegation does not create membership or confer a role by itself.
+
 ### 3.5 OrganizationAuthorizationReceiptV1
 
 Every consequential mutation should produce an append-only receipt binding:
@@ -144,7 +146,7 @@ References:
 
 ## 6. Frozen synthetic adversarial corpus
 
-`contracts/organization_authority_grants_v1.json` contains 16 cases:
+`contracts/organization_authority_grants_v1.json` contains 17 cases:
 1. active controller/member with exact scoped offer-create authority;
 2. actor belongs to Organization A but submits for Organization B;
 3. offer-create role attempts capacity-commit action;

@@ -22,8 +22,8 @@
     },
     "cases": {
       "type": "array",
-      "minItems": 16,
-      "maxItems": 16,
+      "minItems": 17,
+      "maxItems": 17,
       "items": {
         "$ref": "#/$defs/case"
       }
@@ -340,7 +340,9 @@
         "valid_from",
         "valid_until",
         "status",
-        "signature_status"
+        "signature_status",
+        "delegatee_membership_id",
+        "delegatee_role_id"
       ],
       "properties": {
         "delegation_id": {
@@ -402,6 +404,14 @@
             "invalid",
             "unknown"
           ]
+        },
+        "delegatee_membership_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delegatee_role_id": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -551,7 +561,8 @@
         "delegation",
         "request",
         "replay",
-        "expected"
+        "expected",
+        "delegated_membership"
       ],
       "properties": {
         "case_id": {
@@ -628,6 +639,16 @@
               "minLength": 1
             }
           }
+        },
+        "delegated_membership": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/membership"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     }

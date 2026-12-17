@@ -1571,6 +1571,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "mycelix-org-authority-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mycelix-zome-helpers"
 version = "0.1.0"
 dependencies = [

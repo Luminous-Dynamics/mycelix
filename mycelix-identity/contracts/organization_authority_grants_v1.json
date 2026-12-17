@@ -94,7 +94,8 @@
       "expected": {
         "disposition": "authorized",
         "reason": "Exact organization, active membership, action and scope are current."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-02",
@@ -187,7 +188,8 @@
       "expected": {
         "disposition": "denied",
         "reason": "Membership belongs to Organization A, not the requested Organization B."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-03",
@@ -279,7 +281,8 @@
       "expected": {
         "disposition": "denied",
         "reason": "Offer-create authority does not imply capacity-commit authority."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-04",
@@ -372,7 +375,8 @@
       "expected": {
         "disposition": "expired",
         "reason": "Grant expired before receipt time."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-05",
@@ -465,7 +469,8 @@
       "expected": {
         "disposition": "revoked",
         "reason": "Signing key is revoked."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-06",
@@ -558,7 +563,8 @@
       "expected": {
         "disposition": "suspended",
         "reason": "Grant is suspended."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-07",
@@ -651,7 +657,8 @@
       "expected": {
         "disposition": "scope_mismatch",
         "reason": "Task scope is outside the grant."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-08",
@@ -744,7 +751,8 @@
       "expected": {
         "disposition": "scope_mismatch",
         "reason": "Worksite is outside the grant."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-09",
@@ -844,7 +852,9 @@
         "valid_from": "2026-01-01",
         "valid_until": "2028-12-31",
         "status": "active",
-        "signature_status": "verified"
+        "signature_status": "verified",
+        "delegatee_membership_id": "member-syn-02",
+        "delegatee_role_id": "delegated-wil-officer"
       },
       "request": {
         "organization_id": "org-syn-01",
@@ -860,7 +870,7 @@
         },
         "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "sequence": 1,
-        "idempotency_key": "idem-001"
+        "idempotency_key": "idem-09"
       },
       "replay": {
         "idempotency_key": "idem-001",
@@ -871,6 +881,17 @@
       "expected": {
         "disposition": "invalid_delegation",
         "reason": "Delegation broadens actions, site scope or validity beyond its parent."
+      },
+      "delegated_membership": {
+        "membership_id": "member-syn-02",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "role_id": "delegated-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current"
       }
     },
     {
@@ -970,7 +991,8 @@
       "expected": {
         "disposition": "idempotent_replay",
         "reason": "Same idempotency key and identical payload digest already have a receipt."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-11",
@@ -1069,7 +1091,8 @@
       "expected": {
         "disposition": "replay_conflict",
         "reason": "Same idempotency key is bound to different payload bytes."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-12",
@@ -1162,7 +1185,8 @@
       "expected": {
         "disposition": "sequence_conflict",
         "reason": "Requested organization sequence is not the next monotonic sequence."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-13",
@@ -1255,7 +1279,8 @@
       "expected": {
         "disposition": "indeterminate",
         "reason": "An Organization issuer label without organization control proof is insufficient."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-14",
@@ -1348,7 +1373,8 @@
       "expected": {
         "disposition": "indeterminate",
         "reason": "Authority or revocation source is unavailable; do not infer active status."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-15",
@@ -1441,7 +1467,8 @@
       "expected": {
         "disposition": "revoked",
         "reason": "Membership was revoked even though an older grant remains present."
-      }
+      },
+      "delegated_membership": null
     },
     {
       "case_id": "OA-16",
@@ -1576,6 +1603,144 @@
       "expected": {
         "disposition": "indeterminate",
         "reason": "Duplicate grant ID with conflicting signed content must not be merged."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-17",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified"
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified"
+        },
+        "key_status": "active",
+        "signature_status": "verified",
+        "sequence": 1
+      },
+      "duplicate_grants": [],
+      "delegation": {
+        "delegation_id": "delegation-17",
+        "parent_grant_id": "grant-syn-01",
+        "organization_id": "org-syn-01",
+        "delegator_did": "did:mycelix:agent-syn-01",
+        "delegatee_did": "did:mycelix:agent-syn-02",
+        "delegatee_membership_id": "member-syn-02",
+        "delegatee_role_id": "delegated-wil-officer",
+        "actions": [
+          "wil.offer.create"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "status": "active",
+        "signature_status": "verified"
+      },
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-17"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "authorized",
+        "reason": "A narrower, current, signed delegation and exact delegate membership authorize the requested action."
+      },
+      "delegated_membership": {
+        "membership_id": "member-syn-02",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "role_id": "delegated-wil-officer",
+        "status": "active",
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "evidence_status": "current"
       }
     }
   ]

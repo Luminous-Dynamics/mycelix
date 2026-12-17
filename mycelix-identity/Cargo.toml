@@ -7,6 +7,7 @@ members = [
     "crates/mycelix-crypto",
     # eIDAS 2.0 ZKP selective disclosure
     "crates/eidas-zkp",
+    "crates/org-authority-core",
     # Zomes
     "zomes/did_registry/integrity",
     "zomes/did_registry/coordinator",
