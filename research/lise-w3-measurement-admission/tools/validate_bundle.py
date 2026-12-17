@@ -18,9 +18,9 @@ output_validator = Draft202012Validator(json.loads((root / "schemas/adjudication
 for item in results: output_validator.validate(item)
 assert all(item["w3_admitted"] is False for item in results)
 print("ALL_OUTPUT_SCHEMA_PASS", len(results))
-obligations = json.loads((root / "obligations/sa_water_obligations_v0.1.json").read_text(encoding="utf-8"))
+obligations = json.loads((root / "obligations/sa_water_obligations_v0.2.json").read_text(encoding="utf-8"))
 obligation_schema = json.loads((root / "obligations/sa_water_obligations.schema.json").read_text(encoding="utf-8"))
 Draft202012Validator(obligation_schema).validate(obligations)
 ids = [item["obligation_id"] for item in obligations["obligations"]]
-assert len(ids) == 14 and len(ids) == len(set(ids))
-print("OBLIGATION_PROFILE_SCHEMA_PASS", len(ids))
+assert len(ids) == 33 and len(ids) == len(set(ids))
+print("OBLIGATION_PROFILE_SCHEMA_PASS", len(ids), "version", obligations["profile_id"])
