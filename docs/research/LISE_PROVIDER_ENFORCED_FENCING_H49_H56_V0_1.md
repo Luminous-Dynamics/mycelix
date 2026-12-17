@@ -103,3 +103,10 @@ An exact retry of the currently outstanding generation request returns `ALREADY_
 ## No superseding an unacknowledged activation request
 
 The authority must not replace an outstanding generation request with a different generation until the outstanding request is resolved. This applies both while the request may still be in transit and after the provider has applied it but the acknowledgement is lost. Exact retries of the same requested generation return `ALREADY_REQUESTED`; a different generation returns `ACTIVATION_ACK_PENDING` until the authority can establish the resource state through read-only reconciliation. This avoids losing the correlation needed to recover an activation whose delivery/application status is uncertain.
+
+
+## Bounded interleaving explorer
+
+A separate finite-state challenger, `lise-benchmarks/effect-consistency-reference/interleaving_explorer.py`, explores all reachable states of a deliberately small one-resource model with generations 1–3. It enumerates request, provider-application, acknowledgement delivery, read-only reconciliation, capability issuance and dispatch transitions. The pinned development exploration is 42 states, 49 transitions, maximum depth 11, with zero invariant violations.
+
+The model is intentionally bounded and does not establish unbounded safety, fairness/liveness, consensus, cross-host partition tolerance, cryptographic authenticity, complete route mediation or provider behavior. It is not TLA+/PlusCal. The executable receipt is in `lise-benchmarks/effect-consistency-reference/reports/provider-fencing-interleavings.v0.1.json`.
