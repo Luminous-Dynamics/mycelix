@@ -278,10 +278,16 @@ def evaluate_package(package: dict[str, Any], root: Path) -> dict[str, Any]:
             elif cert_sha and sha256(cert_path) != cert_sha:
                 blockers.append("CALIBRATION_CERTIFICATE_SHA256_MISMATCH")
         try:
-            if uncertainty is not None and float(uncertainty) <= 0:
-                blockers.append("NON_POSITIVE_MEASUREMENT_UNCERTAINTY")
-            if coverage_factor is not None and float(coverage_factor) <= 0:
-                blockers.append("INVALID_UNCERTAINTY_COVERAGE_FACTOR")
+            if uncertainty is not None:
+                uncertainty_value = float(uncertainty)
+                if not math.isfinite(uncertainty_value):
+                    blockers.append("NON_FINITE_MEASUREMENT_UNCERTAINTY")
+                elif uncertainty_value <= 0:
+                    blockers.append("NON_POSITIVE_MEASUREMENT_UNCERTAINTY")
+            if coverage_factor is not None:
+                coverage_value = float(coverage_factor)
+                if not math.isfinite(coverage_value) or coverage_value <= 0:
+                    blockers.append("INVALID_UNCERTAINTY_COVERAGE_FACTOR")
         except Exception:
             blockers.append("INVALID_UNCERTAINTY_VALUE")
         if iid:
