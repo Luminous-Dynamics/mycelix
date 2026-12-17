@@ -65,6 +65,7 @@ def evaluate_drinking_water_sampling_coverage(
         "expected_slot_count": 0,
         "expected_sample_count": 0,
         "observed_sample_count": 0,
+        "counted_sample_count": 0,
         "qualified_sample_count": 0,
         "unqualified_sample_count": 0,
         "invalid_sample_count": 0,
@@ -445,6 +446,7 @@ def evaluate_drinking_water_sampling_coverage(
         else:
             state="COMPLETE"
         result["missing_sample_count"]+=missing
+        result["counted_sample_count"]+=effective_observed
         if state=="PARTIAL":
             result["partial_slot_count"]+=1
         if state=="COMPLETE":
@@ -479,7 +481,7 @@ def evaluate_drinking_water_sampling_coverage(
     result["coverage_by_period"]=summarize(group_slots,"period")
     result["status"]="MEASURED_COVERAGE_ONLY"
     if result["expected_sample_count"]>0:
-        result["observed_coverage_fraction"]=result["observed_sample_count"]/result["expected_sample_count"]
+        result["observed_coverage_fraction"]=result["counted_sample_count"]/result["expected_sample_count"]
         result["qualified_coverage_fraction"]=result["qualified_sample_count"]/result["expected_sample_count"]
         result["missing_coverage_fraction"]=result["missing_sample_count"]/result["expected_sample_count"]
     else:
