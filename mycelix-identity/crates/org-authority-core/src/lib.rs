@@ -158,6 +158,7 @@ pub struct OrganizationAuthorityGrantV1 {
     pub valid_until: String,
     pub status: GrantStatus,
     pub issuer_control_proof: IssuerControlProof,
+    pub signature_signer_key_id: String,
     pub issuer_key_status: KeyStatus,
     pub signature_status: SignatureStatus,
     pub sequence: u64,
@@ -435,6 +436,7 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
     if grant.organization_id != request.organization_id
         || grant.issuer_control_proof.organization_id != request.organization_id
         || grant.issuer_control_proof.issuer_key_id != case.organization.control_key_id
+        || grant.signature_signer_key_id != grant.issuer_control_proof.issuer_key_id
         || grant.issuer_control_proof.control_policy_id != case.organization.control_policy_id
         || grant.issuer_control_proof.control_policy_revision
             != case.organization.control_policy_revision
@@ -631,7 +633,7 @@ mod tests {
         assert_eq!(fixture.schema_version, "1.0.0");
         assert_eq!(fixture.fixture_id, "organization-authority-grants-v1");
         assert_eq!(fixture.evidence_class, "SYNTHETIC_TEST_ONLY");
-        assert_eq!(fixture.cases.len(), 26);
+        assert_eq!(fixture.cases.len(), 27);
         for item in &fixture.cases {
             assert_eq!(
                 evaluate_case(item).disposition,
@@ -756,6 +758,15 @@ mod tests {
         assert_eq!(
             evaluate_case(find_case(&fixture, "OA-26")).disposition,
             Disposition::ReplayConflict
+        );
+    }
+
+    #[test]
+    fn grant_signature_signer_must_match_authorized_issuer_key() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-27")).disposition,
+            Disposition::Denied
         );
     }
 
