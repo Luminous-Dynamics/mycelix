@@ -1,0 +1,525 @@
+{
+  "manifest_version": "1.0.0",
+  "program_id": "CIV-ECON-009",
+  "captured_on": "2026-12-17",
+  "status": "research_composition_contract_draft",
+  "parent": {
+    "repository": "Luminous-Dynamics/mycelix",
+    "issue": 5698,
+    "url": "https://github.com/Luminous-Dynamics/mycelix/issues/5698",
+    "duplicate_open_issue": 5699
+  },
+  "repository_snapshot": {
+    "repository": "Luminous-Dynamics/mycelix",
+    "branch": "main",
+    "commit_sha": "b5d1dc5d6f2c24b519ccdca65daadbf086a5dc08"
+  },
+  "claim_ceiling": "synthetic_cross_stack_model_conformance_only",
+  "first_vertical": {
+    "id": "water-one-tick-causal-path-v1",
+    "source_issue": {
+      "repository": "Luminous-Dynamics/symtropy",
+      "number": 3319,
+      "url": "https://github.com/Luminous-Dynamics/symtropy/issues/3319"
+    },
+    "path": [
+      "declared_safeguard_intervention",
+      "transfer_eligibility",
+      "authorized_transfer",
+      "resource_ledger_delivery",
+      "household_service_coverage"
+    ],
+    "arms": [
+      "control",
+      "treatment",
+      "negative_control",
+      "mediator_ablation"
+    ],
+    "resource": "water",
+    "unit_bridge": {
+      "oracle_unit": "L",
+      "causal_path_unit": "m3",
+      "litres_per_cubic_metre": 1000
+    },
+    "time_basis": "one_declared_discrete_tick",
+    "evidence_class": "scenario_assumption",
+    "snapshot_identity": "opaque_assertion_not_digest_verified",
+    "source_record_identity": "deterministic_row_key_not_signature"
+  },
+  "components": [
+    {
+      "id": "MYC-CIV-ECON-001",
+      "project": "mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "kind": "issue",
+      "number": 4804,
+      "url": "https://github.com/Luminous-Dynamics/mycelix/issues/4804",
+      "domain": "regime_semantics_and_interoperability",
+      "ownership": "semantic_contract",
+      "status": "open"
+    },
+    {
+      "id": "MYC-CIV-ECON-002",
+      "project": "mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "kind": "issue",
+      "number": 4806,
+      "url": "https://github.com/Luminous-Dynamics/mycelix/issues/4806",
+      "domain": "power_rights_agency_dependency",
+      "ownership": "semantic_contract",
+      "status": "open"
+    },
+    {
+      "id": "MYC-CIV-ECON-003",
+      "project": "mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "kind": "issue",
+      "number": 4808,
+      "url": "https://github.com/Luminous-Dynamics/mycelix/issues/4808",
+      "domain": "stock_flow_intergenerational_accounting",
+      "ownership": "semantic_contract",
+      "status": "open"
+    },
+    {
+      "id": "MYC-CIV-ECON-004",
+      "project": "mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "kind": "issue",
+      "number": 4813,
+      "url": "https://github.com/Luminous-Dynamics/mycelix/issues/4813",
+      "domain": "empirical_calibration_identification_uncertainty",
+      "ownership": "semantic_contract",
+      "status": "open"
+    },
+    {
+      "id": "MYC-CIV-ECON-005",
+      "project": "mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "kind": "issue",
+      "number": 4814,
+      "url": "https://github.com/Luminous-Dynamics/mycelix/issues/4814",
+      "domain": "production_input_output_supply_network",
+      "ownership": "semantic_contract",
+      "status": "open"
+    },
+    {
+      "id": "MYC-CIV-ECON-006",
+      "project": "mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "kind": "issue",
+      "number": 4816,
+      "url": "https://github.com/Luminous-Dynamics/mycelix/issues/4816",
+      "domain": "civilization_twin_orchestration_and_causal_timeline",
+      "ownership": "architecture_contract",
+      "status": "open"
+    },
+    {
+      "id": "MYC-CIV-ECON-007",
+      "project": "mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "kind": "issue",
+      "number": 4824,
+      "url": "https://github.com/Luminous-Dynamics/mycelix/issues/4824",
+      "domain": "behavioral_pluralism",
+      "ownership": "semantic_contract",
+      "status": "open"
+    },
+    {
+      "id": "MYC-CIV-ECON-008",
+      "project": "mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "kind": "issue",
+      "number": 4825,
+      "url": "https://github.com/Luminous-Dynamics/mycelix/issues/4825",
+      "domain": "metric_gaming_goodhart_controls",
+      "ownership": "semantic_contract",
+      "status": "open"
+    },
+    {
+      "id": "MYC-CIV-IMPACT-003",
+      "project": "mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "kind": "issue",
+      "number": 5506,
+      "url": "https://github.com/Luminous-Dynamics/mycelix/issues/5506",
+      "domain": "paired_policy_experiment_orchestration",
+      "ownership": "experiment_contract",
+      "status": "open"
+    },
+    {
+      "id": "MYC-CECB-ROBUST-001",
+      "project": "mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "kind": "issue",
+      "number": 5510,
+      "url": "https://github.com/Luminous-Dynamics/mycelix/issues/5510",
+      "domain": "held_out_model_family_robustness",
+      "ownership": "qualification_contract",
+      "status": "open"
+    },
+    {
+      "id": "MYC-CIV-ECON-009",
+      "project": "mycelix",
+      "repository": "Luminous-Dynamics/mycelix",
+      "kind": "issue",
+      "number": 5698,
+      "url": "https://github.com/Luminous-Dynamics/mycelix/issues/5698",
+      "domain": "endogenous_feedback_lock_in_cycle_breaking",
+      "ownership": "composition_contract",
+      "status": "open"
+    },
+    {
+      "id": "SYM-CIVBENCH-WATER-ORACLE",
+      "project": "symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "kind": "pull_request",
+      "number": 3320,
+      "url": "https://github.com/Luminous-Dynamics/symtropy/pull/3320",
+      "domain": "independent_one_tick_water_accounting_oracle",
+      "ownership": "independent_reference_only",
+      "status": "open_draft",
+      "branch": "research/civbench-water-kernel-2026-11",
+      "base": "main",
+      "head_sha": "40bf3ad0acd2e1f70b15e0ca598a12333a494483",
+      "exact_head_workflows": [
+        {
+          "run_id": 41511223718,
+          "conclusion": "success"
+        },
+        {
+          "run_id": 41511223772,
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": "SYM-CIVDYN-RESOURCE-LEDGER",
+      "project": "symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "kind": "pull_request",
+      "number": 3391,
+      "url": "https://github.com/Luminous-Dynamics/symtropy/pull/3391",
+      "domain": "physical_water_energy_food_stock_flow_state",
+      "ownership": "resource_state_owner_for_fixture",
+      "status": "open_draft",
+      "branch": "research/civdyn-resource-ledger-2026-11",
+      "base": "main",
+      "head_sha": "71b6f46e61f2803fe670e3437fcf7fd0689a6d4f",
+      "exact_head_workflows": [
+        {
+          "run_id": 41529979207,
+          "conclusion": "success"
+        },
+        {
+          "run_id": 41529979167,
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": "SYM-CIVBENCH-CAUSAL-PATH",
+      "project": "symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "kind": "pull_request",
+      "number": 3803,
+      "url": "https://github.com/Luminous-Dynamics/symtropy/pull/3803",
+      "domain": "matched_causal_path_conformance",
+      "ownership": "model_conformance_checker_not_causal_estimator",
+      "status": "open_draft",
+      "branch": "research/civdyn-causal-path-2026-11",
+      "base": "research/civdyn-resource-ledger-2026-11",
+      "head_sha": "61363bd8f334a55bbb125ce1fbd9f08d2913c4c4",
+      "exact_head_workflows": [
+        {
+          "run_id": 42342176640,
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": "SYM-CIVDYN-ATTRACTOR",
+      "project": "symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "kind": "pull_request",
+      "number": 6442,
+      "url": "https://github.com/Luminous-Dynamics/symtropy/pull/6442",
+      "domain": "regime_attractor_and_transition_qualification",
+      "ownership": "optional_longitudinal_consumer",
+      "status": "open_draft_ci_failure_excluded",
+      "branch": "research/civdyn-attractor-regime-contract-2026-11-20",
+      "base": "main",
+      "head_sha": "95c4796101f203ad9d4eb58713cbaa42df3b14f6",
+      "exact_head_workflows": [
+        {
+          "run_id": 44867245464,
+          "conclusion": "failure"
+        }
+      ]
+    },
+    {
+      "id": "SYMTHAEA-CSS-INTERCHANGE",
+      "project": "symthaea",
+      "repository": "Luminous-Dynamics/symthaea",
+      "kind": "pull_request",
+      "number": 9970,
+      "url": "https://github.com/Luminous-Dynamics/symthaea/pull/9970",
+      "domain": "cross_project_claim_and_model_run_evidence_vocabulary",
+      "ownership": "shared_interchange_contract_proposal",
+      "status": "open_draft_mixed_workflow_results",
+      "branch": "research/civbench-social-learning-core-2026-11",
+      "base": "main",
+      "head_sha": "c42ae98ace31368176f4f43f64c58254844bb11a",
+      "exact_head_workflows": [
+        {
+          "run_id": 41869554566,
+          "conclusion": "skipped"
+        },
+        {
+          "run_id": 41869554681,
+          "conclusion": "success"
+        },
+        {
+          "run_id": 41869554712,
+          "conclusion": "skipped"
+        },
+        {
+          "run_id": 41869554775,
+          "conclusion": "skipped"
+        },
+        {
+          "run_id": 41869555134,
+          "conclusion": "skipped"
+        },
+        {
+          "run_id": 41869554692,
+          "conclusion": "failure"
+        },
+        {
+          "run_id": 41869555193,
+          "conclusion": "skipped"
+        }
+      ],
+      "contract_path": "research/civbench-social-learning-core/CIVILIZATIONAL_SYSTEMS_SCIENCE_INTERCHANGE_V0_1.md",
+      "contract_sha": "e48caf08c1e45cd7bb37621219dc17dbb48eacb1"
+    },
+    {
+      "id": "SYMTHAEA-POWER-AGENCY",
+      "project": "symthaea",
+      "repository": "Luminous-Dynamics/symthaea",
+      "kind": "issue",
+      "number": 7190,
+      "url": "https://github.com/Luminous-Dynamics/symthaea/issues/7190",
+      "domain": "power_agency_dependency_observables",
+      "ownership": "analytical_observable_contract",
+      "status": "open"
+    },
+    {
+      "id": "SOLATLAS-EVIDENCE-ENVELOPE",
+      "project": "sol_atlas",
+      "repository": "Luminous-Dynamics/sol-atlas-leptos",
+      "kind": "pull_request",
+      "number": 452,
+      "url": "https://github.com/Luminous-Dynamics/sol-atlas-leptos/pull/452",
+      "domain": "spatial_temporal_evidence_metadata",
+      "ownership": "renderer_independent_evidence_contract",
+      "status": "open_draft",
+      "branch": "research/civilizational-evidence-layer-2026-11",
+      "base": "main",
+      "head_sha": "1c7e6433faf3fed3ad0d7e78826cdc78c8f12950",
+      "exact_head_workflows": [
+        {
+          "run_id": 41526628720,
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": "SOLATLAS-CIV-POWER",
+      "project": "sol_atlas",
+      "repository": "Luminous-Dynamics/sol-atlas-leptos",
+      "kind": "pull_request",
+      "number": 974,
+      "url": "https://github.com/Luminous-Dynamics/sol-atlas-leptos/pull/974",
+      "domain": "evidence_bound_relationship_projection",
+      "ownership": "spatial_projection_consumer_not_power_oracle",
+      "status": "open_draft",
+      "branch": "research/sol-civ-relationship-projection-2026-11",
+      "base": "research/civilizational-evidence-layer-2026-11",
+      "head_sha": "bd71fda934236b16803d28a7ad037dc615f8de22",
+      "exact_head_workflows": [
+        {
+          "run_id": 45977987794,
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": "SYM-CIVBENCH-SNAPSHOT-OUTPUT-INTEGRITY",
+      "project": "symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "kind": "pull_request",
+      "number": 8152,
+      "url": "https://github.com/Luminous-Dynamics/symtropy/pull/8152",
+      "domain": "exogenous_snapshot_and_output_artifact_integrity",
+      "ownership": "independent_ci_verifier_for_emitted_causal_path_artifacts",
+      "status": "open_draft_ci_queued",
+      "branch": "research/civdyn-causal-path-snapshot-integrity-2026-12-17",
+      "base": "research/civdyn-causal-path-2026-11",
+      "head_sha": "312543a49a64d623ae3f7e85f22c1db729e735df",
+      "exact_head_workflows": [],
+      "workflow_observation": {
+        "run_id": 50024902412,
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "observed_at": "2026-12-17"
+      },
+      "workflow_history": [
+        {
+          "run_id": 50022695379,
+          "head_sha": "c5ed1ed6d5fe02ad9e7a55ad6e5870fca060e9f1",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "failure",
+          "observed_at": "2026-12-17",
+          "failure_stage": "demo_csv_row_width"
+        },
+        {
+          "run_id": 50024902412,
+          "head_sha": "312543a49a64d623ae3f7e85f22c1db729e735df",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "success",
+          "observed_at": "2026-12-17"
+        }
+      ],
+      "qualification_receipt": {
+        "source_commit": "312543a49a64d623ae3f7e85f22c1db729e735df",
+        "workflow_run_id": 50024902412,
+        "artifact_id": 17102866436,
+        "artifact_url": "https://github.com/Luminous-Dynamics/symtropy/actions/runs/50024902412/artifacts/17102866436",
+        "snapshot_sha256": "f7210c8fb4cfde2779547becab5b875298deb78bb9a9c77cbd763ead1b098f84",
+        "snapshot_field_count": 34,
+        "output_csv_sha256": "bccf009d83b25d33d532813822c43eb2d8962b624c290d880b69baa2e441bc23",
+        "output_csv_bytes": 5271,
+        "record_count": 11,
+        "column_count": 63,
+        "record_types": {
+          "arm_outcome": 4,
+          "path_edge": 4,
+          "paired_effect": 1,
+          "negative_control": 1,
+          "mechanism_ablation": 1
+        },
+        "local_artifact_recheck": "matched",
+        "claim_ceiling": "synthetic_model_path_conformance_only",
+        "limitations": [
+          "SHA-256 establishes byte identity, not publisher identity, authorization or truth.",
+          "Synthetic one-tick fixture; not hydrological calibration or regional water forecast.",
+          "No real-world causal identification or policy impact."
+        ]
+      }
+    },
+    {
+      "id": "SYM-FIN-MINSKY-UNIT-CASHFLOW",
+      "project": "symthaea",
+      "repository": "Luminous-Dynamics/symthaea",
+      "kind": "pull_request",
+      "number": 14482,
+      "url": "https://github.com/Luminous-Dynamics/symthaea/pull/14482",
+      "domain": "bounded_unit_level_minsky_cashflow_candidate_classifier",
+      "ownership": "downstream_analytical_consumer_of_myclix_source_bound_macro_financial_observations",
+      "status": "open_draft_exact_head_ci_in_progress",
+      "branch": "research/sym-fin-minsky-cashflow-kernel-2026-12-17",
+      "base": "main",
+      "head_sha": "8b5e8c622c70c3c48ad3d9aa8a815250dce99857",
+      "exact_head_workflows": [],
+      "workflow_observation": {
+        "run_id": 50027757248,
+        "event": "pull_request",
+        "status": "queued",
+        "conclusion": null,
+        "observed_at": "2026-12-17"
+      },
+      "workflow_history": [
+        {
+          "run_id": 50025356706,
+          "head_sha": "56ca408e7b0620dce71da309e41c9443f0f107ff",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "observed_at": "2026-12-17"
+        },
+        {
+          "run_id": 50026438936,
+          "head_sha": "0d8b952699c86ae3faf11beb56ff49de77ff0c89",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "failure",
+          "observed_at": "2026-12-17",
+          "failure_stage": "cargo_fmt_workspace_metadata",
+          "failure_detail": "examples-only crates/core/symthaea directory had no Cargo.toml"
+        },
+        {
+          "run_id": 50027757248,
+          "head_sha": "8b5e8c622c70c3c48ad3d9aa8a815250dce99857",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "observed_at": "2026-12-17"
+        }
+      ]
+    }
+  ],
+  "state_ownership": [
+    {
+      "domain": "water_stock_and_transfer_state",
+      "owner_component_id": "SYM-CIVDYN-RESOURCE-LEDGER"
+    },
+    {
+      "domain": "one_tick_water_reference_oracle",
+      "owner_component_id": "SYM-CIVBENCH-WATER-ORACLE"
+    },
+    {
+      "domain": "causal_path_conformance",
+      "owner_component_id": "SYM-CIVBENCH-CAUSAL-PATH"
+    },
+    {
+      "domain": "civilization_twin_architecture",
+      "owner_component_id": "MYC-CIV-ECON-006"
+    },
+    {
+      "domain": "cross_project_claim_vocabulary",
+      "owner_component_id": "SYMTHAEA-CSS-INTERCHANGE"
+    },
+    {
+      "domain": "power_agency_observable_profile",
+      "owner_component_id": "SYMTHAEA-POWER-AGENCY"
+    },
+    {
+      "domain": "spatial_relationship_projection",
+      "owner_component_id": "SOLATLAS-CIV-POWER"
+    }
+  ],
+  "required_gaps": [
+    "causal_path_source_record_key_is_not_a_ledger_signature_or_authenticated_receipt",
+    "cross_project_runtime_adapter_not_implemented",
+    "water_fixture_is_synthetic_and_not_empirically_calibrated",
+    "shared_interchange_pr_has_mixed_workflow_results_and_is_not_merged",
+    "spatial_projection_prs_are_draft_and_not_merged",
+    "attractor_regime_pr_has_exact_head_workflow_failure_and_is_excluded",
+    "mycelix_civ_econ_009_has_no_implementation_pr_at_capture",
+    "causal_path_legacy_in_memory_snapshot_id_remains_opaque_even_with_separate_python_output_digest_receipt",
+    "Minsky_unit_classifier_is_a_synthetic_borrower_level_profile_not_a_macro_system_classifier",
+    "Symthaea_Minsky_classifier_corrected_exact_head_CI_queued_after_workspace_glob_exclusion; full hidden-oracle and empirical validation remain outstanding"
+  ],
+  "qualification": {
+    "local_runtime_tests": "standalone Python verifier mirror: 8/8 tests passed; synthetic CSV receipt generation passed; Rust Cargo not available locally",
+    "json_schema_validation": "passed_locally",
+    "rust_integration": "not_run",
+    "empirical_calibration": "not_performed",
+    "external_model_execution": "not_performed",
+    "ci": "not_created_for_this_documentation_only_pr",
+    "production_status": "not_production_qualified"
+  }
+}
