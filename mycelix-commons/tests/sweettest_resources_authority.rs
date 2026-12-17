@@ -183,6 +183,12 @@ async fn owner_availability_permits_are_resource_scoped_revocable_and_hold_race_
     ).await;
     let hash_a = resource_a.action_address().clone();
     let hash_b = resource_b.action_address().clone();
+    let resource_c: Record = conductor.call(
+        &owner.zome("mutualaid_resources"),
+        "create_resource",
+        new_resource("permit-test-c-race"),
+    ).await;
+    let hash_c = resource_c.action_address().clone();
 
     let grant_a: OwnerAvailabilityPermitAccessGrant = conductor.call(
         &owner.zome("mutualaid_resources"),
@@ -200,6 +206,23 @@ async fn owner_availability_permits_are_resource_scoped_revocable_and_hold_race_
             requester: requester_agent.clone(),
         },
     ).await;
+
+    // A valid function-level grant for B must not authorize a product
+    // instance for which the owner has not delegated the requester.
+    let unshared_result: Result<Record, _> = conductor.call_fallible(
+        &requester.zome("mutualaid_resources"),
+        "request_owner_availability_permit",
+        request_input(
+            owner_agent.clone(),
+            hash_c.clone(),
+            grant_b.cap_secret.clone(),
+            "permit-c-before-delegation",
+        ),
+    ).await;
+    assert!(
+        unshared_result.is_err(),
+        "a delegation for B must not authorize another product instance"
+    );
 
     let permit_b: Record = conductor.call(
         &requester.zome("mutualaid_resources"),
@@ -266,12 +289,6 @@ async fn owner_availability_permits_are_resource_scoped_revocable_and_hold_race_
 
     // Multi-agent race: one call updates the owner's availability, the other
     // asks the owner to append a permit to that same owner's source chain.
-    let resource_c: Record = conductor.call(
-        &owner.zome("mutualaid_resources"),
-        "create_resource",
-        new_resource("permit-test-c-race"),
-    ).await;
-    let hash_c = resource_c.action_address().clone();
     let grant_c: OwnerAvailabilityPermitAccessGrant = conductor.call(
         &owner.zome("mutualaid_resources"),
         "grant_owner_availability_permit_access",
