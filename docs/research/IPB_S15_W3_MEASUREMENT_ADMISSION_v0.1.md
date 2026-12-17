@@ -188,6 +188,20 @@ A named domain owner must provide an approved, immutable export; exact file dige
 
 Mycelix #6140 must independently assess evidence kind, expected-action coverage and source relationships. A source-owner signature or digest is not by itself proof of independence or physical accuracy. If these records are unavailable, classify the W3 field outcome as not assessed; do not infer it from an annual report or simulation.
 
+## 9. Versioned service-obligation metrics and denominator controls
+
+The companion machine-readable profile is `research/lise-w3-measurement-admission/obligations/sa_water_obligations_v0.1.json`, schema-checked against Draft 2020-12. It crosswalks ten obligations from Government Gazette 52814 (6 June 2025): household-month volume; connection flow; yearly availability; maximum interruption; SANS 241 quality; leak repair; burst isolation; pressure management; monthly water-balance measurement; and quarterly reporting.
+
+The companion denominator protocol is `research/lise-w3-measurement-admission/docs/OBLIGATION_METRIC_DENOMINATORS.md`. It requires independent expected connection/incident/sample rosters, exact numerator and denominator, missing/unknown/invalid counts, coverage and conservative rate bounds. Unexpected or duplicate records prevent a confident pass; missing events are not silently dropped.
+
+The executable helpers in `src/obligation_metrics.py` intentionally implement only:
+- per-subject minimum thresholds (reference cases for 6 kL/household/month and 10 L/min connection tests);
+- elapsed-time cohort thresholds (reference cases for leak repair within 48 hours and at least 95% burst isolation within four hours).
+
+The 23 local unit tests include exact boundary conditions, missing household meter records, late repair, 95% lower-bound burst calculation, unresolved incidents, incomplete rosters, duplicate records and unexpected incidents. The profile schema and package validator are included in `run_all.sh`.
+
+The helper does **not** compute the 358-day availability requirement, reconstruct connection-level 48-hour outage limits, evaluate SANS 241 parameters, determine pressure-programme compliance, certify an IWA monthly water balance, or verify quarterly submission. Those require additional source-owner methods, applicable standard editions, full denominators and qualified artifacts. The schema/profile is a research crosswalk, not legal advice, compliance certification or evidence that any utility meets a requirement.
+
 ## References
 
 - South African Government Gazette 52814 (6 June 2025), Part D cl.17: https://www.gov.za/sites/default/files/gcis_document/202506/52814gon6292.pdf
