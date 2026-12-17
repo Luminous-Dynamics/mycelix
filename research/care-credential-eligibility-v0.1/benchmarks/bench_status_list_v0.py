@@ -55,6 +55,9 @@ def mutate(name, entry, listing):
         listing.pop("snapshot_digest")
     elif name == "unsupported_multibit":
         entry["statusSize"] = 2
+    elif name == "unsupported_custom_purpose":
+        entry["statusPurpose"] = "custom-care-purpose"
+        listing["credentialSubject"]["statusPurpose"] = ["custom-care-purpose"]
     return entry, listing, bit, retrieved_from
 
 
