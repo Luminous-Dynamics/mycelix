@@ -1,0 +1,141 @@
+{
+  "expected_households": [
+    {
+      "household_id": "hh-201",
+      "availability_source_question": "W1",
+      "availability_source_code": "11",
+      "source_classification": "IMPROVED",
+      "household_weight": 1,
+      "de_jure_household_size": 4
+    },
+    {
+      "household_id": "hh-202",
+      "availability_source_question": "W1",
+      "availability_source_code": "14",
+      "source_classification": "IMPROVED",
+      "household_weight": 2,
+      "de_jure_household_size": 3
+    },
+    {
+      "household_id": "hh-203",
+      "availability_source_question": "W1",
+      "availability_source_code": "61",
+      "source_classification": "IMPROVED",
+      "household_weight": 1,
+      "de_jure_household_size": 5
+    },
+    {
+      "household_id": "hh-204",
+      "availability_source_question": "W1",
+      "availability_source_code": "81",
+      "source_classification": "IMPROVED",
+      "household_weight": 1,
+      "de_jure_household_size": 2
+    }
+  ],
+  "responses": [
+    {
+      "response_id": "r-202",
+      "household_id": "hh-202",
+      "survey_round_id": "DEMO-ROUND-A",
+      "interviewed_at": "2026-12-16T10:00:00Z",
+      "w3_location": "ELSEWHERE",
+      "w4_response": "MINUTES",
+      "w4_minutes": 25
+    },
+    {
+      "response_id": "r-203",
+      "household_id": "hh-203",
+      "survey_round_id": "DEMO-ROUND-A",
+      "interviewed_at": "2026-12-16T11:00:00Z",
+      "w4_response": "MEMBERS_DO_NOT_COLLECT"
+    }
+  ],
+  "survey_round_id": "DEMO-ROUND-A",
+  "weight_basis": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
+  "survey_design_binding": {
+    "profile_id": "SYNTHETIC-WASH-SURVEY-DESIGN-DEMO-v0.1",
+    "profile_sha256": "203b4b9023c8886c209798d32b3eb0ea4d3bc641dcc0dc888f5b46b27d915a30"
+  },
+  "source_crosswalk_binding": {
+    "profile_id": "JMP-2018-DRINKING-WATER-SOURCE-CROSSWALK-v0.1",
+    "profile_sha256": "0122b254c6a2d70384f56a8a70ee4b9b9fda71bf66a5f09a7d6ade4a77c53b23"
+  },
+  "source_skip_mapping_binding": {
+    "profile_id": "JMP-2018-W3-W4-ACCESSIBILITY-SKIP-MAPPING-v0.1",
+    "profile_sha256": "dc88690925a24aed85677f3cf7825de87859db386816adde2549ce09e94744d7",
+    "w4_max_minutes": 997,
+    "source_code_paths": [
+      {
+        "code": "11",
+        "flow": "SKIP_W3_W4_ON_PREMISES"
+      },
+      {
+        "code": "12",
+        "flow": "SKIP_W3_W4_ON_PREMISES"
+      },
+      {
+        "code": "13",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+      },
+      {
+        "code": "14",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+      },
+      {
+        "code": "21",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+      },
+      {
+        "code": "31",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+      },
+      {
+        "code": "32",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+      },
+      {
+        "code": "41",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+      },
+      {
+        "code": "42",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+      },
+      {
+        "code": "51",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+      },
+      {
+        "code": "96",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+      },
+      {
+        "code": "61",
+        "flow": "ASK_W4_ONLY"
+      },
+      {
+        "code": "62",
+        "flow": "ASK_W4_ONLY"
+      },
+      {
+        "code": "72",
+        "flow": "ASK_W4_ONLY"
+      },
+      {
+        "code": "91",
+        "flow": "ASK_W4_ONLY"
+      },
+      {
+        "code": "81",
+        "flow": "SKIP_W3_W4_TO_W5"
+      },
+      {
+        "code": "82",
+        "flow": "SKIP_W3_W4_TO_W5"
+      }
+    ]
+  },
+  "assessment_cutoff": "2026-12-17T00:00:00Z",
+  "roster_complete": true
+}
