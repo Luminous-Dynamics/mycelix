@@ -12,7 +12,7 @@ Do not build another hydraulic solver. Use:
 - EPA WNTR 1.5.0 for resilience/disruption/repair scenario construction.
 - AWWA Free Water Audit Software 6.1 for top-down water-balance and leakage-emissions comparison.
 - BattLeDIM/L-Town and LeakDB as established leak-detection comparison resources.
-- DiTEC-WDN as a large multi-network simulated hydraulic-state substrate, while respecting that its published release does not supply leak labels and cannot be used as a leak-labeled test set without additional valid annotations.
+- DiTEC-WDN as a large multi-network simulated hydraulic-state substrate. Its published dataset assumes normal operating conditions and excludes leakage/pipe breaks, so use it for healthy-state modelling and OOD/representation learning, not as a leak-labelled test set without additional valid annotations.
 - The CivBench accounting oracle (#3320/#3361), existing resource ledger (#378/#3391), causal-path (#3803/#8152), and Sol-Atlas EPANET/field-localisation work (#139/#144/#147/#174) as composable internal owners.
 
 The expected differentiator is not a new model architecture. It is a reproducible, multi-modal, topology-held-out evaluation that measures operator economics, calibration, transfer and verified service impact.
@@ -31,7 +31,7 @@ A May 2026 unified Net3 study used 47,000+ EPANET/WNTR simulations. Its reported
 
 WNTR 1.5.0 was released 1 July 2026. EPANET models extended-period hydraulic and water-quality behaviour, including flow, pressure, tank level, water age and source tracing. AWWA FWAS v6.1 (2025) adds leakage-emissions carbon calculations and a carbon balance to its water audit.
 
-The implication: an accuracy-only leaderboard is already weak. The field needs held-out network transfer, cross-modal comparisons, event-level false-alarm budgets and economic/operational validation.
+Important comparability boundary: the Net3 paper reports binary **accuracy**, whereas this protocol's primary detection ambition is **event recall at a pre-registered alarm budget**. Those are not interchangeable metrics; the 95% published accuracy is a reference point, not proof that the 95% event-recall target is met or that a candidate is superior.\n\nThe implication: an accuracy-only leaderboard is already weak. The field needs held-out network transfer, cross-modal comparisons, event-level false-alarm budgets and economic/operational validation.
 
 ## 3. Benchmark tracks
 
