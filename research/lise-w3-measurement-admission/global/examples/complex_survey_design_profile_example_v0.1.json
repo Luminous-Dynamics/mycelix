@@ -1,0 +1,93 @@
+{
+  "profile_id": "SYNTHETIC-WASH-SURVEY-DESIGN-DEMO-v0.1",
+  "profile_version": "0.1.0",
+  "status": "DECLARED_NOT_VALIDATED",
+  "survey_round_id": "DEMO-WASH-ROUND-2026-A",
+  "jurisdiction": "SYNTHETIC",
+  "instrument": {
+    "instrument_id": "DEMO-HOUSEHOLD-WASH-2026",
+    "version": "1.0",
+    "language_or_translation": "English synthetic fixture",
+    "questionnaire_digest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "target_population": "All households in the explicitly defined synthetic sampling frame.",
+  "estimand_unit": "PERSON",
+  "design_type": "MULTISTAGE",
+  "sampling_frame": {
+    "frame_description": "Synthetic enumeration-area frame with listed household units.",
+    "frame_reference_date": "2026-01-01",
+    "frame_population_size": 10000,
+    "coverage_assessment": "ASSESSED_COMPLETE",
+    "coverage_notes": "Synthetic demonstration only; not representative.",
+    "excluded_population": "None in synthetic fixture."
+  },
+  "stages": [
+    {
+      "stage_number": 1,
+      "selection_unit": "ENUMERATION_AREA",
+      "selection_method": "STRATIFIED_SRS",
+      "cluster_id_variable": "ea_id",
+      "stratum_id_variable": "stratum_id",
+      "inclusion_probability_variable": "ea_selection_probability",
+      "base_weight_variable": "ea_base_weight",
+      "finite_population_size_variable": "ea_frame_count",
+      "fpc_fraction_variable": null,
+      "certainty_selection": false,
+      "with_replacement": false,
+      "notes": "First-stage geographic cluster selection."
+    },
+    {
+      "stage_number": 2,
+      "selection_unit": "HOUSEHOLD",
+      "selection_method": "SRS",
+      "cluster_id_variable": "household_id",
+      "stratum_id_variable": "stratum_id",
+      "inclusion_probability_variable": "household_selection_probability",
+      "base_weight_variable": "household_base_weight",
+      "finite_population_size_variable": "household_frame_count",
+      "fpc_fraction_variable": null,
+      "certainty_selection": false,
+      "with_replacement": false,
+      "notes": "Households selected within sampled enumeration areas."
+    }
+  ],
+  "weighting": {
+    "base_weight_variable": "household_base_weight",
+    "final_weight_variable": "person_final_weight",
+    "weight_unit": "PERSON",
+    "weight_construction": "Household base weight adjusted for unit nonresponse, calibrated to population controls, multiplied by de jure household size for person-level estimands.",
+    "nonresponse_adjustment": "Synthetic adjustment-class factor.",
+    "calibration_or_poststratification": "Synthetic calibration to region by urban/rural population totals.",
+    "de_jure_household_size_variable": "de_jure_size",
+    "population_weight_already_includes_household_size": true,
+    "finite_population_correction_applied": false,
+    "weight_trimming_or_winsorization": "None."
+  },
+  "variance_method": "NOT_ESTIMATED",
+  "domain_policy": {
+    "domain_estimation_method": "DESIGN_BASED_SUBPOPULATION",
+    "subgroup_suppression_policy": "Suppress public cells below a reviewed disclosure threshold; synthetic only.",
+    "small_domain_warning_threshold": 30
+  },
+  "missing_data_policy": {
+    "item_nonresponse_policy": "Preserve item nonresponse; apply documented adjustment only where separately validated.",
+    "unit_nonresponse_policy": "Synthetic nonresponse adjustment classes.",
+    "imputation_status": "NONE",
+    "imputation_method_reference": "No imputation in this fixture."
+  },
+  "software_reference": {
+    "software": "UNASSIGNED",
+    "version": "UNASSIGNED",
+    "method_reference": "No variance estimator is active in this example."
+  },
+  "oracle_reference": {
+    "oracle_status": "NOT_RUN",
+    "tolerance_policy": "No inference claim allowed until compared against independent reference software."
+  },
+  "privacy_policy": {
+    "microdata_access": "LOCAL_ONLY",
+    "disclosure_control": "Synthetic data only; production access and release rules must be separately reviewed.",
+    "geographic_precision_policy": "No real geographic identifiers."
+  },
+  "claim_ceiling": "SURVEY_DESIGN_DECLARATION_ONLY_UNTIL_ORACLE_VALIDATED"
+}
