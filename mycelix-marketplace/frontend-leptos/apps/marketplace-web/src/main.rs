@@ -459,7 +459,7 @@ fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl Int
                 "No remote search call is made. Price sorting is withheld until the listing contract supplies an explicit currency."
             </p>
             {move || match current_results() {
-                Ok(result) => render_listing_browse_result(result),
+                Ok(result) => render_listing_browse_result(result).into_any(),
                 Err(error) => view! {
                     <section class="availability unavailable" role="alert">
                         <h3>"Local discovery could not validate the snapshot"</h3>
@@ -488,7 +488,7 @@ fn listing_category_filter(value: &str) -> Option<marketplace_domain::ListingCat
     }
 }
 
-fn render_listing_browse_result(result: ListingBrowseResult) -> AnyView {
+fn render_listing_browse_result(result: ListingBrowseResult) -> impl IntoView {
     let active_count = result.active.len();
     let inactive_count = result.inactive.len();
     let conflict_count = result.conflicts.len();
@@ -534,7 +534,6 @@ fn render_listing_browse_result(result: ListingBrowseResult) -> AnyView {
             }}
         </>
     }
-    .into_any()
 }
 
 #[component]
