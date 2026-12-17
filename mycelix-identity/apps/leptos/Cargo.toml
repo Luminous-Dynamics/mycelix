@@ -55,6 +55,10 @@ identity-leptos-types = { path = "../../crates/identity-leptos-types" }
 mycelix-leptos-core = { path = "../../../../crates/mycelix-leptos-core" }
 mycelix-leptos-client = { path = "../../../../crates/mycelix-leptos-client", features = ["browser"] }
 
+# Host-independent policy evaluator; consumes upstream verification statuses.
+# It does not perform cryptography or mutate Identity source-chain state.
+mycelix-org-authority-core = { path = "../../crates/org-authority-core" }
+
 [profile.release]
 opt-level = "z"
 lto = true
