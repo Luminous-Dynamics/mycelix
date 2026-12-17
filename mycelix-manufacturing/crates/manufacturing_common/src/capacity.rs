@@ -270,6 +270,16 @@ pub fn assess_capacity(
         if active_units > segment.capacity_units {
             let overage = active_units - segment.capacity_units;
             peak_overage_units = peak_overage_units.max(overage);
+            if let Some(previous) = conflicts.last_mut() {
+                if previous.end_micros == start
+                    && previous.reserved_units == active_units
+                    && previous.capacity_units == segment.capacity_units
+                    && previous.overage_units == overage
+                {
+                    previous.end_micros = end;
+                    continue;
+                }
+            }
             conflicts.push(CapacityConflict {
                 start_micros: start,
                 end_micros: end,
@@ -406,6 +416,178 @@ mod tests {
         let result =
             assess_capacity(&pool(vec![segment(0, 20, 1)]), &[other]).unwrap();
         assert!(result.feasible);
+    }
+
+    fn discrete_tick_oracle(
+        pool: &CapacityPool,
+        reservations: &[CapacityReservation],
+    ) -> CapacityAssessment {
+        let mut conflicts: Vec<CapacityConflict> = Vec::new();
+        let mut peak_reserved_units = 0_u64;
+        let mut peak_capacity_units = pool.segments.iter()
+            .map(|segment| segment.capacity_units)
+            .min()
+            .unwrap_or(0);
+        let mut peak_overage_units = 0_u64;
+
+        // Deliberately simple O(T*R) oracle for small integer-tick domains.
+        for tick in pool.window_start_micros..pool.window_end_micros {
+            let reserved_units: u64 = reservations.iter()
+                .filter(|r| r.resource_id == pool.resource_id
+                    && r.start_micros <= tick && tick < r.end_micros)
+                .map(|r| r.units)
+                .sum();
+            let capacity_units = pool.segments.iter()
+                .find(|s| s.start_micros <= tick && tick < s.end_micros)
+                .expect("validated test pool covers each tick")
+                .capacity_units;
+
+            if reserved_units > peak_reserved_units {
+                peak_reserved_units = reserved_units;
+                peak_capacity_units = capacity_units;
+            } else if reserved_units == peak_reserved_units
+                && capacity_units < peak_capacity_units
+            {
+                peak_capacity_units = capacity_units;
+            }
+
+            if reserved_units > capacity_units {
+                let overage = reserved_units - capacity_units;
+                peak_overage_units = peak_overage_units.max(overage);
+                if let Some(previous) = conflicts.last_mut() {
+                    if previous.end_micros == tick
+                        && previous.reserved_units == reserved_units
+                        && previous.capacity_units == capacity_units
+                        && previous.overage_units == overage
+                    {
+                        previous.end_micros = tick + 1;
+                        continue;
+                    }
+                }
+                conflicts.push(CapacityConflict {
+                    start_micros: tick,
+                    end_micros: tick + 1,
+                    reserved_units,
+                    capacity_units,
+                    overage_units: overage,
+                });
+            }
+        }
+
+        CapacityAssessment {
+            feasible: conflicts.is_empty(),
+            peak_reserved_units,
+            peak_capacity_units,
+            peak_overage_units,
+            conflicts,
+        }
+    }
+
+    fn all_small_capacity_profiles(length: usize) -> Vec<Vec<u64>> {
+        let mut profiles = vec![Vec::new()];
+        for _ in 0..length {
+            let mut next = Vec::new();
+            for prefix in &profiles {
+                for capacity in 0..=2 {
+                    let mut row = prefix.clone();
+                    row.push(capacity);
+                    next.push(row);
+                }
+            }
+            profiles = next;
+        }
+        profiles
+    }
+
+    #[test]
+    fn event_sweep_matches_discrete_oracle_for_exhaustive_small_domains() {
+        let horizon = 4_i64;
+        let intervals: Vec<(i64, i64)> = (0..horizon)
+            .flat_map(|start| ((start + 1)..=horizon).map(move |end| (start, end)))
+            .collect();
+
+        for capacities in all_small_capacity_profiles(horizon as usize) {
+            let mut segments = Vec::new();
+            let mut start = 0_i64;
+            let mut current = capacities[0];
+            for tick in 1..=horizon as usize {
+                if tick == horizon as usize || capacities[tick] != current {
+                    segments.push(segment(start, tick as i64, current));
+                    if tick < horizon as usize {
+                        start = tick as i64;
+                        current = capacities[tick];
+                    }
+                }
+            }
+            let p = CapacityPool {
+                resource_id: "transformer-test-bay".into(),
+                unit: "parallel_test_slots".into(),
+                window_start_micros: 0,
+                window_end_micros: horizon,
+                segments,
+            };
+
+            // Exhaust every subset of the ten possible unit reservations.
+            for mask in 0_u64..(1_u64 << intervals.len()) {
+                let reservations: Vec<_> = intervals.iter().enumerate()
+                    .filter(|(index, _)| (mask & (1 << index)) != 0)
+                    .map(|(index, (start, end))| reservation(
+                        &format!("r-{index}"), *start, *end, 1
+                    ))
+                    .collect();
+
+                let actual = assess_capacity(&p, &reservations).unwrap();
+                let expected = discrete_tick_oracle(&p, &reservations);
+                assert_eq!(actual, expected, "capacities={capacities:?}, mask={mask}");
+            }
+        }
+    }
+
+    #[test]
+    fn splitting_equal_capacity_segments_does_not_change_conflict_output() {
+        let reservations = vec![
+            reservation("a", 0, 10, 1),
+            reservation("b", 2, 8, 2),
+        ];
+        let single = pool(vec![segment(0, 20, 2)]);
+        let split = pool(vec![segment(0, 5, 2), segment(5, 20, 2)]);
+        assert_eq!(
+            assess_capacity(&single, &reservations).unwrap(),
+            assess_capacity(&split, &reservations).unwrap()
+        );
+    }
+
+    #[test]
+    fn splitting_a_reservation_into_adjacent_intervals_preserves_load() {
+        let p = pool(vec![segment(0, 20, 1)]);
+        let original = vec![
+            reservation("whole", 0, 10, 1),
+            reservation("other", 3, 7, 1),
+        ];
+        let split = vec![
+            reservation("left", 0, 5, 1),
+            reservation("right", 5, 10, 1),
+            reservation("other", 3, 7, 1),
+        ];
+        assert_eq!(
+            assess_capacity(&p, &original).unwrap(),
+            assess_capacity(&p, &split).unwrap()
+        );
+    }
+
+    #[test]
+    fn reservation_order_does_not_change_assessment() {
+        let p = pool(vec![segment(0, 20, 1)]);
+        let first = vec![
+            reservation("a", 0, 8, 1),
+            reservation("b", 4, 12, 1),
+            reservation("c", 10, 18, 1),
+        ];
+        let reversed = first.iter().cloned().rev().collect::<Vec<_>>();
+        assert_eq!(
+            assess_capacity(&p, &first).unwrap(),
+            assess_capacity(&p, &reversed).unwrap()
+        );
     }
 
     #[test]
