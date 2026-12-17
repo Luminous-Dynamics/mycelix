@@ -2,7 +2,7 @@
 
 ## Current Mycelix gap
 
-The Commons CareCredential v1 record includes holder, credential type, issuer string, issue/expiry times, a mutable `verified: bool`, and free-form metadata. New entries start unverified; a separate verification path can set the flag. This does not encode a portable verifier receipt, task scope, jurisdiction or Identity credential ID.
+The Commons CareCredential v1 record includes holder, credential type, issuer string, issue/expiry times, a mutable verified boolean, and free-form metadata. New entries start unverified; a separate verification path can set the flag. This does not encode a portable verifier receipt, task scope, jurisdiction or Identity credential ID.
 
 The Identity revocation zome uses a string credential ID. Its current check response can report ACTIVE when there is no revocation link and does not return an issuer-signed monotonic status snapshot. The W3C-style Identity credential verifier treats UNKNOWN as a verification error, but it still does not prove the join from a Commons action hash to the exact Identity ID/issuer pair.
 
@@ -34,7 +34,23 @@ The effect boundary allows only an eligible credential plus an independently aut
 7. Test direct zome, bridge, SDK, UI and legacy paths as alternate-route negative controls.
 8. Capture an effect witness proving no protected disclosure or mutation occurs on HOLD/BLOCK.
 
-Do not make local robot/home-device interlocks dependent on a remote DHT query.
+Do not make local robot/home-device interlocks dependent on a remote Holochain query.
+
+## Bitstring Status List interoperability finding
+
+The current Identity VC issuance code constructs a BitstringStatusListEntry with statusListIndex "0" and statusListCredential set to None. The CredentialStatus model permits optional values, so this shape serializes, but it is not a usable W3C status-list pointer: statusListCredential MUST be a URL to a VC whose type includes BitstringStatusListCredential. The statusListIndex MUST be a non-negative base-10 integer string. Zero is valid; the problem is that no list URL is supplied. The optional entry id is not a substitute, and statusListIndex is the only link to the status bit.
+
+The issuance path gives every credential index zero. If these were later attached to the same status-list URI and purpose, they would collide on one bit. The source path also does not establish a status-list VC publisher/index allocator. A separate status-list credential issuer is permitted by W3C and should have its own trust policy.
+
+The status-list VC stores encodedList inside credentialSubject, whose type is BitstringStatusList. The adapter must check that the fetched list ID matches the entry URL, that the requested purpose is present, and that validFrom/validUntil and a local freshness policy are satisfied. Do not assume a signed but old holder-stapled list is current.
+
+Recommended integration:
+1. Add a status-list VC publisher and serialized unique randomized index allocator.
+2. Bind each issued VC to the actual list URL and allocated index.
+3. Publish signed list updates with a defined validity window.
+4. Use a separate trust set for status-list issuers; preserve original credential issuer separately.
+5. Add cross-language vectors for proof verification, GZIP decompression, bit ordering and index extraction.
+6. Until this lifecycle exists, do not advertise W3C Bitstring Status List support from the placeholder. Use a clearly named Mycelix revocation profile or fail strict status-enabled issuance.
 
 ## Benchmark protocol
 
@@ -43,13 +59,16 @@ Keep denominators separate:
 - false admission on hard negatives;
 - false rejection and unnecessary hold on valid positives;
 - stale/unknown revocation acceptance;
-- record/holder/issuer/VC-ID mapping errors;
+- status-list pointer conformance and missing-list rate;
+- duplicate status slot allocation per list URI and purpose;
+- cross-language status-bit decoding agreement;
+- issuer/holder/record/VC-ID mapping errors;
 - scope and jurisdiction mismatch;
 - consent subject/grantee/purpose/resource/data-class mismatch;
 - revocation-to-block delay at each effect boundary;
 - alternate-route bypass rate;
 - unknown outcome fraction;
-- p50/p95/p99 latency, CPU, memory and DHT traffic by consistency mode.
+- p50/p95/p99 latency, CPU, memory and DHT/status-list traffic by consistency mode.
 
 Include positive controls, hard negatives, stale/unknown cases, an allow-all baseline and a deny-all baseline. Freeze hidden held-out combinations and an independent oracle. Do not compare headline percentages across different tasks, threat models, models, infrastructure or evaluators.
 
