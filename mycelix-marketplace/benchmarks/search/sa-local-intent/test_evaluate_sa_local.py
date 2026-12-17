@@ -34,7 +34,7 @@ class SaLocalEvaluatorTests(unittest.TestCase):
         system = report["systems"]["bm25"]
         self.assertEqual(system["query_count"], 2)
         self.assertEqual(system["eligible_hard_constraint_violations"], 1)
-        self.assertEqual(system["unknown_as_pass"], 1)
+        self.assertEqual(system["unknown_claimed_eligible"], 1)
         self.assertEqual(system["eligible_unassessed"], 1)
         self.assertEqual(system["unjudged_returned"], 1)
         self.assertIn("capability_path->capability_path", system["relation_confusion"])
@@ -68,6 +68,18 @@ class SaLocalEvaluatorTests(unittest.TestCase):
     def test_hard_unknown_claimed_eligible_counts_as_violation(self):
         report = evaluate(self.queries, self.qrels, self.run, cutoff=3, recall_cutoff=5)
         self.assertEqual(report["systems"]["bm25"]["eligible_hard_constraint_violation_rate"], 1 / 3)
+
+    def test_human_qrels_override_system_reported_pass(self):
+        run = [dict(row) for row in self.run]
+        run.append({
+            "system": "bm25", "query_id": "sa-001", "doc_id": "wrong-desk",
+            "rank": "4", "relation": "unrelated", "claimed_lane": "eligible",
+            "hard_status": "pass", "config_hash": "smoke", "snapshot_hash": "smoke",
+        })
+        report = evaluate(self.queries, self.qrels, run, cutoff=5, recall_cutoff=5)
+        system = report["systems"]["bm25"]
+        self.assertEqual(system["eligible_hard_constraint_violations"], 2)
+        self.assertEqual(system["hard_status_mismatches"], 1)
 
     def test_run_must_cover_all_queries(self):
         with self.assertRaisesRegex(EvaluationError, "run/query coverage mismatch"):
