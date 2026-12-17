@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/jmp-w3-w4-household-accessibility-input-v0.1.schema.json",
+  "title": "JMP W3/W4 household accessibility and collection-time input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "expected_households",
+    "responses",
+    "survey_round_id",
+    "weight_basis",
+    "survey_design_binding",
+    "source_crosswalk_binding",
+    "source_skip_mapping_binding",
+    "assessment_cutoff",
+    "roster_complete"
+  ],
+  "properties": {
+    "expected_households": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/household"
+      }
+    },
+    "responses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/response"
+      }
+    },
+    "survey_round_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "weight_basis": {
+      "enum": [
+        "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
+        "DIRECT_POPULATION_WEIGHT"
+      ]
+    },
+    "survey_design_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "source_crosswalk_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "source_skip_mapping_binding": {
+      "$ref": "#/$defs/skipMappingBinding"
+    },
+    "assessment_cutoff": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "roster_complete": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "weight_basis": {
+            "const": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_households": {
+            "items": {
+              "required": [
+                "household_weight",
+                "de_jure_household_size"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "weight_basis": {
+            "const": "DIRECT_POPULATION_WEIGHT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_households": {
+            "items": {
+              "required": [
+                "population_weight"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "skipMappingBinding": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "profile_id",
+        "profile_sha256",
+        "w4_max_minutes",
+        "source_code_paths"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "w4_max_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 997
+        },
+        "source_code_paths": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "code",
+              "flow"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[0-9]{2}$"
+              },
+              "flow": {
+                "enum": [
+                  "SKIP_W3_W4_ON_PREMISES",
+                  "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+                  "ASK_W4_ONLY",
+                  "SKIP_W3_W4_TO_W5"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "household": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "household_id",
+        "availability_source_question",
+        "availability_source_code",
+        "source_classification"
+      ],
+      "properties": {
+        "household_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "availability_source_question": {
+          "enum": [
+            "W1",
+            "W2"
+          ]
+        },
+        "availability_source_code": {
+          "type": "string",
+          "pattern": "^[0-9]{2}$"
+        },
+        "source_classification": {
+          "enum": [
+            "IMPROVED",
+            "UNIMPROVED",
+            "SURFACE_WATER",
+            "REVIEW_REQUIRED"
+          ]
+        },
+        "household_weight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "de_jure_household_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "population_weight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "response_id",
+        "household_id",
+        "survey_round_id",
+        "interviewed_at"
+      ],
+      "properties": {
+        "response_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "household_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "survey_round_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "w3_location": {
+          "enum": [
+            "IN_OWN_DWELLING",
+            "IN_OWN_YARD_PLOT",
+            "ELSEWHERE"
+          ]
+        },
+        "w4_response": {
+          "enum": [
+            "MEMBERS_DO_NOT_COLLECT",
+            "DONT_KNOW",
+            "MINUTES",
+            "NOT_ASKED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "w4_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 997
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "w4_response": {
+                "const": "MINUTES"
+              }
+            },
+            "required": [
+              "w4_response"
+            ]
+          },
+          "then": {
+            "required": [
+              "w4_minutes"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "w4_response": {
+                "enum": [
+                  "MEMBERS_DO_NOT_COLLECT",
+                  "DONT_KNOW",
+                  "NOT_ASKED",
+                  "NOT_APPLICABLE"
+                ]
+              }
+            },
+            "required": [
+              "w4_response"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "w4_minutes"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
