@@ -23,11 +23,11 @@ class ProviderFencingCorpusTests(unittest.TestCase):
         actual = hashlib.sha256(FIXTURE_PATH.read_bytes()).hexdigest()
         self.assertEqual(actual, expected)
 
-    def test_exactly_ten_provider_fencing_histories(self) -> None:
-        self.assertEqual(FIXTURE["count"], 10)
-        self.assertEqual(len(FIXTURE["histories"]), 10)
-        self.assertEqual(len({h["id"] for h in FIXTURE["histories"]}), 10)
-        self.assertEqual(ORACLE["history_count"], 10)
+    def test_exactly_eleven_provider_fencing_histories(self) -> None:
+        self.assertEqual(FIXTURE["count"], 11)
+        self.assertEqual(len(FIXTURE["histories"]), 11)
+        self.assertEqual(len({h["id"] for h in FIXTURE["histories"]}), 11)
+        self.assertEqual(ORACLE["history_count"], 11)
 
     def test_independent_oracle_matches_all_histories(self) -> None:
         expected = {row["history_id"]: row for row in ORACLE["rows"]}
@@ -70,8 +70,8 @@ class ProviderFencingCorpusTests(unittest.TestCase):
             ],
         }
         result = check_history(history)
-        self.assertEqual(result["results"], ["NOT_ISSUED"])
-        self.assertIn("E_CAPABILITY_ISSUED_WITHOUT_RESOURCE_ACTIVATION", result["violations"])
+        self.assertEqual(result["results"], ["GENERATION_NOT_ACTIVATED"])
+        self.assertEqual(result["violations"], [])
         self.assertEqual(result["effect_count"], 0)
 
     def test_resource_generation_cannot_move_backwards(self) -> None:
@@ -135,6 +135,29 @@ class ProviderFencingCorpusTests(unittest.TestCase):
         self.assertIn("E_PROVIDER_IDEMPOTENCY_LEDGER_ROLLBACK", result["violations"])
         self.assertIn("E_DUPLICATE_EFFECT_AFTER_IDEMPOTENCY_ROLLBACK", result["violations"])
         self.assertEqual(result["effect_count"], 2)
+
+
+    def test_lost_provider_activation_ack_requires_reconciliation(self) -> None:
+        history = next(h for h in FIXTURE["histories"] if h["id"].startswith("H059"))
+        result = check_history(history)
+        self.assertEqual(result["results"][4], "ACTIVATION_NOT_ACKNOWLEDGED")
+        self.assertEqual(result["results"][5], "FENCED_STALE_GENERATION")
+        self.assertEqual(result["results"][7], "GENERATION_ACTIVATION_ACKNOWLEDGED")
+        self.assertEqual(result["results"][-1], "APPLIED")
+        self.assertEqual(result["effect_count"], 1)
+
+    def test_resource_activation_does_not_implicitly_acknowledge_authority(self) -> None:
+        history = {
+            "id": "MUTATION-RESOURCE-ACTIVATED-ACK-LOST",
+            "events": [
+                {"kind": "request_generation_activation", "owner": "o", "resource": "r", "generation": 1},
+                {"kind": "resource_activate_generation", "owner": "o", "resource": "r", "generation": 1},
+                {"kind": "issue_capability", "capability_id": "c", "owner": "o", "resource": "r", "generation": 1, "operation_id": "op", "fingerprint": "fp"}
+            ]
+        }
+        result = check_history(history)
+        self.assertEqual(result["results"], ["GENERATION_ACTIVATION_REQUESTED", "RESOURCE_GENERATION_ACTIVATED", "ACTIVATION_NOT_ACKNOWLEDGED"])
+        self.assertEqual(result["effect_count"], 0)
 
 
 if __name__ == "__main__":
