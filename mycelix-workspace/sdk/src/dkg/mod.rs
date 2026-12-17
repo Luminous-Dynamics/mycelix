@@ -103,7 +103,7 @@ pub use discovery_engine::{
 pub use independence::{
     assess_independence, EvidenceIndependenceInput, IndependenceAssessment,
     IndependenceDecision, IndependenceError, LineageCoverage, OriginAssertion,
-    OriginVerification, OriginVerifier,
+    OriginVerification, OriginVerifier, UpperBoundStatus, UpperBoundVerification,
 };
 pub use phi_integration::{
     apply_consciousness_to_confidence, apply_phi_to_confidence, coherence_allows_operation,
