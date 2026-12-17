@@ -53,6 +53,7 @@ class PartialOrderTraceTests(unittest.TestCase):
     def test_samples_ordered_by_sample_time_not_owner_sequence(self):
         r=replay(self.base); self.assertEqual(r["sample_newest_by_sample_time"],"fixture:sample:newer-001")
         self.assertEqual(r["sample_newest_by_owner_sequence"],"fixture:sample:delayed-older-001")
+    def test_operation_effect_is_not_proven_by_provider_report(self): self.assertEqual(replay(self.base)["effect_state"],"provider_reported_only_or_unknown_effect")
     def test_outcome_not_causal(self): self.assertIn("causality_not_established",replay(self.base)["outcome_state"])
     def test_remedy_order_not_completion(self): self.assertEqual(replay(self.base)["remedy_state"],"order_recorded_completion_not_established")
     def test_consultation_promotion_invalid(self):
