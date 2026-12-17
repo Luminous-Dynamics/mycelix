@@ -506,6 +506,8 @@ def evaluate_jmp_w3_w4_household_accessibility(
     if not roster_complete or len(frame_by_id) != len(frame):
         result["status"] = "INDETERMINATE"
         result["input_errors"].append("incomplete expected household roster prevents complete population claim")
-    else:
+    elif unknown_w3_weight > 0 or w4_unknown_weight > 0:
         result["status"] = "MEASURED_WITH_QUESTION_LEVEL_MISSINGNESS"
+    else:
+        result["status"] = "MEASURED"
     return result
