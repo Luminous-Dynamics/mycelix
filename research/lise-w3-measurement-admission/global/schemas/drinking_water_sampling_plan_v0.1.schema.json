@@ -292,7 +292,8 @@
         "planned_window",
         "required_method_profile_id",
         "required_sample_count",
-        "population_scope_ref"
+        "population_scope_ref",
+        "required_qc_types"
       ],
       "properties": {
         "slot_id": {
@@ -339,6 +340,21 @@
             "string",
             "null"
           ]
+        },
+        "required_qc_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "FIELD_BLANK",
+              "TRIP_BLANK",
+              "DUPLICATE",
+              "MATRIX_SPIKE",
+              "LAB_CONTROL",
+              "REFERENCE_MATERIAL",
+              "OTHER"
+            ]
+          }
         }
       }
     },
