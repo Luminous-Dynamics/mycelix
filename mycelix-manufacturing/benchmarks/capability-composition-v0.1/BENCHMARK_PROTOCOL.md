@@ -31,7 +31,7 @@ Those components are deliberately separate. This benchmark tests whether their *
 
 ## Included fixture corpus
 
-The frozen 20-case corpus covers:
+The frozen 24-case corpus covers:
 
 - valid cross-owner composition;
 - wrong site and scope;
