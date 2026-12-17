@@ -26,6 +26,10 @@ Freeze the expected household-connection roster, incident roster, sample-point r
 
 The machine-readable profile also includes four separate aggregate KPI targets from cl.16(8): NRW 20–30%; water losses 10–20%; ILI 2–4; and per-capita usage 120–180 L/capita/day. These are maintained as separate indicators with distinct denominators and methods. The profile does not implement them as a household-level pass/fail evaluator: each depends on complete IWA components, system/period comparability, ILI input data or qualified population estimates. Missing components remain indeterminate. Preserve physical/real losses, apparent/commercial losses, unbilled authorised use and NRW as distinct quantities.
 
+### Progressive efficiency KPI target bands — clause 16(8)
+
+The profile includes four aggregate bands: NRW 20–30%; water losses 10–20%; ILI 2–4; and per-capita usage 120–180 L/capita/day. These are separate KPIs with different methods and denominators, not components of a single score. Use the applicable IWA water-balance method; preserve real/physical losses, apparent/commercial losses, unbilled authorised consumption and NRW distinctly. ILI requires its specific unavoidable-real-loss calculation and system inputs. Per-capita use requires a versioned population denominator and definition of authorized consumption. Missing components or incompatible periods remain indeterminate. The Gazette describes progressive measurement/reduction and maintenance to the target bands; do not infer household service from an aggregate KPI.
+
 ## Evaluator claim boundary
 
 The reference implementation in the W3 harness implements only two generic building blocks: per-subject minimum thresholds (volume / flow) and elapsed-time cohort thresholds (leak repair / burst isolation). It retains missing, duplicate and unexpected records in the result and refuses a pass where the expected roster is incomplete or inconsistent.
