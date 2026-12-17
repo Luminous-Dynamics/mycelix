@@ -1,0 +1,262 @@
+{
+  "schema_version": "0.1.0",
+  "core_id": "GLOBAL-WATER-SERVICE-ASSURANCE-CORE",
+  "status": "research_vocabulary_not_normative",
+  "intent": "Define globally portable service and evidence semantics without setting universal numeric or legal thresholds.",
+  "principles": [
+    "Global concepts are separate from jurisdiction-specific thresholds and legal applicability.",
+    "No single composite score may allow efficiency gains to compensate for critical user-service failures.",
+    "Every claim retains its subject, modality, geography, valid time, observed time, denominator, coverage and uncertainty.",
+    "Missing or unobservable evidence is not automatically a service pass or fail.",
+    "Network-level observations do not prove household-level service."
+  ],
+  "dimensions": [
+    {
+      "id": "accessibility",
+      "definition": "Physical and practical ability to reach and use the relevant source or delivery point.",
+      "threshold_policy": "contextual_or_jurisdictional",
+      "subconcepts": [
+        "on_premises",
+        "collection_time",
+        "queue_time",
+        "walking_distance",
+        "disability_access",
+        "personal_safety"
+      ]
+    },
+    {
+      "id": "availability",
+      "definition": "Whether the service is available when the person or household needs it.",
+      "threshold_policy": "contextual_or_jurisdictional",
+      "subconcepts": [
+        "available_when_needed",
+        "scheduled_window",
+        "actual_supply_window",
+        "availability_fraction"
+      ]
+    },
+    {
+      "id": "continuity",
+      "definition": "Temporal continuity and reliability of service at the claimed service boundary.",
+      "threshold_policy": "contextual_or_jurisdictional",
+      "subconcepts": [
+        "outage_count",
+        "outage_duration",
+        "recurrence",
+        "predictability",
+        "restoration_time"
+      ]
+    },
+    {
+      "id": "quantity_sufficiency",
+      "definition": "Volume or flow delivered or collected for an identified population and period, with intended purpose and measurement boundary.",
+      "threshold_policy": "jurisdictional_or_contextual",
+      "subconcepts": [
+        "litres_per_person_day",
+        "household_period_volume",
+        "flow_rate",
+        "delivery_volume",
+        "demand_coverage"
+      ]
+    },
+    {
+      "id": "safety_quality",
+      "definition": "Health-related and other specified quality characteristics, supported by risk, sampling and laboratory evidence.",
+      "threshold_policy": "health_guidance_plus_jurisdictional_standard",
+      "subconcepts": [
+        "microbial_hazard",
+        "chemical_hazard",
+        "radiological_hazard",
+        "acceptability_parameter",
+        "water_safety_plan",
+        "surveillance"
+      ]
+    },
+    {
+      "id": "acceptability",
+      "definition": "User-relevant taste, odour, appearance, cultural and other acceptability characteristics; not a substitute for safety.",
+      "threshold_policy": "contextual_or_jurisdictional",
+      "subconcepts": [
+        "taste",
+        "odour",
+        "appearance",
+        "user_experience"
+      ]
+    },
+    {
+      "id": "affordability",
+      "definition": "Total household burden of obtaining and using the service relative to a declared income or expenditure basis.",
+      "threshold_policy": "jurisdictional_or_contextual",
+      "subconcepts": [
+        "tariff",
+        "connection_charge",
+        "vendor_cost",
+        "treatment_cost",
+        "storage_cost",
+        "collection_time_cost",
+        "payment_burden"
+      ]
+    },
+    {
+      "id": "equity_distribution",
+      "definition": "Distribution of service outcomes and burdens across declared population subgroups and the least-served tail.",
+      "threshold_policy": "disaggregated_reporting_required",
+      "subconcepts": [
+        "rural_urban",
+        "income",
+        "tenure",
+        "gendered_collection_burden",
+        "disability",
+        "age",
+        "displacement",
+        "worst_decile"
+      ]
+    },
+    {
+      "id": "resilience_recovery",
+      "definition": "Capacity to sustain or restore safe service under shocks and disruptions.",
+      "threshold_policy": "contextual_or_jurisdictional",
+      "subconcepts": [
+        "shock_exposure",
+        "contingency_supply",
+        "service_loss",
+        "recovery_time",
+        "recovery_quality"
+      ]
+    },
+    {
+      "id": "remedy_accountability",
+      "definition": "Ability to report, contest and obtain a response and remedy for service failure.",
+      "threshold_policy": "jurisdictional_or_contextual",
+      "subconcepts": [
+        "complaint_access",
+        "acknowledgement",
+        "action",
+        "appeal",
+        "remedy",
+        "verified_restoration"
+      ]
+    },
+    {
+      "id": "environmental_sustainability",
+      "definition": "Effects of service provision on sources, ecosystems, energy, abstraction and wastewater return.",
+      "threshold_policy": "environmental_and_jurisdictional",
+      "subconcepts": [
+        "abstraction",
+        "source_stress",
+        "real_losses",
+        "apparent_losses",
+        "energy_intensity",
+        "wastewater_treatment",
+        "ecological_effect"
+      ]
+    }
+  ],
+  "modalities": [
+    "continuous_piped_household",
+    "intermittent_piped_household",
+    "shared_tap_or_standpipe",
+    "borehole_or_tubewell",
+    "protected_well_or_spring",
+    "rainwater_harvesting",
+    "delivered_vendor_or_tanker",
+    "packaged_water",
+    "household_on_site",
+    "community_managed_small_supply",
+    "emergency_temporary_supply",
+    "seasonal_or_mixed_source"
+  ],
+  "evidence_classes": [
+    "household_survey_or_census",
+    "provider_administrative_record",
+    "manual_service_or_delivery_log",
+    "operational_telemetry_or_meter",
+    "field_inspection_or_sanitary_inspection",
+    "laboratory_analysis",
+    "independent_audit_or_assurance"
+  ],
+  "assurance_tiers": [
+    {
+      "id": "E0",
+      "name": "declared",
+      "claim_ceiling": "Attributed self-report only."
+    },
+    {
+      "id": "E1",
+      "name": "structured",
+      "claim_ceiling": "Structured survey, administrative export, manual log or inspection with scope and coverage documented."
+    },
+    {
+      "id": "E2",
+      "name": "instrumented",
+      "claim_ceiling": "Instrument or laboratory measurement with method, quality controls, calibration/QC and coverage."
+    },
+    {
+      "id": "E3",
+      "name": "corroborated",
+      "claim_ceiling": "Independent cross-source reconciliation or field verification with dependencies disclosed."
+    },
+    {
+      "id": "E4",
+      "name": "independently_assured",
+      "claim_ceiling": "Scoped independent audit against a published replicable protocol; not absolute proof of truth."
+    }
+  ],
+  "claim_states": [
+    "REPORTED",
+    "MEASURED",
+    "CORROBORATED",
+    "INDEPENDENTLY_ASSURED",
+    "UNSUPPORTED",
+    "INDETERMINATE",
+    "CONTESTED",
+    "BLOCKED"
+  ],
+  "temporal_fields": {
+    "valid_time": "When the service condition, observation or event was true in the world.",
+    "observed_time": "When the source recorded or transmitted the observation.",
+    "profile_effective_time": "When a legal or policy obligation applies.",
+    "evaluation_cutoff": "The as-of boundary used to prevent future evidence from rewriting past assessments."
+  },
+  "jurisdiction_profile_binding": [
+    "profile_id",
+    "profile_version",
+    "source_digest",
+    "issuer",
+    "jurisdiction",
+    "provider_or_service_class",
+    "applicability_predicate",
+    "obligation_id",
+    "effective_from",
+    "effective_to_or_null",
+    "threshold_and_unit_or_null",
+    "denominator_definition",
+    "evidence_requirements",
+    "interpretation_status"
+  ],
+  "non_equivalence_rules": [
+    "JMP household safely-managed status is not interchangeable with utility distribution-network continuity.",
+    "WHO GDWQ risk-management guidance is not itself a complete national legal profile.",
+    "ISO 24510/24512 performance-indicator frameworks do not supply universal legal thresholds.",
+    "IBNET operational and financial indicators do not establish household-level safety or sufficiency.",
+    "IWA water-balance and NRW measures do not establish equity, affordability or safe water at point of use.",
+    "A reported repair or closed work order is not independent confirmation of physical repair or restored household service."
+  ],
+  "benchmark_holdouts": [
+    "leave_one_provider_out",
+    "leave_one_jurisdiction_out",
+    "forward_in_time",
+    "leave_one_service_modality_out",
+    "leave_one_source_system_or_lab_out",
+    "subgroup_and_geography_holdout"
+  ],
+  "global_framework_crosswalk": {
+    "WHO_UNICEF_JMP_SDG_6_1_1": "global_household_service_comparability",
+    "WHO_GDWQ_2026": "health_risk_and_water_quality_management",
+    "ISO_24510_2024": "user_needs_and_service_assessment",
+    "ISO_24512_2024": "utility_management_and_service_assessment",
+    "World_Bank_IBNET": "utility_operational_and_financial_benchmarking",
+    "IWA_Water_Balance": "operational_water_accounting_and_loss_analysis",
+    "jurisdiction_profiles": "local_legal_and_regulatory_obligations"
+  }
+}
