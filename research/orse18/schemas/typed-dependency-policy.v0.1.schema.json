@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/orse18/schemas/typed-dependency-policy-v0.1.schema.json",
+  "title": "ORSE-18 Claim-Specific Dependency Policy v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "claim_profile_id",
+    "claim_class",
+    "required_failure_modes",
+    "minimum_independent_origins",
+    "evaluation_time"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "claim_profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_class": {
+      "type": "string",
+      "minLength": 1
+    },
+    "required_failure_modes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "measurement_value",
+          "calibration",
+          "transformation",
+          "common_cause",
+          "timebase",
+          "integrity",
+          "availability",
+          "custody"
+        ]
+      }
+    },
+    "minimum_independent_origins": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "evaluation_time": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}
