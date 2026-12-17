@@ -164,7 +164,7 @@ Minsky Ponzi-finance candidate != criminal Ponzi fraud
 borrower-level candidate != country/system/global classification
 ```
 
-The kernel's 26 authored unit tests are synthetic software tests, not the full evaluator-hidden 20-case oracle or empirical validation. Its exact-head package workflow is still in progress at capture. No output from it may be promoted into a country or global label without qualified source observations, a subject-appropriate profile, independent aggregation and held-out validation.
+The kernel's 28 authored unit tests are synthetic software tests, not the full evaluator-hidden 20-case oracle or empirical validation. Exact-head run 50026438936 failed before formatting because the root workspace glob included an examples-only directory without Cargo.toml; the PR now excludes that directory, and corrected-head run 50027757248 is queued. No compile/test pass is claimed yet. No output from it may be promoted into a country or global label without qualified source observations, a subject-appropriate profile, independent aggregation and held-out validation.
 
 ## 9. Claim ceiling
 
