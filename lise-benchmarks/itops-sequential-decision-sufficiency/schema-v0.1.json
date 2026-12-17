@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/itops-sequential-decision-sufficiency-v0.1.json",
+  "title": "ITOPS sequential decision-sufficiency adapter v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "suite_id",
+    "schema_version",
+    "contract",
+    "visibility",
+    "owners",
+    "oracle_reference",
+    "semantic_boundary",
+    "cases"
+  ],
+  "properties": {
+    "suite_id": {
+      "const": "itops-sequential-decision-sufficiency"
+    },
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "contract": {
+      "const": "ITOPS-EVIDENCE-ADAPT-SEQUENTIAL-001"
+    },
+    "visibility": {
+      "const": "PUBLIC_SYNTHETIC_EVALUATOR_REFERENCE"
+    },
+    "owners": {
+      "type": "object",
+      "minProperties": 7,
+      "additionalProperties": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "oracle_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "pull_request",
+        "branch",
+        "commit_sha",
+        "path",
+        "blob_sha",
+        "api_mode"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Luminous-Dynamics/symthaea"
+        },
+        "pull_request": {
+          "const": 13571
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "path": {
+          "const": "research/decision-predictability-benchmark/src/sequential.rs"
+        },
+        "blob_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "api_mode": {
+          "const": "PRIOR_FREE_FINITE_HORIZON_ROBUST"
+        }
+      }
+    },
+    "semantic_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_view_only",
+        "evaluator_oracle_hidden",
+        "owner_resolution_is_synthetic_standin",
+        "no_probe_execution",
+        "no_authority_grant"
+      ],
+      "properties": {
+        "candidate_view_only": {
+          "const": true
+        },
+        "evaluator_oracle_hidden": {
+          "const": true
+        },
+        "owner_resolution_is_synthetic_standin": {
+          "const": true
+        },
+        "no_probe_execution": {
+          "const": true
+        },
+        "no_authority_grant": {
+          "const": true
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "case_id",
+          "family",
+          "expected"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "family": {
+            "enum": [
+              "non_myopic_branch_unlock",
+              "decision_invariant_ambiguity",
+              "no_admissible_evidence",
+              "deadline_and_component_budget"
+            ]
+          },
+          "expected": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

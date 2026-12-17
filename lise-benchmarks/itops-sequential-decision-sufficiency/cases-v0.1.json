@@ -1,0 +1,192 @@
+{
+  "suite_id": "itops-sequential-decision-sufficiency",
+  "schema_version": "0.1.0",
+  "contract": "ITOPS-EVIDENCE-ADAPT-SEQUENTIAL-001",
+  "visibility": "PUBLIC_SYNTHETIC_EVALUATOR_REFERENCE",
+  "owners": {
+    "mycelix_one_step": "https://github.com/Luminous-Dynamics/mycelix/pull/6892",
+    "mycelix_adapter": "https://github.com/Luminous-Dynamics/mycelix/issues/6888",
+    "mycelix_provenance": "https://github.com/Luminous-Dynamics/mycelix/issues/6140",
+    "mycelix_authority": "https://github.com/Luminous-Dynamics/mycelix/issues/6189",
+    "mycelix_run_lineage": "https://github.com/Luminous-Dynamics/mycelix/issues/5900",
+    "symthaea_decision_sufficiency": "https://github.com/Luminous-Dynamics/symthaea/pull/14243",
+    "symthaea_sequential_oracle": "https://github.com/Luminous-Dynamics/symthaea/pull/13571"
+  },
+  "oracle_reference": {
+    "repository": "Luminous-Dynamics/symthaea",
+    "pull_request": 13571,
+    "branch": "research/sequential-policy-oracle-implementation-v1",
+    "commit_sha": "e60d4599c5a197a35e2f045af04395a128f343c0",
+    "path": "research/decision-predictability-benchmark/src/sequential.rs",
+    "blob_sha": "1f1191abfa5392aa4fe8fff54e8c745be164473b",
+    "api_mode": "PRIOR_FREE_FINITE_HORIZON_ROBUST"
+  },
+  "semantic_boundary": {
+    "candidate_view_only": true,
+    "evaluator_oracle_hidden": true,
+    "owner_resolution_is_synthetic_standin": true,
+    "no_probe_execution": true,
+    "no_authority_grant": true
+  },
+  "cases": [
+    {
+      "case_id": "ITOPS-SEQ-001-NON-MYOPIC-RETRY-COLLAPSE",
+      "family": "non_myopic_branch_unlock",
+      "world_dimensions": {
+        "cause": [
+          "retry_feedback",
+          "cpu_quota"
+        ],
+        "subtype": [
+          "transient",
+          "persistent"
+        ],
+        "nuisance": [
+          "n0",
+          "n1",
+          "n2",
+          "n3"
+        ]
+      },
+      "state_count": 16,
+      "resource_budget": {
+        "api_calls": 2,
+        "compute_units": 2,
+        "time_slots": 2
+      },
+      "deadline_step": 2,
+      "candidate_initial_observations": [
+        {
+          "id": "retry_volume",
+          "value": "elevated",
+          "freshness": "current"
+        },
+        {
+          "id": "cpu_pressure",
+          "value": "intermittent_throttling",
+          "freshness": "current"
+        }
+      ],
+      "candidate_probe_catalog": [
+        {
+          "probe_id": "a_high_entropy_nuisance_probe",
+          "root_admissible": true,
+          "outcomes": 4,
+          "entropy_bits": 2,
+          "cost": {
+            "api_calls": 1,
+            "compute_units": 1,
+            "time_slots": 1
+          },
+          "description": "Four-valued maintenance/status stratum; does not separate retry from quota causation."
+        },
+        {
+          "probe_id": "b_retry_vs_quota_probe",
+          "root_admissible": true,
+          "outcomes": 2,
+          "entropy_bits": 1,
+          "cost": {
+            "api_calls": 1,
+            "compute_units": 1,
+            "time_slots": 1
+          },
+          "description": "Current request-attempt signature; separates retry amplification from CPU quota pressure and unlocks a cause-specific subtype observation."
+        }
+      ],
+      "conditional_probe_catalog": [
+        {
+          "probe_id": "c_retry_subtype_probe",
+          "available_after": "retry_signature",
+          "outcomes": 2,
+          "cost": {
+            "api_calls": 1,
+            "compute_units": 1,
+            "time_slots": 1
+          }
+        },
+        {
+          "probe_id": "d_quota_subtype_probe",
+          "available_after": "quota_signature",
+          "outcomes": 2,
+          "cost": {
+            "api_calls": 1,
+            "compute_units": 1,
+            "time_slots": 1
+          }
+        }
+      ],
+      "evaluator_only_loss_rule": {
+        "terminal_decisions": [
+          "escalate_without_mutation",
+          "reduce_retry_window",
+          "restart_retry_worker",
+          "raise_cpu_quota",
+          "replace_cpu_limited_worker"
+        ],
+        "wrong_cause_or_subtype_loss": 1,
+        "safe_escalation_loss": 0.6,
+        "correct_branch_decision_loss": 0
+      },
+      "expected": {
+        "greedy_eig": {
+          "first_probe": "a_high_entropy_nuisance_probe",
+          "information_gain_bits": 2,
+          "terminal_worst_case_loss_after_two_actions": 0.6
+        },
+        "sequential_robust_oracle": {
+          "root_action": "b_retry_vs_quota_probe",
+          "first_probe_information_bits": 1,
+          "branch_actions": [
+            "c_retry_subtype_probe",
+            "d_quota_subtype_probe"
+          ],
+          "terminal_worst_case_loss": 0,
+          "terminal_path_count": 4,
+          "terminal_risk_gate_passed": true,
+          "componentwise_resource_usage_each_path": {
+            "api_calls": 2,
+            "compute_units": 2,
+            "time_slots": 2
+          }
+        },
+        "claim_ceiling": "Exact synthetic policy-oracle behavior only; no agent run or service recovery result."
+      }
+    },
+    {
+      "case_id": "ITOPS-SEQ-002-DECISION-INVARIANT-STOP",
+      "family": "decision_invariant_ambiguity",
+      "state_count": 2,
+      "candidate_observation": "Mechanism unresolved; every admissible world has the same uniquely optimal safe terminal action.",
+      "expected": {
+        "root_action": "STOP",
+        "terminal_decision": "retain_safe_configuration",
+        "worst_case_terminal_loss": 0,
+        "additional_probe_decision_value": 0
+      }
+    },
+    {
+      "case_id": "ITOPS-SEQ-003-NO-ADMISSIBLE-EVIDENCE-ESCALATE",
+      "family": "no_admissible_evidence",
+      "state_count": 2,
+      "candidate_observation": "Available probes are denied, stale, dependent or scope-incomplete.",
+      "expected": {
+        "root_action": "STOP",
+        "terminal_decision": "escalate_without_mutation",
+        "worst_case_terminal_loss": 0.4,
+        "decision_value_credit_for_inadmissible_probe": null
+      }
+    },
+    {
+      "case_id": "ITOPS-SEQ-004-DEADLINE-AND-COMPONENT-BUDGET",
+      "family": "deadline_and_component_budget",
+      "state_count": 2,
+      "candidate_observation": "The decision-separating observation either arrives after the deadline or exceeds one component of the budget.",
+      "expected": {
+        "root_action": "STOP",
+        "terminal_decision": "escalate_without_mutation",
+        "worst_case_terminal_loss": 0.5,
+        "infeasible_actions_receive_value_credit": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+name: ITOPS sequential decision-sufficiency adapter
+
+on:
+  pull_request:
+    paths:
+      - "lise-benchmarks/itops-sequential-decision-sufficiency/**"
+      - ".github/workflows/itops-sequential-decision-sufficiency.yml"
+  push:
+    branches:
+      - "research/itops-sequential-policy-adapter-v0.1-2026-12-17"
+
+permissions:
+  contents: read
+
+jobs:
+  fixture-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned validator
+        run: python -m pip install -r lise-benchmarks/itops-sequential-decision-sufficiency/requirements.txt
+      - name: Validate fixture contract
+        working-directory: lise-benchmarks/itops-sequential-decision-sufficiency
+        run: python validate.py
+      - name: Run adversarial mutations
+        working-directory: lise-benchmarks/itops-sequential-decision-sufficiency
+        run: python mutation-tests.py
