@@ -233,6 +233,7 @@ def decision(case: dict[str, Any]) -> str:
         grant["organization_id"] == request["organization_id"]
         and proof["organization_id"] == request["organization_id"]
         and proof["issuer_key_id"] == organization["control_key_id"]
+        and grant["signature_signer_key_id"] == proof["issuer_key_id"]
         and proof["control_policy_id"] == organization["control_policy_id"]
         and proof["control_policy_revision"]
         == organization["control_policy_revision"]
@@ -339,8 +340,8 @@ def require(name: str, actual: str, expected: str) -> None:
 
 
 def run_oracle(cases: list[dict[str, Any]]) -> int:
-    if len(cases) != 26:
-        raise AssertionError(f"expected 26 frozen cases, got {len(cases)}")
+    if len(cases) != 27:
+        raise AssertionError(f"expected 27 frozen cases, got {len(cases)}")
     seen: set[str] = set()
     for item in cases:
         case_id = item["case_id"]
@@ -366,6 +367,10 @@ def run_oracle(cases: list[dict[str, Any]]) -> int:
     mutated = deepcopy(by_id["OA-01"])
     mutated["grant"]["issuer_control_proof"]["control_policy_revision"] = "r0"
     require("issuer policy drift", decision(mutated), "denied")
+
+    mutated = deepcopy(by_id["OA-01"])
+    mutated["grant"]["signature_signer_key_id"] = "did:key:unbound"
+    require("grant signature signer mismatch", decision(mutated), "denied")
 
     mutated = deepcopy(by_id["OA-17"])
     mutated["delegation"]["delegator_key_id"] = "did:key:wrong"
