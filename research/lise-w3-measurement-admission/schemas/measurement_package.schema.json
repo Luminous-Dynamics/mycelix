@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:luminous-dynamics:ipb-s15-w3-measurement-package-v0.1",
+  "$id": "urn:luminous-dynamics:ipb-s15-w3-measurement-package-v0.3",
   "title": "S15 W3 Measurement Package Structural Admission Candidate",
   "description": "Structural schema only. A valid package is not W3-admitted and does not prove physical truth or source independence.",
   "type": "object",
@@ -13,7 +13,8 @@
     "instruments",
     "coverage",
     "dependencies",
-    "owner_review_status"
+    "owner_review_status",
+    "obligation_binding"
   ],
   "properties": {
     "case_id": {
@@ -277,6 +278,50 @@
           "items": {
             "type": "string"
           }
+        }
+      }
+    },
+    "obligation_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_sha256",
+        "obligation_id",
+        "scope_level"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "obligation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope_level": {
+          "enum": [
+            "HOUSEHOLD_CONNECTION",
+            "INCIDENT",
+            "MEASUREMENT_POINT",
+            "ZONE",
+            "WSA",
+            "CITY",
+            "SYSTEM",
+            "SUPPLY_POINT",
+            "POPULATION",
+            "LAB_SAMPLE",
+            "ASSET",
+            "APPLICATION",
+            "SETTLEMENT",
+            "WSP",
+            "PROGRAMME",
+            "REGULATORY_SUBMISSION"
+          ]
         }
       }
     }
