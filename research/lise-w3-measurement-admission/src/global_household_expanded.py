@@ -328,6 +328,9 @@ def evaluate_jmp_expanded_household_water(
     xw9_module_not_applicable_weight = 0.0
     xw9_no_tank_weight = 0.0
     xw9_unknown_eligibility_weight = 0.0
+    xw9_dont_know_tank_weight = 0.0
+    xw9_not_asked_tank_weight = 0.0
+    xw9_no_response_tank_weight = 0.0
     xw9_review_required_weight = 0.0
     xw6_unknown_eligibility_weight = 0.0
     xw8_not_asked_weight = 0.0
@@ -423,7 +426,7 @@ def evaluate_jmp_expanded_household_water(
         tank = row.get("xw9_has_large_tank") if row is not None else None
         xw9_applicability = household["xw9_applicability"]
         if xw9_applicability == "NOT_APPLICABLE":
-            if any(value is not None for value in (
+            if any(value not in (None, "NOT_APPLICABLE") for value in (
                 row.get("xw9_has_large_tank") if row else None,
                 row.get("xw9_capacity_litres") if row else None,
                 row.get("xw9_fill_count") if row else None,
@@ -434,7 +437,7 @@ def evaluate_jmp_expanded_household_water(
             xw9_module_not_applicable_weight += weight
             continue
         if xw9_applicability == "REVIEW_REQUIRED":
-            if any(value is not None for value in (
+            if any(value not in (None, "NOT_APPLICABLE") for value in (
                 row.get("xw9_has_large_tank") if row else None,
                 row.get("xw9_capacity_litres") if row else None,
                 row.get("xw9_fill_count") if row else None,
@@ -493,6 +496,12 @@ def evaluate_jmp_expanded_household_water(
                 result["invalid_record_refs"].append(f"response:{household_id}:xw9_detail_given_with_unknown_tank_presence")
                 continue
             xw9_unknown_eligibility_weight += weight
+            if tank == "DONT_KNOW":
+                xw9_dont_know_tank_weight += weight
+            elif tank == "NOT_ASKED":
+                xw9_not_asked_tank_weight += weight
+            else:
+                xw9_no_response_tank_weight += weight
 
     if result["invalid_record_refs"]:
         result["status"] = "BLOCKED"
@@ -601,6 +610,9 @@ def evaluate_jmp_expanded_household_water(
         "no_large_tank_weight": xw9_no_tank_weight,
         "review_required_applicability_weight": xw9_review_required_weight,
         "unknown_tank_eligibility_weight": xw9_unknown_eligibility_weight,
+        "dont_know_tank_presence_weight": xw9_dont_know_tank_weight,
+        "not_asked_tank_presence_weight": xw9_not_asked_tank_weight,
+        "no_response_tank_presence_weight": xw9_no_response_tank_weight,
         "storage_reference_period": storage_reference_period,
         "question": "large household water storage tank and storage sufficiency",
     }
