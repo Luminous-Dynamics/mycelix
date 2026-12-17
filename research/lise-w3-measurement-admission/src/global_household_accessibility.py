@@ -185,7 +185,7 @@ def evaluate_jmp_w3_w4_household_accessibility(
     if not source_paths:
         result["input_errors"].append("source_skip_mapping_binding.source_code_paths must not be empty")
     w4_max = source_skip_mapping_binding.get("w4_max_minutes") if isinstance(source_skip_mapping_binding, dict) else None
-    if type(w4_max) is not int or not (1 <= w4_max <= 997):
+    if type(w4_max) is not int or not (1 <= w4_max <= 999):
         result["input_errors"].append("source_skip_mapping_binding.w4_max_minutes must be 1..997")
     if result["input_errors"]:
         return result
@@ -406,7 +406,7 @@ def evaluate_jmp_w3_w4_household_accessibility(
             result["invalid_record_refs"].append(f"response:{household_id}:invalid_W4_response_state")
             continue
         if w4_state == "MINUTES":
-            if type(w4_minutes) is not int or not (1 <= w4_minutes <= source_skip_mapping_binding["w4_max_minutes"]):
+            if type(w4_minutes) is not int or not (1 <= w4_minutes <= source_skip_mapping_binding["w4_max_minutes"]) or w4_minutes == 998:
                 result["invalid_record_refs"].append(f"response:{household_id}:invalid_W4_minutes")
                 continue
             w4_known_minutes_weight += weight
