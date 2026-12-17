@@ -31,7 +31,7 @@ FLOW = {
 SKIP_BINDING = {
     "profile_id": "JMP-W3-W4-MAP-v1",
     "profile_sha256": "c" * 64,
-    "w4_max_minutes": 997,
+    "w4_max_minutes": 999,
     "source_code_paths": [
         {"code": code, "flow": flow} for code, flow in FLOW.items()
     ],
@@ -185,7 +185,7 @@ class GlobalHouseholdAccessibilityTests(unittest.TestCase):
         self.assertEqual(result["w4"]["unit"], "MINUTES_PER_SINGLE_ROUND_TRIP_INCLUDING_QUEUE")
 
     def test_invalid_w4_minute_values_block(self):
-        for value in (0, 998, 999, 1000, -1, 2.5, True, "25"):
+        for value in (0, 998, 1000, -1, 2.5, True, "25"):
             with self.subTest(minutes=repr(value)):
                 result = evaluate(rows=[response("h1", w3="ELSEWHERE", w4="MINUTES", minutes=value)])
                 self.assertEqual(result["status"], "BLOCKED")
@@ -261,6 +261,11 @@ class GlobalHouseholdAccessibilityTests(unittest.TestCase):
         self.assertAlmostEqual(result["on_premises"]["lower_bound_population_share"],0.5)
         self.assertAlmostEqual(result["on_premises"]["upper_bound_population_share"],0.5)
 
+
+    def test_w4_999_minutes_is_allowed_by_three_digit_field_profile(self):
+        result = evaluate(rows=[response("h1", w3="ELSEWHERE", w4="MINUTES", minutes=999)])
+        self.assertEqual(result["status"], "MEASURED_WITH_QUESTION_LEVEL_MISSINGNESS")
+        self.assertEqual(result["w4"]["weighted_mean_round_trip_minutes_lower_bound"], 999.0)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
