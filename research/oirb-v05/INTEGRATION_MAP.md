@@ -16,6 +16,7 @@ The legacy confidence calculation remains unchanged. The Knowledge README and SD
 - Implement a production `OriginVerifier` adapter using authenticated source records and canonical lineage references.
 - Define an origin graph that distinguishes publisher, evidence author, underlying dataset, measurement, transformation, syndication and derivative artifact.
 - Bind verifier authority and revocation to existing identity/author-binding rules.
+- Implement `verify_upper_bound` so the cap proof is authenticated against the exact claim digest, numeric cap, evidence reference and lineage-coverage declaration; unverified or invalid bounds must remain non-operative.
 - Add coordinator integration as an explicit second-stage gate; do not silently replace `get_truth` semantics.
 - Add multi-agent sweettests for shared source, reposts, independent sources, revoked proofs, partial ancestry and conflicting origin assertions.
 
