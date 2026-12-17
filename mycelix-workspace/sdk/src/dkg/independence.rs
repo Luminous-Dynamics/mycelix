@@ -6,11 +6,11 @@
 //! This module is deliberately orthogonal to the legacy weighted confidence
 //! score. Attestation volume, reputation, source-domain heuristics and a
 //! consciousness/coherence multiplier are not substitutes for evidence
-//! lineage or independent-origin verification.
+//! lineage, independent-origin verification or evidence-polarity assessment.
 //!
 //! A verifier adapter must bind each evidence assertion to the exact target
 //! claim digest, authenticate origin and upper-bound proofs, resolve aliases
-//! and reposts to canonical origins, and reject unresolved lineage. This module
+//! and reposts to canonical origins, and classify the relation to the exact proposition as supporting, refuting, mixed, contextual or unclear. Only supporting origins count toward the support lower bound; counterevidence remains separately visible. This module
 //! does not itself perform cryptographic verification or establish that a
 //! source's content is true.
 //!
@@ -20,9 +20,10 @@
 //! lineage verifier.
 //!
 //! The independence threshold is a policy parameter, not a universal truth
-//! criterion. Even a sufficient result means only that the requested number
-//! of distinct origins has been verified under the supplied verifier's
-//! contract; it does not prove proposition truth.
+//! criterion. Even a sufficient result means only that the requested number of distinct
+//! supporting origins has been verified under the supplied verifier's
+//! contract. Refuting, mixed and contextual origins remain separately visible;
+//! the support count does not prove proposition truth or resolve conflict.
 
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
