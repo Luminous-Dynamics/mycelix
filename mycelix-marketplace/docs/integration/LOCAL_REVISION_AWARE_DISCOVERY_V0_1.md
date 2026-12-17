@@ -22,14 +22,16 @@ A search query may cause a conflict group to appear when one head matches, but t
 
 ## Query behavior
 
-- Multi-term, case-insensitive AND matching over pre-normalized listing title, description and category label.
-- The immutable index precomputes normalized text and title once when the snapshot changes; each query filters/sorts indexed references and clones only the returned view models.
+- Multi-term, case-insensitive AND matching over pre-tokenized listing title, description and category label.
+- Default ordering is a deterministic BM25 lexical baseline with a 2× title-field weight; recent-update and title A–Z remain explicit alternatives.
+- The immutable index precomputes token frequencies and document frequencies once when the snapshot changes; each query filters/scores indexed references and clones only the returned view models.
+- Query tokenization normalizes punctuation and deduplicates repeated terms; every distinct query term must occur in the document.
 - Optional category filter using the actual Marketplace `ListingCategory` enum.
 - Deterministic sort by locally observed update timestamp or title A–Z; action hashes are stable tie-breakers.
 - Search and sort run in the browser over the validated snapshot.
 - Empty results mean "no match in this local observed snapshot", not "no matching listing exists in Marketplace".
 
-No stemming, fuzzy matching, vector search, cross-lingual retrieval or remote query assist is claimed.
+No stemming, typo tolerance, fuzzy matching, vector search, cross-lingual retrieval, personalization or remote query assist is claimed. BM25 is a lexical baseline, not an SOTA claim.
 
 ## Listing media
 
@@ -56,7 +58,7 @@ A `single_observed_head` is one update-tree leaf visible to this conductor. It i
 
 ## Performance measurement
 
-The local query benchmark separates two costs: `ListingBrowseIndex::from_snapshot` build time and repeated query-only latency at 25, 100, 1,000 and 10,000 listing roots. The benchmark uses synthetic records, fixed term/category queries and local in-memory data; it is not an end-to-end browser latency or SOTA comparison. Report build time and query p50/p95 separately.
+The local query benchmark separates two costs: `ListingBrowseIndex::from_snapshot` build time and repeated query-only latency at 25, 100, 1,000 and 10,000 listing roots. The benchmark uses synthetic records, fixed term/category queries, default BM25 ordering and local in-memory data; it is not an end-to-end browser latency or SOTA comparison. Report build time and query p50/p95 separately.
 
 ## Qualification
 
