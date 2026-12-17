@@ -73,7 +73,7 @@ class AdmissionTests(unittest.TestCase):
                 ("observed.csv", observed_rows),
             ]:
                 with (root / name).open("w", newline="", encoding="utf-8") as handle:
-                    writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\\n")
+                    writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
                     writer.writeheader()
                     writer.writerows(rows)
             shutil.copy(ROOT / "fixtures" / "synthetic-calibration-certificate.txt", root / "certificate.txt")
@@ -102,7 +102,7 @@ class AdmissionTests(unittest.TestCase):
         self.assertIn("CALIBRATION_UNIT_MISMATCH_WITH_MEASUREMENT", result["blockers"])
 
 
-    def test_manifest_must_span_entire_declared_interval(self):
+    def test_manifest_must_span_entire_declared_interval_boundary_regression(self):
         panel = json.loads((ROOT / "fixtures" / "panel.json").read_text())
         package = deepcopy(next(x for x in panel["cases"] if x["case_id"] == "W3-POS-01"))
         with tempfile.TemporaryDirectory() as tmp:
@@ -133,7 +133,7 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(result["structural_disposition"], "BLOCKED")
         self.assertIn("EXPECTED_COVERAGE_COUNT_DOES_NOT_SPAN_DECLARED_INTERVAL", result["blockers"])
 
-    def test_calibration_unit_must_match_measurement_unit(self):
+    def test_calibration_unit_must_match_measurement_unit_boundary_regression(self):
         panel = json.loads((ROOT / "fixtures" / "panel.json").read_text())
         package = deepcopy(next(x for x in panel["cases"] if x["case_id"] == "W3-POS-01"))
         package["instruments"][0]["calibration"]["unit"] = "bar"
