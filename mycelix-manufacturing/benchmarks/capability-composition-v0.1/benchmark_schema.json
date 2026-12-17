@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.org/schemas/capability-composition-case-v0.1.json",
+  "title": "Industrial Capability Composition Benchmark Scenario",
+  "type": "object",
+  "required": ["case_id", "description", "expected", "mutations"],
+  "properties": {
+    "case_id": {"type": "string", "pattern": "^CC-[0-9]{3}$"},
+    "description": {"type": "string", "minLength": 1},
+    "expected": {"enum": ["FEASIBLE", "INFEASIBLE", "UNKNOWN", "UNSUPPORTED"]},
+    "mutations": {"type": "object"}
+  },
+  "additionalProperties": false
+}
