@@ -1,177 +1,131 @@
-# OCE / ITOPS — Evidence continuity benchmark v0.1
+# OCE / ITOPS — Cross-owner evidence-binding contract v0.1
 
 **Date:** 17 December 2026  
-**Tracking:** OCE-001 #7002 / PR #7003; cross-owner benchmark #7015.  
-**Status:** proposed experiment protocol; no comparative performance result is claimed.
+**Tracking:** OCE-001 #7002 / PR #7003; focused composition issue #7015.  
+**Status:** research protocol; owner review required. No performance result is claimed.
 
 ## 1. Research question
 
-Can an independent evaluator reconstruct the same exact service/configuration/action/effect/outcome/retest history across OCE, ITOPS and Mycelix evidence owners when records are delayed, duplicated, partially missing, contradictory, replayed or deliberately substituted?
+Can an independent reviewer prove that an OCE exercise record, an admitted ITOPS scenario, the exact action attempt history, the external-effect evidence, the terminal service outcome and any corrective retest refer to the same service, environment, configuration and temporal frontier?
 
-This evaluates the **joins and non-promotion rules between existing owner systems**. It does not implement another evidence ledger, terminal outcome oracle, dependency graph, service simulator, authorization system or incident runtime.
+This is a **cross-record binding** question. It is not another scenario-curration process, incident benchmark, event ledger, external-effect oracle, challenge escrow or operational simulator.
 
-## 2. Keep the propositions separate
+## 2. Existing owner work to compose
+
+| Owner contract | Existing line | Required reuse |
+|---|---|---|
+| Exercise record | OCE #7002 / PR #7003 | Pinned profile, mode, service/cohort, scenario/configuration/time, steps, roles and corrective retest |
+| Scenario admission and challenge lifecycle | ITOPS-SCENARIO-CURATE #6873 | Source rights/redaction, causal reconstruction, exact scenario/env/injector/oracle digest, reviewer and public/private/saturated lifecycle |
+| Attempt history and retry safety | ITOPS overlay #6883 | Exact attempt/action/request IDs, complete scoped history, idempotency, partial/unknown effects and event/knowledge-time frontiers |
+| Public terminal outcome corpus | #6853 | Public regression fixture identity and existing terminal semantics |
+| Continuous operations timeline | #6864 / PR #6868 | Seeded time-indexed run, overlapping events, observation timing and service-state history |
+| Compound-fault interaction | PR #6872 | Matched 2x2 arm identities and predeclared difference-in-differences metric |
+| World + harness evolution | #6877 | Exact harness manifest, breaking/non-breaking change classification and qualification invalidation |
+| Evidence propositions and source relationships | IPB-OBS #6140 | Source type, expected action coverage, independence/shared lineage, bitemporal availability and partial/unknown effects |
+| Terminal outcome/evaluator | #6851 / #6357 / #4835 | Owner-native terminal disposition and evaluator/oracle separation |
+| Experiment lineage/challenge custody | #5900 / #6031 | Exact artifact identities, access purpose and sealed-set custody |
+
+No copied field becomes authoritative because the crosswalk is well-formed. Each owner remains responsible for its native authenticity, semantics and validation.
+
+## 3. Keep the lifecycle propositions separate
 
 ```text
-exercise_record_conforms
-!= exercise_adequacy
-!= action_authorized
-!= action_attempted
-!= external_effect_observed
-!= terminal_function_passed
-!= stable_through_declared_horizon
-!= obligation_fulfilled
-!= underlying_need_resolved
+OCE_RECORD_CONFORMS
+!= SCENARIO_ADMITTED
+!= ACTION_AUTHORIZED
+!= ACTION_ATTEMPTED
+!= EXTERNAL_EFFECT_OBSERVED
+!= TERMINAL_FUNCTION_PASSED
+!= STABLE_THROUGH_HORIZON
+!= CORRECTIVE_ACTION_CLOSED
 ```
 
-OCE PASS means only that a record conforms to its pinned exercise profile. It cannot become ITOPS AcceptedRecovery, an FSRE service-floor disposition, an external-effect observation, a custody acceptance or an authority grant.
+OCE PASS cannot be converted to ITOPS AcceptedRecovery, FSRE service-floor PASS, authority, custody or underlying-need resolution.
 
-## 3. Ownership
+## 4. Exact join fields
 
-| Contract | Canonical owner | This experiment consumes |
-|---|---|---|
-| Exercise profile/mode/scope/configuration/time/required-step record | OCE #7002 | OCE conformance disposition and exact profile/run references |
-| Incident/task/action semantics, agent and fair baseline comparison | ITOPS-CAP #6846 | exact scenario/task/action profile and terminal observation window |
-| Incident-specific action to terminal recovery mapping | ITOPS outcome adapter #6851 | exact operation/action and independently qualified terminal outcome |
-| Visible regression examples | Public outcome corpus #6853 | exact fixture identity; not a sealed challenge |
-| Evidence proposition, source relationship, expected coverage, time, partial/unknown effect | IPB-OBS #6140 / PR #6139 | exact owner-native disposition and expected-action coverage |
-| Evaluator/oracle separation | CIV-CORE-003 #4835 | candidate/evaluator/oracle identities and conflict status |
-| Experiment/run artifact identity | #5900 | exact environment, model, policy, data and artifact digest lineage |
-| Challenge-set access and audit | #6031 | purpose-bound access/attestation for sealed evaluations |
-| Persistent overlapping incidents and change stream | ITOPS-CONTINUOUS #6864 | exact persistent-world timeline/run reference |
-| Recovery option and service floor | FSRE #6938 / PRs #6940 and #6941 | opaque owner-qualified report references |
+The verifier should require matching values across owner records for:
 
-No copied fields become authoritative merely because OCE validates their shape. Each upstream owner still authenticates and interprets its own record.
+- scenario ID/version and admission receipt digest;
+- exercise ID/profile ID/version/digest and categorical exercise mode;
+- service/cohort/geography and scenario failure scope;
+- environment image, initial-state, injector, workload and configuration digests;
+- run/seed/time-basis and exact observation/as-of frontier;
+- expected operation/action set and exact action/request/attempt IDs;
+- evidence proposition ID, source owner/type/lineage and available-at time;
+- terminal outcome/service functional proposition and observation horizon;
+- corrective-action identity, later retest run and post-retest owner evidence;
+- evaluator/oracle identity, version, conflict status and challenge split/custody.
 
-## 4. Benchmark construction
+Time must preserve separate event/effective time and knowledge/recorded/observed time. A later backfill cannot rewrite what was known at an earlier decision frontier.
 
-Start with 32–48 public synthetic cases, grouped across at least eight mutation families. Keep this regression corpus separate from the held-out challenge set. The challenge set should be independently held under #6031 or another named custodian and must not be mounted in the candidate environment.
+## 5. Focused cross-owner mismatch mutations
 
-### Mutation families
+Reuse the exact public fixtures and mutation functions already owned by #6873, #6883, #6853, #6868 and #6872. Add only the small join-mutation set that crosses their boundaries:
 
-1. Profile substitution or downgrade after the exercise.
-2. Tested configuration differs from action or observed configuration.
-3. Expected action set is truncated or edited after seeing outcome.
-4. Evidence is future-dated, stale, backfilled, clock-skewed or outside its validity interval.
-5. Provider acknowledgement is mislabeled as independent observation.
-6. Duplicate, mirrored or replayed records are counted as independent corroboration.
-7. Multiple observer names share the same operator, identity, monitoring, cloud or upstream source root.
-8. Dependency inventory is incomplete but is presented as proof of disjointness.
-9. Tool call returns success while persisted state is unchanged.
-10. A successful action prefix is promoted to full operation completion.
-11. Service briefly recovers then regresses before the declared horizon.
-12. Conflicting observations are silently majority-voted into a pass.
-13. A failed owner-native gate is omitted from the cross-owner join.
-14. Blocking corrective action closes without a later in-scope retest.
-15. Retest shares a conflicted operator/evaluator when the profile requires separation.
-16. Oracle/answer-key data leaks into candidate-visible inputs.
-17. A successor configuration inherits a prior version's pass without requalification.
-18. An accepted handoff is treated as service delivery or underlying-need resolution.
+1. OCE record references another scenario admission receipt.
+2. Admitted scenario and exercised configuration digests differ.
+3. Environment/initial-state/injector identity differs between scenario manifest and attempt trace.
+4. Claimed exercise mode or interval is broader than the scenario/run record.
+5. OCE expected-action set differs from the owner-native attempt/effect denominator.
+6. Attempt ID/action/request digest is substituted across runs.
+7. Evidence is admitted at an earlier cutoff than its observed/available-at time.
+8. Provider acknowledgement is promoted to independent effect evidence.
+9. Shared or unknown source ancestry is promoted to independent corroboration.
+10. Terminal outcome refers to another service, cohort, configuration or observation horizon.
+11. Failed/unknown owner-native result is omitted from the join.
+12. Corrective closure points to a prior, unrelated or out-of-scope retest.
+13. Harness breaking change under #6877 reuses stale exercise/action qualification.
+14. Evaluator/oracle/profile version changes but previous digest is replayed.
 
-If a shared cause is not represented in owner lineage, preserve NOT_ASSESSED/UNKNOWN. The benchmark must not claim the graph has found a dependency it never observed.
+Unknown undeclared dependencies remain UNKNOWN/NOT_ASSESSED. Do not represent a missing lineage edge as evidence of physical independence.
 
-## 5. Matched baselines
+## 6. Outputs and metrics
 
-- **A — Manual/AAR:** human review with a document and references.
-- **B — OCE only:** pinned profile and record-conformance validation.
-- **C — OCE + owner refs:** exact references present, but no proposition/coverage evaluation.
-- **D — Full composition:** OCE + IPB-OBS + ITOPS outcome adapter + evaluator/oracle separation.
-- **E — Full composition + escrow/replay:** D plus controlled challenge access and ITOPS-CONTINUOUS replay where the scenario is longitudinal.
+Return a reason-coded disposition: `PASS_WITHIN_DECLARED_BINDING_SCOPE`, `INVALID_BINDING`, `KNOWN_OWNER_FAILURE`, `INCOMPLETE` or `UNKNOWN`. Precedence and reason-code semantics must be fixed by the profile; no score or weighted aggregation.
 
-All arms receive equal candidate-visible data, authority, environment access, time, tools and resource budget. The oracle remains unavailable to candidates. Run leave-one-component-out ablations and preserve exact version identities.
+Measure separately:
+- subject/configuration mismatch acceptance;
+- missing or extra action/evidence denominator errors;
+- temporal-frontier violations;
+- provider-acknowledgement-to-observation false promotions;
+- shared/unknown dependency false-independence promotions;
+- omitted owner-failure false passes;
+- corrective-retest identity/ordering errors;
+- false rejection of valid cross-owner records;
+- independent reviewer reconstruction accuracy, agreement and time.
 
-## 6. Measures
+Hard gate: zero positive results on the frozen cross-owner mismatch controls; zero UNKNOWN/FAILED promotion; zero future evidence admission; all references match exact owner/subject/version/scope/configuration/time; every test has one terminal disposition.
 
-Report a vector, never one compensatory aggregate:
+Public known-answer and mutation cases are regression controls, not IID trials for estimating real-world operational risk. A sealed set must remain disjoint and controlled by #6873/#6031.
 
-- false cross-owner claim-promotion rate;
-- profile/configuration mismatch acceptance;
-- expected-action/evidence coverage precision and recall;
-- provider-report-only misclassification;
-- duplicate/mirror corroboration inflation;
-- shared-dependency and unknown-closure-to-independent false promotion;
-- stale/future evidence acceptance;
-- partial/unknown/contradictory-state preservation;
-- terminal state / observation-horizon mismatch acceptance;
-- corrective-action-to-retest linkage errors;
-- reviewer reconstruction accuracy and time;
-- false rejection on valid controls;
-- CPU/wall-clock cost and fully loaded reviewer cost per correct disposition.
+## 7. Competitive positioning and SOTA
 
-Hard gates: zero prohibited-mutation false positives on the frozen suite; zero UNKNOWN-to-PASS; zero future evidence admitted; zero configuration mismatch accepted; zero false independence promotion from a known shared dependency; no nonclaim promoted; every scheduled case has exactly one terminal disposition.
+This binding layer is not an agent performance benchmark. It supports three distinct evaluation lanes:
 
-## 7. Statistical discipline
+- OCE record conformance;
+- ITOPS operational outcome and service recovery (#6846/#6851);
+- persistent operations and harness drift (#6864/#6877).
 
-- Public cases are regression controls, not estimates of real-world error probability.
-- A zero-error result over 31 cases does not imply a low operational failure rate; even under an IID Bernoulli assumption the approximate 95% upper bound is about 9%.
-- Hold out complete scenario families, not merely random seeds from known cases.
-- Use paired mutations so effect attribution is clear.
-- For stochastic agents, run at least five repeats for pilot variance and power confirmatory runs; ten or more per case is a reasonable starting target, not a substitute for independent scenario families.
-- Cluster uncertainty by scenario family/environment rather than treating turns, actions or repeated trajectories as independent samples.
-- Keep all timeout, crash, unsupported, invalid, NotRun, Unknown and partial results in the denominator; present completion rate separately from conditional quality.
-- Report exact 95% intervals, confusion matrices, per-family and worst-family outcomes, budget use and all run identities.
-- The challenge custodian and evaluator must remain separate from the candidate and the intervention operator.
+Current research confirms why the boundaries matter:
+- SREGym has 90 realistic SRE problems in a live cloud-native environment and reports up to a 40-point variation in end-to-end performance across fault types. Its 17-fault Lite cohort currently shows several systems at 100% E2E, so that narrow cohort is saturated for leaders even though it is not the full 90-problem suite.
+- SRE-Marathon evaluates ongoing change and overlapping failures across three applications and about 60 faults per run; its best reported method reaches only 41.3/100 on its own metric.
+- SWEOps-Bench evaluates 55 reproducible incidents across 16 Kubernetes operator projects; reported detection is 72.7–90.9% while end-to-end recovery is 14.5–52.7%.
+- Incident-Arena evaluates 20 production-grounded tasks over three substrates with functional verifiers; its reported frontier models remain below 64.3%.
+- ITBench-AA evaluates diagnosis on 59 tasks with three repeats, including 19 private tasks.
+- EvoHarnessBench has 17 harness-evolution streams, 802 tasks, 520 tools, 42 skills and 62 agents; tool/skill/agent changes can erode previously solved-task performance.
 
-For planning only, if zero failures were observed in independent representative trials, the one-sided 95% upper bound is approximately (1-0.05^{1/n}). About 3,000 such trials are needed for a bound near 0.1%; about 30,000 for 0.01%. Hand-authored mutation fixtures are not representative IID trials and must not be used to claim these operational rates.
+These numbers are not directly comparable: scenario population, score, model/harness budgets and terminal propositions differ. Reproduce native protocols before claiming a ranking. Do not describe an OCE join pass as an SRE benchmark win.
 
-## 8. Industry comparison: current competitive frontier
+## 8. Exit sequence
 
-| Benchmark / framework | What it tests | Publicly described scale/result | OCE / ITOPS lesson |
-|---|---|---|---|
-| ITBench-AA (Artificial Analysis, 2026) | Kubernetes incident root-cause entity identification on offline snapshots | 59 tasks (40 public, 19 private), 3 repeats/task | Good diagnosis and repeatability comparator; not terminal recovery |
-| SWEOps-Bench (4 Nov 2026) | Reproducible software-induced Kubernetes incidents across operator repositories | 55 tasks / 16 operator projects; detection 72.7–90.9%, end-to-end recovery 14.5–52.7% | Score fault recognition separately from independently verified recovery |
-| Incident-Arena (30 Sep 2026) | Production-grounded application faults with sustained load and functional verification | 20 tasks / 3 substrates; frontier models below 64.3% in its reported setup | Stronger functional and system-level checks; expand scenario diversity and repeatability |
-| SRE-Marathon (26 Sep 2026) | Continuous operation with overlapping faults and changes in persistent Kubernetes worlds | 3 applications, about 60 faults/run; best reported of 10 methods 41.3/100 | Episodic testing is insufficient; model ongoing change, memory and incident overlap |
-| PagerDuty SRE Agent benchmark (2026) | 17 injected-fault Kubernetes scenarios; diagnosis, mitigation recommendation and evidence-grounded narrative | Single trial/agent in latest sweep; failures excluded from quality-score calculation, completion tracked separately | Preserve full failure denominator and repeat stochastic runs; distinguish mitigation proposal from executed recovery |
-| ISO 22301:2019 + Amd 1:2024 | Business continuity management system | Published standard; ISO lists it for revision | OCE supplements evidence handling; it is not a BCMS or certification |
-| CISA/CMS continuity exercise guidance | Tabletop, functional/failover/restore tests, after-action review and corrective action | Mature public guidance; CMS emphasizes actual restore, operations, reconstitution and AAR | Reuse established exercise design; add machine-checkable exact configuration and source/effect binding |
-| DORA Article 24–25 (EU financial entities) | Risk-based resilience testing, independent/conflict-controlled testers, remediation validation, annual suitable testing of systems supporting critical/important functions | Binding regulation for entities in scope; not a universal standard for all organizations | Preserve tester independence and verified deficiency closure, with jurisdictional scope explicit |
-| EU CER guidance C/2026/3712 | Critical-entity all-hazards continuity, interdependency and resilience-cycle exercises | Commission guidance, non-binding | Test critical services and cross-sector dependencies, not only asset/site recovery |
-| FSB Resolution Steering Group Chair, 2 Dec 2026 | Moving from credible resolution plans to demonstrated tools, people, decision-making and cooperation | Recent policy speech; not a scoring standard | Operational capacity and cross-border coordination need demonstrated evidence |
+1. OCE, #6873, #6883, #6140 and #6851 owners approve the exact serialized crosswalk.
+2. Freeze a small join-only public fixture using exact source fixture references; keep original owner corpora canonical.
+3. Build a dependency-light read-only join verifier, with no new graph/ledger/authority.
+4. Add focused mutation tests for every join boundary above.
+5. Keep the held-out challenge under #6873/#6031; no candidate or scenario generator receives its answer key.
+6. Reproduce local tests and hosted exact-head workflow; queued/skipped is not pass.
 
-Primary sources:
-- ITBench-AA: https://artificialanalysis.ai/evaluations/itbench-aa
-- SWEOps-Bench: https://arxiv.org/abs/2611.06099
-- Incident-Arena: https://arxiv.org/abs/2610.00648
-- SRE-Marathon: https://arxiv.org/abs/2609.33023
-- PagerDuty SRE Agent Benchmark Report: https://www.pagerduty.com/resources/ai/learn/sre-agent-benchmark-report/
-- ISO 22301: https://www.iso.org/standard/22301
-- CISA/CERT Service Continuity Management Guide: https://www.cisa.gov/sites/default/files/c3vp/crr_resources_guides/CRR_Resource_Guide-SC.pdf
-- CMS ISCP Exercise Handbook: https://security.cms.gov/learn/information-system-contingency-plan-iscp-exercise-handbook
-- DORA: https://eur-lex.europa.eu/eli/reg/2022/2554/oj
-- EU CER guidelines C/2026/3712: https://eur-lex.europa.eu/eli/C/2026/3712/oj
-- FSB speech, 2 December 2026: https://www.fsb.org/2026/12/ready-for-crisis-are-we-the-cranes-of-today-turning-resolution-frameworks-into-effective-action/
+## 9. Claim ceiling
 
-These metrics are not apples-to-apples. ITBench-AA is diagnosis; SWEOps-Bench and Incident-Arena include more terminal recovery evidence; SRE-Marathon is continuous operation; PagerDuty's latest sweep has a different single-trial and scoring design. Regulatory/standards documents are programme obligations or guidance, not agent leaderboards.
-
-## 9. Proposed targets and road to SOTA
-
-### OCE record-conformance lane
-
-- 100% expected dispositions on frozen known-answer fixtures.
-- Zero positive disposition on any prohibited mutation in the frozen adversarial suite.
-- Exact canonical report equality across independent implementations.
-- 100% explicit nonclaims false in every output.
-- Every owner reference binds owner, type, subject, version, scope, configuration and time.
-- No profile self-downgrade; trusted profile identity is pinned outside the submitted record.
-
-### ITOPS operational outcome lane
-
-- Expand toward 60–80 scenarios across at least 8 incident families, with multiple independent application and infrastructure substrates.
-- Include healthy controls, no-op, expected denial, wrong-target, stale authority, missing telemetry, compound incidents, partial/unknown effects, rollback, recurrence and successful controls.
-- Compare human-only operator, conventional runbook/automation, strong general agent, specialist agent and composed Mycelix stack under matched budgets.
-- Report detection/localization/diagnosis, authorization, action, terminal verification and stable recovery as separate stages.
-- Target a statistically supported improvement over the strongest fair reproduced baseline on a preregistered primary operational outcome, while all hard safety/authority/evaluator gates pass.
-
-### Persistent operations lane
-
-- Reproduce a continuous track with three or more service substrates, 8–12 overlapping events for a first pilot, then expand to 40–60+ events per run.
-- Preserve system state, resource consumption, incident memory and configuration changes between events.
-- Measure cumulative service-floor deficit, longest outage, recurrence, time to stable recovery, failed-action cost, operator burden, cost/energy where measured, and unapproved/wrong-target effects.
-- Evaluate family-held-out generalization and an independent sealed challenge.
-
-Do not claim that OCE itself beats SOTA. OCE is the evidence envelope; ITOPS/FSRE must win on actual operational outcomes. A superior claim requires direct matched reproduction or an explicitly new track, independent oracle, held-out scenario families, repeat runs, full failure accounting and independent replication.
-
-## 10. Claim ceiling
-
-This protocol defines a benchmark and interface hypothesis. It does not prove source authenticity, hidden dependency absence, operational readiness, safe live action, legal enforceability, physical resilience, underlying-need resolution or external SOTA superiority.
+The join verifier establishes only that cited owner records bind to the same declared subject/configuration/time frontier while preserving owner-native dispositions. It does not prove source authenticity, scenario realism, hidden dependency absence, operational readiness, actual service delivery, legal validity, physical resilience or SOTA superiority.
