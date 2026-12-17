@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::Mutex;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 const MISSION_DOMAIN: &[u8] = b"MYCELIX-LFIT-MISSION-V1";
 const CONTEXT_DOMAIN: &[u8] = b"MYCELIX-LFIT-CONTEXT-V1";
@@ -49,6 +50,8 @@ pub enum GuardError {
     MissionContractChanged,
     BudgetExceeded,
     ResourceOverflow,
+    ClockUnavailable,
+    ClockRollback,
     LedgerPoisoned,
 }
 
@@ -489,6 +492,9 @@ pub struct ExecutionIdentity {
 struct LedgerState {
     missions: HashMap<String, MissionUsage>,
     used_step_up_nonces: HashSet<String>,
+    /// Prevent wall-clock rollback from reviving expired mission/step-up claims
+    /// during this process lifetime.
+    last_seen_time_ms: Option<u64>,
 }
 
 #[derive(Default)]
@@ -513,7 +519,35 @@ impl MissionGuard {
 
     /// Verify and reserve one effect. All checks precede the in-memory atomic
     /// reservation; failed checks leave the ledger unchanged.
+    /// Admit using the host's current Unix wall clock. Production callers
+    /// cannot supply a backdated timestamp.
     pub fn admit(
+        &self,
+        signed_mission: &SignedMissionContract,
+        signed_context: &SignedContextInventory,
+        effect: &EffectPlan,
+        execution: &ExecutionIdentity,
+        step_up: Option<&SignedStepUpReceipt>,
+    ) -> Result<AdmissionReceipt, GuardError> {
+        let now_ms: u64 = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(|_| GuardError::ClockUnavailable)?
+            .as_millis()
+            .try_into()
+            .map_err(|_| GuardError::ClockUnavailable)?;
+        self.admit_at(
+            signed_mission,
+            signed_context,
+            effect,
+            execution,
+            step_up,
+            now_ms,
+        )
+    }
+
+    /// Deterministic-time core used by tests. The production API calls this
+    /// only after obtaining the current host clock itself.
+    fn admit_at(
         &self,
         signed_mission: &SignedMissionContract,
         signed_context: &SignedContextInventory,
@@ -627,6 +661,11 @@ impl MissionGuard {
         };
 
         let mut ledger = self.ledger.lock().map_err(|_| GuardError::LedgerPoisoned)?;
+        if let Some(last_seen) = ledger.last_seen_time_ms {
+            if now_ms < last_seen {
+                return Err(GuardError::ClockRollback);
+            }
+        }
         let existing = ledger.missions.get(&mission.mission_id);
         if let Some(usage) = existing {
             if usage.contract_digest_hex != mission_digest {
@@ -664,6 +703,7 @@ impl MissionGuard {
         if let Some((_, nonce)) = &verified_step_up {
             ledger.used_step_up_nonces.insert(nonce.clone());
         }
+        ledger.last_seen_time_ms = Some(now_ms);
 
         Ok(AdmissionReceipt {
             mission_id: mission.mission_id.clone(),
@@ -988,10 +1028,10 @@ mod tests {
             false,
             generous_budget(),
         );
-        let receipt = f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, None, 200).unwrap();
+        let receipt = f.guard.admit_at(&f.mission, &f.context, &f.effect, &f.execution, None, 200).unwrap();
         assert_eq!(receipt.effect_id, "effect-001");
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, None, 200),
+            f.guard.admit_at(&f.mission, &f.context, &f.effect, &f.execution, None, 200),
             Err(GuardError::EffectReplay)
         );
     }
@@ -1007,11 +1047,11 @@ mod tests {
             generous_budget(),
         );
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, None, 200),
+            f.guard.admit_at(&f.mission, &f.context, &f.effect, &f.execution, None, 200),
             Err(GuardError::StepUpRequired)
         );
         let approval = step_up(&f, &f.effect, 0xA1);
-        assert!(f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, Some(&approval), 200).is_ok());
+        assert!(f.guard.admit_at(&f.mission, &f.context, &f.effect, &f.execution, Some(&approval), 200).is_ok());
     }
 
     #[test]
@@ -1027,7 +1067,7 @@ mod tests {
         let mut effect = f.effect.clone();
         effect.downstream_effects_max = None;
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &effect, &f.execution, None, 200),
+            f.guard.admit_at(&f.mission, &f.context, &effect, &f.execution, None, 200),
             Err(GuardError::UnknownConsequence)
         );
     }
@@ -1045,7 +1085,7 @@ mod tests {
         let mut effect = f.effect.clone();
         effect.destination = "attacker.example".into();
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &effect, &f.execution, None, 200),
+            f.guard.admit_at(&f.mission, &f.context, &effect, &f.execution, None, 200),
             Err(GuardError::MissingGrant)
         );
     }
@@ -1061,13 +1101,13 @@ mod tests {
             generous_budget(),
         );
         let approval_one = step_up(&f, &f.effect, 0xB2);
-        f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, Some(&approval_one), 200).unwrap();
+        f.guard.admit_at(&f.mission, &f.context, &f.effect, &f.execution, Some(&approval_one), 200).unwrap();
 
         let mut second_effect = f.effect.clone();
         second_effect.effect_id = "effect-002".into();
         let approval_two = step_up(&f, &second_effect, 0xB2);
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &second_effect, &f.execution, Some(&approval_two), 200),
+            f.guard.admit_at(&f.mission, &f.context, &second_effect, &f.execution, Some(&approval_two), 200),
             Err(GuardError::StepUpReplay)
         );
     }
@@ -1085,7 +1125,7 @@ mod tests {
             ceiling,
         );
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, None, 200),
+            f.guard.admit_at(&f.mission, &f.context, &f.effect, &f.execution, None, 200),
             Err(GuardError::BudgetExceeded)
         );
     }
@@ -1102,12 +1142,12 @@ mod tests {
             false,
             ceiling,
         );
-        f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, None, 200).unwrap();
+        f.guard.admit_at(&f.mission, &f.context, &f.effect, &f.execution, None, 200).unwrap();
 
         let mut second_effect = f.effect.clone();
         second_effect.effect_id = "effect-002".into();
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &second_effect, None, 200),
+            f.guard.admit_at(&f.mission, &f.context, &second_effect, None, 200),
             Err(GuardError::BudgetExceeded)
         );
     }
@@ -1131,7 +1171,7 @@ mod tests {
         context.collector_public_key_hex = key_hex;
         context.signature_hex = signature_hex;
         assert_eq!(
-            f.guard.admit(&f.mission, &context, &f.effect, &f.execution, None, 200),
+            f.guard.admit_at(&f.mission, &context, &f.effect, &f.execution, None, 200),
             Err(GuardError::InvalidContext)
         );
     }
@@ -1154,7 +1194,7 @@ mod tests {
         f.mission.signer_public_key_hex = key_hex;
         f.mission.signature_hex = signature_hex;
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, None, 200),
+            f.guard.admit_at(&f.mission, &f.context, &f.effect, &f.execution, None, 200),
             Err(GuardError::InvalidEffect)
         );
     }
@@ -1172,7 +1212,7 @@ mod tests {
         let mut effect = f.effect.clone();
         effect.request_digest_hex = "66".repeat(32);
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &effect, &f.execution, None, 200),
+            f.guard.admit_at(&f.mission, &f.context, &effect, &f.execution, None, 200),
             Err(GuardError::MissingGrant)
         );
     }
@@ -1193,7 +1233,7 @@ mod tests {
             agent_id: "agent-attacker".into(),
         };
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &f.effect, &wrong_identity, None, 200),
+            f.guard.admit_at(&f.mission, &f.context, &f.effect, &wrong_identity, None, 200),
             Err(GuardError::ExecutionIdentityMismatch)
         );
     }
@@ -1214,7 +1254,7 @@ mod tests {
         approval.signer_public_key_hex = key_hex;
         approval.signature_hex = signature_hex;
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, Some(&approval), 200),
+            f.guard.admit_at(&f.mission, &f.context, &f.effect, &f.execution, Some(&approval), 200),
             Err(GuardError::InvalidStepUp)
         );
     }
@@ -1235,8 +1275,28 @@ mod tests {
         approval.signer_public_key_hex = key_hex;
         approval.signature_hex = signature_hex;
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, Some(&approval), 200),
+            f.guard.admit_at(&f.mission, &f.context, &f.effect, &f.execution, Some(&approval), 200),
             Err(GuardError::InvalidStepUp)
+        );
+    }
+
+
+    #[test]
+    fn wall_clock_rollback_is_rejected_after_successful_admission() {
+        let f = fixture(
+            OriginTaint::Trusted,
+            EffectClass::Read,
+            DataClass::Public,
+            DestinationTrust::Trusted,
+            false,
+            generous_budget(),
+        );
+        f.guard.admit_at(&f.mission, &f.context, &f.effect, &f.execution, None, 200).unwrap();
+        let mut next_effect = f.effect.clone();
+        next_effect.effect_id = "effect-002".into();
+        assert_eq!(
+            f.guard.admit_at(&f.mission, &f.context, &next_effect, &f.execution, None, 199),
+            Err(GuardError::ClockRollback)
         );
     }
 
@@ -1259,7 +1319,7 @@ mod tests {
         context.collector_public_key_hex = key_hex;
         context.signature_hex = signature_hex;
         assert_eq!(
-            f.guard.admit(&f.mission, &context, &f.effect, &f.execution, None, 200),
+            f.guard.admit_at(&f.mission, &context, &f.effect, &f.execution, None, 200),
             Err(GuardError::IncompleteContext)
         );
     }
