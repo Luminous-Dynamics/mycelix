@@ -42,3 +42,8 @@ Reported work-order closure is not equivalent to independently verified physical
 
 - Government Gazette 52814, Revised Compulsory National Water and Sanitation Services Standards, 6 June 2025: https://www.gov.za/sites/default/files/gcis_document/202506/52814gon6292.pdf
 - Research implementation: https://github.com/Luminous-Dynamics/mycelix/tree/research/institutional-systems-engineering-v0/research/lise-w3-measurement-admission
+
+
+## Missing and overdue incident evidence
+
+A missing completion timestamp is indeterminate. A known overdue miss requires an explicit status OPEN observed at or before the evaluation cutoff and elapsed time strictly greater than the threshold. An OPEN status at the exact deadline is pending. A future completion cannot be used to rewrite the historical as-of state.
