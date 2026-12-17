@@ -261,5 +261,46 @@ class SourceDependencyAssuranceTests(unittest.TestCase):
             validate_graph(doc)
 
 
+    def test_long_dependency_chain_does_not_hit_python_recursion_limit(self):
+        doc = minimal_doc()
+        depth = 1500
+        dependency_ids = [f"chain-{index}" for index in range(depth)]
+        doc["nodes"].extend({"id": node_id, "kind": "dependency"} for node_id in dependency_ids)
+        chain = ["left", *dependency_ids]
+        doc["edges"] = [
+            {
+                "from": source,
+                "to": target,
+                "axis": "observation_lineage",
+                "relation": "derived_from",
+            }
+            for source, target in zip(chain, chain[1:])
+        ]
+        validate_graph(doc)
+
+    def test_long_dependency_chain_cycle_is_rejected_without_recursion(self):
+        doc = minimal_doc()
+        depth = 1500
+        dependency_ids = [f"chain-{index}" for index in range(depth)]
+        doc["nodes"].extend({"id": node_id, "kind": "dependency"} for node_id in dependency_ids)
+        chain = ["left", *dependency_ids]
+        doc["edges"] = [
+            {
+                "from": source,
+                "to": target,
+                "axis": "observation_lineage",
+                "relation": "derived_from",
+            }
+            for source, target in zip(chain, chain[1:])
+        ]
+        doc["edges"].append({
+            "from": dependency_ids[-1],
+            "to": "left",
+            "axis": "observation_lineage",
+            "relation": "uses_raw_observation",
+        })
+        with self.assertRaisesRegex(GraphValidationError, "dependency cycle"):
+            validate_graph(doc)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

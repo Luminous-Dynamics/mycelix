@@ -54,23 +54,30 @@ def _parse_datetime(value: Any, field: str) -> None:
 
 
 def _axis_cycle_exists(adjacency: dict[str, set[str]]) -> bool:
-    visiting: set[str] = set()
+    """Detect cycles iteratively so long provenance chains cannot exhaust recursion."""
     visited: set[str] = set()
+    active: set[str] = set()
 
-    def visit(node: str) -> bool:
-        if node in visiting:
-            return True
-        if node in visited:
-            return False
-        visiting.add(node)
-        for dependency in adjacency.get(node, set()):
-            if visit(dependency):
+    for root in adjacency:
+        if root in visited:
+            continue
+        active.add(root)
+        stack: list[tuple[str, Any]] = [(root, iter(adjacency.get(root, set())))]
+        while stack:
+            node, dependencies = stack[-1]
+            try:
+                dependency = next(dependencies)
+            except StopIteration:
+                stack.pop()
+                active.remove(node)
+                visited.add(node)
+                continue
+            if dependency in active:
                 return True
-        visiting.remove(node)
-        visited.add(node)
-        return False
-
-    return any(visit(node) for node in adjacency if node not in visited)
+            if dependency not in visited:
+                active.add(dependency)
+                stack.append((dependency, iter(adjacency.get(dependency, set()))))
+    return False
 
 
 def validate_graph(doc: dict[str, Any]) -> None:

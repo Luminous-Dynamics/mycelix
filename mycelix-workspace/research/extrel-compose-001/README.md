@@ -44,3 +44,7 @@ The GitHub Actions workflow runs structural, schema, replay and unit checks on t
 These are synthetic structural/reference checks. They do not authenticate owner references, credentials, signatures, authority or consent; determine law or diplomatic recognition; establish evidence truth or observer independence; validate Holochain DHT behavior; prove physical effects; or demonstrate field outcomes. No external actor contact or field deployment is authorized.
 
 See issue #6978 and draft PR #6979.
+
+## Long-chain regression
+
+The suite contains 30 tests, including 1,500-edge acyclic and cyclic dependency-chain regressions. Additional local stress checks validate and reject cycles in 10,000-edge chains without recursion-depth failure. Structural scale results are recorded in `SOURCE_DEPENDENCY_SCALE_RESULTS_001.json`; these are single-host Python measurements, not vendor/SOTA comparisons.

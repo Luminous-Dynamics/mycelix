@@ -41,6 +41,18 @@ This is a structural microbenchmark, not an SOTA or vendor comparison. It exclud
 - Deterministic output under input permutations.
 - Known shared dependencies remain visible even when other axes are unknown.
 
+## Structural microbenchmark and long-chain robustness (local, not SOTA)
+
+Five-run medians on Python 3.13.5 / Linux x86-64:
+
+| Shared dependency nodes | Graph nodes | Dependency edges | Validation median | Assessment median | Peak traced allocation |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 102 | 200 | 0.275 ms | 6.717 ms | 45,792 B |
+| 1,000 | 1,002 | 2,000 | 3.794 ms | 55.375 ms | 273,148 B |
+| 10,000 | 10,002 | 20,000 | 63.906 ms | 758.781 ms | 5,624,188 B |
+
+The benchmark is a single-host Python structural microbenchmark. It excludes network, storage, signatures, DHT validation, human review, dependency discovery and statistical inference. Cycle detection uses iterative traversal; local stress checks at 10,000-edge acyclic and cyclic chains passed without recursion-depth failure. The committed suite includes 1,500-edge acyclic and cyclic regressions. These results are not an SOTA/vendor comparison.
+
 ## Research limitations
 
 A dependency graph is not a causal model, likelihood ratio or evidential weight. Statistical evidence assessment requires explicit competing propositions, source-level hypotheses and an appropriate background population. The graph only assists provenance review.
