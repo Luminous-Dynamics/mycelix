@@ -1,0 +1,17 @@
+{
+  "manifest_version": "1.0",
+  "profile_id": "org.mycelix.agent-interop.a2a-candidate-evidence.v0.1",
+  "parent_issue": "Luminous-Dynamics/mycelix#889",
+  "files": {
+    "README.md": "835b02643de90f44a28dab60596d545a8387d4c43e67529393f7d7c38aed9c29",
+    "SOURCES.md": "a042fcf60fb7afd5aed2e48c261a396ec24dfce6f0b35da3583d69d0cbdf67bf",
+    "VALIDATION_RECEIPT.md": "2bea3667360bf620c3262e95e3597f6d92e6a46cb83e74833ca1cfde5ca1d8e9",
+    "adapter_matrix.csv": "ccf870cd37ea9b432edc2ea93764e10e0d98e206a7f3528021a5daee04146024",
+    "fixtures/cases.jsonl": "92e3a4194b4f22babb339ec75a4742f408da63095149efb7f949b0b626ea641e",
+    "profile.json": "1d9e2becc045a7b8ebcabb6e8ca4a3ec714fb639b6738c58e8d10120eb058bd6",
+    "run_tck.py": "21f2e614c20cd129d38454293abdcae9bc669816809c77e1af421c5d7f9dd5af",
+    "schemas/case.schema.json": "2308696a0eba932debf02bf5a8637a44f528b872ed698ecc76f5d107d91822fd",
+    "schemas/report.schema.json": "c21e33415b26078268fb7bdc68c0fba565dba0836a483e8db22e5f9ae6938e5b",
+    "test_tck.py": "e0749be32e8e482f88dffbe2e08862e88f9a041ff124270a0ab0e5653522f116"
+  }
+}
