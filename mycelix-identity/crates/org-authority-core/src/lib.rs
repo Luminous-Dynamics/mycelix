@@ -189,6 +189,7 @@ pub struct DelegatedAuthorityGrantV1 {
     pub valid_from: String,
     pub valid_until: String,
     pub status: DelegationStatus,
+    pub signature_signer_key_id: String,
     pub signature_status: SignatureStatus,
 }
 
@@ -478,6 +479,9 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
         SignatureStatus::Unknown => return decision(Disposition::Indeterminate),
         SignatureStatus::Verified => {}
     }
+    if delegation.signature_signer_key_id != delegation.delegator_key_id {
+        return decision(Disposition::InvalidDelegation);
+    }
 
     let delegate_membership_id = case
         .delegated_membership
@@ -633,7 +637,7 @@ mod tests {
         assert_eq!(fixture.schema_version, "1.0.0");
         assert_eq!(fixture.fixture_id, "organization-authority-grants-v1");
         assert_eq!(fixture.evidence_class, "SYNTHETIC_TEST_ONLY");
-        assert_eq!(fixture.cases.len(), 27);
+        assert_eq!(fixture.cases.len(), 28);
         for item in &fixture.cases {
             assert_eq!(
                 evaluate_case(item).disposition,
@@ -767,6 +771,15 @@ mod tests {
         assert_eq!(
             evaluate_case(find_case(&fixture, "OA-27")).disposition,
             Disposition::Denied
+        );
+    }
+
+    #[test]
+    fn delegation_signature_signer_must_match_delegator_key() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-28")).disposition,
+            Disposition::InvalidDelegation
         );
     }
 
