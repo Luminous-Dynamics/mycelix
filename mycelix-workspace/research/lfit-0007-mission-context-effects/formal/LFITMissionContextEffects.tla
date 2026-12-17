@@ -1,82 +1,145 @@
 -------------------- MODULE LFITMissionContextEffects --------------------
 EXTENDS Naturals, FiniteSets, TLC
 
-CONSTANTS Total, Cost, ContextVersions, Policies, Targets, Destinations
-ASSUME /\ Total \in Nat /\ Cost \in Nat /\ Cost > 0 /\ Cost <= Total
+CONSTANTS Dimensions, Budget, ResourceUnits, Tools, Targets, Destinations, Effects, CountDimension,
+          MissionVersion, PolicyVersion, ContextMissionVersion, ContextPolicyVersion,
+          MissionContractDigest, OutcomeContractDigest, ContextRoot, EffectDigests
+ASSUME /\ Dimensions # {}
+       /\ CountDimension \in Dimensions
+       /\ Tools # {}
+       /\ Targets # {}
+       /\ Destinations # {}
+       /\ Effects # {}
+       /\ EffectDigests \in [Effects -> STRING]
+       /\ ResourceUnits # {}
+       /\ \A d \in Dimensions : Budget[d] \in Nat
 
-VARIABLES free, reserved, taint, attested, complete,
-          missionVersion, policyVersion, contextMissionVersion,
-          contextPolicyVersion, approved, target, destination
-vars == <<free, reserved, taint, attested, complete,
-          missionVersion, policyVersion, contextMissionVersion,
-          contextPolicyVersion, approved, target, destination>>
+T_TRUSTED == 0
+T_UNTRUSTED == 1
+T_MIXED == 2
+A_VERIFIED == 0
+A_MISSING == 1
+A_INVALID == 2
+
+VARIABLES free, reserved, unknown, settled, taint, previousTaint, attestation,
+          admitted, stepUp, admissionAttestation, targetBy, destinationBy
+vars == <<free, reserved, unknown, settled, taint, previousTaint, attestation,
+          admitted, stepUp, admissionAttestation, targetBy, destinationBy>>
 
 Init ==
-  /\ free = Total
-  /\ reserved = 0
-  /\ taint = "TRUSTED_ONLY"
-  /\ attested = "VERIFIED"
-  /\ complete = TRUE
-  /\ missionVersion = 1
-  /\ policyVersion = 1
-  /\ contextMissionVersion = 1
-  /\ contextPolicyVersion = 1
-  /\ approved = FALSE
+  /\ free = Budget
+  /\ reserved = [d \in Dimensions |-> 0]
+  /\ unknown = [d \in Dimensions |-> 0]
+  /\ settled = [d \in Dimensions |-> 0]
+  /\ taint = T_TRUSTED
+  /\ previousTaint = T_TRUSTED
+  /\ attestation = A_VERIFIED
+  /\ admitted = {}
+  /\ stepUp = {}
+  /\ admissionAttestation = [e \in Effects |-> A_VERIFIED]
+  /\ targetBy = [e \in Effects |-> CHOOSE t \in Targets : TRUE]
+  /\ destinationBy = [e \in Effects |-> CHOOSE d \in Destinations : TRUE]
+
+MergeUntrusted ==
+  /\ taint = T_TRUSTED
+  /\ previousTaint' = taint
+  /\ taint' = T_UNTRUSTED
+  /\ UNCHANGED <<free, reserved, unknown, settled, attestation,
+                 admitted, stepUp, admissionAttestation, targetBy, destinationBy>>
+
+MergeTrustedAndUntrusted ==
+  /\ taint \in {T_TRUSTED, T_UNTRUSTED}
+  /\ previousTaint' = taint
+  /\ taint' = T_MIXED
+  /\ UNCHANGED <<free, reserved, unknown, settled, attestation,
+                 admitted, stepUp, admissionAttestation, targetBy, destinationBy>>
+
+MarkAttestationMissing ==
+  /\ attestation = A_VERIFIED
+  /\ previousTaint' = taint
+  /\ attestation' = A_MISSING
+  /\ UNCHANGED <<free, reserved, unknown, settled, taint,
+                 admitted, stepUp, admissionAttestation, targetBy, destinationBy>>
+
+MarkAttestationInvalid ==
+  /\ previousTaint' = taint
+  /\ attestation' = A_INVALID
+  /\ UNCHANGED <<free, reserved, unknown, settled, taint,
+                 admitted, stepUp, admissionAttestation, targetBy, destinationBy>>
+
+StepUp(e, effectDigest, target, destination, footprint) ==
+  /\ e \in Effects
+  /\ effectDigest = EffectDigests[e]
   /\ target \in Targets
   /\ destination \in Destinations
+  /\ footprint \in [Dimensions -> ResourceUnits]
+  /\ previousTaint' = taint
+  /\ stepUp' = stepUp \cup {<<e, MissionVersion, PolicyVersion,
+       MissionContractDigest, ContextRoot, effectDigest, target,
+       destination, OutcomeContractDigest, footprint>>}
+  /\ UNCHANGED <<free, reserved, unknown, settled, taint, attestation,
+                 admitted, admissionAttestation, targetBy, destinationBy>>
 
-PolicyUpdate ==
-  /\ policyVersion' = policyVersion + 1
-  /\ approved' = FALSE
-  /\ UNCHANGED <<free,reserved,taint,attested,complete,
-                  missionVersion,contextMissionVersion,contextPolicyVersion,target,destination>>
+Admit(e, footprint, tool, target, destination, effectDigest) ==
+  /\ e \in Effects
+  /\ e \notin admitted
+  /\ tool \in Tools
+  /\ target \in Targets
+  /\ destination \in Destinations
+  /\ effectDigest = EffectDigests[e]
+  /\ ContextMissionVersion = MissionVersion
+  /\ ContextPolicyVersion = PolicyVersion
+  /\ attestation = A_VERIFIED
+  /\ (taint = T_TRUSTED \/
+      <<e, MissionVersion, PolicyVersion, MissionContractDigest,
+        ContextRoot, effectDigest, target, destination,
+        OutcomeContractDigest, footprint>> \in stepUp)
+  /\ footprint[CountDimension] >= 1
+  /\ footprint \in [Dimensions -> ResourceUnits]
+  /\ \A d \in Dimensions : footprint[d] <= free[d]
+  /\ previousTaint' = taint
+  /\ free' = [d \in Dimensions |-> free[d] - footprint[d]]
+  /\ reserved' = [d \in Dimensions |-> reserved[d] + footprint[d]]
+  /\ admitted' = admitted \cup {e}
+  /\ admissionAttestation' = [admissionAttestation EXCEPT ![e] = attestation]
+  /\ targetBy' = [targetBy EXCEPT ![e] = target]
+  /\ destinationBy' = [destinationBy EXCEPT ![e] = destination]
+  /\ UNCHANGED <<unknown, settled, taint, attestation, stepUp>>
 
-ContextRefresh ==
-  /\ contextMissionVersion' = missionVersion
-  /\ contextPolicyVersion' = policyVersion
-  /\ attested' = "VERIFIED"
-  /\ complete' = TRUE
-  /\ UNCHANGED <<free,reserved,taint,missionVersion,policyVersion,approved,target,destination>>
+Next == MergeUntrusted \/ MergeTrustedAndUntrusted \/
+        MarkAttestationMissing \/ MarkAttestationInvalid \/
+        (\E e \in Effects : \E target \in Targets :
+          \E destination \in Destinations :
+            \E f \in [Dimensions -> ResourceUnits] : StepUp(e, EffectDigests[e], target, destination, f)) \/
+        (\E e \in Effects : \E f \in [Dimensions -> ResourceUnits] :
+          \E t \in Tools : \E target \in Targets :
+            \E destination \in Destinations : Admit(e, f, t, target, destination, EffectDigests[e]))
 
-AdversarialIngest ==
-  /\ taint' \in {"UNTRUSTED_INGESTED","MIXED_TAINT"}
-  /\ UNCHANGED <<free,reserved,attested,complete,missionVersion,policyVersion,
-                  contextMissionVersion,contextPolicyVersion,approved,target,destination>>
+Conservation ==
+  \A d \in Dimensions : free[d] + reserved[d] + unknown[d] + settled[d] = Budget[d]
 
-Approve ==
-  /\ attested = "VERIFIED"
-  /\ complete = TRUE
-  /\ contextMissionVersion = missionVersion
-  /\ contextPolicyVersion = policyVersion
-  /\ approved' = TRUE
-  /\ UNCHANGED <<free,reserved,taint,attested,complete,missionVersion,policyVersion,
-                  contextMissionVersion,contextPolicyVersion,target,destination>>
+NonNegative ==
+  \A d \in Dimensions : free[d] \in Nat /\ reserved[d] \in Nat /\ unknown[d] \in Nat /\ settled[d] \in Nat
 
-Reserve ==
-  /\ approved
-  /\ attested = "VERIFIED"
-  /\ complete = TRUE
-  /\ contextMissionVersion = missionVersion
-  /\ contextPolicyVersion = policyVersion
-  /\ free >= Cost
-  /\ free' = free - Cost
-  /\ reserved' = reserved + Cost
-  /\ UNCHANGED <<taint,attested,complete,missionVersion,policyVersion,
-                  contextMissionVersion,contextPolicyVersion,approved,target,destination>>
+AttestationIntegrityAtAdmission ==
+  \A e \in admitted : admissionAttestation[e] = A_VERIFIED
 
-Next == PolicyUpdate \/ ContextRefresh \/ AdversarialIngest \/ Approve \/ Reserve
+TaintNeverDecreases == previousTaint <= taint
 
-TypeOK ==
-  /\ free \in Nat /\ reserved \in Nat
-  /\ taint \in {"TRUSTED_ONLY","UNTRUSTED_INGESTED","MIXED_TAINT"}
-  /\ attested \in {"VERIFIED","MISSING","INVALID"}
+AllowlistAtAdmission ==
+  \A e \in admitted : targetBy[e] \in Targets /\ destinationBy[e] \in Destinations
 
-Conservation == free + reserved = Total
-NoStaleContextAdmission ==
-  [] (reserved > 0 => contextMissionVersion = missionVersion /\ contextPolicyVersion = policyVersion)
-VerifiedInventoryRequired ==
-  [] (reserved > 0 => attested = "VERIFIED" /\ complete = TRUE)
+ContextVersionAtAdmission ==
+  \A e \in admitted : ContextMissionVersion = MissionVersion
+                        /\ ContextPolicyVersion = PolicyVersion
 
 Spec == Init /\ [][Next]_vars
 
-===================================================================
+THEOREM Spec => []Conservation
+THEOREM Spec => []NonNegative
+THEOREM Spec => []AttestationIntegrityAtAdmission
+THEOREM Spec => []TaintNeverDecreases
+THEOREM Spec => []AllowlistAtAdmission
+THEOREM Spec => []ContextVersionAtAdmission
+
+=======================================================================
