@@ -1044,21 +1044,21 @@ mod tests {
         let genesis = SignedScientificEvent::sign(
             ScientificEventEnvelope::genesis(
                 alice.clone(),
-                now,
+                now.clone(),
                 proposed(claim_id),
             )
             .unwrap(),
             &alice_key,
         )
         .unwrap();
-        log.append_at(0, genesis.clone(), now).await.unwrap();
+        log.append_at(0, genesis.clone(), now.clone()).await.unwrap();
 
         let artifact_id = ArtifactId::new();
         let evidence = SignedScientificEvent::sign(
             ScientificEventEnvelope::next(
                 &genesis,
                 alice.clone(),
-                now + Duration::seconds(1),
+                now.clone() + Duration::seconds(1),
                 ScientificEventPayload::EvidenceAttached {
                     claim_id,
                     artifact: EvidenceArtifact {
@@ -1075,7 +1075,7 @@ mod tests {
             &alice_key,
         )
         .unwrap();
-        log.append_at(1, evidence.clone(), now + Duration::seconds(1))
+        log.append_at(1, evidence.clone(), now.clone() + Duration::seconds(1))
             .await
             .unwrap();
 
@@ -1121,7 +1121,7 @@ mod tests {
             ScientificEventEnvelope::next(
                 &evidence,
                 bob,
-                now + Duration::seconds(2),
+                now.clone() + Duration::seconds(2),
                 ScientificEventPayload::LineageSnapshotRecorded {
                     claim_id,
                     snapshot: snapshot.clone(),
@@ -1131,13 +1131,13 @@ mod tests {
             &bob_key,
         )
         .unwrap();
-        assert!(log.append_at(2, unauthorized, now + Duration::seconds(2)).await.is_err());
+        assert!(log.append_at(2, unauthorized, now.clone() + Duration::seconds(2)).await.is_err());
 
         let authorized = SignedScientificEvent::sign(
             ScientificEventEnvelope::next(
                 &evidence,
                 alice,
-                now + Duration::seconds(2),
+                now.clone() + Duration::seconds(2),
                 ScientificEventPayload::LineageSnapshotRecorded { claim_id, snapshot },
             )
             .unwrap(),
@@ -1145,11 +1145,11 @@ mod tests {
         )
         .unwrap();
         let event_id = authorized.envelope.event_id;
-        log.append_at(2, authorized, now + Duration::seconds(2))
+        log.append_at(2, authorized, now.clone() + Duration::seconds(2))
             .await
             .unwrap();
 
-        let authority_receipt = log.audit.receipt(event_id).await.unwrap().unwrap();
+        let authority_receipt = log.authority_audit.receipt(event_id).await.unwrap().unwrap();
         assert_eq!(authority_receipt.action, ScientificAction::RecordLineageSnapshot);
         let projection = LineageProjection::rebuild(&log.stream(claim_id).await.unwrap()).unwrap();
         assert_eq!(projection.snapshots.len(), 1);
