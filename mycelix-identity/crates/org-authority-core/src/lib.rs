@@ -158,8 +158,10 @@ pub struct OrganizationAuthorityGrantV1 {
     pub valid_until: String,
     pub status: GrantStatus,
     pub issuer_control_proof: IssuerControlProof,
+    /// Signer key ID recovered by the trusted Identity verifier over the canonical grant bytes.
     pub signature_signer_key_id: String,
     pub issuer_key_status: KeyStatus,
+    /// Verification result from Identity; this crate does not verify cryptographic signatures.
     pub signature_status: SignatureStatus,
     pub sequence: u64,
 }
@@ -189,7 +191,9 @@ pub struct DelegatedAuthorityGrantV1 {
     pub valid_from: String,
     pub valid_until: String,
     pub status: DelegationStatus,
+    /// Signer key ID recovered by the trusted Identity verifier over the canonical delegation bytes.
     pub signature_signer_key_id: String,
+    /// Verification result from Identity; this crate does not verify cryptographic signatures.
     pub signature_status: SignatureStatus,
 }
 
