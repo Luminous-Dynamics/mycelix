@@ -11,7 +11,7 @@
     "lineage_coverage",
     "assertions",
     "verifier",
-    "maximum_possible_independent_origins",
+    "maximum_possible_supporting_origins",
     "upper_bound_evidence_ref",
     "upper_bound_verification",
     "expected",
@@ -37,7 +37,7 @@
         "Unknown"
       ]
     },
-    "maximum_possible_independent_origins": {
+    "maximum_possible_supporting_origins": {
       "type": [
         "integer",
         "null"
