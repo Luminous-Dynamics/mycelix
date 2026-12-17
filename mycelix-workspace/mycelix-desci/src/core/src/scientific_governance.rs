@@ -265,6 +265,7 @@ pub enum ScientificAction {
     WithdrawAttestation,
     SupersedeClaim,
     RetractClaim,
+    RecordLineageSnapshot,
 }
 
 impl ScientificAction {
@@ -278,6 +279,7 @@ impl ScientificAction {
             Self::WithdrawAttestation => 6,
             Self::SupersedeClaim => 7,
             Self::RetractClaim => 8,
+            Self::RecordLineageSnapshot => 9,
         }
     }
 
@@ -287,6 +289,7 @@ impl ScientificAction {
             ScientificEventPayload::LegacyClaimImported { .. } => Self::ImportLegacyClaim,
             ScientificEventPayload::EvidenceAttached { .. } => Self::AttachEvidence,
             ScientificEventPayload::AttestationRecorded { .. } => Self::RecordAttestation,
+            ScientificEventPayload::LineageSnapshotRecorded { .. } => Self::RecordLineageSnapshot,
             ScientificEventPayload::AttestationCorrected { .. } => Self::CorrectAttestation,
             ScientificEventPayload::AttestationWithdrawn { .. } => Self::WithdrawAttestation,
             ScientificEventPayload::ClaimSuperseded { .. } => Self::SupersedeClaim,
@@ -395,6 +398,17 @@ impl ScientificAuthorizationPolicy for DefaultScientificAuthorizationPolicy {
                 } else {
                     AuthorizationDecision::deny(
                         "only the claim owner or governed editor may attach evidence",
+                    )
+                }
+            }
+            (ScientificEventPayload::LineageSnapshotRecorded { .. }, Some(projection)) => {
+                if actor.actor == projection.creator || Self::is_editor(actor) {
+                    AuthorizationDecision::allow(
+                        "claim owner or governed editor may record a lineage snapshot",
+                    )
+                } else {
+                    AuthorizationDecision::deny(
+                        "only the claim owner or governed editor may record a lineage snapshot",
                     )
                 }
             }
