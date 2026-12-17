@@ -72,6 +72,8 @@ Report nDCG@10, MRR and Recall@50 alongside per-relation confusion, conflict vis
 
 ## Next work
 
+See `MARKETPLACE_CATALOGUE_DATA_MODEL_GAPS_V0_1.md` for the source-backed gap between the current Listing DTO and the target product-family / variant / seller-offer / cost / evidence / availability model.
+
 - Add explicit currency and offer identity before price-aware cross-seller ranking.
 - Add independent seller Offer projections only when source-backed zome types exist.
 - Add product-group / variant identity without inheriting seller offer or stock.
