@@ -170,7 +170,10 @@ def _normalise_skip_patterns(values: dict[str, Any]) -> None:
     if effective_source in W1_CODES and not is_piped:
         if values["xw4_piped_network_type"] not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"}:
             raise ValueError("XW4 network type is only applicable to piped supplies")
+        if values["xw7_piped_hours_category"] not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"}:
+            raise ValueError("XW7 piped-supply hours are only applicable to piped supplies")
         values["xw4_piped_network_type"] = "NOT_APPLICABLE"
+        values["xw7_piped_hours_category"] = "NOT_APPLICABLE"
 
     if values["w5_response"] in {"NO_ALWAYS_SUFFICIENT", "DONT_KNOW"}:
         if values["xw6_reason_unavailable"] not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"}:
