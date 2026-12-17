@@ -215,7 +215,15 @@ pub fn assess_capacity(
 
     let mut active_units = 0_u64;
     let mut peak_reserved_units = 0_u64;
-    let mut peak_capacity_units = 0_u64;
+    // With no reservations, report the minimum capacity across the full horizon.
+    // Once a positive peak is observed, the loop tracks the minimum capacity
+    // among intervals attaining that peak.
+    let mut peak_capacity_units = pool
+        .segments
+        .iter()
+        .map(|segment| segment.capacity_units)
+        .min()
+        .unwrap_or(0);
     let mut peak_overage_units = 0_u64;
     let mut conflicts = Vec::new();
     let mut segment_index = 0_usize;
