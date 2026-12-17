@@ -166,6 +166,17 @@ for household in w3w4_example["expected_households"]:
     assert (household["availability_source_question"], household["availability_source_code"]) in w3w4_flow
 print("JMP_W3_W4_EXACT_PROFILE_AND_SOURCE_BINDINGS_PASS", len(w3w4_example["expected_households"]))
 
+w3w4_w2_example = json.loads((root / "global/examples/jmp_w3_w4_w2_secondary_household_accessibility_input_example_v0.1.json").read_text(encoding="utf-8"))
+Draft202012Validator(w3w4_input_schema, format_checker=FormatChecker()).validate(w3w4_w2_example)
+assert w3w4_w2_example["survey_round_id"] == survey_design_example["survey_round_id"]
+assert w3w4_w2_example["source_skip_mapping_binding"]["profile_id"] == w3w4_mapping["profile_id"]
+assert w3w4_w2_example["source_skip_mapping_binding"]["profile_sha256"] == w3w4_mapping_digest
+assert w3w4_w2_example["source_skip_mapping_binding"]["source_code_paths"] == w3w4_mapping["source_code_paths"]
+assert all(item["availability_source_question"] == "W2" for item in w3w4_w2_example["expected_households"])
+assert w3w4_flow[("W2", "14")] == "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+print("JMP_W3_W4_W2_SECONDARY_SOURCE_EXAMPLE_PASS", len(w3w4_w2_example["expected_households"]))
+
+
 
 survey_design_digest = sha256_bytes(root / "global/examples/complex_survey_design_profile_example_v0.1.json")
 expected_design = {
