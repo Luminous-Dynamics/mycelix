@@ -69,3 +69,16 @@ Compare these implementations against the same H49-H56 corpus:
 Report separately: stale-generation effect count, pre-activation capability use, duplicate provider effects, changed-fingerprint key conflicts, direct-route bypass, mutation behavior during authority/fencing/idempotency outage, read-only reconciliation availability, activation latency and dispatch p50/p95/p99. Do not combine safety and availability into a single weighted score.
 
 A finite match to these histories qualifies only this abstract contract. H57 and H58 are intentionally unsafe negative controls: they show that rollback resistance of the provider-owned fencing register and idempotency history are trust assumptions, not facts supplied by the local owner. Cross-host partition/failover tests and a real provider's enforcement/idempotency contract remain required.
+
+
+## Prior art and novelty boundary
+
+Monotonic fencing tokens/sequencers are established distributed-systems practice, not a novel invention of this work. Google's Chubby paper describes sequencers carrying lock generation and requiring recipients to validate the sequencer; Kleppmann's fencing-token analysis emphasizes that the storage/resource service must reject stale tokens rather than relying on the lock holder's local belief. AWS guidance similarly treats idempotency as a durable contract that spans repeated requests and downstream side effects.
+
+References:
+- Google, *The Chubby Lock Service for Loosely-Coupled Distributed Systems*, OSDI 2006: https://research.google.com/archive/chubby-osdi06.pdf
+- Martin Kleppmann, *How to do distributed locking*, 2016: https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+- AWS Well-Architected, REL04-BP04 *Make mutating operations idempotent*: https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp04.html
+- AWS DynamoDB, *Working with items and attributes* (conditional-write idempotence): https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html
+
+The contribution here is not a new fencing algorithm. It is a LISE-specific, independently checkable corpus and protocol boundary for agent-originated effects: capability spendability follows provider/resource generation activation; every mutation route must be fenced; provider idempotency state is a separate trust domain; rollback of either provider-owned state is represented as an explicit counterexample; and read-only reconciliation remains independently available during mutation pauses. H49-H58 are synthetic histories, not proof of a production implementation.
