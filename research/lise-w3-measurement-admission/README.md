@@ -14,7 +14,7 @@ Install `jsonschema` using `python3 -m pip install -r requirements-dev.txt`, the
 ./run_all.sh
 ```
 
-The 27-case development panel is synthetic with a public author-generated oracle. The combined tests include exact-profile binding, digest tampering, unsupported evaluator dispositions, strict numeric values and as-of incident-state semantics.
+The 27-case development panel is synthetic with a public author-generated oracle. The combined GitHub test modules contain 57 uniquely named tests (16 structural admission, 22 metric, 10 exact-binding and 9 strictness tests), including digest tampering, unsupported evaluator dispositions, oversized integers, strict numeric values and as-of incident-state semantics.
 
 ## Obligation registry v0.3
 
