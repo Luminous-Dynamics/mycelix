@@ -1312,10 +1312,20 @@ mod tests {
         assert_eq!(result.result.vote_hashes, vec![vote.vote_hash]);
         assert_eq!(result.result.weighted_vote, 1.0);
         assert_eq!(result.result.winner, fixture_agent());
+
+        // Retrying finalization must recover the same durable result and
+        // idempotently re-run reputation projection without duplicate events.
+        let retried = arbitrator
+            .finalize_dispute(opened.dispute_hash.clone())
+            .unwrap();
+        assert_eq!(retried.result_hash, result.result_hash);
+
         let winner = arbitrator.derived_reputation(fixture_agent());
         let loser = arbitrator.derived_reputation(listing.seller_agent_id);
         assert_eq!(winner.positive_events, 1);
+        assert_eq!(winner.event_count, 1);
         assert_eq!(loser.negative_events, 1);
+        assert_eq!(loser.event_count, 1);
     }
 
     #[test]
