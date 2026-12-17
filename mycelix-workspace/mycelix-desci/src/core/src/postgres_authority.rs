@@ -1005,7 +1005,6 @@ impl AtomicScientificCommitStore for PostgresAuthorityStore {
             ));
         }
         candidate_stream.push(event.clone());
-        ClaimProjection::rebuild(&candidate_stream)?;
         crate::evidence_lineage::LineageProjection::rebuild(&candidate_stream)?;
 
         let event_hash = event.event_hash()?;
