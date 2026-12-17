@@ -48,6 +48,10 @@ path = "sweettest_security_hardening.rs"
 name = "sweettest_circular_economy"
 path = "sweettest_circular_economy.rs"
 
+[[test]]
+name = "sweettest_resources_authority"
+path = "sweettest_resources_authority.rs"
+
 [features]
 identity_cluster = []
 civic_cluster = []
