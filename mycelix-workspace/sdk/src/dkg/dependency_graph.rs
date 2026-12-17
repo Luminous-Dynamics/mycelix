@@ -352,6 +352,10 @@ pub enum TypedDependencyError {
     EvaluationTimeMismatch,
     #[error("claim-specific dependency policy is not authenticated and time-valid")]
     UnverifiedPolicy,
+    #[error("typed dependency threshold is weaker than the upstream OIRB minimum")]
+    PolicyThresholdBelowOIRB,
+    #[error("typed dependency graph uses a different verifier profile from OIRB")]
+    VerifierProfileMismatch,
     #[error("verified independent-set lower bound exceeds authenticated upper bound")]
     UpperBoundBelowLowerBound,
 }
@@ -583,6 +587,17 @@ pub fn assess_typed_dependencies(
         || policy.claim_class.trim().is_empty()
     {
         return Err(TypedDependencyError::MissingReference);
+    }
+    let Some(base_verifier_profile_ref) = base.verifier_profile_ref.as_deref() else {
+        return Err(TypedDependencyError::MissingReference);
+    };
+    if base_verifier_profile_ref.trim().is_empty()
+        || base_verifier_profile_ref != graph.verifier_profile_ref
+    {
+        return Err(TypedDependencyError::VerifierProfileMismatch);
+    }
+    if policy.minimum_independent_origins < base.minimum_supporting_origins as usize {
+        return Err(TypedDependencyError::PolicyThresholdBelowOIRB);
     }
     if policy.required_failure_modes.is_empty() || policy.minimum_independent_origins == 0 {
         return Err(TypedDependencyError::EmptyPolicy);
@@ -1581,6 +1596,34 @@ mod tests {
                 &policy(&[FailureMode::MeasurementValue], 1),
             ),
             Err(TypedDependencyError::VerifiedAttestationMissingReferences)
+        );
+    }
+
+    #[test]
+    fn typed_policy_cannot_weaken_oirb_minimum() {
+        let graph = graph(&["a", "b"], Vec::new());
+        let mut policy = policy(&[FailureMode::MeasurementValue], 1);
+        assert_eq!(
+            assess_typed_dependencies(
+                &base_profile(&["a", "b"]),
+                &graph,
+                &policy,
+            ),
+            Err(TypedDependencyError::PolicyThresholdBelowOIRB)
+        );
+    }
+
+    #[test]
+    fn typed_graph_must_use_oirb_verifier_profile() {
+        let mut graph = graph(&["a"], Vec::new());
+        graph.verifier_profile_ref = "urn:verifier:other".into();
+        assert_eq!(
+            assess_typed_dependencies(
+                &base_profile(&["a"]),
+                &graph,
+                &policy(&[FailureMode::MeasurementValue], 1),
+            ),
+            Err(TypedDependencyError::VerifierProfileMismatch)
         );
     }
 
