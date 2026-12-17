@@ -16,6 +16,7 @@ from collections import Counter
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
+from src.obligation_binding import resolve_obligation_binding
 
 ALLOWED_EVIDENCE_KINDS = {"INSTRUMENT_READING_EXPORT", "PROVIDER_TELEMETRY_EXPORT"}
 
@@ -48,10 +49,18 @@ def read_csv(path: Path) -> tuple[list[dict[str, str]], list[str]]:
         return rows, list(reader.fieldnames)
 
 
-def evaluate_package(package: dict[str, Any], root: Path) -> dict[str, Any]:
+def evaluate_package(package: dict[str, Any], root: Path, registry_path: Path | None = None) -> dict[str, Any]:
     blockers: list[str] = []
     uncertainties: list[str] = []
     warnings: list[str] = []
+    selected_registry = registry_path or (root / "obligations" / "sa_water_obligations_v0.3.json")
+    obligation_resolution = resolve_obligation_binding(package, selected_registry)
+    if obligation_resolution["status"] == "BLOCKED":
+        blockers.append("OBLIGATION_BINDING_" + obligation_resolution.get("reason", "UNKNOWN"))
+    elif obligation_resolution["evaluation_status"] == "UNSUPPORTED":
+        warnings.append("OBLIGATION_EVALUATOR_UNSUPPORTED")
+    elif obligation_resolution["evaluation_status"] == "SUPPORTED_NOT_EVALUATED":
+        warnings.append("OBLIGATION_RESOLVED_BUT_RESULT_NOT_EVALUATED")
 
     def need(obj: Any, key: str, label: str | None = None) -> Any:
         if not isinstance(obj, dict) or key not in obj or obj[key] in (None, ""):
@@ -339,6 +348,7 @@ def evaluate_package(package: dict[str, Any], root: Path) -> dict[str, Any]:
         "structural_disposition": disposition,
         "w3_admitted": False,
         "claim_ceiling": "STRUCTURAL_PACKAGE_COMPLETENESS_ONLY",
+        "obligation_resolution": obligation_resolution,
         "blockers": blockers,
         "uncertainties": uncertainties,
         "warnings": warnings,
