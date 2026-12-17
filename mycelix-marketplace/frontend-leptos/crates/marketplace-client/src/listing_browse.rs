@@ -1,8 +1,8 @@
 //! Pure local discovery over an already validated listing-revision snapshot.
 //!
-//! This module does not call the Search zome, infer global freshness, or turn
-//! seller-reported quantity into reserved inventory. Callers must validate the
-//! snapshot before presenting it as a local observation.
+//! Build a `ListingBrowseIndex` once when the snapshot changes, then reuse it
+//! for keystroke-level local queries. This module does not call the Search zome,
+//! infer global freshness, or turn seller-reported quantity into reserved stock.
 
 use crate::{validate_listing_catalog_snapshot_v1, ClientError};
 use marketplace_domain::{
@@ -74,108 +74,188 @@ impl ListingBrowseResult {
     }
 }
 
-/// Search, filter and order a validated local revision snapshot.
+#[derive(Clone, Debug)]
+struct IndexedSearchDocument {
+    normalized_text: String,
+    category: ListingCategory,
+}
+
+#[derive(Clone, Debug)]
+struct IndexedListingItem {
+    item: ListingBrowseItem,
+    document: IndexedSearchDocument,
+}
+
+#[derive(Clone, Debug)]
+struct IndexedConflictGroup {
+    group: ListingConflictGroup,
+    /// One document per branch, used only to decide whether the whole conflict
+    /// group is relevant to the query.
+    documents: Vec<IndexedSearchDocument>,
+}
+
+/// Validated, reusable local search index for one immutable catalogue snapshot.
 ///
-/// A single observed head means one update-tree leaf was visible to this
-/// conductor. It is not a global-currentness guarantee. Concurrent heads are
-/// always a separate conflict group and never enter the active/inactive lanes.
-pub fn browse_listing_snapshot(
-    snapshot: &ListingCatalogSnapshotV1,
-    query: &ListingBrowseQuery,
-) -> Result<ListingBrowseResult, ClientError> {
-    validate_listing_catalog_snapshot_v1(snapshot)?;
+/// Construct this once per snapshot and call `query` as the participant changes
+/// text/category/sort controls. A new snapshot requires a new index.
+#[derive(Clone, Debug)]
+pub struct ListingBrowseIndex {
+    active: Vec<IndexedListingItem>,
+    inactive: Vec<IndexedListingItem>,
+    conflicts: Vec<IndexedConflictGroup>,
+    coverage: ListingBrowseCoverage,
+}
 
-    let mut active = Vec::new();
-    let mut inactive = Vec::new();
-    let mut conflicts = Vec::new();
+impl ListingBrowseIndex {
+    /// Validates the snapshot once and precomputes normalized search documents.
+    pub fn from_snapshot(snapshot: &ListingCatalogSnapshotV1) -> Result<Self, ClientError> {
+        validate_listing_catalog_snapshot_v1(snapshot)?;
 
-    for resolution in &snapshot.listings {
-        match &resolution.state {
-            ListingResolutionState::SingleObservedHead => {
-                let listing = resolution.sole_observed_head.as_ref().ok_or_else(|| {
-                    ClientError::Decode(
-                        "validated single-head resolution lost its observed head".into(),
-                    )
-                })?;
+        let mut active = Vec::new();
+        let mut inactive = Vec::new();
+        let mut conflicts = Vec::new();
 
-                if !matches_query(&listing.listing, query) {
-                    continue;
+        for resolution in &snapshot.listings {
+            match &resolution.state {
+                ListingResolutionState::SingleObservedHead => {
+                    let listing = resolution.sole_observed_head.as_ref().ok_or_else(|| {
+                        ClientError::Decode(
+                            "validated single-head resolution lost its observed head".into(),
+                        )
+                    })?;
+                    let indexed = IndexedListingItem {
+                        item: ListingBrowseItem {
+                            root_listing_hash: resolution.root_listing_hash.clone(),
+                            listing: listing.clone(),
+                        },
+                        document: search_document(&listing.listing),
+                    };
+
+                    if matches!(&listing.listing.status, ListingStatus::Active) {
+                        active.push(indexed);
+                    } else {
+                        inactive.push(indexed);
+                    }
                 }
-
-                let item = ListingBrowseItem {
-                    root_listing_hash: resolution.root_listing_hash.clone(),
-                    listing: listing.clone(),
-                };
-
-                if matches!(&listing.listing.status, ListingStatus::Active) {
-                    active.push(item);
-                } else {
-                    inactive.push(item);
-                }
-            }
-            ListingResolutionState::ConcurrentHeads => {
-                // Keep the complete fork visible if any branch matches. Do not
-                // filter individual heads: hiding one could imply a winner.
-                let has_matching_head = resolution
-                    .heads
-                    .iter()
-                    .any(|head| matches_query(&head.listing, query));
-                if has_matching_head {
-                    conflicts.push(ListingConflictGroup {
-                        root_listing_hash: resolution.root_listing_hash.clone(),
-                        heads: resolution.heads.clone(),
-                        revision_count: resolution.revision_count,
+                ListingResolutionState::ConcurrentHeads => {
+                    let heads = resolution.heads.clone();
+                    let documents = heads
+                        .iter()
+                        .map(|head| search_document(&head.listing))
+                        .collect();
+                    conflicts.push(IndexedConflictGroup {
+                        group: ListingConflictGroup {
+                            root_listing_hash: resolution.root_listing_hash.clone(),
+                            heads,
+                            revision_count: resolution.revision_count,
+                        },
+                        documents,
                     });
                 }
             }
         }
+
+        Ok(Self {
+            active,
+            inactive,
+            conflicts,
+            coverage: ListingBrowseCoverage {
+                observed_link_count: snapshot.observed_link_count,
+                unique_listing_count: snapshot.unique_listing_count,
+                single_observed_head_count: snapshot.single_observed_head_count,
+                concurrent_head_listing_count: snapshot.concurrent_head_listing_count,
+            },
+        })
     }
 
-    sort_items(&mut active, query.sort);
-    sort_items(&mut inactive, query.sort);
-    conflicts.sort_by_key(|group| group.root_listing_hash.to_holochain_b64());
+    /// Executes a local query over pre-normalized documents. No validation,
+    /// network call, remote embedding request, or mutation occurs here.
+    pub fn query(&self, query: &ListingBrowseQuery) -> ListingBrowseResult {
+        let terms = query_terms(&query.text);
 
-    Ok(ListingBrowseResult {
-        active,
-        inactive,
-        conflicts,
-        coverage: ListingBrowseCoverage {
-            observed_link_count: snapshot.observed_link_count,
-            unique_listing_count: snapshot.unique_listing_count,
-            single_observed_head_count: snapshot.single_observed_head_count,
-            concurrent_head_listing_count: snapshot.concurrent_head_listing_count,
-        },
-    })
+        let mut active = self
+            .active
+            .iter()
+            .filter(|item| matches_document(&item.document, query.category.as_ref(), &terms))
+            .map(|item| item.item.clone())
+            .collect::<Vec<_>>();
+        let mut inactive = self
+            .inactive
+            .iter()
+            .filter(|item| matches_document(&item.document, query.category.as_ref(), &terms))
+            .map(|item| item.item.clone())
+            .collect::<Vec<_>>();
+        let mut conflicts = self
+            .conflicts
+            .iter()
+            .filter(|group| {
+                group
+                    .documents
+                    .iter()
+                    .any(|doc| matches_document(doc, query.category.as_ref(), &terms))
+            })
+            // If one branch matches, return every observed branch. Never filter
+            // branch evidence in a way that could imply a preferred head.
+            .map(|group| group.group.clone())
+            .collect::<Vec<_>>();
+
+        sort_items(&mut active, query.sort);
+        sort_items(&mut inactive, query.sort);
+        conflicts.sort_by_key(|group| group.root_listing_hash.to_holochain_b64());
+
+        ListingBrowseResult {
+            active,
+            inactive,
+            conflicts,
+            coverage: self.coverage,
+        }
+    }
 }
 
-fn matches_query(
-    listing: &marketplace_domain::Listing,
+/// One-shot convenience wrapper. Interactive UIs should prefer
+/// `ListingBrowseIndex::from_snapshot` once and reuse `query`.
+pub fn browse_listing_snapshot(
+    snapshot: &ListingCatalogSnapshotV1,
     query: &ListingBrowseQuery,
+) -> Result<ListingBrowseResult, ClientError> {
+    Ok(ListingBrowseIndex::from_snapshot(snapshot)?.query(query))
+}
+
+fn search_document(listing: &marketplace_domain::Listing) -> IndexedSearchDocument {
+    IndexedSearchDocument {
+        normalized_text: format!(
+            "{} {} {}",
+            listing.title,
+            listing.description,
+            listing.category.label()
+        )
+        .to_lowercase(),
+        category: listing.category.clone(),
+    }
+}
+
+fn query_terms(query: &str) -> Vec<String> {
+    query
+        .to_lowercase()
+        .split_whitespace()
+        .map(str::to_owned)
+        .collect()
+}
+
+fn matches_document(
+    document: &IndexedSearchDocument,
+    category: Option<&ListingCategory>,
+    terms: &[String],
 ) -> bool {
-    if let Some(category) = &query.category {
-        if &listing.category != category {
+    if let Some(category) = category {
+        if &document.category != category {
             return false;
         }
     }
 
-    let terms = query
-        .text
-        .split_whitespace()
-        .map(str::to_lowercase)
-        .collect::<Vec<_>>();
-    if terms.is_empty() {
-        return true;
-    }
-
-    let searchable = format!(
-        "{} {} {}",
-        listing.title,
-        listing.description,
-        listing.category.label()
-    )
-    .to_lowercase();
-
-    terms.iter().all(|term| searchable.contains(term))
+    terms
+        .iter()
+        .all(|term| document.normalized_text.contains(term))
 }
 
 fn sort_items(items: &mut [ListingBrowseItem], sort: ListingBrowseSort) {
@@ -213,8 +293,9 @@ fn sort_items(items: &mut [ListingBrowseItem], sort: ListingBrowseSort) {
 mod tests {
     use super::*;
     use marketplace_domain::{
-        AgentPubKey, EmpiricalLevel, EpistemicClassification, Listing, ListingObservationScope,
-        ListingResolution, ListingResolutionReason, MaterialityLevel, NormativeLevel, TimestampMicros,
+        AgentPubKey, EmpiricalLevel, EpistemicClassification, Listing,
+        ListingObservationScope, ListingResolution, ListingResolutionReason,
+        MaterialityLevel, NormativeLevel, TimestampMicros,
     };
 
     fn hash(byte: u8) -> ActionHash {
@@ -480,5 +561,35 @@ mod tests {
         assert!(result.is_empty());
         assert_eq!(result.coverage.unique_listing_count, 4);
         assert_eq!(result.coverage.concurrent_head_listing_count, 1);
+    }
+
+    #[test]
+    fn prebuilt_index_can_be_reused_across_different_queries() {
+        let index = ListingBrowseIndex::from_snapshot(&sample_snapshot()).unwrap();
+        let oak = index.query(&ListingBrowseQuery {
+            text: "oak".into(),
+            ..ListingBrowseQuery::default()
+        });
+        let electronics = index.query(&ListingBrowseQuery {
+            category: Some(ListingCategory::Electronics),
+            ..ListingBrowseQuery::default()
+        });
+
+        assert_eq!(oak.active.len(), 1);
+        assert_eq!(electronics.active.len(), 1);
+        assert_eq!(oak.coverage, electronics.coverage);
+    }
+
+    #[test]
+    fn index_is_detached_from_later_snapshot_mutation() {
+        let mut snapshot = sample_snapshot();
+        let index = ListingBrowseIndex::from_snapshot(&snapshot).unwrap();
+
+        if let Some(head) = snapshot.listings[0].sole_observed_head.as_mut() {
+            head.listing.title = "Mutated after index construction".into();
+        }
+
+        let result = index.query(&ListingBrowseQuery::default());
+        assert_eq!(result.active[0].listing.listing.title, "Restored Oak Desk");
     }
 }
