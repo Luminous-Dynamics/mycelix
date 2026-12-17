@@ -13,6 +13,7 @@
     "laboratory_id",
     "design",
     "created_at",
+    "data_collection_started_at",
     "protocol_version",
     "preregistration",
     "outcome_first_accessed_at",
@@ -180,6 +181,10 @@
           "independent_replication"
         ]
       }
+    },
+    "data_collection_started_at": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "$defs": {

@@ -8,7 +8,7 @@ This does not create a parallel claim model, event log, authority system, consen
 
 ## Receipt contents
 
-Study/claim identifiers, laboratory, protocol version, design and timestamps; preregistration and outcome-access time; dataset, protocol, analysis source, environment, raw-data and result-bundle references; electrical, calcium, ion-flux, biochemical, mechanical and morphological modalities; instrument calibration; independent sampling unit/count; group-disjoint train/evaluation manifests; intervention controls and target engagement; estimand, effect, standard error and interval metadata; and independent-replication provenance.
+Study/claim identifiers, laboratory, protocol version, design, receipt-creation time and data-collection start time; preregistration and outcome-access time; dataset, protocol, analysis source, environment, raw-data and result-bundle references; electrical, calcium, ion-flux, biochemical, mechanical and morphological modalities; instrument calibration; independent sampling unit/count; group-disjoint train/evaluation manifests; intervention controls and target engagement; estimand, effect, standard error and interval metadata; and independent-replication provenance.
 
 ## Capability gates are not scientific verdicts
 

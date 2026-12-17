@@ -160,6 +160,7 @@ pub struct DabExperimentReceipt {
     pub laboratory_id: String,
     pub design: DabStudyDesign,
     pub created_at: DateTime<Utc>,
+    pub data_collection_started_at: DateTime<Utc>,
     pub protocol_version: String,
     pub preregistration: Option<DabPreRegistration>,
     pub outcome_first_accessed_at: Option<DateTime<Utc>>,
@@ -201,7 +202,7 @@ pub struct DabEvidenceIssue {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DabEvidenceAudit {
     /// Syntax and required-field validation only; payloads were not fetched here.
-    pub artifact_references_well_formed: bool,
+    pub receipt_structure_valid: bool,
     /// Declared design prerequisites only, never a scientific truth score.
     pub design_eligible_capabilities: Vec<DabCapability>,
     pub design_ineligible_capabilities: Vec<DabCapability>,
@@ -286,27 +287,32 @@ impl DabExperimentReceipt {
         // Every physical modality must map to a current calibration record.
         // ModelledState is exempt; historical datasets must preserve their original
         // instrument metadata in this same receipt.
-        let calibration_ok = self.modalities.iter().all(|modality| {
-            if *modality == DabModality::ModelledState { return true; }
-            self.instruments.iter().any(|instrument| {
-                instrument.modality == *modality
-                    && instrument.calibration_artifact.validate().is_ok()
-                    && instrument.valid_until.as_ref().map(|until| until >= &self.created_at).unwrap_or(true)
-            })
+        let missing_calibration = self.modalities.iter().any(|modality| {
+            *modality != DabModality::ModelledState
+                && !self.instruments.iter().any(|instrument| instrument.modality == *modality)
         });
-        if !calibration_ok {
+        let expired_calibration = self.instruments.iter().any(|instrument| {
+            instrument.calibrated_at > self.data_collection_started_at
+                || instrument.valid_until.as_ref().is_some_and(|until| until < &self.data_collection_started_at)
+        });
+        let calibration_ok = !missing_calibration && !expired_calibration;
+        if missing_calibration {
             issue(&mut issues, DabEvidenceIssueCode::MissingCalibration, None,
-                "Every physical modality needs a calibration reference valid at study creation.");
+                "Every physical modality needs a calibration reference.");
+        }
+        if expired_calibration {
+            issue(&mut issues, DabEvidenceIssueCode::CalibrationExpired, None,
+                "Instrument calibration must cover the data-collection period.");
         }
 
         let base_ok = structure_ok && modalities_ok && units_ok && outcome_ok && calibration_ok;
         let prereg_before_outcome = self.preregistration.as_ref()
             .zip(self.outcome_first_accessed_at.as_ref())
-            .map(|(reg, access)| reg.frozen_at < *access)
+            .map(|(reg, access)| &reg.frozen_at < access)
             .unwrap_or(false);
         let model_frozen_before_outcome = self.model_frozen_at.as_ref()
             .zip(self.outcome_first_accessed_at.as_ref())
-            .map(|(frozen, access)| frozen < *access)
+            .map(|(frozen, access)| frozen < access)
             .unwrap_or(false);
         let split_ok = self.split.as_ref().and_then(|split| split.validate().ok()).unwrap_or(false);
 
@@ -448,7 +454,7 @@ impl DabExperimentReceipt {
         ineligible.sort();
         ineligible.dedup();
         DabEvidenceAudit {
-            artifact_references_well_formed: structure_ok,
+            receipt_structure_valid: structure_ok,
             design_eligible_capabilities: eligible,
             design_ineligible_capabilities: ineligible,
             issues,
@@ -498,7 +504,7 @@ mod tests {
             study_id: Uuid::new_v4(), claim_id: ClaimId::new(),
             title: "Synthetic bioelectric fixture (not a biological study)".into(),
             laboratory_id: "synthetic-lab".into(), design: DabStudyDesign::Observational,
-            created_at: Utc::now(), protocol_version: "dab-bench/0.5.0".into(),
+            created_at: Utc::now(), data_collection_started_at: Utc::now()-chrono::Duration::days(1), protocol_version: "dab-bench/0.5.0".into(),
             preregistration: None, outcome_first_accessed_at: None, model_frozen_at: None,
             artifacts: DabStudyArtifacts {
                 protocol: artifact("protocol"), dataset_manifest: artifact("dataset"),
@@ -537,7 +543,7 @@ mod tests {
     }
     #[test] fn malformed_digest_fails_closed() {
         let mut r=base(); r.artifacts.dataset_manifest.blake3_hex="bad".into();
-        assert!(!r.audit().artifact_references_well_formed);
+        assert!(!r.audit().receipt_structure_valid);
     }
     #[test] fn invalid_primary_interval_fails_closed() {
         let mut r=base(); r.primary_outcome.interval_upper=0.1;
@@ -592,7 +598,7 @@ mod tests {
         assert!(r.to_evidence_artifact("urn:test:negative",None,ArtifactAvailability::Public).is_ok());
     }
     #[test] fn expired_calibration_blocks_association_eligibility() {
-        let mut r=base(); r.instruments[0].valid_until=Some(Utc::now()-chrono::Duration::days(1));
+        let mut r=base(); r.instruments[0].valid_until=Some(Utc::now()-chrono::Duration::days(2));
         assert!(r.audit().design_ineligible_capabilities.contains(&DabCapability::Association));
     }
 }
