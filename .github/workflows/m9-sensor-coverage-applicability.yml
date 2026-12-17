@@ -1,0 +1,33 @@
+name: M9 Sensor Coverage Applicability
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/research/m9-sensor-coverage-applicability/**"
+      - ".github/workflows/m9-sensor-coverage-applicability.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  m9-sensor-applicability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      EXPECTED_SUBJECT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Assert exact source subject
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SUBJECT_SHA"
+      - name: Replay owner-binding corpus and adversarial mutations
+        working-directory: docs/research/m9-sensor-coverage-applicability
+        run: python3 validate.py
+      - name: Verify exact subject and clean tracked source
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SUBJECT_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"

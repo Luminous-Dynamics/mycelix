@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/docs/research/m9-sensor-coverage-applicability/corpus.schema.v0.1.json",
+  "title": "M9 Sensor Coverage Applicability Corpus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "corpus_id",
+    "status",
+    "disclosure",
+    "scenario_count",
+    "pair_count",
+    "owner_semantics",
+    "scenarios"
+  ],
+  "properties": {
+    "corpus_id": {
+      "const": "M9-SENSOR-COVERAGE-APPLICABILITY-20-v0.1"
+    },
+    "status": {
+      "const": "public_synthetic_adapter_seed"
+    },
+    "disclosure": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scenario_count": {
+      "const": 20
+    },
+    "pair_count": {
+      "const": 10
+    },
+    "owner_semantics": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "$ref": "scenario.schema.v0.1.json"
+      }
+    }
+  }
+}
