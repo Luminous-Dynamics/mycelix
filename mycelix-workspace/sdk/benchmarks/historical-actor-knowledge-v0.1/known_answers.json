@@ -1,0 +1,314 @@
+{
+  "schema_version": "historical-actor-knowledge-v0.1",
+  "corpus_status": "developer_authored_known_answers_not_independently_adjudicated",
+  "notes": [
+    "These cases test evaluator semantics, not the truth of any historical proposition.",
+    "A later analyst cutoff may admit retrospective evidence of an earlier actor event.",
+    "Public availability is not evidence of individual exposure or comprehension.",
+    "Upstream qualification and receipt references are treated as supplied owner outputs, not verified by this evaluator."
+  ],
+  "cases": [
+    {
+      "id": "designation-is-not-receipt-or-knowledge",
+      "query": {
+        "actor_id": "did:example:official-1",
+        "proposition_id": "mol-camera-follow-on-plan",
+        "actor_cutoff": 1000,
+        "analyst_cutoff": 10000
+      },
+      "evidence": [
+        {
+          "evidence_id": "designation-001",
+          "target_source_id": "memo-1969-06-09",
+          "proposition_id": "mol-camera-follow-on-plan",
+          "evidence_record_created_at": 2000,
+          "analyst_available_at": 3000,
+          "upstream_qualification": "verified",
+          "upstream_qualification_receipt_ref": "receipt:designation-001",
+          "assertion": {
+            "assertion": "actor_access",
+            "actor_id": "did:example:official-1",
+            "event_kind": "recipient_designation",
+            "event_time": {"earliest": 900, "latest": 900}
+          }
+        }
+      ],
+      "expected": {
+        "knowledge": "not_demonstrated",
+        "stages": {
+          "recipient_designation_recorded": true,
+          "dispatch_recorded": false,
+          "receipt_verified": false,
+          "possession_verified": false,
+          "content_exposure_demonstrated": false,
+          "comprehension_demonstrated": false
+        },
+        "publicly_available_source_ids": []
+      }
+    },
+    {
+      "id": "dispatch-is-not-receipt",
+      "query": {
+        "actor_id": "did:example:official-1",
+        "proposition_id": "mol-camera-follow-on-plan",
+        "actor_cutoff": 1000,
+        "analyst_cutoff": 10000
+      },
+      "evidence": [
+        {
+          "evidence_id": "dispatch-001",
+          "target_source_id": "memo-1969-06-09",
+          "proposition_id": "mol-camera-follow-on-plan",
+          "evidence_record_created_at": 2000,
+          "analyst_available_at": 3000,
+          "upstream_qualification": "verified",
+          "upstream_qualification_receipt_ref": "receipt:dispatch-001",
+          "assertion": {
+            "assertion": "actor_access",
+            "actor_id": "did:example:official-1",
+            "event_kind": "dispatch_recorded",
+            "event_time": {"earliest": 900, "latest": 900}
+          }
+        }
+      ],
+      "expected": {
+        "knowledge": "not_demonstrated",
+        "stages": {
+          "recipient_designation_recorded": false,
+          "dispatch_recorded": true,
+          "receipt_verified": false,
+          "possession_verified": false,
+          "content_exposure_demonstrated": false,
+          "comprehension_demonstrated": false
+        },
+        "publicly_available_source_ids": []
+      }
+    },
+    {
+      "id": "receipt-is-not-content-exposure",
+      "query": {
+        "actor_id": "did:example:official-1",
+        "proposition_id": "mol-camera-follow-on-plan",
+        "actor_cutoff": 1000,
+        "analyst_cutoff": 10000
+      },
+      "evidence": [
+        {
+          "evidence_id": "receipt-001",
+          "target_source_id": "memo-1969-06-09",
+          "proposition_id": "mol-camera-follow-on-plan",
+          "evidence_record_created_at": 2000,
+          "analyst_available_at": 3000,
+          "upstream_qualification": "verified",
+          "upstream_qualification_receipt_ref": "receipt:receipt-001",
+          "assertion": {
+            "assertion": "actor_access",
+            "actor_id": "did:example:official-1",
+            "event_kind": "receipt_verified",
+            "event_time": {"earliest": 900, "latest": 900}
+          }
+        }
+      ],
+      "expected": {
+        "knowledge": "not_demonstrated",
+        "stages": {
+          "recipient_designation_recorded": false,
+          "dispatch_recorded": false,
+          "receipt_verified": true,
+          "possession_verified": false,
+          "content_exposure_demonstrated": false,
+          "comprehension_demonstrated": false
+        },
+        "publicly_available_source_ids": []
+      }
+    },
+    {
+      "id": "public-release-is-not-individual-exposure",
+      "query": {
+        "actor_id": "did:example:official-1",
+        "proposition_id": "mol-camera-follow-on-plan",
+        "actor_cutoff": 1000,
+        "analyst_cutoff": 10000
+      },
+      "evidence": [
+        {
+          "evidence_id": "public-release-001",
+          "target_source_id": "memo-1969-06-09",
+          "proposition_id": "mol-camera-follow-on-plan",
+          "evidence_record_created_at": 2000,
+          "analyst_available_at": 3000,
+          "upstream_qualification": "verified",
+          "upstream_qualification_receipt_ref": "receipt:public-release-001",
+          "assertion": {
+            "assertion": "public_release",
+            "released_at": 800
+          }
+        }
+      ],
+      "expected": {
+        "knowledge": "not_demonstrated",
+        "stages": {
+          "recipient_designation_recorded": false,
+          "dispatch_recorded": false,
+          "receipt_verified": false,
+          "possession_verified": false,
+          "content_exposure_demonstrated": false,
+          "comprehension_demonstrated": false
+        },
+        "publicly_available_source_ids": ["memo-1969-06-09"]
+      }
+    },
+    {
+      "id": "exposure-demonstrates-knowledge-not-comprehension",
+      "query": {
+        "actor_id": "did:example:official-1",
+        "proposition_id": "mol-camera-follow-on-plan",
+        "actor_cutoff": 1000,
+        "analyst_cutoff": 10000
+      },
+      "evidence": [
+        {
+          "evidence_id": "exposure-001",
+          "target_source_id": "memo-1969-06-09",
+          "proposition_id": "mol-camera-follow-on-plan",
+          "evidence_record_created_at": 5000,
+          "analyst_available_at": 6000,
+          "upstream_qualification": "verified",
+          "upstream_qualification_receipt_ref": "receipt:exposure-001",
+          "assertion": {
+            "assertion": "actor_access",
+            "actor_id": "did:example:official-1",
+            "event_kind": "content_exposure_demonstrated",
+            "event_time": {"earliest": 950, "latest": 970}
+          }
+        }
+      ],
+      "expected": {
+        "knowledge": "demonstrated",
+        "stages": {
+          "recipient_designation_recorded": false,
+          "dispatch_recorded": false,
+          "receipt_verified": false,
+          "possession_verified": false,
+          "content_exposure_demonstrated": true,
+          "comprehension_demonstrated": false
+        },
+        "publicly_available_source_ids": []
+      }
+    },
+    {
+      "id": "event-interval-overlapping-cutoff-is-indeterminate",
+      "query": {
+        "actor_id": "did:example:official-1",
+        "proposition_id": "mol-camera-follow-on-plan",
+        "actor_cutoff": 1000,
+        "analyst_cutoff": 10000
+      },
+      "evidence": [
+        {
+          "evidence_id": "uncertain-exposure-001",
+          "target_source_id": "memo-1969-06-09",
+          "proposition_id": "mol-camera-follow-on-plan",
+          "evidence_record_created_at": 5000,
+          "analyst_available_at": 6000,
+          "upstream_qualification": "verified",
+          "upstream_qualification_receipt_ref": "receipt:uncertain-exposure-001",
+          "assertion": {
+            "assertion": "actor_access",
+            "actor_id": "did:example:official-1",
+            "event_kind": "content_exposure_demonstrated",
+            "event_time": {"earliest": 990, "latest": 1010}
+          }
+        }
+      ],
+      "expected": {
+        "knowledge": "indeterminate",
+        "stages": {
+          "recipient_designation_recorded": false,
+          "dispatch_recorded": false,
+          "receipt_verified": false,
+          "possession_verified": false,
+          "content_exposure_demonstrated": false,
+          "comprehension_demonstrated": false
+        },
+        "publicly_available_source_ids": []
+      }
+    },
+    {
+      "id": "retrospective-record-supports-past-event-for-later-analyst",
+      "query": {
+        "actor_id": "did:example:official-1",
+        "proposition_id": "mol-camera-follow-on-plan",
+        "actor_cutoff": 1000,
+        "analyst_cutoff": 10000
+      },
+      "evidence": [
+        {
+          "evidence_id": "retrospective-interview-001",
+          "target_source_id": "memo-1969-06-09",
+          "proposition_id": "mol-camera-follow-on-plan",
+          "evidence_record_created_at": 5000,
+          "analyst_available_at": 6000,
+          "upstream_qualification": "verified",
+          "upstream_qualification_receipt_ref": "receipt:retrospective-interview-001",
+          "assertion": {
+            "assertion": "actor_access",
+            "actor_id": "did:example:official-1",
+            "event_kind": "content_exposure_demonstrated",
+            "event_time": {"earliest": 900, "latest": 950}
+          }
+        }
+      ],
+      "expected": {
+        "knowledge": "demonstrated",
+        "stages": {
+          "recipient_designation_recorded": false,
+          "dispatch_recorded": false,
+          "receipt_verified": false,
+          "possession_verified": false,
+          "content_exposure_demonstrated": true,
+          "comprehension_demonstrated": false
+        },
+        "publicly_available_source_ids": []
+      }
+    },
+    {
+      "id": "unverified-exposure-is-indeterminate",
+      "query": {
+        "actor_id": "did:example:official-1",
+        "proposition_id": "mol-camera-follow-on-plan",
+        "actor_cutoff": 1000,
+        "analyst_cutoff": 10000
+      },
+      "evidence": [
+        {
+          "evidence_id": "unverified-exposure-001",
+          "target_source_id": "memo-1969-06-09",
+          "proposition_id": "mol-camera-follow-on-plan",
+          "evidence_record_created_at": 5000,
+          "analyst_available_at": 6000,
+          "upstream_qualification": "unknown",
+          "upstream_qualification_receipt_ref": null,
+          "assertion": {
+            "assertion": "actor_access",
+            "actor_id": "did:example:official-1",
+            "event_kind": "content_exposure_demonstrated",
+            "event_time": {"earliest": 900, "latest": 950}
+          }
+        }
+      ],
+      "expected": {
+        "knowledge": "indeterminate",
+        "stages": {
+          "recipient_designation_recorded": false,
+          "dispatch_recorded": false,
+          "receipt_verified": false,
+          "possession_verified": false,
+          "content_exposure_demonstrated": false,
+          "comprehension_demonstrated": false
+        },
+        "publicly_available_source_ids": []
+      }
+    }
+  ]
+}

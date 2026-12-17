@@ -372,6 +372,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: mycelix-workspace/sdk
+      - name: Check formatting for changed SDK epistemic sources
+        run: cd mycelix-workspace/sdk && rustfmt --edition 2024 --check src/epistemic/historical_access.rs src/epistemic/mod.rs
       - name: Test Rust SDK
         run: cd mycelix-workspace/sdk && cargo test --workspace
       - uses: actions/setup-node@v4
