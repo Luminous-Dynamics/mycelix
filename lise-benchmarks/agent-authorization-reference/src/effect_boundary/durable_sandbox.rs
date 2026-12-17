@@ -75,11 +75,7 @@ struct JournaledOwnerV1 {
 }
 
 impl JournaledOwnerV1 {
-    fn open(
-        path: &Path,
-        owner_id: &str,
-        current_authority_epoch: u64,
-    ) -> io::Result<Self> {
+    fn open(path: &Path, owner_id: &str, current_authority_epoch: u64) -> io::Result<Self> {
         let mut journal = OpenOptions::new()
             .create(true)
             .read(true)
@@ -99,7 +95,10 @@ impl JournaledOwnerV1 {
         let mut owner = ResourceOwnerV1::new(owner_id, current_authority_epoch);
         for line in contents.lines() {
             let record: OwnerJournalRecordV1 = serde_json::from_str(line).map_err(|error| {
-                io::Error::new(io::ErrorKind::InvalidData, format!("invalid owner record: {error}"))
+                io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!("invalid owner record: {error}"),
+                )
             })?;
             if record.schema != 1
                 || record.owner_id != owner_id
@@ -108,23 +107,28 @@ impl JournaledOwnerV1 {
                 || record.receipt.capability_nonce.trim().is_empty()
                 || record.receipt.effect_units != record.request.effect_units
                 || record.receipt.owner_sequence != owner.next_sequence
-                || owner.operations.contains_key(&record.request.scope.operation_id)
-                || owner.consumed_nonces.contains(&record.receipt.capability_nonce)
+                || owner
+                    .operations
+                    .contains_key(&record.request.scope.operation_id)
+                || owner
+                    .consumed_nonces
+                    .contains(&record.receipt.capability_nonce)
             {
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidData,
                     "owner journal invariant failed; refusing recovery",
                 ));
             }
-            owner.consumed_nonces.insert(record.receipt.capability_nonce.clone());
+            owner
+                .consumed_nonces
+                .insert(record.receipt.capability_nonce.clone());
             owner.operations.insert(
                 record.request.scope.operation_id.clone(),
                 (record.request, record.receipt),
             );
-            owner.next_sequence = owner
-                .next_sequence
-                .checked_add(1)
-                .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "owner sequence exhausted"))?;
+            owner.next_sequence = owner.next_sequence.checked_add(1).ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidData, "owner sequence exhausted")
+            })?;
         }
 
         Ok(Self {
@@ -225,7 +229,10 @@ impl IdempotentFakeProviderV1 {
         let mut records = BTreeMap::new();
         for line in contents.lines() {
             let record: ProviderJournalRecordV1 = serde_json::from_str(line).map_err(|error| {
-                io::Error::new(io::ErrorKind::InvalidData, format!("invalid provider record: {error}"))
+                io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!("invalid provider record: {error}"),
+                )
             })?;
             if record.schema != 1 {
                 return Err(io::Error::new(
@@ -256,14 +263,9 @@ impl IdempotentFakeProviderV1 {
         owner_id: &str,
         request: &EffectRequestV1,
     ) -> io::Result<ProviderApplyOutcome> {
-        let idempotency_key = format!(
-            "{}:{}",
-            owner_id,
-            request.scope.operation_id
-        );
-        let operation_fingerprint = serde_json::to_string(request).map_err(|error| {
-            io::Error::new(io::ErrorKind::InvalidData, error)
-        })?;
+        let idempotency_key = format!("{}:{}", owner_id, request.scope.operation_id);
+        let operation_fingerprint = serde_json::to_string(request)
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
         if let Some(existing) = self.records.get(&idempotency_key) {
             return Ok(if existing.operation_fingerprint == operation_fingerprint {
                 ProviderApplyOutcome::AlreadyApplied
@@ -328,7 +330,6 @@ fn request(operation_id: &str, digest: &str) -> EffectRequestV1 {
     }
 }
 
-
 static NEXT_TEMP_ID: AtomicU64 = AtomicU64::new(1);
 
 struct TempArea {
@@ -361,11 +362,7 @@ const CHILD_MODE: &str = "LISE_DURABLE_SANDBOX_CHILD_MODE";
 const CHILD_OWNER_PATH: &str = "LISE_DURABLE_SANDBOX_OWNER_PATH";
 const CHILD_PROVIDER_PATH: &str = "LISE_DURABLE_SANDBOX_PROVIDER_PATH";
 
-fn child_process_until_killed(
-    mode: &str,
-    owner_path: &Path,
-    provider_path: &Path,
-) -> Child {
+fn child_process_until_killed(mode: &str, owner_path: &Path, provider_path: &Path) -> Child {
     let executable = std::env::current_exe().expect("test executable path");
     Command::new(executable)
         .arg("--exact")
@@ -403,18 +400,19 @@ fn subprocess_fault_hook() {
     let Ok(mode) = std::env::var(CHILD_MODE) else {
         return;
     };
-    let owner_path = PathBuf::from(
-        std::env::var(CHILD_OWNER_PATH).expect("child owner path"),
-    );
-    let provider_path = PathBuf::from(
-        std::env::var(CHILD_PROVIDER_PATH).expect("child provider path"),
-    );
+    let owner_path = PathBuf::from(std::env::var(CHILD_OWNER_PATH).expect("child owner path"));
+    let provider_path =
+        PathBuf::from(std::env::var(CHILD_PROVIDER_PATH).expect("child provider path"));
 
     match mode.as_str() {
         "reserved_before_dispatch" => {
             let mut owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
             assert!(matches!(
-                owner.reserve(&capability("nonce-1", "op-1", "digest-1"), &request("op-1", "digest-1"), 120),
+                owner.reserve(
+                    &capability("nonce-1", "op-1", "digest-1"),
+                    &request("op-1", "digest-1"),
+                    120
+                ),
                 DurableReserveOutcome::Reserved(_)
             ));
             println!("LISE_READY reserved_before_dispatch");
@@ -426,12 +424,18 @@ fn subprocess_fault_hook() {
         "provider_applied_before_ack" => {
             let mut owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
             assert!(matches!(
-                owner.reserve(&capability("nonce-1", "op-1", "digest-1"), &request("op-1", "digest-1"), 120),
+                owner.reserve(
+            &capability("nonce-1", "op-1", "digest-1"),
+            &request("op-1", "digest-1"),
+            120
+        ),
                 DurableReserveOutcome::Reserved(_)
             ));
             let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
             assert_eq!(
-                provider.apply_once("owner-1", &request("op-1", "digest-1")).unwrap(),
+                provider
+                    .apply_once("owner-1", &request("op-1", "digest-1"))
+                    .unwrap(),
                 ProviderApplyOutcome::Applied
             );
             println!("LISE_READY provider_applied_before_ack");
@@ -456,13 +460,12 @@ fn abrupt_process_death_after_reservation_recovers_and_completes_once() {
     let owner_path = area.file("owner.wal");
     let provider_path = area.file("provider.wal");
 
-    let mut child = child_process_until_killed(
-        "reserved_before_dispatch",
-        &owner_path,
-        &provider_path,
-    );
+    let mut child =
+        child_process_until_killed("reserved_before_dispatch", &owner_path, &provider_path);
     wait_for_child_ready(&mut child);
-    child.kill().expect("kill child at reservation/dispatch boundary");
+    child
+        .kill()
+        .expect("kill child at reservation/dispatch boundary");
     let _ = child.wait().expect("reap killed child");
 
     let mut owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
@@ -485,13 +488,12 @@ fn abrupt_process_death_after_provider_apply_before_ack_retries_by_same_key() {
     let owner_path = area.file("owner.wal");
     let provider_path = area.file("provider.wal");
 
-    let mut child = child_process_until_killed(
-        "provider_applied_before_ack",
-        &owner_path,
-        &provider_path,
-    );
+    let mut child =
+        child_process_until_killed("provider_applied_before_ack", &owner_path, &provider_path);
     wait_for_child_ready(&mut child);
-    child.kill().expect("kill child after durable provider apply");
+    child
+        .kill()
+        .expect("kill child after durable provider apply");
     let _ = child.wait().expect("reap killed child");
 
     let mut owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
@@ -514,13 +516,9 @@ fn same_host_second_process_cannot_open_the_owner_journal() {
     let provider_path = area.file("provider.wal");
     let _owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
 
-    let status = child_process_until_killed(
-        "second_writer",
-        &owner_path,
-        &provider_path,
-    )
-    .wait()
-    .expect("second-writer child exits");
+    let status = child_process_until_killed("second_writer", &owner_path, &provider_path)
+        .wait()
+        .expect("second-writer child exits");
     assert!(status.success(), "second writer should fail closed");
 }
 
@@ -530,10 +528,8 @@ fn isolated_replica_journals_expose_the_split_brain_counterexample() {
     let cap = capability("shared-nonce", "op-1", "digest-1");
     let req = request("op-1", "digest-1");
 
-    let mut replica_a =
-        JournaledOwnerV1::open(&area.file("replica-a.wal"), "owner-1", 7).unwrap();
-    let mut replica_b =
-        JournaledOwnerV1::open(&area.file("replica-b.wal"), "owner-1", 7).unwrap();
+    let mut replica_a = JournaledOwnerV1::open(&area.file("replica-a.wal"), "owner-1", 7).unwrap();
+    let mut replica_b = JournaledOwnerV1::open(&area.file("replica-b.wal"), "owner-1", 7).unwrap();
 
     assert!(matches!(
         replica_a.reserve(&cap, &req, 120),
@@ -558,10 +554,7 @@ fn torn_owner_journal_tail_fails_closed_instead_of_resurrecting_nonce() {
             DurableReserveOutcome::Reserved(_)
         ));
     }
-    let mut journal = OpenOptions::new()
-        .append(true)
-        .open(&owner_path)
-        .unwrap();
+    let mut journal = OpenOptions::new().append(true).open(&owner_path).unwrap();
     journal.write_all(b"{partial").unwrap();
     journal.sync_all().unwrap();
 
@@ -578,9 +571,10 @@ fn same_provider_key_with_changed_operation_fingerprint_is_a_conflict() {
         ProviderApplyOutcome::Applied
     );
     assert_eq!(
-        provider.apply_once("owner-1", &request("op-1", "substituted-digest")).unwrap(),
+        provider
+            .apply_once("owner-1", &request("op-1", "substituted-digest"))
+            .unwrap(),
         ProviderApplyOutcome::Conflict
     );
     assert_eq!(provider.effect_count(), 1);
 }
-
