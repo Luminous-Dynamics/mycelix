@@ -59,10 +59,13 @@ class Model:
                 return "AUTHORITY_UNAVAILABLE"
             current = self.generations.get(key, 0)
             requested = self.requested_generations.get(key, current)
-            if generation == current:
-                return "ALREADY_ACTIVE"
+            acknowledged = self.acknowledged_generations.get(key, current)
             if generation == requested:
                 return "ALREADY_REQUESTED"
+            if generation == current and acknowledged == current:
+                return "ALREADY_ACTIVE"
+            if acknowledged != current:
+                return "ACTIVATION_ACK_PENDING"
             if generation < max(current, requested):
                 return "REJECTED_NON_MONOTONIC_REQUEST"
             self.requested_generations[key] = generation
