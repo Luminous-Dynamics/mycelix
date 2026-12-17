@@ -89,6 +89,7 @@ def evaluate_jmp_w3_w4_household_accessibility(
         "evaluator": "jmp_w3_w4_household_accessibility_v0.1",
         "status": "BLOCKED",
         "survey_round_id": survey_round_id,
+        "source_question_scope": None,
         "weight_basis": weight_basis,
         "assessment_cutoff": assessment_cutoff,
         "survey_design_binding": survey_design_binding,
@@ -111,6 +112,7 @@ def evaluate_jmp_w3_w4_household_accessibility(
         "unknown_w3_weight": 0.0,
         "w3_skipped_by_source_category_weight": 0.0,
         "w3_skipped_by_instrument_path_weight": 0.0,
+        "w2_secondary_source_required_weight": 0.0,
         "w3": {},
         "w4": {},
         "claim_ceiling": "JMP_W3_SOURCE_LOCATION_AND_W4_ONE_TRIP_COLLECTION_TIME_ONLY",
@@ -174,10 +176,16 @@ def evaluate_jmp_w3_w4_household_accessibility(
                 result["input_errors"].append("source_skip_mapping_binding contains a non-object source path")
                 continue
             code = item.get("code")
-            if not isinstance(code, str) or not re.fullmatch(r"[0-9]{2}", code) or code in source_paths:
-                result["input_errors"].append("source_skip_mapping_binding contains an invalid or duplicate source code")
+            question = item.get("source_question")
+            if (not isinstance(code, str) or not re.fullmatch(r"[0-9]{2}", code)
+                    or not isinstance(question, str) or question not in {"W1", "W2"}):
+                result["input_errors"].append("source_skip_mapping_binding contains an invalid source question/code key")
                 continue
-            source_paths[code] = item
+            key = f"{question}:{code}"
+            if key in source_paths:
+                result["input_errors"].append("source_skip_mapping_binding contains a duplicate question/code pair")
+                continue
+            source_paths[key] = item
     elif isinstance(raw_source_paths, dict):
         source_paths = raw_source_paths
     else:
@@ -186,12 +194,13 @@ def evaluate_jmp_w3_w4_household_accessibility(
         result["input_errors"].append("source_skip_mapping_binding.source_code_paths must not be empty")
     w4_max = source_skip_mapping_binding.get("w4_max_minutes") if isinstance(source_skip_mapping_binding, dict) else None
     if type(w4_max) is not int or not (1 <= w4_max <= 999):
-        result["input_errors"].append("source_skip_mapping_binding.w4_max_minutes must be 1..997")
+        result["input_errors"].append("source_skip_mapping_binding.w4_max_minutes must be 1..999")
     if result["input_errors"]:
         return result
 
     frame_by_id: dict[str, dict[str, Any]] = {}
     weights: dict[str, float] = {}
+    frame_source_questions: set[str] = set()
     for index, household in enumerate(frame):
         ref = f"frame_index:{index}"
         if not isinstance(household, dict):
@@ -216,21 +225,23 @@ def evaluate_jmp_w3_w4_household_accessibility(
         if not isinstance(code, str) or not re.fullmatch(r"[0-9]{2}", code):
             result["invalid_record_refs"].append(f"{ref}:invalid_source_code")
             continue
-        if code not in source_paths:
-            result["invalid_record_refs"].append(f"{ref}:source_code_not_in_skip_mapping:{code}")
+        key = f"{question}:{code}"
+        if key not in source_paths:
+            result["invalid_record_refs"].append(f"{ref}:source_question_code_not_in_skip_mapping:{key}")
             continue
-        path_definition = source_paths[code]
+        path_definition = source_paths[key]
+        frame_source_questions.add(question)
         if not isinstance(path_definition, dict):
             result["invalid_record_refs"].append(f"{ref}:invalid_source_skip_mapping_entry:{code}")
             continue
         flow = path_definition.get("flow")
         if not isinstance(flow, str) or flow not in {
-            "SKIP_W3_W4_ON_PREMISES",
+            "SKIP_W3_W4_TO_W5",
             "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
             "ASK_W4_ONLY",
-            "SKIP_W3_W4_TO_W5",
+            "ROUTE_TO_W2_SECONDARY_SOURCE",
         }:
-            result["invalid_record_refs"].append(f"{ref}:unsupported_source_skip_flow:{code}")
+            result["invalid_record_refs"].append(f"{ref}:unsupported_source_skip_flow:{key}")
             continue
         if weight_basis == "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE":
             hweight = household.get("household_weight")
@@ -257,6 +268,11 @@ def evaluate_jmp_w3_w4_household_accessibility(
             continue
         frame_by_id[household_id] = household
         weights[household_id] = population_weight
+
+    if len(frame_source_questions) > 1:
+        result["input_errors"].append("one evaluation run must contain either W1 main-source rows or W2 secondary-source rows, not a mixture")
+    elif frame_source_questions:
+        result["source_question_scope"] = next(iter(frame_source_questions))
 
     response_by_id: dict[str, dict[str, Any]] = {}
     response_ids: set[str] = set()
@@ -340,19 +356,25 @@ def evaluate_jmp_w3_w4_household_accessibility(
     for household_id, household in frame_by_id.items():
         weight = weights[household_id]
         code = household["availability_source_code"]
-        flow = source_paths[code]["flow"]
+        question = household["availability_source_question"]
+        path_definition = source_paths[f"{question}:{code}"]
+        flow = path_definition["flow"]
         row = response_by_id.get(household_id)
         w3 = row.get("w3_location") if row is not None else None
         w4_state = row.get("w4_response") if row is not None else None
         w4_minutes = row.get("w4_minutes") if row is not None else None
 
-        if flow == "SKIP_W3_W4_ON_PREMISES":
-            result["source_category_on_premises_weight"] += weight
-            result["w3_skipped_by_source_category_weight"] += weight
+        if flow == "ROUTE_TO_W2_SECONDARY_SOURCE":
+            result["w2_secondary_source_required_weight"] += weight
+            result["w3_skipped_by_instrument_path_weight"] += weight
             w3_not_asked_weight += weight
             w4_not_asked_by_instrument_weight += weight
+            if path_definition.get("premises_claim") == "ON_PREMISES_BY_SOURCE_CATEGORY":
+                result["source_category_on_premises_weight"] += weight
+            else:
+                not_established_by_skip_weight += weight
             if w3 is not None or w4_state not in (None, "NOT_ASKED", "NOT_APPLICABLE") or w4_minutes is not None:
-                result["invalid_record_refs"].append(f"response:{household_id}:W3_W4_answer_when_instrument_skips")
+                result["invalid_record_refs"].append(f"response:{household_id}:W3_W4_answer_before_W2_secondary_source")
             continue
 
         if flow == "SKIP_W3_W4_TO_W5":
