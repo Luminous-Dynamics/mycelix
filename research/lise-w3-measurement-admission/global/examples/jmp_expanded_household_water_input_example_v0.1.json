@@ -44,8 +44,7 @@
       "xw9_has_large_tank": "YES",
       "xw9_capacity_litres": 500,
       "xw9_fill_count": 1,
-      "xw9_storage_insufficient": "NO",
-      "storage_reference_period": "MONTH"
+      "xw9_storage_insufficient": "NO"
     },
     {
       "response_id": "r-102",
