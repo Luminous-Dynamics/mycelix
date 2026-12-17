@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:luminous-dynamics:ipb-s15-sa-water-obligations-v0.1",
-  "title": "SA Water Service Obligations Benchmark Profile v0.1",
+  "$id": "urn:luminous-dynamics:ipb-s15-sa-water-obligations-v0.2",
+  "title": "SA Water Service Obligations Benchmark Profile v0.2",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,7 +14,7 @@
   ],
   "properties": {
     "profile_id": {
-      "const": "SA-WATER-SERVICE-OBLIGATIONS-2025-v0.1"
+      "const": "SA-WATER-SERVICE-OBLIGATIONS-2025-v0.2"
     },
     "status": {
       "const": "research_crosswalk_not_legal_opinion"
