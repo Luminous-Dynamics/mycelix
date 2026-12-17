@@ -14,7 +14,7 @@ Install `jsonschema` using `python3 -m pip install -r requirements-dev.txt`, the
 ./run_all.sh
 ```
 
-The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability evaluator tests, 26 JMP W5 household-sufficiency evaluator tests and 39 expanded XW5–XW9 household survey tests and 34 W3/W4 accessibility and collection-burden tests. All are synthetic development controls, not field validation.
+The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability evaluator tests, 26 JMP W5 household-sufficiency evaluator tests and 39 expanded XW5–XW9 household survey tests and 40 drinking-water sampling coverage tests and 34 W3/W4 accessibility and collection-burden tests. All are synthetic development controls, not field validation.
 
 ## Global service-availability evaluator
 
@@ -79,6 +79,16 @@ The frozen role/purpose mapping is `global/source_use_role_purpose_mapping_v0.1.
 The graph preserves MAIN/SECONDARY/ALTERNATIVE/EMERGENCY/SEASONAL/STORED roles; DRINKING/COOKING/HYGIENE/OTHER_DOMESTIC/LIVESTOCK/AGRICULTURE purposes; valid-time and recorded-time; and separate use, availability, collection/delivery, premises and evidence states. W2 secondary sources never substitute for W1 drinking-water claims. Multiple edges do not multiply households or people in the population denominator.
 
 See [Global multi-source household water-use graph](../../docs/research/GLOBAL_MULTI_SOURCE_HOUSEHOLD_WATER_USE_GRAPH_v0.1.md) and issue #7052.
+
+## Global drinking-water sampling-plan coverage
+
+`src/drinking_water_sampling_coverage.py` reconciles actual sample records against predeclared expected slots (system × sampling point × parameter × unit × planned time window × analytical method × required replicates). It separately reports observed, qualified, unqualified, missing, partial and QC-incomplete/failed coverage by system, point, parameter and period.
+
+QC records never count as sampling slots. Extra samples are retained but cannot inflate coverage beyond the plan's required count. Samples must match the declared point, parameter, unit, method and time window; historical assessments ignore records recorded after the cutoff. The evaluator does not apply global health limits or issue a safe/compliant result; `safety_disposition` is always `NOT_EVALUATED`.
+
+The input schema is `global/schemas/drinking_water_sampling_plan_v0.1.schema.json`, with a semantic profile at `global/drinking_water_sampling_plan_profile_v0.1.json` and a synthetic example at `global/examples/drinking_water_sampling_coverage_example_v0.1.json`. The profile explicitly defines no universal sampling frequency or numeric limit. The repository bundle validator checks the example's exact plan-profile digest, slot references, sample joins and QC references.
+
+See [Global drinking-water sampling coverage evaluator](../../docs/research/GLOBAL_DRINKING_WATER_SAMPLING_COVERAGE_EVALUATOR_v0.1.md).
 
 ## Obligation registry v0.3
 
