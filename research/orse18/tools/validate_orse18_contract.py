@@ -287,10 +287,11 @@ def main() -> int:
 
     reports = []
     for item in expected["cases"]:
-        policy = load_json(ORSE / "fixtures" / "policies" / f"{item['policy_ref'].rsplit(':', 1)[-1]}.json") if False else None
         policy_name = item["policy_file"]
         policy = load_json(ORSE / "fixtures" / "policies" / policy_name)
         require_valid(policy_schema, policy, f"policy {policy_name}")
+        if policy["required_failure_modes"] != item["required_failure_modes"]:
+            raise ContractError(f"{policy_name}: policy modes do not match expected case")
         result = evaluate_reference(
             graph,
             policy,
