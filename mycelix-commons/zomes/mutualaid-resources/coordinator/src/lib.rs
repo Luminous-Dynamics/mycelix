@@ -82,6 +82,46 @@ pub struct SearchResourcesInput {
     pub limit: Option<u32>,
 }
 
+/// Owner-only local request to delegate availability-permit issuance for one resource.
+#[derive(Serialize, Deserialize, Debug)]
+pub struct GrantOwnerAvailabilityPermitAccessInput {
+    pub resource_hash: ActionHash,
+    pub requester: AgentPubKey,
+}
+
+/// Returned to the resource owner. Deliver cap_secret to the named requester
+/// over an authenticated private channel; never publish it in a resource listing.
+#[derive(Serialize, Deserialize, Debug)]
+pub struct OwnerAvailabilityPermitAccessGrant {
+    pub delegate_hash: ActionHash,
+    pub cap_grant_hash: ActionHash,
+    pub cap_secret: CapSecret,
+}
+
+/// Requester-side wrapper input. cap_secret must be the secret issued to this
+/// agent by the resource owner, bound to this one resource.
+#[derive(Serialize, Deserialize, Debug)]
+pub struct RequestOwnerAvailabilityPermitInput {
+    pub owner_agent: AgentPubKey,
+    pub resource_hash: ActionHash,
+    pub cap_secret: CapSecret,
+    pub request_id: String,
+    pub purpose: String,
+    pub service_case_ref: String,
+}
+
+/// Payload evaluated on the owner's cell. Requester identity is deliberately
+/// not supplied by the caller; it is derived from call_info().provenance.
+#[derive(Serialize, Deserialize, Debug)]
+pub struct OwnerAvailabilityPermitRequest {
+    pub resource_hash: ActionHash,
+    pub request_id: String,
+    pub purpose: String,
+    pub service_case_ref: String,
+}
+
+const OWNER_AVAILABILITY_PERMIT_TTL_MICROS: i64 = 30_000_000;
+
 // =============================================================================
 // RESOURCE MANAGEMENT
 // =============================================================================
@@ -295,6 +335,284 @@ pub fn set_resource_availability(input: SetResourceAvailabilityInput) -> ExternR
     get_latest_record(new_hash)?.ok_or(wasm_error!(WasmErrorInner::Guest(
         "Could not retrieve updated resource".to_string()
     )))
+}
+
+/// Grant one named requester access to the owner-side availability-permit function
+/// for this resource only. The owner must deliver the returned secret privately.
+#[hdk_extern]
+pub fn grant_owner_availability_permit_access(
+    input: GrantOwnerAvailabilityPermitAccessInput,
+) -> ExternResult<OwnerAvailabilityPermitAccessGrant> {
+    let record = get_latest_record(input.resource_hash.clone())?.ok_or(wasm_error!(
+        WasmErrorInner::Guest("Resource not found".to_string())
+    ))?;
+    let resource: SharedResource = record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Could not parse resource".to_string()
+        )))?;
+    let owner = agent_info()?.agent_initial_pubkey;
+    if resource.owner != owner {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Only the resource owner can delegate availability-permit access".into()
+        )));
+    }
+    if input.requester == owner {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "The owner does not need to delegate availability-permit access to itself".into()
+        )));
+    }
+
+    let cap_secret = CapSecret::try_from(random_bytes(64)?.into_vec())
+        .map_err(|_| wasm_error!(WasmErrorInner::Guest(
+            "Availability permit capability generation failed".into()
+        )))?;
+    let mut assignees = BTreeSet::new();
+    assignees.insert(input.requester.clone());
+
+    let mut functions = HashSet::new();
+    functions.insert((zome_info()?.name, "issue_owner_availability_permit".into()));
+
+    let cap_grant_hash = create_cap_grant(CapGrantEntry {
+        tag: "agewell_owner_availability_permit_v0_1".into(),
+        access: CapAccess::Assigned {
+            secret: cap_secret.clone(),
+            assignees,
+        },
+        functions: GrantedFunctions::Listed(functions),
+    })?;
+
+    let delegate = ServiceabilityPermitDelegate {
+        resource_hash: input.resource_hash.clone(),
+        requester: input.requester,
+        cap_grant_hash: cap_grant_hash.clone(),
+        created_at: sys_time()?,
+    };
+    let delegate_hash = create_entry(EntryTypes::ServiceabilityPermitDelegate(delegate))?;
+    create_link(
+        input.resource_hash,
+        delegate_hash.clone(),
+        LinkTypes::ResourceToPermitDelegates,
+        (),
+    )?;
+
+    Ok(OwnerAvailabilityPermitAccessGrant {
+        delegate_hash,
+        cap_grant_hash,
+        cap_secret,
+    })
+}
+
+/// Revoke a previously issued, resource-scoped permit capability.
+#[hdk_extern]
+pub fn revoke_owner_availability_permit_access(delegate_hash: ActionHash) -> ExternResult<()> {
+    let record = get_latest_record(delegate_hash)?.ok_or(wasm_error!(
+        WasmErrorInner::Guest("Availability permit delegation not found".into())
+    ))?;
+    let delegate: ServiceabilityPermitDelegate = record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Could not parse availability permit delegation".into()
+        )))?;
+    let resource_record = get_latest_record(delegate.resource_hash.clone())?.ok_or(
+        wasm_error!(WasmErrorInner::Guest("Resource not found".into())),
+    )?;
+    let resource: SharedResource = resource_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Could not parse resource".into()
+        )))?;
+    if resource.owner != agent_info()?.agent_initial_pubkey {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Only the resource owner can revoke availability-permit access".into()
+        )));
+    }
+    delete_cap_grant(delegate.cap_grant_hash)?;
+    Ok(())
+}
+
+/// Request an owner-signed permit from the product owner's cell.
+#[hdk_extern]
+pub fn request_owner_availability_permit(
+    input: RequestOwnerAvailabilityPermitInput,
+) -> ExternResult<Record> {
+    let payload = OwnerAvailabilityPermitRequest {
+        resource_hash: input.resource_hash,
+        request_id: input.request_id,
+        purpose: input.purpose,
+        service_case_ref: input.service_case_ref,
+    };
+    let response = call_remote(
+        input.owner_agent,
+        zome_info()?.name,
+        "issue_owner_availability_permit".into(),
+        Some(input.cap_secret),
+        payload,
+    )?;
+    match response {
+        ZomeCallResponse::Ok(output) => output
+            .decode()
+            .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string()))),
+        ZomeCallResponse::Unauthorized(..) => Err(wasm_error!(WasmErrorInner::Guest(
+            "Owner rejected the availability-permit capability".into()
+        ))),
+        other => Err(wasm_error!(WasmErrorInner::Guest(format!(
+            "Owner availability-permit call failed: {:?}",
+            other
+        )))),
+    }
+}
+
+/// Owner-cell function called remotely under an Assigned capability.
+/// It appends the permit to the OWNER's source chain, so a concurrent owner
+/// availability update competes on the same chain head. If the update wins,
+/// stale permit transactions must roll back and retry against unavailable state.
+#[hdk_extern]
+pub fn issue_owner_availability_permit(
+    input: OwnerAvailabilityPermitRequest,
+) -> ExternResult<Record> {
+    let requester = call_info()?.provenance;
+    validate_availability_permit_request(&input)?;
+
+    let resource_record = get_latest_record(input.resource_hash.clone())?.ok_or(
+        wasm_error!(WasmErrorInner::Guest("Resource not found".into())),
+    )?;
+    let resource: SharedResource = resource_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Could not parse resource".into()
+        )))?;
+    let owner = agent_info()?.agent_initial_pubkey;
+    if resource.owner != owner {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "This cell is not the owner of the requested resource".into()
+        )));
+    }
+
+    // The capability is function-scoped; this additional lookup scopes it to
+    // the exact resource for which the owner granted access.
+    let delegate_links = get_links(
+        LinkQuery::try_new(
+            input.resource_hash.clone(),
+            LinkTypes::ResourceToPermitDelegates,
+        )?,
+        GetStrategy::default(),
+    )?;
+    let mut delegated = false;
+    for link in delegate_links {
+        if let Some(hash) = link.target.into_action_hash() {
+            if let Some(delegate_record) = get_latest_record(hash)? {
+                if let Some(delegate) = delegate_record
+                    .entry()
+                    .to_app_option::<ServiceabilityPermitDelegate>()
+                    .ok()
+                    .flatten()
+                {
+                    if delegate.requester == requester {
+                        delegated = true;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    if !delegated {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Requester has no resource-scoped availability-permit delegation".into()
+        )));
+    }
+
+    // Availability is read from the latest resource revision. The permit itself
+    // is a source-chain write, not a read-only check; this makes it contend with
+    // owner availability updates under Holochain's chain-head transaction rules.
+    if !resource.currently_available {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Resource is unavailable; owner will not issue a new permit".into()
+        )));
+    }
+
+    let permit_links = get_links(
+        LinkQuery::try_new(
+            input.resource_hash.clone(),
+            LinkTypes::ResourceToOwnerAvailabilityPermits,
+        )?,
+        GetStrategy::default(),
+    )?;
+    for link in permit_links {
+        if let Some(hash) = link.target.into_action_hash() {
+            if let Some(existing_record) = get_latest_record(hash)? {
+                if let Some(existing) = existing_record
+                    .entry()
+                    .to_app_option::<OwnerAvailabilityPermit>()
+                    .ok()
+                    .flatten()
+                {
+                    if existing.request_id == input.request_id {
+                        if existing.requester == requester
+                            && existing.purpose == input.purpose
+                            && existing.service_case_ref == input.service_case_ref
+                        {
+                            return Ok(existing_record);
+                        }
+                        return Err(wasm_error!(WasmErrorInner::Guest(
+                            "Availability permit request_id collision".into()
+                        )));
+                    }
+                }
+            }
+        }
+    }
+
+    let now = sys_time()?;
+    let permit = OwnerAvailabilityPermit {
+        resource_hash: input.resource_hash.clone(),
+        requester,
+        request_id: input.request_id,
+        purpose: input.purpose,
+        service_case_ref: input.service_case_ref,
+        resource_revision_hash: resource_record.action_address().clone(),
+        issued_at: now,
+        expires_at: Timestamp::from_micros(
+            now.as_micros() + OWNER_AVAILABILITY_PERMIT_TTL_MICROS,
+        ),
+        policy_version: "owner-availability-v0.1".into(),
+    };
+    let permit_hash = create_entry(EntryTypes::OwnerAvailabilityPermit(permit))?;
+    create_link(
+        input.resource_hash,
+        permit_hash.clone(),
+        LinkTypes::ResourceToOwnerAvailabilityPermits,
+        (),
+    )?;
+    get_latest_record(permit_hash)?.ok_or(wasm_error!(WasmErrorInner::Guest(
+        "Could not retrieve owner availability permit".into()
+    )))
+}
+
+fn validate_availability_permit_request(
+    input: &OwnerAvailabilityPermitRequest,
+) -> ExternResult<()> {
+    for (value, field, max) in [
+        (input.request_id.as_str(), "request_id", 128usize),
+        (input.purpose.as_str(), "purpose", 256usize),
+        (input.service_case_ref.as_str(), "service_case_ref", 256usize),
+    ] {
+        if value.trim().is_empty() || value.len() > max {
+            return Err(wasm_error!(WasmErrorInner::Guest(format!(
+                "{} must be non-empty and at most {} bytes",
+                field, max
+            ))));
+        }
+    }
+    Ok(())
 }
 
 // =============================================================================
