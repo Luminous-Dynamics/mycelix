@@ -1,0 +1,686 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/mycelix-workspace/mycelix-craft/contracts/craft_wil_offer_contract_v1.schema.json",
+  "title": "Mycelix Craft WIL offer/commitment/agreement synthetic contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "fixture_id",
+    "evidence_class",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "fixture_id": {
+      "const": "craft-wil-offer-contract-v1"
+    },
+    "evidence_class": {
+      "const": "SYNTHETIC_TEST_ONLY"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "status",
+        "revision"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "current",
+            "stale",
+            "conflicting",
+            "unknown",
+            "revoked"
+          ]
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "offer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offer_id",
+        "revision",
+        "lineage_id",
+        "issuer",
+        "organization_id",
+        "state",
+        "validity",
+        "scope",
+        "capacity",
+        "support",
+        "safety",
+        "evidence"
+      ],
+      "properties": {
+        "offer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lineage_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issuer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "issuer_id",
+            "organization_id",
+            "authority_status",
+            "scope_status"
+          ],
+          "properties": {
+            "issuer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "organization_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "authority_status": {
+              "enum": [
+                "confirmed",
+                "unknown",
+                "revoked",
+                "not_authorized"
+              ]
+            },
+            "scope_status": {
+              "enum": [
+                "confirmed",
+                "unknown",
+                "mismatch"
+              ]
+            }
+          }
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "submitted",
+            "qualified",
+            "suspended",
+            "withdrawn",
+            "expired",
+            "revoked",
+            "superseded"
+          ]
+        },
+        "validity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "valid_from",
+            "valid_until",
+            "start_from",
+            "start_until",
+            "duration_weeks"
+          ],
+          "properties": {
+            "valid_from": {
+              "type": "string",
+              "format": "date"
+            },
+            "valid_until": {
+              "type": "string",
+              "format": "date"
+            },
+            "start_from": {
+              "type": "string",
+              "format": "date"
+            },
+            "start_until": {
+              "type": "string",
+              "format": "date"
+            },
+            "duration_weeks": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "task_scope_id",
+            "qualification_route_id",
+            "taxonomy"
+          ],
+          "properties": {
+            "task_scope_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "qualification_route_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "taxonomy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "system",
+                "version",
+                "code",
+                "mapping_status"
+              ],
+              "properties": {
+                "system": {
+                  "enum": [
+                    "OFO",
+                    "ISCO",
+                    "ESCO",
+                    "other"
+                  ]
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "mapping_status": {
+                  "enum": [
+                    "exact",
+                    "mapped_with_loss",
+                    "unmapped"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "capacity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "advertised_slots",
+            "supervisor_hours_per_week",
+            "required_supervisor_hours_per_learner_week",
+            "equipment_slots",
+            "learner_hours_per_week",
+            "shared_resources"
+          ],
+          "properties": {
+            "advertised_slots": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "supervisor_hours_per_week": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "required_supervisor_hours_per_learner_week": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "equipment_slots": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "learner_hours_per_week": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "shared_resources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "resource_id",
+                  "period",
+                  "capacity",
+                  "unit",
+                  "allocation_status"
+                ],
+                "properties": {
+                  "resource_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "period": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "capacity": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "allocation_status": {
+                    "enum": [
+                      "allocated",
+                      "unallocated",
+                      "conflict",
+                      "unknown"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "support": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "required",
+            "funding_status",
+            "support_model",
+            "payment_status",
+            "unpaid_review"
+          ],
+          "properties": {
+            "required": {
+              "type": "boolean"
+            },
+            "funding_status": {
+              "enum": [
+                "confirmed",
+                "pending",
+                "unfunded",
+                "unknown",
+                "not_required"
+              ]
+            },
+            "support_model": {
+              "enum": [
+                "employer_wage",
+                "employer_stipend",
+                "seta_stipend",
+                "bursary_or_allowance",
+                "unpaid_authorized",
+                "not_applicable"
+              ]
+            },
+            "payment_status": {
+              "enum": [
+                "paid",
+                "pending",
+                "unpaid",
+                "unknown",
+                "not_applicable"
+              ]
+            },
+            "unpaid_review": {
+              "enum": [
+                "approved",
+                "pending",
+                "rejected",
+                "not_applicable"
+              ]
+            }
+          }
+        },
+        "safety": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "risk_review",
+            "induction",
+            "ppe",
+            "insurance"
+          ],
+          "properties": {
+            "risk_review": {
+              "enum": [
+                "passed",
+                "pending",
+                "failed",
+                "unknown"
+              ]
+            },
+            "induction": {
+              "enum": [
+                "passed",
+                "pending",
+                "failed",
+                "unknown"
+              ]
+            },
+            "ppe": {
+              "enum": [
+                "passed",
+                "pending",
+                "failed",
+                "unknown"
+              ]
+            },
+            "insurance": {
+              "enum": [
+                "passed",
+                "pending",
+                "failed",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidenceRef"
+          }
+        }
+      }
+    },
+    "agreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agreement_id",
+        "offer_id",
+        "offer_revision",
+        "employer_id",
+        "learner_ref",
+        "mentor_ref",
+        "consent",
+        "status",
+        "event_states"
+      ],
+      "properties": {
+        "agreement_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offer_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "employer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "learner_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mentor_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "consent": {
+          "enum": [
+            "all_parties_confirmed",
+            "pending",
+            "declined",
+            "withdrawn"
+          ]
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "accepted",
+            "started",
+            "interrupted",
+            "completed",
+            "terminated",
+            "disputed"
+          ]
+        },
+        "event_states": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "reserved",
+              "accepted",
+              "started",
+              "interrupted",
+              "completed",
+              "assessed",
+              "qualified",
+              "paid_work_started"
+            ]
+          }
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "source_kind",
+        "offer",
+        "commitments",
+        "related_offers",
+        "agreement",
+        "as_of",
+        "expected"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_kind": {
+          "enum": [
+            "wil_offer",
+            "generic_job_posting"
+          ]
+        },
+        "offer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/offer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "related_offers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/offer"
+          }
+        },
+        "agreement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/agreement"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date"
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "disposition",
+            "qualified_slots",
+            "committed_slots",
+            "started_slots",
+            "completed_slots",
+            "qualified_outcomes",
+            "paid_work_starts"
+          ],
+          "properties": {
+            "disposition": {
+              "enum": [
+                "qualified",
+                "qualified_partial",
+                "not_wil_offer",
+                "hold_authority",
+                "hold_safety",
+                "hold_support",
+                "requires_portfolio_allocation",
+                "deduplicated",
+                "expired",
+                "revoked",
+                "lifecycle_separation",
+                "expression_only",
+                "indeterminate",
+                "qualified_uncommitted",
+                "suspended",
+                "withdrawn"
+              ]
+            },
+            "qualified_slots": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "committed_slots": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "started_slots": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "completed_slots": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "qualified_outcomes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "paid_work_starts": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "commitments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/commitment"
+          }
+        }
+      }
+    },
+    "commitment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commitment_id",
+        "offer_id",
+        "offer_revision",
+        "issuer_id",
+        "authority_status",
+        "committed_slots",
+        "state",
+        "period",
+        "source_revision"
+      ],
+      "properties": {
+        "commitment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offer_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_status": {
+          "enum": [
+            "confirmed",
+            "unknown",
+            "revoked",
+            "not_authorized"
+          ]
+        },
+        "committed_slots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "state": {
+          "enum": [
+            "active",
+            "suspended",
+            "withdrawn",
+            "expired",
+            "revoked"
+          ]
+        },
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start_date",
+            "end_date"
+          ],
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "end_date": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

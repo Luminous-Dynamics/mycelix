@@ -1,0 +1,50 @@
+name: Craft WIL Contract Core
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    paths:
+      - 'mycelix-workspace/mycelix-craft/Cargo.toml'
+      - 'mycelix-workspace/mycelix-craft/crates/wil-contract-core/**'
+      - 'mycelix-workspace/mycelix-craft/contracts/craft_wil_offer_contract_v1.*'
+      - 'mycelix-workspace/mycelix-craft/scripts/validate_wil_contract_fixture.py'
+      - 'mycelix-workspace/mycelix-craft/docs/WIL-OFFER-AGREEMENT-CONTRACT-V1.md'
+      - '.github/workflows/craft-wil-contract-core.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mycelix-workspace/mycelix-craft/Cargo.toml'
+      - 'mycelix-workspace/mycelix-craft/crates/wil-contract-core/**'
+      - 'mycelix-workspace/mycelix-craft/contracts/craft_wil_offer_contract_v1.*'
+      - 'mycelix-workspace/mycelix-craft/docs/WIL-OFFER-AGREEMENT-CONTRACT-V1.md'
+      - '.github/workflows/craft-wil-contract-core.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  reference-core:
+    name: WIL reference core (format + tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mycelix-workspace/mycelix-craft
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Validate Draft 2020-12 contract fixture
+        run: python mycelix-workspace/mycelix-craft/scripts/validate_wil_contract_fixture.py
+      - name: Check formatting
+        run: cargo fmt --manifest-path mycelix-workspace/mycelix-craft/Cargo.toml --package craft-wil-contract-core -- --check
+      - name: Run frozen contract and adversarial tests
+        run: cargo test --manifest-path mycelix-workspace/mycelix-craft/Cargo.toml --package craft-wil-contract-core
