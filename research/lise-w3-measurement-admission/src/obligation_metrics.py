@@ -11,8 +11,12 @@ from typing import Any, Iterable
 
 def _finite_real(value: Any) -> bool:
     """Accept finite JSON-like numbers, never bools or numeric strings."""
-    return (isinstance(value, (int, float)) and not isinstance(value, bool)
-            and math.isfinite(value))
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def _dt(value: str) -> datetime:
