@@ -191,6 +191,21 @@ Use IBNET for compatible utility operational/financial indicators; JMP for compa
 
 Do not create a single “best water utility” leaderboard. Publish cohorts, distributions, data coverage, sample sizes, contextual matching, uncertainty, and non-comparability reasons. An unobserved provider is not a zero and a provider without telemetry is not automatically a poor performer.
 
+### JMP 2025 statistical comparator: implement the method boundary, not a shortcut
+
+The 2025 JMP household report's Annex 1 is the current method comparator for safely managed drinking-water statistics. It is more than a questionnaire mapping:
+
+- **Country coverage gate:** JMP only produces country-level safely-managed estimates when data are available for at least 80% of the relevant population. This is an estimate-publication/coverage rule, not an individual's service threshold and not a universal rule for every LISE study.
+- **Country trend estimation:** the report uses linear regression when two or more data points cover at least five years, with its specified extrapolation limits. The exact estimation method, survey rounds, data selection and adjustments must be retained when comparing a LISE microdata summary with JMP.
+- **Three separate criteria:** JMP separately estimates the share of improved-source users whose water is (1) accessible on premises, (2) available when needed and (3) free from contamination.
+- **Non-compensatory aggregation:** each of those three criterion estimates is multiplied by the proportion of the population using improved drinking-water sources. The safely-managed estimate is the **minimum of the three resulting population shares**, not a weighted average in which strong quality can compensate for poor access or availability.
+- **Minimum data for country estimate:** JMP produces a safely-managed country estimate only when water-quality data and at least one of the other two criteria (accessibility or availability) are available.
+- **Regional/global evidence coverage:** the report uses separate 30% actual-data coverage conditions for regional/global estimation. The criteria for safely-managed drinking water are estimated as weighted averages among urban, rural and national populations where data cover at least 30% of the regional population using improved drinking water; the criteria are then multiplied by the improved-source share, and the minimum is used for safely-managed service.
+
+Do not confuse the 80% country-level coverage gate with the regional/global 30% data coverage requirements. Nor should these JMP statistical rules be turned into local legal thresholds, an evaluator's arbitrary minimum sample coverage, or universal user rights.
+
+**LISE implementation implication:** keep the three JMP criterion estimates, improved-source share, population denominators, geographic strata, survey data vintage, coverage gates, model/estimation method and uncertainty as separately auditable artifacts. A W5-only microdata summary is not the official JMP availability trend. The W3/W4/XW and operational interval evaluators are diagnostic and complementary evidence, not a reproduction of the full JMP estimate. We should benchmark any eventual SDG 6.1.1-compatible integration against official JMP-derived country/region values, preserving their data coverage and estimation methods.
+
 ### 7.1 Current leak-diagnosis frontier (literature checked 17 December 2026)
 
 Recent studies make clear why the engineering lane must not be reduced to headline accuracy:
@@ -278,6 +293,7 @@ Unknown or unsupported status blocks a strong claim; it does not silently become
 6. Do not call the system globally conformant, globally representative, field effective or SOTA-beating until independent multi-jurisdiction field evaluation demonstrates it.
 
 ## References
+- WHO/UNICEF JMP, *Progress on household drinking water, sanitation and hygiene 2000–2024: special focus on inequalities* (2025), Annex 1, country and regional estimation methods, pp. 108–110: https://data.unicef.org/wp-content/uploads/2025/08/jmp-2025-wash-households-launch.pdf
 
 - WHO/UNICEF JMP, *Progress on household drinking-water, sanitation and hygiene 2000–2024: Special focus on inequalities* (26 Aug 2025): https://washdata.org/reports/jmp-2025-wash-households
 - UNICEF data, SDG 6 / household drinking-water definitions: https://data.unicef.org/topic/water-and-sanitation/drinking-water/
