@@ -405,7 +405,13 @@
         "calibration_and_lab_validity",
         "uncertainty_interval_coverage",
         "contested_record_rate",
-        "reproduction_success"
+        "reproduction_success",
+        "survey_design_profile_completeness",
+        "design_based_variance_oracle_agreement",
+        "standard_error_degrees_of_freedom_and_interval_reproducibility",
+        "replicate_weight_method_and_scaling_integrity",
+        "strata_psu_stage_and_fpc_semantic_integrity",
+        "unsupported_design_confidence_interval_suppression"
       ],
       "hard_negatives": [
         "shared_source_misrepresented_as_independent",
@@ -413,7 +419,17 @@
         "missing_roster_manifest",
         "nonfinite_measurement_accepted",
         "unknown_status_coerced_to_pass",
-        "transformation_lineage_missing"
+        "transformation_lineage_missing",
+        "kish_effective_sample_size_presented_as_design_based_standard_error",
+        "complex_survey_binomial_interval_substituted_for_design_based_interval",
+        "strata_or_psu_metadata_missing_but_confidence_interval_emitted",
+        "multistage_sample_silently_flattened_to_single_stage_cluster_design",
+        "finite_population_correction_inferred_or_applied_at_wrong_stage",
+        "replicate_weights_used_without_method_scale_rscales_or_mse_convention",
+        "fay_brr_coefficient_or_replicate_degrees_of_freedom_missing",
+        "singleton_psu_policy_silently_defaulted",
+        "domain_estimate_variance_calculated_from_restricted_sample_instead_of_design_subpopulation",
+        "variance_output_claimed_without_independent_oracle_validation"
       ],
       "target_gates": [
         {
@@ -434,6 +450,24 @@
           "target": 0,
           "status": "proposed_test_gate",
           "condition": "At least 3,000 frozen high-severity hard negatives."
+        },
+        {
+          "id": "G8-T4",
+          "metric": "frozen_survey_design_mutation_negative_rejection",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G8-T5",
+          "metric": "confidence_interval_without_supported_oracle_validated_design",
+          "target": 0,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G8-T6",
+          "metric": "point_estimate_and_variance_reproducibility_against_external_oracle",
+          "target": "pre-registered numerical tolerances",
+          "status": "to_be_preregistered"
         }
       ],
       "holdouts": [
@@ -441,6 +475,11 @@
         "source_system",
         "jurisdiction",
         "time_forward"
+      ],
+      "non_equivalence_rules": [
+        "Kish effective sample size is not a design-based variance or confidence interval.",
+        "Taylor linearization and replicate-weight methods require different declared design metadata and are not interchangeable by assumption.",
+        "A national survey's official replicate-weight scheme or sampling design cannot be inferred from final weights alone."
       ]
     }
   ],

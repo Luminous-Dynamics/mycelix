@@ -14,7 +14,7 @@ Install `jsonschema` using `python3 -m pip install -r requirements-dev.txt`, the
 ./run_all.sh
 ```
 
-The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability evaluator tests and 25 JMP W5 household-sufficiency evaluator tests. All are synthetic development controls, not field validation.
+The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability evaluator tests, 26 JMP W5 household-sufficiency evaluator tests and 39 expanded XW5–XW9 household survey tests. All are synthetic development controls, not field validation.
 
 ## Global service-availability evaluator
 
@@ -48,6 +48,14 @@ See [JMP W5 evaluator method](../../docs/research/JMP_W5_HOUSEHOLD_SUFFICIENCY_E
 Each question has a separate eligible denominator and unknown-state treatment. W5, XW5, XW7, XW8, network uptime and interval telemetry are not interchangeable. XW6 "too expensive" alone does not establish affordability. The expanded method does not calculate design-based variance or SDG 6.1.1.
 
 The input schema/example are at `global/schemas/jmp_expanded_household_water_input_v0.1.schema.json` and `global/examples/jmp_expanded_household_water_input_example_v0.1.json`; the mapping profile is `global/jmp_expanded_response_mapping_v0.1.json`. See [XW5–XW9 method specification](../../docs/research/JMP_EXPANDED_XW5_XW9_EVALUATOR_v0.1.md).
+
+## Complex household survey design and variance contract
+
+Survey point estimators preserve population weights, question eligibility and unknown responses. They do **not** estimate design-based variance or confidence intervals. A weight alone is insufficient to reconstruct sampling variance for a stratified, clustered or multistage survey.
+
+The design profile schema is `global/schemas/complex_survey_design_profile_v0.1.schema.json`, with a synthetic declaration at `global/examples/complex_survey_design_profile_example_v0.1.json`. It binds sampling frame, estimand unit, stages, strata/PSUs, inclusion probabilities, FPC, weight construction, missing-data policy, domain handling and either Taylor or replicate-weight method metadata. The example deliberately sets `variance_method=NOT_ESTIMATED` and has no variance settings.
+
+See [survey design variance adapter specification](../../docs/research/SURVEY_DESIGN_VARIANCE_ADAPTER_v0.1.md) and [issue #7044](https://github.com/Luminous-Dynamics/mycelix/issues/7044). A future variance adapter must be compared against an independent survey-statistics oracle (e.g. R `survey` or official agency output) on frozen design fixtures before any standard error or confidence interval is emitted.
 
 ## Obligation registry v0.3
 

@@ -30,6 +30,8 @@ They may be analysed together, but must never be substituted for one another. In
 
 ## 3. Survey input and source binding
 
+Each run also binds a survey-design profile ID/digest and matching survey-round ID. The synthetic example uses a `NOT_ESTIMATED` variance profile, not an active variance estimator.
+
 Each expected household binds:
 - exact household ID;
 - main availability source question (W1 or W2) and two-digit source code;
@@ -99,12 +101,12 @@ Survey-design variance remains `NOT_ESTIMATED`. A separate validated design-base
 
 ## 8. Benchmark suite
 
-The 34 synthetic unittest controls include:
+The 38 synthetic unittest controls include:
 - frequency vs binary XW5 mapping, and explicit non-equivalence to core W5;
 - XW6 W5 follow-up eligibility, select-one behaviour, don't-know, unknown eligibility and affordability claim ceiling;
 - XW7 applicability and review-required scope, ordinal-band preservation and invalid skip;
 - XW8 code 98, invalid day counts, unknown bounds and day-vs-hour distinction;
-- XW9 tank presence, no-tank skips, capacity/fill sentinels, interval binding, sufficiency and applicability;
+- XW9 tank presence with separate don't-know, not-asked and no-response states; module-level and no-tank skip handling; capacity/fill sentinels; interval binding; storage sufficiency and applicability;
 - missing/future interviews, survey weights, duplicate/out-of-frame responses, source/applicability mapping and incomplete rosters.
 
 Proposed gates:

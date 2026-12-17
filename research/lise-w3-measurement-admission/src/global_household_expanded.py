@@ -79,6 +79,7 @@ def evaluate_jmp_expanded_household_water(
     responses: Iterable[dict[str, Any]],
     survey_round_id: str,
     weight_basis: str,
+    survey_design_binding: dict[str, Any],
     source_classification_binding: dict[str, Any],
     response_mapping_binding: dict[str, Any],
     storage_reference_period: str,
@@ -108,6 +109,7 @@ def evaluate_jmp_expanded_household_water(
         "status": "BLOCKED",
         "survey_round_id": survey_round_id,
         "weight_basis": weight_basis,
+        "survey_design_binding": survey_design_binding,
         "storage_reference_period": storage_reference_period,
         "assessment_cutoff": assessment_cutoff,
         "design_variance_status": "NOT_ESTIMATED",
@@ -149,6 +151,7 @@ def evaluate_jmp_expanded_household_water(
     if type(roster_complete) is not bool:
         result["input_errors"].append("roster_complete must be boolean")
     for binding, label in (
+        (survey_design_binding, "survey_design_binding"),
         (source_classification_binding, "source_classification_binding"),
         (response_mapping_binding, "response_mapping_binding"),
     ):

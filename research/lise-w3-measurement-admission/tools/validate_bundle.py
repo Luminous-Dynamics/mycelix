@@ -4,7 +4,7 @@ import hashlib
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 root = Path(__file__).resolve().parents[1]
-schema_paths = ["schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json", "global/schemas/scheduled_window_availability_input_v0.1.schema.json", "global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json", "global/schemas/jmp_source_crosswalk_v0.1.schema.json", "global/schemas/jmp_w5_response_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_response_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_household_water_input_v0.1.schema.json"]
+schema_paths = ["schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json", "global/schemas/scheduled_window_availability_input_v0.1.schema.json", "global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json", "global/schemas/jmp_source_crosswalk_v0.1.schema.json", "global/schemas/jmp_w5_response_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_response_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_household_water_input_v0.1.schema.json", "global/schemas/complex_survey_design_profile_v0.1.schema.json"]
 for rel in schema_paths:
     schema = json.loads((root / rel).read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
@@ -114,4 +114,27 @@ for household in expanded_example["expected_households"]:
     assert household["source_classification"] == source_by_code[household["availability_source_code"]]
 print("JMP_EXPANDED_EXACT_PROFILE_BINDINGS_AND_SOURCE_CROSSWALK_PASS", len(expanded_example["expected_households"]))
 
+
+
+
+survey_design_schema = json.loads((root / "global/schemas/complex_survey_design_profile_v0.1.schema.json").read_text(encoding="utf-8"))
+survey_design_example = json.loads((root / "global/examples/complex_survey_design_profile_example_v0.1.json").read_text(encoding="utf-8"))
+Draft202012Validator(survey_design_schema, format_checker=FormatChecker()).validate(survey_design_example)
+assert survey_design_example["variance_method"] == "NOT_ESTIMATED"
+assert survey_design_example["claim_ceiling"] == "SURVEY_DESIGN_DECLARATION_ONLY_UNTIL_ORACLE_VALIDATED"
+assert len(survey_design_example["stages"]) >= 1
+assert survey_design_example.get("taylor_options") is None
+assert survey_design_example.get("replicate_weight_spec") is None
+print("COMPLEX_SURVEY_DESIGN_PROFILE_SCHEMA_PASS")
+
+survey_design_digest = sha256_bytes(root / "global/examples/complex_survey_design_profile_example_v0.1.json")
+expected_design = {
+    "profile_id": survey_design_example["profile_id"],
+    "profile_sha256": survey_design_digest,
+}
+assert w5_example["survey_design_binding"] == expected_design
+assert expanded_example["survey_design_binding"] == expected_design
+assert w5_example["survey_round_id"] == survey_design_example["survey_round_id"]
+assert expanded_example["survey_round_id"] == survey_design_example["survey_round_id"]
+print("W5_AND_EXPANDED_EXACT_SURVEY_DESIGN_BINDING_PASS")
 
