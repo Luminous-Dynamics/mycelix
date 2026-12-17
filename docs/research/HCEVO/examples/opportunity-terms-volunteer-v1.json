@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "posting_ref": "uhCkk-VolunteerExample",
+  "terms_version": "v1",
+  "terms_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "publication_state": "open",
+  "role_type": "volunteer",
+  "jurisdiction": {"country_code":"ZA","region":"Gauteng","legal_review_state":"not_assessed"},
+  "work_scope": {"purpose":"Optional, time-bounded community garden day.","deliverables":["One optional garden maintenance session"],"essential_ongoing_work":false,"need_validation_state":"community_confirmed"},
+  "time_terms": {"min_hours_per_week":0,"max_hours_per_week":3,"schedule_control":"participant","schedule_description":"Participant chooses a session from published options.","on_call":false,"training_hours_included":true},
+  "compensation": {"disclosure_state":"disclosed_unpaid","components":[{"kind":"expense_reimbursement","amount_min":0,"amount_max":200,"instrument":"ISO4217_currency","currency_code":"ZAR","basis":"project","payment_timing":"Documented expenses reimbursed on submission."}],"unpaid_rationale":"Optional community participation; not a substitute for paid staff or an essential operational role.","expense_policy":"Reasonable pre-approved transport/material costs reimbursed.","essential_work_substitution":false},
+  "worker_data": {"collected_categories":[],"purposes":[],"retention_days":0,"third_party_sharing":false,"access_route":"Not applicable; no participant profile collected.","correction_route":"Contact the community organizer.","deletion_route":"No personal data retained by this listing."},
+  "algorithmic_management": {"used":false,"functions":[],"worker_notice":true,"human_review":true,"contest_route":"Contact the named community organizer."},
+  "safeguards": {"safety_information":"Basic garden tool and heat-safety briefing supplied.","accommodation_route":"Contact the organizer before the session.","grievance_route":"Independent community contact.","appeal_route":"Contact community council.","exit_right":true,"no_retaliation":true},
+  "decision_policy": {"uses_hcevo_worker_metrics":false,"worker_worth_score":false,"automated_adverse_decisions":false},
+  "review": {"terms_owner":"Example Community Group","review_status":"draft","review_scope_note":"Synthetic fixture; not a legal determination."}
+}

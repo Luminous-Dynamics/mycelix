@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "posting_ref": "uhCkk-PostingHash-Example",
+  "terms_version": "v1",
+  "terms_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "publication_state": "open",
+  "role_type": "employee",
+  "jurisdiction": {"country_code":"ZA","region":"Gauteng","legal_review_state":"not_assessed"},
+  "work_scope": {"purpose":"Maintain and improve a community digital service.","deliverables":["Documented service maintenance","Tested changes"],"essential_ongoing_work":true,"need_validation_state":"organization_declared"},
+  "time_terms": {"min_hours_per_week":20,"max_hours_per_week":40,"schedule_control":"shared","schedule_description":"Agreed weekly schedule with published core hours.","on_call":false,"training_hours_included":true},
+  "compensation": {"disclosure_state":"disclosed_paid","components":[{"kind":"wage","amount_min":25000,"amount_max":32000,"instrument":"ISO4217_currency","currency_code":"ZAR","basis":"month","payment_timing":"Monthly in arrears."}],"unpaid_rationale":null,"expense_policy":"Approved work expenses reimbursed under a published policy.","essential_work_substitution":false},
+  "worker_data": {"collected_categories":["application_material","credential_reference","work_product","task_status"],"purposes":["Assess application evidence","Coordinate agreed work","Maintain service records"],"retention_days":365,"third_party_sharing":false,"access_route":"Participant portal request.","correction_route":"Participant portal correction request.","deletion_route":"Participant withdrawal and retention review route."},
+  "algorithmic_management": {"used":false,"functions":[],"worker_notice":true,"human_review":true,"contest_route":"Human contact listed in the opportunity terms."},
+  "safeguards": {"safety_information":"Role-specific safety information provided before work begins.","accommodation_route":"Accessible accommodation request channel.","grievance_route":"Independent grievance contact.","appeal_route":"Human appeal to a reviewer not responsible for the original decision.","exit_right":true,"no_retaliation":true},
+  "decision_policy": {"uses_hcevo_worker_metrics":false,"worker_worth_score":false,"automated_adverse_decisions":false},
+  "review": {"terms_owner":"Example Organization","review_status":"draft","review_scope_note":"Synthetic fixture; legal compliance has not been assessed."}
+}
