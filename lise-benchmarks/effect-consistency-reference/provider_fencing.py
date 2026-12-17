@@ -61,10 +61,10 @@ class Model:
             requested = self.requested_generations.get(key, current)
             acknowledged = self.acknowledged_generations.get(key, current)
             if generation == requested:
+                if generation == current and acknowledged == current:
+                    return "ALREADY_ACTIVE"
                 return "ALREADY_REQUESTED"
-            if generation == current and acknowledged == current:
-                return "ALREADY_ACTIVE"
-            if acknowledged != current:
+            if requested != acknowledged or acknowledged != current:
                 return "ACTIVATION_ACK_PENDING"
             if generation < max(current, requested):
                 return "REJECTED_NON_MONOTONIC_REQUEST"
