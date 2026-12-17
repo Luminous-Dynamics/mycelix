@@ -1,0 +1,367 @@
+{
+  "schema_version": 1,
+  "claim_digest": "sha256:claim-pump-temperature-001",
+  "graph_ref": "urn:example:orse18:graph:001",
+  "verifier_profile_ref": "urn:example:orse18:verifier:1",
+  "evaluated_at": 100,
+  "nodes": [
+    {
+      "node_id": "origin-a",
+      "kind": "evidence_origin"
+    },
+    {
+      "node_id": "origin-b",
+      "kind": "evidence_origin"
+    },
+    {
+      "node_id": "sensor-a",
+      "kind": "instrument"
+    },
+    {
+      "node_id": "sensor-b",
+      "kind": "instrument"
+    },
+    {
+      "node_id": "shared-gateway",
+      "kind": "gateway"
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "a-sensor",
+      "from_node_id": "origin-a",
+      "to_node_id": "sensor-a",
+      "relation": "measured_by",
+      "failure_modes": [
+        "measurement_value",
+        "availability"
+      ],
+      "attestation": {
+        "evidence_ref": "urn:example:a-sensor",
+        "issuer_ref": "urn:example:issuer-a",
+        "signature_ref": "urn:example:sig-a",
+        "verification_status": "verified",
+        "uncertainty": "resolved",
+        "validity": {
+          "valid_from": null,
+          "valid_until": null
+        }
+      }
+    },
+    {
+      "edge_id": "b-sensor",
+      "from_node_id": "origin-b",
+      "to_node_id": "sensor-b",
+      "relation": "measured_by",
+      "failure_modes": [
+        "measurement_value",
+        "availability"
+      ],
+      "attestation": {
+        "evidence_ref": "urn:example:b-sensor",
+        "issuer_ref": "urn:example:issuer-b",
+        "signature_ref": "urn:example:sig-b",
+        "verification_status": "verified",
+        "uncertainty": "resolved",
+        "validity": {
+          "valid_from": null,
+          "valid_until": null
+        }
+      }
+    },
+    {
+      "edge_id": "a-gateway",
+      "from_node_id": "sensor-a",
+      "to_node_id": "shared-gateway",
+      "relation": "transported_by",
+      "failure_modes": [
+        "availability"
+      ],
+      "attestation": {
+        "evidence_ref": "urn:example:a-gateway",
+        "issuer_ref": "urn:example:issuer-a",
+        "signature_ref": "urn:example:sig-a2",
+        "verification_status": "verified",
+        "uncertainty": "resolved",
+        "validity": {
+          "valid_from": null,
+          "valid_until": null
+        }
+      }
+    },
+    {
+      "edge_id": "b-gateway",
+      "from_node_id": "sensor-b",
+      "to_node_id": "shared-gateway",
+      "relation": "transported_by",
+      "failure_modes": [
+        "availability"
+      ],
+      "attestation": {
+        "evidence_ref": "urn:example:b-gateway",
+        "issuer_ref": "urn:example:issuer-b",
+        "signature_ref": "urn:example:sig-b2",
+        "verification_status": "verified",
+        "uncertainty": "resolved",
+        "validity": {
+          "valid_from": null,
+          "valid_until": null
+        }
+      }
+    }
+  ],
+  "origins": [
+    {
+      "canonical_origin_id": "origin-a",
+      "evidence_node_id": "origin-a",
+      "coverage_by_mode": [
+        {
+          "failure_mode": "measurement_value",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-a:measurement_value",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-a:measurement_value",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "calibration",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-a:calibration",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-a:calibration",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "transformation",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-a:transformation",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-a:transformation",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "common_cause",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-a:common_cause",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-a:common_cause",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "timebase",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-a:timebase",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-a:timebase",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "integrity",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-a:integrity",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-a:integrity",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "availability",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-a:availability",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-a:availability",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "custody",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-a:custody",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-a:custody",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "canonical_origin_id": "origin-b",
+      "evidence_node_id": "origin-b",
+      "coverage_by_mode": [
+        {
+          "failure_mode": "measurement_value",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-b:measurement_value",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-b:measurement_value",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "calibration",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-b:calibration",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-b:calibration",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "transformation",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-b:transformation",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-b:transformation",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "common_cause",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-b:common_cause",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-b:common_cause",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "timebase",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-b:timebase",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-b:timebase",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "integrity",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-b:integrity",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-b:integrity",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "availability",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-b:availability",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-b:availability",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        },
+        {
+          "failure_mode": "custody",
+          "coverage": "Complete",
+          "attestation": {
+            "evidence_ref": "urn:example:coverage:origin-b:custody",
+            "issuer_ref": "urn:example:coverage-issuer",
+            "signature_ref": "urn:example:coverage-sig:origin-b:custody",
+            "verification_status": "verified",
+            "uncertainty": "resolved",
+            "validity": {
+              "valid_from": null,
+              "valid_until": null
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
