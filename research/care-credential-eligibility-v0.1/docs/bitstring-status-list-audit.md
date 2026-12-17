@@ -12,7 +12,7 @@ W3C Bitstring Status List v1.0 requires a non-negative decimal-string index and 
 
 **Index 0 is valid.** The defect is the absent list URL, which makes the pointer unusable, and the absence of a list issuer/index allocation path in the reviewed issuance block. Assigning every credential index 0 would cause collisions once credentials are associated with the same status list and purpose.
 
-The status-list VC's own id is optional in W3C v1.0. The adapter must bind the response to the exact URL it dereferenced from the entry pointer; an optional id is not a required dereference receipt. The W3C standard permits the status-list credential issuer to differ from the original VC issuer. Mycelix therefore needs a distinct trust policy for status-list issuers; the reference adapter models that separation. It additionally requires a local audit digest and freshness window. Those are local controls, not W3C wire fields.
+The status-list VC's own id is optional in W3C v1.0. The adapter must bind the response to the exact URL it dereferenced from the entry pointer; an optional id is not a required dereference receipt. The status-list VC's own id is OPTIONAL in W3C v1.0. A verifier binds the returned object to the exact URI it actually dereferenced from the entry pointer; the optional id field is not a required dereference receipt. The W3C standard permits the status-list credential issuer to differ from the original VC issuer. Mycelix therefore needs a distinct trust policy for status-list issuers; the reference adapter models that separation. It additionally requires a local audit digest and freshness window. Those are local controls, not W3C wire fields.
 
 ## Required implementation before claiming Bitstring Status List support
 
