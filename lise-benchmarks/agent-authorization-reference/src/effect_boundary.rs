@@ -14,7 +14,7 @@ pub enum CapabilityConstructionError {
 }
 
 /// Immutable operation identity, including the owner-produced operation digest.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct OperationScopeV1 {
     pub owner_id: String,
     pub principal_id: String,
@@ -108,13 +108,13 @@ impl EffectCapabilityV1 {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct EffectRequestV1 {
     pub scope: OperationScopeV1,
     pub effect_units: u64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct EffectReceiptV1 {
     pub scope: OperationScopeV1,
     pub capability_nonce: String,
@@ -569,3 +569,7 @@ mod tests {
         assert_eq!(owner.lock().unwrap().committed_effect_count(), 1);
     }
 }
+
+#[cfg(test)]
+#[path = "effect_boundary/durable_sandbox.rs"]
+mod durable_sandbox;

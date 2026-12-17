@@ -68,3 +68,8 @@ granted/authorized/needed/exercised evaluation crosswalk and measurement rules.
 The capability budget uses generic effect units rather than currency-specific
 fields. Its validity interval is half-open: not-before is inclusive and expiry
 is exclusive. Tests cover the exact expiry boundary and the not-before boundary.
+
+
+## Durable process-fault sandbox
+
+See [DURABLE_EFFECT_SANDBOX_V0_1.md](DURABLE_EFFECT_SANDBOX_V0_1.md). A test-only filesystem-backed harness now wraps the actual ResourceOwnerV1 admission path with a synced owner WAL, same-host writer exclusion, child-process termination at two effect boundaries, and a durable idempotent fake provider. It also preserves a deliberate two-isolated-journal split-brain counterexample. The tests qualify only local process-crash recovery and fake-provider deduplication; they do not establish distributed or real-provider guarantees.

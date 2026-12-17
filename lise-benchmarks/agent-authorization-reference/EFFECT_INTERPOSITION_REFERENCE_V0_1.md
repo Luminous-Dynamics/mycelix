@@ -76,3 +76,10 @@ resource-owner model or duplicating Xenia #505.
 The bounded quantity is expressed as generic effect units rather than a currency.
 The validity interval is half-open: `valid_from_unix <= now_unix < expires_at_unix`.
 The exact-expiry and not-before boundaries are covered by negative controls.
+
+
+## Durable process-fault sandbox (test-only)
+
+A child-process fault harness now wraps the ResourceOwnerV1 admission path. It writes an append-only owner reservation record and calls sync_all before the caller is allowed to dispatch. A separate idempotent fake provider records the exact operation fingerprint under owner + operation ID. Tests terminate a child process after reservation/before dispatch and after provider apply/before acknowledgement, then reopen the journals and retry with the same identity.
+
+The harness also tests same-host POSIX writer exclusion, torn-tail fail-closed recovery, changed-fingerprint provider-key conflict and a deliberate split-brain negative control where two replicas with isolated journals both accept the same nonce. This demonstrates local crash recovery and precisely exposes the missing distributed coordination layer. The code is cfg(test)-only; it is not a production adapter, real provider integration, power-loss test or independent observation. See [DURABLE_EFFECT_SANDBOX_V0_1.md](DURABLE_EFFECT_SANDBOX_V0_1.md).
