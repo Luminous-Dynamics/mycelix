@@ -174,6 +174,8 @@ def evaluate_reference(
     authenticated_support_upper_bound: int | None,
 ) -> dict[str, Any]:
     instant = policy["evaluation_time"]
+    if not _attestation_valid_for(policy["policy_attestation"], instant):
+        raise ContractError("claim-specific policy is not authenticated and time-valid")
     if graph["evaluated_at"] != instant:
         raise ContractError("policy and graph evaluation instants differ")
     required = set(policy["required_failure_modes"])
@@ -358,6 +360,21 @@ def main() -> int:
                     f"{item['policy_ref']}: {key} expected {item[expected_key]!r}, got {result[key]!r}"
                 )
         reports.append({"policy_ref": item["policy_ref"], **result})
+
+    # An unverified policy cannot choose the dimensions used for evaluation.
+    unverified_policy = load_json(POLICY_PATHS["static-measurement"])
+    unverified_policy["policy_attestation"]["verification_status"] = "unverified"
+    try:
+        evaluate_reference(
+            graph,
+            unverified_policy,
+            supporting,
+            expected["authenticated_support_upper_bound"],
+        )
+    except ContractError:
+        pass
+    else:
+        raise ContractError("unverified claim policy unexpectedly influenced decision")
 
     # An unverified required dependency must defer, not become independence.
     bad = copy.deepcopy(graph)
