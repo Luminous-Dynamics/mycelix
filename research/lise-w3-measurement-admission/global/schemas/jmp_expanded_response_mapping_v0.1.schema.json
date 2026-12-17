@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/jmp-expanded-response-mapping-v0.1.schema.json",
+  "title": "JMP expanded drinking-water response mapping XW5-XW9",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "status",
+    "source",
+    "xw5_scale",
+    "storage_reference_period",
+    "questions",
+    "design_rules"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "const": "research_normalization_of_JMP_2018_expanded_questions_not_official_jmp_software"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "title",
+        "url",
+        "printed_pages",
+        "module"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "printed_pages": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2
+        },
+        "module": {
+          "type": "string",
+          "const": "EXPANDED_QUESTIONS_FOR_DRINKING_WATER"
+        }
+      },
+      "additionalProperties": false
+    },
+    "xw5_scale": {
+      "enum": [
+        "FREQUENCY_5_LEVEL",
+        "BINARY"
+      ]
+    },
+    "storage_reference_period": {
+      "enum": [
+        "WEEK",
+        "MONTH"
+      ]
+    },
+    "questions": {
+      "type": "object",
+      "required": [
+        "XW5",
+        "XW6",
+        "XW7",
+        "XW8",
+        "XW9"
+      ],
+      "properties": {
+        "XW5": {
+          "$ref": "#/$defs/question"
+        },
+        "XW6": {
+          "$ref": "#/$defs/question"
+        },
+        "XW7": {
+          "$ref": "#/$defs/question"
+        },
+        "XW8": {
+          "$ref": "#/$defs/question"
+        },
+        "XW9": {
+          "$ref": "#/$defs/question"
+        }
+      },
+      "additionalProperties": false
+    },
+    "design_rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "question": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "source_question",
+        "response_categories"
+      ],
+      "properties": {
+        "source_question": {
+          "type": "string"
+        },
+        "response_categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "normalized"
+            ],
+            "properties": {
+              "code": {
+                "type": [
+                  "string",
+                  "integer",
+                  "null"
+                ]
+              },
+              "normalized": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "eligible_when": {
+          "type": "string"
+        },
+        "applicability": {
+          "type": "string"
+        },
+        "select_one": {
+          "type": "boolean"
+        },
+        "reference_period": {
+          "type": "string"
+        },
+        "value_type": {
+          "type": "string"
+        },
+        "minimum": {
+          "type": "integer"
+        },
+        "maximum": {
+          "type": "integer"
+        },
+        "dont_know_code": {
+          "type": "integer"
+        },
+        "ordinal_not_exact_hours": {
+          "type": "boolean"
+        },
+        "national_categories_may_vary": {
+          "type": "boolean"
+        },
+        "non_equivalence": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
