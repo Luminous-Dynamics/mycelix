@@ -66,6 +66,9 @@ def main() -> None:
 
     by_id = {case["case_id"]: case for case in cases}
     for case in cases:
+        if case["delegation"] is not None and case["case_id"] != "OA-20":
+            if case["delegation"]["delegator_key_id"] != case["grant"]["actor_key_id"]:
+                fail(f"{case['case_id']}: delegation signer key must match the parent grant actor key")
         if case["replay"]["idempotency_key"] != case["request"]["idempotency_key"]:
             fail(f"{case['case_id']}: replay envelope idempotency key must match request")
         if case["replay"]["payload_digest"] != case["request"]["payload_digest"]:
