@@ -10,7 +10,7 @@ Under a fixed two-observation budget, can a policy choose evidence in an order t
 
 The known-answer challenge includes a non-myopic branch-unlock case. A high-entropy nuisance observation is locally attractive but leaves no budget to resolve the causal subtype. A lower-entropy cause-separating observation unlocks a branch-specific second probe and reaches zero terminal loss in the declared toy world.
 
-This is a mathematical fixture result only. It does not show that a live Symthaea policy has learned the behavior.
+The referenced Symthaea oracle is pinned to exact PR #13571 head `e60d4599c5a197a35e2f045af04395a128f343c0` and source blob `1f1191abfa5392aa4fe8fff54e8c745be164473b`. Its focused exact-head workflow completed Rust formatting, locked evaluator tests, and strict Clippy successfully (workflow run [#50115826598](https://github.com/Luminous-Dynamics/symthaea/actions/runs/50115826598)). This qualifies the reference oracle implementation; it does not show that a live Symthaea policy has learned the behavior.
 
 ## Canonical ownership
 
