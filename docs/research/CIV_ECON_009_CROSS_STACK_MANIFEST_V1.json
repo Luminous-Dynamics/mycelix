@@ -352,6 +352,21 @@
           "conclusion": "success"
         }
       ]
+    },
+    {
+      "id": "SYM-CIVBENCH-SNAPSHOT-OUTPUT-INTEGRITY",
+      "project": "symtropy",
+      "repository": "Luminous-Dynamics/symtropy",
+      "kind": "pull_request",
+      "number": 8152,
+      "url": "https://github.com/Luminous-Dynamics/symtropy/pull/8152",
+      "domain": "exogenous_snapshot_and_output_artifact_integrity",
+      "ownership": "independent_ci_verifier_for_emitted_causal_path_artifacts",
+      "status": "open_draft_ci_queued",
+      "branch": "research/civdyn-causal-path-snapshot-integrity-2026-12-17",
+      "base": "research/civdyn-causal-path-2026-11",
+      "head_sha": "c5ed1ed6d5fe02ad9e7a55ad6e5870fca060e9f1",
+      "exact_head_workflows": []
     }
   ],
   "state_ownership": [
@@ -385,17 +400,17 @@
     }
   ],
   "required_gaps": [
-    "canonical_exogenous_snapshot_digest_not_currently_verified_by_causal_path_pr",
     "causal_path_source_record_key_is_not_a_ledger_signature_or_authenticated_receipt",
     "cross_project_runtime_adapter_not_implemented",
     "water_fixture_is_synthetic_and_not_empirically_calibrated",
     "shared_interchange_pr_has_mixed_workflow_results_and_is_not_merged",
     "spatial_projection_prs_are_draft_and_not_merged",
     "attractor_regime_pr_has_exact_head_workflow_failure_and_is_excluded",
-    "mycelix_civ_econ_009_has_no_implementation_pr_at_capture"
+    "mycelix_civ_econ_009_has_no_implementation_pr_at_capture",
+    "causal_path_legacy_in_memory_snapshot_id_remains_opaque_even_with_separate_python_output_digest_receipt"
   ],
   "qualification": {
-    "local_runtime_tests": "not_run_for_this_crosswalk_artifact",
+    "local_runtime_tests": "standalone Python verifier mirror: 8/8 tests passed; synthetic CSV receipt generation passed; Rust Cargo not available locally",
     "json_schema_validation": "passed_locally",
     "rust_integration": "not_run",
     "empirical_calibration": "not_performed",
