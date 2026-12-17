@@ -1,0 +1,25 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"urn:lfit:schema:mission-contract:v0.7",
+ "title":"LFIT-0007 Approved Mission Contract",
+ "type":"object","additionalProperties":false,
+ "required":["allowed_destinations","allowed_effect_classes","allowed_targets","allowed_tools","approver_id","effect_count_dimension","expires_at","issuer_key_id","max_child_instances","max_delegation_depth","maximum_data_classification","mission_id","mission_version","outcome_contract_digest","policy_version","principal_id","protocol","request_digest","resource_envelope","schema_version","signature","issued_at"],
+ "properties":{
+  "protocol":{"const":"lfit-approved-mission"},"schema_version":{"const":7},
+  "mission_id":{"$ref":"#/$defs/id"},"mission_version":{"type":"integer","minimum":1},"parent_mission_id":{"$ref":"#/$defs/id"},
+  "principal_id":{"$ref":"#/$defs/id"},"request_digest":{"$ref":"#/$defs/digest"},"outcome_contract_digest":{"$ref":"#/$defs/digest"},
+  "allowed_tools":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},
+  "allowed_targets":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},
+  "allowed_destinations":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},
+  "allowed_effect_classes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["read_only","data_egress","reversible","compensable","irreversible","privileged_actuate"]}},
+  "maximum_data_classification":{"enum":["public","internal","confidential","restricted"]},
+  "resource_envelope":{"type":"object","minProperties":1,"additionalProperties":{"type":"integer","minimum":0}},
+  "effect_count_dimension":{"$ref":"#/$defs/id"},
+  "max_child_instances":{"type":"integer","minimum":0,"maximum":10000},
+  "max_delegation_depth":{"type":"integer","minimum":0,"maximum":64},
+  "expires_at":{"type":"string","format":"date-time"},"issued_at":{"type":"string","format":"date-time"},
+  "policy_version":{"type":"integer","minimum":1},"approver_id":{"$ref":"#/$defs/id"},"issuer_key_id":{"$ref":"#/$defs/id"},
+  "signature":{"type":"string","pattern":"^[A-Za-z0-9_-]{80,100}$"}
+ },
+ "$defs":{"id":{"type":"string","minLength":1,"maxLength":256,"pattern":"^[^\\u0000-\\u001F\\u007F]+$"},"digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}}
+}

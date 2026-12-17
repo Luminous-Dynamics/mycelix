@@ -1,0 +1,21 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"urn:lfit:schema:step-up:v0.7",
+ "title":"LFIT-0007 Independent Step-Up Receipt",
+ "description":"Exact independent approval; structural validity is not signature or authorization verification.",
+ "type":"object","additionalProperties":false,
+ "required":["protocol","decision_id","principal_id","mission_id","mission_version","mission_contract_digest","context_root","effect_digest","target_id","destination_id","outcome_contract_digest","approved_effect_class","approved_data_classification","approved_resource_vector","approver_id","issuer_key_id","policy_version","issued_at","expires_at","signature","issuer_id"],
+ "properties":{
+  "protocol":{"const":"lfit-independent-step-up"},"decision_id":{"$ref":"#/$defs/id"},"principal_id":{"$ref":"#/$defs/id"},
+  "mission_id":{"$ref":"#/$defs/id"},"mission_version":{"type":"integer","minimum":1},
+  "mission_contract_digest":{"$ref":"#/$defs/digest"},"context_root":{"$ref":"#/$defs/digest"},"effect_digest":{"$ref":"#/$defs/digest"},
+  "target_id":{"$ref":"#/$defs/id"},"destination_id":{"$ref":"#/$defs/id"},"outcome_contract_digest":{"$ref":"#/$defs/digest"},
+  "approved_effect_class":{"enum":["read_only","data_egress","reversible","compensable","irreversible","privileged_actuate"]},
+  "approved_data_classification":{"enum":["public","internal","confidential","restricted"]},
+  "approved_resource_vector":{"type":"object","minProperties":1,"additionalProperties":{"type":"integer","minimum":0}},
+  "approver_id":{"$ref":"#/$defs/id"},"issuer_key_id":{"$ref":"#/$defs/id"},"policy_version":{"type":"integer","minimum":1},
+  "issued_at":{"type":"string","format":"date-time"},"expires_at":{"type":"string","format":"date-time"},
+  "signature":{"type":"string","pattern":"^[A-Za-z0-9_-]{80,100}$"},"issuer_id":{"$ref":"#/$defs/id"}
+ },
+ "$defs":{"id":{"type":"string","minLength":1,"maxLength":256,"pattern":"^[^\\u0000-\\u001F\\u007F]+$"},"digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}}
+}
