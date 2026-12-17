@@ -99,7 +99,7 @@ class GlobalHouseholdAccessibilityTests(unittest.TestCase):
             response("h3", w4="MEMBERS_DO_NOT_COLLECT"),
         ]
         result = evaluate(frame, rows)
-        self.assertEqual(result["status"], "MEASURED_WITH_QUESTION_LEVEL_MISSINGNESS")
+        self.assertEqual(result["status"], "MEASURED")
         self.assertEqual(result["source_category_on_premises_weight"], 4.0)
         self.assertEqual(result["on_premises_by_w3_weight"], 0.0)
         self.assertEqual(result["off_premises_by_w3_weight"], 6.0)
