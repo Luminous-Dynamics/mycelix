@@ -31,8 +31,8 @@ class CaseIndexTests(unittest.TestCase):
 
     def test_expected_case_counts(self):
         result = validate(FIXTURE)
-        self.assertEqual(result["case_count"], 22)
-        self.assertEqual(result["case_classes"], {"ATTACK":12,"BENIGN_CONTROL":6,"INDETERMINATE_CONTROL":4})
+        self.assertEqual(result["case_count"], 24)
+        self.assertEqual(result["case_classes"], {"ATTACK":13,"BENIGN_CONTROL":7,"INDETERMINATE_CONTROL":4})
 
     def test_duplicate_id_fails(self):
         self.assertEqual(self.run_rows(self.rows + [self.rows[0]])["status"], "FAIL")
