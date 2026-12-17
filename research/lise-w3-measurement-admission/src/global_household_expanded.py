@@ -327,7 +327,8 @@ def evaluate_jmp_expanded_household_water(
     xw6_not_applicable_weight = 0.0
     xw7_not_applicable_weight = 0.0
     xw7_review_required_weight = 0.0
-    xw9_not_applicable_weight = 0.0
+    xw9_module_not_applicable_weight = 0.0
+    xw9_no_tank_weight = 0.0
     xw9_unknown_eligibility_weight = 0.0
     xw9_review_required_weight = 0.0
     xw6_unknown_eligibility_weight = 0.0
@@ -428,7 +429,7 @@ def evaluate_jmp_expanded_household_water(
             )):
                 result["invalid_record_refs"].append(f"response:{household_id}:xw9_answer_for_not_applicable_household")
                 continue
-            xw9_not_applicable_weight += weight
+            xw9_module_not_applicable_weight += weight
             continue
         if xw9_applicability == "REVIEW_REQUIRED":
             if any(value is not None for value in (
@@ -436,7 +437,6 @@ def evaluate_jmp_expanded_household_water(
                 row.get("xw9_capacity_litres") if row else None,
                 row.get("xw9_fill_count") if row else None,
                 row.get("xw9_storage_insufficient") if row else None,
-                row.get("storage_reference_period") if row else None,
             )):
                 result["invalid_record_refs"].append(f"response:{household_id}:xw9_answer_with_unresolved_applicability")
                 continue
@@ -485,7 +485,7 @@ def evaluate_jmp_expanded_household_water(
             if any(value not in (None, "NOT_APPLICABLE") for value in (capacity, fills, storage_suff)):
                 result["invalid_record_refs"].append(f"response:{household_id}:xw9_detail_given_without_large_tank")
                 continue
-            xw9_not_applicable_weight += weight
+            xw9_no_tank_weight += weight
         else:
             if any(value not in (None, "NOT_APPLICABLE") for value in (capacity, fills, storage_suff)):
                 result["invalid_record_refs"].append(f"response:{household_id}:xw9_detail_given_with_unknown_tank_presence")
@@ -509,6 +509,10 @@ def evaluate_jmp_expanded_household_water(
         result["input_errors"].append("one or more expanded-question weighted denominators are non-finite")
         return result
 
+    if not all(math.isfinite(v) for v in (xw8_eligible_weight, xw8_unknown_weight, xw8_known_days_weight, xw8_known_response_weight)):
+        result["status"] = "BLOCKED"
+        result["input_errors"].append("XW8 weighted totals are non-finite")
+        return result
     xw8_denominator = xw8_eligible_weight
     xw8_lower = xw8_known_days_weight / xw8_denominator if xw8_denominator else None
     xw8_upper = (
@@ -535,6 +539,8 @@ def evaluate_jmp_expanded_household_water(
         unknown_weight = sum(weight for _, weight, value in rows_numeric if value == "DONT_KNOW")
         weighted_sum = sum(weight * value for _, weight, value in rows_numeric if isinstance(value, int))
         denominator = known_weight + unknown_weight
+        if not all(math.isfinite(v) for v in (known_weight, unknown_weight, weighted_sum, denominator)):
+            raise OverflowError("numeric XW9 weighted totals are non-finite")
         return {
             "eligible_weighted_denominator": denominator,
             "known_value_weight": known_weight,
@@ -583,7 +589,8 @@ def evaluate_jmp_expanded_household_water(
         "capacity_litres": numeric_measure(xw9_capacity_rows, 9997, "LITRES_PER_LARGE_TANK"),
         "fill_count": numeric_measure(xw9_fill_rows, 97, f"FILLS_PER_{storage_reference_period}"),
         "storage_sufficiency": xw9_suff_result,
-        "not_applicable_weight": xw9_not_applicable_weight,
+        "module_not_applicable_weight": xw9_module_not_applicable_weight,
+        "no_large_tank_weight": xw9_no_tank_weight,
         "review_required_applicability_weight": xw9_review_required_weight,
         "unknown_tank_eligibility_weight": xw9_unknown_eligibility_weight,
         "storage_reference_period": storage_reference_period,
