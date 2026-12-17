@@ -2,8 +2,8 @@
   "schema_version": "lise.provider-fencing-oracle.v1",
   "suite_id": "LISE-PROVIDER-FENCING-001",
   "status": "separate-reference-oracle-pending-independent-review",
-  "history_count": 10,
-  "fixture_sha256": "f15e459cbe301e4a1e6582f1e470c88464f0107df4ad68cfb71c5b19df42ee1d",
+  "history_count": 11,
+  "fixture_sha256": "e60fbabb65f7141873051b347df00cc520facffa78b34dca0cf7671424db64b5",
   "rows": [
     {
       "history_id": "H049-split-brain-provider-generation-wins",
@@ -142,6 +142,23 @@
         "E_PROVIDER_IDEMPOTENCY_LEDGER_ROLLBACK"
       ],
       "expected_effect_count": 2
+    },
+    {
+      "history_id": "H059-provider-activation-ack-lost-reconcile-before-capability",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "GENERATION_ACTIVATION_REQUESTED",
+        "RESOURCE_GENERATION_ACTIVATED",
+        "ACTIVATION_NOT_ACKNOWLEDGED",
+        "FENCED_STALE_GENERATION",
+        "READ_ONLY_RECONCILIATION_AVAILABLE",
+        "GENERATION_ACTIVATION_ACKNOWLEDGED",
+        "ISSUED",
+        "APPLIED"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 1
     }
   ]
 }
