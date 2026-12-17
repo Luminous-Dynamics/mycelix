@@ -16,6 +16,9 @@
 use binding_voting_integrity::*;
 use hdk::prelude::*;
 use mycelix_governance_authority::ProposalAuthorityContext;
+use mycelix_governance_constitution::{
+    ConstitutionStatement, Digest32 as ConstitutionDigest32, RightsFloorProfileRef,
+};
 use mycelix_governance_electorate::{
     BallotQualification, ElectorateMembershipEvidence, ElectorateSnapshot,
     ElectorateSnapshotId, RevocationSemantics, SnapshotBoundTally, tally_snapshot_ballots,
@@ -138,6 +141,8 @@ struct VerifyElectionConfigurationRequest {
     proposal_authority_binding: ActionHash,
     proposal_authority_context: ProposalAuthorityContext,
     proposal_author: String,
+    constitution_statement_digest: ConstitutionDigest32,
+    rights_floor: RightsFloorProfileRef,
     snapshot: ElectorateSnapshot,
     tally_policy: BindingTallyPolicy,
     tally_policy_profile: String,
@@ -150,6 +155,8 @@ struct VerifyElectionConfigurationRequest {
 struct VerifyElectionConfigurationResponse {
     verified: bool,
     proposal_authority_binding: ActionHash,
+    constitution_statement_digest: ConstitutionDigest32,
+    rights_floor: RightsFloorProfileRef,
     snapshot: ElectorateSnapshot,
     tally_policy: BindingTallyPolicy,
     tally_policy_profile: String,
@@ -307,6 +314,43 @@ fn caller_principal() -> ExternResult<PrincipalId> {
         .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone)]
+struct VerifiedCurrentConstitutionMirror {
+    statement: ConstitutionStatement,
+    statement_digest: ConstitutionDigest32,
+}
+
+/// Resolve the current constitution through the verified lineage endpoint.
+/// Client-supplied rights-floor references are never accepted as authority.
+fn fetch_verified_current_constitution() -> ExternResult<VerifiedCurrentConstitutionMirror> {
+    let current: VerifiedCurrentConstitutionMirror = call_local(
+        "constitution_transition",
+        "get_verified_current_constitution",
+        (),
+    )?;
+    current.statement.validate().map_err(|e| {
+        wasm_error!(WasmErrorInner::Guest(format!(
+            "Verified current constitution is structurally invalid: {e}"
+        )))
+    })?;
+    let computed = current.statement.digest().map_err(|e| {
+        wasm_error!(WasmErrorInner::Guest(format!(
+            "Cannot recompute current constitution digest: {e}"
+        )))
+    })?;
+    if computed != current.statement_digest {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Verified current constitution digest does not match its statement".into()
+        )));
+    }
+    current.statement.rights_floor.validate("statement.rights_floor").map_err(|e| {
+        wasm_error!(WasmErrorInner::Guest(format!(
+            "Verified current constitution has an invalid rights-floor reference: {e}"
+        )))
+    })?;
+    Ok(current)
+}
+
 fn call_local<I, O>(zome: &str, function: &str, input: I) -> ExternResult<O>
 where
     I: Serialize,
@@ -404,6 +448,8 @@ fn decode_tally(record: &Record) -> Option<BindingTallyRecord> {
 fn same_election_contract(a: &ElectionConfiguration, b: &ElectionConfiguration) -> bool {
     a.proposal_id == b.proposal_id
         && a.proposal_authority_binding == b.proposal_authority_binding
+        && a.constitution_statement_digest == b.constitution_statement_digest
+        && a.rights_floor == b.rights_floor
         && a.snapshot == b.snapshot
         && a.tally_policy == b.tally_policy
         && a.tally_policy_profile == b.tally_policy_profile
@@ -428,6 +474,8 @@ fn verify_election_with_boundary(
             proposal_authority_binding: authority_action.clone(),
             proposal_authority_context: authority.context.clone(),
             proposal_author: authority.proposal_author.clone(),
+            constitution_statement_digest: election.constitution_statement_digest,
+            rights_floor: election.rights_floor.clone(),
             snapshot: election.snapshot.clone(),
             tally_policy: election.tally_policy.clone(),
             tally_policy_profile: election.tally_policy_profile.clone(),
@@ -442,6 +490,8 @@ fn verify_election_with_boundary(
     }
     validate_ref(&response.receipt_ref, "election verifier receipt")?;
     Ok(response.proposal_authority_binding == *authority_action
+        && response.constitution_statement_digest == election.constitution_statement_digest
+        && response.rights_floor == election.rights_floor
         && response.snapshot == election.snapshot
         && response.tally_policy == election.tally_policy
         && response.tally_policy_profile == election.tally_policy_profile
@@ -559,6 +609,7 @@ pub fn create_election_configuration(
         .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?;
 
     let (authority_record, authority) = fetch_verified_authority(&input.proposal_id)?;
+    let current_constitution = fetch_verified_current_constitution()?;
     let (_, proposal) = fetch_proposal(&input.proposal_id)?;
     if proposal.status != ProposalStatusMirror::Active {
         return Err(wasm_error!(WasmErrorInner::Guest(
@@ -574,6 +625,23 @@ pub fn create_election_configuration(
 
     let now = sys_time()?;
     let now_ms = timestamp_ms(now, "current")?;
+    if current_constitution.statement.effective_from_ms > now_ms {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Current constitution is not yet effective at election configuration time".into()
+        )));
+    }
+    if current_constitution.statement.institution_id.as_str()
+        != authority.context.institution.as_str()
+        || current_constitution.statement.rulebook_id.as_str()
+            != authority.context.rulebook.id.as_str()
+        || current_constitution.statement.rulebook_version != authority.context.rulebook.version
+        || current_constitution.statement.rulebook.digest.0
+            != authority.context.rulebook.digest.0
+    {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Proposal authority context does not match the verified current constitutional institution and rulebook".into()
+        )));
+    }
     let open_ms = timestamp_ms(proposal.voting_starts, "proposal voting_starts")?;
     let close_ms = timestamp_ms(proposal.voting_ends, "proposal voting_ends")?;
     if now_ms > open_ms {
@@ -628,6 +696,8 @@ pub fn create_election_configuration(
         id: format!("binding-election:{}:{}", input.proposal_id, now.as_micros()),
         proposal_id: input.proposal_id.clone(),
         proposal_authority_binding: authority_action.clone(),
+        constitution_statement_digest: current_constitution.statement_digest,
+        rights_floor: current_constitution.statement.rights_floor.clone(),
         snapshot,
         tally_policy: input.tally_policy,
         tally_policy_profile: input.tally_policy_profile,
@@ -646,6 +716,8 @@ pub fn create_election_configuration(
             proposal_authority_binding: authority_action.clone(),
             proposal_authority_context: authority.context.clone(),
             proposal_author: authority.proposal_author.clone(),
+            constitution_statement_digest: candidate.constitution_statement_digest,
+            rights_floor: candidate.rights_floor.clone(),
             snapshot: candidate.snapshot.clone(),
             tally_policy: candidate.tally_policy.clone(),
             tally_policy_profile: candidate.tally_policy_profile.clone(),
@@ -662,6 +734,8 @@ pub fn create_election_configuration(
     }
     validate_ref(&response.receipt_ref, "election verifier receipt")?;
     if response.proposal_authority_binding != authority_action
+        || response.constitution_statement_digest != candidate.constitution_statement_digest
+        || response.rights_floor != candidate.rights_floor
         || response.snapshot != candidate.snapshot
         || response.tally_policy != candidate.tally_policy
         || response.tally_policy_profile != candidate.tally_policy_profile
