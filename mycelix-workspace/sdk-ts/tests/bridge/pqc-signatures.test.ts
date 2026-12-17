@@ -54,10 +54,10 @@ class BlockingTestOnlyHmacProvider extends TestOnlyHmacProvider {
   constructor() {
     super();
     this.verificationStarted = new Promise((resolve) => {
-      this.resolveStarted = resolve;
+      this.resolveStarted = () => resolve();
     });
     this.verificationGate = new Promise((resolve) => {
-      this.releaseGate = resolve;
+      this.releaseGate = () => resolve();
     });
   }
 
