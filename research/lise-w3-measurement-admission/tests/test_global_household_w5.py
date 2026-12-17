@@ -230,5 +230,15 @@ class GlobalHouseholdW5Tests(unittest.TestCase):
         self.assertAlmostEqual(result["kish_effective_sample_size"], (8 ** 2) / (6 ** 2 + 2 ** 2))
 
 
+    def test_non_finite_aggregate_population_weight_blocks_before_ratio(self):
+        frame = [
+            household("h1", weight=1e308, size=1),
+            household("h2", weight=1e308, size=1),
+        ]
+        rows = [response("h1"), response("h2")]
+        result = evaluate(frame, rows)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertTrue(any("denominator is non-finite" in x for x in result["input_errors"]))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
