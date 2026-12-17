@@ -201,7 +201,7 @@ fn validate_create_entry(
             validate_serviceability_permit_delegate(action.author, delegate)
         }
         EntryTypes::OwnerAvailabilityPermit(permit) => {
-            validate_owner_availability_permit(action.author, permit)
+            validate_owner_availability_permit(action, permit)
         }
         EntryTypes::ServiceabilityPermitDelegateRevocation(revocation) => {
             validate_serviceability_permit_delegate_revocation(action.author, revocation)
@@ -435,10 +435,12 @@ fn validate_serviceability_permit_delegate(
 /// This proves who issued the permit, not whether its external clinical or
 /// consent prerequisites are true.
 fn validate_owner_availability_permit(
-    author: AgentPubKey,
+    action: Create,
     permit: OwnerAvailabilityPermit,
 ) -> ExternResult<ValidateCallbackResult> {
-    if permit.request_id.trim().is_empty()
+    let author = action.author;
+    if permit.requester == author
+        || permit.request_id.trim().is_empty()
         || permit.request_id.len() > 128
         || permit.purpose.trim().is_empty()
         || permit.purpose.len() > 256
@@ -447,13 +449,25 @@ fn validate_owner_availability_permit(
         || permit.policy_version != "owner-availability-v0.1"
     {
         return Ok(ValidateCallbackResult::Invalid(
-            "Owner availability permit has invalid identifiers or policy version".into(),
+            "Owner availability permit has invalid identifiers, requester or policy version".into(),
         ));
     }
-    let ttl = permit.expires_at.as_micros() - permit.issued_at.as_micros();
-    if ttl <= 0 || ttl > 60_000_000 {
+    let issued_at = permit.issued_at.as_micros();
+    let expires_at = permit.expires_at.as_micros();
+    let action_time = action.timestamp.as_micros();
+    let Some(ttl) = expires_at.checked_sub(issued_at) else {
         return Ok(ValidateCallbackResult::Invalid(
-            "Owner availability permit TTL must be within 1..=60 seconds".into(),
+            "Owner availability permit TTL overflow".into(),
+        ));
+    };
+    if issued_at < 0
+        || ttl <= 0
+        || ttl > 60_000_000
+        || issued_at > action_time
+        || expires_at <= action_time
+    {
+        return Ok(ValidateCallbackResult::Invalid(
+            "Owner availability permit must be current with TTL within 1..=60 seconds".into(),
         ));
     }
 
@@ -482,6 +496,11 @@ fn validate_owner_availability_permit(
     if revision.owner != author || revision.id != resource.id {
         return Ok(ValidateCallbackResult::Invalid(
             "Permit revision does not belong to the owner and resource".into(),
+        ));
+    }
+    if !revision.currently_available {
+        return Ok(ValidateCallbackResult::Invalid(
+            "Owner availability permit must reference an available resource revision".into(),
         ));
     }
     Ok(ValidateCallbackResult::Valid)
