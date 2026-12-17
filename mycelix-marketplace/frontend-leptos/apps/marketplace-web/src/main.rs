@@ -653,11 +653,12 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
                 <dl class="facts">
                     <div><dt>"Listing"</dt><dd>{hash_label}</dd></div>
                     <div><dt>"Seller"</dt><dd>{seller_label}</dd></div>
-                    <div><dt>"Inventory"</dt><dd>{available}</dd></div>
+                    <div><dt>"Seller-reported quantity"</dt><dd>{available}</dd></div>
                     <div><dt>"Status"</dt><dd>{format!("{status:?}")}</dd></div>
                 </dl>
                 <div class="purchase-panel">
-                    <label for="purchase-quantity">"Quantity"</label>
+                    <p class="revision-coverage-note">"This is the latest listing head observed by your local conductor. The reported quantity is not a reservation or a global stock guarantee."</p>
+                    <label for="purchase-quantity">"Requested quantity"</label>
                     <input
                         id="purchase-quantity"
                         type="number"
@@ -685,7 +686,7 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
                                 || connection.get().agent_pub_key().as_ref() == Some(&seller_for_disable)
                         }
                     >
-                        {move || if submitting.get() { "Creating…" } else { "Create purchase" }}
+                        {move || if submitting.get() { "Creating…" } else { "Create purchase request" }}
                     </button>
                     {move || if connection.get().agent_pub_key().as_ref() == Some(&seller_for_warning) {
                         view! { <p class="warning-copy">"You cannot purchase your own listing."</p> }.into_any()
@@ -698,7 +699,8 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
                             let href = format!("/transaction/{}", output.transaction_hash);
                             view! {
                                 <div class="success-panel" role="status">
-                                    <strong>"Pending transaction created"</strong>
+                                    <strong>"Pending transaction created — not inventory reserved"</strong>
+                                    <p>"This creates a pending buyer request. It does not prove that stock has been reserved or consumed. Seller-authoritative inventory admission is a separate protocol step."</p>
                                     <p>"Open the transaction directly, then reload that route to verify DHT recovery."</p>
                                     <A href=href>"Open transaction"</A>
                                 </div>
