@@ -303,6 +303,11 @@ def main() -> int:
     require_invalid(graph_schema, bad, "causal dependency edge with empty failure modes")
 
     bad = copy.deepcopy(graph)
+    measured_edge = next(edge for edge in bad["edges"] if edge["relation"] == "measured_by")
+    measured_edge["failure_modes"] = ["availability"]
+    require_invalid(graph_schema, bad, "measured_by without measurement_value implication")
+
+    bad = copy.deepcopy(graph)
     bad["edges"][0]["attestation"]["signature_ref"] = None
     require_invalid(graph_schema, bad, "verified attestation without signature reference")
 
