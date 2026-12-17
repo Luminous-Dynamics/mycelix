@@ -105,6 +105,15 @@ def main() -> None:
     if narrow["organization"]["control_key_status"] != "active":
         fail("OA-17 must use an active organization control key")
 
+    if by_id["OA-18"]["delegated_membership"]["actor_key_status"] != "revoked":
+        fail("OA-18 must exercise revoked delegatee key state")
+    if by_id["OA-19"]["delegated_membership"]["actor_key_status"] != "unknown":
+        fail("OA-19 must exercise unknown delegatee key state")
+    if by_id["OA-20"]["delegation"]["delegator_key_id"] == by_id["OA-20"]["grant"]["actor_key_id"]:
+        fail("OA-20 must use a delegation signer key outside the parent grant")
+    if by_id["OA-21"]["membership"]["actor_key_status"] != "unknown":
+        fail("OA-21 must exercise unknown direct member key state")
+
     same = by_id["OA-10"]
     receipt = same["replay"]["prior_receipts"][0]
     if receipt["payload_digest"] != same["request"]["payload_digest"]:
