@@ -1,10 +1,10 @@
 //! Local query/filter benchmark over a prebuilt revision-aware snapshot.
 //!
-//! This measures validation + local AND-search + category filtering + stable
-//! sorting. Snapshot construction is outside the timed region. No network or
-//! model inference is involved.
+//! Reports index construction separately from repeated query-only latency.
+//! Snapshot construction is outside both timed regions. No network or model
+//! inference is involved.
 
-use marketplace_client::{browse_listing_snapshot, ListingBrowseQuery, ListingBrowseSort};
+use marketplace_client::{ListingBrowseIndex, ListingBrowseQuery, ListingBrowseSort};
 use marketplace_domain::{
     ActionHash, AgentPubKey, EmpiricalLevel, EpistemicClassification, Listing,
     ListingCatalogCoverage, ListingCatalogSnapshotV1, ListingCategory, ListingObservationScope,
@@ -116,13 +116,17 @@ fn main() {
             category: Some(ListingCategory::HomeGarden),
             sort: ListingBrowseSort::RecentlyUpdated,
         };
+        let build_start = Instant::now();
+        let index = ListingBrowseIndex::from_snapshot(black_box(&frozen))
+            .expect("synthetic revision snapshot must validate");
+        let index_build = build_start.elapsed();
+
         let mut samples = Vec::with_capacity(iterations);
         let mut active_count = 0;
         let mut conflict_count = 0;
         for _ in 0..iterations {
             let start = Instant::now();
-            let result = browse_listing_snapshot(black_box(&frozen), black_box(&query))
-                .expect("synthetic revision snapshot must validate");
+            let result = index.query(black_box(&query));
             samples.push(start.elapsed());
             active_count = result.active.len();
             conflict_count = result.conflicts.len();
@@ -130,7 +134,8 @@ fn main() {
         }
         samples.sort_unstable();
         println!(
-            "roots={size} iterations={iterations} active={active_count} conflicts={conflict_count} p50_ms={:.3} p95_ms={:.3}",
+            "roots={size} iterations={iterations} active={active_count} conflicts={conflict_count} index_build_ms={:.3} query_p50_ms={:.3} query_p95_ms={:.3}",
+            index_build.as_secs_f64() * 1_000.0,
             percentile(&samples, 50).as_secs_f64() * 1_000.0,
             percentile(&samples, 95).as_secs_f64() * 1_000.0,
         );
