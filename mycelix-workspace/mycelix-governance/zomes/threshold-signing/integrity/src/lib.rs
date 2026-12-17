@@ -187,7 +187,9 @@ pub struct ThresholdSignature {
     pub signer_count: u32,
     /// IDs of participating signers
     pub signers: Vec<u32>,
-    /// Whether signature has been verified
+    /// Legacy caller-supplied status retained for wire compatibility.
+    /// This is not cryptographic verification or authorization evidence.
+    /// New entries asserting `true` are rejected by integrity admission.
     pub verified: bool,
     /// Signature timestamp
     pub signed_at: Timestamp,
@@ -616,7 +618,11 @@ fn validate_update_member(
     Ok(ValidateCallbackResult::Valid)
 }
 
-/// Pure validation for threshold signature -- testable without HDI
+/// Structural validation for threshold-signature bytes -- testable without HDI.
+///
+/// This function deliberately does not verify cryptography, committee authority,
+/// signer membership, or the signed governance subject. A successful result is
+/// only a shape check and must never be treated as authorization.
 pub fn check_signature_validity(sig: &ThresholdSignature) -> Result<(), String> {
     if sig.signer_count == 0 {
         return Err("Signature must have at least one signer".into());
@@ -681,12 +687,30 @@ pub fn check_signature_validity(sig: &ThresholdSignature) -> Result<(), String> 
     Ok(())
 }
 
-/// Validate threshold signature creation
+/// Admission check for the legacy ThresholdSignature entry format.
+///
+/// The `verified` member is authored data, not a verifier receipt. Until the
+/// proof-carrying authorization contract from issue #960 is implemented and
+/// validated here, a caller may store an unverified legacy record for evidence,
+/// but cannot assert that it has been verified.
+pub fn check_threshold_signature_entry_admission(
+    sig: &ThresholdSignature,
+) -> Result<(), String> {
+    check_signature_validity(sig)?;
+    if sig.verified {
+        return Err(
+            "Caller-supplied verified flag is not authorization evidence; legacy entries must set verified=false".into(),
+        );
+    }
+    Ok(())
+}
+
+/// Validate threshold signature creation.
 fn validate_create_signature(
     _action: Create,
     sig: ThresholdSignature,
 ) -> ExternResult<ValidateCallbackResult> {
-    if let Err(reason) = check_signature_validity(&sig) {
+    if let Err(reason) = check_threshold_signature_entry_admission(&sig) {
         return Ok(ValidateCallbackResult::Invalid(reason));
     }
     Ok(ValidateCallbackResult::Valid)
@@ -1017,9 +1041,19 @@ mod tests {
     }
 
     #[test]
-    fn test_ecdsa_signature_minimum_length_accepted() {
+    fn test_ecdsa_signature_minimum_length_is_structurally_valid_only() {
         let sig = make_test_signature(ThresholdSignatureAlgorithm::Ecdsa);
         assert!(check_signature_validity(&sig).is_ok());
+        assert!(check_threshold_signature_entry_admission(&sig).is_ok());
+        assert!(!sig.verified);
+    }
+
+    #[test]
+    fn test_caller_asserted_verified_flag_is_rejected_at_entry_admission() {
+        let mut sig = make_test_signature(ThresholdSignatureAlgorithm::Ecdsa);
+        sig.verified = true;
+        let error = check_threshold_signature_entry_admission(&sig).unwrap_err();
+        assert!(error.contains("Caller-supplied verified flag"));
     }
 
     #[test]
