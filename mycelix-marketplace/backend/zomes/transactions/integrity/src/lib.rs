@@ -3,6 +3,12 @@
 // Commercial licensing: see COMMERCIAL_LICENSE.md at repository root
 use hdi::prelude::*;
 
+mod reservation;
+pub use reservation::{
+    ApplyOutcome, Reservation, ReservationError, ReservationEvent, ReservationLedger,
+    ReservationState,
+};
+
 mod conflicts;
 pub use conflicts::*;
 
