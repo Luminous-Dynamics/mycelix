@@ -4,9 +4,13 @@
 
 ## Overview
 
-The Knowledge hApp implements a **Distributed Knowledge Graph (DKG)** on Holochain, providing verifiable claims with dynamic confidence scoring. The "Truth Engine" uses 5-factor confidence calculation to determine which claims are most trustworthy.
+The Knowledge hApp implements a **Distributed Knowledge Graph (DKG)** on Holochain, providing verifiable claims with a five-factor heuristic confidence score. The score ranks claims using attestation volume, attester reputation, source-domain heuristics, age and consistency; it is not a calibrated probability or proof of truth.
 
-## The Truth Engine
+## The Truth Engine (heuristic ranking, not a truth oracle)
+
+**Epistemic limitation:** attestation signatures establish who signed an endorsement, not whether the endorsed proposition is true. The current weighted score does not consume a source-lineage graph, so repeated reports or correlated attestations can raise the heuristic score without establishing independent corroboration. Source-domain tiers are coarse priors, not source-level peer review or claim verification. The optional Phi multiplier is an assessor/system-state factor and must not be interpreted as empirical evidence for a proposition.
+
+The SDK now exposes an opt-in evidence-independence gate at `mycelix_sdk::dkg::independence`. It verifies origin assertions through an adapter, canonicalizes reposts and aliases, and returns `Sufficient`, `Insufficient` or `Indeterminate` using conservative lower/upper bounds. This gate is **not yet wired automatically into the Knowledge hApp's `get_truth` path**; callers must explicitly invoke it. Until that integration is completed and tested, interpret the existing `get_truth` confidence as a heuristic ranking signal, not verified truth.
 
 Claims are evaluated using 5 weighted factors:
 
@@ -18,17 +22,15 @@ Claims are evaluated using 5 weighted factors:
 | Time Decay | 10% | Older claims decay exponentially (domain-specific) |
 | Consistency | 15% | Contradictions reduce confidence |
 
-## Genesis Simulation
+## Genesis Scoring Illustration
 
-The canonical test proving the Truth Engine works:
+The canonical example demonstrates the effect of one endorsement on the heuristic score. It is not a truth-validation experiment:
 
 - Alice claims: "The sky is blue" (truth)
 - Mallory claims: "The sky is green" (lie)
 - Bob endorses Alice's claim
 
-Result: Alice's claim achieves 0.6175 confidence (elevated from 0.5 baseline)
-
-Verdict: Truth wins through social consensus
+Illustrative score: Alice's claim achieves 0.6175 under the existing heuristic (elevated from the 0.5 baseline). This is an arithmetic demonstration only; it does not establish that social consensus defeats misinformation or that the score is calibrated.
 
 ## Zome Functions
 
