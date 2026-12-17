@@ -425,10 +425,10 @@ fn subprocess_fault_hook() {
             let mut owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
             assert!(matches!(
                 owner.reserve(
-            &capability("nonce-1", "op-1", "digest-1"),
-            &request("op-1", "digest-1"),
-            120
-        ),
+                    &capability("nonce-1", "op-1", "digest-1"),
+                    &request("op-1", "digest-1"),
+                    120
+                ),
                 DurableReserveOutcome::Reserved(_)
             ));
             let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
@@ -470,12 +470,18 @@ fn abrupt_process_death_after_reservation_recovers_and_completes_once() {
 
     let mut owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
     assert!(matches!(
-        owner.reserve(&capability("nonce-1", "op-1", "digest-1"), &request("op-1", "digest-1"), 120),
+        owner.reserve(
+            &capability("nonce-1", "op-1", "digest-1"),
+            &request("op-1", "digest-1"),
+            120
+        ),
         DurableReserveOutcome::AlreadyReserved(_)
     ));
     let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
     assert_eq!(
-        provider.apply_once("owner-1", &request("op-1", "digest-1")).unwrap(),
+        provider
+            .apply_once("owner-1", &request("op-1", "digest-1"))
+            .unwrap(),
         ProviderApplyOutcome::Applied
     );
     assert_eq!(provider.effect_count(), 1);
@@ -498,12 +504,18 @@ fn abrupt_process_death_after_provider_apply_before_ack_retries_by_same_key() {
 
     let mut owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
     assert!(matches!(
-        owner.reserve(&capability("nonce-1", "op-1", "digest-1"), &request("op-1", "digest-1"), 120),
+        owner.reserve(
+            &capability("nonce-1", "op-1", "digest-1"),
+            &request("op-1", "digest-1"),
+            120
+        ),
         DurableReserveOutcome::AlreadyReserved(_)
     ));
     let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
     assert_eq!(
-        provider.apply_once("owner-1", &request("op-1", "digest-1")).unwrap(),
+        provider
+            .apply_once("owner-1", &request("op-1", "digest-1"))
+            .unwrap(),
         ProviderApplyOutcome::AlreadyApplied
     );
     assert_eq!(provider.effect_count(), 1);
@@ -550,7 +562,11 @@ fn torn_owner_journal_tail_fails_closed_instead_of_resurrecting_nonce() {
     {
         let mut owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
         assert!(matches!(
-            owner.reserve(&capability("nonce-1", "op-1", "digest-1"), &request("op-1", "digest-1"), 120),
+            owner.reserve(
+                &capability("nonce-1", "op-1", "digest-1"),
+                &request("op-1", "digest-1"),
+                120
+            ),
             DurableReserveOutcome::Reserved(_)
         ));
     }
@@ -567,7 +583,9 @@ fn same_provider_key_with_changed_operation_fingerprint_is_a_conflict() {
     let mut provider = IdempotentFakeProviderV1::open(&area.file("provider.wal")).unwrap();
 
     assert_eq!(
-        provider.apply_once("owner-1", &request("op-1", "digest-1")).unwrap(),
+        provider
+            .apply_once("owner-1", &request("op-1", "digest-1"))
+            .unwrap(),
         ProviderApplyOutcome::Applied
     );
     assert_eq!(
