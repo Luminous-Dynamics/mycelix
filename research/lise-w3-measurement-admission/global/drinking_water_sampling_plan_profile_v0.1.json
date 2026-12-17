@@ -1,0 +1,74 @@
+{
+  "profile_id": "GLOBAL-DRINKING-WATER-SAMPLING-PLAN-SEMANTICS-v0.1",
+  "profile_version": "0.1.0",
+  "status": "research_semantic_profile_not_normative",
+  "purpose": "Define how expected sample slots bind to a system, sampling point, parameter, unit, method, population scope and planned time window.",
+  "global_numeric_limits_defined": false,
+  "universal_sampling_frequency_defined": false,
+  "slot_identity_fields": [
+    "system_id",
+    "point_id",
+    "parameter_id",
+    "required_unit",
+    "planned_window",
+    "required_method_profile_id",
+    "replicate_index"
+  ],
+  "required_slot_policy": "The full expected sample-slot roster is materialized before evaluation. Each required replicate is an explicit slot; the evaluator does not infer missing slots from observed samples.",
+  "sample_to_slot_policy": "Each sample must join exactly one planned slot and match its system, point, parameter, unit and analytical method profile.",
+  "time_policy": {
+    "valid_time": "Collection time is the time of the physical sampling event.",
+    "received_time": "Receipt by the laboratory or designated custodian.",
+    "analyzed_time": "Analytical completion time.",
+    "recorded_time": "Time the result was entered into the evidence record.",
+    "as_of_rule": "Only results recorded and analyzed by the evaluation cutoff may contribute to that historical assessment.",
+    "time_zone_rule": "All timestamps must carry UTC offsets."
+  },
+  "sample_roles": [
+    "SOURCE",
+    "RAW_WATER_INTAKE",
+    "TREATMENT_INLET",
+    "TREATMENT_OUTLET",
+    "DISTRIBUTION_ZONE",
+    "NETWORK_NODE",
+    "HOUSEHOLD_TAP",
+    "POINT_OF_USE",
+    "SHARED_POINT",
+    "TANKER_DELIVERY",
+    "STORAGE_TANK",
+    "OTHER"
+  ],
+  "quality_control_roles": [
+    "FIELD_BLANK",
+    "TRIP_BLANK",
+    "DUPLICATE",
+    "MATRIX_SPIKE",
+    "LAB_CONTROL",
+    "REFERENCE_MATERIAL",
+    "OTHER"
+  ],
+  "result_states": [
+    "NUMERIC_RESULT",
+    "DETECTED",
+    "NOT_DETECTED",
+    "BELOW_REPORTING_LIMIT",
+    "ABOVE_REPORTING_LIMIT",
+    "INVALID",
+    "CANCELLED",
+    "UNKNOWN"
+  ],
+  "evidence_policy": [
+    "QC records never count as expected sample slots.",
+    "Additional samples beyond the required count are reported as excess and cannot increase coverage above 100%.",
+    "A missing or invalid sample does not count as a successful result.",
+    "Failed and contested results are retained and reported.",
+    "Laboratory identity/accreditation status is a claim with provenance and is not authenticated by this profile."
+  ],
+  "claim_ceiling": "SAMPLING_PLAN_COVERAGE_AND_EVIDENCE_INTEGRITY_ONLY_NOT_WATER_SAFETY_CERTIFICATION",
+  "non_equivalence_rules": [
+    "Sampling coverage is not a water safety conclusion.",
+    "A sample result for one point/parameter/time cannot represent another point, parameter, system or period.",
+    "One passing result is not a system-wide or annual safety certificate.",
+    "WHO health guidance and locally adopted regulations provide health limits and frequency rules; this global semantic profile does not."
+  ]
+}
