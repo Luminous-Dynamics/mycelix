@@ -69,7 +69,14 @@
         "xw7_piped_supply_hours_band_distribution",
         "xw8_reported_unavailable_days_weighted_bounds",
         "xw9_large_tank_prevalence_capacity_fill_and_storage_sufficiency",
-        "expanded_survey_question_specific_population_coverage"
+        "expanded_survey_question_specific_population_coverage",
+        "w3_on_premises_source_location_distribution",
+        "w3_reported_on_premises_and_off_premises_share",
+        "w3_on_premises_conservative_population_bounds",
+        "w4_single_round_trip_collection_time_distribution_minutes",
+        "w4_members_do_not_collect_share",
+        "w4_unknown_and_no_response_coverage",
+        "w1_w2_question_skip_path_population_coverage"
       ],
       "hard_negatives": [
         "improved_source_claimed_safely_managed_without_availability",
@@ -93,7 +100,17 @@
         "xw9_no_tank_followups_counted_as_zero_capacity_or_zero_fills",
         "xw9_weekly_fills_pooled_with_monthly_fills",
         "xw9_interruption_context_assumed_without_instrument_applicability",
-        "not_asked_not_applicable_dont_know_and_no_response_collapsed"
+        "not_asked_not_applicable_dont_know_and_no_response_collapsed",
+        "w3_answer_supplied_for_instrument_skip_code_11_or_12",
+        "w4_answer_supplied_when_w3_is_dwelling_or_yard_plot",
+        "w3_location_inferred_for_w4_only_or_w5_only_source_path",
+        "w3_missing_response_silently_inferred_from_source_type",
+        "w4_members_do_not_collect_000_recoded_as_zero_minutes",
+        "w4_dont_know_998_recoded_as_998_minutes",
+        "w4_round_trip_time_reported_as_one_way_or_queue_omitted",
+        "w4_hours_per_day_substituted_for_collection_trip_minutes",
+        "w3_or_w4_not_asked_collapsed_into_off_premises",
+        "w3_w4_wrong_minute_unit_or_reserved_code_accepted"
       ],
       "target_gates": [
         {
@@ -125,6 +142,18 @@
           "metric": "expanded_question_unknown_state_silent_recoding",
           "target": 0,
           "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T6",
+          "metric": "w3_w4_skip_pattern_negative_rejection",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T7",
+          "metric": "false_on_premises_from_w3_skips",
+          "target": 0,
+          "status": "proposed_test_gate"
         }
       ],
       "holdouts": [
@@ -143,7 +172,10 @@
         "JMP_XW6_single_main_reason_followup_to_core_W5",
         "JMP_XW7_ordinal_average_hours_per_day_for_mapped_piped_supply_population",
         "JMP_XW8_reported_days_unavailable_in_past_month",
-        "JMP_XW9_large_storage_tank_and_storage_sufficiency_module"
+        "JMP_XW9_large_storage_tank_and_storage_sufficiency_module",
+        "JMP_W3_reported_dwelling_yard_plot_elsewhere_location",
+        "JMP_W4_total_single_round_trip_collection_time_including_queue",
+        "JMP_W1_W2_source_code_skip_path_crosswalk"
       ],
       "non_equivalence_rules": [
         "JMP household-reported availability is not an interval uptime percentage.",
@@ -157,7 +189,12 @@
         "XW7 interval bands are ordinal categories, not exact numeric hour values; applicability is survey-instrument-specific.",
         "XW8 is a reported day count and must not be converted into event-level outage logs or hourly uptime.",
         "XW9 tank capacity, fill count and storage sufficiency are separate; the week/month reference period is part of the survey profile.",
-        "NOT_APPLICABLE, NOT_ASKED, DONT_KNOW and NO_RESPONSE must never be collapsed."
+        "NOT_APPLICABLE, NOT_ASKED, DONT_KNOW and NO_RESPONSE must never be collapsed.",
+        "JMP source class improved does not mean the household collects on premises.",
+        "W3 not asked by source skip pattern does not establish off-premises location.",
+        "W4 is total single round trip including queueing, not one-way time or piped hours/day.",
+        "W4 members-do-not-collect (000) is not numeric zero minutes; don't know (998) is not 998 minutes.",
+        "W4 collection time does not establish affordability, safety of route, gender of collector or household sufficiency."
       ]
     },
     {
