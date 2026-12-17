@@ -78,7 +78,15 @@
         "xw10_small_container_observation_distribution",
         "xw11_wet_dry_season_source_distribution",
         "question_specific_eligible_population_weight",
-        "question_specific_unknown_and_skip_coverage"
+        "question_specific_unknown_and_skip_coverage",
+        "jmp_official_method_country_coverage_gate",
+        "jmp_safely_managed_on_premises_population_share",
+        "jmp_safely_managed_available_when_needed_population_share",
+        "jmp_safely_managed_free_from_contamination_population_share",
+        "jmp_safely_managed_minimum_of_three_population_shares",
+        "jmp_country_estimate_data_coverage_fraction",
+        "jmp_regional_basic_service_data_coverage",
+        "jmp_regional_safely_managed_criterion_coverage"
       ],
       "hard_negatives": [
         "improved_source_claimed_safely_managed_without_availability",
@@ -100,7 +108,12 @@
         "xw2_collector_member_name_or_household_line_identifier_exported",
         "xw1_multiple_sources_truncated_to_one_category",
         "w1_packaged_source_w2_secondary_source_skip_routing_ignored",
-        "xw12_point_of_consumption_ecoli_measure_confused_with_container_observation"
+        "xw12_point_of_consumption_ecoli_measure_confused_with_container_observation",
+        "jmp_minimum_of_three_criteria_replaced_by_weighted_mean",
+        "country_level_jmp_estimate_published_below_80_percent_relevant_population_coverage",
+        "regional_basic_estimate_published_below_50_percent_actual_data_coverage",
+        "regional_safely_managed_element_used_below_30_percent_relevant_population_data_coverage",
+        "missing_water_quality_and_all_other_safely_managed_criteria_still_claimed_official_estimate"
       ],
       "target_gates": [
         {
@@ -144,6 +157,24 @@
           "metric": "small_cell_or_direct_collector_identity_leakage",
           "target": 0,
           "status": "proposed_privacy_gate"
+        },
+        {
+          "id": "G1-T8",
+          "metric": "reproduction_of_JMP_2025_method_logic_on_frozen_reference_cases",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T9",
+          "metric": "JMP_minimum_not_mean_mutation_rejection",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T10",
+          "metric": "coverage_gate_and_scope_classification_correctness",
+          "target": 1,
+          "status": "proposed_test_gate"
         }
       ],
       "holdouts": [
@@ -158,7 +189,8 @@
         "improved_source_on_premises_assessment",
         "water_quality_source_and_sampling_evidence",
         "JMP_W5_household_reported_sufficiency_using_population_weights",
-        "JMP_2018_expanded_household_water_questions_W3_W4_XW1_to_XW11_separate_variables"
+        "JMP_2018_expanded_household_water_questions_W3_W4_XW1_to_XW11_separate_variables",
+        "JMP_2025_Annex_1_country_and_regional_safely_managed_estimation_method_as_external_comparator"
       ],
       "non_equivalence_rules": [
         "JMP household-reported availability is not an interval uptime percentage.",
@@ -172,7 +204,11 @@
         "XW9 refill count requires a reference period; weekly and monthly refill counts are not poolable.",
         "XW11 wet- and dry-season source responses are separate source observations.",
         "XW10 container observation is not water-quality test data; XW12 is a separate module.",
-        "JMP expanded response categories and skip patterns may be adapted nationally; each instrument adaptation needs a versioned map."
+        "JMP expanded response categories and skip patterns may be adapted nationally; each instrument adaptation needs a versioned map.",
+        "The 80% relevant-population data coverage gate for JMP country estimates is not a universal legal threshold or a substitute for a study-specific sampling design.",
+        "The JMP regional/global 50% threshold for basic service reporting and 30% thresholds for safely-managed elements/criteria are distinct; they must not be interchanged.",
+        "The official JMP safely-managed drinking-water estimate uses three separate population-share criteria and their minimum, not an arithmetic mean or a W5-only calculation.",
+        "A W5 household evaluator or an expanded questionnaire summary is not an official JMP national trend estimate or complete SDG 6.1.1."
       ]
     },
     {
