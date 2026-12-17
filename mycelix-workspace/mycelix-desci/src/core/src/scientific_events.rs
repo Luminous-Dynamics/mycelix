@@ -1320,6 +1320,10 @@ pub struct EvidenceProfile {
     pub supportive_reproduction_count: usize,
     /// Backward-compatible field name. This is a count of distinct
     /// actor/organization source keys, not proof of technical independence.
+    /// Backward-compatible name: unique non-creator actor/organization source
+    /// keys for supportive IndependentReplication attestations. This is not
+    /// evidence of independent instruments, calibration, data, processing,
+    /// models, or other technical lineage.
     pub supportive_independent_replication_count: usize,
     pub non_supporting_result_count: usize,
     pub inconclusive_result_count: usize,
@@ -2302,7 +2306,7 @@ mod tests {
     }
 
     #[test]
-    fn independent_replication_counts_unique_non_creator_sources() {
+    fn replication_attestations_count_distinct_source_keys_not_technical_independence() {
         let claim_id = ClaimId::new();
         let creator_org = organization("ror:creator-lab");
         let genesis = SignedScientificEvent::sign(
@@ -2391,8 +2395,11 @@ mod tests {
         );
         assert_eq!(
             projection.maturity(),
-            EvidenceMaturity::IndependentlyReplicated
+            EvidenceMaturity::DistinctAttestationSources
         );
+        assert!(projection.assessment().reasons.iter().any(|reason| {
+            reason.contains("technical lineage independence has not been established")
+        }));
     }
 
     #[test]
