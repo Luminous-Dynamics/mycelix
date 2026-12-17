@@ -3,7 +3,7 @@
   "title": "Mycelix Bitstring Status Evidence Envelope v0.1",
   "description": "W3C Bitstring Status List v1.0 VC and adapter verification evidence. Envelope fields are Mycelix-specific, not W3C VC properties.",
   "type": "object",
-  "required": ["credential_status", "status_list_credential", "verification"],
+  "required": ["credential_status", "status_list_credential", "retrieved_from", "verification"],
   "properties": {
     "credential_status": {
       "type": "object",
@@ -18,9 +18,10 @@
       },
       "additionalProperties": true
     },
+    "retrieved_from": {"type": "string", "format": "uri", "pattern": "^https://"},
     "status_list_credential": {
       "type": "object",
-      "required": ["id", "type", "issuer", "validFrom", "validUntil", "credentialSubject"],
+      "required": ["type", "issuer", "validFrom", "validUntil", "credentialSubject"],
       "properties": {
         "id": {"type": "string", "format": "uri"},
         "type": {"type": "array", "contains": {"const": "BitstringStatusListCredential"}},
