@@ -153,6 +153,17 @@ The Global Water Service Assurance Benchmark is proposed as a modular suite. It 
 | G7 Resilience and sustainability | Does service persist through shocks without exhausting the source or shifting harm? | service loss under shock; recovery time; safe contingency coverage; source stress; energy/water intensity; wastewater/environmental indicators | hazard, climate zone and scenario holdout |
 | G8 Evidence integrity | Can a claim be reproduced and independently checked? | provenance completeness; source dependency graph; calibration/lab validity; roster reconciliation; uncertainty calibration; tamper/missing-data negatives | independent assessor and source-system holdout |
 
+### Household sufficiency is not operational uptime
+
+The JMP W5 household core question asks whether, in the preceding month, the household ever lacked sufficient drinking-water quantities when needed. It is answered as a household-reported Yes/No/Don't-know proposition, not as a percentage of operational uptime. A separate survey evidence path is now specified and implemented in `src/global_household_w5.py`, with population-weight handling, unknown-response bounds and no design-based confidence interval until the survey design is properly processed. See [JMP W5 evaluator v0.1](JMP_W5_HOUSEHOLD_SUFFICIENCY_EVALUATOR_v0.1.md).
+
+The system must preserve at least three distinct availability-related observations:
+- **Household sufficiency (W5):** whether the household had sufficient water when needed during the reference period.
+- **Operational availability:** observed AVAILABLE/UNAVAILABLE state inside declared expected-service windows for a specified service unit and boundary.
+- **Network supply:** whether the distribution network was supplied/pressurised during a period.
+
+They can corroborate or explain one another, but they cannot substitute for one another. Household survey weights must be preserved, unknown responses retained in the denominator, and Kish effective sample size must not be presented as a design-based variance. W5 alone is not the full SDG 6.1.1 safely-managed estimate.
+
 ### 6.1 Required negative controls
 
 At minimum:
