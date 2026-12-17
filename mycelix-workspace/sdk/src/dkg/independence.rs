@@ -8,10 +8,11 @@
 //! consciousness/coherence multiplier are not substitutes for evidence
 //! lineage or independent-origin verification.
 //!
-//! A verifier adapter must authenticate each assertion, resolve aliases and
-//! reposts to a canonical origin, and return that canonical origin only when
-//! the assertion is valid. This module does not itself perform cryptographic
-//! verification or establish that a source's content is true.
+//! A verifier adapter must bind each evidence assertion to the exact target
+//! claim digest, authenticate origin and upper-bound proofs, resolve aliases
+//! and reposts to canonical origins, and reject unresolved lineage. This module
+//! does not itself perform cryptographic verification or establish that a
+//! source's content is true.
 //!
 //! Unknown lineage is represented as an open interval. We never infer a
 //! finite upper bound from the number of visible records. An explicit upper
@@ -438,6 +439,56 @@ mod tests {
         ) -> UpperBoundVerification {
             UpperBoundVerification::Unverified
         }
+    }
+
+
+    struct UpperBoundCheckingVerifier {
+        expected_claim_digest: String,
+        expected_upper: usize,
+        expected_evidence_ref: String,
+        expected_coverage: LineageCoverage,
+    }
+
+    impl OriginVerifier for UpperBoundCheckingVerifier {
+        fn verify_origin(
+            &self,
+            _assertion: &OriginAssertion,
+            claim_digest: &str,
+        ) -> OriginVerification {
+            assert_eq!(claim_digest, self.expected_claim_digest.as_str());
+            verified("root-a")
+        }
+
+        fn verify_upper_bound(
+            &self,
+            claim_digest: &str,
+            maximum_possible_independent_origins: usize,
+            evidence_ref: &str,
+            lineage_coverage: LineageCoverage,
+        ) -> UpperBoundVerification {
+            assert_eq!(claim_digest, self.expected_claim_digest.as_str());
+            assert_eq!(maximum_possible_independent_origins, self.expected_upper);
+            assert_eq!(evidence_ref, self.expected_evidence_ref);
+            assert_eq!(lineage_coverage, self.expected_coverage);
+            UpperBoundVerification::Verified
+        }
+    }
+
+    #[test]
+    fn verifier_receives_exact_upper_bound_claim_cap_reference_and_coverage() {
+        let mut data = input(vec![assertion("a", "a")], 2);
+        data.lineage_coverage = LineageCoverage::Complete;
+        data.maximum_possible_independent_origins = Some(1);
+        data.upper_bound_evidence_ref = Some("sha256:upper-bound-proof".to_string());
+        let verifier = UpperBoundCheckingVerifier {
+            expected_claim_digest: data.claim_digest.clone(),
+            expected_upper: 1,
+            expected_evidence_ref: "sha256:upper-bound-proof".to_string(),
+            expected_coverage: LineageCoverage::Complete,
+        };
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.decision, IndependenceDecision::Insufficient);
+        assert_eq!(result.upper_bound_status, UpperBoundStatus::Verified);
     }
 
     #[test]
