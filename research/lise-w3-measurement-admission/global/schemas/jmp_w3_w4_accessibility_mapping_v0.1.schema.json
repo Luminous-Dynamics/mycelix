@@ -217,7 +217,8 @@
               "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
               "ASK_W4_ONLY",
               "SKIP_W3_W4_TO_W5",
-              "USE_W2_SECONDARY_SOURCE"
+              "USE_W2_SECONDARY_SOURCE",
+              "ROUTE_TO_W2_SECONDARY_SOURCE"
             ]
           },
           "w3_eligibility": {
