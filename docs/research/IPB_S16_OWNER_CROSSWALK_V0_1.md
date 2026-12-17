@@ -1,0 +1,42 @@
+# IPB-S16 Owner Crosswalk v0.1
+
+**Purpose:** define the narrow composition boundary for Strategic Evidence Production and Observability Capture.  
+**Rule:** reuse owner-native contracts and preserve their claim ceilings.
+
+| S16 question | Canonical owner | S16 integration obligation | Non-duplication boundary |
+|---|---|---|---|
+| Who had authority, for what scope and when? | Mycelix #2953 / #3117; LISE #6113 | Bind exact authority and governance references | No new authority, capability, lease or governance lifecycle |
+| What mechanism property is established? | Mycelix #6813 / #6820; Symtropy #4038 | Consume property-specific proven/counterexample/undetermined/unsupported results | No new equilibrium solver or heuristic mechanism booleans |
+| What evidence can be acquired and at what cost? | FSRE #6252; #6206; #6234 | Bind admissible acquisition plans and disposition | No new audit planner or generic information-gain optimizer |
+| What happens after an evidence channel fails? | Mycelix #6887 and source-dependency owners | Bind minimum admissible recovery plans | No second evidence-recovery engine |
+| Are sources independent and do they support an external effect? | Mycelix #6140; #4835; #6357 | Preserve evidence kind, lineage, dependency, completeness and verifier separation | No new evidence store or universal trust score |
+| What was knowable at the decision cutoff? | Mycelix #6069; #3126 | Use bitemporal and contested-evidence semantics | No new event store or historical replay engine |
+| How do incentives create long-run lock-in? | Mycelix #5698 / Civilization Twin #4816 | Attach long-horizon scenario outputs and model identity | No second economic simulator or universal welfare scalar |
+| How are water services/populations/sampling measured? | LISE #7018; water #7021, #7026, #7037, #7050, #7052, #7053; Symtropy #3319 | Reuse exact measures, units, denominators and physical receipts | No duplicate water graph, sampling plan, hydraulic model or ledger |
+| Who controls hidden challenge truth? | Mycelix #6031 and #4835 | Keep challenge labels and evaluator oracle outside candidate view | No candidate-authored oracle or self-certification |
+
+## Cross-owner handoff
+
+An S16 episode references, rather than copies:
+1. institutional/capability and obligation profile;
+2. authority and decision lifecycle record;
+3. mechanism/game/property report;
+4. admissible evidence-acquisition plan;
+5. evidence/source/dependency report;
+6. independent outcome observation or explicit unknown;
+7. as-known-at reconstruction and challenge/appeal history;
+8. physical/resource outcome receipt;
+9. evaluator and benchmark-run identity.
+
+A missing owner artifact remains missing/unknown; S16 must not synthesize it. A digest proves byte identity, not authorship, authority, independence or truth.
+
+## Composition invariants
+
+- A proposal, policy decision, credential, simulation result or execution receipt is not itself execution authority.
+- Provider acknowledgement/status is not independent physical-effect observation.
+- Different observer names are not independent when they share a failure domain or upstream source.
+- Post-cutoff evidence cannot enter a historical as-known-at view.
+- An acquisition plan is not qualified evidence; successful acquisition is not proof of the proposition.
+- An initial adverse finding is not final settlement; appeal/remedy states remain explicit.
+- Model output cannot autonomously mutate policy or authorize field action.
+- Rights, service, safety, privacy and due-process constraints are non-compensatory.
