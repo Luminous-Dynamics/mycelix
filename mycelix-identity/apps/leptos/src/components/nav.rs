@@ -33,6 +33,7 @@ pub fn Nav() -> impl IntoView {
                 <A href="/credentials">"Credentials"</A>
                 <A href="/recovery">"Recovery"</A>
                 <A href="/trust">"Trust"</A>
+                <A href="/organization-authority">"Organization Authority"</A>
             </div>
             <div class="nav-status">
                 <span class={status_class} />
