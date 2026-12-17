@@ -282,7 +282,7 @@ pub fn project_revision_snapshot(
 pub fn validate_listing_resolution_v1(
     resolution: &ListingResolution,
 ) -> Result<(), ClientError> {
-    let (single_count, conflict_count) = match resolution.state {
+    let (single_count, conflict_count) = match &resolution.state {
         ListingResolutionState::SingleObservedHead => (1, 0),
         ListingResolutionState::ConcurrentHeads => (0, 1),
     };
@@ -340,9 +340,13 @@ pub fn validate_listing_catalog_snapshot_v1(snapshot: &ListingCatalogSnapshotV1)
         }
 
         let mut hashes = HashSet::with_capacity(resolution.heads.len());
+        let expected_seller = resolution.heads.first().map(|head| head.seller_agent_id.clone());
         for head in &resolution.heads {
             if !hashes.insert(head.listing_hash.clone()) {
                 return Err(invalid("duplicate action hash in observed heads"));
+            }
+            if Some(head.seller_agent_id.clone()) != expected_seller {
+                return Err(invalid("seller identity changed across observed listing revisions"));
             }
         }
 
