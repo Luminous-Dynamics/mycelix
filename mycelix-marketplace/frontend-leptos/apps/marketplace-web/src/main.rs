@@ -543,8 +543,29 @@ fn render_listing_browse_result(result: ListingBrowseResult) -> impl IntoView {
 
 #[component]
 fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl IntoView {
+    const IPFS_GATEWAYS: [&str; 2] = [
+        "https://ipfs.io/ipfs/",
+        "https://cloudflare-ipfs.com/ipfs/",
+    ];
+
     let href = format!("/listing/{}", root_listing_hash);
     let title = listing.listing.title.clone();
+    let image_alt = format!("Listing photo: {}", title);
+    let image_cid = listing
+        .listing
+        .photos_ipfs_cids
+        .iter()
+        .find_map(|value| safe_ipfs_cid_path_segment(value).map(str::to_owned));
+    let image_gateway = RwSignal::new(0_usize);
+    let image_failed = RwSignal::new(false);
+    let image_url = move || {
+        image_cid.as_ref().and_then(|cid| {
+            IPFS_GATEWAYS
+                .get(image_gateway.get())
+                .map(|gateway| format!("{gateway}{cid}"))
+        })
+    };
+
     let description = listing.listing.description.clone();
     let price = listing.listing.formatted_price();
     let category = listing.listing.category.label();
@@ -556,10 +577,43 @@ fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl In
     );
     let seller = listing.seller_agent_id.to_string();
     let quantity = listing.listing.quantity_available;
+    let photo_count = listing.listing.photos_ipfs_cids.len();
 
     view! {
         <article class="listing-card">
-            <div class="listing-image" aria-hidden="true">"PROVENANCE / IMAGE PENDING"</div>
+            <div class="listing-image">
+                {move || match image_url() {
+                    Some(src) if !image_failed.get() => view! {
+                        <img
+                            src=src
+                            alt=image_alt.clone()
+                            loading="lazy"
+                            decoding="async"
+                            on:error=move |_| {
+                                if image_gateway.get() + 1 < IPFS_GATEWAYS.len() {
+                                    image_gateway.set(image_gateway.get() + 1);
+                                } else {
+                                    image_failed.set(true);
+                                }
+                            }
+                        />
+                    }.into_any(),
+                    _ => view! {
+                        <div
+                            class="listing-image-placeholder"
+                            role="img"
+                            aria-label=image_alt.clone()
+                        >
+                            <span>"IMAGE UNAVAILABLE"</span>
+                            <small>{if photo_count == 0 {
+                                "No photo CID supplied".to_string()
+                            } else {
+                                "Neither configured IPFS gateway returned this CID".to_string()
+                            }}</small>
+                        </div>
+                    }.into_any(),
+                }}
+            </div>
             <div class="listing-body">
                 <div class="listing-meta">
                     <span>{category}</span>
@@ -572,8 +626,23 @@ fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl In
                     {format!("Seller-reported quantity: {quantity} · seller: {seller}")}
                 </p>
                 <strong class="price">{price}</strong>
+                <p class="listing-photo-note">
+                    {format!("{photo_count} content-addressed photo reference(s) · gateway retrieval is best-effort")}
+                </p>
             </div>
         </article>
+    }
+}
+
+fn safe_ipfs_cid_path_segment(value: &str) -> Option<&str> {
+    // This prevents a seller-supplied CID field from injecting URL path,
+    // query or fragment syntax. It is not a cryptographic CID parser.
+    if (20..=128).contains(&value.len())
+        && value.as_bytes().iter().all(u8::is_ascii_alphanumeric)
+    {
+        Some(value)
+    } else {
+        None
     }
 }
 
@@ -1811,5 +1880,32 @@ fn NotFound() -> impl IntoView {
             <h1>"Route not found"</h1>
             <A href="/">"Return to Marketplace"</A>
         </section>
+    }
+}
+
+
+#[cfg(test)]
+mod listing_media_tests {
+    use super::safe_ipfs_cid_path_segment;
+
+    #[test]
+    fn accepts_alphanumeric_ipfs_cid_path_segments() {
+        assert_eq!(
+            safe_ipfs_cid_path_segment("QmYwAPJzv5CZsnAzt8auVTL6L5N8V9Qk2z4m5x7a3b8c9d"),
+            Some("QmYwAPJzv5CZsnAzt8auVTL6L5N8V9Qk2z4m5x7a3b8c9d")
+        );
+    }
+
+    #[test]
+    fn rejects_url_syntax_in_cid_field() {
+        assert_eq!(safe_ipfs_cid_path_segment("https://example.invalid/cid"), None);
+        assert_eq!(safe_ipfs_cid_path_segment("bafybeigdyrzt/path?x=1"), None);
+        assert_eq!(safe_ipfs_cid_path_segment("bafybeigdyrzt#fragment"), None);
+    }
+
+    #[test]
+    fn rejects_empty_or_unbounded_segments() {
+        assert_eq!(safe_ipfs_cid_path_segment(""), None);
+        assert_eq!(safe_ipfs_cid_path_segment(&"a".repeat(129)), None);
     }
 }
