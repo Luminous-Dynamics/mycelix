@@ -123,6 +123,7 @@ pub struct OrganizationMembershipV1 {
     pub organization_id: String,
     pub actor_did: String,
     pub actor_key_id: String,
+    pub actor_key_status: KeyStatus,
     pub role_id: String,
     pub status: MemberStatus,
     pub valid_from: String,
@@ -175,6 +176,7 @@ pub struct DelegatedAuthorityGrantV1 {
     pub parent_grant_id: String,
     pub organization_id: String,
     pub delegator_did: String,
+    pub delegator_key_id: String,
     pub delegatee_did: String,
     pub delegatee_membership_id: String,
     pub delegatee_role_id: String,
@@ -377,6 +379,12 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
         }
         EvidenceStatus::Current => {}
     }
+    match case.membership.actor_key_status {
+        KeyStatus::Revoked => return decision(Disposition::Revoked),
+        KeyStatus::Expired => return decision(Disposition::Expired),
+        KeyStatus::Unknown => return decision(Disposition::Indeterminate),
+        KeyStatus::Active => {}
+    }
     if is_expired(
         &case.membership.valid_from,
         &case.membership.valid_until,
@@ -466,6 +474,7 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
     let delegation_within_parent = delegation.parent_grant_id == grant.grant_id
         && delegation.organization_id == grant.organization_id
         && delegation.delegator_did == grant.actor_did
+        && delegation.delegator_key_id == grant.actor_key_id
         && delegation.delegatee_did == request.actor_did
         && delegation.delegatee_membership_id == delegate_membership_id
         && delegation.valid_from >= grant.valid_from
@@ -492,6 +501,12 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
             return decision(Disposition::Indeterminate);
         }
         EvidenceStatus::Current => {}
+    }
+    match delegatee_membership.actor_key_status {
+        KeyStatus::Revoked => return decision(Disposition::Revoked),
+        KeyStatus::Expired => return decision(Disposition::Expired),
+        KeyStatus::Unknown => return decision(Disposition::Indeterminate),
+        KeyStatus::Active => {}
     }
     if is_expired(
         &delegatee_membership.valid_from,
@@ -605,7 +620,7 @@ mod tests {
         assert_eq!(fixture.schema_version, "1.0.0");
         assert_eq!(fixture.fixture_id, "organization-authority-grants-v1");
         assert_eq!(fixture.evidence_class, "SYNTHETIC_TEST_ONLY");
-        assert_eq!(fixture.cases.len(), 17);
+        assert_eq!(fixture.cases.len(), 21);
         for item in &fixture.cases {
             assert_eq!(
                 evaluate_case(item).disposition,
@@ -649,6 +664,42 @@ mod tests {
         assert_eq!(
             evaluate_case(find_case(&fixture, "OA-17")).disposition,
             Disposition::Authorized
+        );
+    }
+
+    #[test]
+    fn revoked_delegatee_key_denies_delegated_authority() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-18")).disposition,
+            Disposition::Revoked
+        );
+    }
+
+    #[test]
+    fn unknown_delegatee_key_is_indeterminate() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-19")).disposition,
+            Disposition::Indeterminate
+        );
+    }
+
+    #[test]
+    fn delegation_signature_is_bound_to_parent_actor_key() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-20")).disposition,
+            Disposition::InvalidDelegation
+        );
+    }
+
+    #[test]
+    fn unknown_direct_member_key_is_indeterminate() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-21")).disposition,
+            Disposition::Indeterminate
         );
     }
 
