@@ -45,6 +45,38 @@ class TestOnlyHmacProvider implements PQCPrimitiveProvider {
   }
 }
 
+class BlockingTestOnlyHmacProvider extends TestOnlyHmacProvider {
+  private resolveStarted!: () => void;
+  private releaseGate!: () => void;
+  readonly verificationStarted: Promise<void>;
+  private readonly verificationGate: Promise<void>;
+
+  constructor() {
+    super();
+    this.verificationStarted = new Promise((resolve) => {
+      this.resolveStarted = resolve;
+    });
+    this.verificationGate = new Promise((resolve) => {
+      this.releaseGate = resolve;
+    });
+  }
+
+  releaseVerification(): void {
+    this.releaseGate();
+  }
+
+  override async verify(
+    algorithm: PQCAlgorithm,
+    publicKey: Uint8Array,
+    message: Uint8Array,
+    signature: Uint8Array
+  ): Promise<boolean> {
+    this.resolveStarted();
+    await this.verificationGate;
+    return super.verify(algorithm, publicKey, message, signature);
+  }
+}
+
 describe('PQC provider boundary (test-only primitive)', () => {
   let provider: TestOnlyHmacProvider;
   let manager: PQCKeyManager;
@@ -160,6 +192,38 @@ describe('PQC provider boundary (test-only primitive)', () => {
     const result = await service.verify('tampered', signed);
     expect(result.valid).toBe(false);
     expect(result.failureReason).toMatch(/Content hash mismatch/);
+  });
+
+  it('rejects a concurrent replay while the first verification is pending', async () => {
+    const blockingProvider = new BlockingTestOnlyHmacProvider();
+    const blockingManager = new PQCKeyManager(
+      blockingProvider,
+      { allowTestOnlyProvider: true }
+    );
+    const blockingService = new PQCSignatureService(
+      blockingManager,
+      blockingProvider,
+      { allowTestOnlyProvider: true }
+    );
+    const pair = blockingManager.generateKeyPair('ML-DSA-65', 'did:test:alice');
+    blockingManager.registerKey(
+      pair.keyId,
+      pair.publicKey,
+      pair.algorithm,
+      'did:test:alice',
+      'governance'
+    );
+    const signed = await blockingService.sign('payload', pair, 'did:test:alice');
+
+    const firstVerification = blockingService.verify('payload', signed);
+    await blockingProvider.verificationStarted;
+
+    const duplicate = await blockingService.verify('payload', signed);
+    expect(duplicate.valid).toBe(false);
+    expect(duplicate.failureReason).toMatch(/Nonce already used/);
+
+    blockingProvider.releaseVerification();
+    expect((await firstVerification).valid).toBe(true);
   });
 
   it('rejects replay after a successful verification', async () => {
