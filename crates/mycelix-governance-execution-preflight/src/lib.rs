@@ -30,7 +30,9 @@ pub struct VerifiedBindingTallyRef {
     pub tally_action_ref: String,
     pub tally_digest: InstitutionalDigest32,
     pub tally_digest_profile: String,
-    pub proposal_authority_binding_ref: String,
+    /// Exact rights-floor reference committed by the constitution used for the tally.
+    pub rights_floor_commitment_digest: ConstitutionDigest32,
+    pub proposal_authority_binding_ref: String;
     pub verified_at_ms: u64,
     pub verification_receipt_ref: String,
 }
@@ -44,6 +46,9 @@ impl VerifiedBindingTallyRef {
             MAX_REF_BYTES,
         )?;
         require_digest(self.tally_digest, "tally.tally_digest")?;
+        if self.rights_floor_commitment_digest.is_zero() {
+            return Err(PreflightError::ZeroDigest("tally.rights_floor_commitment_digest"));
+        }
         validate_profile(
             &self.tally_digest_profile,
             "tally.tally_digest_profile",
@@ -84,6 +89,7 @@ pub struct ExecutionPreflightPermit {
     pub proposal_id: String,
     pub proposal_authority_binding_ref: String,
     pub constitution_statement_digest: ConstitutionDigest32,
+    pub rights_floor_commitment_digest: ConstitutionDigest32,
     pub tally_action_ref: String,
     pub checked_at_ms: u64,
 }
@@ -158,6 +164,14 @@ pub fn authorize_execution_preflight(
     {
         return Err(PreflightError::TallyAuthorityBindingMismatch);
     }
+    let current_rights_floor_digest = input
+        .constitution
+        .rights_floor
+        .commitment_digest()
+        .map_err(|_| PreflightError::InvalidConstitution)?;
+    if input.binding_tally.rights_floor_commitment_digest != current_rights_floor_digest {
+        return Err(PreflightError::RightsFloorMismatch);
+    }
     if input.binding_tally.verified_at_ms > input.checked_at_ms {
         return Err(PreflightError::TallyVerificationFromFuture);
     }
@@ -166,6 +180,7 @@ pub fn authorize_execution_preflight(
         proposal_id: input.proposal_id.clone(),
         proposal_authority_binding_ref: input.proposal_authority_binding_ref.clone(),
         constitution_statement_digest: computed_constitution_digest,
+        rights_floor_commitment_digest: current_rights_floor_digest,
         tally_action_ref: input.binding_tally.tally_action_ref.clone(),
         checked_at_ms: input.checked_at_ms,
     })
@@ -191,6 +206,7 @@ pub enum PreflightError {
     RulebookMismatch,
     TallyProposalMismatch,
     TallyAuthorityBindingMismatch,
+    RightsFloorMismatch,
     TallyVerificationFromFuture,
 }
 
@@ -215,6 +231,7 @@ impl fmt::Display for PreflightError {
             Self::RulebookMismatch => write!(f, "proposal rulebook differs from current constitution"),
             Self::TallyProposalMismatch => write!(f, "verified binding tally targets another proposal"),
             Self::TallyAuthorityBindingMismatch => write!(f, "binding tally was verified under another proposal authority binding"),
+            Self::RightsFloorMismatch => write!(f, "binding tally was verified under another constitutional rights-floor reference"),
             Self::TallyVerificationFromFuture => write!(f, "binding tally verification timestamp is in the future"),
         }
     }
@@ -339,6 +356,7 @@ mod tests {
                 tally_action_ref: "uhCkk-tally".into(),
                 tally_digest: idigest(13),
                 tally_digest_profile: "mycelix-binding-tally-v1".into(),
+                rights_floor_commitment_digest: constitution.rights_floor.commitment_digest().unwrap(),
                 proposal_authority_binding_ref: "uhCkk-authority".into(),
                 verified_at_ms: 4_000,
                 verification_receipt_ref: "receipt:tally:v1".into(),
@@ -372,6 +390,16 @@ mod tests {
         let mut input = input();
         input.binding_tally.proposal_authority_binding_ref = "uhCkk-other".into();
         assert_eq!(authorize_execution_preflight(&input).unwrap_err(), PreflightError::TallyAuthorityBindingMismatch);
+    }
+
+    #[test]
+    fn tally_bound_to_another_rights_floor_denies_execution() {
+        let mut input = input();
+        input.binding_tally.rights_floor_commitment_digest = ConstitutionDigest32([99; 32]);
+        assert_eq!(
+            authorize_execution_preflight(&input).unwrap_err(),
+            PreflightError::RightsFloorMismatch
+        );
     }
 
     #[test]
