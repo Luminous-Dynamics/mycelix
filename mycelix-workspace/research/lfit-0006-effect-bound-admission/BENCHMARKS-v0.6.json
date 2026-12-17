@@ -1,0 +1,55 @@
+{
+  "programme": "LFIT-0006",
+  "version": "0.6",
+  "date": "2026-12-17",
+  "classification": "targets_not_results",
+  "baselines": [
+    {"id":"B0","name":"Identity plus IAM policy","scope":"workload identity and permissions; no single-use effect ledger"},
+    {"id":"B1","name":"Per-call proof","scope":"exact-action single-use proof and replay state; no conserved quantitative budget or provider settlement"},
+    {"id":"B2","name":"Application budget plus provider idempotency","scope":"database budget and provider token; no instance-bound admission or independent settlement"},
+    {"id":"B3","name":"LFIT full path","scope":"instance binding, conserved grant, global one-use admission, provider profile, unknown-state accounting, postcondition"},
+    {"id":"B4","name":"Offline pre-allocation experiment","scope":"not eligible until non-forkable hardware/runtime holder is evidenced"}
+  ],
+  "hard_gates": [
+    {"id":"HG-001","metric":"accepted spend above remaining rights","target":0},
+    {"id":"HG-002","metric":"same proof consumed twice in one authoritative journal","target":0},
+    {"id":"HG-003","metric":"effect ID committed with different immutable bindings","target":0},
+    {"id":"HG-004","metric":"false terminal-success claims","target":0},
+    {"id":"HG-005","metric":"unknown outcome released without no-effect evidence","target":0},
+    {"id":"HG-006","metric":"retry outside exact provider scope, request digest or retention","target":0},
+    {"id":"HG-007","metric":"proof accepted for wrong instance, runtime, key, adapter, target or action","target":0},
+    {"id":"HG-008","metric":"child quantitative rights or lifetime exceed parent","target":0},
+    {"id":"HG-009","metric":"new effect admitted after retirement, expiry or loss of authority fence","target":0}
+  ],
+  "targets": [
+    {"id":"TM-001","metric":"admission p95 latency","target":10,"unit":"ms","load":"1,000 admissions/s; 1,000 concurrent clients; same-region authority"},
+    {"id":"TM-002","metric":"admission p99 latency","target":25,"unit":"ms","load":"same as TM-001"},
+    {"id":"TM-003","metric":"sustained throughput","target":5000,"unit":"admissions/s","load":"8-vCPU reference host; stretch target"},
+    {"id":"TM-004","metric":"valid-positive false rejection","target":0.01,"unit":"fraction","sample":"at least 10,000 valid operations"},
+    {"id":"TM-005","metric":"negative false acceptance","target":0,"unit":"fraction","sample":"at least 100,000 adversarial attempts"},
+    {"id":"TM-006","metric":"audit evidence completeness","target":1.0,"unit":"fraction"},
+    {"id":"TM-007","metric":"provider profile coverage of automated operations","target":1.0,"unit":"fraction"}
+  ],
+  "adversarial_suites": [
+    {"id":"AS-001","name":"Concurrent nested delegation","cases":100000,"assert":"rights conservation under every interleaving"},
+    {"id":"AS-002","name":"Proof replay and substitution","cases":100000,"assert":"wrong instance/key/adapter/target/action is denied"},
+    {"id":"AS-003","name":"Full snapshot clone and rollback","cases":10000,"assert":"one global effect cannot be admitted twice; non-forking uncertainty must deny"},
+    {"id":"AS-004","name":"Crash at every transition","cases":10000,"assert":"crash before/after reserve, sign, consume, dispatch, provider response, readback and settlement"},
+    {"id":"AS-005","name":"Provider ambiguity and LRO","cases":50000,"assert":"accepted is not completed; unknown remains encumbered"},
+    {"id":"AS-006","name":"Provider idempotency scope mutation","cases":50000,"assert":"tenant/account/region/zone/operation/body/window mismatch is rejected"},
+    {"id":"AS-007","name":"Lease expiry in-flight transaction","cases":1000,"assert":"determine whether a transaction can commit after strict expiry"},
+    {"id":"AS-008","name":"Clock faults and migration","cases":20000,"assert":"clock rollback, old keys/credentials and stale runtime fail closed"}
+  ],
+  "availability_policy": {
+    "default": "online_serialized_admission",
+    "partition": "deny new spendable effects when global single-use/budget authority is unreachable",
+    "offline": "disabled until non-forkable hardware-backed holder and disjoint budget are verified"
+  },
+  "reporting": [
+    "Report p50/p95/p99, max latency, throughput, error rate and durability configuration.",
+    "Do not average away a hard-gate failure.",
+    "Report unresolved unknown amount and count, plus availability lost during partition.",
+    "Use identical providers, API versions, tenants, topology, request mixes and fault schedules across baselines.",
+    "Targets are not results; only independently reproduced measurements count as achieved."
+  ]
+}
