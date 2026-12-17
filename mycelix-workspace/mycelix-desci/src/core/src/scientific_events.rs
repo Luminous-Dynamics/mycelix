@@ -935,7 +935,6 @@ impl EventLogState {
         validate_append_to_stream(stream, &event)?;
         let mut candidate = stream.clone();
         candidate.push(event.clone());
-        ClaimProjection::rebuild(&candidate)?;
         crate::evidence_lineage::LineageProjection::rebuild(&candidate)?;
 
         let event_hash = event.event_hash()?;
