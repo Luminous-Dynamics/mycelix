@@ -9,6 +9,7 @@
     "responses",
     "survey_round_id",
     "weight_basis",
+    "survey_design_binding",
     "source_classification_binding",
     "response_mapping_binding",
     "storage_reference_period",
@@ -59,6 +60,9 @@
     },
     "roster_complete": {
       "type": "boolean"
+    },
+    "survey_design_binding": {
+      "$ref": "#/$defs/binding"
     }
   },
   "allOf": [
