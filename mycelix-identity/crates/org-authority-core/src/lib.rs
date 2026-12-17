@@ -221,7 +221,9 @@ pub struct PriorReceipt {
     pub payload_digest: String,
     pub organization_id: String,
     pub actor_did: String,
+    pub actor_key_id: String,
     pub action: String,
+    pub scope: RequestedScope,
     pub sequence: u64,
 }
 
@@ -303,7 +305,9 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
             && receipt.payload_digest == request.payload_digest
             && receipt.organization_id == request.organization_id
             && receipt.actor_did == request.actor_did
+            && receipt.actor_key_id == request.actor_key_id
             && receipt.action == request.action
+            && receipt.scope == request.scope
         {
             return decision(Disposition::IdempotentReplay);
         }
@@ -627,7 +631,7 @@ mod tests {
         assert_eq!(fixture.schema_version, "1.0.0");
         assert_eq!(fixture.fixture_id, "organization-authority-grants-v1");
         assert_eq!(fixture.evidence_class, "SYNTHETIC_TEST_ONLY");
-        assert_eq!(fixture.cases.len(), 24);
+        assert_eq!(fixture.cases.len(), 26);
         for item in &fixture.cases {
             assert_eq!(
                 evaluate_case(item).disposition,
@@ -734,6 +738,24 @@ mod tests {
         assert_eq!(
             evaluate_case(find_case(&fixture, "OA-24")).disposition,
             Disposition::Indeterminate
+        );
+    }
+
+    #[test]
+    fn idempotent_replay_requires_same_actor_key() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-25")).disposition,
+            Disposition::ReplayConflict
+        );
+    }
+
+    #[test]
+    fn idempotent_replay_requires_same_resource_scope() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-26")).disposition,
+            Disposition::ReplayConflict
         );
     }
 
