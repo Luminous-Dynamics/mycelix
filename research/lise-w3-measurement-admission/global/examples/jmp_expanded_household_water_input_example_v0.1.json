@@ -35,7 +35,7 @@
     {
       "response_id": "r-101",
       "household_id": "hh-101",
-      "survey_round_id": "DEMO-XW-2026-A",
+      "survey_round_id": "DEMO-ROUND-A",
       "interviewed_at": "2026-12-16T09:00:00Z",
       "w5_response": "NO_ALWAYS_SUFFICIENT",
       "xw5_availability": "ALWAYS_AVAILABLE",
@@ -49,7 +49,7 @@
     {
       "response_id": "r-102",
       "household_id": "hh-102",
-      "survey_round_id": "DEMO-XW-2026-A",
+      "survey_round_id": "DEMO-ROUND-A",
       "interviewed_at": "2026-12-16T10:00:00Z",
       "w5_response": "YES_AT_LEAST_ONCE",
       "xw5_availability": "MOST_OF_TIME",
@@ -59,7 +59,7 @@
     {
       "response_id": "r-103",
       "household_id": "hh-103",
-      "survey_round_id": "DEMO-XW-2026-A",
+      "survey_round_id": "DEMO-ROUND-A",
       "interviewed_at": "2026-12-16T11:00:00Z",
       "w5_response": "YES_AT_LEAST_ONCE",
       "xw5_availability": "RARELY",
@@ -67,7 +67,7 @@
       "xw8_days_unavailable": 7
     }
   ],
-  "survey_round_id": "DEMO-XW-2026-A",
+  "survey_round_id": "DEMO-ROUND-A",
   "weight_basis": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
   "source_classification_binding": {
     "profile_id": "JMP-2018-DRINKING-WATER-SOURCE-CROSSWALK-v0.1",
@@ -81,5 +81,9 @@
   },
   "storage_reference_period": "MONTH",
   "assessment_cutoff": "2026-12-17T00:00:00Z",
-  "roster_complete": true
+  "roster_complete": true,
+  "survey_design_binding": {
+    "profile_id": "SYNTHETIC-WASH-SURVEY-DESIGN-DEMO-v0.1",
+    "profile_sha256": "203b4b9023c8886c209798d32b3eb0ea4d3bc641dcc0dc888f5b46b27d915a30"
+  }
 }
