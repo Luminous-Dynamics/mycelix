@@ -14,7 +14,7 @@ Install `jsonschema` using `python3 -m pip install -r requirements-dev.txt`, the
 ./run_all.sh
 ```
 
-The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability tests, 26 JMP W5 household-sufficiency tests, 40 JMP expanded-household-water tests and 14 JMP 2025 safely-managed aggregation tests. All are synthetic development controls, not field validation.
+The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability tests, 26 JMP W5 household-sufficiency tests, 40 JMP expanded-household-water tests and 16 JMP 2025 safely-managed aggregation tests. All are synthetic development controls, not field validation.
 
 ## Global service-availability evaluator
 
@@ -46,7 +46,7 @@ See [expanded JMP evaluator method](../../docs/research/JMP_EXPANDED_HOUSEHOLD_W
 
 ## JMP 2025 safely-managed component cross-check
 
-`src/global_jmp_safely_managed.py` implements only the arithmetic crosswalk from three already-estimated criterion proportions among improved-source users to three population shares and their minimum. It validates the simplified JMP 2025 country coverage gate (80%) and regional/global safely-managed criterion coverage gate (30%) separately. It does not run the JMP trend regressions, source selection, imputation, urban/rural combination, country consultation or official estimates, and it does not implement the distinct regional/global 50% basic-service data-coverage gate.
+`src/global_jmp_safely_managed.py` implements only the arithmetic crosswalk from three already-estimated criterion proportions among improved-source users to three population shares and their minimum. It validates the simplified JMP 2025 country coverage gate (80%) and regional/global safely-managed criterion coverage gate (30%) separately. It does not run the JMP trend regressions, source selection, imputation, urban/rural combination, country consultation or official estimates, and it does not implement the distinct regional/global 50% basic-service data-coverage gate. The helper intentionally requires all three component estimates to calculate the minimum; missing components remain INDETERMINATE even though the official JMP country method has a more detailed availability rule (quality data plus at least one of accessibility/availability).
 
 The method profile and example are `global/jmp_2025_safely_managed_method_v0.1.json` and `global/examples/jmp_2025_safely_managed_aggregation_input_example_v0.1.json`. The bundle validator checks the schemas and exact method-profile digest. Incomplete components remain INDETERMINATE; this helper never invents or imputes a missing criterion.
 
