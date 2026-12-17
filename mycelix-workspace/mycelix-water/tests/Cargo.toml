@@ -10,6 +10,13 @@ autotests = false
 [dependencies]
 # Holochain testing dependencies (NO zome crate imports to avoid duplicate symbols)
 holochain = { version = "0.6", features = ["test_utils", "sweettest"] }
+# Holochain 0.6 / Kitsune2 0.4 can resolve ed25519-dalek 3.0.0-pre.1.
+# That prerelease's PKCS#8 adapter expects the RC API: the stable pkcs8 0.11.0
+# changed Error::KeyMalformed to carry a KeyError, which makes pre.1 fail to
+# compile. Keep these pins local to this separate Sweettest workspace; remove
+# them when the Holochain/Kitsune2 dependency graph no longer uses dalek pre.1.
+pkcs8 = { version = "=0.11.0-rc.11", default-features = false }
+ed25519 = { version = "=3.0.0-rc.4", default-features = false }
 holochain_types = "0.6"
 hdk = "0.6"
 hdi = "0.7"
