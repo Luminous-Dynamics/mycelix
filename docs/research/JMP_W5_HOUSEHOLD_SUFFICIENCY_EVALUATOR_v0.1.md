@@ -73,10 +73,12 @@ This is a descriptive unequal-weight diagnostic only. It is **not** a design-bas
 Each run binds:
 - survey round ID and assessment cutoff;
 - survey-design profile ID/digest;
-- source-classification profile ID/digest;
-- response-mapping profile ID/digest;
+- source-classification profile ID/digest, using the versioned `global/jmp_drinking_water_source_crosswalk_v0.1.json`;
+- response-mapping profile ID/digest, using `global/jmp_w5_response_mapping_v0.1.json`;
 - explicit weight basis;
 - complete expected household roster.
+
+The source crosswalk distinguishes improved, unimproved, surface-water and review-required codes, and records source-location/skip-pattern notes. Source class does not imply on-premises access: for example, a neighbour's piped source or public standpipe is improved but off-premises, while delivered water requires separate evidence that it was delivered to the household. Code 96 ("Other") is review-required, never automatically improved.
 
 The survey-design package should preserve strata, PSU/cluster, replicate weights, non-response adjustments, calibration/post-stratification, sample inclusion probabilities and the official microdata data dictionary. These are not all interpreted by this v0.1 evaluator. The output therefore fixes `design_variance_status=NOT_ESTIMATED` and `confidence_interval=null`.
 
@@ -112,6 +114,7 @@ This evaluator does not purport to duplicate the JMP's regression process, its c
 
 The committed test module covers:
 - household-weight × de jure size and direct population-weight paths;
+- exact source classification and binding to the versioned W1 source crosswalk and W5 response mapping;
 - one improved-source and non-improved-source population;
 - W5 yes/no/don't-know/not-asked/refused/no-response;
 - missing and future interviews;
