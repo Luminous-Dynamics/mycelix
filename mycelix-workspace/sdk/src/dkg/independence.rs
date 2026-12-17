@@ -175,6 +175,7 @@ pub struct IndependenceAssessment {
     pub canonical_mixed_origin_ids: Vec<String>,
     /// Contextual material is recorded but is not counted as support.
     pub canonical_contextual_origin_ids: Vec<String>,
+    pub canonical_unclear_origin_ids: Vec<String>,
     pub unverified_assertion_count: usize,
     pub invalid_assertion_count: usize,
     pub unclear_relation_assertion_count: usize,
@@ -281,6 +282,7 @@ pub fn assess_independence<V: OriginVerifier>(
     let mut refuting_origins = BTreeSet::new();
     let mut mixed_origins = BTreeSet::new();
     let mut contextual_origins = BTreeSet::new();
+    let mut unclear_origins = BTreeSet::new();
     let mut unverified_assertion_count = 0usize;
     let mut invalid_assertion_count = 0usize;
     let mut unclear_relation_assertion_count = 0usize;
@@ -329,7 +331,10 @@ pub fn assess_independence<V: OriginVerifier>(
                     EvidenceRelation::Refutes => { refuting_origins.insert(canonical_origin_id); }
                     EvidenceRelation::Mixed => { mixed_origins.insert(canonical_origin_id); }
                     EvidenceRelation::Contextual => { contextual_origins.insert(canonical_origin_id); }
-                    EvidenceRelation::Unclear => { unclear_relation_assertion_count += 1; }
+                    EvidenceRelation::Unclear => {
+                        unclear_relation_assertion_count += 1;
+                        unclear_origins.insert(canonical_origin_id);
+                    }
                 }
             }
             OriginVerification::Unverified => {
@@ -371,6 +376,7 @@ pub fn assess_independence<V: OriginVerifier>(
         canonical_refuting_origin_ids: refuting_origins.into_iter().collect(),
         canonical_mixed_origin_ids: mixed_origins.into_iter().collect(),
         canonical_contextual_origin_ids: contextual_origins.into_iter().collect(),
+        canonical_unclear_origin_ids: unclear_origins.into_iter().collect(),
         unverified_assertion_count,
         invalid_assertion_count,
         unclear_relation_assertion_count,
@@ -530,7 +536,7 @@ mod tests {
         let result = assess_independence(&data, &verifier).unwrap();
         assert_eq!(result.decision, IndependenceDecision::Indeterminate);
         assert_eq!(result.verified_independent_origins_lower_bound, 0);
-        assert_eq!(result.canonical_refuting_origin_ids, vec!["root-r"]);
+        assert_eq!(result.canonical_refuting_origin_ids, vec!["root-r".to_string()]);
         assert!(result.canonical_supporting_origin_ids.is_empty());
     }
 
@@ -545,7 +551,8 @@ mod tests {
             .with("unclear", verified_relation("root-unclear", EvidenceRelation::Unclear));
         let result = assess_independence(&data, &verifier).unwrap();
         assert_eq!(result.verified_independent_origins_lower_bound, 0);
-        assert_eq!(result.canonical_contextual_origin_ids, vec!["root-context"]);
+        assert_eq!(result.canonical_contextual_origin_ids, vec!["root-context".to_string()]);
+        assert_eq!(result.canonical_unclear_origin_ids, vec!["root-unclear".to_string()]);
         assert_eq!(result.unclear_relation_assertion_count, 1);
         assert_eq!(result.decision, IndependenceDecision::Indeterminate);
     }
@@ -557,7 +564,7 @@ mod tests {
             .with("mixed", verified_relation("root-mixed", EvidenceRelation::Mixed));
         let result = assess_independence(&data, &verifier).unwrap();
         assert_eq!(result.verified_independent_origins_lower_bound, 0);
-        assert_eq!(result.canonical_mixed_origin_ids, vec!["root-mixed"]);
+        assert_eq!(result.canonical_mixed_origin_ids, vec!["root-mixed".to_string()]);
         assert_eq!(result.decision, IndependenceDecision::Indeterminate);
     }
 
