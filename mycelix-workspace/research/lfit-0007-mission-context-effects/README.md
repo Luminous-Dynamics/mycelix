@@ -46,8 +46,17 @@ These IETF agent-specific documents are Internet-Drafts, not adopted standards. 
 - `CONSEQUENCE-ENVELOPE.md` — multidimensional budgets and effect graph closure.
 - `SOURCE-INTEGRATION-AUDIT.md` — reuse of Mycelix SDK provenance, Prism Reflex and DP accounting; known limits.
 - `BENCHMARKS-v0.7.json` — hard gates, baselines and targets.
-- `model.py` — executable reference model.
-- `tests/test_model.py` — unit and randomized tests.
-- `formal/` — unexecuted TLA+ sketch.
+- `model.py` — mission/effect reference model with lifetime, digest and vector-budget checks.
+- `context_inventory.py` — deterministic collector-side active-context DAG inventory, opaque source-origin references, explicit inventory completeness and origin-taint propagation.
+- `tests/test_model.py` and `tests/test_context_inventory.py` — unit, adversarial and randomized tests.
+- `RUST-INTEGRATION-PLAN.md` — direct integration plan for existing Mycelix/Xenia/Platform subsystems.
+- `KNOWN-COUNTEREXAMPLES.md` and `MODEL-RESULTS.md` — documented limits and measured local results.
+- `execution-status.json` — precise local/CI/formal/tooling claim boundary.
+- `fixtures/` — valid and missing-attestation envelopes, mission/effect and step-up fixtures.
+- `formal/` — TLA+ sketch with the canonical source/config paths and context/mission version binding.
 
-No cryptographic, model-checking, HSM or live provider claim is made from these local tests.
+The local reference suite has 77 tests and includes a 50,000-effect randomized vector-conservation trajectory. Verified context roots bind exact mission and policy versions, and stale context versions are denied. Verified contexts in the model can only be constructed through a complete active-context inventory and root, bound to the exact active mission and policy versions. The full suite passed under 20 distinct Python hash seeds. No cryptographic, Rust, model-checking, HSM or live provider claim is made from these local tests.
+
+## GitHub review
+
+The specification tranche is published as [draft PR #6987](https://github.com/Luminous-Dynamics/mycelix/pull/6987) on `research/lfit-0007-mission-context-effects`. It is open, unmerged and documentation/specification only. The branch is six commits ahead of main, zero behind, with 19 files changed. Mycelix CI run #17353 completed with conclusion `skipped`; no combined status checks were reported. That is not a pass. The executable Python reference model, collector and unit tests are included in this local research pack, not in the documentation-only PR.
