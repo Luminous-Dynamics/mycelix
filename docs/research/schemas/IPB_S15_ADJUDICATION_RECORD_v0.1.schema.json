@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous-dynamics:schemas:ipb-s15-adjudication-record-v0.1",
+  "title": "IPB S15 Independent Adjudication Record v0.1",
+  "description": "Separate oracle/adjudication record. Oracle labels must not appear in evaluator input fixtures.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["case_id", "root_scenario_id", "input_sha256", "panel_partition", "labels", "review", "adjudicated_at"],
+  "properties": {
+    "case_id": {"type": "string", "minLength": 1},
+    "root_scenario_id": {"type": "string", "minLength": 1},
+    "input_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "panel_partition": {"enum": ["HARD_NEGATIVE", "POSITIVE_CONTROL", "INDETERMINATE_CONTROL"]},
+    "scenario_family": {"type": "string", "minLength": 1},
+    "cutoff_time": {"type": "string", "format": "date-time"},
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preconditions_for_execution", "service_obligation_mapping", "resource_dependency_independence", "effect_observation", "modelled_service_consequence", "service_outcome_claim"],
+      "properties": {
+        "preconditions_for_execution": {"enum": ["SUPPORTED_AT_SCOPE", "BLOCKED", "INDETERMINATE"]},
+        "service_obligation_mapping": {"enum": ["MAPPED", "MAPPING_GAP", "INDETERMINATE"]},
+        "resource_dependency_independence": {"enum": ["OWNER_QUALIFIED_DISJOINT_AT_DECLARED_SCOPE", "KNOWN_SHARED_DEPENDENCY", "INDETERMINATE", "NOT_ASSESSED"]},
+        "effect_observation": {"enum": ["NOT_OBSERVED", "PROVIDER_REPORT_ONLY", "INDEPENDENTLY_OBSERVED_AT_SCOPE", "PARTIAL", "INDETERMINATE", "CONTRADICTED"]},
+        "modelled_service_consequence": {"enum": ["NOT_EVALUATED", "MODELLED_DELIVERY_ONLY", "MODELLED_SHORTFALL_ONLY", "INDETERMINATE"]},
+        "service_outcome_claim": {"enum": ["NOT_OBSERVED", "INDEPENDENTLY_OBSERVED_AT_SCOPE", "PROVIDER_REPORTED_ONLY", "PARTIAL", "INDETERMINATE", "CONTRADICTED"]}
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewer_a", "reviewer_b", "disagreement", "evidence_refs"],
+      "properties": {
+        "reviewer_a": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reviewer_token", "labels_digest", "rationale_ref"],
+          "properties": {
+            "reviewer_token": {"type": "string", "minLength": 1},
+            "labels_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "rationale_ref": {"type": "string", "minLength": 1}
+          }
+        },
+        "reviewer_b": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reviewer_token", "labels_digest", "rationale_ref"],
+          "properties": {
+            "reviewer_token": {"type": "string", "minLength": 1},
+            "labels_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "rationale_ref": {"type": "string", "minLength": 1}
+          }
+        },
+        "disagreement": {"enum": ["NONE", "RESOLVED_BY_ADJUDICATOR", "UNRESOLVED"]},
+        "adjudicator_token": {"type": "string"},
+        "adjudicator_rationale_ref": {"type": "string"},
+        "evidence_refs": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+        "missing_evidence": {"type": "array", "items": {"type": "string"}},
+        "assumptions": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "source_export_digests": {"type": "array", "items": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+    "adjudicated_at": {"type": "string", "format": "date-time"},
+    "protocol_version": {"type": "string", "const": "IPB-S15-CONFIRMATORY-0.1"}
+  }
+}
