@@ -107,6 +107,7 @@ def validate_graph_semantics(
         _attestation_valid_for(edge["attestation"], instant)
 
     origins: dict[str, dict[str, Any]] = {}
+    evidence_roots: set[str] = set()
     for record in graph["origins"]:
         origin_id = record["canonical_origin_id"]
         if origin_id in origins:
@@ -116,6 +117,9 @@ def validate_graph_semantics(
         node = node_by_id.get(record["evidence_node_id"])
         if not node or node["kind"] != "evidence_origin":
             raise ContractError(f"origin root is not an evidence_origin node: {origin_id}")
+        if record["evidence_node_id"] in evidence_roots:
+            raise ContractError("multiple canonical origins resolve to the same evidence root")
+        evidence_roots.add(record["evidence_node_id"])
         modes: set[str] = set()
         for row in record["coverage_by_mode"]:
             if row["failure_mode"] in modes:
@@ -146,6 +150,8 @@ def evaluate_reference(
     authenticated_support_upper_bound: int | None,
 ) -> dict[str, Any]:
     instant = policy["evaluation_time"]
+    if graph["evaluated_at"] != instant:
+        raise ContractError("policy and graph evaluation instants differ")
     required = set(policy["required_failure_modes"])
     origins_by_id = {record["canonical_origin_id"]: record for record in graph["origins"]}
     adjacency: dict[str, list[dict[str, Any]]] = {}
@@ -284,6 +290,15 @@ def main() -> int:
         pass
     else:
         raise ContractError("duplicate origin record unexpectedly passed semantic validation")
+
+    bad = copy.deepcopy(graph)
+    bad["origins"][1]["evidence_node_id"] = bad["origins"][0]["evidence_node_id"]
+    try:
+        validate_graph_semantics(bad, set(supporting), graph["evaluated_at"])
+    except ContractError:
+        pass
+    else:
+        raise ContractError("duplicate evidence root unexpectedly passed semantic validation")
 
     reports = []
     for item in expected["cases"]:
