@@ -13,7 +13,9 @@ use axum::{
     extract::{Path, Query, State},
     http::StatusCode,
 };
-use mycelix_desci_core::{ClaimId, ClaimProjection, ScientificEventId, ScientificEventPayload};
+use mycelix_desci_core::{
+    ClaimId, ClaimProjection, LineageProjection, ScientificEventId, ScientificEventPayload,
+};
 use serde_json::json;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -61,6 +63,7 @@ pub async fn append_scientific_event(
         })?;
     let stream = state.scientific_events.stream(claim_id).await?;
     let projection = ClaimProjection::rebuild(&stream)?;
+    let lineage_projection = LineageProjection::rebuild(&stream)?;
 
     Ok((
         StatusCode::CREATED,
@@ -68,6 +71,7 @@ pub async fn append_scientific_event(
             "receipt": receipt,
             "authority_receipt": authority_receipt,
             "projection": projection,
+            "lineage_projection": lineage_projection,
         })),
     ))
 }
@@ -83,9 +87,11 @@ pub async fn get_scientific_claim(
         return Err(ApiError::not_found("canonical scientific claim"));
     }
     let projection = ClaimProjection::rebuild(&stream)?;
+    let lineage_projection = LineageProjection::rebuild(&stream)?;
     let assessment = projection.assessment();
     Ok(Json(json!({
         "projection": projection,
+        "lineage_projection": lineage_projection,
         "assessment": assessment,
     })))
 }
