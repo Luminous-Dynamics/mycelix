@@ -18,11 +18,11 @@ Those components are deliberately separate. This benchmark tests whether their *
 
 ## Core invariants
 
-1. A capability claim is bound to exact legal entity, site, resource, process, product revision, method, unit and structured scope digest.
+1. A capability claim is bound to exact legal entity, site, resource, process, product revision, method, unit, claim type, issuer role and structured scope digest.
 2. Self-declaration, attestation, independent verification, qualification, current availability, reservation, execution and product acceptance remain distinct states.
 3. A throughput rate (e.g. pieces/hour) is not a concurrent occupancy capacity (e.g. test bays or machine slots).
-4. A capacity snapshot is not a reservation. A feasible snapshot without a current owner-authorized committed booking remains Unknown for a schedule-dependent route.
-5. A booking must bind the exact resource, unit, scope, order, interval, quantity and authorization reference.
+4. A capacity snapshot is not a reservation. A feasible snapshot without a current owner-authorized committed booking bound to the same capacity revision remains Unknown for a schedule-dependent route.
+5. A booking must bind the exact resource, unit, scope, order, interval, quantity, resource-owner authority and capacity revision.
 6. Half-open intervals [start,end) apply: a booking ending at t does not overlap one beginning at t.
 7. AND prerequisites compose within a route; OR alternatives exist between routes. A failed route does not suppress a valid OR alternative.
 8. Unknown, expired, revoked, stale or incomplete evidence never becomes a positive result by default.
