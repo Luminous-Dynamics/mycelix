@@ -179,3 +179,31 @@ Targets above are proposed qualification gates, not achieved results or external
 - No claim that synthetic benchmark performance establishes real-world superiority.
 - No production insurance, payment, solvency, or regulatory certification from this RFC.
 
+
+
+## Follow-up repository and literature audit (2026-12-17)
+
+### Health DNA manifest boundary
+
+The unified hApp manifest at `mycelix-workspace/happs/happ.yaml` declares the Health role and points its DNA path to `./health/dna/health.dna`. The manifest is a packaged DNA reference; it does not itself expose the source zome manifest. Guessed source paths under `mycelix-workspace/happs/health/` and `mycelix-workspace/mycelix-health/` did not resolve through the GitHub contents API. The authoritative source path therefore remains to be located (potentially a differently named workspace crate, generated artifact, or submodule). This strengthens the need to verify the complete SDK → coordinator → integrity DNA contract before treating the TypeScript methods as implemented end-to-end.
+
+### New research implications
+
+1. **Do not hard-code one network exposure map.** The 2026 local approach to causal inference under network interference uses local network configurations and explicitly addresses sensitivity to misspecified reference groups/exposure mappings. CRI v1.3 should compare the current four-neighbour exposure map with local-configuration estimators, alternative radii, hidden-edge stress, and partial-identification bounds. A single correctly specified toroidal fixture is only a unit test.
+2. **Fairness is a Pareto problem, not a scalar.** The 2026 multi-objective insurance pricing paper jointly studies predictive accuracy, group fairness, individual fairness and model-based counterfactual sensitivity. It cautions that formal counterfactual fairness requires strong causal assumptions and unobserved counterfactuals. CRI should publish Pareto frontiers, subgroup calibration, premium burden, access and error metrics separately; it must not collapse them into a single "fairness score".
+3. **Parametric climate cover must be peril-specific.** The 2026 climate physical-risk actuarial survey warns against off-the-shelf aggregate climate indices for specific peril pricing because aggregation can blur peril signals and relationships can change over time. CRI's parametric benchmark should use peril-specific hazard variables, exposure geometry, local validation and explicit basis-risk distributions, not generic climate scores.
+
+### Competitive positioning update
+
+Generic agentic claims workflows, AI summaries, grounded citations, fraud analytics and audit traces are now ordinary vendor capabilities, not sufficient differentiation. Duck Creek's 2026 claims release, for example, advertises AI summaries, claims intelligence integrations and straight-through processing. Industry analysis also reports that agentic execution remains constrained by data fragmentation, legacy systems, and the need for controlled access and human oversight.
+
+CRI's defensible hypothesis is narrower and testable: **independent, cross-vendor verification of policy-version integrity, rights, evidence, obligations, appeals, payments and outcomes**, with portable receipts that do not depend on the incumbent platform's own audit database.
+
+Additional references:
+
+- "The local approach to causal inference under network interference" (2026), *Quantitative Economics* 17(1), 173–199. https://doi.org/10.3982/QE2484
+- "Fairness-aware insurance pricing: A multi-objective optimization approach" (2026), *Journal of Risk and Insurance* 93(4), 1106–1151. https://doi.org/10.1111/jori.70078
+- Albrecher & Loisel (2026), "The insurance of climate-related physical risks: challenges and opportunities for actuaries", *European Actuarial Journal* 16, 687–716. https://doi.org/10.1007/s13385-026-00462-x
+- Duck Creek, 2026 Claims Systems vendor recognition and product capability summary: https://www.duckcreek.com/resource/press-releases/duck-creek-wins-third-consecutive-xcelent-award-in-celents-claims-systems-vendors-report/
+- PwC / ISG, Guidewire Services Ecosystems Quadrant Report (October 2026): https://www.pwc.com/gx/en/about/analyst-relations/pwc-guidewire-services-2026.pdf
+
