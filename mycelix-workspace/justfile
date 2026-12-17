@@ -1374,6 +1374,7 @@ test-sweettest-safe:
     run_binary "$COMMONS_DIR" "sweettest_food_transport"    "commons"
     run_binary "$COMMONS_DIR" "sweettest_dispatch_support"  "commons"
     run_binary "$COMMONS_DIR" "cross_domain_sweettest"      "commons"
+    run_binary "$COMMONS_DIR" "sweettest_resources_authority" "commons"
     echo ""
 
     echo "--- Civic cluster (split binaries) ---"
