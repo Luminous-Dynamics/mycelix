@@ -104,13 +104,14 @@
         },
         "numeric_minutes": {
           "minimum": 1,
-          "maximum": 997,
+          "maximum": 999,
           "unit": "MINUTES_PER_SINGLE_ROUND_TRIP"
         },
         "dont_know": {
           "code": "998",
           "normalized": "DONT_KNOW"
-        }
+        },
+        "numeric_bounds_policy": "1..999 are represented as numeric minutes; 000 is the categorical members-do-not-collect response and 998 is don't know. Do not coerce either sentinel to a numeric duration."
       },
       "numeric_field_width_digits": 3,
       "numeric_bounds_policy": "1..997 are accepted in this profile; 000 and 998 are reserved categories; any other reserved/undefined code is rejected."
@@ -263,8 +264,8 @@
       "DONT_KNOW and NO_RESPONSE remain separate unknown states.",
       "W3/W4 are not a complete assessment of safety, affordability, quantity sufficiency, gender of collector or legal compliance."
     ],
-    "w4_max_minutes": 997,
-    "profile_sha256": "dc88690925a24aed85677f3cf7825de87859db386816adde2549ce09e94744d7"
+    "w4_max_minutes": 999,
+    "profile_sha256": "d26b0ef7f2ab593fa4eb23025adbdea9bdd10170abcd50b27f77a8c192b8dde5"
   },
   "assessment_cutoff": "2026-12-17T00:00:00Z",
   "roster_complete": true
