@@ -99,34 +99,36 @@ def evaluate(frame=None, rows=None, *, weight_basis="HOUSEHOLD_WEIGHT_X_DE_JURE_
 
 
 class GlobalHouseholdAccessibilityTests(unittest.TestCase):
-    def test_all_four_skip_paths_and_on_premises_bounds(self):
+    def test_w1_and_w2_source_skip_paths_remain_distinct(self):
         frame = [
-            household("h1", "11", weight=1, size=4),
-            household("h2", "14", weight=2, size=3),
-            household("h3", "61", weight=1, size=5),
-            household("h4", "81", weight=1, size=2),
+            household("h1", "11", weight=1, size=4, question="W1"),
+            household("h2", "14", weight=2, size=3, question="W1"),
+            household("h3", "61", weight=1, size=5, question="W1"),
+            household("h4", "81", weight=1, size=2, question="W1"),
         ]
         rows = [
-            response("h2", w3="ELSEWHERE", w4="MINUTES", minutes=25),
+            response("h2", w4="MINUTES", minutes=25),
             response("h3", w4="MEMBERS_DO_NOT_COLLECT"),
         ]
         result = evaluate(frame, rows)
         self.assertEqual(result["status"], "MEASURED")
+        self.assertEqual(result["source_question_scope"], "W1")
+        self.assertEqual(result["source_question_scope_label"], "MAIN_DRINKING_WATER_SOURCE")
         self.assertEqual(result["source_category_on_premises_weight"], 4.0)
         self.assertEqual(result["on_premises_by_w3_weight"], 0.0)
-        self.assertEqual(result["off_premises_by_w3_weight"], 6.0)
-        self.assertEqual(result["not_established_by_w3_skip_weight"], 7.0)
+        self.assertEqual(result["off_premises_by_w3_weight"], 0.0)
+        self.assertEqual(result["w2_secondary_source_required_weight"], 2.0)
+        self.assertEqual(result["not_established_by_w3_skip_weight"], 13.0)
         self.assertEqual(result["on_premises"]["population_weight_denominator"], 17.0)
         self.assertAlmostEqual(result["on_premises"]["lower_bound_population_share"], 4 / 17)
-        self.assertAlmostEqual(result["on_premises"]["upper_bound_population_share"], 11 / 17)
-        self.assertEqual(result["w3"]["eligible_weighted_denominator"], 6.0)
+        self.assertAlmostEqual(result["on_premises"]["upper_bound_population_share"], 1.0)
+        self.assertEqual(result["w3"]["eligible_weighted_denominator"], 0.0)
         self.assertEqual(result["w4"]["eligible_weighted_denominator"], 11.0)
         self.assertEqual(result["w4"]["members_do_not_collect_weight"], 5.0)
         self.assertEqual(result["w4"]["numeric_minute_denominator"], 6.0)
         self.assertEqual(result["w4"]["weighted_mean_round_trip_minutes_lower_bound"], 25.0)
-        self.assertEqual(result["w4"]["weighted_mean_round_trip_minutes_upper_bound"], 25.0)
 
-    def test_w3_own_dwelling_establishes_on_premises_and_skips_w4(self):
+def test_w3_own_dwelling_establishes_on_premises_and_skips_w4(self):
         result = evaluate(rows=[response("h1", w3="IN_OWN_DWELLING")])
         self.assertEqual(result["on_premises_by_w3_weight"], 1.0)
         self.assertEqual(result["w4"]["not_applicable_after_W3_on_premises_weight"], 1.0)
@@ -257,7 +259,7 @@ class GlobalHouseholdAccessibilityTests(unittest.TestCase):
         self.assertEqual(evaluate([household("h1","99")])["status"],"BLOCKED")
         bad=dict(SKIP_BINDING)
         bad["source_code_paths"]=[dict(item) for item in SKIP_BINDING["source_code_paths"]]
-        next(item for item in bad["source_code_paths"] if item["code"]=="14")["flow"]="MAGIC"
+        next(item for item in bad["source_code_paths"] if item["source_question"]=="W2" and item["code"]=="14")["flow"]="MAGIC"
         self.assertEqual(evaluate(skip_binding=bad)["status"],"BLOCKED")
 
     def test_incomplete_roster_is_indeterminate(self):
@@ -278,6 +280,57 @@ class GlobalHouseholdAccessibilityTests(unittest.TestCase):
         result = evaluate(rows=[response("h1", w3="ELSEWHERE", w4="MINUTES", minutes=999)])
         self.assertEqual(result["status"], "MEASURED_WITH_QUESTION_LEVEL_MISSINGNESS")
         self.assertEqual(result["w4"]["weighted_mean_round_trip_minutes_lower_bound"], 999.0)
+
+    def test_w1_codes_13_and_14_route_directly_to_w4(self):
+        for code in ("13", "14"):
+            with self.subTest(code=code):
+                result = evaluate([household("h1", code, question="W1")],
+                                  [response("h1", w4="MINUTES", minutes=10)])
+                self.assertEqual(result["source_question_scope"], "W1")
+                self.assertEqual(result["w3"]["eligible_weighted_denominator"], 0.0)
+                self.assertEqual(result["w4"]["eligible_weighted_denominator"], 1.0)
+                self.assertEqual(result["not_established_by_w3_skip_weight"], 1.0)
+
+    def test_w2_codes_13_and_14_route_to_w3_then_w4_if_elsewhere(self):
+        for code in ("13", "14"):
+            with self.subTest(code=code):
+                result = evaluate([household("h1", code, question="W2")],
+                                  [response("h1", w3="ELSEWHERE", w4="MINUTES", minutes=12)])
+                self.assertEqual(result["source_question_scope"], "W2")
+                self.assertEqual(result["source_question_scope_label"], "SECONDARY_WATER_SOURCE_OTHER_DOMESTIC_USES")
+                self.assertEqual(result["w3"]["eligible_weighted_denominator"], 1.0)
+                self.assertEqual(result["w4"]["eligible_weighted_denominator"], 1.0)
+
+    def test_w1_packaged_water_routes_to_w2_without_claiming_w1_premises(self):
+        result = evaluate(
+            [household("h1", "81", question="W1")],
+            [response("h1")]
+        )
+        self.assertEqual(result["w2_secondary_source_required_weight"], 1.0)
+        self.assertEqual(result["w3"]["eligible_weighted_denominator"], 0.0)
+        self.assertEqual(result["w4"]["eligible_weighted_denominator"], 0.0)
+        self.assertEqual(result["on_premises"]["lower_bound_population_share"], 0.0)
+        self.assertEqual(result["on_premises"]["upper_bound_population_share"], 1.0)
+
+    def test_w1_packaged_water_cannot_answer_w3_before_w2_source(self):
+        result = evaluate(
+            [household("h1", "82", question="W1")],
+            [response("h1", w3="ELSEWHERE")]
+        )
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_one_run_cannot_mix_w1_and_w2_source_estimands(self):
+        frame = [
+            household("h1", "14", question="W1"),
+            household("h2", "14", question="W2"),
+        ]
+        result = evaluate(frame, [
+            response("h1", w4="MINUTES", minutes=10),
+            response("h2", w3="ELSEWHERE", w4="MINUTES", minutes=10),
+        ])
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertTrue(any("must contain either W1 main-source rows or W2 secondary-source rows" in x
+                            for x in result["input_errors"]))
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
