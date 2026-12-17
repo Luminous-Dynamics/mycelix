@@ -210,3 +210,14 @@ A standalone Rust reference core is under `crates/org-authority-core`. It consum
 ## 10. Claim ceiling
 
 This is a proposed reference contract and synthetic corpus. It does not establish that an organization registry or employer-authority service already exists, that legal business status has been validated, or that any WIL offer is real. Production authorization requires a reviewed bootstrap policy, cryptographic proof verification, revocation/currentness semantics, exact-head zome tests, adversarial replay tests and privacy review.
+
+
+## 11. Leptos reference workbench
+
+The Identity Leptos app exposes `/organization-authority`, a read-only inspector of the same frozen 26-case fixture and `mycelix-org-authority-core::evaluate_case` evaluator.
+
+The page surfaces organization control, membership and member-key state, grant and resource scope, delegation and delegator-key binding, request envelope, source status, evaluation instant, and full prior-receipt actor/key/action/scope/sequence bindings. It compares expected and actual reference disposition.
+
+The UI is deliberately not an enforcement point: no browser-side grant, membership, organization or WIL mutation is added; signatures are not verified by the page; and no live legal-entity verification is claimed. The destination coordinator and integrity boundary must independently validate caller provenance and the complete authorization context before consequential writes.
+
+See `ORGANIZATION-AUTHORITY-WORKBENCH.md` for PDP/PEP architecture, AuthZEN/Cedar/OPA/Zanzibar comparison and the differential benchmark plan.
