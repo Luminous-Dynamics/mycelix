@@ -132,21 +132,23 @@ For shared points, collection time, queueing, distance, opening hours, throughpu
 
 ## 6. Frozen synthetic test plan
 
-The accompanying unittest module defines 18 cases covering:
+The accompanying unittest module defines 21 cases covering:
 - positive full-window availability;
 - local threshold failure;
 - unknown gaps and conservative bounds;
 - unqualified observations;
-- observation-time cutoff and valid-time clipping;
+- observation-time cutoff, future valid-time forecasts and valid-time clipping;
 - future schedule windows;
 - missing service-unit schedules;
 - incomplete rosters;
 - unjoinable/non-object/unknown-window observations;
 - duplicate IDs and overlapping intervals;
-- modality/boundary mutation;
+- modality/boundary mutation and expected-window overlap;
 - malformed expected IDs and boolean thresholds;
 - worst-unit threshold detection;
 - differences between time-weighted and equal-unit aggregation.
+
+The JSON input contract and a worked example are in `research/lise-w3-measurement-admission/global/schemas/scheduled_window_availability_input_v0.1.schema.json` and `global/examples/scheduled_window_availability_input_example_v0.1.json`. The repository bundle validator is wired to validate both.
 
 These are synthetic regression tests, not field validation. A separate independent oracle and property-based/metamorphic test tranche should follow before this is treated as a stable assurance component.
 
