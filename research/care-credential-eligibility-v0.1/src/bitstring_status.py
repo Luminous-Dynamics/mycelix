@@ -80,8 +80,6 @@ def find_duplicate_status_indexes(entries: Iterable[Mapping[str, Any]]) -> list[
                 and index.isascii() and index.isdecimal()):
             duplicates.append({"position": position, "reason": "status_pointer_incomplete"})
             continue
-        # Normalize integer aliases without converting arbitrarily long strings
-        # to machine integers: "0007" and "7" name the same status slot.
         normalized_index = index.lstrip("0") or "0"
         key = (uri, purpose, normalized_index)
         if key in seen:
@@ -98,6 +96,7 @@ def evaluate_bitstring_status(
     *,
     entry: Mapping[str, Any] | None,
     status_list: Mapping[str, Any] | None,
+    retrieved_from: str | None,
     trusted_status_list_issuers: set[str],
     decoded_status_bit: int | None,
     now: datetime,
@@ -105,9 +104,9 @@ def evaluate_bitstring_status(
 ) -> StatusListDecision:
     """Evaluate a trusted adapter's signed, decoded BitstringStatusList result.
 
-    The status-list issuer uses a trust set separate from the original VC
-    issuer; W3C permits them to differ. decoded_status_bit must come from a
-    standards-conforming verifier, not raw caller input.
+    The status-list VC's own id is optional in W3C v1.0. retrieved_from records
+    which URL the trusted adapter actually dereferenced from the entry pointer.
+    The status-list issuer uses a trust set separate from the original VC issuer.
     """
     pointer = validate_status_entry_pointer(entry)
     if pointer.disposition != "ELIGIBLE":
@@ -117,8 +116,8 @@ def evaluate_bitstring_status(
     unknown, invalid = [], []
 
     list_uri = entry.get("statusListCredential")
-    if status_list.get("id") != list_uri:
-        invalid.append("status_list_uri_mismatch")
+    if retrieved_from != list_uri:
+        unknown.append("status_list_dereference_url_not_proven")
     types = status_list.get("type")
     if not isinstance(types, list) or "BitstringStatusListCredential" not in types:
         invalid.append("status_list_credential_type_invalid")
@@ -132,7 +131,6 @@ def evaluate_bitstring_status(
             purposes = [purposes]
         if not isinstance(purposes, list) or entry.get("statusPurpose") not in purposes:
             invalid.append("status_list_purpose_mismatch")
-        # W3C places encodedList inside credentialSubject, not at VC root.
         if not isinstance(subject.get("encodedList"), str) or not subject.get("encodedList"):
             unknown.append("status_list_encoded_list_missing")
 
@@ -143,7 +141,6 @@ def evaluate_bitstring_status(
         invalid.append("status_list_issuer_not_trusted")
     if status_list.get("proof_verification") != "VALID":
         unknown.append("status_list_proof_not_verified")
-    # This is a local audit commitment, not a W3C BitstringStatusList property.
     if not status_list.get("snapshot_digest"):
         unknown.append("status_list_snapshot_digest_missing")
 
