@@ -2,7 +2,7 @@
   "profile_id": "SYNTHETIC-WASH-SURVEY-DESIGN-DEMO-v0.1",
   "profile_version": "0.1.0",
   "status": "DECLARED_NOT_VALIDATED",
-  "survey_round_id": "DEMO-WASH-ROUND-2026-A",
+  "survey_round_id": "DEMO-ROUND-A",
   "jurisdiction": "SYNTHETIC",
   "instrument": {
     "instrument_id": "DEMO-HOUSEHOLD-WASH-2026",
