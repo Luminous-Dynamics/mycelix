@@ -1,0 +1,295 @@
+{
+  "expected_households": [
+    {
+      "household_id": "hh-301",
+      "availability_source_question": "W2",
+      "availability_source_code": "14",
+      "source_classification": "IMPROVED",
+      "household_weight": 1,
+      "de_jure_household_size": 4
+    },
+    {
+      "household_id": "hh-302",
+      "availability_source_question": "W2",
+      "availability_source_code": "21",
+      "source_classification": "IMPROVED",
+      "household_weight": 2,
+      "de_jure_household_size": 3
+    }
+  ],
+  "responses": [
+    {
+      "response_id": "r-301",
+      "household_id": "hh-301",
+      "survey_round_id": "DEMO-ROUND-A",
+      "interviewed_at": "2026-12-16T09:00:00Z",
+      "w3_location": "ELSEWHERE",
+      "w4_response": "MINUTES",
+      "w4_minutes": 15
+    },
+    {
+      "response_id": "r-302",
+      "household_id": "hh-302",
+      "survey_round_id": "DEMO-ROUND-A",
+      "interviewed_at": "2026-12-16T10:00:00Z",
+      "w3_location": "IN_OWN_YARD_PLOT"
+    }
+  ],
+  "survey_round_id": "DEMO-ROUND-A",
+  "weight_basis": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
+  "survey_design_binding": {
+    "profile_id": "SYNTHETIC-WASH-SURVEY-DESIGN-DEMO-v0.1",
+    "profile_sha256": "203b4b9023c8886c209798d32b3eb0ea4d3bc641dcc0dc888f5b46b27d915a30"
+  },
+  "source_crosswalk_binding": {
+    "profile_id": "JMP-2018-DRINKING-WATER-SOURCE-CROSSWALK-v0.1",
+    "profile_sha256": "0122b254c6a2d70384f56a8a70ee4b9b9fda71bf66a5f09a7d6ade4a77c53b23"
+  },
+  "source_skip_mapping_binding": {
+    "profile_id": "JMP-2018-W3-W4-ACCESSIBILITY-SKIP-MAPPING-v0.1",
+    "profile_sha256": "52efcac3edd1707d38d90fa1e3591458b75fd5241252aba17c36ca83579918f5",
+    "w4_max_minutes": 999,
+    "source_code_paths": [
+      {
+        "source_question": "W1",
+        "code": "11",
+        "name": "Piped into dwelling",
+        "flow": "SKIP_W3_W4_TO_W5",
+        "premises_claim": "ON_PREMISES_BY_SOURCE_CATEGORY"
+      },
+      {
+        "source_question": "W1",
+        "code": "12",
+        "name": "Piped into compound, yard or plot",
+        "flow": "SKIP_W3_W4_TO_W5",
+        "premises_claim": "ON_PREMISES_BY_SOURCE_CATEGORY"
+      },
+      {
+        "source_question": "W1",
+        "code": "13",
+        "name": "Piped to neighbour",
+        "flow": "ASK_W4_ONLY",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
+      },
+      {
+        "source_question": "W1",
+        "code": "14",
+        "name": "Public tap / standpipe",
+        "flow": "ASK_W4_ONLY",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
+      },
+      {
+        "source_question": "W1",
+        "code": "21",
+        "name": "Borehole or tubewell",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W1",
+        "code": "31",
+        "name": "Protected well",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W1",
+        "code": "32",
+        "name": "Unprotected well",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W1",
+        "code": "41",
+        "name": "Protected spring",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W1",
+        "code": "42",
+        "name": "Unprotected spring",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W1",
+        "code": "51",
+        "name": "Rainwater collection",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W1",
+        "code": "61",
+        "name": "Tanker-truck",
+        "flow": "ASK_W4_ONLY",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
+      },
+      {
+        "source_question": "W1",
+        "code": "62",
+        "name": "Cart with small tank / drum",
+        "flow": "ASK_W4_ONLY",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
+      },
+      {
+        "source_question": "W1",
+        "code": "72",
+        "name": "Water kiosk",
+        "flow": "ASK_W4_ONLY",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
+      },
+      {
+        "source_question": "W1",
+        "code": "81",
+        "name": "Bottled water",
+        "flow": "ROUTE_TO_W2_SECONDARY_SOURCE",
+        "premises_claim": "NOT_ESTABLISHED_UNTIL_W2_SECONDARY_SOURCE"
+      },
+      {
+        "source_question": "W1",
+        "code": "82",
+        "name": "Sachet water",
+        "flow": "ROUTE_TO_W2_SECONDARY_SOURCE",
+        "premises_claim": "NOT_ESTABLISHED_UNTIL_W2_SECONDARY_SOURCE"
+      },
+      {
+        "source_question": "W1",
+        "code": "91",
+        "name": "Surface water",
+        "flow": "ASK_W4_ONLY",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
+      },
+      {
+        "source_question": "W1",
+        "code": "96",
+        "name": "Other (specify)",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W2",
+        "code": "11",
+        "name": "Piped into dwelling",
+        "flow": "SKIP_W3_W4_TO_W5",
+        "premises_claim": "ON_PREMISES_BY_SOURCE_CATEGORY"
+      },
+      {
+        "source_question": "W2",
+        "code": "12",
+        "name": "Piped into compound, yard or plot",
+        "flow": "SKIP_W3_W4_TO_W5",
+        "premises_claim": "ON_PREMISES_BY_SOURCE_CATEGORY"
+      },
+      {
+        "source_question": "W2",
+        "code": "13",
+        "name": "Piped to neighbour",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W2",
+        "code": "14",
+        "name": "Public tap / standpipe",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W2",
+        "code": "21",
+        "name": "Borehole or tubewell",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W2",
+        "code": "31",
+        "name": "Protected well",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W2",
+        "code": "32",
+        "name": "Unprotected well",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W2",
+        "code": "41",
+        "name": "Protected spring",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W2",
+        "code": "42",
+        "name": "Unprotected spring",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W2",
+        "code": "51",
+        "name": "Rainwater collection",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      },
+      {
+        "source_question": "W2",
+        "code": "61",
+        "name": "Tanker-truck",
+        "flow": "ASK_W4_ONLY",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
+      },
+      {
+        "source_question": "W2",
+        "code": "62",
+        "name": "Cart with small tank / drum",
+        "flow": "ASK_W4_ONLY",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
+      },
+      {
+        "source_question": "W2",
+        "code": "72",
+        "name": "Water kiosk",
+        "flow": "ASK_W4_ONLY",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
+      },
+      {
+        "source_question": "W2",
+        "code": "81",
+        "name": "Bottled water",
+        "flow": "SKIP_W3_W4_TO_W5",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
+      },
+      {
+        "source_question": "W2",
+        "code": "82",
+        "name": "Sachet water",
+        "flow": "SKIP_W3_W4_TO_W5",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
+      },
+      {
+        "source_question": "W2",
+        "code": "91",
+        "name": "Surface water",
+        "flow": "ASK_W4_ONLY",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
+      },
+      {
+        "source_question": "W2",
+        "code": "96",
+        "name": "Other (specify)",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
+      }
+    ]
+  },
+  "assessment_cutoff": "2026-12-17T00:00:00Z",
+  "roster_complete": true
+}
