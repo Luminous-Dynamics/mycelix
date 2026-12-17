@@ -174,7 +174,7 @@ Report p50/p95 validation, projection and query latency only after a named-hardw
 
 ## 9. Synthetic contract fixture
 
-`contracts/craft_wil_offer_contract_v1.json` contains 13 synthetic cases for qualified offer plus a separate commitment, invalid authority, generic job posting, supervisor bottleneck, safety hold, funding unknown, duplicate lineage, shared-resource conflict, expired commitment, revoked issuer, separate agreement/outcome states, expression-only offer without commitment and unknown evidence/currentness. Synthetic identities and values are not South African employer data.
+`contracts/craft_wil_offer_contract_v1.json` contains 14 synthetic cases for qualified offer plus a separate commitment, invalid authority, generic job posting, supervisor bottleneck, safety hold, funding unknown, duplicate lineage, shared-resource conflict, expired commitment, revoked issuer, separate agreement/outcome states, expression-only offer without commitment, unknown evidence/currentness, and a qualified-but-uncommitted offer. Synthetic identities and values are not South African employer data.
 
 ## 10. References
 

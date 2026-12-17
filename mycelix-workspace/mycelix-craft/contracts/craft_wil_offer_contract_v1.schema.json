@@ -22,8 +22,8 @@
     },
     "cases": {
       "type": "array",
-      "minItems": 13,
-      "maxItems": 13,
+      "minItems": 14,
+      "maxItems": 14,
       "items": {
         "$ref": "#/$defs/case"
       }
@@ -560,7 +560,8 @@
                 "revoked",
                 "lifecycle_separation",
                 "expression_only",
-                "indeterminate"
+                "indeterminate",
+                "qualified_uncommitted"
               ]
             },
             "qualified_slots": {
