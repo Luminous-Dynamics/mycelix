@@ -17,7 +17,7 @@
     "cases": 10000,
     "mutation_families": 13,
     "negative_control_accepted": 0,
-    "negative_disposition_histogram": {"INDETERMINATE": 5384, "INELIGIBLE": 4616},
+    "negative_disposition_histogram": {"INDETERMINATE": 6154, "INELIGIBLE": 3846},
     "positive_control_disposition": "ELIGIBLE",
     "positive_control_passed": true,
     "integer_equivalent_duplicate_slots_detected": true,
