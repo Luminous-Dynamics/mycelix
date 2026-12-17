@@ -60,6 +60,7 @@ pub mod utils;
 // Epistemic modules (Phase 1 - v0.3.0)
 pub mod cartel;
 pub mod decay;
+pub mod dab_evidence;
 pub mod dispute;
 pub mod evolution;
 pub mod legacy_migration;
@@ -273,6 +274,16 @@ pub use scientific_governance::{
     DefaultScientificAuthorizationPolicy, GovernedScientificEventLog,
     MemoryScientificIdentityResolver, ResolvedScientificActor, ScientificAction,
     ScientificAuthorizationPolicy, ScientificIdentityResolver, ScientificRole,
+};
+
+// Distributed Adaptive Biology experiment receipts
+pub use dab_evidence::{
+    DabArtifactReference, DabCapability, DabDatasetSplit, DabEvidenceAudit,
+    DabEvidenceIssue, DabEvidenceIssueCode, DabExperimentReceipt,
+    DabExperimentalControls, DabInstrumentCalibration, DabModality,
+    DabPreRegistration, DabPrimaryOutcome, DabReplicationProvenance,
+    DabStudyArtifacts, DabStudyDesign, DAB_RECEIPT_MEDIA_TYPE,
+    DAB_RECEIPT_SCHEMA_VERSION,
 };
 
 // Zero-Knowledge Verification Proofs
