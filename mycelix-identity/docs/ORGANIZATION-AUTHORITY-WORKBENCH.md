@@ -66,7 +66,7 @@ All measurements must be run on the same host and dataset for Mycelix, Cedar, OP
 | Unknown/unavailable/conflicting proof treated as authorized | 0 |
 | Caller identity taken from UI/request payload instead of trusted provenance | 0 |
 
-The 21 current cases are a seed fixture, not sufficient coverage for release. Add property-based and mutation testing over organizations, actors, keys, role sets, action subsets, scope dimensions, date boundaries, sequence values, replay records and delegation depth.
+The 26 current cases are a seed fixture, not sufficient coverage for release. Add property-based and mutation testing over organizations, actors, keys, role sets, action subsets, scope dimensions, date boundaries, sequence values, replay records and delegation depth.
 
 ### Performance and scaling profile
 
