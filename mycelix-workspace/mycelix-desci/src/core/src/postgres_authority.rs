@@ -1532,7 +1532,6 @@ impl ScientificAuthorityAuditStore for PostgresAuthorityStore {
             }
         }
         for stream in event_streams.values() {
-            ClaimProjection::rebuild(stream)?;
             crate::evidence_lineage::LineageProjection::rebuild(stream)?;
         }
 
