@@ -671,6 +671,145 @@ mod tests {
     }
 
     #[test]
+    fn failed_dimension_requires_evidence() {
+        let mut checks = all_pass_checks();
+        checks.material_availability =
+            FeasibilityCheck::failed(vec!["material_shortage".into()], Vec::new());
+
+        assert_eq!(
+            FeasibilityAssessmentV1 {
+                schema_version: FEASIBILITY_ASSESSMENT_SCHEMA_VERSION,
+                checks,
+            }
+            .evaluate(),
+            Err(FeasibilityValidationError::FailedWithoutEvidence {
+                dimension: FeasibilityDimension::MaterialAvailability,
+            })
+        );
+    }
+
+    #[test]
+    fn failed_dimension_requires_reason_code() {
+        let mut checks = all_pass_checks();
+        checks.material_availability =
+            FeasibilityCheck::failed(Vec::new(), vec![evidence("inventory-report")]);
+
+        assert_eq!(
+            FeasibilityAssessmentV1 {
+                schema_version: FEASIBILITY_ASSESSMENT_SCHEMA_VERSION,
+                checks,
+            }
+            .evaluate(),
+            Err(FeasibilityValidationError::FailedWithoutReason {
+                dimension: FeasibilityDimension::MaterialAvailability,
+            })
+        );
+    }
+
+    #[test]
+    fn not_evaluated_dimension_cannot_carry_claims() {
+        let mut checks = all_pass_checks();
+        checks.temporal_capacity = FeasibilityCheck {
+            status: FeasibilityCheckStatus::NotEvaluated,
+            evidence_refs: vec![evidence("stale-snapshot")],
+            reason_codes: Vec::new(),
+            applicability_rule: None,
+        };
+
+        assert_eq!(
+            FeasibilityAssessmentV1 {
+                schema_version: FEASIBILITY_ASSESSMENT_SCHEMA_VERSION,
+                checks,
+            }
+            .evaluate(),
+            Err(FeasibilityValidationError::NotEvaluatedHasClaims {
+                dimension: FeasibilityDimension::TemporalCapacity,
+            })
+        );
+    }
+
+    #[test]
+    fn blank_evidence_reference_is_rejected() {
+        let mut checks = all_pass_checks();
+        checks.product_specification = FeasibilityCheck::passed(vec![" ".into()]);
+
+        assert_eq!(
+            FeasibilityAssessmentV1 {
+                schema_version: FEASIBILITY_ASSESSMENT_SCHEMA_VERSION,
+                checks,
+            }
+            .evaluate(),
+            Err(FeasibilityValidationError::BlankEvidenceReference {
+                dimension: FeasibilityDimension::ProductSpecification,
+            })
+        );
+    }
+
+    #[test]
+    fn blank_reason_code_is_rejected() {
+        let mut checks = all_pass_checks();
+        checks.supply_evidence =
+            FeasibilityCheck::unknown(vec![" ".into()], Vec::new());
+
+        assert_eq!(
+            FeasibilityAssessmentV1 {
+                schema_version: FEASIBILITY_ASSESSMENT_SCHEMA_VERSION,
+                checks,
+            }
+            .evaluate(),
+            Err(FeasibilityValidationError::BlankReasonCode {
+                dimension: FeasibilityDimension::SupplyEvidence,
+            })
+        );
+    }
+
+    #[test]
+    fn applicability_rule_cannot_be_attached_to_passed_check() {
+        let mut checks = all_pass_checks();
+        checks.product_specification.applicability_rule =
+            Some(ApplicabilityRuleReference {
+                rule_id: "unexpected".into(),
+                revision: "1".into(),
+                authority_ref: "authority".into(),
+            });
+
+        assert_eq!(
+            FeasibilityAssessmentV1 {
+                schema_version: FEASIBILITY_ASSESSMENT_SCHEMA_VERSION,
+                checks,
+            }
+            .evaluate(),
+            Err(FeasibilityValidationError::UnexpectedApplicabilityRule {
+                dimension: FeasibilityDimension::ProductSpecification,
+            })
+        );
+    }
+
+    #[test]
+    fn not_applicable_requires_supporting_evidence() {
+        let mut checks = all_pass_checks();
+        checks.routing_completeness = FeasibilityCheck::not_applicable(
+            ApplicabilityRuleReference {
+                rule_id: "profile/no-routing".into(),
+                revision: "1".into(),
+                authority_ref: "authority:owner".into(),
+            },
+            Vec::new(),
+        );
+
+        assert_eq!(
+            FeasibilityAssessmentV1 {
+                schema_version: FEASIBILITY_ASSESSMENT_SCHEMA_VERSION,
+                checks,
+            }
+            .evaluate(),
+            Err(FeasibilityValidationError::NotApplicableWithoutEvidence {
+                dimension: FeasibilityDimension::RoutingCompleteness,
+            })
+        );
+    }
+
+    #[test]
     fn serde_roundtrip_preserves_dimension_states_and_rule_references() {
         let mut checks = all_pass_checks();
         checks.routing_completeness = FeasibilityCheck::not_applicable(
