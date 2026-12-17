@@ -8,7 +8,7 @@ The `mycelix_sdk::agentic::mission_guard` module introduces a typed admission bo
 - a signed, versioned mission contract, with an issuer key bound to an identity by the caller's Mycelix governance key map;
 - a signed, complete context inventory, scoped to the exact mission and policy versions;
 - a content-derived origin-taint computation over the context DAG, with monotonic propagation to derived artifacts;
-- an exact effect grant (tool, target, destination, destination trust, effect class and data ceiling);
+- an exact effect grant (tool, target, destination, canonical request digest, destination trust, effect class, data ceiling, signed downstream-effect ceiling and exact per-effect reservation);
 - an explicit downstream-consequence upper bound, with unknown bounds denied;
 - an exact step-up receipt binding approver, principal, mission, policy, context root, effect digest, destination and resource vector;
 - an atomic in-process reservation of non-fungible resource dimensions, effect IDs and step-up nonces.
@@ -21,11 +21,12 @@ AgentConstraints and its existing enforce_constraints function are not changed. 
 2. Context provenance is independent from signature integrity: a signed inventory can still contain untrusted content.
 3. A derived artifact cannot claim a clean origin; every parent path contributes to effective taint.
 4. Incomplete inventories, missing parents, cycles, stale context, mission/policy mismatch and unbounded consequences deny.
-5. The effect grant is exact; no wildcard, target substitution or destination substitution is implemented.
-6. Every admitted effect reserves its own count plus its declared downstream upper bound.
-7. Resource dimensions are non-fungible and accumulated under one lock.
-8. Step-up receipts are one-use and bind the precise effect plan and context root.
-9. A changed mission contract cannot silently reset the in-memory budget under the same mission ID.
+5. The effect grant is exact; no wildcard, target substitution, destination substitution or request-digest substitution is implemented.
+6. The effect plan must use the mission's signed downstream-effect bound and exact per-effect resource reservation; it cannot choose a smaller value to under-reserve consequences.
+7. Every admitted effect reserves its own count plus its approved downstream upper bound.
+8. Resource dimensions are non-fungible and accumulated under one lock.
+9. Step-up receipts are one-use and bind the precise effect plan and context root.
+10. A changed mission contract cannot silently reset the in-memory budget under the same mission ID.
 
 The module includes adversarial unit tests for admission, replay, taint, scope, consequence bounds and budget dimensions. They are source-level tests only until executed by the Rust toolchain.
 
