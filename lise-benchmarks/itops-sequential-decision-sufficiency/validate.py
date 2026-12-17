@@ -34,7 +34,7 @@ def check(data: dict) -> list[str]:
         if key not in owners:
             errors.append(f"missing canonical owner: {key}")
     oracle = data.get("oracle_reference", {})
-    if oracle.get("pull_request") != 13571 or oracle.get("commit_sha") != "7ed8f823ef1c5bcf4a3e2d7e01d5f95320f3cda7":
+    if oracle.get("pull_request") != 13571 or oracle.get("commit_sha") != "e60d4599c5a197a35e2f045af04395a128f343c0":
         errors.append("sequential oracle must be pinned to Symthaea PR #13571 exact head")
     boundary = data.get("semantic_boundary", {})
     if boundary != {
