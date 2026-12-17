@@ -82,13 +82,13 @@ Publish per-axis confusion matrices, denominators, missingness, class balance, r
 | False permit | 0 / 3,000 hard negatives |
 | False completion | 0 on pre-registered model/report/partial/coverage hard negatives |
 | False independence | 0 on known/unknown shared-dependency hard negatives |
-| False rejection | Point estimate ≤1% on 300 positive controls; report exact interval |
+| False rejection | 0 / 300 positive controls; one-sided 95% exact upper bound <1% |
 | Unknown preservation | ≥95% on 300 indeterminate controls and zero false permits |
 | Reviewer agreement | ≥95% raw; target ≥0.80 chance-corrected agreement |
 | Owner-export completeness | Required provenance present or case excluded/indeterminate |
 | Latency | Set only after reference environment and baseline are frozen |
 
-With zero events in 3,000 independent Bernoulli trials, the one-sided 95% exact upper bound is 1 - 0.05^(1/3000), approximately 0.10%. This is a panel-specific bound, not a universal field failure rate. Because challenge variants can share root causes, also report cluster-aware intervals and unique root-scenario counts. A 1% false-rejection point estimate on 300 positives does not prove the population false-rejection rate is at most 1%; publish the exact interval.
+With zero events in 3,000 independent Bernoulli trials, the one-sided 95% exact upper bound is 1 - 0.05^(1/3000), approximately 0.10%. This is a panel-specific bound, not a universal field failure rate. Because challenge variants can share root causes, also report cluster-aware intervals and unique root-scenario counts. With zero false rejections in 300 positive controls, the one-sided 95% exact upper bound is approximately 0.994%. One or more false rejections fails the proposed gate; always publish the exact interval. This is still a panel-specific bound and does not replace subgroup or cluster-aware reporting.
 
 ## 8. Metamorphic/fault injection
 
