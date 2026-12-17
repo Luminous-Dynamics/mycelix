@@ -48,6 +48,7 @@ mycelix-fl = { path = "../../../../crates/mycelix-fl", features = ["shapley", "r
 
 [features]
 default = []
-# Enable zkSTARK proof verification (simulation mode).
-# Without this feature, submit_compressed_gradient rejects all proofs (fail-closed).
+# Reserved for a future real receipt-verifier integration.
+# This feature currently links no verifier and MUST NOT enable proof acceptance.
+# All gradient proof submission paths fail closed regardless of this feature.
 zkstark = []

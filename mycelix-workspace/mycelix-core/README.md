@@ -15,7 +15,9 @@
 [![Grafana](https://img.shields.io/badge/Grafana-monitoring-F46800.svg?logo=grafana)](http://localhost:3001)
 [![Prometheus](https://img.shields.io/badge/Prometheus-metrics-E6522C.svg?logo=prometheus)](https://prometheus.io/)
 
-**Production-grade Byzantine-resilient federated learning with validated performance guarantees.**
+> **Current security and maturity notice (2026-12-16):** This README preserves historical FL research and benchmark claims; it is not evidence of production readiness or external validation. The Holochain coordinator's legacy proof-backed and compressed-gradient submission paths are disabled fail-closed in [PR #6923](https://github.com/Luminous-Dynamics/mycelix/pull/6923). The former Merkle/SHA-256 envelope was not a zkSTARK proof, and the former HyperFeel path attempted to publish a 2,048-byte update in public DHT link metadata. The 45% Byzantine figures below are historical, workload-specific claims and must not be interpreted as a general guarantee. See the [2026-12-16 security review](docs/security/FEDERATED_LEARNING_SECURITY_REVIEW_2026-12-16.md) and [secure-aggregation follow-up](https://github.com/Luminous-Dynamics/mycelix/issues/6925).
+
+**Research-stage Byzantine-resilient federated learning; performance, privacy and fault-tolerance guarantees must be independently reproduced under explicit threat and data-distribution assumptions.**
 
 ## 📌 Continuous Improvement (Jan 2026)
 
@@ -23,9 +25,9 @@ We are executing a focused improvement plan. See:
 - [`docs/CRITICAL_REVIEW_AND_ROADMAP.md`](docs/CRITICAL_REVIEW_AND_ROADMAP.md) for the latest status, benchmarks, and roadmap.
 - [`docs/VALIDATED_CLAIMS.md`](docs/VALIDATED_CLAIMS.md) for a claim‑to‑evidence index (tests, benchmarks, and design docs).
 
-## Validated Performance (Criterion Benchmarks)
+## Historical Performance Snapshot (Criterion Benchmarks; Reproduction Required)
 
-All performance claims are validated with Criterion benchmarks (`cargo bench -p fl-aggregator`):
+The following numbers are preserved from earlier Criterion reports (`cargo bench -p fl-aggregator`). They have not been re-run at the current repository head and are not current performance guarantees:
 
 | Algorithm | 10 nodes | 50 nodes | 100 nodes | Gradient dim |
 |-----------|----------|----------|-----------|--------------|
@@ -34,11 +36,11 @@ All performance claims are validated with Criterion benchmarks (`cargo bench -p 
 | **TrimmedMean** | 4.7 ms | 46 ms | 115 ms | 10,000 |
 | **Krum** | 5.2 ms | 141 ms | 632 ms | 10,000 |
 
-**Key validated claims:**
-- **45% Byzantine tolerance**: System maintains 100% aggregation quality with 5/11 malicious nodes
-- **100-round stability**: Phi coherence stable at 0.99 over extended training
-- **Sub-millisecond FedAvg**: Simple averaging at 10 nodes in 75µs
-- **62 unit tests**: Comprehensive test coverage for Byzantine algorithms
+**Historical reported results (not current SOTA claims):**
+- **Reported adversarial result:** an earlier experiment reported 100% aggregation quality with 5/11 malicious nodes. The threat model, non-IID assumptions, attack family, false-exclusion rate and independent reproduction must be established before claiming a tolerance bound.
+- **Reported stability result:** an earlier 100-round experiment reported Phi coherence at 0.99; data, metric validity and exact run evidence require revalidation.
+- **Reported microbenchmark:** FedAvg at 10 nodes was measured at 75µs in an earlier configuration; hardware, input shape and harness need to be pinned and rerun.
+- **Historical test count:** 62 unit tests were reported in an earlier snapshot; the current exact-head test inventory is not certified by this README.
 
 ## Current Limitations
 
@@ -76,7 +78,7 @@ See [`.env.optimal`](./.env.optimal) for detailed documentation and [SESSION_STA
 
 ## Key Features
 
-- **Byzantine Resilience**: 45% Byzantine fault tolerance validated (exceeds classical 33% limit)
+- **Byzantine Resilience**: research-stage robust aggregation; no universal Byzantine tolerance is claimed. Any valid bound depends on aggregation method, heterogeneity, attack class, participant-selection model and quorum assumptions.
 - **Multiple Algorithms**: Krum, MultiKrum, Median, TrimmedMean, FedAvg
 - **Rust Performance**: Native Rust aggregator with async support
 - **Stability**: Validated over 100 continuous rounds with Phi coherence tracking
@@ -205,7 +207,7 @@ cachix use zerotrustml         # one-time trust
 From our benchmark and validation tests:
 
 ```
-Aggregation Quality: 100% maintained at 45% Byzantine (5/11 nodes malicious)
+Historical reported result: 100% aggregation quality at 5/11 malicious nodes in one prior experiment; reproduction and threat-model qualification required.
 System Coherence:    Phi stable at 0.985-0.99 over 100 rounds
 Byzantine Algorithms: Krum 5.2ms, Median 3.7ms, TrimmedMean 4.7ms (10 nodes)
 Unit Tests:          62 tests passed (33 Byzantine + 29 Aggregator)
@@ -290,7 +292,7 @@ Actual benchmark results from `cargo bench -p fl-aggregator` (10,000-dim gradien
 
 Read our full academic paper: [Byzantine-Resilient Federated Learning at Scale](./docs/root-notes/papers/research_paper.md)
 
-**Abstract**: We present a hybrid architecture for Byzantine-resilient federated learning that achieves 45% Byzantine fault tolerance through robust aggregation methods (Median, TrimmedMean, Krum) with validated performance benchmarks...
+**Abstract (historical research claim):** We explore hybrid robust aggregation methods (Median, TrimmedMean, Krum). Earlier experiments reported results at 5/11 malicious nodes; this is not a general fault-tolerance guarantee, and independent reproduction under stated non-IID/adversarial assumptions is required.
 
 ## 🛠️ API Examples
 
@@ -363,7 +365,7 @@ Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
 
 | System | Aggregation Latency (10 nodes) | Byzantine Defense | Open Source |
 |--------|-------------------------------|-------------------|-------------|
-| **Mycelix (Median)** | **3.7 ms** | 45% tolerance | Yes |
+| **Mycelix (Median)** | **3.7 ms (historical)** | Historical reported experiment; not a universal bound | Reproduction required |
 | **Mycelix (Krum)** | **5.2 ms** | 33% tolerance | Yes |
 | TensorFlow Federated | ~2ms | None built-in | Yes |
 | PySyft | ~15ms | Limited | Yes |
@@ -372,7 +374,7 @@ Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
 
 ## Key Differentiators
 
-- **45% Byzantine fault tolerance** validated (exceeds classical 33% limit via robust aggregation)
+- Earlier experiments reported results at high malicious-client fractions; no universal tolerance bound is established.
 - **Phi coherence tracking** for system health monitoring
 - **62 unit tests** for Byzantine algorithm validation
 - **Holochain integration** for decentralized coordination
@@ -452,7 +454,7 @@ MIT License - see [LICENSE](./LICENSE) for details
 
 ---
 
-**Production-grade Byzantine-resilient federated learning. 45% fault tolerance. Validated with 62 tests.**
+**Research-stage Byzantine-resilient federated learning. Historical results require exact-head reproduction and independent threat-model qualification.**
 
 *Last updated: January 12, 2026*
 

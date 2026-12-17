@@ -50,7 +50,7 @@ hApp Status table for the current authoritative per-cluster breakdown):
 
 ## Federated Learning
 
-The `mycelix-fl-core` crate implements Byzantine-resilient federated learning that breaks the traditional 33% Byzantine fault tolerance limit. FL proofs provide zero-knowledge verification of model updates.
+The `mycelix-fl-core` crate provides shared federated-learning algorithms and Byzantine-resilience experiments. Any fault-tolerance claim must be tied to the exact aggregation method, data heterogeneity, attack model, participant-selection process and benchmark evidence; there is no universal threshold. Zero-knowledge proof verification in the legacy Holochain coordinator is not currently established: its proof-backed submission path is disabled pending a real pinned receipt verifier, and its update transport is disabled pending secure aggregation. See [FL security review](mycelix-core/docs/security/FEDERATED_LEARNING_SECURITY_REVIEW_2026-12-16.md), [containment PR #6923](https://github.com/Luminous-Dynamics/mycelix/pull/6923), and [secure-aggregation follow-up issue #6925](https://github.com/Luminous-Dynamics/mycelix/issues/6925).
 
 ## SDKs
 

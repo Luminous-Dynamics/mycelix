@@ -1,8 +1,10 @@
-# 🏥 Healthcare Federated Learning with MATL
+# Healthcare Federated Learning with MATL — Research Tutorial
 
-**HIPAA-Compliant Hospital Collaboration Using Byzantine-Resistant FL**
+**Illustrative multi-hospital FL workflow; not a HIPAA compliance guide or deployment approval.**
 
 ---
+
+> **Important safety and claim boundary (2026-12-16):** This is an illustrative research tutorial, not legal advice, a security assessment, a HIPAA certification, or evidence of clinical suitability. Do not run it with identifiable patient data. The current Holochain FL compressed-gradient and proof-backed submission paths are disabled fail-closed in [PR #6923](https://github.com/Luminous-Dynamics/mycelix/pull/6923): the legacy proof envelope was forgeable, and the previous raw HyperFeel publication path targeted public DHT link metadata. Federated learning does not by itself prevent gradient leakage. No 45% Byzantine-tolerance guarantee or HIPAA compliance determination is established by this tutorial. Real deployment requires privacy engineering, threat modeling, independent legal/security review, clinical validation, and verified secure aggregation.
 
 ## 🎯 Tutorial Overview
 
@@ -10,9 +12,9 @@ Learn how to implement privacy-preserving medical research across multiple hospi
 
 **What You'll Build:**
 A federated learning system for **diabetic retinopathy detection** that:
-- ✅ Maintains HIPAA compliance
-- ✅ Never shares patient data between hospitals
-- ✅ Resists malicious nodes (up to 45%)
+- ⚠️ HIPAA compliance is not established by this research example
+- ⚠️ The example keeps source images local, but gradients and metadata can still leak information
+- ⚠️ Includes research-stage Byzantine defenses; no universal tolerance is claimed
 - ✅ Produces a globally optimized model
 
 **Time:** ~45 minutes | **Level:** Intermediate
@@ -36,7 +38,7 @@ A federated learning system for **diabetic retinopathy detection** that:
 - Hospital E: 1,000 patients (contains mislabeled data ⚠️)
 
 **Requirements:**
-1. ✅ **HIPAA Compliant** - No patient data leaves the hospital
+1. ⚠️ **Compliance status not assessed** - local data handling is not a HIPAA determination
 2. ✅ **Robust** - System must handle Hospital E's poor data quality
 3. ✅ **Accurate** - Model must perform as well as centralized training
 4. ✅ **Auditable** - All updates must be logged for compliance
@@ -52,7 +54,7 @@ A federated learning system for **diabetic retinopathy detection** that:
 | **No PHI transfer** | Model updates can leak info | Differential privacy + MATL validation |
 | **Audit logs** | Distributed = hard to audit | MATL trust scores logged immutably |
 | **Access control** | Open FL networks vulnerable | Authenticated node participation |
-| **Data integrity** | Malicious nodes can corrupt | Byzantine resistance (45% tolerance) |
+| **Data integrity** | Malicious nodes can corrupt | Research-stage Byzantine defenses; workload-specific tolerance unqualified |
 
 ### Configuration for HIPAA Compliance
 
@@ -62,7 +64,7 @@ from matl import MATLClient, MATLMode
 from matl.privacy import DifferentialPrivacy
 from matl.audit import AuditLogger
 
-# Initialize HIPAA-compliant MATL client
+# Initialize illustrative MATL research client (not compliance-certified)
 matl_client = MATLClient(
     mode=MATLMode.MODE2,  # Highest security (TEE-backed)
     node_id="hospital_a",
@@ -77,8 +79,8 @@ matl_client = MATLClient(
 
     # Comprehensive audit logging
     audit_logger=AuditLogger(
-        backend="postgresql",  # HIPAA-compliant audit DB
-        retention_years=7,  # HIPAA requirement
+        backend="postgresql",  # Example backend; not a compliance control by itself
+        retention_years=7,  # Illustrative only; retention rules require legal/jurisdictional review
         encrypt=True,
     ),
 
@@ -92,14 +94,14 @@ matl_client = MATLClient(
     ],
 )
 
-print("✅ HIPAA-compliant MATL client initialized")
+print("Research MATL client initialized; no HIPAA compliance determination")
 ```
 
 ---
 
 ## 🏗️ Part 2: Medical Data Handling
 
-### Loading Retinal Images (HIPAA-Safe)
+### Loading Retinal Images (Illustrative Local-Data Workflow)
 
 ```python
 from torch.utils.data import Dataset, DataLoader
@@ -109,8 +111,8 @@ import pandas as pd
 
 class RetinalDataset(Dataset):
     """
-    HIPAA-compliant retinal image dataset.
-    All PHI stays local to the hospital.
+    Illustrative retinal image dataset.
+    Source images are intended to remain local; this does not establish compliance or prevent update leakage.
     """
     def __init__(self, image_dir, labels_csv, transform=None):
         self.image_dir = image_dir
@@ -202,7 +204,7 @@ print("✅ Medical AI model initialized")
 
 ---
 
-## 🔄 Part 4: HIPAA-Compliant Federated Training
+## 🔄 Part 4: Federated Training (Research Example — Not Compliance-Certified)
 
 ### Complete Training Loop with MATL
 
@@ -217,7 +219,7 @@ def train_federated_medical_ai(
     local_epochs=3,
 ):
     """
-    HIPAA-compliant federated learning for medical AI.
+    Research-stage federated learning for medical AI; this example is not compliance-validated.
 
     Key features:
     - No data leaves hospitals
@@ -445,22 +447,22 @@ def plot_medical_fl_results(history):
         status = "✅ Trusted" if ts > 0.7 else "⚠️  Marginal" if ts > 0.4 else "❌ Excluded"
         print(f"  {hospital}: {ts:.3f} {status}")
     print(f"\nPrivacy Budget Remaining: {history['privacy_budget'][-1]:.2f}")
-    print(f"HIPAA Compliance: ✅ Maintained")
+    print("HIPAA compliance: NOT ESTABLISHED BY THIS EXAMPLE")
     print("="*60)
 ```
 
 ---
 
-## 🔒 Part 6: HIPAA Compliance Checklist
+## 🔒 Part 6: Local Privacy/Security Sanity Checks (Not HIPAA Verification)
 
 ### Pre-Deployment Verification
 
 ```python
-def verify_hipaa_compliance(matl_client, hospital_datasets):
+def run_local_privacy_sanity_checks(matl_client, hospital_datasets):
     """
-    Verify HIPAA compliance before production deployment.
+    Run illustrative local configuration checks. This is not a HIPAA or legal compliance assessment.
     """
-    print("\n🔍 HIPAA Compliance Verification")
+    print("\n🔍 Local Privacy/Security Sanity Checks (Not Compliance Verification)")
     print("="*60)
 
     checks = []
@@ -498,12 +500,12 @@ def verify_hipaa_compliance(matl_client, hospital_datasets):
     print("="*60)
 
     if all_passed:
-        print("✅ ALL HIPAA COMPLIANCE CHECKS PASSED")
-        print("System ready for production deployment")
+        print("Local demo checks passed; this is NOT evidence of HIPAA compliance")
+        print("Demo checks passed; production use requires independent legal, privacy, security, and clinical review")
     else:
-        print("❌ HIPAA COMPLIANCE FAILURES DETECTED")
+        print("❌ Local configuration checks failed")
         print("DO NOT DEPLOY TO PRODUCTION")
-        raise RuntimeError("HIPAA compliance not met")
+        raise RuntimeError("Local controls not met; no compliance determination is made")
 
     return all_passed
 
@@ -516,7 +518,7 @@ def check_for_phi(dataset):
 
 ---
 
-## 🚀 Part 7: Production Deployment
+## 🚀 Part 7: Deployment Considerations (Not a Production Runbook)
 
 ### Hospital Deployment Checklist
 
@@ -532,10 +534,10 @@ export MATL_MODE="MODE2"  # Highest security
 python deploy_medical_fl.py --role coordinator \
     --hospitals hospital_a,hospital_b,hospital_c,hospital_d,hospital_e \
     --audit-db postgresql://secure-db:5432/audit \
-    --compliance hipaa
+    --profile health-data-research
 
 # 3. Verify compliance
-python verify_hipaa.py --full-audit
+python run_local_privacy_sanity_checks.py --full-audit
 ```
 
 #### Participating Hospitals (B, C, D, E)
@@ -549,7 +551,7 @@ export MATL_PRIVATE_KEY="/secure/hsm/hospital_b.pem"
 python deploy_medical_fl.py --role participant \
     --coordinator hospital_a \
     --data-dir /data/hospital_b/retinal_images \
-    --compliance hipaa
+    --profile health-data-research
 
 # 3. Monitor participation
 python monitor_fl_node.py --dashboard
@@ -565,12 +567,12 @@ python monitor_fl_node.py --dashboard
 def create_medical_fl_dashboard(matl_client):
     """
     Real-time monitoring dashboard for medical FL.
-    HIPAA-compliant - no PHI displayed.
+    Demo dashboard omits PHI fields; this does not establish HIPAA compliance.
     """
     import streamlit as st
 
     st.title("🏥 Medical FL Monitoring Dashboard")
-    st.markdown("**HIPAA-Compliant** - No PHI displayed")
+    st.markdown("**Research example only** - Do not use as evidence of HIPAA compliance")
 
     # System status
     col1, col2, col3 = st.columns(3)
@@ -617,17 +619,17 @@ def create_medical_fl_dashboard(matl_client):
 | Metric | Centralized (Ideal) | FedAvg (Vulnerable) | MATL (Robust) |
 |--------|---------------------|---------------------|---------------|
 | **Accuracy** | 94.2% | 87.3% (corrupted) | 93.8% ✅ |
-| **HIPAA Compliant** | ❌ No | ✅ Yes | ✅ Yes |
-| **Byzantine Resistant** | N/A | ❌ No | ✅ Yes (45%) |
-| **Privacy Budget** | N/A | No protection | ε = 1.0 ✅ |
+| **Compliance status** | Requires separate legal/security assessment | Not established | Not established |
+| **Byzantine Resistant** | N/A | ❌ No | Research-stage; no universal tolerance claimed |
+| **Privacy evidence** | Not evaluated | Not established | Example ε value only; no verified accountant or guarantee |
 | **Hospital E Impact** | N/A | -7% accuracy | -0.4% (mitigated) |
 
 ### Key Insights
 
-1. **Byzantine Resistance Works:** Hospital E's bad data is automatically downweighted
-2. **Privacy Preserved:** ε = 1.0 budget provides strong differential privacy
-3. **Near-Centralized Performance:** 93.8% vs 94.2% (only 0.4% gap!)
-4. **HIPAA Compliant:** No PHI ever transmitted between hospitals
+1. **Byzantine behavior:** The example illustrates a defense concept; no measured deployment or universal tolerance is claimed.
+2. **Privacy accounting:** An ε = 1.0 parameter alone is not a verified privacy guarantee; unit, adjacency, sensitivity, composition, and accountant must be established.
+3. **Utility:** The accuracy values below are illustrative placeholders, not a reproduced benchmark.
+4. **Data locality:** Keeping source images local does not prevent leakage through gradients, metadata, logs, or model outputs.
 
 ---
 
@@ -644,17 +646,17 @@ def create_medical_fl_dashboard(matl_client):
 
 You've learned how to:
 
-✅ Set up HIPAA-compliant federated learning
-✅ Handle medical data with proper privacy protections
+✅ Understand an illustrative healthcare FL workflow and its unresolved privacy/compliance requirements
+✅ Identify privacy controls that require independent implementation and validation
 ✅ Deploy Byzantine-resistant training across hospitals
-✅ Monitor and audit FL systems for compliance
-✅ Achieve near-centralized performance without data sharing
+✅ Identify audit requirements; this tutorial does not certify compliance
+✅ Understand utility and privacy trade-offs; no benchmark result is established by this tutorial
 
 **MATL enables medical AI collaboration while maintaining patient privacy and data security.**
 
 ---
 
-**Ready to deploy in production?** Contact us at tristan.stoltz@evolvingresonantcocreationism.com for enterprise support.
+**Before any real deployment:** Contact us at tristan.stoltz@evolvingresonantcocreationism.com for enterprise support.
 
 ---
 

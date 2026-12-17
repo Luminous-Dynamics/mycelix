@@ -3,23 +3,23 @@
 // Commercial licensing: see COMMERCIAL_LICENSE.md at repository root
 //! Unified pipeline integration with mycelix-fl for decentralized aggregation.
 
-use hdk::prelude::*;
 use federated_learning_integrity::*;
+use hdk::prelude::*;
 
+use mycelix_fl::fl_core::{
+    AdaptiveDefenseConfig, AdaptiveDefenseManager, ReplayDetector, ReplayDetectorConfig,
+};
+use mycelix_fl::holochain::{
+    DetectionSummary as FlDetectionSummary, ZomeAggregationCommitment, to_zome_commitment,
+};
 use mycelix_fl::pipeline::{DecentralizedPipeline, PipelineConfig};
 use mycelix_fl::types::{CompressedGradient, GradientMetadata as FlGradientMetadata};
-use mycelix_fl::holochain::{
-    ZomeAggregationCommitment, ZomeAggregationReveal, DetectionSummary as FlDetectionSummary,
-    to_zome_commitment,
-};
-use mycelix_fl::fl_core::{ShapleyCalculator, ShapleyConfig, ReplayDetector, ReplayDetectorConfig,
-    AdaptiveDefenseManager, AdaptiveDefenseConfig};
 use mycelix_sdk::hyperfeel::HV16_BYTES;
 
-use crate::signals::Signal;
 use super::ensure_path;
-use crate::hyperfeel::get_round_hypervectors;
 use crate::consensus::get_active_validators_internal;
+use crate::hyperfeel::get_round_hypervectors;
+use crate::signals::Signal;
 
 /// Convert HV16 binary bytes to bipolar f32: bit=1 → +1.0, bit=0 → -1.0
 ///
@@ -67,21 +67,6 @@ pub(crate) fn bridge_commitment_to_entry(zc: &ZomeAggregationCommitment) -> Aggr
         excluded_count: zc.excluded_count,
         committed_at: zc.committed_at,
         aggregator_trust_score: zc.aggregator_trust_score,
-    }
-}
-
-/// Convert a mycelix-fl ZomeAggregationReveal to an integrity entry
-pub(crate) fn bridge_reveal_to_entry(zr: &ZomeAggregationReveal) -> AggregationReveal {
-    AggregationReveal {
-        round: zr.round,
-        aggregator: zr.aggregator.clone(),
-        result_data: zr.result_data.clone(),
-        result_hash: zr.result_hash.clone(),
-        detection_summary_json: serde_json::to_string(&zr.detection_summary)
-            .unwrap_or_default(),
-        shapley_values_json: serde_json::to_string(&zr.shapley_values)
-            .unwrap_or_default(),
-        revealed_at: zr.revealed_at,
     }
 }
 
@@ -411,117 +396,16 @@ pub fn run_and_commit(round: u32) -> ExternResult<ActionHash> {
     Ok(action_hash)
 }
 
-/// Convenience: reveal aggregation using stored pipeline result
+/// Public aggregate release is disabled until an independent release gate exists.
 ///
-/// Takes the pipeline result from run_validator_pipeline() and submits
-/// it as a reveal entry. Uses mycelix-fl bridge types for conversion.
+/// Do not publish raw aggregate bytes or per-participant Shapley values to the
+/// public DHT based only on a commitment hash. Use the secure-aggregation data
+/// plane and a qualified AggregateReleaseReceipt.
 #[hdk_extern]
-pub fn run_and_reveal(round: u32) -> ExternResult<ActionHash> {
-    let pipeline_result = run_validator_pipeline(round)?;
-    let agent = agent_info()?.agent_initial_pubkey;
-    let now = sys_time()?.0 as i64 / 1_000_000;
-
-    // Compute real Shapley values from pipeline participants
-    let shapley_values = compute_reveal_shapley_values(
-        round,
-        &pipeline_result.excluded_participants,
-    );
-
-    // Build the reveal using bridge type
-    let zome_reveal = ZomeAggregationReveal {
-        round: round as u64,
-        aggregator: agent.to_string(),
-        result_data: pipeline_result.aggregated_hv,
-        result_hash: pipeline_result.commitment_hash,
-        detection_summary: pipeline_result.detection_summary,
-        shapley_values,
-        revealed_at: now,
-    };
-
-    // Convert bridge type to integrity entry and create
-    let reveal = bridge_reveal_to_entry(&zome_reveal);
-    let action_hash = create_entry(&EntryTypes::AggregationReveal(reveal))?;
-
-    // Link to round
-    let round_path = Path::from(format!("rounds/{}/reveals", round));
-    let round_hash = ensure_path(round_path, LinkTypes::RoundToReveals)?;
-    create_link(
-        round_hash,
-        action_hash.clone(),
-        LinkTypes::RoundToReveals,
-        vec![],
-    )?;
-
-    Ok(action_hash)
-}
-
-/// Compute Shapley values for the reveal phase using HV16 hypervector data.
-///
-/// Fetches round hypervectors and runs ShapleyCalculator (MonteCarlo, 100 samples)
-/// for n <= 20 valid participants. Falls back to equal shares for larger groups.
-/// Excluded participants receive 0.0.
-fn compute_reveal_shapley_values(
-    round: u32,
-    excluded_participants: &[String],
-) -> Vec<(String, f32)> {
-    let excluded_set: std::collections::HashSet<&str> = excluded_participants.iter()
-        .map(|s| s.as_str()).collect();
-
-    let Ok(hypervectors) = crate::hyperfeel::get_round_hypervectors(round) else {
-        // Can't fetch HVs — return zeros for excluded only
-        return excluded_participants.iter()
-            .map(|id| (id.clone(), 0.0_f32))
-            .collect();
-    };
-
-    let valid_hvs: Vec<_> = hypervectors.iter()
-        .filter(|(id, _)| !excluded_set.contains(id.as_str()))
-        .collect();
-
-    if valid_hvs.is_empty() || valid_hvs.len() > 20 {
-        // Fallback: equal share for valid, 0 for excluded
-        let equal_share = if valid_hvs.is_empty() { 0.0 } else { 1.0 / valid_hvs.len() as f32 };
-        let mut values: Vec<(String, f32)> = valid_hvs.iter()
-            .map(|(id, _)| (id.clone(), equal_share))
-            .collect();
-        for id in excluded_participants {
-            values.push((id.clone(), 0.0));
-        }
-        return values;
-    }
-
-    // Build gradient map from HV16 bipolar data
-    let mut gradient_map: std::collections::HashMap<String, Vec<f32>> =
-        std::collections::HashMap::new();
-    for (node_id, hv_bytes) in &valid_hvs {
-        gradient_map.insert((*node_id).clone(), hv16_to_bipolar(hv_bytes));
-    }
-
-    // Compute aggregated reference (mean of all valid HVs)
-    let dim = gradient_map.values().next().map_or(0, |v| v.len());
-    let mut aggregated = vec![0.0f32; dim];
-    let count = gradient_map.len() as f32;
-    for vals in gradient_map.values() {
-        for (i, v) in vals.iter().enumerate() {
-            if i < dim {
-                aggregated[i] += v / count;
-            }
-        }
-    }
-
-    let config = ShapleyConfig::monte_carlo(100).with_normalization();
-    let mut calculator = ShapleyCalculator::new(config);
-    let result = calculator.calculate_values(&gradient_map, &aggregated);
-
-    let mut values: Vec<(String, f32)> = result.values.iter()
-        .map(|(id, sv)| (id.clone(), *sv))
-        .collect();
-    for id in excluded_participants {
-        if !values.iter().any(|(vid, _)| vid == id) {
-            values.push((id.clone(), 0.0));
-        }
-    }
-    values
+pub fn run_and_reveal(_round: u32) -> ExternResult<ActionHash> {
+    Err(wasm_error!(WasmErrorInner::Guest(
+        "Public aggregation release is disabled pending secure-aggregation transcript, cohort privacy, independent evaluation, and output authorization receipts.".to_string()
+    )))
 }
 
 /// Compute similarity between two hypervectors

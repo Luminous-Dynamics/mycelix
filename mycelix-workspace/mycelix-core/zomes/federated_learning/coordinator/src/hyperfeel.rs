@@ -1,24 +1,25 @@
 // Copyright (C) 2024-2026 Tristan Stoltz / Luminous Dynamics
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Commercial licensing: see COMMERCIAL_LICENSE.md at repository root
-//! HyperFeel compressed gradient submission with Merkle commitment proofs.
+//! Legacy HyperFeel gradient submission boundary.
+//! Submission is fail-closed pending real proof verification and secure aggregation.
 
-use hdk::prelude::*;
 use federated_learning_integrity::*;
+use hdk::prelude::*;
 
 use sha2::Digest;
 
 use mycelix_sdk::hyperfeel::HV16_BYTES;
 use mycelix_sdk::matl::ProofOfGradientQuality;
 
-use crate::config::*;
+use super::ensure_path;
 use crate::auth::*;
-use crate::signals::Signal;
+use crate::config::*;
 use crate::detection::*;
 use crate::pipeline::get_or_create_reputation;
-use super::ensure_path;
+use crate::signals::Signal;
 
-/// Input for submitting a compressed gradient with zkSTARK proof
+/// Legacy input shape. This endpoint rejects submissions until real proof verification and secure aggregation are integrated.
 #[derive(Serialize, Deserialize, Debug)]
 pub struct SubmitCompressedGradientInput {
     /// Node identifier
@@ -27,7 +28,7 @@ pub struct SubmitCompressedGradientInput {
     pub round: u32,
     /// HyperFeel compressed hypervector (2KB)
     pub hypervector: Vec<u8>,
-    /// zkSTARK proof bytes
+    /// Untrusted legacy proof envelope; not a zkSTARK receipt.
     pub proof_bytes: Vec<u8>,
     /// Original gradient size (for verification)
     pub original_size: usize,
@@ -51,7 +52,7 @@ pub struct SubmitCompressedGradientInput {
 pub struct CompressedGradientResult {
     /// Action hash of stored gradient
     pub action_hash: ActionHash,
-    /// Whether zkSTARK proof was verified
+    /// Always false while this legacy endpoint is disabled.
     pub proof_verified: bool,
     /// Computed trust score
     pub trust_score: f32,
@@ -59,15 +60,15 @@ pub struct CompressedGradientResult {
     pub compression_ratio: f32,
 }
 
-/// Submit a HyperFeel-compressed gradient with Merkle commitment proof
+/// Legacy HyperFeel-compressed gradient submission (disabled fail-closed).
 ///
-/// This enhanced submission provides:
-/// 1. 2000x bandwidth reduction via HyperFeel encoding
-/// 2. Cryptographic proof of computation via Merkle commitment + HMAC binding
-/// 3. Automatic trust scoring via PoGQ
-/// 4. Byzantine detection with REJECTION of malicious gradients
+/// This path does not currently provide a valid zkSTARK proof or secure-aggregation
+/// confidentiality. It is retained for API compatibility and rejects before storing
+/// participant updates in the public DHT.
 #[hdk_extern]
-pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> ExternResult<CompressedGradientResult> {
+pub fn submit_compressed_gradient(
+    input: SubmitCompressedGradientInput,
+) -> ExternResult<CompressedGradientResult> {
     // F-01: Validate node_id
     validate_node_id(&input.node_id)?;
 
@@ -88,12 +89,14 @@ pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> Exter
 
     // Validate hypervector size
     if input.hypervector.len() != HV16_BYTES {
-        return Err(wasm_error!(WasmErrorInner::Guest(
-            format!("Invalid hypervector size: expected {} bytes, got {}", HV16_BYTES, input.hypervector.len())
-        )));
+        return Err(wasm_error!(WasmErrorInner::Guest(format!(
+            "Invalid hypervector size: expected {} bytes, got {}",
+            HV16_BYTES,
+            input.hypervector.len()
+        ))));
     }
 
-    // Verify gradient commitment proof (Merkle root + HMAC binding)
+    // Fail closed: the legacy envelope is not cryptographic proof verification.
     let proof_verified = verify_gradient_commitment(
         &input.proof_bytes,
         &input.node_id,
@@ -103,8 +106,7 @@ pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> Exter
 
     if !proof_verified {
         return Err(wasm_error!(WasmErrorInner::Guest(
-            "Gradient commitment proof verification failed. Proof must contain valid \
-             Merkle root + HMAC binding. Enable 'zkstark' feature for proof verification.".to_string()
+            "Gradient proof verification is unavailable. The legacy Merkle/SHA-256 envelope is not a zkSTARK proof and is forgeable; submissions are rejected until a pinned receipt verifier is integrated and binds the proof to the exact submitted update.".to_string()
         )));
     }
 
@@ -149,12 +151,10 @@ pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> Exter
         )?;
 
         // REJECT: Do not store the gradient
-        return Err(wasm_error!(WasmErrorInner::Guest(
-            format!(
-                "Byzantine gradient detected and rejected: node={}, round={}, confidence={:.2}, proof_valid={}",
-                input.node_id, input.round, combined_confidence, proof_verified
-            )
-        )));
+        return Err(wasm_error!(WasmErrorInner::Guest(format!(
+            "Byzantine gradient detected and rejected: node={}, round={}, confidence={:.2}, proof_valid={}",
+            input.node_id, input.round, combined_confidence, proof_verified
+        ))));
     }
 
     // ==========================================================================
@@ -165,8 +165,8 @@ pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> Exter
     let pogq_ts = sys_time()?.0 as u64 / 1_000_000;
     let pogq = ProofOfGradientQuality::with_timestamp(
         input.quality_score as f64,
-        0.9,  // Default consistency (would come from temporal tracking)
-        0.1,  // Default entropy
+        0.9, // Default consistency (would come from temporal tracking)
+        0.1, // Default entropy
         pogq_ts,
     );
     let reputation = get_or_create_reputation(&input.node_id)?;
@@ -234,125 +234,59 @@ pub fn submit_compressed_gradient(input: SubmitCompressedGradientInput) -> Exter
     })
 }
 
-/// Verify gradient commitment proof using Merkle root + HMAC binding.
+/// Verify a gradient proof.
 ///
-/// Replaces the previous zkSTARK stub with a real cryptographic verification
-/// scheme that uses only SHA-256 (zero additional WASM binary overhead).
+/// SECURITY: This Holochain zome does not currently link a cryptographic RISC Zero
+/// receipt verifier or pin the guest Image ID. The previous "Merkle + HMAC" envelope
+/// was not an HMAC (it was an unkeyed SHA-256 digest), did not bind the leaf to the
+/// submitted HyperFeel bytes, and could be forged with a zero-length Merkle path.
 ///
-/// proof_bytes layout:
-///   [0..32]    - Merkle root (SHA-256 hash)
-///   [32..64]   - HMAC binding: SHA256(root || node_id || round_le || epochs_le)
-///   [64..96]   - Challenged leaf hash
-///   [96]       - Sibling path length (depth, max 32)
-///   [97..97+depth*32] - Sibling hashes for Merkle inclusion proof
+/// Fail closed until a verifier checks a real receipt against a pinned Image ID and
+/// the receipt journal binds at least the exact participant, round, model digest,
+/// update commitment, training configuration, and protocol version.
 ///
-/// Security properties:
-/// - HMAC binding prevents replay across rounds/nodes
-/// - Merkle inclusion proves the leaf is part of the committed computation
-/// - Canonical sibling ordering (sorted) avoids left/right ambiguity
-///
-/// C-03: Requires the `zkstark` feature flag. Without it, all proofs are
-/// rejected (fail-closed).
-#[cfg(feature = "zkstark")]
-pub(crate) fn verify_gradient_commitment(
-    proof_bytes: &[u8],
-    node_id: &str,
-    round: u32,
-    epochs: u32,
-) -> bool {
-    // Minimum: root(32) + hmac(32) + leaf(32) + depth(1) = 97 bytes
-    if proof_bytes.len() < 97 {
-        return false;
-    }
-
-    let root = &proof_bytes[0..32];
-    let claimed_hmac = &proof_bytes[32..64];
-    let leaf_hash = &proof_bytes[64..96];
-    let path_len = proof_bytes[96] as usize;
-
-    // Sanity: depth must be reasonable (max 32 for 2^32 leaves)
-    if path_len > 32 {
-        return false;
-    }
-
-    // Check we have enough bytes for the sibling path
-    let required_len = 97 + path_len * 32;
-    if proof_bytes.len() < required_len {
-        return false;
-    }
-
-    // 1. Verify HMAC binding: prevents proof replay across rounds/nodes
-    let mut binder = sha2::Sha256::new();
-    binder.update(root);
-    binder.update(node_id.as_bytes());
-    binder.update(&round.to_le_bytes());
-    binder.update(&epochs.to_le_bytes());
-    let expected_hmac = binder.finalize();
-    if expected_hmac.as_slice() != claimed_hmac {
-        return false;
-    }
-
-    // 2. Verify Merkle inclusion: walk from leaf to root
-    let siblings = &proof_bytes[97..required_len];
-    let mut current_hash = [0u8; 32];
-    current_hash.copy_from_slice(leaf_hash);
-
-    for i in 0..path_len {
-        let sibling = &siblings[i * 32..(i + 1) * 32];
-        let mut h = sha2::Sha256::new();
-        // Canonical ordering: smaller hash first to avoid left/right ambiguity
-        if current_hash.as_slice() <= sibling {
-            h.update(&current_hash);
-            h.update(sibling);
-        } else {
-            h.update(sibling);
-            h.update(&current_hash);
-        }
-        let result = h.finalize();
-        current_hash.copy_from_slice(&result);
-    }
-
-    // Root must match
-    current_hash.as_slice() == root
-}
-
-/// Verify gradient commitment proof - fail-closed default (no zkstark feature)
-///
-/// C-03: Gradient commitment verification requires the `zkstark` feature flag.
-/// Without the feature, ALL proof submissions are rejected (fail-closed).
-/// This prevents silently passing invalid proofs.
-#[cfg(not(feature = "zkstark"))]
+/// C-03: unconditional fail-closed proof boundary; no feature flag accepts legacy envelopes.
 pub(crate) fn verify_gradient_commitment(
     _proof_bytes: &[u8],
     _node_id: &str,
     _round: u32,
     _epochs: u32,
 ) -> bool {
-    // C-03: Proof verification requires the 'zkstark' feature flag.
-    // Fail-closed: reject all proofs when verification is not available.
     false
 }
 
-/// Store hypervector for later aggregation
+/// Holochain currently enforces a 1,000-byte maximum link tag.
+///
+/// HV16 is 2,048 bytes before the participant identifier is added, so it cannot
+/// fit in a link tag. More importantly, link tags are public DHT metadata: raw
+/// gradients must not be published there, even if a future representation fits.
+///
+/// This legacy plaintext path is deliberately disabled. The future data plane must
+/// use an explicitly authorized secure-aggregation transport and publish only a
+/// small, non-sensitive commitment/manifest to the DHT.
+const MAX_HOLOCHAIN_LINK_TAG_BYTES: usize = 1_000;
+
+fn hypervector_link_tag_size(node_id: &str, hypervector_size: usize) -> usize {
+    node_id
+        .as_bytes()
+        .len()
+        .saturating_add(1)
+        .saturating_add(hypervector_size)
+}
+
 pub(crate) fn store_hypervector(node_id: &str, round: u32, hypervector: &[u8]) -> ExternResult<()> {
-    // Store as link tag data for efficient retrieval
-    let hv_path = Path::from(format!("hypervectors.{}", round));
-    let hv_entry_hash = ensure_path(hv_path, LinkTypes::RoundToGradients)?;
+    let tag_size = hypervector_link_tag_size(node_id, hypervector.len());
+    if tag_size > MAX_HOLOCHAIN_LINK_TAG_BYTES {
+        return Err(wasm_error!(WasmErrorInner::Guest(format!(
+            "HyperFeel payload cannot be stored in a Holochain link tag: {} bytes exceeds the {}-byte limit",
+            tag_size, MAX_HOLOCHAIN_LINK_TAG_BYTES
+        ))));
+    }
 
-    // Encode node_id + hypervector as link tag
-    let mut tag_data = Vec::with_capacity(node_id.len() + 1 + hypervector.len());
-    tag_data.extend_from_slice(node_id.as_bytes());
-    tag_data.push(0); // Separator
-    tag_data.extend_from_slice(hypervector);
-
-    create_link(
-        hv_entry_hash.clone(),
-        hv_entry_hash, // Self-link for storage
-        LinkTypes::RoundToGradients,
-        tag_data,
-    )?;
-
-    Ok(())
+    Err(wasm_error!(WasmErrorInner::Guest(format!(
+        "Plaintext HyperFeel publication is disabled for round {}. Use an authorized secure-aggregation data plane and publish only a metadata commitment.",
+        round
+    ))))
 }
 
 /// Get all hypervectors for a round (for aggregation)
@@ -410,7 +344,13 @@ pub fn aggregate_round_hypervectors(round: u32) -> ExternResult<Vec<u8>> {
             let mask = 1u8 << (7 - bit_idx);
             let ones: usize = hypervectors
                 .iter()
-                .map(|(_, hv)| if hv.get(byte_idx).map_or(false, |&b| b & mask != 0) { 1 } else { 0 })
+                .map(|(_, hv)| {
+                    if hv.get(byte_idx).map_or(false, |&b| b & mask != 0) {
+                        1
+                    } else {
+                        0
+                    }
+                })
                 .sum();
 
             if ones > threshold {
@@ -442,7 +382,8 @@ pub fn get_agent_semantic_resonance(round: u32) -> ExternResult<f64> {
     }
 
     // Find the agent's HV
-    let agent_hv = all_hvs.iter()
+    let agent_hv = all_hvs
+        .iter()
         .find(|(id, _)| id == &agent_id)
         .map(|(_, hv)| hv.clone());
 
@@ -456,7 +397,8 @@ pub fn get_agent_semantic_resonance(round: u32) -> ExternResult<f64> {
 
     // Hamming similarity: matching bits / total bits
     let total_bits = (HV16_BYTES * 8) as f64;
-    let matching_bits: u32 = agent_hv.iter()
+    let matching_bits: u32 = agent_hv
+        .iter()
         .zip(community_hv.iter())
         .map(|(a, b)| (!(a ^ b)).count_ones())
         .sum();
@@ -466,4 +408,49 @@ pub fn get_agent_semantic_resonance(round: u32) -> ExternResult<f64> {
     // Map from [0.5, 1.0] range to [0.0, 1.0] (random = 0.5 → 0.0 score)
     let normalized = ((similarity - 0.5) * 2.0).clamp(0.0, 1.0);
     Ok(normalized)
+}
+
+#[cfg(test)]
+mod fl_security_regression_tests {
+    use super::*;
+    use sha2::{Digest, Sha256};
+
+    /// Reconstructs a proof accepted by the former feature-gated verifier:
+    /// root == leaf, an empty Merkle path, and the public unkeyed SHA-256 binding.
+    #[test]
+    fn rejects_forgeable_legacy_merkle_envelope() {
+        let node_id = "uhCAk-regression-participant";
+        let round = 7u32;
+        let epochs = 3u32;
+        let root = [0x42u8; 32];
+
+        let mut binder = Sha256::new();
+        binder.update(root);
+        binder.update(node_id.as_bytes());
+        binder.update(round.to_le_bytes());
+        binder.update(epochs.to_le_bytes());
+        let public_binding = binder.finalize();
+
+        let mut proof = Vec::with_capacity(97);
+        proof.extend_from_slice(&root);
+        proof.extend_from_slice(&public_binding);
+        proof.extend_from_slice(&root);
+        proof.push(0);
+
+        assert!(!verify_gradient_commitment(&proof, node_id, round, epochs));
+    }
+
+    #[test]
+    fn hv16_payload_cannot_fit_in_a_holochain_link_tag() {
+        assert_eq!(HV16_BYTES, 2_048);
+        let node_id = "uhCAk-regression-participant";
+        let tag_size = hypervector_link_tag_size(node_id, HV16_BYTES);
+        assert!(tag_size > MAX_HOLOCHAIN_LINK_TAG_BYTES);
+    }
+
+    #[test]
+    fn malformed_or_empty_proofs_fail_closed() {
+        assert!(!verify_gradient_commitment(&[], "participant", 1, 1));
+        assert!(!verify_gradient_commitment(&[0u8; 96], "participant", 1, 1));
+    }
 }

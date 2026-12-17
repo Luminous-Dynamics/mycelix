@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Federated Learning (FL) Zome implements Byzantine-resistant federated machine learning on Holochain 0.6. It integrates with the Mycelix SDK for Proof of Gradient Quality (PoGQ), hierarchical Byzantine detection, cartel detection, and HyperFeel gradient compression with zkSTARK proofs.
+The Federated Learning (FL) Zome provides research-stage Byzantine-resistant federated-learning coordination on Holochain 0.6. It integrates with Mycelix FL primitives for PoGQ, hierarchical detection, and HyperFeel encoding. Important security boundary: the legacy compressed-gradient and proof-backed submission paths are disabled fail-closed until a real receipt verifier and an authorized secure-aggregation data plane are integrated.
 
 ## Purpose
 
@@ -10,8 +10,8 @@ The Federated Learning (FL) Zome implements Byzantine-resistant federated machin
 - **Gradient Submission**: Submit and retrieve model gradients for training rounds
 - **Reputation Management**: Track node reputation with Bayesian smoothing
 - **Coordinator Bootstrap**: Secure multi-signature coordinator authority (SEC-002)
-- **Compressed Gradients**: 2000x bandwidth reduction via HyperFeel encoding
-- **Cryptographic Proofs**: zkSTARK verification of honest computation
+- **Compressed Gradients**: research-stage HyperFeel encoding; bandwidth and semantic-preservation claims require matched benchmarks
+- **Cryptographic Proofs**: legacy proof submission is disabled; record presence and the former Merkle/SHA-256 envelope do not constitute cryptographic verification
 
 ---
 
@@ -263,7 +263,7 @@ pub struct PoGQResult {
 
 #### submit_compressed_gradient
 
-Submit a HyperFeel-compressed gradient with zkSTARK proof.
+Legacy endpoint (disabled): HyperFeel-compressed gradient submission.
 
 ```rust
 #[hdk_extern]
@@ -276,7 +276,7 @@ pub struct SubmitCompressedGradientInput {
     pub node_id: String,
     pub round: u32,
     pub hypervector: Vec<u8>,     // 2KB HyperFeel vector
-    pub proof_bytes: Vec<u8>,     // zkSTARK proof
+    pub proof_bytes: Vec<u8>,     // legacy proof envelope; endpoint is disabled
     pub original_size: usize,     // Original gradient size
     pub quality_score: f32,
     pub epochs: u32,
@@ -291,16 +291,17 @@ pub struct SubmitCompressedGradientInput {
 ```rust
 pub struct CompressedGradientResult {
     pub action_hash: ActionHash,
-    pub proof_verified: bool,
+    pub proof_verified: bool, // always false while endpoint is disabled
     pub trust_score: f32,
     pub compression_ratio: f32,
 }
 ```
 
-**Benefits:**
-- 2000x bandwidth reduction via HyperFeel encoding
-- Cryptographic proof of honest computation
-- Automatic trust scoring
+**Security status:** DISABLED (fail-closed).
+
+The former implementation attempted to place a 2,048-byte HV16 payload plus a participant identifier in a Holochain link tag, exceeding Holochain's 1,000-byte link-tag limit. Link tags are public DHT metadata. Do not treat HyperFeel compression as encryption or this endpoint as privacy-preserving. Re-enable only after the payload is carried by an authorized secure-aggregation transport and the DHT stores only a non-sensitive manifest/commitment.
+
+The previous Merkle/SHA-256 proof envelope was forgeable and was not a zkSTARK proof. A real RISC Zero receipt verifier must check a pinned Image ID and bind the public journal to the exact update, model, participant, round, and training configuration.
 
 ---
 
@@ -794,3 +795,8 @@ pub enum Signal {
 - [Agents Zome API](./AGENTS_ZOME_API.md) - Basic agent registration
 - [Bridge Zome API](./BRIDGE_ZOME_API.md) - Cross-hApp communication
 - [MATL Specification](../MATL_SPECIFICATION.md) - Multi-Agent Trust Layer details
+
+
+## Public aggregation release security boundary
+
+The legacy `reveal_aggregation` and `run_and_reveal` paths are disabled fail-closed. They previously wrote full aggregate result bytes and per-participant Shapley values into public DHT entries. A commitment hash is not a privacy or release-authorization receipt. Re-enable public release only after the secure-aggregation transcript, minimum cohort, privacy accountant, independent applicability evaluation, and output authorization are verified by an `AggregateReleaseReceipt`.
