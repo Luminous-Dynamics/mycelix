@@ -30,6 +30,10 @@ Only Python's standard library is required for local use. The dedicated GitHub A
 
 AURELIA does not introduce a parallel claim store. See docs/CANONICAL_EVENT_INTEGRATION.md for how public protocol, SAP, registry, publication, and dataset artifacts map to the existing signed scientific-event model.
 
+## Psychedelic domain profile
+
+See docs/PSYCHEDELIC_TRIAL_DOMAIN_PROFILE.md for mechanism-aware intervention identity, subjective-state measurement boundaries, setting/context, masking, estimands, safety, function, transportability, and domain-specific benchmark dimensions. This is a proposed annotation profile, not a validated clinical instrument or regulatory checklist.
+
 ## Safety and scope
 
 This programme is focused on evidence integrity, measurement science, causal interpretation, safety reporting, and implementation research. It does not provide instructions for synthesis, extraction, cultivation for psychoactive potency, dosing, or unsupervised administration of controlled substances. Any human or controlled-material research requires qualified partners and applicable approvals.
