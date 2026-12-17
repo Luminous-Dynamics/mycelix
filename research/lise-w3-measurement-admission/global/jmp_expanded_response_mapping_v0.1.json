@@ -1,0 +1,199 @@
+{
+  "profile_id": "JMP-EXPANDED-DRINKING-WATER-RESPONSE-MAPPING-v0.1",
+  "status": "research_normalization_of_JMP_2018_expanded_questions_not_official_jmp_software",
+  "source": {
+    "title": "WHO/UNICEF JMP Core Questions on Drinking Water, Sanitation and Hygiene for Household Surveys: 2018 update",
+    "url": "https://data.unicef.org/wp-content/uploads/2020/04/JMP-2018-core-questions-for-household-surveys-1.pdf",
+    "printed_pages": [
+      17,
+      18
+    ],
+    "module": "EXPANDED_QUESTIONS_FOR_DRINKING_WATER"
+  },
+  "xw5_scale": "FREQUENCY_5_LEVEL",
+  "storage_reference_period": "MONTH",
+  "questions": {
+    "XW5": {
+      "source_question": "W1_OR_W2_IF_PACKAGED_MAIN_SOURCE",
+      "response_categories": [
+        {
+          "code": "1",
+          "normalized": "ALWAYS_AVAILABLE"
+        },
+        {
+          "code": "2",
+          "normalized": "MOST_OF_TIME"
+        },
+        {
+          "code": "3",
+          "normalized": "SOME_OF_TIME"
+        },
+        {
+          "code": "4",
+          "normalized": "RARELY"
+        },
+        {
+          "code": "8",
+          "normalized": "DONT_KNOW"
+        }
+      ],
+      "alternative_scale": {
+        "scale_id": "BINARY",
+        "categories": [
+          "ALWAYS_AVAILABLE",
+          "NOT_ALWAYS_AVAILABLE",
+          "DONT_KNOW"
+        ],
+        "note": "JMP notes response categories may also be binary (yes/no/don't know). Use one instrument scale per survey round."
+      },
+      "non_equivalence": "XW5 is perceived availability frequency and is not core W5 sufficiency or interval uptime."
+    },
+    "XW6": {
+      "source_question": "FOLLOW_UP_TO_CORE_W5",
+      "eligible_when": "W5_YES_AT_LEAST_ONCE",
+      "select_one": true,
+      "response_categories": [
+        {
+          "code": "1",
+          "normalized": "SOURCE_UNAVAILABLE"
+        },
+        {
+          "code": "2",
+          "normalized": "TOO_EXPENSIVE"
+        },
+        {
+          "code": "3",
+          "normalized": "SOURCE_INACCESSIBLE"
+        },
+        {
+          "code": "6",
+          "normalized": "OTHER"
+        },
+        {
+          "code": null,
+          "normalized": "DONT_KNOW"
+        },
+        {
+          "code": null,
+          "normalized": "NOT_ASKED"
+        },
+        {
+          "code": null,
+          "normalized": "NO_RESPONSE"
+        }
+      ],
+      "non_equivalence": "Too expensive as a main reported barrier is not a complete household affordability measure."
+    },
+    "XW7": {
+      "source_question": "W1_MAIN_SOURCE",
+      "applicability": "SURVEY_INSTRUMENT_MAPPING_REQUIRED",
+      "typical_scope": "PIPED_SUPPLIES",
+      "response_categories": [
+        {
+          "code": "1",
+          "normalized": "HOURS_24"
+        },
+        {
+          "code": "2",
+          "normalized": "HOURS_18_24"
+        },
+        {
+          "code": "3",
+          "normalized": "HOURS_12_17"
+        },
+        {
+          "code": "4",
+          "normalized": "HOURS_6_11"
+        },
+        {
+          "code": "5",
+          "normalized": "HOURS_LT_6"
+        },
+        {
+          "code": "8",
+          "normalized": "DONT_KNOW"
+        },
+        {
+          "code": null,
+          "normalized": "NOT_ASKED"
+        },
+        {
+          "code": null,
+          "normalized": "NO_RESPONSE"
+        }
+      ],
+      "ordinal_not_exact_hours": true,
+      "national_categories_may_vary": true
+    },
+    "XW8": {
+      "source_question": "W1_OR_W2_IF_PACKAGED_MAIN_SOURCE",
+      "reference_period": "PAST_MONTH",
+      "value_type": "INTEGER_DAYS",
+      "minimum": 0,
+      "maximum": 31,
+      "dont_know_code": 98,
+      "response_categories": [
+        {
+          "code": 98,
+          "normalized": "DONT_KNOW"
+        },
+        {
+          "code": null,
+          "normalized": "NOT_ASKED"
+        },
+        {
+          "code": null,
+          "normalized": "NO_RESPONSE"
+        }
+      ],
+      "non_equivalence": "Reported unavailable days are not event-level outage records or exact hourly continuity."
+    },
+    "XW9": {
+      "source_question": "FOLLOW_UP_TO_AVAILABILITY",
+      "applicability": "SURVEY_INSTRUMENT_MAPPING_REQUIRED_FOR_INTERMITTENT_SUPPLY_CONTEXT",
+      "tank_presence": {
+        "yes": "YES",
+        "no": "NO",
+        "dont_know": "DONT_KNOW"
+      },
+      "capacity_litres": {
+        "minimum": 1,
+        "maximum": 9997,
+        "dont_know_code": 9998
+      },
+      "fill_count": {
+        "minimum": 0,
+        "maximum": 97,
+        "dont_know_code": 98
+      },
+      "fill_count_reference_period": [
+        "WEEK",
+        "MONTH"
+      ],
+      "storage_sufficiency": [
+        "YES_AT_LEAST_ONCE",
+        "NO",
+        "DONT_KNOW"
+      ],
+      "storage_sufficiency_reference_period": [
+        "WEEK",
+        "MONTH"
+      ],
+      "rules": [
+        "A no-tank response makes tank capacity, fill count and tank-storage sufficiency not applicable.",
+        "Tank capacity, fill count and storage sufficiency are distinct variables.",
+        "The selected week/month interval must be fixed for the survey round and bound to this profile.",
+        "The evaluator does not infer tank ownership or sufficiency from household size, wealth or source type."
+      ]
+    }
+  },
+  "design_rules": [
+    "XW5 and core W5 must never be silently substituted.",
+    "XW6 is a single main reason and only follows an eligible core W5 yes response.",
+    "XW7 applicability must be explicitly mapped by the survey instrument and locally validated; do not infer from an unreviewed source code.",
+    "XW8 remains a reported integer day count; do not convert it to an uptime fraction.",
+    "XW9 applicability is a survey-instrument decision for contexts where storage questions are used.",
+    "NOT_APPLICABLE, NOT_ASKED, DONT_KNOW and NO_RESPONSE remain separate states.",
+    "The W1/W2 source used for the question must be preserved; if packaged water is the main drinking-water source, the applicable secondary source question is W2."
+  ]
+}

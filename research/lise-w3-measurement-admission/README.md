@@ -36,6 +36,19 @@ The W5 input contract and example are at `global/schemas/jmp_w5_household_suffic
 
 See [JMP W5 evaluator method](../../docs/research/JMP_W5_HOUSEHOLD_SUFFICIENCY_EVALUATOR_v0.1.md).
 
+## JMP expanded household drinking-water questions XW5–XW9
+
+`src/global_household_expanded.py` summarizes the 2018 JMP expanded questions separately:
+- XW5 categorical perceived availability frequency (five-level or binary profile);
+- XW6 single main reason for insufficiency, only after core W5 = YES_AT_LEAST_ONCE;
+- XW7 ordinal piped-supply hours band, only with a survey-mapped applicable population;
+- XW8 reported days unavailable in the past month, with code 98 as don't know and conservative missing-data bounds;
+- XW9 large tank presence/capacity/fill frequency/storage sufficiency, with WEEK or MONTH fixed at survey-round level and explicit applicability for intermittent-supply survey contexts.
+
+Each question has a separate eligible denominator and unknown-state treatment. W5, XW5, XW7, XW8, network uptime and interval telemetry are not interchangeable. XW6 "too expensive" alone does not establish affordability. The expanded method does not calculate design-based variance or SDG 6.1.1.
+
+The input schema/example are at `global/schemas/jmp_expanded_household_water_input_v0.1.schema.json` and `global/examples/jmp_expanded_household_water_input_example_v0.1.json`; the mapping profile is `global/jmp_expanded_response_mapping_v0.1.json`. See [XW5–XW9 method specification](../../docs/research/JMP_EXPANDED_XW5_XW9_EVALUATOR_v0.1.md).
+
 ## Obligation registry v0.3
 
 `obligations/sa_water_obligations_v0.3.json` contains 50 separate obligation records spanning Regulations 2–5, 16–17 and 27. The exact profile version and SHA-256 digest, stable obligation ID, metric code, unit and scope level are bound in each measurement package. Stale profile IDs, digest mutations, unknown obligations, mismatched metric/unit and invalid spatial aggregation are blocked.

@@ -1,0 +1,85 @@
+{
+  "expected_households": [
+    {
+      "household_id": "hh-101",
+      "source_classification": "IMPROVED",
+      "availability_source_question": "W1",
+      "availability_source_code": "11",
+      "xw7_applicability": "APPLICABLE",
+      "xw9_applicability": "APPLICABLE",
+      "household_weight": 1,
+      "de_jure_household_size": 4
+    },
+    {
+      "household_id": "hh-102",
+      "source_classification": "IMPROVED",
+      "availability_source_question": "W1",
+      "availability_source_code": "14",
+      "xw7_applicability": "NOT_APPLICABLE",
+      "xw9_applicability": "NOT_APPLICABLE",
+      "household_weight": 2,
+      "de_jure_household_size": 3
+    },
+    {
+      "household_id": "hh-103",
+      "source_classification": "SURFACE_WATER",
+      "availability_source_question": "W1",
+      "availability_source_code": "91",
+      "xw7_applicability": "NOT_APPLICABLE",
+      "xw9_applicability": "NOT_APPLICABLE",
+      "household_weight": 1,
+      "de_jure_household_size": 5
+    }
+  ],
+  "responses": [
+    {
+      "response_id": "r-101",
+      "household_id": "hh-101",
+      "survey_round_id": "DEMO-XW-2026-A",
+      "interviewed_at": "2026-12-16T09:00:00Z",
+      "w5_response": "NO_ALWAYS_SUFFICIENT",
+      "xw5_availability": "ALWAYS_AVAILABLE",
+      "xw7_hours_band": "HOURS_24",
+      "xw8_days_unavailable": 0,
+      "xw9_has_large_tank": "YES",
+      "xw9_capacity_litres": 500,
+      "xw9_fill_count": 1,
+      "xw9_storage_insufficient": "NO"
+    },
+    {
+      "response_id": "r-102",
+      "household_id": "hh-102",
+      "survey_round_id": "DEMO-XW-2026-A",
+      "interviewed_at": "2026-12-16T10:00:00Z",
+      "w5_response": "YES_AT_LEAST_ONCE",
+      "xw5_availability": "MOST_OF_TIME",
+      "xw6_main_reason": "SOURCE_UNAVAILABLE",
+      "xw8_days_unavailable": 3
+    },
+    {
+      "response_id": "r-103",
+      "household_id": "hh-103",
+      "survey_round_id": "DEMO-XW-2026-A",
+      "interviewed_at": "2026-12-16T11:00:00Z",
+      "w5_response": "YES_AT_LEAST_ONCE",
+      "xw5_availability": "RARELY",
+      "xw6_main_reason": "TOO_EXPENSIVE",
+      "xw8_days_unavailable": 7
+    }
+  ],
+  "survey_round_id": "DEMO-XW-2026-A",
+  "weight_basis": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
+  "source_classification_binding": {
+    "profile_id": "JMP-2018-DRINKING-WATER-SOURCE-CROSSWALK-v0.1",
+    "profile_sha256": "0122b254c6a2d70384f56a8a70ee4b9b9fda71bf66a5f09a7d6ade4a77c53b23"
+  },
+  "response_mapping_binding": {
+    "profile_id": "JMP-EXPANDED-DRINKING-WATER-RESPONSE-MAPPING-v0.1",
+    "profile_sha256": "92e0e5c98b0ced874578e2b664174048627cc58b7f6605939a64c315bddfcddd",
+    "xw5_scale": "FREQUENCY_5_LEVEL",
+    "storage_reference_period": "MONTH"
+  },
+  "storage_reference_period": "MONTH",
+  "assessment_cutoff": "2026-12-17T00:00:00Z",
+  "roster_complete": true
+}

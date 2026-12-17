@@ -63,7 +63,13 @@
         "w5_known_response_coverage",
         "w5_conservative_sufficient_share_lower_upper_bounds",
         "survey_weight_basis_and_household_size_mapping",
-        "kish_effective_sample_size_descriptive_only"
+        "kish_effective_sample_size_descriptive_only",
+        "xw5_perceived_availability_frequency_distribution",
+        "xw6_reported_main_barrier_distribution",
+        "xw7_piped_supply_hours_band_distribution",
+        "xw8_reported_unavailable_days_weighted_bounds",
+        "xw9_large_tank_prevalence_capacity_fill_and_storage_sufficiency",
+        "expanded_survey_question_specific_population_coverage"
       ],
       "hard_negatives": [
         "improved_source_claimed_safely_managed_without_availability",
@@ -75,7 +81,19 @@
         "dont_know_not_asked_refused_or_missing_response_dropped_from_denominator",
         "w5_yes_at_least_once_converted_to_unavailable_day_fraction",
         "kish_effective_sample_size_presented_as_design_based_variance",
-        "w5_household_metric_promoted_to_complete_safely_managed_sdg_6_1_1"
+        "w5_household_metric_promoted_to_complete_safely_managed_sdg_6_1_1",
+        "xw5_frequency_replaced_by_core_w5_sufficiency_or_operational_uptime",
+        "xw6_reason_answered_when_core_w5_not_yes",
+        "xw6_select_multiple_reasons_when_select_one",
+        "xw6_too_expensive_promoted_to_affordability_measure",
+        "xw7_hours_band_applied_to_unmapped_or_non_applicable_service_population",
+        "xw7_ordinal_band_converted_to_exact_hour_value",
+        "xw8_dont_know_98_treated_as_98_days",
+        "xw8_reported_days_converted_to_event_level_outage_records",
+        "xw9_no_tank_followups_counted_as_zero_capacity_or_zero_fills",
+        "xw9_weekly_fills_pooled_with_monthly_fills",
+        "xw9_interruption_context_assumed_without_instrument_applicability",
+        "not_asked_not_applicable_dont_know_and_no_response_collapsed"
       ],
       "target_gates": [
         {
@@ -95,6 +113,18 @@
           "metric": "false_always_sufficient_on_unknown_or_missing",
           "target": 0,
           "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T4",
+          "metric": "expanded_question_skip_pattern_negative_rejection",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T5",
+          "metric": "expanded_question_unknown_state_silent_recoding",
+          "target": 0,
+          "status": "proposed_test_gate"
         }
       ],
       "holdouts": [
@@ -108,7 +138,12 @@
         "JMP-aligned_household_survey_or_census_of_sufficient_quantities_when_needed",
         "improved_source_on_premises_assessment",
         "water_quality_source_and_sampling_evidence",
-        "JMP_W5_household_reported_sufficiency_using_population_weights"
+        "JMP_W5_household_reported_sufficiency_using_population_weights",
+        "JMP_XW5_household_perceived_availability_frequency",
+        "JMP_XW6_single_main_reason_followup_to_core_W5",
+        "JMP_XW7_ordinal_average_hours_per_day_for_mapped_piped_supply_population",
+        "JMP_XW8_reported_days_unavailable_in_past_month",
+        "JMP_XW9_large_storage_tank_and_storage_sufficiency_module"
       ],
       "non_equivalence_rules": [
         "JMP household-reported availability is not an interval uptime percentage.",
@@ -116,7 +151,13 @@
         "W5 Yes/No/Don't know responses must not be converted into a continuous uptime percentage.",
         "Survey-weighted W5 sufficiency is not equivalent to scheduled telemetry availability or network supply hours.",
         "Kish effective sample size is not a design-based variance or confidence interval.",
-        "W5 alone is not the complete SDG 6.1.1 safely-managed drinking-water estimate."
+        "W5 alone is not the complete SDG 6.1.1 safely-managed drinking-water estimate.",
+        "XW5 categorical availability frequency is not core W5 sufficient-quantities response or telemetry uptime.",
+        "XW6 main reason is select-one and too-expensive does not constitute a complete affordability measure.",
+        "XW7 interval bands are ordinal categories, not exact numeric hour values; applicability is survey-instrument-specific.",
+        "XW8 is a reported day count and must not be converted into event-level outage logs or hourly uptime.",
+        "XW9 tank capacity, fill count and storage sufficiency are separate; the week/month reference period is part of the survey profile.",
+        "NOT_APPLICABLE, NOT_ASKED, DONT_KNOW and NO_RESPONSE must never be collapsed."
       ]
     },
     {
