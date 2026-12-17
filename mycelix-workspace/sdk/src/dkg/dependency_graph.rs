@@ -323,6 +323,8 @@ pub enum TypedDependencyError {
     DanglingEdge,
     #[error("origin record references a missing or non-evidence node")]
     InvalidOriginNode,
+    #[error("multiple canonical origins resolve to the same evidence root node")]
+    DuplicateEvidenceRoot,
     #[error("duplicate canonical origin record")]
     DuplicateOriginRecord,
     #[error("dependency graph contains an origin absent from the OIRB supporting-origin set")]
@@ -600,6 +602,7 @@ pub fn assess_typed_dependencies(
         .map(String::as_str)
         .collect();
     let mut origin_records = BTreeMap::new();
+    let mut evidence_roots = BTreeSet::new();
     for record in &graph.origins {
         if !base_origin_ids.contains(record.canonical_origin_id.as_str()) {
             return Err(TypedDependencyError::UnexpectedOriginRecord);
@@ -609,6 +612,9 @@ pub fn assess_typed_dependencies(
             .ok_or(TypedDependencyError::InvalidOriginNode)?;
         if node.kind != DependencyNodeKind::EvidenceOrigin {
             return Err(TypedDependencyError::InvalidOriginNode);
+        }
+        if !evidence_roots.insert(record.evidence_node_id.as_str()) {
+            return Err(TypedDependencyError::DuplicateEvidenceRoot);
         }
         if record.canonical_origin_id.trim().is_empty()
             || origin_records
