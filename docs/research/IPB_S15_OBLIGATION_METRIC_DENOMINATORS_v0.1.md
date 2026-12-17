@@ -22,6 +22,10 @@ Freeze the expected household-connection roster, incident roster, sample-point r
 | Monthly water balance, cl.17(1)-(8) | Meter/source/day/supply-zone/reporting-month inventory | Required daily source/treatment and zone quantities traceable to instruments, methods and calibration | Unknown coverage and estimates stay explicit; do not invent a residual tolerance |
 | Quarterly reporting, cl.17(9) | Expected quarter × data-package roster | Complete submission with digest, timestamp and receipt | Missing receipt is unknown until delivery is reconciled |
 
+### Progressive water-efficiency KPI bands — clause 16(8)
+
+The machine-readable profile also includes four separate aggregate KPI targets from cl.16(8): NRW 20–30%; water losses 10–20%; ILI 2–4; and per-capita usage 120–180 L/capita/day. These are maintained as separate indicators with distinct denominators and methods. The profile does not implement them as a household-level pass/fail evaluator: each depends on complete IWA components, system/period comparability, ILI input data or qualified population estimates. Missing components remain indeterminate. Preserve physical/real losses, apparent/commercial losses, unbilled authorised use and NRW as distinct quantities.
+
 ## Evaluator claim boundary
 
 The reference implementation in the W3 harness implements only two generic building blocks: per-subject minimum thresholds (volume / flow) and elapsed-time cohort thresholds (leak repair / burst isolation). It retains missing, duplicate and unexpected records in the result and refuses a pass where the expected roster is incomplete or inconsistent.
