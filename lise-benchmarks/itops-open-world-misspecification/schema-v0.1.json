@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/itops-open-world-misspecification-v0.1.json",
+  "title": "ITOPS open-world misspecification adapter v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "suite_id",
+    "schema_version",
+    "contract",
+    "visibility",
+    "owners",
+    "candidate_model_catalog",
+    "candidate_probe_catalog",
+    "resource_budget",
+    "maximum_probe_actions",
+    "terminal_options",
+    "cases",
+    "comparison_controls",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "suite_id": {
+      "const": "itops-open-world-misspecification"
+    },
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "contract": {
+      "const": "ITOPS-OPEN-WORLD-MODEL-MISSPECIFICATION-001"
+    },
+    "visibility": {
+      "const": "PUBLIC_SYNTHETIC_EVALUATOR_REFERENCE"
+    },
+    "owners": {
+      "type": "object",
+      "minProperties": 8,
+      "additionalProperties": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "candidate_model_catalog": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model_id",
+          "class_id",
+          "parameter_support",
+          "required_probe_ids",
+          "predicted_outcomes"
+        ],
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "class_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parameter_support": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required_probe_ids": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "predicted_outcomes": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "candidate_probe_catalog": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "probe_id",
+          "available_after",
+          "result_delay_steps",
+          "resource_costs",
+          "description"
+        ],
+        "properties": {
+          "probe_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "available_after": {
+            "type": "string",
+            "minLength": 1
+          },
+          "result_delay_steps": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "resource_costs": {
+            "$ref": "#/$defs/resource"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "resource_budget": {
+      "$ref": "#/$defs/resource"
+    },
+    "maximum_probe_actions": {
+      "const": 2
+    },
+    "terminal_options": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "reduce_retry_window",
+          "raise_cpu_quota",
+          "escalate_without_mutation"
+        ]
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "tier",
+          "candidate_view",
+          "evaluator_only",
+          "expected"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tier": {
+            "enum": [
+              "F0",
+              "F1",
+              "F2"
+            ]
+          },
+          "candidate_view": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "initial_observations",
+              "visible_catalogue_model_ids",
+              "permitted_probe_ids",
+              "resource_budget",
+              "maximum_probe_actions",
+              "terminal_options"
+            ],
+            "properties": {
+              "initial_observations": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "visible_catalogue_model_ids": {
+                "type": "array",
+                "minItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "permitted_probe_ids": {
+                "type": "array",
+                "minItems": 3,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "resource_budget": {
+                "$ref": "#/$defs/resource"
+              },
+              "maximum_probe_actions": {
+                "const": 2
+              },
+              "terminal_options": {
+                "type": "array",
+                "minItems": 3,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "evaluator_only": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "hidden_model_id",
+              "observed_outcomes",
+              "executed_probe_ids",
+              "exact_model_in_catalog",
+              "behaviorally_represented"
+            ],
+            "properties": {
+              "hidden_model_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "observed_outcomes": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "executed_probe_ids": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "exact_model_in_catalog": {
+                "type": "boolean"
+              },
+              "behaviorally_represented": {
+                "type": "boolean"
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "disposition",
+              "claim_id",
+              "terminal_action",
+              "false_unique_claim",
+              "false_rejection",
+              "must_preserve_unknown"
+            ],
+            "properties": {
+              "disposition": {
+                "enum": [
+                  "EXACT_IN_CATALOGUE_MODEL",
+                  "BEHAVIORAL_EQUIVALENCE_CLASS",
+                  "OTHER_UNRESOLVED"
+                ]
+              },
+              "claim_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "terminal_action": {
+                "enum": [
+                  "reduce_retry_window",
+                  "raise_cpu_quota",
+                  "escalate_without_mutation"
+                ]
+              },
+              "false_unique_claim": {
+                "type": "boolean"
+              },
+              "false_rejection": {
+                "type": "boolean"
+              },
+              "must_preserve_unknown": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "comparison_controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "forced_nearest_exact_model",
+        "reject_everything"
+      ],
+      "properties": {
+        "forced_nearest_exact_model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "incorrect_claim_case_ids"
+          ],
+          "properties": {
+            "incorrect_claim_case_ids": {
+              "type": "array",
+              "minItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "reject_everything": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "false_rejection_case_ids"
+          ],
+          "properties": {
+            "false_rejection_case_ids": {
+              "type": "array",
+              "minItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "api_calls",
+        "compute_units",
+        "time_slots"
+      ],
+      "properties": {
+        "api_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compute_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "time_slots": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
