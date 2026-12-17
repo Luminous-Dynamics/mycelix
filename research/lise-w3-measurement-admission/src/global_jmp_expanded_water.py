@@ -262,6 +262,7 @@ def evaluate_jmp_expanded_household_water(
     survey_round_id: str,
     weight_basis: str,
     source_crosswalk_binding: dict[str, str],
+    expanded_question_mapping_binding: dict[str, str],
     assessment_cutoff: str,
     roster_complete: bool,
 ) -> dict[str, Any]:
@@ -287,6 +288,7 @@ def evaluate_jmp_expanded_household_water(
         "input_errors": [],
         "question_summaries": {},
         "source_crosswalk_binding": source_crosswalk_binding,
+        "expanded_question_mapping_binding": expanded_question_mapping_binding,
         "design_variance_status": "NOT_ESTIMATED",
         "confidence_intervals": None,
         "claim_ceiling": "JMP_EXPANDED_HOUSEHOLD_WATER_DESCRIPTIVE_SUMMARIES_ONLY",
@@ -297,15 +299,19 @@ def evaluate_jmp_expanded_household_water(
         result["input_errors"].append("unsupported weight_basis")
     if type(roster_complete) is not bool:
         result["input_errors"].append("roster_complete must be boolean")
-    if (
-        not isinstance(source_crosswalk_binding, dict)
-        or not isinstance(source_crosswalk_binding.get("profile_id"), str)
-        or not source_crosswalk_binding.get("profile_id")
-        or not isinstance(source_crosswalk_binding.get("profile_sha256"), str)
+    for binding, label in (
+        (source_crosswalk_binding, "source_crosswalk_binding"),
+        (expanded_question_mapping_binding, "expanded_question_mapping_binding"),
     ):
-        result["input_errors"].append("source_crosswalk_binding requires profile_id and profile_sha256")
-    elif len(source_crosswalk_binding["profile_sha256"]) != 64 or any(c not in "0123456789abcdef" for c in source_crosswalk_binding["profile_sha256"]):
-        result["input_errors"].append("source_crosswalk_binding.profile_sha256 must be lowercase SHA-256 hex")
+        if (
+            not isinstance(binding, dict)
+            or not isinstance(binding.get("profile_id"), str)
+            or not binding.get("profile_id")
+            or not isinstance(binding.get("profile_sha256"), str)
+        ):
+            result["input_errors"].append(f"{label} requires profile_id and profile_sha256")
+        elif len(binding["profile_sha256"]) != 64 or any(c not in "0123456789abcdef" for c in binding["profile_sha256"]):
+            result["input_errors"].append(f"{label}.profile_sha256 must be lowercase SHA-256 hex")
     try:
         cutoff = _parse_aware(assessment_cutoff)
     except Exception:
