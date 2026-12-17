@@ -70,6 +70,9 @@ def validate(trace):
         p=e.get("payload",{})
         if e.get("kind")=="consultation_recorded" and p.get("consent")!="not_inferred": errors.append("consultation_promoted_to_consent")
         if e.get("kind")=="provider_acknowledgement" and p.get("independence_claim") in {"independent","qualified_independent"}: errors.append("provider_ack_claims_independence")
+        if e.get("kind")=="sample_measurement_recorded":
+            try: datetime.fromisoformat(p["sample_time"].replace("Z","+00:00"))
+            except (KeyError,TypeError,ValueError): errors.append(f"invalid_sample_time:{e.get(chr(105)+chr(100))}")
     for name,frontier in trace.get("frontiers",{}).items():
         included={i for i,e in by_id.items() if e.get("owner_seq",0)<=frontier.get(e.get("owner_stream"),0)}
         for src,targets in edges.items():
@@ -100,7 +103,7 @@ def replay(trace,frontier=None):
     for e in kinds["agreement_activated"]:
         p=e["payload"]; required=set(p.get("required_parties",[])); digest=p.get("terms_digest")
         ok={a["payload"].get("party") for a in approvals if a["payload"].get("terms_digest")==digest and a["payload"].get("mandate_ref") in grants}
-        agreement="active_exact_terms_structurally_supported" if required and required.issubset(ok) else "not_all_exact_terms_approvals_supported"
+        agreement="activation_event_and_exact_terms_approvals_structurally_present" if required and required.issubset(ok) else "not_all_exact_terms_approvals_supported"
     recognition=[{"from":e["payload"].get("from"),"to":e["payload"].get("to"),"scope":e["payload"].get("scope")} for e in kinds["local_recognition_profile_adopted"]]
     consultation=bool(kinds["consultation_recorded"]); dissent=bool(kinds["collective_dissent_recorded"])
     participation=("consulted_collective_dissent_unresolved_consent_not_established" if consultation and dissent else "consulted_consent_not_established" if consultation else "not_observed")
@@ -116,6 +119,11 @@ def replay(trace,frontier=None):
         mandate="revocation_known_current_applicability_must_be_reassessed"
         effective=revocations[0]["payload"].get("effective_at",revocations[0]["valid_at"])
         if attempts and effective<=attempts[0]["valid_at"]: mandate="late_recorded_revocation_effective_before_attempt_owner_policy_review_required"
+    effect_state="not_attempted"
+    if attempts:
+        reported={e["payload"].get("outcome","unknown") for e in attempts}
+        effect_state=next(iter(reported)) if len(reported)==1 else "contested_or_multiple_attempt_outcomes"
+        if provider: effect_state="provider_reported_only_or_unknown_effect"
     samples=kinds["sample_measurement_recorded"]
     latest=max(samples,key=lambda e:e["payload"].get("sample_time","")) if samples else None
     newest_seq=max(samples,key=lambda e:e["owner_seq"]) if samples else None
@@ -123,7 +131,7 @@ def replay(trace,frontier=None):
     remedy=("order_recorded_completion_not_established" if kinds["remedy_order_recorded"] and not kinds["remedy_completion_observed"] else "no_remedy_record")
     return {"disposition":"synthetic_replay_only","included_event_count":len(included),"included_event_ids":sorted(ids),
       "agreement_state":agreement,"recognition_edges":recognition,"participation_state":participation,
-      "independence_state":independence,"mandate_currentness_state":mandate,
+      "independence_state":independence,"effect_state":effect_state,"mandate_currentness_state":mandate,
       "sample_newest_by_sample_time":latest["payload"].get("sample_ref") if latest else None,
       "sample_newest_by_owner_sequence":newest_seq["payload"].get("sample_ref") if newest_seq else None,
       "outcome_state":outcome,"remedy_state":remedy,
