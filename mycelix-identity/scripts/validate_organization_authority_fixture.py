@@ -81,12 +81,6 @@ def main() -> None:
             fail(f"{case['case_id']}: replay envelope idempotency key must match request")
         if case["replay"]["payload_digest"] != case["request"]["payload_digest"]:
             fail(f"{case['case_id']}: replay envelope digest must match request")
-        for receipt in case["replay"]["prior_receipts"]:
-            if case["case_id"] not in ("OA-25", "OA-26"):
-                if receipt["actor_key_id"] != case["request"]["actor_key_id"]:
-                    fail(f"{case['case_id']}: prior receipt actor key must match request")
-                if receipt["scope"] != case["request"]["scope"]:
-                    fail(f"{case['case_id']}: prior receipt scope must match request")
         org = case["organization"]
         if org["control_key_status"] == "unknown" and org["control_status"] == "confirmed":
             fail(f"{case['case_id']}: confirmed control cannot rely on unknown controller key status")
@@ -138,6 +132,31 @@ def main() -> None:
     if receipt["idempotency_key"] != same["request"]["idempotency_key"]:
         fail("OA-10 must use the same idempotency key")
 
+    if receipt["actor_key_id"] != same["request"]["actor_key_id"]:
+        fail("OA-10 must bind the same actor key")
+    if receipt["scope"] != same["request"]["scope"]:
+        fail("OA-10 must bind the same resource scope")
+
+    actor_key_replay = by_id["OA-25"]
+    actor_key_receipt = actor_key_replay["replay"]["prior_receipts"][0]
+    if actor_key_receipt["actor_key_id"] == actor_key_replay["request"]["actor_key_id"]:
+        fail("OA-25 must change the actor key")
+    if actor_key_receipt["payload_digest"] != actor_key_replay["request"]["payload_digest"]:
+        fail("OA-25 must keep the payload digest identical")
+    if actor_key_replay["expected"]["disposition"] != "replay_conflict":
+        fail("OA-25 must be a replay conflict")
+
+    scope_replay = by_id["OA-26"]
+    scope_receipt = scope_replay["replay"]["prior_receipts"][0]
+    if scope_receipt["actor_key_id"] != scope_replay["request"]["actor_key_id"]:
+        fail("OA-26 must keep the actor key identical")
+    if scope_receipt["scope"] == scope_replay["request"]["scope"]:
+        fail("OA-26 must change the resource scope")
+    if scope_receipt["payload_digest"] != scope_replay["request"]["payload_digest"]:
+        fail("OA-26 must keep the payload digest identical")
+    if scope_replay["expected"]["disposition"] != "replay_conflict":
+        fail("OA-26 must be a replay conflict")
+
     changed = by_id["OA-11"]
     if changed["replay"]["prior_receipts"][0]["payload_digest"] == changed["request"]["payload_digest"]:
         fail("OA-11 must change the payload digest")
@@ -160,10 +179,6 @@ def main() -> None:
         fail("OA-23 must use a stale organization policy revision")
     if by_id["OA-24"]["grant"]["issuer_key_status"] != "unknown":
         fail("OA-24 must exercise unknown issuer-key status")
-    if by_id["OA-25"]["request"]["actor_key_id"] == by_id["OA-25"]["replay"]["prior_receipts"][0]["actor_key_id"]:
-        fail("OA-25 must change the request actor key without changing the prior receipt")
-    if by_id["OA-26"]["request"]["scope"] == by_id["OA-26"]["replay"]["prior_receipts"][0]["scope"]:
-        fail("OA-26 must change the request scope without changing the prior receipt")
 
     print(f"PASS: Draft 2020-12 schema + {len(cases)} synthetic authority cases")
 
