@@ -279,6 +279,8 @@ def main() -> int:
     graph = load_json(GRAPH_PATH)
     expected = load_json(EXPECTED_PATH)
 
+    if graph["verifier_profile_ref"] != expected["oirb_verifier_profile_ref"]:
+        raise ContractError("typed graph verifier does not match the OIRB verifier profile")
     require_valid(graph_schema, graph, "shared availability gateway graph")
     supporting = expected["supporting_origin_ids"]
     validate_graph_semantics(graph, set(supporting), graph["evaluated_at"])
@@ -346,6 +348,8 @@ def main() -> int:
         policy_name = item["policy_file"]
         policy = load_json(ORSE / "fixtures" / "policies" / policy_name)
         require_valid(policy_schema, policy, f"policy {policy_name}")
+        if policy["minimum_independent_origins"] < expected["oirb_minimum_supporting_origins"]:
+            raise ContractError(f"{policy_name}: typed threshold cannot be weaker than OIRB")
         if policy["required_failure_modes"] != item["required_failure_modes"]:
             raise ContractError(f"{policy_name}: policy modes do not match expected case")
         result = evaluate_reference(
