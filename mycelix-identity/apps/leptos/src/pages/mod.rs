@@ -7,6 +7,7 @@ mod mfa;
 mod credentials;
 mod recovery;
 mod trust;
+mod organization_authority;
 
 pub use home::HomePage;
 pub use did::DidPage;
@@ -14,3 +15,4 @@ pub use mfa::MfaPage;
 pub use credentials::CredentialsPage;
 pub use recovery::RecoveryPage;
 pub use trust::TrustPage;
+pub use organization_authority::OrganizationAuthorityPage;
