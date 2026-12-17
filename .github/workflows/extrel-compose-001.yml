@@ -1,5 +1,4 @@
 name: EXTREL-COMPOSE-001 structural validation
-
 on:
   pull_request:
     paths:
@@ -12,10 +11,8 @@ on:
       - "mycelix-workspace/research/extrel-compose-001/**"
       - ".github/workflows/extrel-compose-001.yml"
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   structural-fixture:
     runs-on: ubuntu-latest
@@ -26,9 +23,18 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate synthetic fixture
+      - name: Install pinned schema validator
+        run: python -m pip install "jsonschema==4.26.0"
+      - name: Validate composition fixture
         working-directory: mycelix-workspace/research/extrel-compose-001
-        run: python validate_extrel_fixture.py
-      - name: Run mutation tests
+        run: |
+          python validate_extrel_fixture.py
+          python -m jsonschema --instance EXTREL_WATERSHED_COMPACT_FIXTURE_001.json EXTREL_COMPOSITION_TRACE_001.schema.json
+      - name: Validate partial-order trace
         working-directory: mycelix-workspace/research/extrel-compose-001
-        run: python -m unittest -v
+        run: |
+          python trace_replay_reference.py
+          python -m unittest -v
+      - name: Compile Python reference sources
+        working-directory: mycelix-workspace/research/extrel-compose-001
+        run: python -m py_compile *.py
