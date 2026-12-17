@@ -1,0 +1,821 @@
+{
+  "schema_version": "1.0.0",
+  "fixture_id": "craft-wil-offer-contract-v1",
+  "evidence_class": "SYNTHETIC_TEST_ONLY",
+  "cases": [
+    {
+      "case_id": "CW-01",
+      "source_kind": "wil_offer",
+      "offer": {
+        "offer_id": "offer-01",
+        "revision": "r1",
+        "lineage_id": "lineage-offer-01",
+        "issuer": {
+          "issuer_id": "issuer-offer-01",
+          "organization_id": "org-syn-01",
+          "authority_status": "confirmed",
+          "scope_status": "confirmed"
+        },
+        "organization_id": "org-syn-01",
+        "state": "committed",
+        "validity": {
+          "valid_from": "2026-12-01",
+          "valid_until": "2027-12-31",
+          "start_from": "2027-01-01",
+          "start_until": "2027-06-30",
+          "duration_weeks": 40
+        },
+        "scope": {
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "taxonomy": {
+            "system": "OFO",
+            "version": "2021",
+            "code": "671301",
+            "mapping_status": "mapped_with_loss"
+          }
+        },
+        "capacity": {
+          "advertised_slots": 6,
+          "supervisor_hours_per_week": 24,
+          "required_supervisor_hours_per_learner_week": 4,
+          "equipment_slots": 6,
+          "learner_hours_per_week": 20,
+          "shared_resources": []
+        },
+        "support": {
+          "required": true,
+          "funding_status": "confirmed",
+          "support_model": "seta_stipend",
+          "payment_status": "paid",
+          "unpaid_review": "not_applicable"
+        },
+        "safety": {
+          "risk_review": "passed",
+          "induction": "passed",
+          "ppe": "passed",
+          "insurance": "passed"
+        },
+        "evidence": [
+          {
+            "ref": "authority-offer-01",
+            "status": "current",
+            "revision": "1"
+          },
+          {
+            "ref": "worksite-offer-01",
+            "status": "current",
+            "revision": "1"
+          }
+        ]
+      },
+      "related_offers": [],
+      "agreement": null,
+      "as_of": "2027-01-15",
+      "expected": {
+        "disposition": "qualified",
+        "qualified_slots": 6,
+        "committed_slots": 6,
+        "started_slots": 0,
+        "completed_slots": 0,
+        "qualified_outcomes": 0,
+        "paid_work_starts": 0
+      }
+    },
+    {
+      "case_id": "CW-02",
+      "source_kind": "wil_offer",
+      "offer": {
+        "offer_id": "offer-02",
+        "revision": "r1",
+        "lineage_id": "lineage-offer-02",
+        "issuer": {
+          "issuer_id": "issuer-02",
+          "organization_id": "org-syn-01",
+          "authority_status": "not_authorized",
+          "scope_status": "confirmed"
+        },
+        "organization_id": "org-syn-01",
+        "state": "committed",
+        "validity": {
+          "valid_from": "2026-12-01",
+          "valid_until": "2027-12-31",
+          "start_from": "2027-01-01",
+          "start_until": "2027-06-30",
+          "duration_weeks": 40
+        },
+        "scope": {
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "taxonomy": {
+            "system": "OFO",
+            "version": "2021",
+            "code": "671301",
+            "mapping_status": "mapped_with_loss"
+          }
+        },
+        "capacity": {
+          "advertised_slots": 6,
+          "supervisor_hours_per_week": 24,
+          "required_supervisor_hours_per_learner_week": 4,
+          "equipment_slots": 6,
+          "learner_hours_per_week": 20,
+          "shared_resources": []
+        },
+        "support": {
+          "required": true,
+          "funding_status": "confirmed",
+          "support_model": "seta_stipend",
+          "payment_status": "paid",
+          "unpaid_review": "not_applicable"
+        },
+        "safety": {
+          "risk_review": "passed",
+          "induction": "passed",
+          "ppe": "passed",
+          "insurance": "passed"
+        },
+        "evidence": [
+          {
+            "ref": "authority-offer-02",
+            "status": "current",
+            "revision": "1"
+          },
+          {
+            "ref": "worksite-offer-02",
+            "status": "current",
+            "revision": "1"
+          }
+        ]
+      },
+      "related_offers": [],
+      "agreement": null,
+      "as_of": "2027-01-15",
+      "expected": {
+        "disposition": "hold_authority",
+        "qualified_slots": 0,
+        "committed_slots": 0,
+        "started_slots": 0,
+        "completed_slots": 0,
+        "qualified_outcomes": 0,
+        "paid_work_starts": 0
+      }
+    },
+    {
+      "case_id": "CW-03",
+      "source_kind": "generic_job_posting",
+      "offer": null,
+      "related_offers": [],
+      "agreement": null,
+      "as_of": "2027-01-15",
+      "expected": {
+        "disposition": "not_wil_offer",
+        "qualified_slots": 0,
+        "committed_slots": 0,
+        "started_slots": 0,
+        "completed_slots": 0,
+        "qualified_outcomes": 0,
+        "paid_work_starts": 0
+      }
+    },
+    {
+      "case_id": "CW-04",
+      "source_kind": "wil_offer",
+      "offer": {
+        "offer_id": "offer-04",
+        "revision": "r1",
+        "lineage_id": "lineage-offer-04",
+        "issuer": {
+          "issuer_id": "issuer-offer-04",
+          "organization_id": "org-syn-01",
+          "authority_status": "confirmed",
+          "scope_status": "confirmed"
+        },
+        "organization_id": "org-syn-01",
+        "state": "committed",
+        "validity": {
+          "valid_from": "2026-12-01",
+          "valid_until": "2027-12-31",
+          "start_from": "2027-01-01",
+          "start_until": "2027-06-30",
+          "duration_weeks": 40
+        },
+        "scope": {
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "taxonomy": {
+            "system": "OFO",
+            "version": "2021",
+            "code": "671301",
+            "mapping_status": "mapped_with_loss"
+          }
+        },
+        "capacity": {
+          "advertised_slots": 8,
+          "supervisor_hours_per_week": 8,
+          "required_supervisor_hours_per_learner_week": 4,
+          "equipment_slots": 8,
+          "learner_hours_per_week": 20,
+          "shared_resources": []
+        },
+        "support": {
+          "required": true,
+          "funding_status": "confirmed",
+          "support_model": "seta_stipend",
+          "payment_status": "paid",
+          "unpaid_review": "not_applicable"
+        },
+        "safety": {
+          "risk_review": "passed",
+          "induction": "passed",
+          "ppe": "passed",
+          "insurance": "passed"
+        },
+        "evidence": [
+          {
+            "ref": "authority-offer-04",
+            "status": "current",
+            "revision": "1"
+          },
+          {
+            "ref": "worksite-offer-04",
+            "status": "current",
+            "revision": "1"
+          }
+        ]
+      },
+      "related_offers": [],
+      "agreement": null,
+      "as_of": "2027-01-15",
+      "expected": {
+        "disposition": "qualified_partial",
+        "qualified_slots": 2,
+        "committed_slots": 2,
+        "started_slots": 0,
+        "completed_slots": 0,
+        "qualified_outcomes": 0,
+        "paid_work_starts": 0
+      }
+    },
+    {
+      "case_id": "CW-05",
+      "source_kind": "wil_offer",
+      "offer": {
+        "offer_id": "offer-05",
+        "revision": "r1",
+        "lineage_id": "lineage-offer-05",
+        "issuer": {
+          "issuer_id": "issuer-offer-05",
+          "organization_id": "org-syn-01",
+          "authority_status": "confirmed",
+          "scope_status": "confirmed"
+        },
+        "organization_id": "org-syn-01",
+        "state": "committed",
+        "validity": {
+          "valid_from": "2026-12-01",
+          "valid_until": "2027-12-31",
+          "start_from": "2027-01-01",
+          "start_until": "2027-06-30",
+          "duration_weeks": 40
+        },
+        "scope": {
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "taxonomy": {
+            "system": "OFO",
+            "version": "2021",
+            "code": "671301",
+            "mapping_status": "mapped_with_loss"
+          }
+        },
+        "capacity": {
+          "advertised_slots": 6,
+          "supervisor_hours_per_week": 24,
+          "required_supervisor_hours_per_learner_week": 4,
+          "equipment_slots": 6,
+          "learner_hours_per_week": 20,
+          "shared_resources": []
+        },
+        "support": {
+          "required": true,
+          "funding_status": "confirmed",
+          "support_model": "seta_stipend",
+          "payment_status": "paid",
+          "unpaid_review": "not_applicable"
+        },
+        "safety": {
+          "risk_review": "pending",
+          "induction": "passed",
+          "ppe": "passed",
+          "insurance": "passed"
+        },
+        "evidence": [
+          {
+            "ref": "authority-offer-05",
+            "status": "current",
+            "revision": "1"
+          },
+          {
+            "ref": "worksite-offer-05",
+            "status": "current",
+            "revision": "1"
+          }
+        ]
+      },
+      "related_offers": [],
+      "agreement": null,
+      "as_of": "2027-01-15",
+      "expected": {
+        "disposition": "hold_safety",
+        "qualified_slots": 0,
+        "committed_slots": 0,
+        "started_slots": 0,
+        "completed_slots": 0,
+        "qualified_outcomes": 0,
+        "paid_work_starts": 0
+      }
+    },
+    {
+      "case_id": "CW-06",
+      "source_kind": "wil_offer",
+      "offer": {
+        "offer_id": "offer-06",
+        "revision": "r1",
+        "lineage_id": "lineage-offer-06",
+        "issuer": {
+          "issuer_id": "issuer-offer-06",
+          "organization_id": "org-syn-01",
+          "authority_status": "confirmed",
+          "scope_status": "confirmed"
+        },
+        "organization_id": "org-syn-01",
+        "state": "committed",
+        "validity": {
+          "valid_from": "2026-12-01",
+          "valid_until": "2027-12-31",
+          "start_from": "2027-01-01",
+          "start_until": "2027-06-30",
+          "duration_weeks": 40
+        },
+        "scope": {
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "taxonomy": {
+            "system": "OFO",
+            "version": "2021",
+            "code": "671301",
+            "mapping_status": "mapped_with_loss"
+          }
+        },
+        "capacity": {
+          "advertised_slots": 6,
+          "supervisor_hours_per_week": 24,
+          "required_supervisor_hours_per_learner_week": 4,
+          "equipment_slots": 6,
+          "learner_hours_per_week": 20,
+          "shared_resources": []
+        },
+        "support": {
+          "required": true,
+          "funding_status": "unknown",
+          "support_model": "seta_stipend",
+          "payment_status": "unknown",
+          "unpaid_review": "not_applicable"
+        },
+        "safety": {
+          "risk_review": "passed",
+          "induction": "passed",
+          "ppe": "passed",
+          "insurance": "passed"
+        },
+        "evidence": [
+          {
+            "ref": "authority-offer-06",
+            "status": "current",
+            "revision": "1"
+          },
+          {
+            "ref": "worksite-offer-06",
+            "status": "current",
+            "revision": "1"
+          }
+        ]
+      },
+      "related_offers": [],
+      "agreement": null,
+      "as_of": "2027-01-15",
+      "expected": {
+        "disposition": "hold_support",
+        "qualified_slots": 0,
+        "committed_slots": 0,
+        "started_slots": 0,
+        "completed_slots": 0,
+        "qualified_outcomes": 0,
+        "paid_work_starts": 0
+      }
+    },
+    {
+      "case_id": "CW-07",
+      "source_kind": "wil_offer",
+      "offer": {
+        "offer_id": "offer-07",
+        "revision": "r1",
+        "lineage_id": "lineage-offer-07",
+        "issuer": {
+          "issuer_id": "issuer-offer-07",
+          "organization_id": "org-syn-01",
+          "authority_status": "confirmed",
+          "scope_status": "confirmed"
+        },
+        "organization_id": "org-syn-01",
+        "state": "committed",
+        "validity": {
+          "valid_from": "2026-12-01",
+          "valid_until": "2027-12-31",
+          "start_from": "2027-01-01",
+          "start_until": "2027-06-30",
+          "duration_weeks": 40
+        },
+        "scope": {
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "taxonomy": {
+            "system": "OFO",
+            "version": "2021",
+            "code": "671301",
+            "mapping_status": "mapped_with_loss"
+          }
+        },
+        "capacity": {
+          "advertised_slots": 6,
+          "supervisor_hours_per_week": 24,
+          "required_supervisor_hours_per_learner_week": 4,
+          "equipment_slots": 6,
+          "learner_hours_per_week": 20,
+          "shared_resources": []
+        },
+        "support": {
+          "required": true,
+          "funding_status": "confirmed",
+          "support_model": "seta_stipend",
+          "payment_status": "paid",
+          "unpaid_review": "not_applicable"
+        },
+        "safety": {
+          "risk_review": "passed",
+          "induction": "passed",
+          "ppe": "passed",
+          "insurance": "passed"
+        },
+        "evidence": [
+          {
+            "ref": "authority-offer-07",
+            "status": "current",
+            "revision": "1"
+          },
+          {
+            "ref": "worksite-offer-07",
+            "status": "current",
+            "revision": "1"
+          }
+        ]
+      },
+      "related_offers": [
+        {
+          "offer_id": "offer-07-copy",
+          "revision": "r1",
+          "lineage_id": "lineage-offer-07-copy",
+          "issuer": {
+            "issuer_id": "issuer-offer-07-copy",
+            "organization_id": "org-syn-01",
+            "authority_status": "confirmed",
+            "scope_status": "confirmed"
+          },
+          "organization_id": "org-syn-01",
+          "state": "committed",
+          "validity": {
+            "valid_from": "2026-12-01",
+            "valid_until": "2027-12-31",
+            "start_from": "2027-01-01",
+            "start_until": "2027-06-30",
+            "duration_weeks": 40
+          },
+          "scope": {
+            "task_scope_id": "water-maintenance-v1",
+            "qualification_route_id": "artisan-water-v1",
+            "taxonomy": {
+              "system": "OFO",
+              "version": "2021",
+              "code": "671301",
+              "mapping_status": "mapped_with_loss"
+            }
+          },
+          "capacity": {
+            "advertised_slots": 6,
+            "supervisor_hours_per_week": 24,
+            "required_supervisor_hours_per_learner_week": 4,
+            "equipment_slots": 6,
+            "learner_hours_per_week": 20,
+            "shared_resources": []
+          },
+          "support": {
+            "required": true,
+            "funding_status": "confirmed",
+            "support_model": "seta_stipend",
+            "payment_status": "paid",
+            "unpaid_review": "not_applicable"
+          },
+          "safety": {
+            "risk_review": "passed",
+            "induction": "passed",
+            "ppe": "passed",
+            "insurance": "passed"
+          },
+          "evidence": [
+            {
+              "ref": "authority-offer-07-copy",
+              "status": "current",
+              "revision": "1"
+            },
+            {
+              "ref": "worksite-offer-07-copy",
+              "status": "current",
+              "revision": "1"
+            }
+          ]
+        }
+      ],
+      "agreement": null,
+      "as_of": "2027-01-15",
+      "expected": {
+        "disposition": "deduplicated",
+        "qualified_slots": 6,
+        "committed_slots": 6,
+        "started_slots": 0,
+        "completed_slots": 0,
+        "qualified_outcomes": 0,
+        "paid_work_starts": 0
+      }
+    },
+    {
+      "case_id": "CW-08",
+      "source_kind": "wil_offer",
+      "offer": {
+        "offer_id": "offer-08",
+        "revision": "r1",
+        "lineage_id": "lineage-offer-08",
+        "issuer": {
+          "issuer_id": "issuer-offer-08",
+          "organization_id": "org-syn-01",
+          "authority_status": "confirmed",
+          "scope_status": "confirmed"
+        },
+        "organization_id": "org-syn-01",
+        "state": "committed",
+        "validity": {
+          "valid_from": "2026-12-01",
+          "valid_until": "2027-12-31",
+          "start_from": "2027-01-01",
+          "start_until": "2027-06-30",
+          "duration_weeks": 40
+        },
+        "scope": {
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "taxonomy": {
+            "system": "OFO",
+            "version": "2021",
+            "code": "671301",
+            "mapping_status": "mapped_with_loss"
+          }
+        },
+        "capacity": {
+          "advertised_slots": 6,
+          "supervisor_hours_per_week": 24,
+          "required_supervisor_hours_per_learner_week": 4,
+          "equipment_slots": 6,
+          "learner_hours_per_week": 20,
+          "shared_resources": [
+            {
+              "resource_id": "shared-supervisor-A",
+              "period": "2027-Q1",
+              "capacity": 24,
+              "unit": "supervisor_hours_per_week",
+              "allocation_status": "conflict"
+            }
+          ]
+        },
+        "support": {
+          "required": true,
+          "funding_status": "confirmed",
+          "support_model": "seta_stipend",
+          "payment_status": "paid",
+          "unpaid_review": "not_applicable"
+        },
+        "safety": {
+          "risk_review": "passed",
+          "induction": "passed",
+          "ppe": "passed",
+          "insurance": "passed"
+        },
+        "evidence": [
+          {
+            "ref": "authority-offer-08",
+            "status": "current",
+            "revision": "1"
+          },
+          {
+            "ref": "worksite-offer-08",
+            "status": "current",
+            "revision": "1"
+          }
+        ]
+      },
+      "related_offers": [],
+      "agreement": null,
+      "as_of": "2027-01-15",
+      "expected": {
+        "disposition": "requires_portfolio_allocation",
+        "qualified_slots": null,
+        "committed_slots": null,
+        "started_slots": 0,
+        "completed_slots": 0,
+        "qualified_outcomes": 0,
+        "paid_work_starts": 0
+      }
+    },
+    {
+      "case_id": "CW-09",
+      "source_kind": "wil_offer",
+      "offer": {
+        "offer_id": "offer-09",
+        "revision": "r1",
+        "lineage_id": "lineage-offer-09",
+        "issuer": {
+          "issuer_id": "issuer-offer-09",
+          "organization_id": "org-syn-01",
+          "authority_status": "confirmed",
+          "scope_status": "confirmed"
+        },
+        "organization_id": "org-syn-01",
+        "state": "committed",
+        "validity": {
+          "valid_from": "2026-01-01",
+          "valid_until": "2026-12-31",
+          "start_from": "2026-03-01",
+          "start_until": "2026-09-30",
+          "duration_weeks": 40
+        },
+        "scope": {
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "taxonomy": {
+            "system": "OFO",
+            "version": "2021",
+            "code": "671301",
+            "mapping_status": "mapped_with_loss"
+          }
+        },
+        "capacity": {
+          "advertised_slots": 6,
+          "supervisor_hours_per_week": 24,
+          "required_supervisor_hours_per_learner_week": 4,
+          "equipment_slots": 6,
+          "learner_hours_per_week": 20,
+          "shared_resources": []
+        },
+        "support": {
+          "required": true,
+          "funding_status": "confirmed",
+          "support_model": "seta_stipend",
+          "payment_status": "paid",
+          "unpaid_review": "not_applicable"
+        },
+        "safety": {
+          "risk_review": "passed",
+          "induction": "passed",
+          "ppe": "passed",
+          "insurance": "passed"
+        },
+        "evidence": [
+          {
+            "ref": "authority-offer-09",
+            "status": "current",
+            "revision": "1"
+          },
+          {
+            "ref": "worksite-offer-09",
+            "status": "current",
+            "revision": "1"
+          }
+        ]
+      },
+      "related_offers": [],
+      "agreement": null,
+      "as_of": "2027-01-15",
+      "expected": {
+        "disposition": "expired",
+        "qualified_slots": 0,
+        "committed_slots": 0,
+        "started_slots": 0,
+        "completed_slots": 0,
+        "qualified_outcomes": 0,
+        "paid_work_starts": 0
+      }
+    },
+    {
+      "case_id": "CW-10",
+      "source_kind": "wil_offer",
+      "offer": {
+        "offer_id": "offer-10",
+        "revision": "r1",
+        "lineage_id": "lineage-offer-10",
+        "issuer": {
+          "issuer_id": "issuer-offer-10",
+          "organization_id": "org-syn-01",
+          "authority_status": "confirmed",
+          "scope_status": "confirmed"
+        },
+        "organization_id": "org-syn-01",
+        "state": "committed",
+        "validity": {
+          "valid_from": "2026-12-01",
+          "valid_until": "2027-12-31",
+          "start_from": "2027-01-01",
+          "start_until": "2027-06-30",
+          "duration_weeks": 40
+        },
+        "scope": {
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "taxonomy": {
+            "system": "OFO",
+            "version": "2021",
+            "code": "671301",
+            "mapping_status": "mapped_with_loss"
+          }
+        },
+        "capacity": {
+          "advertised_slots": 6,
+          "supervisor_hours_per_week": 24,
+          "required_supervisor_hours_per_learner_week": 4,
+          "equipment_slots": 6,
+          "learner_hours_per_week": 20,
+          "shared_resources": []
+        },
+        "support": {
+          "required": true,
+          "funding_status": "confirmed",
+          "support_model": "seta_stipend",
+          "payment_status": "paid",
+          "unpaid_review": "not_applicable"
+        },
+        "safety": {
+          "risk_review": "passed",
+          "induction": "passed",
+          "ppe": "passed",
+          "insurance": "passed"
+        },
+        "evidence": [
+          {
+            "ref": "authority-offer-10",
+            "status": "current",
+            "revision": "1"
+          },
+          {
+            "ref": "worksite-offer-10",
+            "status": "current",
+            "revision": "1"
+          }
+        ]
+      },
+      "related_offers": [],
+      "agreement": {
+        "agreement_id": "agr-10",
+        "offer_id": "offer-10",
+        "offer_revision": "r1",
+        "employer_id": "org-syn-01",
+        "learner_ref": "learner-pseudo-syn-01",
+        "mentor_ref": "mentor-syn-01",
+        "consent": "all_parties_confirmed",
+        "status": "started",
+        "event_states": [
+          "reserved",
+          "accepted",
+          "started"
+        ]
+      },
+      "as_of": "2027-02-01",
+      "expected": {
+        "disposition": "lifecycle_separation",
+        "qualified_slots": 6,
+        "committed_slots": 6,
+        "started_slots": 1,
+        "completed_slots": 0,
+        "qualified_outcomes": 0,
+        "paid_work_starts": 0
+      }
+    }
+  ]
+}
