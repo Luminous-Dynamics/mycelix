@@ -83,13 +83,22 @@ struct GrantOwnerAvailabilityPermitAccessInput {
     resource_hash: ActionHash,
     requester: AgentPubKey,
 }
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 struct OwnerAvailabilityPermitAccessGrant {
     delegate_hash: ActionHash,
     cap_grant_hash: ActionHash,
     cap_secret: CapSecret,
 }
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+impl std::fmt::Debug for OwnerAvailabilityPermitAccessGrant {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("OwnerAvailabilityPermitAccessGrant")
+            .field("delegate_hash", &self.delegate_hash)
+            .field("cap_grant_hash", &self.cap_grant_hash)
+            .field("cap_secret", &"[REDACTED]")
+            .finish()
+    }
+}
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 struct RequestOwnerAvailabilityPermitInput {
     owner_agent: AgentPubKey,
     resource_hash: ActionHash,
@@ -97,6 +106,18 @@ struct RequestOwnerAvailabilityPermitInput {
     request_id: String,
     purpose: String,
     service_case_ref: String,
+}
+impl std::fmt::Debug for RequestOwnerAvailabilityPermitInput {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestOwnerAvailabilityPermitInput")
+            .field("owner_agent", &self.owner_agent)
+            .field("resource_hash", &self.resource_hash)
+            .field("cap_secret", &"[REDACTED]")
+            .field("request_id", &self.request_id)
+            .field("purpose", &self.purpose)
+            .field("service_case_ref", &self.service_case_ref)
+            .finish()
+    }
 }
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 struct OwnerAvailabilityPermit {
