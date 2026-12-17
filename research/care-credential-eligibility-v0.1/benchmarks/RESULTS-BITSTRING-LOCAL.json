@@ -3,12 +3,12 @@
   "date": "2026-12-17",
   "runtime": "Python 3.13.5",
   "cases": 10000,
-  "mutation_families": 13,
+  "mutation_families": 14,
   "negative_control_accepted": 0,
   "negative_control_failures": [],
   "negative_disposition_histogram": {
-    "INDETERMINATE": 6154,
-    "INELIGIBLE": 3846
+    "INDETERMINATE": 6428,
+    "INELIGIBLE": 3572
   },
   "positive_control_disposition": "ELIGIBLE",
   "positive_control_passed": true,
