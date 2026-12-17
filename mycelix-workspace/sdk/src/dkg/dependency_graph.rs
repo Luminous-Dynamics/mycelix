@@ -1075,7 +1075,7 @@ fn select_indices(adjacency: &[BTreeSet<usize>]) -> Selection {
         return Selection {
             indices: selected,
             exact: false,
-            explored_nodes: 0,
+            explored_nodes: count,
         };
     }
 
@@ -1612,14 +1612,57 @@ mod tests {
 
     #[test]
     fn input_order_does_not_change_assessment() {
+        let edges = vec![
+            edge("a-sensor", "a", "sensor-a", DependencyRelation::MeasuredBy,
+                &[FailureMode::MeasurementValue]),
+            edge("b-sensor", "b", "sensor-b", DependencyRelation::MeasuredBy,
+                &[FailureMode::MeasurementValue]),
+            edge("a-cal", "sensor-a", "cal", DependencyRelation::CalibratedWith,
+                &[FailureMode::Calibration]),
+            edge("b-cal", "sensor-b", "cal", DependencyRelation::CalibratedWith,
+                &[FailureMode::Calibration]),
+        ];
+        let mut reverse_edges = edges.clone();
+        reverse_edges.reverse();
         let base_a = base_profile(&["a", "b"]);
-        let graph_a = graph(&["a", "b"], Vec::new());
+        let graph_a = graph(&["a", "b"], edges);
         let base_b = base_profile(&["b", "a"]);
-        let graph_b = graph(&["b", "a"], Vec::new());
-        let policy = policy(&[FailureMode::MeasurementValue], 2);
+        let graph_b = graph(&["b", "a"], reverse_edges);
+        let policy = policy(
+            &[FailureMode::MeasurementValue, FailureMode::Calibration],
+            2,
+        );
         let result_a = assess_typed_dependencies(&base_a, &graph_a, &policy).unwrap();
         let result_b = assess_typed_dependencies(&base_b, &graph_b, &policy).unwrap();
         assert_eq!(result_a, result_b);
+    }
+
+    #[test]
+    fn duplicate_evidence_roots_are_rejected() {
+        let mut graph = graph(&["a", "b"], Vec::new());
+        graph.origins[1].evidence_node_id = "a".into();
+        assert_eq!(
+            assess_typed_dependencies(
+                &base_profile(&["a", "b"]),
+                &graph,
+                &policy(&[FailureMode::MeasurementValue], 2),
+            ),
+            Err(TypedDependencyError::DuplicateEvidenceRoot)
+        );
+    }
+
+    #[test]
+    fn malformed_base_oirb_profile_is_rejected() {
+        let mut base = base_profile(&["a"]);
+        base.verified_independent_origins_lower_bound = 0;
+        assert_eq!(
+            assess_typed_dependencies(
+                &base,
+                &graph(&["a"], Vec::new()),
+                &policy(&[FailureMode::MeasurementValue], 1),
+            ),
+            Err(TypedDependencyError::InvalidBaseProfile)
+        );
     }
 
     #[test]
