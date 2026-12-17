@@ -191,6 +191,10 @@ Do not benchmark only signature verification throughput. Measure authorization c
 - **DeSci:** scientific credential/governance authority; reuse generic receipt patterns only after a genuinely domain-neutral extraction.
 - **Sol Atlas:** read-only minimized aggregates; no authority to create or change an employer offer.
 
-## 9. Claim ceiling
+## 9. Reference evaluator and verification
+
+A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 17-case fixture is included in its unit tests. A dedicated GitHub Actions workflow also runs Draft 2020-12 schema validation and frozen tests. These tests have been authored but not executed in this environment.
+
+## 10. Claim ceiling
 
 This is a proposed reference contract and synthetic corpus. It does not establish that an organization registry or employer-authority service already exists, that legal business status has been validated, or that any WIL offer is real. Production authorization requires a reviewed bootstrap policy, cryptographic proof verification, revocation/currentness semantics, exact-head zome tests, adversarial replay tests and privacy review.
