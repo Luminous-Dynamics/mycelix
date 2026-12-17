@@ -606,11 +606,11 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&ListingResolutionStateForPurchase::SingleObservedHead)
                 .unwrap(),
-            "\\"single_observed_head\\""
+            "\"single_observed_head\""
         );
         assert_eq!(
             serde_json::to_string(&ListingResolutionStateForPurchase::ConcurrentHeads).unwrap(),
-            "\\"concurrent_heads\\""
+            "\"concurrent_heads\""
         );
     }
 
