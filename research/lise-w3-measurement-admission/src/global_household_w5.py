@@ -105,7 +105,7 @@ def evaluate_jmp_w5_household_sufficiency(
 
     if not isinstance(survey_round_id, str) or not survey_round_id:
         result["input_errors"].append("survey_round_id must be a non-empty string")
-    if weight_basis not in _WEIGHT_BASES:
+    if not isinstance(weight_basis, str) or weight_basis not in _WEIGHT_BASES:
         result["input_errors"].append("weight_basis is unsupported")
     if type(roster_complete) is not bool:
         result["input_errors"].append("roster_complete must be boolean")
@@ -285,6 +285,8 @@ def evaluate_jmp_w5_household_sufficiency(
     if not roster_complete or denominator <= 0:
         result["status"] = "INDETERMINATE"
         result["input_errors"].append("incomplete sample frame or no eligible improved-source households")
+    elif result["unknown_response_population_weight"] > 0:
+        result["status"] = "MEASURED_WITH_UNCERTAINTY"
     else:
         result["status"] = "MEASURED"
     result["notes"] = [
