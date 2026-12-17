@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:luminous-dynamics:ipb-s15-w3-adjudication-v0.1",
+  "$id": "urn:luminous-dynamics:ipb-s15-w3-adjudication-v0.3",
   "title": "S15 W3 Structural Admission Output",
   "type": "object",
   "additionalProperties": false,
@@ -11,7 +11,8 @@
     "claim_ceiling",
     "blockers",
     "uncertainties",
-    "warnings"
+    "warnings",
+    "obligation_resolution"
   ],
   "properties": {
     "case_id": {
@@ -46,6 +47,33 @@
       "type": "array",
       "items": {
         "type": "string"
+      }
+    },
+    "obligation_resolution": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "status",
+        "evaluation_status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "RESOLVED",
+            "BLOCKED"
+          ]
+        },
+        "evaluation_status": {
+          "enum": [
+            "SUPPORTED_NOT_EVALUATED",
+            "UNSUPPORTED",
+            "NOT_EVALUATED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
       }
     }
   }
