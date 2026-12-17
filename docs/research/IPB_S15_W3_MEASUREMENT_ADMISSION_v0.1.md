@@ -130,7 +130,7 @@ The structural checks include:
 - explicit known-shared and unknown dependency handling;
 - claim ceiling fixed to `STRUCTURAL_PACKAGE_COMPLETENESS_ONLY`.
 
-The current local panel has 27 fully synthetic controls: 2 structurally ready for owner review, 21 blocked, and 4 indeterminate. All 27 output records retain `w3_admitted=false`. Eleven focused tests pass; three Draft 2020-12 schemas pass meta-validation; the development oracle is public and author-generated. These numbers prove deterministic local regression only—not owner approval, hidden-oracle correctness, field validity or an observed service outcome.
+Current local validation covers 27 fully synthetic controls: 2 structurally ready for owner review, 21 blocked, and 4 indeterminate. All 27 output records retain `w3_admitted=false`. The combined W3-admission and obligation-metric suite now passes 29 focused tests; the four Draft 2020-12 schemas and the 14-obligation profile validate. The development oracle is public and author-generated, not blinded. These numbers prove deterministic local regression only—not owner approval, hidden-oracle correctness, field validity or an observed service outcome.
 
 ## 5. Benchmark programme and proposed ambition
 
@@ -200,7 +200,13 @@ The executable helpers in `src/obligation_metrics.py` intentionally implement on
 
 The 23 local unit tests include exact boundary conditions, missing household meter records, late repair, 95% lower-bound burst calculation, unresolved incidents, incomplete rosters, duplicate records and unexpected incidents. The profile schema and package validator are included in `run_all.sh`.
 
-The helper does **not** compute the 358-day availability requirement, reconstruct connection-level 48-hour outage limits, evaluate SANS 241 parameters, determine pressure-programme compliance, certify an IWA monthly water balance, or verify quarterly submission. Those require additional source-owner methods, applicable standard editions, full denominators and qualified artifacts. The schema/profile is a research crosswalk, not legal advice, compliance certification or evidence that any utility meets a requirement.
+The helper does **not** compute the 358-day availability requirement, reconstruct connection-level 48-hour outage limits, evaluate SANS 241 parameters, determine pressure-programme compliance, compute the clause 16(8) KPI bands, certify an IWA monthly water balance, or verify quarterly submission. Those require additional source-owner methods, applicable standard editions, full denominators and qualified artifacts. The schema/profile is a research crosswalk, not legal advice, compliance certification or evidence that any utility meets a requirement.
+
+## Operational benchmark extension
+
+The companion [CivBench Water Operations Benchmark v0.1](CIVBENCH_WATER_OPERATIONAL_BENCHMARK_v0.1.md) defines held-out topology/time evaluation, multi-modal sensing, sensor-placement co-optimization, operational economics, localization and service-level outcome metrics. It is a proposed protocol, not a measured performance result.
+
+The local evaluator was also hardened to require expected-sample manifests to span the entire declared interval and calibration units to match measurement units. Incident-response metrics now censor future completion events at the evaluation cutoff, preventing future information from leaking into historical compliance scores. New regression tests cover both controls.
 
 ## References
 
