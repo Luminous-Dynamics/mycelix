@@ -109,13 +109,15 @@ The Rust module contains tests for:
 6. complete lineage requiring a bound and evidence reference;
 7. inconsistent bounds;
 8. zero threshold rejection;
-9. conflicting duplicate assertion IDs; and
+9. conflicting duplicate assertion IDs;
 10. one hundred repeated attestations from one origin remaining one independent origin;
-11. exact claim-digest delivery to the verifier;
-12. rejection of an empty claim digest;
-13. rejection of an upper-bound evidence reference without an upper bound;
-14. unverified upper-bound evidence cannot prove insufficiency; and
-15. invalid upper-bound evidence cannot prove insufficiency.
+11. exact claim-digest delivery to the origin verifier;
+12. exact claim digest, cap, evidence reference and coverage delivered to the upper-bound verifier;
+13. rejection of an empty claim digest;
+14. rejection of an upper-bound evidence reference without an upper bound;
+15. unverified upper-bound evidence cannot prove insufficiency;
+16. invalid upper-bound evidence cannot prove insufficiency; and
+17. a complete verified inventory returns its authenticated bound.
 
 Rust compilation and test execution are still required in the repository's pinned Nix environment before merge.
 
