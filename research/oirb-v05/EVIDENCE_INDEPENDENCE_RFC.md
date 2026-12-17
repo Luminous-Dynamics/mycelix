@@ -1,0 +1,126 @@
+# OIRB v0.5 — Evidence Independence Gate for the Mycelix DKG
+
+**Status:** Research RFC with opt-in SDK implementation on branch `research/oirb-v05-evidence-independence-20261217`  
+**Date:** 2026-12-17  
+**Scope:** `mycelix-workspace/sdk/src/dkg/independence.rs`
+
+## Summary
+
+The DKG currently exposes a weighted heuristic confidence score using attestation count, attester reputation, source-domain quality, age, contradiction weight, epistemic-type adjustment and an optional Phi-derived multiplier. That score is useful as a ranking heuristic, but it does not consume a source-lineage graph and is not a calibrated probability or proof of truth.
+
+OIRB adds an **orthogonal evidence-independence assessment**. It does not replace the existing score. It answers a narrower question:
+
+> Given a policy threshold and an explicit provenance-verification contract, how many distinct source origins are actually established, and what can be concluded when lineage is incomplete?
+
+The SDK implementation deliberately returns three outcomes: `Sufficient`, `Insufficient`, or `Indeterminate`.
+
+## Source audit motivating this change
+
+The inspected SDK implementation in `mycelix-workspace/sdk/src/dkg/confidence.rs` accepts:
+
+- `attestation_count`;
+- a slice of attester reputations, reduced to an average;
+- the triple's source URIs, reduced to domain-tier scores;
+- creation and current timestamps;
+- contradiction weight; and
+- optional consciousness metrics that can supply a multiplier.
+
+The confidence calculation does not receive source ancestry, syndication relationships, common datasets, derivation paths, or a lower/upper bound on independent origins. Distinct signatures demonstrate who endorsed a claim; they do not alone demonstrate that the endorsements are independent or that the proposition is true.
+
+The existing score is preserved for compatibility in this PR. Its module documentation and Knowledge README are clarified so that users do not mistake heuristic ranking for truth verification.
+
+## Data model
+
+The new module defines:
+
+- `LineageCoverage`: `Complete`, `Partial`, or `Unknown`.
+- `OriginAssertion`: stable assertion ID, asserted origin ID, evidence reference and optional lineage-proof reference.
+- `OriginVerification`: verifier result (`Verified` with canonical origin, `Unverified`, or `Invalid`).
+- `OriginVerifier`: adapter boundary that authenticates assertion evidence and maps aliases, reposts and common-origin copies to canonical origins.
+- `EvidenceIndependenceInput`: assertions, coverage, optional evidence-backed maximum, and policy threshold.
+- `IndependenceAssessment`: decision, verified lower bound, possible upper bound, canonical origin IDs and diagnostic counts.
+
+No raw private payload is required in the assessment record; references should be stable content IDs, hashes or opaque handles.
+
+## Conservative decision rule
+
+Let:
+
+- (L) = number of distinct canonical origins returned as verified by the configured verifier;
+- (U) = a defensible, evidence-backed upper bound on possible independent origins, or unknown;
+- (k) = policy-required minimum.
+
+Then:
+
+- (L \geq k) → `Sufficient`;
+- (U) is known and (U < k) → `Insufficient`;
+- otherwise → `Indeterminate`.
+
+Unknown lineage does not create a finite upper bound. The number of visible records is not a valid proxy for the number of possible source origins. Reposts and aliases only count once if the verifier canonicalizes them to the same origin.
+
+A complete lineage inventory must provide an explicit upper bound with an evidence reference. A supplied upper bound lower than the verified lower bound is rejected as inconsistent.
+
+## Trust boundary and non-goals
+
+The module is a policy evaluator, not a cryptographic verifier. The configured `OriginVerifier` is responsible for:
+
+1. authenticating the issuer and evidence reference;
+2. validating lineage-proof integrity and revocation status;
+3. canonicalizing aliases, reposts, translations, syndications, and derived summaries when evidence supports that mapping;
+4. distinguishing common publication origin from independent collection or measurement origin; and
+5. returning `Unverified` rather than guessing when the mapping is unresolved.
+
+The module does **not** establish:
+
+- whether a source's content is accurate;
+- whether two genuinely distinct sources used independent measurements;
+- whether a claim is true;
+- whether the verifier itself is uncompromised; or
+- whether the chosen threshold (k) is appropriate for every domain.
+
+“Independent origin” is itself domain-specific. Two papers may be distinct publications but share the same underlying dataset, instrument, lab, funding dependency, or copied analysis. A future verifier may need a typed dependency graph rather than a single root identifier.
+
+## Integration invariant
+
+**Attestation volume and reputation must not be interpreted as evidence independence.**
+
+The independence gate is an additional, explicit requirement for applications that need corroboration. It is not automatically wired into the Knowledge hApp's `get_truth` path in this change. Until the zome path, verifier adapter, revocation semantics and multi-agent tests are integrated, consumers must treat the legacy confidence output as a ranking heuristic.
+
+## Tests included
+
+The Rust module contains tests for:
+
+1. two independently verified canonical origins;
+2. reposts and aliases collapsing to one origin;
+3. unknown lineage retaining an unbounded upper range;
+4. evidence-backed upper bound proving insufficiency;
+5. invalid and unverified assertions not increasing the lower bound;
+6. complete lineage requiring a bound and evidence reference;
+7. inconsistent bounds;
+8. zero threshold rejection;
+9. conflicting duplicate assertion IDs; and
+10. one hundred repeated attestations from one origin remaining one independent origin.
+
+Rust compilation and test execution are still required in the repository's pinned Nix environment before merge.
+
+## Acceptance criteria for a later Knowledge integration
+
+- The DKG coordinator must obtain caller identity from the authenticated Holochain context, not a client-supplied author field.
+- Integrity validation must bind update/delete authority to the signed author/action.
+- The verifier adapter must have explicit issuer trust, signature verification, revocation and canonicalization tests.
+- The zome must return an explicit indeterminate status where provenance is incomplete.
+- `get_truth` must not label a claim “verified” solely because the legacy weighted score crosses a threshold.
+- Sweettest coverage must include multiple agents, common-origin reposts, collusion, revocation and stale records.
+- A benchmark run must record adapter version, policy threshold, lineage-coverage status and exact commit SHA.
+
+## Related standards and research
+
+- [W3C PROV-O](https://www.w3.org/TR/prov-o/) — provenance relationships; useful vocabulary, not a truth oracle.
+- [OpenID Foundation Agent Auth Working Group](https://openid.net/wg/agent-auth/) — agent identity, delegation, authorization and lifecycle.
+- [NIST AI Agent Standards Initiative](https://www.nist.gov/itl/ai-agent-standards-initiative) — interoperability, agent identity and security.
+- [OpenID AuthZEN](https://openid.net/wg/authzen/) — authorization API profiles.
+- [PermProbe / permission control evaluation](https://arxiv.org/abs/2612.08592) — granted, authorized, needed and exercised permission sets.
+- [MemoryDojo](https://arxiv.org/abs/2611.XXXX) — memory-poisoning lifecycle evaluation; verify canonical publication identifier before formal citation.
+- [Agentic AI needs a science of interaction](https://www.nature.com/) — network topology and collective-agent interaction; add exact article DOI in publication bibliography after verification.
+
+This RFC is a research and implementation record, not a claim of production readiness, independent audit, or superiority to current benchmarks.
