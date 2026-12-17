@@ -4,10 +4,13 @@ use leptos_router::{
     components::{A, Route, Router, Routes},
     path,
 };
-use marketplace_client::MarketplaceClient;
+use marketplace_client::{
+    MarketplaceClient, validate_listing_catalog_snapshot_v1, validate_listing_resolution_v1,
+};
 use marketplace_domain::{
     ActionHash, AgentPubKey, ApproveTransactionConflictInput, CreateTransactionInput,
-    DerivedReputation, FileDisputeInput, FinalizeBilateralTransactionConflictInput, ListingOutput,
+    DerivedReputation, FileDisputeInput, FinalizeBilateralTransactionConflictInput,
+    ListingCatalogSnapshotV1, ListingOutput, ListingResolution, ListingResolutionState,
     ListingStatus, MarkShippedInput, TransactionConflictApprovalOutput, TransactionOutput,
     TransactionResolution, TransactionResolutionReason, TransactionResolutionState,
     TransactionSettlementResult, TransactionStatus,
@@ -230,7 +233,7 @@ fn BrowsePage() -> impl IntoView {
 fn ListingBrowser() -> impl IntoView {
     let connection = expect_context::<RwSignal<ConnectionState>>();
     let transport = expect_context::<RuntimeTransport>();
-    let listings = RwSignal::new(None::<Result<Vec<ListingOutput>, String>>);
+    let listings = RwSignal::new(None::<Result<ListingCatalogSnapshotV1, String>>);
     let loading = RwSignal::new(false);
     let requested = RwSignal::new(false);
 
@@ -248,7 +251,7 @@ fn ListingBrowser() -> impl IntoView {
         <section class="live-controls">
             <div>
                 <p class="eyebrow">"VERTICAL SLICE / 01"</p>
-                <h2>"Live listing discovery"</h2>
+                <h2>"Revision-aware listing discovery"</h2>
                 <p class="muted">
                     {move || connection_message(connection.get())}
                 </p>
@@ -264,17 +267,18 @@ fn ListingBrowser() -> impl IntoView {
         <ConnectionAvailability connection />
         {move || match listings.get() {
             None => ().into_any(),
-            Some(Ok(items)) if items.is_empty() => view! {
+            Some(Ok(snapshot)) if snapshot.listings.is_empty() => view! {
                 <section class="availability compact">
-                    <h3>"No listings returned"</h3>
+                    <h3>"No listing roots observed"</h3>
+                    <p>"The local conductor returned no Marketplace listing links."</p>
                 </section>
             }.into_any(),
-            Some(Ok(items)) => view! {
-                <ListingSection listings=items fixture=cfg!(feature = "dev-fixtures") />
+            Some(Ok(snapshot)) => view! {
+                <ListingSection snapshot fixture=cfg!(feature = "dev-fixtures") />
             }.into_any(),
             Some(Err(message)) => view! {
                 <section class="availability unavailable" role="alert">
-                    <h3>"Listing call failed"</h3>
+                    <h3>"Revision-aware listing call failed"</h3>
                     <p>{message}</p>
                 </section>
             }.into_any(),
@@ -284,7 +288,7 @@ fn ListingBrowser() -> impl IntoView {
 
 fn request_listings(
     transport: RuntimeTransport,
-    listings: RwSignal<Option<Result<Vec<ListingOutput>, String>>>,
+    listings: RwSignal<Option<Result<ListingCatalogSnapshotV1, String>>>,
     loading: RwSignal<bool>,
 ) {
     if loading.get_untracked() {
@@ -295,9 +299,12 @@ fn request_listings(
     let client = MarketplaceClient::new(transport);
     spawn_local(async move {
         let result = client
-            .get_all_listings()
+            .get_all_listings_revision_state_v1()
             .await
-            .map(|response| response.listings)
+            .and_then(|snapshot| {
+                validate_listing_catalog_snapshot_v1(&snapshot)?;
+                Ok(snapshot)
+            })
             .map_err(|error| error.to_string());
         listings.set(Some(result));
         loading.set(false);
@@ -354,30 +361,75 @@ fn ConnectionAvailability(connection: RwSignal<ConnectionState>) -> impl IntoVie
 }
 
 #[component]
-fn ListingSection(listings: Vec<ListingOutput>, fixture: bool) -> impl IntoView {
+fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl IntoView {
+    let coverage = format!(
+        "{} locally observed links · {} unique listing roots · {} single heads · {} conflicts",
+        snapshot.observed_link_count,
+        snapshot.unique_listing_count,
+        snapshot.single_observed_head_count,
+        snapshot.concurrent_head_listing_count,
+    );
+    let entries = snapshot
+        .listings
+        .into_iter()
+        .map(|resolution| match resolution.state.clone() {
+            ListingResolutionState::SingleObservedHead => {
+                match resolution.sole_observed_head {
+                    Some(listing) if listing.listing.status == ListingStatus::Active => {
+                        view! {
+                            <ListingCard
+                                root_listing_hash=resolution.root_listing_hash
+                                listing
+                            />
+                        }.into_any()
+                    }
+                    Some(listing) => view! {
+                        <ListingUnavailableCard listing />
+                    }.into_any(),
+                    None => view! {
+                        <article class="availability unavailable" role="alert">
+                            <h3>"Invalid listing resolution"</h3>
+                            <p>"The supposedly single observed head was missing after validation."</p>
+                        </article>
+                    }.into_any(),
+                }
+            }
+            ListingResolutionState::ConcurrentHeads => {
+                view! { <ListingConflictCard resolution /> }.into_any()
+            }
+        })
+        .collect_view();
+
     view! {
         <section aria-labelledby="listings-heading">
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">{if fixture { "DEVELOPMENT DATA" } else { "LIVE DHT DATA" }}</p>
-                    <h2 id="listings-heading">{if fixture { "Fixture listings" } else { "Marketplace listings" }}</h2>
+                    <p class="eyebrow">
+                        {if fixture { "DEVELOPMENT FIXTURES" } else { "LOCAL DHT OBSERVATION" }}
+                    </p>
+                    <h2 id="listings-heading">"Marketplace listings"</h2>
+                    <p class="muted">{coverage}</p>
                 </div>
                 {fixture.then(|| view! {
                     <p class="warning-copy">
-                        "Explicit dev-fixtures build. It exercises the same typed client without representing conductor evidence."
+                        "Explicit dev-fixtures build. Fixture data is not conductor evidence."
                     </p>
                 })}
             </div>
+            <p class="revision-coverage-note">
+                "Coverage is limited to links and update histories observed by this conductor. "
+                "A single observed head is not a global-currentness or inventory-reservation guarantee."
+            </p>
             <div class="listing-grid">
-                {listings.into_iter().map(|listing| view! { <ListingCard listing /> }).collect_view()}
+                {entries}
             </div>
         </section>
     }
 }
 
 #[component]
-fn ListingCard(listing: ListingOutput) -> impl IntoView {
-    let href = format!("/listing/{}", listing.listing_hash);
+fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl IntoView {
+    let href = format!("/listing/{}", root_listing_hash);
     let title = listing.listing.title.clone();
     let description = listing.listing.description.clone();
     let price = listing.listing.formatted_price();
@@ -388,6 +440,8 @@ fn ListingCard(listing: ListingOutput) -> impl IntoView {
         listing.listing.epistemic.normative,
         listing.listing.epistemic.materiality,
     );
+    let seller = listing.seller_agent_id.to_string();
+    let quantity = listing.listing.quantity_available;
 
     view! {
         <article class="listing-card">
@@ -395,13 +449,65 @@ fn ListingCard(listing: ListingOutput) -> impl IntoView {
             <div class="listing-body">
                 <div class="listing-meta">
                     <span>{category}</span>
-                    <span>{format!("{} available", listing.listing.quantity_available)}</span>
+                    <span>"One local observed head"</span>
                 </div>
                 <h3><A href=href>{title}</A></h3>
                 <p>{description}</p>
                 <p class="evidence-chip">{evidence}</p>
+                <p class="listing-observation">
+                    {format!("Seller-reported quantity: {quantity} · seller: {seller}")}
+                </p>
                 <strong class="price">{price}</strong>
             </div>
+        </article>
+    }
+}
+
+#[component]
+fn ListingUnavailableCard(listing: ListingOutput) -> impl IntoView {
+    let title = listing.listing.title.clone();
+    let status = format!("{:?}", listing.listing.status);
+    view! {
+        <article class="listing-card listing-unavailable">
+            <div class="listing-body">
+                <p class="eyebrow">"NOT PURCHASABLE"</p>
+                <h3>{title}</h3>
+                <p>{format!("Latest locally observed listing status: {status}")}</p>
+                <p class="muted">"This record remains visible as state evidence but is excluded from active discovery."</p>
+            </div>
+        </article>
+    }
+}
+
+#[component]
+fn ListingConflictCard(resolution: ListingResolution) -> impl IntoView {
+    let root = resolution.root_listing_hash.to_string();
+    let count = resolution.heads.len();
+    let heads = resolution.heads.into_iter().map(|head| {
+        let title = head.listing.title.clone();
+        let price = head.listing.formatted_price();
+        let quantity = head.listing.quantity_available;
+        let status = format!("{:?}", head.listing.status);
+        let hash = head.listing_hash.to_string();
+        view! {
+            <div class="conflict-head">
+                <h4>{title}</h4>
+                <p>{format!("Observed price: {price}")}</p>
+                <p>{format!("Seller-reported quantity: {quantity} · status: {status}")}</p>
+                <code>{hash}</code>
+            </div>
+        }
+    }).collect_view();
+
+    view! {
+        <article class="availability unavailable conflict-card">
+            <p class="eyebrow conflict-copy">"CONCURRENT LISTING REVISIONS"</p>
+            <h3>"Seller resolution required"</h3>
+            <p>
+                {format!("{count} locally observed heads exist for this listing. No head is selected, ranked as current, or made purchasable.")}
+            </p>
+            <p class="muted">{format!("Stable listing root: {root}")}</p>
+            <div class="conflict-heads">{heads}</div>
         </article>
     }
 }
@@ -410,7 +516,7 @@ fn ListingCard(listing: ListingOutput) -> impl IntoView {
 fn ListingRoute() -> impl IntoView {
     let connection = expect_context::<RwSignal<ConnectionState>>();
     let transport = expect_context::<RuntimeTransport>();
-    let detail = RwSignal::new(None::<Result<Option<ListingOutput>, String>>);
+    let detail = RwSignal::new(None::<Result<Option<ListingResolution>, String>>);
     let requested = RwSignal::new(false);
     let listing_hash = route_action_hash("listing");
 
@@ -423,12 +529,19 @@ fn ListingRoute() -> impl IntoView {
             Ok(hash) => {
                 let client = MarketplaceClient::new(transport.clone());
                 spawn_local(async move {
-                    detail.set(Some(
-                        client
-                            .get_listing(&hash)
-                            .await
-                            .map_err(|error| error.to_string()),
-                    ));
+                    let result = client
+                        .get_listing_revision_state_v1(&hash)
+                        .await
+                        .and_then(|maybe| {
+                            if let Some(resolution) = maybe {
+                                validate_listing_resolution_v1(&resolution)?;
+                                Ok(Some(resolution))
+                            } else {
+                                Ok(None)
+                            }
+                        })
+                        .map_err(|error| error.to_string());
+                    detail.set(Some(result));
                 });
             }
             Err(message) => detail.set(Some(Err(message))),
@@ -440,10 +553,23 @@ fn ListingRoute() -> impl IntoView {
         {move || match detail.get() {
             None => view! {
                 <section class="availability compact" role="status">
-                    <p>"Loading listing from the typed ActionHash route…"</p>
+                    <p>"Resolving the listing's locally observed revision graph…"</p>
                 </section>
             }.into_any(),
-            Some(Ok(Some(listing))) => view! { <ListingDetail listing /> }.into_any(),
+            Some(Ok(Some(resolution))) => match resolution.state.clone() {
+                ListingResolutionState::SingleObservedHead => match resolution.sole_observed_head {
+                    Some(listing) => view! { <ListingDetail listing /> }.into_any(),
+                    None => view! {
+                        <section class="availability unavailable" role="alert">
+                            <h1>"Invalid listing resolution"</h1>
+                            <p>"A single observed head was missing after validation."</p>
+                        </section>
+                    }.into_any(),
+                },
+                ListingResolutionState::ConcurrentHeads => view! {
+                    <ListingConflictCard resolution />
+                }.into_any(),
+            },
             Some(Ok(None)) => view! {
                 <section class="availability unavailable">
                     <h1>"Listing not found"</h1>
@@ -452,7 +578,7 @@ fn ListingRoute() -> impl IntoView {
             }.into_any(),
             Some(Err(message)) => view! {
                 <section class="availability unavailable" role="alert">
-                    <h1>"Could not load listing"</h1>
+                    <h1>"Could not resolve listing"</h1>
                     <p>{message}</p>
                     <A href="/">"Return to browse"</A>
                 </section>
@@ -527,11 +653,12 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
                 <dl class="facts">
                     <div><dt>"Listing"</dt><dd>{hash_label}</dd></div>
                     <div><dt>"Seller"</dt><dd>{seller_label}</dd></div>
-                    <div><dt>"Inventory"</dt><dd>{available}</dd></div>
+                    <div><dt>"Seller-reported quantity"</dt><dd>{available}</dd></div>
                     <div><dt>"Status"</dt><dd>{format!("{status:?}")}</dd></div>
                 </dl>
                 <div class="purchase-panel">
-                    <label for="purchase-quantity">"Quantity"</label>
+                    <p class="revision-coverage-note">"This is the latest listing head observed by your local conductor. The reported quantity is not a reservation or a global stock guarantee."</p>
+                    <label for="purchase-quantity">"Requested quantity"</label>
                     <input
                         id="purchase-quantity"
                         type="number"
@@ -559,7 +686,7 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
                                 || connection.get().agent_pub_key().as_ref() == Some(&seller_for_disable)
                         }
                     >
-                        {move || if submitting.get() { "Creating…" } else { "Create purchase" }}
+                        {move || if submitting.get() { "Creating…" } else { "Create purchase request" }}
                     </button>
                     {move || if connection.get().agent_pub_key().as_ref() == Some(&seller_for_warning) {
                         view! { <p class="warning-copy">"You cannot purchase your own listing."</p> }.into_any()
@@ -572,7 +699,8 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
                             let href = format!("/transaction/{}", output.transaction_hash);
                             view! {
                                 <div class="success-panel" role="status">
-                                    <strong>"Pending transaction created"</strong>
+                                    <strong>"Pending transaction created — not inventory reserved"</strong>
+                                    <p>"This creates a pending buyer request. It does not prove that stock has been reserved or consumed. Seller-authoritative inventory admission is a separate protocol step."</p>
                                     <p>"Open the transaction directly, then reload that route to verify DHT recovery."</p>
                                     <A href=href>"Open transaction"</A>
                                 </div>
