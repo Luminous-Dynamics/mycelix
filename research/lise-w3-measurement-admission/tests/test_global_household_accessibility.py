@@ -332,5 +332,15 @@ def test_w3_own_dwelling_establishes_on_premises_and_skips_w4(self):
         self.assertTrue(any("must contain either W1 main-source rows or W2 secondary-source rows" in x
                             for x in result["input_errors"]))
 
+
+    def test_valid_instrument_skip_is_not_missing_response(self):
+        result = evaluate(
+            [household("h1", "11", question="W1")],
+            []
+        )
+        self.assertEqual(result["status"], "MEASURED")
+        self.assertEqual(result["missing_response_household_ids"], [])
+        self.assertEqual(result["source_category_on_premises_weight"], 1.0)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
