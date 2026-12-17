@@ -31,6 +31,10 @@ A search query may cause a conflict group to appear when one head matches, but t
 
 No stemming, fuzzy matching, vector search, cross-lingual retrieval or remote query assist is claimed.
 
+## Listing media
+
+The canonical Listing DTO already contains `photos_ipfs_cids`. The Leptos listing card renders the first CID that passes a path-segment safety check, lazy-loads it via fixed IPFS gateways, and falls back to an explicit image-unavailable state. The path guard blocks URL path/query/fragment injection; it is not a cryptographic CID parser. The listing title is only a temporary alt-text fallback because the source DTO has no creator-authored media description/rights metadata.
+
 ## Deliberately omitted
 
 ### Price sorting
