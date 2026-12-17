@@ -88,3 +88,8 @@ The contribution here is not a new fencing algorithm. It is a LISE-specific, ind
 ## Activation acknowledgement loss (H059)
 
 Provider-side activation and the authority's receipt/verification of that activation are separate events. H059 models a provider durably advancing to generation 2 while the activation response is lost. The resource rejects generation-1 operations, but the authority refuses to issue generation-2 capabilities until a read-only provider reconciliation confirms the active generation and records the acknowledgement. This avoids assuming that a local request or timeout proves provider activation.
+
+
+## Idempotent activation request retry
+
+The activation protocol distinguishes the request, resource-side mutation and authority acknowledgement. If the request acknowledgement is lost and the authority repeats the exact same generation request, the resource/authority protocol returns `ALREADY_REQUESTED` rather than treating the exact retry as a rollback or conflict. A request for the generation already active returns `ALREADY_ACTIVE`; a lower generation remains rejected. This is a read-only/idempotent control-plane retry and does not issue a capability or create a financial effect.
