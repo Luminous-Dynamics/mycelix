@@ -191,6 +191,26 @@ Use IBNET for compatible utility operational/financial indicators; JMP for compa
 
 Do not create a single “best water utility” leaderboard. Publish cohorts, distributions, data coverage, sample sizes, contextual matching, uncertainty, and non-comparability reasons. An unobserved provider is not a zero and a provider without telemetry is not automatically a poor performer.
 
+### 7.1 Current leak-diagnosis frontier (literature checked 17 December 2026)
+
+Recent studies make clear why the engineering lane must not be reduced to headline accuracy:
+
+| Evidence | Result reported | Interpretation / limitation |
+|---|---|---|
+| Ranganathan et al., *Journal of Water Process Engineering* (May 2026), DOI 10.1016/j.jwpe.2026.110114 | 47,000+ EPANET/WNTR Net3 simulated scenarios; all compared models exceeded 95% binary detection accuracy; RF/XGBoost/LightGBM top-1 localization was about 75–77%. | Strong common-harness simulation baseline; it does not establish cross-network field performance. Localization remains harder than detection. |
+| Calibrated Moroccan district study, *AQUA* (2026), DOI 10.2166/aqua.2026.300 | 648 scenarios, 10 pressure and 5 flow sensors; detection PR-AUC 0.901, zone accuracy 0.700, nearest-sensor accuracy 0.423 and top-5 pipe accuracy 0.122 over 171 candidate pipes. | Spatial precision collapses as the question moves toward the actual pipe. This points to sensor layout and physical identifiability, not only model selection. |
+| Pipe-level Net2 simulation study, *Water Supply* (1 Oct 2026), DOI 10.2166/ws.2026.205 | 16,000 simulated single-leak cases; reported 98.09% validation accuracy. | One benchmark network and simulated leakage; field and cross-network validation were identified as future work. |
+| Farah & Shahrour systematic review (11 Sep 2026), DOI 10.3390/w18182267 | 90 studies reviewed; substantial variation in datasets, scenario definitions, metrics and validation. The review found that high reported accuracy across papers is rarely directly comparable. | A reporting and evaluation-protocol gap remains even with many models and datasets. |
+
+**Benchmark consequences**
+
+- Binary point-level accuracy is not the primary frontier. Report event recall, precision, false alarms per month or per 1,000 service-point-days, detection lead time, event duration, severity, and operator workload.
+- Localization must report Top-1/Top-5, pipe-distance error, uncertainty/calibration, and the fraction of the network physically observable. Do not score a model as poor for a physically unidentifiable location without also reporting identifiability; do not allow it to guess anyway.
+- Separate conditional model skill from coverage/observability. Publish `P(correct | identifiable)`, identifiability coverage, abstention rate and action coverage separately.
+- Use leave-one-network-out, topology/site holdout, time-forward holdout, sensor-removal/noise tests and real operational populations. Random splits over windows from the same network can overstate transfer.
+- Evaluate the full action chain: detection → localisation → field inspection → authorised repair → independent repair verification → household/source service restoration. A model metric is not an end-user outcome.
+- The practical frontier for Symtropy + LISE is therefore not merely beating 95% simulated detection. It is better calibrated, observability-aware decision support, lower false dispatch cost, verified restoration and measurable non-regression in affected households.
+
 ## 8. Paradigm shifts and research hypotheses
 
 1. **From utility-centric scorecards to person-centred service graphs.** Hypothesis: linking source, access-point and household evidence will reveal failure modes concealed by network-level averages.
@@ -267,5 +287,9 @@ Unknown or unsupported status blocks a strong claim; it does not silently become
 - ISO 24512:2024: https://www.iso.org/standard/82490.html
 - World Bank, New IBNET overview: https://newibnet.org/about-ibnet
 - World Bank, New IBNET dashboard definitions: https://newibnet.org/sites/default/files/2023-10/1.%20Dashboard%20Definitions-%20All.pdf
+- Ranganathan et al. (2026), *Benchmarking Diverse Learning Architectures for Leak Detection and Localization in Water Distribution Systems*, DOI: https://doi.org/10.1016/j.jwpe.2026.110114
+- Farah & Shahrour (2026), *Standardization and Benchmarking of Datasets and Evaluation Protocols for Machine Learning-Based Water Leak Detection*, DOI: https://doi.org/10.3390/w18182267
+- Moroccan sparse-monitoring diagnostic benchmark (2026), DOI: https://doi.org/10.2166/aqua.2026.300
+- Pipe-level Net2 localization benchmark (2026), DOI: https://doi.org/10.2166/ws.2026.205
 - IWA water-balance terminology background: https://www.wateraid.org/et/sites/g/files/jkxoof401/files/2024-07/M2-Key%20Performance%20Indicators%20%26%20Benchmarking%20-WaterAid-%20EWTI.pdf
 - South African Government Gazette 52814 / GN 6292 (6 Jun 2025): https://www.gov.za/sites/default/files/gcis_document/202506/52814gon6292.pdf
