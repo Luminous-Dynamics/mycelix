@@ -396,7 +396,7 @@ def run_oracle(cases: list[dict[str, Any]]) -> int:
         "PASS: independent Python authority oracle "
         f"{len(cases)}/{len(cases)} frozen dispositions"
     )
-    print("PASS: 8 authority/replay metamorphic controls")
+    print("PASS: 9 authority/replay metamorphic controls")
     print("PASS: legitimate positive control prevents all-deny qualification")
     return 0
 
