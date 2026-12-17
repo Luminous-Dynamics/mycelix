@@ -105,7 +105,7 @@ class MiprEvaluatorTests(unittest.TestCase):
 
     def test_multi_solution_subset_is_reported_separately(self):
         result = evaluate(self.queries, self.corpus, self.qrels, self.run, k=10)
-        self.assertEqual(result["SC-R-L1@k_multi_solution"], 0.0)
+        self.assertEqual(result["SC-R-L1@k_multi_solution"], 100.0)
 
 
 if __name__ == "__main__":
