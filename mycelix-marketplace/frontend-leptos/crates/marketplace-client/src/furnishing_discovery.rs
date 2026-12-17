@@ -532,6 +532,90 @@ mod tests {
         }
     }
 
+    fn single_resolution(root: ActionHash, head: ListingOutput) -> ListingResolution {
+        ListingResolution {
+            root_listing_hash: root,
+            policy_version: 1,
+            observation_scope: marketplace_domain::ListingObservationScope::LocalDhtUpdateGraph,
+            state: ListingResolutionState::SingleObservedHead,
+            reason: ListingResolutionReason::SingleObservedHead,
+            sole_observed_head: Some(head.clone()),
+            heads: vec![head],
+            revision_count: 2,
+        }
+    }
+
+    #[test]
+    fn direct_listing_resolution_validator_accepts_consistent_single_head() {
+        let root = ActionHash::new(vec![0x80; 39]);
+        let head = listing(
+            ListingCategory::HomeGarden,
+            ListingStatus::Active,
+            EmpiricalLevel::E1Testimonial,
+        );
+        let resolution = single_resolution(root, head);
+
+        assert!(validate_listing_resolution_v1(&resolution).is_ok());
+    }
+
+    #[test]
+    fn direct_listing_resolution_validator_rejects_missing_single_head() {
+        let mut resolution = single_resolution(
+            ActionHash::new(vec![0x80; 39]),
+            listing(
+                ListingCategory::HomeGarden,
+                ListingStatus::Active,
+                EmpiricalLevel::E1Testimonial,
+            ),
+        );
+        resolution.sole_observed_head = None;
+
+        assert!(matches!(
+            validate_listing_resolution_v1(&resolution),
+            Err(ClientError::Decode(_))
+        ));
+    }
+
+    #[test]
+    fn direct_listing_resolution_validator_rejects_mixed_seller_heads() {
+        let first = listing(
+            ListingCategory::HomeGarden,
+            ListingStatus::Active,
+            EmpiricalLevel::E1Testimonial,
+        );
+        let mut second = first.clone();
+        second.listing_hash = ActionHash::new(vec![0x82; 39]);
+        second.seller_agent_id = AgentPubKey::new(vec![0x43; 39]);
+        let resolution = concurrent_resolution(
+            ActionHash::new(vec![0x80; 39]),
+            vec![first, second],
+        );
+
+        assert!(matches!(
+            validate_listing_resolution_v1(&resolution),
+            Err(ClientError::Decode(_))
+        ));
+    }
+
+    #[test]
+    fn direct_listing_resolution_validator_rejects_unsupported_scope() {
+        let mut resolution = single_resolution(
+            ActionHash::new(vec![0x80; 39]),
+            listing(
+                ListingCategory::HomeGarden,
+                ListingStatus::Active,
+                EmpiricalLevel::E1Testimonial,
+            ),
+        );
+        resolution.observation_scope = marketplace_domain::ListingObservationScope::LocalDhtUpdateGraph;
+        resolution.policy_version = 2;
+
+        assert!(matches!(
+            validate_listing_resolution_v1(&resolution),
+            Err(ClientError::Decode(_))
+        ));
+    }
+
     #[test]
     fn conflicted_listing_preserves_all_heads_and_selects_none() {
         let mut first = listing(
