@@ -2,7 +2,7 @@
   "schema_version": 1,
   "claim_digest": "sha256:claim-pump-temperature-001",
   "graph_ref": "urn:example:orse18:graph:001",
-  "verifier_profile_ref": "urn:example:orse18:verifier:1",
+  "verifier_profile_ref": "urn:verifier:unit",
   "evaluated_at": 100,
   "nodes": [
     {
