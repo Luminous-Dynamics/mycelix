@@ -425,6 +425,106 @@
                 }
               }
             }
+          },
+          "qualification_receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_commit",
+              "workflow_run_id",
+              "artifact_id",
+              "artifact_url",
+              "snapshot_sha256",
+              "snapshot_field_count",
+              "output_csv_sha256",
+              "output_csv_bytes",
+              "record_count",
+              "column_count",
+              "record_types",
+              "local_artifact_recheck",
+              "claim_ceiling",
+              "limitations"
+            ],
+            "properties": {
+              "source_commit": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "workflow_run_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "artifact_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "artifact_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "snapshot_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "snapshot_field_count": {
+                "const": 34
+              },
+              "output_csv_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "output_csv_bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "record_count": {
+                "const": 11
+              },
+              "column_count": {
+                "const": 63
+              },
+              "record_types": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "arm_outcome",
+                  "path_edge",
+                  "paired_effect",
+                  "negative_control",
+                  "mechanism_ablation"
+                ],
+                "properties": {
+                  "arm_outcome": {
+                    "const": 4
+                  },
+                  "path_edge": {
+                    "const": 4
+                  },
+                  "paired_effect": {
+                    "const": 1
+                  },
+                  "negative_control": {
+                    "const": 1
+                  },
+                  "mechanism_ablation": {
+                    "const": 1
+                  }
+                }
+              },
+              "local_artifact_recheck": {
+                "const": "matched"
+              },
+              "claim_ceiling": {
+                "const": "synthetic_model_path_conformance_only"
+              },
+              "limitations": {
+                "type": "array",
+                "minItems": 3,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "allOf": [
