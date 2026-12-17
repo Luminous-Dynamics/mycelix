@@ -11,7 +11,8 @@ use marketplace_client::{
 use marketplace_domain::{
     ActionHash, AgentPubKey, ApproveTransactionConflictInput, CreateTransactionInput,
     DerivedReputation, FileDisputeInput, FinalizeBilateralTransactionConflictInput,
-    ListingCatalogSnapshotV1, ListingOutput, ListingResolution, ListingResolutionState,
+    safe_ipfs_cid_path_segment, ListingCatalogSnapshotV1, ListingOutput, ListingResolution,
+    ListingResolutionState,
     ListingStatus, MarkShippedInput, TransactionConflictApprovalOutput, TransactionOutput,
     TransactionResolution, TransactionResolutionReason, TransactionResolutionState,
     TransactionSettlementResult, TransactionStatus,
@@ -609,17 +610,6 @@ fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl In
     }
 }
 
-fn safe_ipfs_cid_path_segment(value: &str) -> Option<&str> {
-    // This only blocks URL path/query/fragment syntax. It is not a cryptographic
-    // CID parser or content-integrity check.
-    if (20..=128).contains(&value.len())
-        && value.as_bytes().iter().all(u8::is_ascii_alphanumeric)
-    {
-        Some(value)
-    } else {
-        None
-    }
-}
 
 #[component]
 fn ListingUnavailableCard(listing: ListingOutput) -> impl IntoView {
@@ -1887,28 +1877,3 @@ fn NotFound() -> impl IntoView {
 }
 
 
-#[cfg(test)]
-mod listing_media_tests {
-    use super::safe_ipfs_cid_path_segment;
-
-    #[test]
-    fn accepts_alphanumeric_ipfs_cid_path_segments() {
-        assert_eq!(
-            safe_ipfs_cid_path_segment("QmYwAPJzv5CZsnAzt8auVTL6L5N8V9Qk2z4m5x7a3b8c9d"),
-            Some("QmYwAPJzv5CZsnAzt8auVTL6L5N8V9Qk2z4m5x7a3b8c9d")
-        );
-    }
-
-    #[test]
-    fn rejects_url_syntax_in_cid_field() {
-        assert_eq!(safe_ipfs_cid_path_segment("https://example.invalid/cid"), None);
-        assert_eq!(safe_ipfs_cid_path_segment("bafybeigdyrzt/path?x=1"), None);
-        assert_eq!(safe_ipfs_cid_path_segment("bafybeigdyrzt#fragment"), None);
-    }
-
-    #[test]
-    fn rejects_empty_or_unbounded_segments() {
-        assert_eq!(safe_ipfs_cid_path_segment(""), None);
-        assert_eq!(safe_ipfs_cid_path_segment(&"a".repeat(129)), None);
-    }
-}
