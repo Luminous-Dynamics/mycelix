@@ -58,6 +58,7 @@ fn AppInner() -> impl IntoView {
                     <Route path=path!("/credentials") view=CredentialsPage />
                     <Route path=path!("/recovery") view=RecoveryPage />
                     <Route path=path!("/trust") view=TrustPage />
+                    <Route path=path!("/organization-authority") view=OrganizationAuthorityPage />
                 </Routes>
             </main>
             <ToastContainer />
