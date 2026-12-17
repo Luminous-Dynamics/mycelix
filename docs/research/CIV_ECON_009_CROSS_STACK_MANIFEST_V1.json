@@ -393,6 +393,28 @@
           "observed_at": "2026-12-17"
         }
       ]
+    },
+    {
+      "id": "SYM-FIN-MINSKY-UNIT-CASHFLOW",
+      "project": "symthaea",
+      "repository": "Luminous-Dynamics/symthaea",
+      "kind": "pull_request",
+      "number": 14482,
+      "url": "https://github.com/Luminous-Dynamics/symthaea/pull/14482",
+      "domain": "bounded_unit_level_minsky_cashflow_candidate_classifier",
+      "ownership": "downstream_analytical_consumer_of_myclix_source_bound_macro_financial_observations",
+      "status": "open_draft_exact_head_ci_in_progress",
+      "branch": "research/sym-fin-minsky-cashflow-kernel-2026-12-17",
+      "base": "main",
+      "head_sha": "d1af59e75ef9950585292cacc5ea9260e19d6afa",
+      "exact_head_workflows": [],
+      "workflow_observation": {
+        "run_id": 50025978325,
+        "event": "pull_request",
+        "status": "in_progress",
+        "conclusion": null,
+        "observed_at": "2026-12-17"
+      }
     }
   ],
   "state_ownership": [
@@ -433,7 +455,9 @@
     "spatial_projection_prs_are_draft_and_not_merged",
     "attractor_regime_pr_has_exact_head_workflow_failure_and_is_excluded",
     "mycelix_civ_econ_009_has_no_implementation_pr_at_capture",
-    "causal_path_legacy_in_memory_snapshot_id_remains_opaque_even_with_separate_python_output_digest_receipt"
+    "causal_path_legacy_in_memory_snapshot_id_remains_opaque_even_with_separate_python_output_digest_receipt",
+    "Minsky_unit_classifier_is_a_synthetic_borrower_level_profile_not_a_macro_system_classifier",
+    "Symthaea_Minsky_classifier_exact_head_CI_in_progress_and_full_hidden_oracle_not_complete"
   ],
   "qualification": {
     "local_runtime_tests": "standalone Python verifier mirror: 8/8 tests passed; synthetic CSV receipt generation passed; Rust Cargo not available locally",
