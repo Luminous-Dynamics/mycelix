@@ -227,5 +227,31 @@ class GlobalServiceAvailabilityTests(unittest.TestCase):
         self.assertAlmostEqual(result["worst_service_unit_lower_bound_fraction"], 0.0)
 
 
+    def test_future_valid_time_forecast_does_not_block_historical_evaluation(self):
+        result = evaluate(
+            cutoff="2026-01-01T05:00:00Z",
+            rows=[observation(
+                "forecast", "2026-01-01T06:00:00Z", "2026-01-01T10:00:00Z",
+                "AVAILABLE", observed_at="2026-01-01T04:00:00Z"
+            )],
+            threshold=PROFILE,
+        )
+        self.assertEqual(result["future_valid_time_observations_ignored"], 1)
+        self.assertEqual(result["status"], "INDETERMINATE")
+        self.assertEqual(result["denominator_seconds"], 5 * 3600)
+
+    def test_expected_window_modality_mismatch_blocks(self):
+        result = evaluate(windows=[window(modality="shared_tap_or_standpipe")])
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertTrue(result["invalid_record_refs"])
+
+    def test_overlapping_expected_windows_block(self):
+        result = evaluate(windows=[
+            window("h1", "w1", "2026-01-01T00:00:00Z", "2026-01-01T06:00:00Z"),
+            window("h1", "w2", "2026-01-01T05:00:00Z", "2026-01-01T10:00:00Z"),
+        ])
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertTrue(any("overlapping_expected_windows" in x for x in result["invalid_record_refs"]))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
