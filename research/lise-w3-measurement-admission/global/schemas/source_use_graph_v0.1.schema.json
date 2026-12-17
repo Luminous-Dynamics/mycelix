@@ -386,9 +386,9 @@
             "skip_mapping_profile_sha256": {
               "type": [
                 "string",
-                "null",
-                "pattern"
-              ]
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
             }
           }
         },
@@ -452,7 +452,7 @@
             "integer",
             "null"
           ],
-          "minimum": 0,
+          "minimum": 1,
           "maximum": 999
         },
         "collection_time_reference": {
@@ -496,9 +496,9 @@
         "evidence_digest_sha256": {
           "type": [
             "string",
-            "null",
-            "pattern"
-          ]
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
         },
         "quality_state": {
           "enum": [
