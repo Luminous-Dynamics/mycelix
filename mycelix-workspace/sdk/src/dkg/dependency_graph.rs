@@ -521,10 +521,11 @@ pub fn assess_typed_dependencies(
             .iter()
             .filter(|state| state.complete_for(*mode))
             .collect();
-        let (adjacency, shared) = build_conflict_graph(&eligible, &[*mode].into_iter().collect());
+        let one_mode: BTreeSet<FailureMode> = [*mode].into_iter().collect();
+        let (adjacency, _shared) = build_conflict_graph(&eligible, &one_mode);
         let selected = select_independent_set(&eligible, &adjacency);
         per_mode_independent_origin_lower_bounds.insert(*mode, selected.selected_origin_ids.len());
-        for pair in build_conflict_pairs(&eligible, &adjacency, &[*mode].into_iter().collect()) {
+        for pair in build_conflict_pairs(&eligible, &one_mode) {
             all_conflicts
                 .entry((pair.left_origin_id.clone(), pair.right_origin_id.clone()))
                 .and_modify(|existing: &mut ConflictPair| {
@@ -535,7 +536,6 @@ pub fn assess_typed_dependencies(
                 })
                 .or_insert(pair);
         }
-        let _ = shared;
     }
 
     let eligible_all: Vec<&OriginState> = states
