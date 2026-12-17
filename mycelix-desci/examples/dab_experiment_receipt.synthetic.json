@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "study_id": "f28c0d0d-6640-4531-a31c-4a52ce723d7d",
+  "claim_id": "2e2377f4-9e0e-44cc-a9b0-df63b164dcaa",
+  "title": "Synthetic bioelectric experiment receipt (not a real study)",
+  "laboratory_id": "synthetic-fixture-lab",
+  "design": "selective_perturbation",
+  "created_at": "2026-12-17T08:30:00Z",
+  "protocol_version": "dab-bench/0.5.0",
+  "preregistration": {
+    "uri": "urn:synthetic:preregistration",
+    "frozen_at": "2026-12-01T09:00:00Z",
+    "artifact": {
+      "blake3_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "media_type": "application/json",
+      "locator": "urn:synthetic:prereg",
+      "license": "CC0-1.0",
+      "availability": "public"
+    }
+  },
+  "outcome_first_accessed_at": "2026-12-15T09:00:00Z",
+  "model_frozen_at": null,
+  "artifacts": {
+    "protocol": {
+      "blake3_hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "media_type": "application/json",
+      "locator": "urn:synthetic:protocol",
+      "license": "CC0-1.0",
+      "availability": "public"
+    },
+    "dataset_manifest": {
+      "blake3_hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "media_type": "application/json",
+      "locator": "urn:synthetic:dataset",
+      "license": "CC0-1.0",
+      "availability": "public"
+    },
+    "analysis_source": {
+      "blake3_hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "media_type": "text/plain",
+      "locator": "urn:synthetic:source",
+      "license": "CC0-1.0",
+      "availability": "public"
+    },
+    "environment_lock": {
+      "blake3_hex": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "media_type": "text/plain",
+      "locator": "urn:synthetic:lock",
+      "license": "CC0-1.0",
+      "availability": "public"
+    },
+    "result_bundle": {
+      "blake3_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "media_type": "application/json",
+      "locator": "urn:synthetic:results",
+      "license": "CC0-1.0",
+      "availability": "public"
+    },
+    "raw_data": []
+  },
+  "modalities": [
+    "membrane_voltage",
+    "calcium"
+  ],
+  "instruments": [
+    {
+      "instrument_id": "synthetic-electrode",
+      "modality": "membrane_voltage",
+      "calibration_artifact": {
+        "blake3_hex": "1111111111111111111111111111111111111111111111111111111111111111",
+        "media_type": "application/json",
+        "locator": "urn:synthetic:voltage-cal",
+        "license": "CC0-1.0",
+        "availability": "public"
+      },
+      "calibrated_at": "2026-12-10T09:00:00Z",
+      "valid_until": "2027-01-10T09:00:00Z"
+    },
+    {
+      "instrument_id": "synthetic-calcium-camera",
+      "modality": "calcium",
+      "calibration_artifact": {
+        "blake3_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+        "media_type": "application/json",
+        "locator": "urn:synthetic:calcium-cal",
+        "license": "CC0-1.0",
+        "availability": "public"
+      },
+      "calibrated_at": "2026-12-10T09:00:00Z",
+      "valid_until": "2027-01-10T09:00:00Z"
+    }
+  ],
+  "independent_unit": "biological_replicate",
+  "independent_unit_count": 12,
+  "observation_count": 120,
+  "split": null,
+  "controls": {
+    "sham_control": true,
+    "negative_control": true,
+    "positive_control": true,
+    "orthogonal_measurement": true,
+    "target_engagement_verified": true,
+    "rescue_or_reversal": false,
+    "blinded_outcome_assessment": true
+  },
+  "induction_without_upstream_driver": false,
+  "recovery_outcome_preregistered": false,
+  "replication": null,
+  "primary_outcome": {
+    "name": "synthetic_growth_rate",
+    "estimand": "difference in mean growth rate between intervention and sham groups",
+    "effect_estimate": 0.15,
+    "standard_error": 0.06,
+    "interval_lower": 0.03,
+    "interval_upper": 0.27,
+    "interval_level": 0.95,
+    "interval_method": "synthetic_wald_interval"
+  },
+  "requested_capabilities": [
+    "association",
+    "intervention_effect",
+    "necessity"
+  ]
+}

@@ -1,0 +1,40 @@
+name: DeSci research evidence checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mycelix-desci/**'
+      - '.github/workflows/desci-research-evidence.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mycelix-desci/**'
+      - '.github/workflows/desci-research-evidence.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desci-research-evidence-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desci-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mycelix-desci
+      - name: Rust format
+        run: cd mycelix-desci && cargo fmt --all -- --check
+      - name: DeSci core tests
+        run: cd mycelix-desci && cargo test -p mycelix-desci-core
+      - name: DeSci core clippy
+        run: cd mycelix-desci && cargo clippy -p mycelix-desci-core --all-targets -- -D warnings
