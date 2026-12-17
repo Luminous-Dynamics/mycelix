@@ -190,6 +190,10 @@ def evaluate_jmp_w3_w4_household_accessibility(
         if household_id in frame_by_id:
             result["invalid_record_refs"].append(f"{ref}:duplicate_household_id:{household_id}")
             continue
+        source_class = household.get("source_classification")
+        if not isinstance(source_class, str) or source_class not in {"IMPROVED", "UNIMPROVED", "SURFACE_WATER", "REVIEW_REQUIRED"}:
+            result["invalid_record_refs"].append(f"{ref}:invalid_source_classification")
+            continue
         question = household.get("availability_source_question")
         code = household.get("availability_source_code")
         if not isinstance(question, str) or question not in {"W1", "W2"}:
@@ -201,8 +205,12 @@ def evaluate_jmp_w3_w4_household_accessibility(
         if code not in source_paths:
             result["invalid_record_refs"].append(f"{ref}:source_code_not_in_skip_mapping:{code}")
             continue
-        flow = source_paths[code].get("flow")
-        if flow not in {
+        path_definition = source_paths[code]
+        if not isinstance(path_definition, dict):
+            result["invalid_record_refs"].append(f"{ref}:invalid_source_skip_mapping_entry:{code}")
+            continue
+        flow = path_definition.get("flow")
+        if not isinstance(flow, str) or flow not in {
             "SKIP_W3_W4_ON_PREMISES",
             "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
             "ASK_W4_ONLY",
@@ -292,7 +300,6 @@ def evaluate_jmp_w3_w4_household_accessibility(
 
     w3_rows: list[tuple[float, str]] = []
     w4_rows: list[tuple[float, str]] = []
-    w4_numeric: list[tuple[float, int | str]] = []
     w3_categories = {"IN_OWN_DWELLING", "IN_OWN_YARD_PLOT", "ELSEWHERE", "NO_RESPONSE"}
     w4_categories = {"MEMBERS_DO_NOT_COLLECT", "MINUTES", "DONT_KNOW", "NO_RESPONSE"}
     w3_requested_weight = 0.0
@@ -310,6 +317,11 @@ def evaluate_jmp_w3_w4_household_accessibility(
     w4_unknown_weight = 0.0
     w4_known_minutes_weight = 0.0
     w4_minutes_weighted_sum = 0.0
+    total_population_weight = sum(weights.values())
+    if not math.isfinite(total_population_weight):
+        result["status"] = "BLOCKED"
+        result["input_errors"].append("total household population weight is non-finite")
+        return result
 
     for household_id, household in frame_by_id.items():
         weight = weights[household_id]
@@ -324,6 +336,7 @@ def evaluate_jmp_w3_w4_household_accessibility(
             result["source_category_on_premises_weight"] += weight
             result["w3_skipped_by_source_category_weight"] += weight
             w3_not_asked_weight += weight
+            w4_not_asked_by_instrument_weight += weight
             if w3 is not None or w4_state not in (None, "NOT_ASKED", "NOT_APPLICABLE") or w4_minutes is not None:
                 result["invalid_record_refs"].append(f"response:{household_id}:W3_W4_answer_when_instrument_skips")
             result["on_premises_by_source_category_weight"] += weight
@@ -332,6 +345,7 @@ def evaluate_jmp_w3_w4_household_accessibility(
         if flow == "SKIP_W3_W4_TO_W5":
             result["w3_skipped_by_instrument_path_weight"] += weight
             w3_not_asked_weight += weight
+            w4_not_asked_by_instrument_weight += weight
             not_established_by_skip_weight += weight
             if w3 is not None or w4_state not in (None, "NOT_ASKED", "NOT_APPLICABLE") or w4_minutes is not None:
                 result["invalid_record_refs"].append(f"response:{household_id}:W3_W4_answer_when_instrument_skips")
@@ -375,7 +389,7 @@ def evaluate_jmp_w3_w4_household_accessibility(
         w4_requested_weight += weight
         if w4_state is None:
             w4_state = "NO_RESPONSE"
-        if w4_state not in W4_STATES and w4_state != "NO_RESPONSE":
+        if not isinstance(w4_state, str) or (w4_state not in W4_STATES and w4_state != "NO_RESPONSE"):
             result["invalid_record_refs"].append(f"response:{household_id}:invalid_W4_response_state")
             continue
         if w4_state == "MINUTES":
@@ -384,7 +398,6 @@ def evaluate_jmp_w3_w4_household_accessibility(
                 continue
             w4_known_minutes_weight += weight
             w4_minutes_weighted_sum += weight * w4_minutes
-            w4_numeric.append((weight, w4_minutes))
         else:
             if w4_minutes is not None:
                 result["invalid_record_refs"].append(f"response:{household_id}:W4_minutes_without_MINUTES_state")
@@ -393,7 +406,6 @@ def evaluate_jmp_w3_w4_household_accessibility(
                 w4_members_do_not_collect_weight += weight
             elif w4_state in {"DONT_KNOW", "NO_RESPONSE"}:
                 w4_unknown_weight += weight
-            w4_numeric.append((weight, w4_state))
         w4_rows.append((weight, w4_state))
 
     if result["invalid_record_refs"]:
@@ -455,6 +467,28 @@ def evaluate_jmp_w3_w4_household_accessibility(
     result["not_established_by_w3_skip_weight"] = not_established_by_skip_weight
     result["unknown_w3_weight"] = unknown_w3_weight
     result["w4_not_applicable_by_w3_weight"] = w4_not_applicable_by_w3_weight
+    on_premises_known_weight = result["source_category_on_premises_weight"] + on_premises_w3_weight
+    on_premises_unknown_weight = unknown_w3_weight + not_established_by_skip_weight
+    result["on_premises"] = {
+        "population_weight_denominator": total_population_weight,
+        "known_on_premises_weight": on_premises_known_weight,
+        "known_off_premises_weight": off_premises_w3_weight,
+        "unknown_w3_response_weight": unknown_w3_weight,
+        "not_established_by_instrument_skip_weight": not_established_by_skip_weight,
+        "known_classification_coverage_fraction": (
+            (on_premises_known_weight + off_premises_w3_weight) / total_population_weight
+            if total_population_weight else None
+        ),
+        "lower_bound_population_share": (
+            on_premises_known_weight / total_population_weight if total_population_weight else None
+        ),
+        "upper_bound_population_share": (
+            (on_premises_known_weight + on_premises_unknown_weight) / total_population_weight
+            if total_population_weight else None
+        ),
+        "claim_scope": "SOURCE_CATEGORY_11_12_OR_REPORTED_W3_ONLY",
+        "not_established_from_w3_skip": True,
+    }
 
     if not roster_complete or len(frame_by_id) != len(frame):
         result["status"] = "INDETERMINATE"
