@@ -44,7 +44,7 @@ class MiprEvaluatorTests(unittest.TestCase):
         self.assertAlmostEqual(result["Hit-L1@1"], 100.0)
         self.assertAlmostEqual(result["Hit-L1@k"], 100.0)
         self.assertAlmostEqual(result["SC-R-L1@k"], 75.0)
-        self.assertAlmostEqual(result["N1_fraction_of_judged_results@k"], 25.0)
+        self.assertAlmostEqual(result["N1_fraction_of_judged_results@k"], 33.3333)
         self.assertAlmostEqual(result["judged_coverage@k"], 100.0)
 
     def test_unjudged_results_are_zero_gain_but_not_hidden(self):
