@@ -5,7 +5,7 @@ use leptos_router::{
     path,
 };
 use marketplace_client::{
-    browse_listing_snapshot, ListingBrowseQuery, ListingBrowseSort, ListingBrowseResult,
+    browse_listing_snapshot, ListingBrowseQuery, ListingBrowseResult, ListingBrowseSort,
     MarketplaceClient, validate_listing_catalog_snapshot_v1, validate_listing_resolution_v1,
 };
 use marketplace_domain::{
