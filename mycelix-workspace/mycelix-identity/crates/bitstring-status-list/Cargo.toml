@@ -1,0 +1,15 @@
+[package]
+name = "mycelix-bitstring-status-list"
+version = "0.1.0"
+edition = "2024"
+license.workspace = true
+description = "W3C VC Bitstring Status List v1.0 core for Mycelix"
+
+[dependencies]
+base64 = { workspace = true }
+flate2 = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
