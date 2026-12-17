@@ -90,6 +90,8 @@ def _exact_scope_match(requirement: Mapping[str, Any], claim: Mapping[str, Any])
         "scope_digest",
         "method_id",
         "unit",
+        "claim_type",
+        "issuer_role",
     )
     return all(requirement.get(k) == claim.get(k) for k in fields)
 
@@ -107,6 +109,10 @@ def _capacity_audit(pool: Mapping[str, Any], reservations: Sequence[Mapping[str,
         return Disposition.UNKNOWN, "capacity evidence scope does not bind the requested scope"
     if pool.get("evidence_state") != "independently_verified" or pool.get("issuer_authorized") is not True:
         return Disposition.UNKNOWN, "capacity evidence is not independently verified by an authorized issuer"
+    if pool.get("capacity_claim_type") != "resource_capacity_window" or pool.get("issuer_role") != "resource_owner" or pool.get("issuer_authorized_for_claim_type") is not True:
+        return Disposition.UNKNOWN, "capacity window lacks resource-owner authority for this claim type"
+    if not isinstance(pool.get("capacity_revision"), str) or not pool.get("capacity_revision"):
+        return Disposition.UNKNOWN, "capacity revision is missing"
     if not _active(pool, required["start"], required["end"]):
         return Disposition.UNKNOWN, "capacity evidence is not valid for the requested interval"
 
@@ -170,6 +176,10 @@ def _capacity_audit(pool: Mapping[str, Any], reservations: Sequence[Mapping[str,
         return Disposition.UNKNOWN, "reservation does not bind the exact order, scope, unit, quantity and interval"
     if booking.get("state") != "COMMITTED" or booking.get("owner_authorized") is not True or not booking.get("authorization_ref"):
         return Disposition.UNKNOWN, "reservation is not an owner-authorized committed booking"
+    if booking.get("booking_authority_role") != "resource_owner":
+        return Disposition.UNKNOWN, "booking authority role is not the resource owner"
+    if booking.get("capacity_revision") != pool.get("capacity_revision"):
+        return Disposition.UNKNOWN, "reservation was committed against a stale or mismatched capacity revision"
     if not _active(booking, req_start, req_end) or booking.get("revoked") is True:
         return Disposition.UNKNOWN, "reservation is expired, revoked or not valid for the requested interval"
 
@@ -225,6 +235,9 @@ def _evaluate_requirement(requirement: Mapping[str, Any], evidence: Mapping[str,
     if claim.get("evidence_state") != "independently_verified" or claim.get("issuer_authorized") is not True:
         return [Finding("CAPABILITY_NOT_QUALIFIED", Disposition.UNKNOWN, req_id,
                         "self-declaration or unauthorised attestation is not qualification")]
+    if claim.get("qualification_state") != "qualified" or claim.get("issuer_authorized_for_claim_type") is not True:
+        return [Finding("QUALIFICATION_AUTHORITY_INCOMPLETE", Disposition.UNKNOWN, req_id,
+                        "independent verification must be separately promoted to exact-scope qualification by an authorized issuer role")]
     if claim.get("revoked") is True or not _active(claim, start, end):
         return [Finding("CAPABILITY_STALE_OR_REVOKED", Disposition.UNKNOWN, req_id,
                         "capability qualification is not current for the complete production interval")]
