@@ -31,7 +31,7 @@ A search query may cause a conflict group to appear when one head matches, but t
 - Search and sort run in the browser over the validated snapshot.
 - Empty results mean "no match in this local observed snapshot", not "no matching listing exists in Marketplace".
 
-No stemming, typo tolerance, fuzzy matching, vector search, cross-lingual retrieval, personalization or remote query assist is claimed. BM25 is a lexical baseline, not an SOTA claim.
+No stemming, typo tolerance, fuzzy matching, vector search, cross-lingual retrieval, personalization or remote query assist is claimed. Tokenization splits on Unicode non-alphanumeric characters; this is not a CJK word segmenter or a morphological analyzer. BM25 is a lexical baseline, not an SOTA claim.
 
 ## Listing media
 
