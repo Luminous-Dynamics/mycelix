@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/docs/research/CIV_ECON_009_CROSS_STACK_MANIFEST_V1.schema.json",
+  "title": "CIV-ECON-009 cross-stack composition manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_version",
+    "program_id",
+    "captured_on",
+    "status",
+    "parent",
+    "repository_snapshot",
+    "claim_ceiling",
+    "first_vertical",
+    "components",
+    "state_ownership",
+    "required_gaps",
+    "qualification"
+  ],
+  "properties": {
+    "manifest_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "program_id": {
+      "type": "string",
+      "const": "CIV-ECON-009"
+    },
+    "captured_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "research_composition_contract_draft"
+      ]
+    },
+    "parent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "issue",
+        "url",
+        "duplicate_open_issue"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "const": "Luminous-Dynamics/mycelix"
+        },
+        "issue": {
+          "type": "integer",
+          "const": 5698
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "duplicate_open_issue": {
+          "type": "integer",
+          "const": 5699
+        }
+      }
+    },
+    "repository_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "branch",
+        "commit_sha"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "const": "Luminous-Dynamics/mycelix"
+        },
+        "branch": {
+          "type": "string",
+          "const": "main"
+        },
+        "commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "string",
+      "const": "synthetic_cross_stack_model_conformance_only"
+    },
+    "first_vertical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source_issue",
+        "path",
+        "arms",
+        "resource",
+        "unit_bridge",
+        "time_basis",
+        "evidence_class",
+        "snapshot_identity",
+        "source_record_identity"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "water-one-tick-causal-path-v1"
+        },
+        "source_issue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "number",
+            "url"
+          ],
+          "properties": {
+            "repository": {
+              "type": "string",
+              "const": "Luminous-Dynamics/symtropy"
+            },
+            "number": {
+              "type": "integer",
+              "const": 3319
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "path": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "type": "string"
+          }
+        },
+        "arms": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "control",
+              "treatment",
+              "negative_control",
+              "mediator_ablation"
+            ]
+          }
+        },
+        "resource": {
+          "type": "string",
+          "const": "water"
+        },
+        "unit_bridge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "oracle_unit",
+            "causal_path_unit",
+            "litres_per_cubic_metre"
+          ],
+          "properties": {
+            "oracle_unit": {
+              "type": "string",
+              "const": "L"
+            },
+            "causal_path_unit": {
+              "type": "string",
+              "const": "m3"
+            },
+            "litres_per_cubic_metre": {
+              "type": "integer",
+              "const": 1000
+            }
+          }
+        },
+        "time_basis": {
+          "type": "string",
+          "const": "one_declared_discrete_tick"
+        },
+        "evidence_class": {
+          "type": "string",
+          "const": "scenario_assumption"
+        },
+        "snapshot_identity": {
+          "type": "string",
+          "const": "opaque_assertion_not_digest_verified"
+        },
+        "source_record_identity": {
+          "type": "string",
+          "const": "deterministic_row_key_not_signature"
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "project",
+          "repository",
+          "kind",
+          "number",
+          "url",
+          "domain",
+          "ownership",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "project": {
+            "type": "string",
+            "enum": [
+              "mycelix",
+              "symtropy",
+              "symthaea",
+              "sol_atlas"
+            ]
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "issue",
+              "pull_request"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ownership": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "branch": {
+            "type": "string"
+          },
+          "base": {
+            "type": "string"
+          },
+          "head_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "exact_head_workflows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "run_id",
+                "conclusion"
+              ],
+              "properties": {
+                "run_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "conclusion": {
+                  "type": "string",
+                  "enum": [
+                    "success",
+                    "failure",
+                    "skipped",
+                    "cancelled",
+                    "timed_out",
+                    "action_required",
+                    "neutral"
+                  ]
+                }
+              }
+            }
+          },
+          "contract_path": {
+            "type": "string"
+          },
+          "contract_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "pull_request"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "branch",
+                "base",
+                "head_sha",
+                "exact_head_workflows"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "state_ownership": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "domain",
+          "owner_component_id"
+        ],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner_component_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "required_gaps": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "local_runtime_tests",
+        "json_schema_validation",
+        "rust_integration",
+        "empirical_calibration",
+        "external_model_execution",
+        "ci",
+        "production_status"
+      ],
+      "properties": {
+        "local_runtime_tests": {
+          "type": "string"
+        },
+        "json_schema_validation": {
+          "type": "string",
+          "const": "passed_locally"
+        },
+        "rust_integration": {
+          "type": "string"
+        },
+        "empirical_calibration": {
+          "type": "string"
+        },
+        "external_model_execution": {
+          "type": "string"
+        },
+        "ci": {
+          "type": "string"
+        },
+        "production_status": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
