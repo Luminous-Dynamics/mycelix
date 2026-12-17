@@ -195,6 +195,47 @@ impl BitstringStatusList {
         })
     }
 
+    /// Restore a previously persisted list from its uncompressed bitstring.
+    ///
+    /// Use this when the publisher loads its latest signed-list state from
+    /// durable storage. The caller remains responsible for authenticating the
+    /// stored signed VC/version before trusting the bytes.
+    pub fn from_uncompressed(
+        id: impl Into<String>,
+        issuer: impl Into<String>,
+        purpose: StatusPurpose,
+        valid_from: impl Into<String>,
+        valid_until: Option<String>,
+        bits: Vec<u8>,
+    ) -> Result<Self, StatusListError> {
+        if bits.len() < MIN_STATUS_LIST_BITS / 8 {
+            return Err(StatusListError::DecodedListTooShort);
+        }
+        if bits.len() > MAX_STATUS_LIST_BYTES {
+            return Err(StatusListError::DecodedListTooLarge);
+        }
+        let bit_len = bits
+            .len()
+            .checked_mul(8)
+            .ok_or(StatusListError::BitLengthTooLarge)?;
+        let mut restored = Self::new(id, issuer, purpose, valid_from, valid_until, bit_len)?;
+        restored.bits = bits;
+        Ok(restored)
+    }
+
+    /// Restore a previously persisted list from its W3C encodedList value.
+    pub fn from_encoded(
+        id: impl Into<String>,
+        issuer: impl Into<String>,
+        purpose: StatusPurpose,
+        valid_from: impl Into<String>,
+        valid_until: Option<String>,
+        encoded_list: &str,
+    ) -> Result<Self, StatusListError> {
+        let bits = decode_bitstring(encoded_list)?;
+        Self::from_uncompressed(id, issuer, purpose, valid_from, valid_until, bits)
+    }
+
     pub fn id(&self) -> &str {
         &self.id
     }
@@ -396,6 +437,28 @@ mod tests {
         let decoded = decode_bitstring(fixture).unwrap();
         assert_eq!(decoded.len(), 16_384);
         assert!(decoded.iter().all(|byte| *byte == 0));
+    }
+
+    #[test]
+    fn persisted_list_restores_and_preserves_status_bits() {
+        let mut original = list(StatusPurpose::Revocation);
+        for index in [0, 42, 131_071] {
+            original.set(index).unwrap();
+        }
+        let encoded = encode_bitstring(original.uncompressed_bytes()).unwrap();
+        let restored = BitstringStatusList::from_encoded(
+            LIST_URL,
+            ISSUER,
+            StatusPurpose::Revocation,
+            NOW,
+            None,
+            &encoded,
+        )
+        .unwrap();
+        assert_eq!(restored.uncompressed_bytes(), original.uncompressed_bytes());
+        assert!(restored.is_set(0).unwrap());
+        assert!(restored.is_set(42).unwrap());
+        assert!(restored.is_set(131_071).unwrap());
     }
 
     #[test]
