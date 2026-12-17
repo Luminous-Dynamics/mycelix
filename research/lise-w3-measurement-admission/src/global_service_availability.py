@@ -142,7 +142,8 @@ def evaluate_global_service_availability(
         result["input_errors"].append("expected_service_unit_ids must not be empty")
     if any(not isinstance(value, str) or not value for value in unit_ids):
         result["input_errors"].append("expected service-unit IDs must be non-empty strings")
-    if len(unit_ids) != len(set(unit_ids)):
+    valid_unit_ids = [value for value in unit_ids if isinstance(value, str) and value]
+    if len(valid_unit_ids) != len(set(valid_unit_ids)):
         result["input_errors"].append("expected service-unit IDs must be unique")
 
     expected_units = set(value for value in unit_ids if isinstance(value, str))
@@ -160,6 +161,9 @@ def evaluate_global_service_availability(
             continue
         if unit_id not in expected_units:
             result["invalid_record_refs"].append(f"{ref}:unexpected_service_unit:{unit_id}")
+            continue
+        if row.get("service_modality") != service_modality or row.get("service_boundary") != service_boundary:
+            result["invalid_record_refs"].append(f"{ref}:service_modality_or_boundary_mismatch")
             continue
         key = (unit_id, window_id)
         if key in window_map:
@@ -227,6 +231,16 @@ def evaluate_global_service_availability(
         if not isinstance(row, dict):
             result["invalid_record_refs"].append(f"{ref}:not_object")
             continue
+        try:
+            observed_at = _parse_time(row.get("observed_at"))
+        except Exception:
+            result["invalid_record_refs"].append(f"{ref}:invalid_observed_at")
+            continue
+        # A record not observed until after the cutoff did not exist for this
+        # historical evaluation. Ignore it before validating its other fields.
+        if observed_at > cutoff:
+            result["future_observations_ignored"] += 1
+            continue
         obs_id = row.get("observation_id")
         unit_id = row.get("service_unit_id")
         window_id = row.get("window_id")
@@ -247,15 +261,14 @@ def evaluate_global_service_availability(
         if key not in window_map:
             result["invalid_record_refs"].append(f"{ref}:unknown_expected_window:{unit_id}/{window_id}")
             continue
-        if row.get("service_boundary") != service_boundary:
-            result["invalid_record_refs"].append(f"{ref}:service_boundary_mismatch")
+        if row.get("service_boundary") != service_boundary or row.get("service_modality") != service_modality:
+            result["invalid_record_refs"].append(f"{ref}:service_modality_or_boundary_mismatch")
             continue
         state = row.get("state")
-        if state not in _ALLOWED_STATES:
+        if not isinstance(state, str) or state not in _ALLOWED_STATES:
             result["invalid_record_refs"].append(f"{ref}:invalid_state")
             continue
         try:
-            observed_at = _parse_time(row.get("observed_at"))
             start = _parse_time(row.get("starts_at"))
             end = _parse_time(row.get("ends_at"))
             if end <= start:
@@ -265,9 +278,6 @@ def evaluate_global_service_availability(
             continue
 
         # Evidence unavailable at the historical cutoff cannot rewrite history.
-        if observed_at > cutoff:
-            result["future_observations_ignored"] += 1
-            continue
         if key not in elapsed_window_map:
             continue
         window_start, window_end = elapsed_window_map[key]
