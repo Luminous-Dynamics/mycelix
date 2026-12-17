@@ -14,7 +14,6 @@ on:
       - "mycelix-manufacturing/Cargo.toml"
       - "mycelix-manufacturing/Cargo.lock"
       - "mycelix-manufacturing/crates/cos_conformance/**"
-      - "mycelix-manufacturing/crates/manufacturing_common/**"
       - "docs/integral/d6s-canon-*"
       - "scripts/integral/verify_d6s_canon_*.py"
     types: [opened, synchronize, reopened, ready_for_review]
