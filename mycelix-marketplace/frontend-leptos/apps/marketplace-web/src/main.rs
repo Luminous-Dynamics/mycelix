@@ -772,6 +772,22 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
         .filter_map(|value| safe_ipfs_cid_path_segment(value).map(str::to_owned))
         .collect::<Vec<_>>();
     let raw_photo_count = listing.listing.photos_ipfs_cids.len();
+    let valid_photo_count = safe_photo_cids.len();
+    let media_content = if safe_photo_cids.is_empty() {
+        view! {
+            <p class="media-status">"No usable photo CID is present in the Listing record."</p>
+        }.into_any()
+    } else {
+        let cid_rows = safe_photo_cids.iter().cloned().map(|cid| view! {
+            <li><code>{cid}</code></li>
+        }).collect_view();
+        view! {
+            <>
+                <p class="media-status">"Content identifiers are present; verified image rendering is not connected in this build."</p>
+                <ul class="media-cid-list">{cid_rows}</ul>
+            </>
+        }.into_any()
+    };
 
     let can_purchase_listing = status == ListingStatus::Active && available > 0;
 
@@ -813,23 +829,8 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
         <section class="detail-grid">
             <section class="detail-visual detail-media-panel" aria-label="Content-addressed listing media">
                 <p class="eyebrow">"MEDIA REFERENCES"</p>
-                {if safe_photo_cids.is_empty() {
-                    view! {
-                        <p class="media-status">"No usable photo CID is present in the Listing record."</p>
-                    }.into_any()
-                } else {
-                    view! {
-                        <>
-                            <p class="media-status">"Content identifiers are present; verified image rendering is not connected in this build."</p>
-                            <ul class="media-cid-list">
-                                {safe_photo_cids.iter().cloned().map(|cid| view! {
-                                    <li><code>{cid}</code></li>
-                                }).collect_view()}
-                            </ul>
-                        </>
-                    }.into_any()
-                }}
-                <p class="media-status">{format!("{raw_photo_count} raw reference(s) · {} passed path-syntax checks", safe_photo_cids.len())}</p>
+                {media_content}
+                <p class="media-status">{format!("{raw_photo_count} raw reference(s) · {valid_photo_count} passed path-syntax checks")}</p>
                 <p class="media-status">"A CID identifies expected content; production browser rendering must verify retrieved bytes against that CID."</p>
             </section>
             <article class="detail-copy">
