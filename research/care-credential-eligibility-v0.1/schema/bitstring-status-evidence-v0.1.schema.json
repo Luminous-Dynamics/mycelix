@@ -11,7 +11,7 @@
       "properties": {
         "id": {"type": "string", "format": "uri"},
         "type": {"const": "BitstringStatusListEntry"},
-        "statusPurpose": {"enum": ["revocation", "suspension", "refresh", "message"]},
+        "statusPurpose": {"type": "string", "minLength": 1},
         "statusListIndex": {"type": "string", "pattern": "^[0-9]+$"},
         "statusListCredential": {"type": "string", "format": "uri", "pattern": "^https://"},
         "statusSize": {"type": "integer", "minimum": 1}
@@ -36,9 +36,9 @@
             "id": {"type": "string", "format": "uri"},
             "type": {"const": "BitstringStatusList"},
             "statusPurpose": {"oneOf": [
-              {"enum": ["revocation", "suspension", "refresh", "message"]},
+              {"type": "string", "minLength": 1},
               {"type": "array", "minItems": 1, "uniqueItems": true,
-               "items": {"enum": ["revocation", "suspension", "refresh", "message"]}}]},
+               "items": {"type": "string", "minLength": 1}}]},
             "encodedList": {"type": "string", "minLength": 2, "pattern": "^u[A-Za-z0-9_-]+$"},
             "ttl": {"type": "integer", "minimum": 0}},
           "additionalProperties": true}
