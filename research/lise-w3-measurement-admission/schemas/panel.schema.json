@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous-dynamics:ipb-s15-w3-panel-v0.1",
+  "title": "S15 W3 Development Panel Envelope",
+  "description": "Validates only the envelope. Fault-injection cases are intentionally invalid and are judged by the reference evaluator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "panel_id",
+    "synthetic_only",
+    "cases"
+  ],
+  "properties": {
+    "panel_id": {
+      "const": "IPB-S15-W3-STRUCTURAL-DEVELOPMENT-0.1"
+    },
+    "synthetic_only": {
+      "const": true
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}
