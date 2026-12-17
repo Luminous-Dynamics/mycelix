@@ -76,7 +76,12 @@
         "w4_single_round_trip_collection_time_distribution_minutes",
         "w4_members_do_not_collect_share",
         "w4_unknown_and_no_response_coverage",
-        "w1_w2_question_skip_path_population_coverage"
+        "w1_w2_question_skip_path_population_coverage",
+        "household_source_use_relation_count_by_purpose_and_role",
+        "source_use_population_weight_distribution_by_w1_w2_scope",
+        "source_switch_valid_time_history_completeness",
+        "emergency_and_seasonal_source_use_coverage",
+        "household_denominator_preservation_after_source_edge_fanout"
       ],
       "hard_negatives": [
         "improved_source_claimed_safely_managed_without_availability",
@@ -114,7 +119,16 @@
         "W1_code_13_or_14_routed_to_W3_instead_of_W4",
         "W2_code_13_or_14_routed_to_W4_without_W3",
         "source_skip_map_keyed_only_by_code_not_question_and_code",
-        "W1_packaged_81_82_secondary_W2_source_promoted_to_W1_drinking_water_premises"
+        "W1_packaged_81_82_secondary_W2_source_promoted_to_W1_drinking_water_premises",
+        "W2_secondary_source_promoted_to_W1_drinking_water_source",
+        "one_household_with_multiple_source_edges_counted_as_multiple_households",
+        "emergency_tanker_edge_overwrites_historical_W1_main_source",
+        "seasonal_source_switch_overwrites_prior_valid_time_relation",
+        "delivered_to_premises_collapsed_into_self_collected",
+        "stored_water_edge_treated_as_new_origin_source_without_provenance",
+        "source_use_edge_fanout_multiplies_weighted_population_denominator",
+        "same_household_multiple_purposes_counted_as_multiple_households",
+        "questionnaire_W1_W2_source_code_context_omitted_from_skip_mapping_key"
       ],
       "target_gates": [
         {
@@ -158,6 +172,24 @@
           "metric": "false_on_premises_from_w3_skips",
           "target": 0,
           "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T8",
+          "metric": "W1_W2_role_and_purpose_substitution_negative_rejection",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T9",
+          "metric": "household_denominator_preservation_under_relation_fanout",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T10",
+          "metric": "source_switch_valid_time_reconstruction",
+          "target": "exact on frozen event fixtures",
+          "status": "to_be_preregistered"
         }
       ],
       "holdouts": [
@@ -179,7 +211,12 @@
         "JMP_XW9_large_storage_tank_and_storage_sufficiency_module",
         "JMP_W3_reported_dwelling_yard_plot_elsewhere_location",
         "JMP_W4_total_single_round_trip_collection_time_including_queue",
-        "JMP_W1_W2_source_code_skip_path_crosswalk"
+        "JMP_W1_W2_source_code_skip_path_crosswalk",
+        "JMP_W1_MAIN_DRINKING_SOURCE_RELATION",
+        "JMP_W2_SECONDARY_OTHER_DOMESTIC_SOURCE_RELATION",
+        "XW1_MULTIPLE_SOURCE_PURPOSE_RELATIONS",
+        "XW10_OBSERVED_STORAGE_RELATION",
+        "XW11_SEASONAL_SOURCE_CHANGE_RELATION"
       ],
       "non_equivalence_rules": [
         "JMP household-reported availability is not an interval uptime percentage.",
@@ -201,7 +238,12 @@
         "W4 collection time does not establish affordability, safety of route, gender of collector or household sufficiency.",
         "JMP W1 and W2 source-code skip paths differ; all skip mappings must bind both question ID and source code.",
         "W1 source codes 13/14 route to W4, while W2 codes 13/14 route to W3 then W4 if elsewhere.",
-        "W1 bottled/sachet sources route to W2; a W2 secondary-source location cannot establish W1 primary drinking-water premises status."
+        "W1 bottled/sachet sources route to W2; a W2 secondary-source location cannot establish W1 primary drinking-water premises status.",
+        "W1 primary drinking-water source and W2 secondary other-domestic source must remain separate relations and denominators.",
+        "Multiple source-use relations do not multiply household or population denominators.",
+        "Emergency source and seasonal alternative do not overwrite historical W1 source.",
+        "Stored water is not a new origin source unless the origin is separately identified.",
+        "Delivered-to-premises is not equivalent to self-collected or safely managed."
       ]
     },
     {
