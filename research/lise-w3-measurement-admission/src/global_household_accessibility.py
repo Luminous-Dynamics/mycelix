@@ -166,13 +166,27 @@ def evaluate_jmp_w3_w4_household_accessibility(
     # The source-code skip map is expected to be resolved and digest-verified by
     # the upstream registry layer before this evaluator is called. This local
     # normalized table is the only mapping consumed by the evaluator.
-    source_paths = source_skip_mapping_binding.get("source_code_paths") if isinstance(source_skip_mapping_binding, dict) else None
-    if not isinstance(source_paths, dict) or not source_paths:
-        result["input_errors"].append("source_skip_mapping_binding.source_code_paths must be a resolved map")
+    raw_source_paths = source_skip_mapping_binding.get("source_code_paths") if isinstance(source_skip_mapping_binding, dict) else None
+    source_paths: dict[str, dict[str, Any]] = {}
+    if isinstance(raw_source_paths, list):
+        for item in raw_source_paths:
+            if not isinstance(item, dict):
+                result["input_errors"].append("source_skip_mapping_binding contains a non-object source path")
+                continue
+            code = item.get("code")
+            if not isinstance(code, str) or not re.fullmatch(r"[0-9]{2}", code) or code in source_paths:
+                result["input_errors"].append("source_skip_mapping_binding contains an invalid or duplicate source code")
+                continue
+            source_paths[code] = item
+    elif isinstance(raw_source_paths, dict):
+        source_paths = raw_source_paths
     else:
-        w4_max = source_skip_mapping_binding.get("w4_max_minutes")
-        if type(w4_max) is not int or not (1 <= w4_max <= 997):
-            result["input_errors"].append("source_skip_mapping_binding.w4_max_minutes must be 1..997")
+        result["input_errors"].append("source_skip_mapping_binding.source_code_paths must be a list or map")
+    if not source_paths:
+        result["input_errors"].append("source_skip_mapping_binding.source_code_paths must not be empty")
+    w4_max = source_skip_mapping_binding.get("w4_max_minutes") if isinstance(source_skip_mapping_binding, dict) else None
+    if type(w4_max) is not int or not (1 <= w4_max <= 997):
+        result["input_errors"].append("source_skip_mapping_binding.w4_max_minutes must be 1..997")
     if result["input_errors"]:
         return result
 
@@ -339,7 +353,6 @@ def evaluate_jmp_w3_w4_household_accessibility(
             w4_not_asked_by_instrument_weight += weight
             if w3 is not None or w4_state not in (None, "NOT_ASKED", "NOT_APPLICABLE") or w4_minutes is not None:
                 result["invalid_record_refs"].append(f"response:{household_id}:W3_W4_answer_when_instrument_skips")
-            result["on_premises_by_source_category_weight"] += weight
             continue
 
         if flow == "SKIP_W3_W4_TO_W5":
