@@ -45,3 +45,8 @@ for obligation_id, clause in expected_clause_refs.items():
 assert obligations["profile_id"] == "SA-WATER-SERVICE-OBLIGATIONS-2025-v0.3"
 print("OBLIGATION_PROFILE_SCHEMA_PASS", len(ids), "version", obligations["profile_id"])
 print("OBLIGATION_CLAUSE_CROSSWALK_PASS", len(expected_clause_refs))
+from src.obligation_metrics import evaluator_support
+support = [evaluator_support(item["metric"]) for item in obligations["obligations"]]
+assert all(item["status"] in {"SUPPORTED_NOT_EVALUATED", "UNSUPPORTED"} for item in support)
+print("OBLIGATION_EVALUATOR_SUPPORT_CLASSIFICATION_PASS", len(support))
+
