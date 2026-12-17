@@ -176,7 +176,13 @@ Report p50/p95 validation, projection and query latency only after a named-hardw
 
 `contracts/craft_wil_offer_contract_v1.json` contains 20 synthetic cases for qualified offer plus a separate commitment, invalid authority, generic job posting, supervisor bottleneck, safety hold, funding unknown, duplicate lineage, shared-resource conflict, expired commitment, revoked issuer, separate agreement/outcome states, expression-only offer without commitment, unknown evidence/currentness, a qualified-but-uncommitted offer, a suspended offer, a withdrawn offer, pending required support payment, stale commitment revision, idempotent duplicate commitment replay and conflicting commitment-ID reuse. Synthetic identities and values are not South African employer data.
 
-## 10. References
+## 10. Identity authority dependency
+
+The current Identity VC and revocation primitives can verify issuer signatures, expiry and credential status, but do not yet establish the complete employer-organization / member / role / action / scope relationship required for WIL commitments. Mycelix DeSci has a signed receipt-time authority pattern that is a useful reference, not a generic employer authorization service.
+
+The required organization-scoped authority work is tracked in [IDENTITY-ORG-AUTH-001 #7042](https://github.com/Luminous-Dynamics/mycelix/issues/7042). Craft must not treat an `issuer_type: Organization` label, a personal DID, guild rank, reputation or an unverified caller-supplied status as employer authority. Live zome integration remains blocked on an independently verifiable, source-owned organization grant.
+
+## 11. References
 
 - [CRAFT-INTEGRATION-001 #6674](https://github.com/Luminous-Dynamics/mycelix/issues/6674)
 - [CRAFT-MATCH-001 #6694](https://github.com/Luminous-Dynamics/mycelix/issues/6694)
@@ -187,6 +193,6 @@ Report p50/p95 validation, projection and query latency only after a named-hardw
 - [1EdTech Open Badges 3.0](https://www.imsglobal.org/spec/ob/v3p0/)
 - [1EdTech Comprehensive Learner Record](https://www.1edtech.org/standards/clr)
 
-## 11. Claim ceiling
+## 12. Claim ceiling
 
 This is a proposed contract and synthetic fixture. It does not establish legal compliance, real employer authority, available WIL placements, workplace safety, qualification, paid-work outcomes, worker welfare, production readiness or SOTA superiority. Source code changes, runtime tests, exact-head CI and field validation remain separate gates.

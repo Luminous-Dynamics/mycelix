@@ -39,6 +39,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: mycelix-workspace/mycelix-craft
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Validate Draft 2020-12 contract fixture
+        run: python mycelix-workspace/mycelix-craft/scripts/validate_wil_contract_fixture.py
       - name: Check formatting
         run: cargo fmt --manifest-path mycelix-workspace/mycelix-craft/Cargo.toml --package craft-wil-contract-core -- --check
       - name: Run frozen contract and adversarial tests
