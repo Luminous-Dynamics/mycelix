@@ -63,78 +63,208 @@
   },
   "source_skip_mapping_binding": {
     "profile_id": "JMP-2018-W3-W4-ACCESSIBILITY-SKIP-MAPPING-v0.1",
-    "profile_sha256": "dc88690925a24aed85677f3cf7825de87859db386816adde2549ce09e94744d7",
-    "w4_max_minutes": 997,
+    "status": "research_normalization_of_JMP_2018_core_questions_not_official_jmp_software",
+    "source": {
+      "title": "WHO/UNICEF JMP Core Questions on Drinking Water, Sanitation and Hygiene for Household Surveys: 2018 update",
+      "url": "https://data.unicef.org/wp-content/uploads/2020/04/JMP-2018-core-questions-for-household-surveys-1.pdf",
+      "printed_page": 10,
+      "pdf_page": 9
+    },
+    "w3": {
+      "question": "Where is that water collected from?",
+      "response_categories": [
+        {
+          "code": "1",
+          "normalized": "IN_OWN_DWELLING"
+        },
+        {
+          "code": "2",
+          "normalized": "IN_OWN_YARD_PLOT"
+        },
+        {
+          "code": "3",
+          "normalized": "ELSEWHERE"
+        }
+      ],
+      "on_premises_responses": [
+        "IN_OWN_DWELLING",
+        "IN_OWN_YARD_PLOT"
+      ],
+      "off_premises_responses": [
+        "ELSEWHERE"
+      ]
+    },
+    "w4": {
+      "question": "How long does it take to go there, get water, and come back?",
+      "round_trip_includes_queuing": true,
+      "responses": {
+        "members_do_not_collect": {
+          "code": "000",
+          "normalized": "MEMBERS_DO_NOT_COLLECT"
+        },
+        "numeric_minutes": {
+          "minimum": 1,
+          "maximum": 997,
+          "unit": "MINUTES_PER_SINGLE_ROUND_TRIP"
+        },
+        "dont_know": {
+          "code": "998",
+          "normalized": "DONT_KNOW"
+        }
+      },
+      "numeric_field_width_digits": 3,
+      "numeric_bounds_policy": "1..997 are accepted in this profile; 000 and 998 are reserved categories; any other reserved/undefined code is rejected."
+    },
     "source_code_paths": [
       {
         "code": "11",
-        "flow": "SKIP_W3_W4_ON_PREMISES"
+        "name": "Piped into dwelling",
+        "flow": "SKIP_W3_W4_ON_PREMISES",
+        "w3_eligibility": "NOT_ASKED_BY_INSTRUMENT",
+        "w4_eligibility": "NOT_ASKED_BY_INSTRUMENT",
+        "premises_claim": "ON_PREMISES_BY_SOURCE_CATEGORY"
       },
       {
         "code": "12",
-        "flow": "SKIP_W3_W4_ON_PREMISES"
+        "name": "Piped into compound, yard or plot",
+        "flow": "SKIP_W3_W4_ON_PREMISES",
+        "w3_eligibility": "NOT_ASKED_BY_INSTRUMENT",
+        "w4_eligibility": "NOT_ASKED_BY_INSTRUMENT",
+        "premises_claim": "ON_PREMISES_BY_SOURCE_CATEGORY"
       },
       {
         "code": "13",
-        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+        "name": "Piped to neighbour",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "w3_eligibility": "ASK",
+        "w4_eligibility": "ASK_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
       },
       {
         "code": "14",
-        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+        "name": "Public tap / standpipe",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "w3_eligibility": "ASK",
+        "w4_eligibility": "ASK_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
       },
       {
         "code": "21",
-        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+        "name": "Borehole or tubewell",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "w3_eligibility": "ASK",
+        "w4_eligibility": "ASK_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
       },
       {
         "code": "31",
-        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+        "name": "Protected well",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "w3_eligibility": "ASK",
+        "w4_eligibility": "ASK_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
       },
       {
         "code": "32",
-        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+        "name": "Unprotected well",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "w3_eligibility": "ASK",
+        "w4_eligibility": "ASK_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
       },
       {
         "code": "41",
-        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+        "name": "Protected spring",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "w3_eligibility": "ASK",
+        "w4_eligibility": "ASK_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
       },
       {
         "code": "42",
-        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+        "name": "Unprotected spring",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "w3_eligibility": "ASK",
+        "w4_eligibility": "ASK_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
       },
       {
         "code": "51",
-        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+        "name": "Rainwater collection",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "w3_eligibility": "ASK",
+        "w4_eligibility": "ASK_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
       },
       {
         "code": "96",
-        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
+        "name": "Other (specify)",
+        "flow": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+        "w3_eligibility": "ASK",
+        "w4_eligibility": "ASK_IF_W3_ELSEWHERE",
+        "premises_claim": "FROM_W3_RESPONSE_ONLY"
       },
       {
         "code": "61",
-        "flow": "ASK_W4_ONLY"
+        "name": "Tanker-truck",
+        "flow": "ASK_W4_ONLY",
+        "w3_eligibility": "NOT_ASKED_BY_INSTRUMENT",
+        "w4_eligibility": "ASK",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
       },
       {
         "code": "62",
-        "flow": "ASK_W4_ONLY"
+        "name": "Cart with small tank / drum",
+        "flow": "ASK_W4_ONLY",
+        "w3_eligibility": "NOT_ASKED_BY_INSTRUMENT",
+        "w4_eligibility": "ASK",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
       },
       {
         "code": "72",
-        "flow": "ASK_W4_ONLY"
+        "name": "Water kiosk",
+        "flow": "ASK_W4_ONLY",
+        "w3_eligibility": "NOT_ASKED_BY_INSTRUMENT",
+        "w4_eligibility": "ASK",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
       },
       {
         "code": "91",
-        "flow": "ASK_W4_ONLY"
+        "name": "Surface water",
+        "flow": "ASK_W4_ONLY",
+        "w3_eligibility": "NOT_ASKED_BY_INSTRUMENT",
+        "w4_eligibility": "ASK",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_SKIP"
       },
       {
         "code": "81",
-        "flow": "SKIP_W3_W4_TO_W5"
+        "name": "Bottled water",
+        "flow": "SKIP_W3_W4_TO_W5",
+        "w3_eligibility": "NOT_ASKED_BY_INSTRUMENT",
+        "w4_eligibility": "NOT_ASKED_BY_INSTRUMENT",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_W4_SKIP"
       },
       {
         "code": "82",
-        "flow": "SKIP_W3_W4_TO_W5"
+        "name": "Sachet water",
+        "flow": "SKIP_W3_W4_TO_W5",
+        "w3_eligibility": "NOT_ASKED_BY_INSTRUMENT",
+        "w4_eligibility": "NOT_ASKED_BY_INSTRUMENT",
+        "premises_claim": "NOT_ESTABLISHED_BY_W3_W4_SKIP"
       }
-    ]
+    ],
+    "interpretation_rules": [
+      "Source-category classification and reported W3 location are separate observations.",
+      "Codes 11 and 12 are classified as on-premises by their exact JMP source category; W3 and W4 are skipped by the questionnaire.",
+      "For W3-eligible source paths, only an explicit W3 response IN_OWN_DWELLING or IN_OWN_YARD_PLOT establishes on-premises; ELSEWHERE establishes off-premises.",
+      "W4-only and W3/W4-skip source paths do not establish on-premises; report NOT_ESTABLISHED_BY_W3 rather than off-premises.",
+      "W4 measures total one-trip round-trip time including queuing, not one-way time and not time per day.",
+      "MEMBERS_DO_NOT_COLLECT is categorical and is never recoded to zero minutes.",
+      "DONT_KNOW and NO_RESPONSE remain separate unknown states.",
+      "W3/W4 are not a complete assessment of safety, affordability, quantity sufficiency, gender of collector or legal compliance."
+    ],
+    "w4_max_minutes": 997,
+    "profile_sha256": "dc88690925a24aed85677f3cf7825de87859db386816adde2549ce09e94744d7"
   },
   "assessment_cutoff": "2026-12-17T00:00:00Z",
   "roster_complete": true
