@@ -1,0 +1,138 @@
+{
+  "profile_id": "GLOBAL-MULTISOURCE-USE-ROLE-MAPPING-v0.1",
+  "status": "research_semantic_mapping_not_normative",
+  "roles": [
+    {
+      "id": "MAIN",
+      "definition": "The declared primary source for a specified questionnaire purpose and reference period.",
+      "constraints": [
+        "Must be scoped to a purpose; W1 main drinking-water source does not automatically cover all other domestic uses."
+      ]
+    },
+    {
+      "id": "SECONDARY",
+      "definition": "A distinct additional source for another stated purpose or as a supplementary source.",
+      "constraints": [
+        "W2 secondary source for other household purposes must never replace W1 primary drinking-water source."
+      ]
+    },
+    {
+      "id": "ALTERNATIVE",
+      "definition": "A source available as an alternative to the declared main source."
+    },
+    {
+      "id": "EMERGENCY",
+      "definition": "A temporary source activated in response to a disruption, crisis or contamination event.",
+      "constraints": [
+        "Must retain valid-time boundaries and must not rewrite the prior source-of-record."
+      ]
+    },
+    {
+      "id": "SEASONAL",
+      "definition": "A source used during an identified season or recurring environmental condition."
+    },
+    {
+      "id": "STORED",
+      "definition": "Water stored from a separately identified source; storage is a service stage, not necessarily a new origin source."
+    },
+    {
+      "id": "VENDED",
+      "definition": "Water obtained from a commercial or informal vendor."
+    },
+    {
+      "id": "COMMUNITY_SHARED",
+      "definition": "A source point shared by multiple households or a defined community."
+    },
+    {
+      "id": "OTHER",
+      "definition": "A locally defined role requiring explicit scope and review."
+    }
+  ],
+  "purposes": [
+    {
+      "id": "DRINKING",
+      "definition": "Water intended for drinking."
+    },
+    {
+      "id": "COOKING",
+      "definition": "Water used for food preparation."
+    },
+    {
+      "id": "HYGIENE",
+      "definition": "Water used for personal and household hygiene."
+    },
+    {
+      "id": "OTHER_DOMESTIC",
+      "definition": "Other household domestic uses."
+    },
+    {
+      "id": "LIVESTOCK",
+      "definition": "Water used for animals."
+    },
+    {
+      "id": "AGRICULTURE",
+      "definition": "Water used for crops or agriculture."
+    },
+    {
+      "id": "OTHER",
+      "definition": "A declared purpose requiring review."
+    }
+  ],
+  "questionnaire_scope": {
+    "W1": {
+      "scope": "MAIN_DRINKING_WATER_SOURCE",
+      "default_role": "MAIN",
+      "default_purposes": [
+        "DRINKING"
+      ]
+    },
+    "W2": {
+      "scope": "SECONDARY_WATER_SOURCE_OTHER_DOMESTIC_USES",
+      "default_role": "SECONDARY",
+      "default_purposes": [
+        "COOKING",
+        "HYGIENE",
+        "OTHER_DOMESTIC"
+      ]
+    },
+    "XW1": {
+      "scope": "MULTIPLE_SOURCE_PURPOSE_CATALOGUE",
+      "default_role": "OTHER",
+      "default_purposes": []
+    },
+    "XW10": {
+      "scope": "OBSERVED_HOUSEHOLD_STORAGE",
+      "default_role": "STORED",
+      "default_purposes": []
+    },
+    "XW11": {
+      "scope": "SEASONAL_SOURCE_CHANGE",
+      "default_role": "SEASONAL",
+      "default_purposes": []
+    },
+    "OTHER": {
+      "scope": "LOCALLY_DEFINED_SOURCE_USE",
+      "default_role": "OTHER",
+      "default_purposes": []
+    },
+    "NONE": {
+      "scope": "NON_SURVEY_OBSERVATION",
+      "default_role": "OTHER",
+      "default_purposes": []
+    }
+  },
+  "temporal_rules": [
+    "Every relationship is valid-time scoped; end-of-validity is null only when the edge is still active at the declared cutoff.",
+    "A changed source creates a new relation edge and may reference the superseded edge; historical edges are not overwritten.",
+    "Emergency and seasonal relationships remain separate from the W1 main-source answer.",
+    "Stored water retains the origin-source relationship separately where that origin is known."
+  ],
+  "non_substitution_rules": [
+    "W2 never substitutes for W1 in the drinking-water main-source denominator or on-premises claim.",
+    "Source classification is not a premises, availability, sufficiency, quality or affordability claim.",
+    "A delivered-to-premises relationship does not prove water quality or sufficiency.",
+    "A source-use edge does not create a new household or person in the population denominator.",
+    "Multiple purposes attached to one edge do not multiply source or household counts."
+  ],
+  "claim_ceiling": "SOURCE_USE_RELATIONSHIP_SEMANTICS_ONLY_NOT_SERVICE_COMPLIANCE"
+}
