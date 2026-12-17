@@ -305,7 +305,8 @@
             "YES",
             "NO",
             "DONT_KNOW",
-            "NOT_ASKED"
+            "NOT_ASKED",
+            "NOT_APPLICABLE"
           ]
         },
         "xw9_capacity_litres": {
