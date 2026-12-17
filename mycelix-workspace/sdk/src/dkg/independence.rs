@@ -68,9 +68,9 @@ pub enum OriginVerification {
 /// Adapter boundary for provenance verification.
 ///
 /// Implementations are responsible for checking the issuer, integrity,
-/// lineage proof, revocation state, and canonical-origin mapping. In
-/// particular, distinct strings supplied by callers must not be treated as
-/// independent merely because they differ.
+/// claim binding, lineage proof, revocation state, and canonical-origin
+/// mapping. In particular, distinct strings supplied by callers must not be
+/// treated as independent merely because they differ.
 pub trait OriginVerifier {
     /// Verify that the evidence is bound to the exact claim digest and return
     /// its canonical origin only if claim binding and lineage are valid.
@@ -344,6 +344,54 @@ mod tests {
         OriginVerification::Verified {
             canonical_origin_id: id.to_string(),
         }
+    }
+
+
+    struct ClaimBoundVerifier {
+        expected_claim_digest: String,
+        canonical_origin_id: String,
+    }
+
+    impl OriginVerifier for ClaimBoundVerifier {
+        fn verify_origin(
+            &self,
+            _assertion: &OriginAssertion,
+            claim_digest: &str,
+        ) -> OriginVerification {
+            assert_eq!(claim_digest, self.expected_claim_digest);
+            verified(&self.canonical_origin_id)
+        }
+    }
+
+    #[test]
+    fn verifier_receives_exact_target_claim_digest() {
+        let data = input(vec![assertion("a", "a")], 1);
+        let verifier = ClaimBoundVerifier {
+            expected_claim_digest: data.claim_digest.clone(),
+            canonical_origin_id: "root-a".to_string(),
+        };
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.decision, IndependenceDecision::Sufficient);
+    }
+
+    #[test]
+    fn empty_claim_digest_is_rejected() {
+        let mut data = input(vec![], 1);
+        data.claim_digest.clear();
+        assert_eq!(
+            assess_independence(&data, &MockVerifier::default()).unwrap_err(),
+            IndependenceError::EmptyClaimDigest
+        );
+    }
+
+    #[test]
+    fn upper_bound_reference_without_bound_is_rejected() {
+        let mut data = input(vec![], 1);
+        data.upper_bound_evidence_ref = Some("orphaned-reference".to_string());
+        assert_eq!(
+            assess_independence(&data, &MockVerifier::default()).unwrap_err(),
+            IndependenceError::UpperBoundEvidenceWithoutBound
+        );
     }
 
     #[test]
