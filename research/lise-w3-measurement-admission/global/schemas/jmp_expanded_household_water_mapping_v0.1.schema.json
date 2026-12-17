@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/jmp-expanded-household-water-mapping-v0.1.schema.json",
+  "title": "JMP expanded household water question mapping",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "status",
+    "source",
+    "questions",
+    "statuses",
+    "non_equivalence_rules"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "const": "research_normalization_of_jmp_2018_expanded_questions_not_official_estimation_software"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "title",
+        "url",
+        "pages",
+        "instrument_version"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "pages": {
+          "type": "string"
+        },
+        "instrument_version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "questions": {
+      "type": "object",
+      "required": [
+        "W3",
+        "W4",
+        "XW1",
+        "XW2",
+        "XW3",
+        "XW4",
+        "XW5",
+        "XW6",
+        "XW7",
+        "XW8",
+        "XW9",
+        "XW10",
+        "XW11"
+      ],
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "statuses": {
+      "type": "object",
+      "required": [
+        "NOT_ASKED",
+        "NOT_APPLICABLE",
+        "NO_RESPONSE",
+        "DONT_KNOW"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "non_equivalence_rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
