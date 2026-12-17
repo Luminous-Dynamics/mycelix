@@ -1,0 +1,61 @@
+{
+  "profile_id": "JMP-W5-HOUSEHOLD-RESPONSE-MAPPING-v0.1",
+  "status": "research_normalization_not_official_jmp_software",
+  "source": {
+    "title": "WHO/UNICEF JMP Core Questions on Drinking Water, Sanitation and Hygiene for Household Surveys, 2018 update",
+    "url": "https://data.unicef.org/wp-content/uploads/2020/04/JMP-2018-core-questions-for-household-surveys-1.pdf",
+    "question_id": "W5",
+    "response_reference_period": "LAST_MONTH"
+  },
+  "responses": [
+    {
+      "source_code": "1",
+      "source_label": "Yes, at least once",
+      "normalized": "YES_AT_LEAST_ONCE",
+      "classification": "KNOWN_INSUFFICIENCY",
+      "weight_treatment": "IN_DENOMINATOR"
+    },
+    {
+      "source_code": "2",
+      "source_label": "No, always sufficient",
+      "normalized": "NO_ALWAYS_SUFFICIENT",
+      "classification": "KNOWN_SUFFICIENCY",
+      "weight_treatment": "IN_DENOMINATOR"
+    },
+    {
+      "source_code": "8",
+      "source_label": "Don't know",
+      "normalized": "DONT_KNOW",
+      "classification": "UNKNOWN",
+      "weight_treatment": "IN_DENOMINATOR"
+    },
+    {
+      "source_code": null,
+      "source_label": "Not asked due to instrument skip or not administered",
+      "normalized": "NOT_ASKED",
+      "classification": "UNKNOWN",
+      "weight_treatment": "IN_DENOMINATOR"
+    },
+    {
+      "source_code": null,
+      "source_label": "Refused",
+      "normalized": "REFUSED",
+      "classification": "UNKNOWN",
+      "weight_treatment": "IN_DENOMINATOR"
+    },
+    {
+      "source_code": null,
+      "source_label": "No valid response row in expected frame",
+      "normalized": "NO_RESPONSE",
+      "classification": "UNKNOWN",
+      "weight_treatment": "IN_DENOMINATOR"
+    }
+  ],
+  "rules": [
+    "W5 assesses whether the household lacked sufficient quantities of drinking water when needed at least once in the last month.",
+    "The affirmative response indicates insufficiency at least once; it does not quantify the number or fraction of unavailable days.",
+    "The negative response indicates the household reported always sufficient water; it is not a laboratory water-quality result.",
+    "Don't know, not asked, refused and missing response remain unknown and are not silently recoded as always sufficient.",
+    "Expanded questions about availability frequency, reasons, continuity hours, days unavailable and storage are distinct measures and must not be folded into W5 without a versioned method."
+  ]
+}

@@ -1,9 +1,10 @@
 from __future__ import annotations
 import json
+import hashlib
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 root = Path(__file__).resolve().parents[1]
-schema_paths = ["schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json", "global/schemas/scheduled_window_availability_input_v0.1.schema.json"]
+schema_paths = ["schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json", "global/schemas/scheduled_window_availability_input_v0.1.schema.json", "global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json", "global/schemas/jmp_source_crosswalk_v0.1.schema.json", "global/schemas/jmp_w5_response_mapping_v0.1.schema.json"]
 for rel in schema_paths:
     schema = json.loads((root / rel).read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
@@ -54,4 +55,35 @@ availability_schema = json.loads((root / "global/schemas/scheduled_window_availa
 availability_example = json.loads((root / "global/examples/scheduled_window_availability_input_example_v0.1.json").read_text(encoding="utf-8"))
 Draft202012Validator(availability_schema, format_checker=FormatChecker()).validate(availability_example)
 print("GLOBAL_AVAILABILITY_INPUT_SCHEMA_PASS")
+
+w5_schema = json.loads((root / "global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json").read_text(encoding="utf-8"))
+w5_example = json.loads((root / "global/examples/jmp_w5_household_sufficiency_input_example_v0.1.json").read_text(encoding="utf-8"))
+Draft202012Validator(w5_schema, format_checker=FormatChecker()).validate(w5_example)
+print("JMP_W5_HOUSEHOLD_INPUT_SCHEMA_PASS")
+
+source_crosswalk = json.loads((root / "global/jmp_drinking_water_source_crosswalk_v0.1.json").read_text(encoding="utf-8"))
+source_crosswalk_schema = json.loads((root / "global/schemas/jmp_source_crosswalk_v0.1.schema.json").read_text(encoding="utf-8"))
+Draft202012Validator(source_crosswalk_schema, format_checker=FormatChecker()).validate(source_crosswalk)
+source_codes = [item["code"] for item in source_crosswalk["source_codes"]]
+assert len(source_codes) == len(set(source_codes))
+assert {item["code"] for item in source_crosswalk["source_codes"] if item["classification"] == "IMPROVED"} == set(source_crosswalk["classes"]["IMPROVED"]["codes"])
+assert any(item["code"] == "96" and item["classification"] == "REVIEW_REQUIRED" for item in source_crosswalk["source_codes"])
+print("JMP_SOURCE_CROSSWALK_SCHEMA_AND_CODE_MAP_PASS", len(source_codes))
+
+w5_mapping = json.loads((root / "global/jmp_w5_response_mapping_v0.1.json").read_text(encoding="utf-8"))
+w5_mapping_schema = json.loads((root / "global/schemas/jmp_w5_response_mapping_v0.1.schema.json").read_text(encoding="utf-8"))
+Draft202012Validator(w5_mapping_schema, format_checker=FormatChecker()).validate(w5_mapping)
+assert len({item["normalized"] for item in w5_mapping["responses"]}) == len(w5_mapping["responses"])
+print("JMP_W5_RESPONSE_MAPPING_SCHEMA_PASS", len(w5_mapping["responses"]))
+
+def sha256_bytes(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+example_source_digest = sha256_bytes(root / "global/jmp_drinking_water_source_crosswalk_v0.1.json")
+example_response_digest = sha256_bytes(root / "global/jmp_w5_response_mapping_v0.1.json")
+assert w5_example["source_classification_binding"]["profile_id"] == source_crosswalk["profile_id"]
+assert w5_example["source_classification_binding"]["profile_sha256"] == example_source_digest
+assert w5_example["response_mapping_binding"]["profile_id"] == w5_mapping["profile_id"]
+assert w5_example["response_mapping_binding"]["profile_sha256"] == example_response_digest
+print("JMP_W5_EXACT_PROFILE_DIGEST_BINDINGS_PASS")
 

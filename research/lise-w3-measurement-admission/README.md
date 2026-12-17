@@ -14,7 +14,7 @@ Install `jsonschema` using `python3 -m pip install -r requirements-dev.txt`, the
 ./run_all.sh
 ```
 
-The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability evaluator tests. All are synthetic development controls, not field validation.
+The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability evaluator tests and 25 JMP W5 household-sufficiency evaluator tests. All are synthetic development controls, not field validation.
 
 ## Global service-availability evaluator
 
@@ -25,6 +25,16 @@ The evaluator has **no global pass threshold**. It returns MEASURED_NOT_EVALUATE
 This operational interval measure is not the JMP household-reported "available when needed" criterion, which concerns whether households can access sufficient quantities when needed. It also does not establish water quality, sufficiency, collection burden, affordability, legal compliance or physical truth.
 
 The input contract is `global/schemas/scheduled_window_availability_input_v0.1.schema.json`; a sample is at `global/examples/scheduled_window_availability_input_example_v0.1.json`. The bundle validator checks this schema and example. The evaluator's unittest module is automatically discovered by `run_all.sh`.
+
+## JMP W5 household sufficiency evaluator
+
+`src/global_household_w5.py` summarizes the JMP W5 household-reported sufficiency response among households mapped to improved drinking-water sources. It supports either a household survey weight multiplied by de jure household size, or a direct population weight (never both), and keeps don't-know, not-asked, refused, missing and future interview responses in the unknown part of the population-weight denominator.
+
+The evaluator reports known-response coverage, conservative lower/upper sufficient-share bounds and a descriptive Kish effective sample size. It does not estimate design-based variance, produce a confidence interval, implement the official JMP national estimation/regression process, or calculate complete SDG 6.1.1.
+
+The W5 input contract and example are at `global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json` and `global/examples/jmp_w5_household_sufficiency_input_example_v0.1.json`. The versioned W1 source mapping is `global/jmp_drinking_water_source_crosswalk_v0.1.json`; normalized W5 response mapping is `global/jmp_w5_response_mapping_v0.1.json`. The bundle validator checks the schemas, examples, code uniqueness and exact profile digests. Operational scheduled-window availability, JMP household sufficiency, XW7 continuity and network-supply hours remain separate measures.
+
+See [JMP W5 evaluator method](../../docs/research/JMP_W5_HOUSEHOLD_SUFFICIENCY_EVALUATOR_v0.1.md).
 
 ## Obligation registry v0.3
 

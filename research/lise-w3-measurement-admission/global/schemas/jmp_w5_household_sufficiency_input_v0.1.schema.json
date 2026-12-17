@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/jmp-w5-household-sufficiency-input-v0.1.schema.json",
+  "title": "JMP W5 household sufficiency microdata input",
+  "description": "A bounded research estimator input for household W5 responses. This is not the complete SDG 6.1.1 estimation pipeline.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "expected_households",
+    "responses",
+    "survey_round_id",
+    "weight_basis",
+    "survey_design_binding",
+    "source_classification_binding",
+    "response_mapping_binding",
+    "assessment_cutoff",
+    "roster_complete"
+  ],
+  "properties": {
+    "expected_households": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/household"
+      }
+    },
+    "responses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/response"
+      }
+    },
+    "survey_round_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "weight_basis": {
+      "type": "string",
+      "enum": [
+        "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
+        "DIRECT_POPULATION_WEIGHT"
+      ]
+    },
+    "survey_design_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "source_classification_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "response_mapping_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "assessment_cutoff": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "roster_complete": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "weight_basis": {
+            "const": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_households": {
+            "items": {
+              "required": [
+                "household_weight",
+                "de_jure_household_size"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "weight_basis": {
+            "const": "DIRECT_POPULATION_WEIGHT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_households": {
+            "items": {
+              "required": [
+                "population_weight"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "household": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "household_id",
+        "source_classification"
+      ],
+      "properties": {
+        "household_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_classification": {
+          "type": "string",
+          "enum": [
+            "IMPROVED",
+            "UNIMPROVED",
+            "SURFACE_WATER"
+          ]
+        },
+        "household_weight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "de_jure_household_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "population_weight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "response_id",
+        "household_id",
+        "survey_round_id",
+        "interviewed_at",
+        "w5_response"
+      ],
+      "properties": {
+        "response_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "household_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "survey_round_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "w5_response": {
+          "type": "string",
+          "enum": [
+            "YES_AT_LEAST_ONCE",
+            "NO_ALWAYS_SUFFICIENT",
+            "DONT_KNOW",
+            "NOT_ASKED",
+            "REFUSED",
+            "NO_RESPONSE"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "expected_households": [
+    {
+      "household_id": "hh-001",
+      "source_classification": "IMPROVED",
+      "household_weight": 2,
+      "de_jure_household_size": 4
+    },
+    {
+      "household_id": "hh-002",
+      "source_classification": "IMPROVED",
+      "household_weight": 1,
+      "de_jure_household_size": 3
+    },
+    {
+      "household_id": "hh-003",
+      "source_classification": "UNIMPROVED",
+      "household_weight": 5,
+      "de_jure_household_size": 2
+    }
+  ],
+  "responses": [
+    {
+      "response_id": "resp-001",
+      "household_id": "hh-001",
+      "survey_round_id": "DEMO-ROUND-A",
+      "interviewed_at": "2026-12-16T12:00:00Z",
+      "w5_response": "NO_ALWAYS_SUFFICIENT"
+    },
+    {
+      "response_id": "resp-002",
+      "household_id": "hh-002",
+      "survey_round_id": "DEMO-ROUND-A",
+      "interviewed_at": "2026-12-16T12:30:00Z",
+      "w5_response": "YES_AT_LEAST_ONCE"
+    },
+    {
+      "response_id": "resp-003",
+      "household_id": "hh-003",
+      "survey_round_id": "DEMO-ROUND-A",
+      "interviewed_at": "2026-12-16T13:00:00Z",
+      "w5_response": "NO_ALWAYS_SUFFICIENT"
+    }
+  ],
+  "survey_round_id": "DEMO-ROUND-A",
+  "weight_basis": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
+  "survey_design_binding": {
+    "profile_id": "DEMO-SURVEY-DESIGN-v1",
+    "profile_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "source_classification_binding": {
+    "profile_id": "JMP-2018-DRINKING-WATER-SOURCE-CROSSWALK-v0.1",
+    "profile_sha256": "0122b254c6a2d70384f56a8a70ee4b9b9fda71bf66a5f09a7d6ade4a77c53b23"
+  },
+  "response_mapping_binding": {
+    "profile_id": "JMP-W5-HOUSEHOLD-RESPONSE-MAPPING-v0.1",
+    "profile_sha256": "8a4168a00e1eef96a0b5fa0beb548b2fc0d6bf0cba658d70e74ba843f214ffa4"
+  },
+  "assessment_cutoff": "2026-12-17T00:00:00Z",
+  "roster_complete": true
+}

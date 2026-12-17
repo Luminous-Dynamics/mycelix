@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/jmp-source-crosswalk-v0.1.schema.json",
+  "title": "JMP drinking-water source classification crosswalk",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "status",
+    "source",
+    "classes",
+    "source_codes",
+    "separation_rules"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "const": "research_mapping_based_on_JMP_2018_core_questions_not_official_jmp_software"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "title",
+        "url",
+        "question"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "question": {
+          "type": "string"
+        },
+        "source_classification_note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "classes": {
+      "type": "object",
+      "required": [
+        "IMPROVED",
+        "UNIMPROVED",
+        "SURFACE_WATER",
+        "REVIEW_REQUIRED"
+      ],
+      "properties": {
+        "IMPROVED": {
+          "$ref": "#/$defs/class"
+        },
+        "UNIMPROVED": {
+          "$ref": "#/$defs/class"
+        },
+        "SURFACE_WATER": {
+          "$ref": "#/$defs/class"
+        },
+        "REVIEW_REQUIRED": {
+          "$ref": "#/$defs/class"
+        }
+      },
+      "additionalProperties": false
+    },
+    "source_codes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "classification",
+          "premises_rule",
+          "skip_path"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{2}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "classification": {
+            "enum": [
+              "IMPROVED",
+              "UNIMPROVED",
+              "SURFACE_WATER",
+              "REVIEW_REQUIRED"
+            ]
+          },
+          "premises_rule": {
+            "type": "string",
+            "minLength": 1
+          },
+          "skip_path": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "separation_rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "class": {
+      "type": "object",
+      "required": [
+        "codes",
+        "label",
+        "definition"
+      ],
+      "properties": {
+        "codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{2}$"
+          },
+          "uniqueItems": true
+        },
+        "label": {
+          "type": "string"
+        },
+        "definition": {
+          "type": "string"
+        },
+        "caveat": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
