@@ -143,9 +143,6 @@ def _normalise_skip_patterns(values: dict[str, Any]) -> None:
     if main in W1_CODES and isinstance(values["xw1_other_source_codes"], list):
         if main in values["xw1_other_source_codes"]:
             raise ValueError("XW1 alternative sources must not duplicate the W1 main source")
-    if effective_source in W1_CODES and isinstance(values["xw1_other_source_codes"], list):
-        if effective_source in values["xw1_other_source_codes"]:
-            raise ValueError("XW1 alternative sources must not duplicate the W2/effective source")
 
     # JMP W3/W4 skip path. Missing source identity must not imply a structural skip.
     if effective_source in {"11", "12"}:
@@ -400,6 +397,7 @@ def evaluate_jmp_expanded_household_water(
         return result
 
     field_values: dict[str, list[tuple[Any, float]]] = {field: [] for field in QUESTION_FIELDS}
+    xw9_fill_period_values: list[tuple[Any, Any, float]] = []
     for household_id, weight in weights.items():
         row = response_by_id.get(household_id)
         try:
@@ -410,12 +408,34 @@ def evaluate_jmp_expanded_household_water(
             continue
         for field in QUESTION_FIELDS:
             field_values[field].append((values[field], weight))
+        xw9_fill_period_values.append((
+            values["xw9_fill_count"], values["xw9_fill_period"], weight
+        ))
     if result["invalid_record_refs"]:
         result["status"] = "BLOCKED"
         return result
 
     for field, values in field_values.items():
         result["question_summaries"][field] = _summarize_field(field, values)
+
+    # Refill counts are only comparable within the same reference period.
+    # Do not publish one pooled mean mixing last-week and last-month counts.
+    fill_summary = result["question_summaries"]["xw9_fill_count"]
+    fill_summary.pop("weighted_mean_among_observed", None)
+    by_period: dict[str, dict[str, float]] = {
+        "LAST_WEEK": {"weighted_sum": 0.0, "observed_population_weight": 0.0},
+        "LAST_MONTH": {"weighted_sum": 0.0, "observed_population_weight": 0.0},
+    }
+    for count, period, weight in xw9_fill_period_values:
+        if type(count) is int and period in by_period:
+            by_period[period]["weighted_sum"] += count * weight
+            by_period[period]["observed_population_weight"] += weight
+    for period, values in by_period.items():
+        observed_weight = values["observed_population_weight"]
+        values["weighted_mean"] = (
+            values["weighted_sum"] / observed_weight if observed_weight > 0 else None
+        )
+    fill_summary["weighted_means_by_reference_period"] = by_period
 
     if not roster_complete or not frame_by_id:
         result["status"] = "INDETERMINATE"
