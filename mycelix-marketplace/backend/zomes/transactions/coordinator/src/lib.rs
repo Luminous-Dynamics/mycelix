@@ -671,34 +671,128 @@ pub fn get_listing_transactions(listing_hash: ActionHash) -> ExternResult<Transa
     Ok(TransactionsResponse { transactions })
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 struct ListingOutputForPurchase {
     listing_hash: ActionHash,
     listing: Listing,
     seller_agent_id: AgentPubKey,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum ListingResolutionStateForPurchase {
+    SingleObservedHead,
+    ConcurrentHeads,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum ListingObservationScopeForPurchase {
+    LocalDhtUpdateGraph,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum ListingResolutionReasonForPurchase {
+    SingleObservedHead,
+    ConcurrentObservedHeads,
+}
+
+/// Wire projection of the additive fork-aware Listings API. The extra fields
+/// intentionally mirror the versioned endpoint so the transaction authority
+/// can reject unsupported or internally inconsistent responses.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+struct ListingResolutionForPurchase {
+    root_listing_hash: ActionHash,
+    policy_version: u16,
+    observation_scope: ListingObservationScopeForPurchase,
+    state: ListingResolutionStateForPurchase,
+    reason: ListingResolutionReasonForPurchase,
+    sole_observed_head: Option<ListingOutputForPurchase>,
+    heads: Vec<ListingOutputForPurchase>,
+    revision_count: u32,
+}
+
+/// Select only the unique locally observed listing head, and only when the
+/// caller supplied that exact head hash. A single local head is not proof of
+/// global DHT convergence; seller-authoritative reservation remains separate.
+fn select_current_listing_revision(
+    requested_hash: &ActionHash,
+    resolution: Option<ListingResolutionForPurchase>,
+) -> Result<ListingOutputForPurchase, String> {
+    let resolution = resolution.ok_or_else(|| "Listing not found".to_string())?;
+
+    if resolution.policy_version != 1 {
+        return Err("Unsupported listing revision policy version".into());
+    }
+    if resolution.observation_scope != ListingObservationScopeForPurchase::LocalDhtUpdateGraph {
+        return Err("Unexpected listing revision observation scope".into());
+    }
+
+    match resolution.state {
+        ListingResolutionStateForPurchase::SingleObservedHead => {
+            if resolution.reason != ListingResolutionReasonForPurchase::SingleObservedHead
+                || resolution.heads.len() != 1
+                || resolution.revision_count < 1
+            {
+                return Err("Malformed single-head listing revision response".into());
+            }
+            let current = resolution
+                .sole_observed_head
+                .ok_or_else(|| "Single-head listing response omitted its observed head".to_string())?;
+            if resolution.heads.first() != Some(&current) {
+                return Err("Single-head listing response contradicts its head evidence".into());
+            }
+            if current.listing_hash != *requested_hash {
+                return Err(
+                    "Listing revision is stale; refresh the listing before creating a transaction"
+                        .into(),
+                );
+            }
+            Ok(current)
+        }
+        ListingResolutionStateForPurchase::ConcurrentHeads => {
+            if resolution.reason != ListingResolutionReasonForPurchase::ConcurrentObservedHeads
+                || resolution.heads.len() < 2
+                || resolution.sole_observed_head.is_some()
+                || resolution.revision_count <= resolution.heads.len() as u32
+            {
+                return Err("Malformed concurrent-head listing revision response".into());
+            }
+            Err(format!(
+                "Listing has {} concurrently observed revisions; purchase is blocked until the seller resolves the conflict",
+                resolution.heads.len()
+            ))
+        }
+    }
+}
+
 fn get_listing_for_purchase(listing_hash: ActionHash) -> ExternResult<ListingOutputForPurchase> {
+    // Resolve the exact locally observed update graph instead of reading the
+    // submitted action in isolation. This rejects a known stale revision and
+    // refuses to choose between concurrent heads. It is deliberately not a
+    // claim of global DHT convergence or authoritative inventory reservation.
     let response = call(
         CallTargetCell::Local,
         ZomeName::from("listings"),
-        FunctionName::from("get_listing"),
+        FunctionName::from("get_listing_revision_state_v1"),
         None,
-        listing_hash,
+        listing_hash.clone(),
     )?;
 
     match response {
         ZomeCallResponse::Ok(extern_io) => {
-            let listing: Option<ListingOutputForPurchase> =
+            let resolution: Option<ListingResolutionForPurchase> =
                 extern_io.decode().map_err(|error| {
                     wasm_error!(WasmErrorInner::Guest(format!(
-                        "Failed to decode listings.get_listing response: {error:?}"
+                        "Failed to decode listings.get_listing_revision_state_v1 response: {error:?}"
                     )))
                 })?;
-            listing.ok_or_else(|| wasm_error!(WasmErrorInner::Guest("Listing not found".into())))
+            select_current_listing_revision(&listing_hash, resolution)
+                .map_err(|reason| wasm_error!(WasmErrorInner::Guest(reason)))
         }
         other => Err(wasm_error!(WasmErrorInner::Guest(format!(
-            "listings.get_listing failed: {other:?}"
+            "listings.get_listing_revision_state_v1 failed: {other:?}"
         )))),
     }
 }
