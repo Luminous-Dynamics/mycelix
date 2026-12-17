@@ -1,0 +1,16 @@
+{
+  "benchmark":"care-credential-eligibility-adversarial-sweep-v0.1",
+  "date":"2026-12-17",
+  "runtime":"Python 3.13.5",
+  "cases":10000,
+  "mutation_families":19,
+  "negative_control_accepted":0,
+  "negative_control_failures":[],
+  "negative_disposition_histogram":{"INDETERMINATE":5790,"INELIGIBLE":4210},
+  "positive_control_disposition":"ELIGIBLE",
+  "positive_control_passed":true,
+  "oracle_only":true,
+  "cryptographic_verification_performed":false,
+  "holochain_dht_currentness_performed":false,
+  "production_effect_enforcement_performed":false
+}
