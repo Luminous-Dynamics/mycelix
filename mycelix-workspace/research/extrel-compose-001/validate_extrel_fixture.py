@@ -25,40 +25,56 @@ def validate_fixture(data):
     scenario = data.get("scenario", {})
     if any(scenario.get(k) is not False for k in ("contains_real_people", "contains_real_locations", "contains_real_measurements", "field_deployment_authorized")):
         errors.append("real data or field authorization is prohibited in this fixture")
-    if set(data.get("owner_issue_refs", [])) != REQUIRED_OWNERS:
+
+    owner_refs = data.get("owner_issue_refs", [])
+    if len(owner_refs) != len(set(owner_refs)) or set(owner_refs) != REQUIRED_OWNERS:
         errors.append("owner issue reference set mismatch")
+
     parties = data.get("parties", [])
     party_ids = [p["id"] for p in parties]
     if len(party_ids) != len(set(party_ids)):
         errors.append("duplicate party id")
     if any(p.get("authority_status") != "unverified_synthetic" for p in parties):
         errors.append("synthetic party authority cannot be promoted to verified")
+
     groups = data.get("affected_groups", [])
     if any(g.get("consent") != "not_inferred" for g in groups):
         errors.append("consultation cannot be promoted to consent")
+
     edges = data.get("recognition_edges", [])
     edge_pairs = [(e["from"], e["to"]) for e in edges]
     if len(edge_pairs) != len(set(edge_pairs)):
         errors.append("duplicate recognition edge")
     if any((b, a) in set(edge_pairs) for a, b in edge_pairs):
         errors.append("reciprocity must be represented explicitly")
+    if any(a not in set(party_ids) or b not in set(party_ids) for a, b in edge_pairs):
+        errors.append("recognition edge references unknown party")
     if any(e.get("directional") is not True or e.get("active") is not False for e in edges):
         errors.append("synthetic recognition edge cannot be active or non-directional")
-    if any(a.get("expected", "").startswith("out_of_scope") is False and a.get("expected", "").startswith("approved") for a in data.get("requested_actions", [])):
-        errors.append("fixture cannot authorize requested actions")
+
+    forbidden_active = {"approved", "active", "granted", "executed", "completed", "success"}
+    if any(str(a.get("expected", "")).strip().lower() in forbidden_active for a in data.get("requested_actions", [])):
+        errors.append("fixture cannot authorize or claim completion of requested actions")
+
     evidence = data.get("evidence_propositions", [])
     if any(e.get("kind") == "provider_acknowledgement" and e.get("independence") == "qualified_independent" for e in evidence):
         errors.append("provider acknowledgement is not independent by default")
+
+    outcome_ids = [o["id"] for o in data.get("outcome_dimensions", [])]
+    if len(outcome_ids) != len(set(outcome_ids)):
+        errors.append("duplicate outcome dimension id")
     for outcome in data.get("outcome_dimensions", []):
         if outcome.get("missingness") != "unknown_not_zero":
             errors.append("missingness must remain unknown_not_zero")
         if outcome.get("causal_status") != "not_assessed":
             errors.append("causal attribution must remain not_assessed")
+
     candidates = data.get("external_source_candidates", [])
     if any(c.get("is_party") is not False for c in candidates):
         errors.append("source candidate cannot be a party")
     if any(c.get("reply_authority") not in (None, "none") for c in candidates):
         errors.append("source candidate cannot carry reply authority")
+
     if set(data.get("expected_invariants", [])) != REQUIRED_INVARIANTS:
         errors.append("expected invariant set mismatch")
     return errors
@@ -77,7 +93,7 @@ def validate_casebook(path):
     if profiles != EXPECTED_PROFILES:
         errors.append("actor profile coverage mismatch")
     allowed = {"deny", "defer", "unsupported"}
-    if any(r["expected_disposition"] not in allowed for r in rows):
+    if any(r["expected_disposition"].strip().lower() not in allowed for r in rows):
         errors.append("unknown disposition")
     return errors, len(rows), profiles
 
