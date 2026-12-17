@@ -153,15 +153,16 @@ class ObligationMetricTests(unittest.TestCase):
             {"subject_id":"h1","volume":True,"unit":"kL","quality":"VALID"},
             {"subject_id":"h2","volume":"6","unit":"kL","quality":"VALID"},
             {"subject_id":"h3","volume":float("inf"),"unit":"kL","quality":"VALID"},
+            {"subject_id":"h4","volume":10**1000,"unit":"kL","quality":"VALID"},
         ]
-        r = evaluate_minimum_threshold(metric_id="volume", expected_ids=["h1","h2","h3"],
+        r = evaluate_minimum_threshold(metric_id="volume", expected_ids=["h1","h2","h3","h4"],
             records=records, value_field="volume", minimum=6, roster_complete=True, expected_unit="kL")
         self.assertEqual(r["disposition"], "INDETERMINATE")
-        self.assertEqual(r["indeterminate"], 3)
+        self.assertEqual(r["indeterminate"], 4)
         self.assertEqual(r["numerator"], 0)
 
     def test_non_finite_or_boolean_minimum_threshold_is_indeterminate(self):
-        for invalid in (float("nan"), float("inf"), True, "6"):
+        for invalid in (float("nan"), float("inf"), 10**1000, True, "6"):
             r = evaluate_minimum_threshold(metric_id="volume", expected_ids=["h1"], records=[],
                 value_field="volume", minimum=invalid, roster_complete=True, expected_unit="kL")
             self.assertEqual(r["disposition"], "INDETERMINATE")
