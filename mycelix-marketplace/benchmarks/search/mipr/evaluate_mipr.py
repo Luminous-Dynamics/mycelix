@@ -125,6 +125,15 @@ def validate_inputs(
         ranked = row.get("ranked")
         if not isinstance(ranked, list):
             raise EvaluationError(f"run query {qid}: ranked must be an array")
+        # Validate score-field coverage before examining score order. Checking
+        # only after the first score would incorrectly accept an unscored prefix.
+        score_presence = [
+            "score" in result for result in ranked if isinstance(result, dict)
+        ]
+        if score_presence and any(score_presence) and not all(score_presence):
+            raise EvaluationError(
+                f"run query {qid}: scores must be present on every result or none"
+            )
         ids: list[str] = []
         previous_score: float | None = None
         saw_score = False
