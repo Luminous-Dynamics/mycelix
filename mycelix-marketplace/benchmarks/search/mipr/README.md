@@ -58,8 +58,10 @@ The official MIPR metrics are reported on a 0–100 scale:
 - SC-R-L1@k restricted to queries with at least two L1 solution categories
 
 Supplemental diagnostics:
-- N1 fraction among judged returned results
-- judged coverage and unjudged-return rate
+- pooled N1 fraction among all judged returned results (micro-average)
+- pooled judged coverage and unjudged-return rate (micro-averages)
+
+Official ranking metrics (nDCG, L1 recall, hit rates, and solution-category recall) are query-macro averages. Supplemental safety/coverage ratios use pooled result counts so short and long result lists are not given equal weight.
 
 Unjudged pairs receive zero gain in nDCG, matching the dataset card, but are separately exposed so a system cannot make its judged coverage appear healthy by returning unassessed products. Unknown corpus IDs and malformed runs fail closed.
 
