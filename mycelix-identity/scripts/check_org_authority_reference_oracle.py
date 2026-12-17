@@ -277,6 +277,8 @@ def decision(case: dict[str, Any]) -> str:
         return "invalid_delegation"
     if delegation_signature == "unknown":
         return "indeterminate"
+    if delegation["signature_signer_key_id"] != delegation["delegator_key_id"]:
+        return "invalid_delegation"
 
     delegate_membership = case["delegated_membership"]
     delegate_membership_id = (
@@ -340,8 +342,8 @@ def require(name: str, actual: str, expected: str) -> None:
 
 
 def run_oracle(cases: list[dict[str, Any]]) -> int:
-    if len(cases) != 27:
-        raise AssertionError(f"expected 27 frozen cases, got {len(cases)}")
+    if len(cases) != 28:
+        raise AssertionError(f"expected 28 frozen cases, got {len(cases)}")
     seen: set[str] = set()
     for item in cases:
         case_id = item["case_id"]
@@ -380,6 +382,10 @@ def run_oracle(cases: list[dict[str, Any]]) -> int:
     mutated["delegation"]["scope"]["regions"].append("Eastern Cape")
     require("delegation scope widening", decision(mutated), "invalid_delegation")
 
+    mutated = deepcopy(by_id["OA-17"])
+    mutated["delegation"]["signature_signer_key_id"] = "did:key:unbound"
+    require("delegation signature signer mismatch", decision(mutated), "invalid_delegation")
+
     mutated = deepcopy(by_id["OA-10"])
     mutated["replay"]["prior_receipts"][0]["scope"]["site_id"] = "other-site"
     require("replay scope mismatch", decision(mutated), "replay_conflict")
@@ -396,7 +402,7 @@ def run_oracle(cases: list[dict[str, Any]]) -> int:
         "PASS: independent Python authority oracle "
         f"{len(cases)}/{len(cases)} frozen dispositions"
     )
-    print("PASS: 9 authority/replay metamorphic controls")
+    print("PASS: 10 authority/replay metamorphic controls")
     print("PASS: legitimate positive control prevents all-deny qualification")
     return 0
 
