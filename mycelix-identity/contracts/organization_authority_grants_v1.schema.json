@@ -169,6 +169,7 @@
         "organization_id",
         "actor_did",
         "actor_key_id",
+        "actor_key_status",
         "role_id",
         "status",
         "valid_from",
@@ -191,6 +192,14 @@
         "actor_key_id": {
           "type": "string",
           "minLength": 1
+        },
+        "actor_key_status": {
+          "enum": [
+            "active",
+            "expired",
+            "revoked",
+            "unknown"
+          ]
         },
         "role_id": {
           "type": "string",
@@ -363,6 +372,7 @@
         "parent_grant_id",
         "organization_id",
         "delegator_did",
+        "delegator_key_id",
         "delegatee_did",
         "actions",
         "scope",
@@ -387,6 +397,10 @@
           "minLength": 1
         },
         "delegator_did": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delegator_key_id": {
           "type": "string",
           "minLength": 1
         },
