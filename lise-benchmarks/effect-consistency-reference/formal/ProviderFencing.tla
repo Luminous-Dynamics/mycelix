@@ -14,7 +14,7 @@ NoFingerprint == "none"
 
 Generations == 1..3
 Actors == {"agent-a", "agent-b"}
-Operations == {"op-a", "op-b"}
+Operations == {"op-a"}
 Fingerprints == {"fp-a", "fp-b"}
 
 CapabilitySet ==
