@@ -223,6 +223,7 @@ pub struct OfferSafety {
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct EvidenceReference {
+    #[serde(rename = "ref")]
     pub reference: String,
     pub status: EvidenceStatus,
     pub revision: String,
@@ -343,10 +344,14 @@ pub struct Evaluation {
 
 impl Evaluation {
     fn blocked(disposition: Disposition) -> Self {
+        let (qualified_slots, committed_slots) = match disposition {
+            Disposition::Indeterminate | Disposition::RequiresPortfolioAllocation => (None, None),
+            _ => (Some(0), Some(0)),
+        };
         Self {
             disposition,
-            qualified_slots: None,
-            committed_slots: None,
+            qualified_slots,
+            committed_slots,
             started_slots: 0,
             completed_slots: 0,
             qualified_outcomes: 0,
@@ -425,6 +430,7 @@ pub fn evaluate_case(case: &ContractCase) -> Evaluation {
 
     let mut seen_lineages = BTreeSet::new();
     let mut seen_duplicate = false;
+    let mut advertised_total = 0_u32;
     let mut qualified_total = 0_u32;
     let mut committed_total = 0_u32;
     let mut found_offer = false;
@@ -438,9 +444,14 @@ pub fn evaluate_case(case: &ContractCase) -> Evaluation {
 
         match evaluate_offer(offer, &case.commitments, &case.as_of) {
             OfferEvaluation::Eligible {
+                advertised_slots,
                 qualified_slots,
                 committed_slots,
             } => {
+                let Some(next_advertised) = advertised_total.checked_add(advertised_slots) else {
+                    return Evaluation::blocked(Disposition::Indeterminate);
+                };
+                advertised_total = next_advertised;
                 let Some(next_qualified) = qualified_total.checked_add(qualified_slots) else {
                     return Evaluation::blocked(Disposition::Indeterminate);
                 };
@@ -449,6 +460,9 @@ pub fn evaluate_case(case: &ContractCase) -> Evaluation {
                 };
                 qualified_total = next_qualified;
                 committed_total = next_committed;
+            }
+            OfferEvaluation::Blocked(Disposition::ExpressionOnly) => {
+                return Evaluation::numeric(Disposition::ExpressionOnly, 0, 0);
             }
             OfferEvaluation::Blocked(disposition) => {
                 return Evaluation::blocked(disposition);
@@ -468,7 +482,7 @@ pub fn evaluate_case(case: &ContractCase) -> Evaluation {
         } else {
             Disposition::QualifiedUncommitted
         }
-    } else if committed_total < qualified_total {
+    } else if qualified_total < advertised_total || committed_total < qualified_total {
         Disposition::QualifiedPartial
     } else {
         Disposition::Qualified
@@ -499,6 +513,7 @@ pub fn evaluate_case(case: &ContractCase) -> Evaluation {
 
 enum OfferEvaluation {
     Eligible {
+        advertised_slots: u32,
         qualified_slots: u32,
         committed_slots: u32,
     },
@@ -510,7 +525,7 @@ fn evaluate_offer(
     commitments: &[WILCapacityCommitmentV1],
     as_of: &str,
 ) -> OfferEvaluation {
-    match offer.state {
+    match &offer.state {
         OfferState::Draft | OfferState::Submitted => {
             return OfferEvaluation::Blocked(Disposition::ExpressionOnly);
         }
@@ -520,7 +535,10 @@ fn evaluate_offer(
         OfferState::Expired | OfferState::Withdrawn | OfferState::Superseded => {
             return OfferEvaluation::Blocked(Disposition::Expired);
         }
-        OfferState::Qualified | OfferState::Suspended => {}
+        OfferState::Suspended => {
+            return OfferEvaluation::Blocked(Disposition::Expired);
+        }
+        OfferState::Qualified => {}
     }
 
     if offer.issuer.authority_status == AuthorityStatus::Revoked
@@ -606,7 +624,7 @@ fn evaluate_offer(
         if commitment.issuer_id != offer.issuer.issuer_id {
             return OfferEvaluation::Blocked(Disposition::HoldAuthority);
         }
-        match commitment.authority_status {
+        match &commitment.authority_status {
             AuthorityStatus::Revoked => {
                 return OfferEvaluation::Blocked(Disposition::Revoked);
             }
@@ -618,14 +636,17 @@ fn evaluate_offer(
             }
             AuthorityStatus::Confirmed => {}
         }
-        match commitment.state {
+        match &commitment.state {
             CommitmentState::Revoked => {
                 return OfferEvaluation::Blocked(Disposition::Revoked);
             }
             CommitmentState::Expired => {
                 return OfferEvaluation::Blocked(Disposition::Expired);
             }
-            CommitmentState::Suspended | CommitmentState::Withdrawn => {}
+            CommitmentState::Suspended => {
+                return OfferEvaluation::Blocked(Disposition::Expired);
+            }
+            CommitmentState::Withdrawn => {}
             CommitmentState::Active => {
                 if as_of < commitment.period.start_date.as_str()
                     || as_of > commitment.period.end_date.as_str()
@@ -642,6 +663,7 @@ fn evaluate_offer(
 
     let committed_slots = qualified_slots.min(active_quantity);
     OfferEvaluation::Eligible {
+        advertised_slots: offer.capacity.advertised_slots,
         qualified_slots,
         committed_slots,
     }
@@ -698,7 +720,7 @@ pub fn validate_agreement(
     let has_started = agreement.event_states.contains(&PlacementEventState::Started);
     let has_completed = agreement.event_states.contains(&PlacementEventState::Completed);
 
-    match agreement.status {
+    match &agreement.status {
         AgreementStatus::Proposed => {}
         AgreementStatus::Accepted if has_accepted => {}
         AgreementStatus::Started if has_accepted && has_started => {}
@@ -922,7 +944,7 @@ mod tests {
         let events = [PlacementEventState::Accepted, PlacementEventState::Completed];
         assert_eq!(
             validate_event_order(&events),
-            Err(ContractError::EventOrderInvalid)
+            Err(ContractError::CompletionWithoutStart)
         );
     }
 
