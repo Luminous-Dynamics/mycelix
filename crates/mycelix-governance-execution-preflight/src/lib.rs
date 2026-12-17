@@ -342,6 +342,7 @@ mod tests {
 
     fn input() -> ExecutionPreflightInput {
         let constitution = constitution();
+        let rights_floor_commitment_digest = constitution.rights_floor.commitment_digest().unwrap();
         ExecutionPreflightInput {
             protocol_version: PROTOCOL_VERSION.into(),
             proposal_id: "MIP-42".into(),
@@ -356,7 +357,7 @@ mod tests {
                 tally_action_ref: "uhCkk-tally".into(),
                 tally_digest: idigest(13),
                 tally_digest_profile: "mycelix-binding-tally-v1".into(),
-                rights_floor_commitment_digest: constitution.rights_floor.commitment_digest().unwrap(),
+                rights_floor_commitment_digest,
                 proposal_authority_binding_ref: "uhCkk-authority".into(),
                 verified_at_ms: 4_000,
                 verification_receipt_ref: "receipt:tally:v1".into(),
