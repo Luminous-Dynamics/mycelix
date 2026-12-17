@@ -27,6 +27,8 @@ CATEGORIES = {
     "xw9_storage_insufficiency": {"YES_AT_LEAST_ONCE", "NO"},
     "xw9_fill_period": {"LAST_WEEK", "LAST_MONTH"},
     "xw10_small_container_status": {"NOT_STORED", "STORED_COVERED", "STORED_UNCOVERED", "UNABLE_TO_OBSERVE"},
+    "xw13_household_treatment": {"YES", "NO"},
+    "xw15_acceptability": {"ACCEPTABLE", "UNACCEPTABLE_TASTE", "UNACCEPTABLE_COLOUR", "UNACCEPTABLE_SMELL", "UNACCEPTABLE_MATERIALS", "UNACCEPTABLE_OTHER"},
 }
 NUMERIC = {
     "w4_collection_minutes": (1, 997),
@@ -36,6 +38,8 @@ NUMERIC = {
     "xw9_fill_count": (0, 97),
 }
 SOURCE_FIELDS = {"w1_main_source_code", "w2_secondary_source_code", "xw11_wet_source_code", "xw11_dry_source_code"}
+MULTI_SELECT_FIELDS = {"xw1_other_source_codes", "xw14_treatment_methods"}
+XW14_METHODS = {"BOIL", "BLEACH_CHLORINE", "CLOTH_FILTER", "WATER_FILTER", "SOLAR_DISINFECTION", "SETTLE", "OTHER"}
 QUESTION_FIELDS = [
     "w1_main_source_code", "w2_secondary_source_code", "w3_source_location",
     "w4_collection_minutes", "xw1_other_source_codes", "xw2_collector_role",
@@ -44,6 +48,7 @@ QUESTION_FIELDS = [
     "xw9_large_tank_present", "xw9_capacity_litres", "xw9_fill_count",
     "xw9_fill_period", "xw9_storage_insufficiency", "xw10_small_container_status",
     "xw11_wet_source_code", "xw11_dry_source_code",
+    "xw13_household_treatment", "xw14_treatment_methods", "xw15_acceptability",
 ]
 
 
@@ -101,15 +106,18 @@ def _state_or_value(field: str, value: Any) -> Any:
         if not isinstance(value, str) or value not in W1_CODES:
             raise ValueError(f"{field}: unknown JMP source code")
         return value
-    if field == "xw1_other_source_codes":
-        if not isinstance(value, list) or any(not isinstance(x, str) or x not in W1_CODES for x in value):
-            raise ValueError("xw1_other_source_codes: expected a list of recognized source codes")
+    if field in MULTI_SELECT_FIELDS:
+        allowed = W1_CODES if field == "xw1_other_source_codes" else XW14_METHODS
+        if not isinstance(value, list) or any(not isinstance(x, str) or x not in allowed for x in value):
+            raise ValueError(f"{field}: expected a list of recognized codes")
         if len(value) != len(set(value)):
-            raise ValueError("xw1_other_source_codes: duplicate source code")
+            raise ValueError(f"{field}: duplicate code")
         return value
     if field == "w5_response":
         if not isinstance(value, str) or value not in {"YES_AT_LEAST_ONCE", "NO_ALWAYS_SUFFICIENT", "DONT_KNOW"}:
             raise ValueError("w5_response: invalid normalized W5 answer")
+        return value
+    if field == "xw14_treatment_methods" and value == "DONT_KNOW":
         return value
     raise ValueError(f"unknown field: {field}")
 
@@ -188,6 +196,15 @@ def _normalise_skip_patterns(values: dict[str, Any]) -> None:
                 raise ValueError(f"{field} cannot be answered when collection is not applicable")
             values[field] = "NOT_APPLICABLE"
 
+    treatment = values["xw13_household_treatment"]
+    methods = values["xw14_treatment_methods"]
+    if treatment in {"NO", "DONT_KNOW", "NOT_ASKED", "NOT_APPLICABLE", "NO_RESPONSE"}:
+        if methods not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE", "DONT_KNOW"}:
+            raise ValueError("XW14 methods are a follow-up to XW13 Yes")
+        values["xw14_treatment_methods"] = "NOT_APPLICABLE" if treatment in {"NO", "NOT_ASKED", "NOT_APPLICABLE"} else "NO_RESPONSE"
+    elif treatment == "YES":
+        if isinstance(methods, list) and not methods:
+            raise ValueError("XW14 requires at least one selected method or Don't know")
     if values["xw9_large_tank_present"] == "NO":
         for field in ("xw9_capacity_litres", "xw9_fill_count", "xw9_fill_period", "xw9_storage_insufficiency"):
             if values[field] not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"}:
@@ -215,19 +232,23 @@ def _summarize_field(field: str, values: list[tuple[Any, float]]) -> dict[str, A
         "known_response_coverage_fraction": None,
         "weighted_distribution": {},
     }
-    if field == "xw1_other_source_codes":
+    if field in MULTI_SELECT_FIELDS:
         selected: dict[str, float] = {}
         known_weight = 0.0
-        no_other_source_weight = 0.0
+        empty_selection_weight = 0.0
         for value, weight in eligible:
             if isinstance(value, list):
                 known_weight += weight
                 if not value:
-                    no_other_source_weight += weight
+                    empty_selection_weight += weight
                 for code in value:
                     selected[code] = selected.get(code, 0.0) + weight
-        result["weighted_source_selections"] = dict(sorted(selected.items()))
-        result["no_other_source_population_weight"] = no_other_source_weight
+        result["weighted_selections"] = dict(sorted(selected.items()))
+        if field == "xw1_other_source_codes":
+            result["no_other_source_population_weight"] = empty_selection_weight
+        else:
+            result["no_method_list_population_weight"] = empty_selection_weight
+
     elif field in NUMERIC:
         numeric = [(v, w) for v, w in eligible if type(v) is int]
         no_collection_weight = sum(w for v, w in eligible if v == "NO_COLLECTION")
