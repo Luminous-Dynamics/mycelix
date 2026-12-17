@@ -1,0 +1,283 @@
+{
+  "profile_id": "SA-WATER-SERVICE-OBLIGATIONS-2025-v0.1",
+  "status": "research_crosswalk_not_legal_opinion",
+  "source": {
+    "title": "Revised Compulsory National Water and Sanitation Services Standards",
+    "gazette": "52814",
+    "publication_date": "2025-06-06",
+    "url": "https://www.gov.za/sites/default/files/gcis_document/202506/52814gon6292.pdf"
+  },
+  "ruleset_version": "2025-06-06",
+  "principles": [
+    "Evaluate each obligation independently; do not create a composite compliance score.",
+    "The expected population/incident roster is independent of the observed results.",
+    "Missing, unmetered, unresolved, or unobserved records are not silently removed from denominators.",
+    "A reported work-order completion is distinct from independently verified physical repair and restored service.",
+    "Pressure, flow, volume, continuity and drinking-water quality are distinct propositions."
+  ],
+  "obligations": [
+    {
+      "obligation_id": "SA-WATER-BASIC-VOLUME-2025",
+      "clause": "2(2)(a)",
+      "requirement": "At least 6 kL per household per month",
+      "metric": "household_month_delivered_volume",
+      "threshold": {
+        "operator": ">=",
+        "value": 6,
+        "unit": "kL/household/month"
+      },
+      "population": "All eligible household connections in the declared service boundary and month",
+      "denominator": "Independent active-connection roster multiplied by calendar month; report meter coverage separately",
+      "numerator": "Expected household-months with complete, qualified delivered-volume evidence at least 6 kL",
+      "missing_data_rule": "A household-month without qualified complete evidence is INDETERMINATE, not compliant and not removed from the expected roster.",
+      "required_evidence": [
+        "connection_roster_version",
+        "meter_or_delivery_source",
+        "period_start",
+        "period_end",
+        "volume_value",
+        "unit",
+        "calibration_or_estimation_method",
+        "quality_flags"
+      ],
+      "claim_ceiling": "Connection-level reported/measured delivery for declared scope and period; no causal attribution"
+    },
+    {
+      "obligation_id": "SA-WATER-BASIC-FLOW-2025",
+      "clause": "2(2)(b)",
+      "requirement": "Minimum flow rate of 10 L/min",
+      "metric": "connection_flow_rate",
+      "threshold": {
+        "operator": ">=",
+        "value": 10,
+        "unit": "L/min"
+      },
+      "population": "Connections subject to the declared inspection/test plan",
+      "denominator": "Predeclared connection/test roster, including failed, inaccessible and missed tests",
+      "numerator": "Qualified tests meeting at least 10 L/min",
+      "missing_data_rule": "No test, invalid method or missing calibration is INDETERMINATE; do not drop inaccessible connections from coverage reporting.",
+      "required_evidence": [
+        "connection_id",
+        "test_protocol_ref",
+        "test_timestamp",
+        "flow_value",
+        "unit",
+        "instrument_ref",
+        "calibration_ref",
+        "test_quality"
+      ],
+      "claim_ceiling": "Tested point/time only; must not infer pressure, monthly volume, continuity or quality"
+    },
+    {
+      "obligation_id": "SA-WATER-BASIC-AVAILABILITY-2025",
+      "clause": "2(2)(c)",
+      "requirement": "Water supply available for at least 358 days per year",
+      "metric": "connection_service_availability_days",
+      "threshold": {
+        "operator": ">=",
+        "value": 358,
+        "unit": "days/calendar_year"
+      },
+      "population": "All active household connections in the declared service boundary and calendar year",
+      "denominator": "Independent connection roster and full 365/366-day service calendar",
+      "numerator": "Connection-days with service available under a predeclared and auditable availability definition",
+      "missing_data_rule": "Coverage gaps remain unknown days; do not count them as available or discard them.",
+      "required_evidence": [
+        "connection_roster_version",
+        "service_state_series",
+        "availability_definition_ref",
+        "time_zone",
+        "coverage_manifest",
+        "outage_events"
+      ],
+      "claim_ceiling": "Availability for the declared connection population/year only"
+    },
+    {
+      "obligation_id": "SA-WATER-MAX-INTERRUPTION-2025",
+      "clause": "2(2)(d)",
+      "requirement": "No interruption longer than 48 consecutive hours",
+      "metric": "maximum_contiguous_service_interruption",
+      "threshold": {
+        "operator": "<=",
+        "value": 48,
+        "unit": "hours"
+      },
+      "population": "All active household connections in the declared service boundary and reporting period",
+      "denominator": "Independent connection roster and complete outage event coverage for the period",
+      "numerator": "Connections with no qualified interruption interval exceeding 48 consecutive hours",
+      "missing_data_rule": "Unknown outage start/end or incomplete service-state coverage is INDETERMINATE. Report longest known interval and unknown coverage separately.",
+      "required_evidence": [
+        "connection_or_zone_ref",
+        "outage_start",
+        "outage_end_or_censoring_state",
+        "service_state_source",
+        "coverage_manifest",
+        "event_lineage"
+      ],
+      "claim_ceiling": "Continuity for declared spatial/time scope; zone-level aggregate cannot prove each household"
+    },
+    {
+      "obligation_id": "SA-WATER-DRINKING-QUALITY-2025",
+      "clause": "2(2)(e)",
+      "requirement": "Drinking water complies with applicable SANS 241 requirements",
+      "metric": "drinking_water_quality_panel",
+      "threshold": {
+        "operator": "conforms_to",
+        "value": "SANS 241 applicable edition and parameter limits",
+        "unit": "parameter_specific"
+      },
+      "population": "Declared compliance sampling points, parameters and sampling schedule",
+      "denominator": "Predeclared sample-point by parameter by sampling-window roster",
+      "numerator": "Qualified laboratory results meeting applicable parameter-specific criteria",
+      "missing_data_rule": "Missing sample, missing parameter, invalid chain of custody or unqualified method is INDETERMINATE; do not invent a global quality score.",
+      "required_evidence": [
+        "applicable_sans_edition",
+        "sampling_plan_ref",
+        "sample_point",
+        "sample_time",
+        "parameter",
+        "method",
+        "result",
+        "unit",
+        "detection_limit",
+        "laboratory_competence_ref",
+        "chain_of_custody_ref"
+      ],
+      "claim_ceiling": "Sampled point/time/method and named parameters only; no unmeasured network inference"
+    },
+    {
+      "obligation_id": "SA-WATER-LEAK-REPAIR-48H-2025",
+      "clause": "16(1)",
+      "requirement": "Record detected/reported leaks and repair within 48 hours of awareness",
+      "metric": "leak_awareness_to_repair_hours",
+      "threshold": {
+        "operator": "<=",
+        "value": 48,
+        "unit": "hours"
+      },
+      "population": "All leaks reported or detected in the complete declared incident cohort",
+      "denominator": "Independent incident roster; awareness timestamp is t0",
+      "numerator": "Incidents with valid repair completion time at most 48h after awareness",
+      "missing_data_rule": "Unresolved events past 48h count as not meeting the time target; unresolved events not yet past 48h are pending; missing awareness/completion time is INDETERMINATE and remains visible.",
+      "required_evidence": [
+        "incident_id",
+        "incident_type",
+        "aware_at",
+        "reported_or_detected_source",
+        "repair_completion_reported_at",
+        "work_order_ref",
+        "independent_repair_observation_ref"
+      ],
+      "claim_ceiling": "Reported response-time compliance separate from independently verified physical repair and service restoration"
+    },
+    {
+      "obligation_id": "SA-WATER-BURST-ISOLATION-4H-2025",
+      "clause": "16(2)",
+      "requirement": "Isolate 95% of detected/reported pipe bursts within four hours of awareness",
+      "metric": "burst_awareness_to_isolation_rate",
+      "threshold": {
+        "operator": ">=",
+        "value": 0.95,
+        "unit": "fraction_of_incidents"
+      },
+      "time_limit": {
+        "value": 4,
+        "unit": "hours"
+      },
+      "population": "All detected/reported pipe bursts in the complete declared incident cohort",
+      "denominator": "Every detected/reported burst, including unresolved, missed, censored and incomplete cases",
+      "numerator": "Bursts with qualified isolation time at most four hours after awareness",
+      "missing_data_rule": "Missing awareness/isolation time is not silently excluded; show numerator, total cohort, indeterminate count and coverage. Do not claim conformity when denominator completeness is unknown.",
+      "required_evidence": [
+        "incident_id",
+        "incident_type",
+        "aware_at",
+        "isolation_at",
+        "event_roster_version",
+        "isolation_evidence_ref",
+        "coverage_manifest"
+      ],
+      "claim_ceiling": "Incident response-time proportion under declared incident roster; not repair or service restoration"
+    },
+    {
+      "obligation_id": "SA-WATER-PRESSURE-MANAGEMENT-2025",
+      "clause": "16(6)-(7)",
+      "requirement": "Pressure-management programme for 20–90 m and domestic connection pressure controlled where it could exceed 90 m",
+      "metric": "pressure_head_distribution_and_exceedance",
+      "threshold": {
+        "range_m": [
+          20,
+          90
+        ],
+        "domestic_connection_upper_limit_m": 90
+      },
+      "population": "Declared pressure zones and domestic connection monitoring/test points",
+      "denominator": "Predeclared sensor/test-point by time coverage manifest",
+      "numerator": "Descriptive distributions and duration/count of qualified readings inside/outside declared pressure ranges; no invented universal pass percentage",
+      "missing_data_rule": "Pressure gaps, unsynchronized clocks, uncalibrated sensors or unrepresentative placement make conclusions INDETERMINATE for unobserved scope.",
+      "required_evidence": [
+        "zone_definition_version",
+        "measurement_point",
+        "pressure_head_value",
+        "unit_m_water",
+        "timestamp",
+        "instrument_ref",
+        "calibration_ref",
+        "operating_state",
+        "coverage_manifest"
+      ],
+      "claim_ceiling": "Observed pressure at declared points and times; pressure is not flow, volume, continuity or quality"
+    },
+    {
+      "obligation_id": "SA-WATER-MEASUREMENT-ACCOUNTING-2025",
+      "clause": "17(1)-(8)",
+      "requirement": "Measure relevant abstraction, treatment and consumption; maintain and verify/calibrate measuring devices; prepare monthly water balance including daily source/treatment volumes and supply-zone quantities using IWA basis",
+      "metric": "measurement_and_monthly_water_balance_completeness",
+      "threshold": {
+        "method": "IWA water balance; source-specific device and reporting requirements",
+        "tolerance": "not invented by this profile"
+      },
+      "population": "Declared sources, treatment works, consumer connections and WSA-defined supply zones",
+      "denominator": "Independent inventory of required meters, source points, daily intervals, supply zones and reporting months",
+      "numerator": "Required records present, dimensionally compatible and traceable to devices/methods and calibration/verification evidence",
+      "missing_data_rule": "Unknown meter coverage, undocumented estimation or missing daily/supply-zone values remains explicit; do not impose a fabricated residual tolerance.",
+      "required_evidence": [
+        "meter_inventory_version",
+        "device_id",
+        "measurement_point",
+        "metric",
+        "unit",
+        "daily_interval",
+        "supply_zone_definition_version",
+        "calibration_or_verification_ref",
+        "monthly_balance_method_ref",
+        "uncertainty"
+      ],
+      "claim_ceiling": "Measurement/accounting completeness under declared method; not independently proven water conservation or service delivery"
+    },
+    {
+      "obligation_id": "SA-WATER-REPORTING-QUARTERLY-2025",
+      "clause": "17(9)",
+      "requirement": "Report water-balance results and measured quantities quarterly to the Department regulatory information system",
+      "metric": "quarterly_submission_completeness_and_timeliness",
+      "threshold": {
+        "frequency": "quarterly",
+        "recipient": "Department regulatory information system"
+      },
+      "population": "All required quarterly submissions for declared reporting entity and period",
+      "denominator": "Expected quarter by required data-package roster from applicable submission specification",
+      "numerator": "Submissions with receipt/reference and complete required package by applicable deadline",
+      "missing_data_rule": "No receipt is not automatically proof of no submission; retain unknown delivery/receipt states until reconciled.",
+      "required_evidence": [
+        "reporting_entity_ref",
+        "reporting_period",
+        "submission_package_digest",
+        "submitted_at",
+        "recipient_system_ref",
+        "receipt_ref",
+        "schema_version"
+      ],
+      "claim_ceiling": "Submission evidence only; does not validate physical correctness of reported measurements"
+    }
+  ]
+}
