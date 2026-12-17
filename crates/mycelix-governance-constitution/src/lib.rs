@@ -39,6 +39,8 @@ const MAX_PROFILE_BYTES: usize = 128;
 const DOMAIN_GENESIS: &[u8] = b"mycelix/governance/constitution/genesis/v1";
 const DOMAIN_STATEMENT: &[u8] = b"mycelix/governance/constitution/statement/v1";
 const DOMAIN_TRANSITION: &[u8] = b"mycelix/governance/constitution/transition/v1";
+const DOMAIN_RIGHTS_FLOOR: &[u8] = b"mycelix/governance/rights-floor/reference/v1";
+const DOMAIN_RIGHTS_FLOOR_REFINEMENT: &[u8] = b"mycelix/governance/rights-floor/refinement/v1";
 
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
@@ -103,6 +105,154 @@ impl ProfiledDigest {
     }
 }
 
+/// Typed reference to the non-degradable governance rights floor.
+///
+/// The semantic commitment identifies invariant meaning. Implementation and
+/// verifier-policy commitments may evolve only through independently reviewed
+/// refinement evidence. This binds the reference; it does not prove that a
+/// deployed runtime implements the referenced semantics.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RightsFloorProfileRef {
+    pub profile_id: String,
+    pub semantic_version: String,
+    pub semantic_digest: Digest32,
+    pub implementation_profile: String,
+    pub implementation_digest: Digest32,
+    pub verifier_policy_profile: String,
+    pub verifier_policy_digest: Digest32,
+}
+
+impl RightsFloorProfileRef {
+    pub fn validate(&self, prefix: &'static str) -> Result<(), ConstitutionError> {
+        validate_profile(&self.profile_id, prefix)?;
+        validate_profile(&self.semantic_version, prefix)?;
+        require_digest(self.semantic_digest, prefix)?;
+        validate_profile(&self.implementation_profile, prefix)?;
+        require_digest(self.implementation_digest, prefix)?;
+        validate_profile(&self.verifier_policy_profile, prefix)?;
+        require_digest(self.verifier_policy_digest, prefix)
+    }
+
+    pub fn canonical_bytes(&self) -> Result<Vec<u8>, ConstitutionError> {
+        self.validate("rights_floor")?;
+        let mut out = Vec::new();
+        put_domain(&mut out, DOMAIN_RIGHTS_FLOOR);
+        put_str(&mut out, &self.profile_id);
+        put_str(&mut out, &self.semantic_version);
+        put_digest(&mut out, self.semantic_digest);
+        put_str(&mut out, &self.implementation_profile);
+        put_digest(&mut out, self.implementation_digest);
+        put_str(&mut out, &self.verifier_policy_profile);
+        put_digest(&mut out, self.verifier_policy_digest);
+        Ok(out)
+    }
+
+    pub fn commitment_digest(&self) -> Result<Digest32, ConstitutionError> {
+        Ok(hash(&self.canonical_bytes()?))
+    }
+
+    pub fn has_same_semantics(&self, other: &Self) -> bool {
+        self.profile_id == other.profile_id
+            && self.semantic_version == other.semantic_version
+            && self.semantic_digest == other.semantic_digest
+    }
+}
+
+/// Independent conformance evidence required when the implementation or
+/// verifier policy for a rights-floor profile changes.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RightsFloorRefinementEvidence {
+    pub parent_reference_digest: Digest32,
+    pub child_reference_digest: Digest32,
+    pub semantic_digest: Digest32,
+    pub conformance_corpus_digest: Digest32,
+    pub required_case_count: u64,
+    pub passed_case_count: u64,
+    pub independent_reviewer_ref: String,
+    pub reviewer_policy_digest: Digest32,
+    pub reviewed_at_ms: u64,
+}
+
+impl RightsFloorRefinementEvidence {
+    fn validate_shape(&self) -> Result<(), ConstitutionError> {
+        require_digest(self.parent_reference_digest, "rights_floor_refinement.parent_reference_digest")?;
+        require_digest(self.child_reference_digest, "rights_floor_refinement.child_reference_digest")?;
+        require_digest(self.semantic_digest, "rights_floor_refinement.semantic_digest")?;
+        require_digest(self.conformance_corpus_digest, "rights_floor_refinement.conformance_corpus_digest")?;
+        require_digest(self.reviewer_policy_digest, "rights_floor_refinement.reviewer_policy_digest")?;
+        validate_text(
+            &self.independent_reviewer_ref,
+            "rights_floor_refinement.independent_reviewer_ref",
+            MAX_ID_BYTES,
+        )?;
+        if self.required_case_count == 0 || self.passed_case_count != self.required_case_count {
+            return Err(ConstitutionError::RightsFloorRefinementIncomplete);
+        }
+        if self.reviewed_at_ms == 0 {
+            return Err(ConstitutionError::ZeroTimestamp("rights_floor_refinement.reviewed_at_ms"));
+        }
+        Ok(())
+    }
+
+    fn validate_against(
+        &self,
+        parent: &RightsFloorProfileRef,
+        child: &RightsFloorProfileRef,
+        authorized_at_ms: u64,
+    ) -> Result<(), ConstitutionError> {
+        self.validate_shape()?;
+        if self.parent_reference_digest != parent.commitment_digest()?
+            || self.child_reference_digest != child.commitment_digest()?
+            || self.semantic_digest != parent.semantic_digest
+            || self.semantic_digest != child.semantic_digest
+        {
+            return Err(ConstitutionError::RightsFloorRefinementBindingMismatch);
+        }
+        if self.reviewed_at_ms > authorized_at_ms {
+            return Err(ConstitutionError::RightsFloorRefinementAfterAuthorization);
+        }
+        Ok(())
+    }
+
+    fn canonical_bytes(&self) -> Result<Vec<u8>, ConstitutionError> {
+        self.validate_shape()?;
+        let mut out = Vec::new();
+        put_domain(&mut out, DOMAIN_RIGHTS_FLOOR_REFINEMENT);
+        put_digest(&mut out, self.parent_reference_digest);
+        put_digest(&mut out, self.child_reference_digest);
+        put_digest(&mut out, self.semantic_digest);
+        put_digest(&mut out, self.conformance_corpus_digest);
+        put_u64(&mut out, self.required_case_count);
+        put_u64(&mut out, self.passed_case_count);
+        put_str(&mut out, &self.independent_reviewer_ref);
+        put_digest(&mut out, self.reviewer_policy_digest);
+        put_u64(&mut out, self.reviewed_at_ms);
+        Ok(out)
+    }
+}
+
+fn validate_rights_floor_transition(
+    parent: &RightsFloorProfileRef,
+    child: &RightsFloorProfileRef,
+    refinement: Option<&RightsFloorRefinementEvidence>,
+    authorized_at_ms: u64,
+) -> Result<(), ConstitutionError> {
+    parent.validate("parent.rights_floor")?;
+    child.validate("child.rights_floor")?;
+    if !parent.has_same_semantics(child) {
+        return Err(ConstitutionError::RightsFloorSemanticMismatch);
+    }
+    if parent == child {
+        return if refinement.is_some() {
+            Err(ConstitutionError::RightsFloorRefinementUnexpected)
+        } else {
+            Ok(())
+        };
+    }
+    let evidence = refinement.ok_or(ConstitutionError::RightsFloorRefinementMissing)?;
+    evidence.validate_against(parent, child, authorized_at_ms)
+}
+
 /// Immutable network-level constitutional genesis configuration.
 ///
 /// A Holochain adapter should deserialize this from DNA properties. Because DNA
@@ -120,6 +270,8 @@ pub struct ConstitutionGenesisManifest {
     pub charter: ProfiledDigest,
     pub parameters: ProfiledDigest,
     pub amendment_policy: ProfiledDigest,
+    /// Exact rights-floor semantics and implementation committed by DNA genesis.
+    pub rights_floor: RightsFloorProfileRef,
     /// Exact binding-vote protocol/profile permitted to ratify amendments.
     pub binding_vote_profile: String,
     /// Exact threshold/institutional authorization profile required after tally.
@@ -155,6 +307,7 @@ impl ConstitutionGenesisManifest {
         self.charter.validate("genesis.charter")?;
         self.parameters.validate("genesis.parameters")?;
         self.amendment_policy.validate("genesis.amendment_policy")?;
+        self.rights_floor.validate("genesis.rights_floor")?;
         validate_profile(
             &self.binding_vote_profile,
             "genesis.binding_vote_profile",
@@ -183,6 +336,7 @@ impl ConstitutionGenesisManifest {
         put_profiled_digest(&mut out, &self.charter);
         put_profiled_digest(&mut out, &self.parameters);
         put_profiled_digest(&mut out, &self.amendment_policy);
+        put_rights_floor(&mut out, &self.rights_floor);
         put_str(&mut out, &self.binding_vote_profile);
         put_str(&mut out, &self.threshold_authority_profile);
         put_u64(&mut out, self.effective_from_ms);
@@ -208,6 +362,7 @@ impl ConstitutionGenesisManifest {
             charter: self.charter.clone(),
             parameters: self.parameters.clone(),
             amendment_policy: self.amendment_policy.clone(),
+            rights_floor: self.rights_floor.clone(),
             binding_vote_profile: self.binding_vote_profile.clone(),
             threshold_authority_profile: self.threshold_authority_profile.clone(),
             effective_from_ms: self.effective_from_ms,
@@ -247,6 +402,8 @@ pub struct ConstitutionStatement {
     pub charter: ProfiledDigest,
     pub parameters: ProfiledDigest,
     pub amendment_policy: ProfiledDigest,
+    /// Exact rights-floor reference inherited from DNA genesis or reviewed refinement.
+    pub rights_floor: RightsFloorProfileRef,
     pub binding_vote_profile: String,
     pub threshold_authority_profile: String,
     pub effective_from_ms: u64,
@@ -289,6 +446,7 @@ impl ConstitutionStatement {
         self.charter.validate("statement.charter")?;
         self.parameters.validate("statement.parameters")?;
         self.amendment_policy.validate("statement.amendment_policy")?;
+        self.rights_floor.validate("statement.rights_floor")?;
         validate_profile(
             &self.binding_vote_profile,
             "statement.binding_vote_profile",
@@ -321,6 +479,7 @@ impl ConstitutionStatement {
         put_profiled_digest(&mut out, &self.charter);
         put_profiled_digest(&mut out, &self.parameters);
         put_profiled_digest(&mut out, &self.amendment_policy);
+        put_rights_floor(&mut out, &self.rights_floor);
         put_str(&mut out, &self.binding_vote_profile);
         put_str(&mut out, &self.threshold_authority_profile);
         put_u64(&mut out, self.effective_from_ms);
@@ -348,6 +507,8 @@ pub struct ConstitutionTransitionAuthorization {
     pub binding_tally: ProfiledDigest,
     pub threshold_authorization: ProfiledDigest,
     pub amendment_payload: ProfiledDigest,
+    /// Present only for a reviewed implementation/verifier-policy refinement.
+    pub rights_floor_refinement: Option<RightsFloorRefinementEvidence>,
     pub authorized_at_ms: u64,
     /// Non-zero replay-domain value supplied by the authorization layer.
     pub transition_nonce: Digest32,
@@ -386,6 +547,9 @@ impl ConstitutionTransitionAuthorization {
             .validate("transition.threshold_authorization")?;
         self.amendment_payload
             .validate("transition.amendment_payload")?;
+        if let Some(evidence) = &self.rights_floor_refinement {
+            evidence.validate_shape()?;
+        }
         if self.authorized_at_ms == 0 {
             return Err(ConstitutionError::ZeroTimestamp(
                 "transition.authorized_at_ms",
@@ -410,6 +574,7 @@ impl ConstitutionTransitionAuthorization {
         put_profiled_digest(&mut out, &self.binding_tally);
         put_profiled_digest(&mut out, &self.threshold_authorization);
         put_profiled_digest(&mut out, &self.amendment_payload);
+        put_optional_rights_floor_refinement(&mut out, self.rights_floor_refinement.as_ref())?;
         put_u64(&mut out, self.authorized_at_ms);
         put_digest(&mut out, self.transition_nonce);
         Ok(out)
@@ -532,6 +697,12 @@ pub fn validate_transition(
     if authorization.threshold_authorization.profile != parent.threshold_authority_profile {
         return Err(ConstitutionError::ThresholdAuthorityProfileMismatch);
     }
+    validate_rights_floor_transition(
+        &parent.rights_floor,
+        &child.rights_floor,
+        authorization.rights_floor_refinement.as_ref(),
+        authorization.authorized_at_ms,
+    )?;
     if authorization.authorized_at_ms < parent.effective_from_ms {
         return Err(ConstitutionError::AuthorizationPredatesParent);
     }
@@ -618,6 +789,12 @@ pub enum ConstitutionError {
     AmendmentPolicyMismatch,
     BindingVoteProfileMismatch,
     ThresholdAuthorityProfileMismatch,
+    RightsFloorSemanticMismatch,
+    RightsFloorRefinementMissing,
+    RightsFloorRefinementUnexpected,
+    RightsFloorRefinementBindingMismatch,
+    RightsFloorRefinementIncomplete,
+    RightsFloorRefinementAfterAuthorization,
     AuthorizationPredatesParent,
     ChildEffectiveBeforeAuthorization,
     DuplicateChildConflictingEvidence,
@@ -649,6 +826,12 @@ impl fmt::Display for ConstitutionError {
             Self::AmendmentPolicyMismatch => write!(f, "transition was not governed by the parent's exact amendment policy"),
             Self::BindingVoteProfileMismatch => write!(f, "transition uses a binding-vote profile not authorized by the parent"),
             Self::ThresholdAuthorityProfileMismatch => write!(f, "transition uses an authority profile not authorized by the parent"),
+            Self::RightsFloorSemanticMismatch => write!(f, "constitutional transition changes non-degradable rights-floor semantics"),
+            Self::RightsFloorRefinementMissing => write!(f, "rights-floor implementation change requires independent refinement evidence"),
+            Self::RightsFloorRefinementUnexpected => write!(f, "rights-floor refinement evidence supplied without an implementation or verifier-policy change"),
+            Self::RightsFloorRefinementBindingMismatch => write!(f, "rights-floor refinement evidence does not bind exact parent and child references"),
+            Self::RightsFloorRefinementIncomplete => write!(f, "rights-floor refinement corpus is incomplete or has failing cases"),
+            Self::RightsFloorRefinementAfterAuthorization => write!(f, "rights-floor refinement review occurred after transition authorization"),
             Self::AuthorizationPredatesParent => write!(f, "transition authorization predates parent effectiveness"),
             Self::ChildEffectiveBeforeAuthorization => write!(f, "child constitution becomes effective before authorization"),
             Self::DuplicateChildConflictingEvidence => write!(f, "same constitutional child has conflicting authorization evidence"),
@@ -745,6 +928,30 @@ fn put_profiled_digest(out: &mut Vec<u8>, digest: &ProfiledDigest) {
     put_digest(out, digest.digest);
 }
 
+fn put_rights_floor(out: &mut Vec<u8>, floor: &RightsFloorProfileRef) {
+    put_str(out, &floor.profile_id);
+    put_str(out, &floor.semantic_version);
+    put_digest(out, floor.semantic_digest);
+    put_str(out, &floor.implementation_profile);
+    put_digest(out, floor.implementation_digest);
+    put_str(out, &floor.verifier_policy_profile);
+    put_digest(out, floor.verifier_policy_digest);
+}
+
+fn put_optional_rights_floor_refinement(
+    out: &mut Vec<u8>,
+    evidence: Option<&RightsFloorRefinementEvidence>,
+) -> Result<(), ConstitutionError> {
+    match evidence {
+        None => out.push(0),
+        Some(value) => {
+            out.push(1);
+            put_bytes(out, &value.canonical_bytes()?);
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -760,6 +967,36 @@ mod tests {
         }
     }
 
+    fn rights_floor() -> RightsFloorProfileRef {
+        RightsFloorProfileRef {
+            profile_id: "mycelix-sov-dpi-001".into(),
+            semantic_version: "1.0.0".into(),
+            semantic_digest: digest(5),
+            implementation_profile: "mycelix-hak-floor-reference-v1".into(),
+            implementation_digest: digest(6),
+            verifier_policy_profile: "mycelix-hak-floor-verifier-v1".into(),
+            verifier_policy_digest: digest(7),
+        }
+    }
+
+    fn refinement(
+        parent: &RightsFloorProfileRef,
+        child: &RightsFloorProfileRef,
+        reviewed_at_ms: u64,
+    ) -> RightsFloorRefinementEvidence {
+        RightsFloorRefinementEvidence {
+            parent_reference_digest: parent.commitment_digest().unwrap(),
+            child_reference_digest: child.commitment_digest().unwrap(),
+            semantic_digest: parent.semantic_digest,
+            conformance_corpus_digest: digest(90),
+            required_case_count: 34,
+            passed_case_count: 34,
+            independent_reviewer_ref: "review:independent:hak-floor-v1".into(),
+            reviewer_policy_digest: digest(91),
+            reviewed_at_ms,
+        }
+    }
+
     fn manifest() -> ConstitutionGenesisManifest {
         ConstitutionGenesisManifest {
             protocol_version: PROTOCOL_VERSION.into(),
@@ -772,6 +1009,7 @@ mod tests {
             charter: pd(2, "mycelix-charter-v1"),
             parameters: pd(3, "mycelix-parameters-v1"),
             amendment_policy: pd(4, "mycelix-amendment-policy-v1"),
+            rights_floor: rights_floor(),
             binding_vote_profile: "mycelix-binding-vote-v2".into(),
             threshold_authority_profile: "mycelix-threshold-authority-v1".into(),
             effective_from_ms: 1_000,
@@ -792,6 +1030,7 @@ mod tests {
             charter: pd(charter_byte, "mycelix-charter-v1"),
             parameters: parent.parameters.clone(),
             amendment_policy: parent.amendment_policy.clone(),
+            rights_floor: parent.rights_floor.clone(),
             binding_vote_profile: parent.binding_vote_profile.clone(),
             threshold_authority_profile: parent.threshold_authority_profile.clone(),
             effective_from_ms: parent.effective_from_ms + 1_000,
@@ -819,6 +1058,7 @@ mod tests {
                 &parent.threshold_authority_profile,
             ),
             amendment_payload: pd(60 + nonce_byte, "mycelix-amendment-payload-v1"),
+            rights_floor_refinement: None,
             authorized_at_ms: child.effective_from_ms - 100,
             transition_nonce: digest(80 + nonce_byte),
         };
