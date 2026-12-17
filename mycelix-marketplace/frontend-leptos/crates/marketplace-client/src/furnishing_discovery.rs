@@ -9,7 +9,7 @@ use crate::{ClientError, MarketplaceClient, TransportKind, ZomeTransport};
 use async_trait::async_trait;
 use marketplace_domain::{
     ActionHash, AgentPubKey, EmpiricalLevel, ListingCatalogCoverage, ListingCatalogSnapshotV1,
-    ListingCategory, ListingOutput, ListingResolutionReason, ListingResolutionState, ListingStatus,
+    ListingCategory, ListingOutput, ListingResolution, ListingResolutionReason, ListingResolutionState, ListingStatus,
     ListingsResponse,
 };
 use std::collections::HashSet;
@@ -234,7 +234,7 @@ pub fn project_revision_snapshot(
     snapshot: ListingCatalogSnapshotV1,
     transport_provenance: TransportProvenance,
 ) -> Result<FurnishingDiscoverySnapshot, ClientError> {
-    validate_revision_snapshot(&snapshot)?;
+    validate_listing_catalog_snapshot_v1(&snapshot)?;
 
     let mut listings = Vec::new();
     for resolution in &snapshot.listings {
@@ -277,7 +277,28 @@ pub fn project_revision_snapshot(
     })
 }
 
-fn validate_revision_snapshot(snapshot: &ListingCatalogSnapshotV1) -> Result<(), ClientError> {
+/// Validate one listing revision record using the same versioned invariants as
+/// the catalogue snapshot endpoint. This is intended for direct deep-link reads.
+pub fn validate_listing_resolution_v1(
+    resolution: &ListingResolution,
+) -> Result<(), ClientError> {
+    let (single_count, conflict_count) = match resolution.state {
+        ListingResolutionState::SingleObservedHead => (1, 0),
+        ListingResolutionState::ConcurrentHeads => (0, 1),
+    };
+    let snapshot = ListingCatalogSnapshotV1 {
+        policy_version: 1,
+        coverage: ListingCatalogCoverage::LocalObservedLinksOnly,
+        observed_link_count: 1,
+        unique_listing_count: 1,
+        single_observed_head_count: single_count,
+        concurrent_head_listing_count: conflict_count,
+        listings: vec![resolution.clone()],
+    };
+    validate_listing_catalog_snapshot_v1(&snapshot)
+}
+
+pub fn validate_listing_catalog_snapshot_v1(snapshot: &ListingCatalogSnapshotV1) -> Result<(), ClientError> {
     let invalid =
         |reason: &str| ClientError::Decode(format!("invalid listing revision snapshot: {reason}"));
     if snapshot.policy_version != 1 {
