@@ -67,7 +67,7 @@ class SaLocalEvaluatorTests(unittest.TestCase):
 
     def test_hard_unknown_claimed_eligible_counts_as_violation(self):
         report = evaluate(self.queries, self.qrels, self.run, cutoff=3, recall_cutoff=5)
-        self.assertEqual(report["systems"]["bm25"]["eligible_hard_constraint_violation_rate"], 1 / 3)
+        self.assertAlmostEqual(report["systems"]["bm25"]["eligible_hard_constraint_violation_rate"], 1 / 3, places=6)
 
     def test_human_qrels_override_system_reported_pass(self):
         run = [dict(row) for row in self.run]
