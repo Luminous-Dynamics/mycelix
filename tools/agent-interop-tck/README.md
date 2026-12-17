@@ -19,7 +19,7 @@ A2A Artifact != independently verified outcome
 TCK PASS != production authority
 ```
 
-The evaluator has hard-coded `AUTHORITY_CREATED = False` and `EFFECTS_ENABLED = False`. Fixture intake is bounded to 4 MiB per file, 256 KiB per case line, 1,000 cases and 128-character case IDs. There is no network client, credential input, private-key input, action dispatch, or production effect path.
+The evaluator has hard-coded `AUTHORITY_CREATED = False` and `EFFECTS_ENABLED = False`. The frozen corpus contains 15 cases and the unit suite contains 21 tests. Known credential-bearing property names are rejected after snake/kebab/camel-case normalization. Fixture intake is bounded to 4 MiB per file, 256 KiB per case line, 1,000 cases and 128-character case IDs. There is no network client, credential input, private-key input, action dispatch, or production effect path.
 
 ## Why this does not replace the official A2A TCK
 
