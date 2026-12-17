@@ -260,7 +260,22 @@ async fn owner_availability_permits_are_resource_scoped_revocable_and_hold_race_
     assert_eq!(permit_b_entry.resource_hash, hash_b);
     assert_eq!(permit_b_entry.policy_version, "owner-availability-v0.1");
     assert!(permit_b_entry.expires_at.as_micros() > permit_b_entry.issued_at.as_micros());
-    assert!(permit_b_entry.expires_at.as_micros() - permit_b_entry.issued_at.as_micros() <= 60_000_000);
+    assert_eq!(
+        permit_b_entry.expires_at.as_micros() - permit_b_entry.issued_at.as_micros(),
+        30_000_000,
+        "owner availability permits use the configured 30-second TTL"
+    );
+
+    let permit_b_retry: Record = conductor.call(
+        &requester.zome("mutualaid_resources"),
+        "request_owner_availability_permit",
+        request_input(owner_agent.clone(), hash_b.clone(), grant_b.cap_secret.clone(), "permit-b-001"),
+    ).await;
+    assert_eq!(
+        permit_b_retry.action_address(),
+        permit_b.action_address(),
+        "a live request ID must return the same permit record"
+    );
 
     let unauthorized_result: Result<Record, _> = conductor.call_fallible(
         &unauthorized.zome("mutualaid_resources"),
@@ -318,6 +333,22 @@ async fn owner_availability_permits_are_resource_scoped_revocable_and_hold_race_
             requester: requester_agent,
         },
     ).await;
+    let baseline_c: Record = conductor.call(
+        &requester.zome("mutualaid_resources"),
+        "request_owner_availability_permit",
+        request_input(
+            owner_agent.clone(),
+            hash_c.clone(),
+            grant_c.cap_secret.clone(),
+            "permit-c-before-race",
+        ),
+    ).await;
+    let baseline_c_entry: OwnerAvailabilityPermit = baseline_c
+        .entry()
+        .to_app_option()
+        .expect("decode pre-race permit")
+        .expect("permit entry");
+    assert_eq!(baseline_c_entry.resource_revision_hash, hash_c);
 
     let hold_future = conductor.call_fallible(
         &owner.zome("mutualaid_resources"),
