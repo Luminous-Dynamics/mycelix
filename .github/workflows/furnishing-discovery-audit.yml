@@ -44,6 +44,12 @@ jobs:
           python-version: "3.12"
       - name: Validate synthetic unjudged South African intent seeds
         run: python3 mycelix-marketplace/benchmarks/search/sa-local-intent/validate_seed_corpus.py mycelix-marketplace/benchmarks/search/sa-local-intent/queries-en-ZA-v0.1.jsonl
+      - name: Test local-intent evaluator
+        working-directory: mycelix-marketplace/benchmarks/search/sa-local-intent
+        run: python3 -m unittest -v test_evaluate_sa_local.py
+      - name: Smoke-test local-intent evaluator negative controls
+        working-directory: mycelix-marketplace/benchmarks/search/sa-local-intent
+        run: python3 evaluate_sa_local.py --queries queries-en-ZA-v0.1.jsonl --qrels toy-qrels-smoke.csv --run toy-run-smoke.csv --k 3 --recall-k 5
       - name: Check canonical Leptos app source formatting
         run: rustfmt --edition 2024 --check mycelix-marketplace/frontend-leptos/apps/marketplace-web/src/main.rs
       - name: Prepare isolated domain/client workspace
