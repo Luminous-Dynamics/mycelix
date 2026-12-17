@@ -193,22 +193,20 @@ pub fn get_upcoming_events(limit: u32) -> ExternResult<Vec<Record>> {
     )?;
 
     let records = records_from_links(links)?;
-    let mut upcoming: Vec<(Timestamp, Record)> = records
-        .into_iter()
-        .filter_map(|record| {
-            let event = record
-                .entry()
-                .to_app_option::<CalendarEvent>()
-                .ok()
-                .flatten()?;
-            let start_time = event.start_time;
-            if is_upcoming_event(&start_time, &now) {
-                Some((start_time, record))
-            } else {
-                None
-            }
-        })
-        .collect();
+    let mut upcoming: Vec<(Timestamp, Record)> = Vec::new();
+    for record in records {
+        let event: CalendarEvent = record
+            .entry()
+            .to_app_option::<CalendarEvent>()
+            .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+            .ok_or(wasm_error!(WasmErrorInner::Guest(
+                "AllEvents index contains a non-calendar-event record".into()
+            )))?;
+        let start_time = event.start_time;
+        if is_upcoming_event(&start_time, &now) {
+            upcoming.push((start_time, record));
+        }
+    }
 
     Ok(order_and_limit_events(upcoming, limit))
 }
