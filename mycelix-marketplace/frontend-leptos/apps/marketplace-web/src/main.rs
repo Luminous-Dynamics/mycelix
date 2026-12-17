@@ -372,7 +372,7 @@ fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl Int
     let entries = snapshot
         .listings
         .into_iter()
-        .map(|resolution| match resolution.state {
+        .map(|resolution| match resolution.state.clone() {
             ListingResolutionState::SingleObservedHead => {
                 match resolution.sole_observed_head {
                     Some(listing) if listing.listing.status == ListingStatus::Active => {
@@ -556,7 +556,7 @@ fn ListingRoute() -> impl IntoView {
                     <p>"Resolving the listing's locally observed revision graph…"</p>
                 </section>
             }.into_any(),
-            Some(Ok(Some(resolution))) => match resolution.state {
+            Some(Ok(Some(resolution))) => match resolution.state.clone() {
                 ListingResolutionState::SingleObservedHead => match resolution.sole_observed_head {
                     Some(listing) => view! { <ListingDetail listing /> }.into_any(),
                     None => view! {
