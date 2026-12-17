@@ -102,7 +102,7 @@ pub trait OriginVerifier {
     fn verify_upper_bound(
         &self,
         claim_digest: &str,
-        maximum_possible_independent_origins: usize,
+        maximum_possible_supporting_origins: usize,
         evidence_ref: &str,
         lineage_coverage: LineageCoverage,
     ) -> UpperBoundVerification;
@@ -121,7 +121,7 @@ pub struct EvidenceIndependenceInput {
     /// Defensible upper bound on possible independent origins, if known.
     ///
     /// This must come from lineage evidence, not from the number of records.
-    pub maximum_possible_independent_origins: Option<usize>,
+    pub maximum_possible_supporting_origins: Option<usize>,
     /// Evidence supporting the supplied upper bound.
     pub upper_bound_evidence_ref: Option<String>,
     /// Policy threshold for this claim/domain/risk class.
@@ -165,7 +165,7 @@ pub struct IndependenceAssessment {
     pub verified_independent_origins_lower_bound: usize,
     /// None means no defensible finite upper bound is currently available.
     /// A caller-supplied bound is exposed here only after verifier approval.
-    pub possible_independent_origins_upper_bound: Option<usize>,
+    pub possible_supporting_origins_upper_bound: Option<usize>,
     pub upper_bound_status: UpperBoundStatus,
     pub lineage_coverage: LineageCoverage,
     /// Canonical origins with evidence assessed as supporting the proposition.
@@ -241,13 +241,13 @@ pub fn assess_independence<V: OriginVerifier>(
     }
 
     if input.lineage_coverage == LineageCoverage::Complete
-        && input.maximum_possible_independent_origins.is_none()
+        && input.maximum_possible_supporting_origins.is_none()
     {
         return Err(IndependenceError::CompleteLineageMissingUpperBound);
     }
 
     match (
-        input.maximum_possible_independent_origins,
+        input.maximum_possible_supporting_origins,
         input.upper_bound_evidence_ref.as_deref(),
     ) {
         (Some(_), Some(reference)) if !reference.trim().is_empty() => {}
@@ -260,7 +260,7 @@ pub fn assess_independence<V: OriginVerifier>(
     }
 
     let (upper_bound, upper_bound_status) = match (
-        input.maximum_possible_independent_origins,
+        input.maximum_possible_supporting_origins,
         input.upper_bound_evidence_ref.as_deref(),
     ) {
         (Some(candidate), Some(reference)) => match verifier.verify_upper_bound(
@@ -370,7 +370,7 @@ pub fn assess_independence<V: OriginVerifier>(
         decision,
         minimum_independent_origins: input.minimum_independent_origins,
         verified_independent_origins_lower_bound: lower_bound,
-        possible_independent_origins_upper_bound: upper_bound,
+        possible_supporting_origins_upper_bound: upper_bound,
         upper_bound_status,
         lineage_coverage: input.lineage_coverage,
         canonical_supporting_origin_ids: supporting_origins.into_iter().collect(),
@@ -423,7 +423,7 @@ mod tests {
         fn verify_upper_bound(
             &self,
             _claim_digest: &str,
-            _maximum_possible_independent_origins: usize,
+            _maximum_possible_supporting_origins: usize,
             evidence_ref: &str,
             _lineage_coverage: LineageCoverage,
         ) -> UpperBoundVerification {
@@ -448,7 +448,7 @@ mod tests {
             claim_digest: "sha256:claim-under-test".to_string(),
             assertions,
             lineage_coverage: LineageCoverage::Partial,
-            maximum_possible_independent_origins: None,
+            maximum_possible_supporting_origins: None,
             upper_bound_evidence_ref: None,
             minimum_independent_origins: minimum,
         }
@@ -487,7 +487,7 @@ mod tests {
         fn verify_upper_bound(
             &self,
             _claim_digest: &str,
-            _maximum_possible_independent_origins: usize,
+            _maximum_possible_supporting_origins: usize,
             _evidence_ref: &str,
             _lineage_coverage: LineageCoverage,
         ) -> UpperBoundVerification {
@@ -516,12 +516,12 @@ mod tests {
         fn verify_upper_bound(
             &self,
             claim_digest: &str,
-            maximum_possible_independent_origins: usize,
+            maximum_possible_supporting_origins: usize,
             evidence_ref: &str,
             lineage_coverage: LineageCoverage,
         ) -> UpperBoundVerification {
             assert_eq!(claim_digest, self.expected_claim_digest.as_str());
-            assert_eq!(maximum_possible_independent_origins, self.expected_upper);
+            assert_eq!(maximum_possible_supporting_origins, self.expected_upper);
             assert_eq!(evidence_ref, self.expected_evidence_ref);
             assert_eq!(lineage_coverage, self.expected_coverage);
             UpperBoundVerification::Verified
@@ -573,7 +573,7 @@ mod tests {
     fn verifier_receives_exact_upper_bound_claim_cap_reference_and_coverage() {
         let mut data = input(vec![assertion("a", "a")], 2);
         data.lineage_coverage = LineageCoverage::Complete;
-        data.maximum_possible_independent_origins = Some(1);
+        data.maximum_possible_supporting_origins = Some(1);
         data.upper_bound_evidence_ref = Some("sha256:upper-bound-proof".to_string());
         let verifier = UpperBoundCheckingVerifier {
             expected_claim_digest: data.claim_digest.clone(),
@@ -626,7 +626,7 @@ mod tests {
         let result = assess_independence(&data, &verifier).unwrap();
         assert_eq!(result.decision, IndependenceDecision::Sufficient);
         assert_eq!(result.verified_independent_origins_lower_bound, 2);
-        assert_eq!(result.possible_independent_origins_upper_bound, None);
+        assert_eq!(result.possible_supporting_origins_upper_bound, None);
         assert_eq!(result.upper_bound_status, UpperBoundStatus::NotProvided);
     }
 
@@ -657,13 +657,13 @@ mod tests {
         let verifier = MockVerifier::default().with("a", verified("root-a"));
         let result = assess_independence(&data, &verifier).unwrap();
         assert_eq!(result.decision, IndependenceDecision::Indeterminate);
-        assert_eq!(result.possible_independent_origins_upper_bound, None);
+        assert_eq!(result.possible_supporting_origins_upper_bound, None);
     }
 
     #[test]
     fn evidence_backed_upper_bound_can_prove_insufficiency() {
         let mut data = input(vec![assertion("a", "a")], 2);
-        data.maximum_possible_independent_origins = Some(1);
+        data.maximum_possible_supporting_origins = Some(1);
         data.upper_bound_evidence_ref = Some("inventory-proof:one-origin".into());
         let verifier = MockVerifier::default()
             .with("a", verified("root-a"))
@@ -671,7 +671,7 @@ mod tests {
         let result = assess_independence(&data, &verifier).unwrap();
         assert_eq!(result.decision, IndependenceDecision::Insufficient);
         assert_eq!(result.upper_bound_status, UpperBoundStatus::Verified);
-        assert_eq!(result.possible_independent_origins_upper_bound, Some(1));
+        assert_eq!(result.possible_supporting_origins_upper_bound, Some(1));
     }
 
     #[test]
@@ -704,7 +704,7 @@ mod tests {
             IndependenceError::CompleteLineageMissingUpperBound
         );
 
-        data.maximum_possible_independent_origins = Some(0);
+        data.maximum_possible_supporting_origins = Some(0);
         assert_eq!(
             assess_independence(&data, &MockVerifier::default()).unwrap_err(),
             IndependenceError::UpperBoundMissingEvidence
@@ -715,21 +715,21 @@ mod tests {
     #[test]
     fn unverified_upper_bound_cannot_force_insufficiency() {
         let mut data = input(vec![assertion("a", "a")], 2);
-        data.maximum_possible_independent_origins = Some(1);
+        data.maximum_possible_supporting_origins = Some(1);
         data.upper_bound_evidence_ref = Some("untrusted-cap".into());
         let verifier = MockVerifier::default()
             .with("a", verified("root-a"))
             .with_upper_bound("untrusted-cap", UpperBoundVerification::Unverified);
         let result = assess_independence(&data, &verifier).unwrap();
         assert_eq!(result.decision, IndependenceDecision::Indeterminate);
-        assert_eq!(result.possible_independent_origins_upper_bound, None);
+        assert_eq!(result.possible_supporting_origins_upper_bound, None);
         assert_eq!(result.upper_bound_status, UpperBoundStatus::Unverified);
     }
 
     #[test]
     fn invalid_upper_bound_cannot_force_insufficiency() {
         let mut data = input(vec![assertion("a", "a")], 2);
-        data.maximum_possible_independent_origins = Some(1);
+        data.maximum_possible_supporting_origins = Some(1);
         data.upper_bound_evidence_ref = Some("forged-cap".into());
         let verifier = MockVerifier::default()
             .with("a", verified("root-a"))
@@ -742,7 +742,7 @@ mod tests {
     #[test]
     fn inconsistent_upper_bound_is_rejected() {
         let mut data = input(vec![assertion("a", "a"), assertion("b", "b")], 2);
-        data.maximum_possible_independent_origins = Some(1);
+        data.maximum_possible_supporting_origins = Some(1);
         data.upper_bound_evidence_ref = Some("inventory-proof:one".into());
         let verifier = MockVerifier::default()
             .with("a", verified("root-a"))
@@ -782,7 +782,7 @@ mod tests {
     fn complete_verified_inventory_produces_bounded_result() {
         let mut data = input(vec![assertion("a", "a"), assertion("b", "b")], 2);
         data.lineage_coverage = LineageCoverage::Complete;
-        data.maximum_possible_independent_origins = Some(2);
+        data.maximum_possible_supporting_origins = Some(2);
         data.upper_bound_evidence_ref = Some("lineage-closure:complete".into());
         let verifier = MockVerifier::default()
             .with("a", verified("root-a"))
@@ -791,7 +791,7 @@ mod tests {
         let result = assess_independence(&data, &verifier).unwrap();
         assert_eq!(result.decision, IndependenceDecision::Sufficient);
         assert_eq!(result.verified_independent_origins_lower_bound, 2);
-        assert_eq!(result.possible_independent_origins_upper_bound, Some(2));
+        assert_eq!(result.possible_supporting_origins_upper_bound, Some(2));
         assert_eq!(result.upper_bound_status, UpperBoundStatus::Verified);
     }
 
