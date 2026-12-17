@@ -32,7 +32,7 @@ The input contract is `global/schemas/scheduled_window_availability_input_v0.1.s
 
 The evaluator reports known-response coverage, conservative lower/upper sufficient-share bounds and a descriptive Kish effective sample size. It does not estimate design-based variance, produce a confidence interval, implement the official JMP national estimation/regression process, or calculate complete SDG 6.1.1.
 
-The W5 input contract and example are at `global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json` and `global/examples/jmp_w5_household_sufficiency_input_example_v0.1.json`. The bundle validator checks both the input schema and example. Operational scheduled-window availability, JMP household sufficiency, XW7 continuity and network-supply hours remain separate measures.
+The W5 input contract and example are at `global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json` and `global/examples/jmp_w5_household_sufficiency_input_example_v0.1.json`. The versioned W1 source mapping is `global/jmp_drinking_water_source_crosswalk_v0.1.json`; normalized W5 response mapping is `global/jmp_w5_response_mapping_v0.1.json`. The bundle validator checks the schemas, examples, code uniqueness and exact profile digests. Operational scheduled-window availability, JMP household sufficiency, XW7 continuity and network-supply hours remain separate measures.
 
 See [JMP W5 evaluator method](../../docs/research/JMP_W5_HOUSEHOLD_SUFFICIENCY_EVALUATOR_v0.1.md).
 
