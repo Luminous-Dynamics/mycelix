@@ -1,0 +1,136 @@
+{
+  "$schema": "https://mycelix.net/schemas/ercc-pba-eight-value-evaluation-v0.1.schema.json",
+  "profile_id": "ERCC-PBA-001",
+  "crosswalk_id": "ERCC-PBA-8V-CROSSWALK-001",
+  "record_id": "synthetic-evaluation-0001",
+  "subject": {
+    "kind": "programme",
+    "subject_ref": "synthetic-public-benefit-programme-01"
+  },
+  "scope": {
+    "purpose": "synthetic conformance demonstration",
+    "jurisdiction": "not_applicable_synthetic",
+    "geography": "synthetic",
+    "population_or_target": "synthetic target cohort; no people represented",
+    "valid_time_start": "2026-01-01T00:00:00Z",
+    "valid_time_end": "2026-12-31T23:59:59Z"
+  },
+  "as_of": "2026-12-17T00:00:00Z",
+  "findings": [
+    {
+      "value_id": "autonomy",
+      "obligation_id": "AUT-01",
+      "disposition": "SATISFIED",
+      "evidence_refs": [
+        "synthetic://eligibility-policy-v1",
+        "synthetic://refusal-path-test-01"
+      ],
+      "known_at": "2026-12-17T00:00:00Z",
+      "valid_time": "2026-12-01T00:00:00Z",
+      "limitations": [
+        "synthetic evidence only"
+      ]
+    },
+    {
+      "value_id": "dignity",
+      "obligation_id": "DIG-02",
+      "disposition": "UNKNOWN",
+      "evidence_refs": [],
+      "known_at": "2026-12-17T00:00:00Z",
+      "valid_time": "2026-12-01T00:00:00Z",
+      "limitations": [
+        "complaint reviewer independence not established"
+      ],
+      "unknown_reason": "No independent reviewer-separation receipt is present in this synthetic example."
+    },
+    {
+      "value_id": "participation",
+      "obligation_id": "PAR-01",
+      "disposition": "SATISFIED",
+      "evidence_refs": [
+        "synthetic://mandate-v1"
+      ],
+      "known_at": "2026-12-17T00:00:00Z",
+      "valid_time": "2026-12-01T00:00:00Z",
+      "limitations": [
+        "mandate level is synthetic and has not been externally reviewed"
+      ]
+    },
+    {
+      "value_id": "equity",
+      "obligation_id": "EQU-01",
+      "disposition": "CONTESTED",
+      "evidence_refs": [
+        "synthetic://denominator-report-v1"
+      ],
+      "known_at": "2026-12-17T00:00:00Z",
+      "valid_time": "2026-12-01T00:00:00Z",
+      "limitations": [
+        "subgroup denominator challenged"
+      ],
+      "challenge_ref": "synthetic://challenge-01"
+    },
+    {
+      "value_id": "transparency",
+      "obligation_id": "TRA-01",
+      "disposition": "SATISFIED",
+      "evidence_refs": [
+        "synthetic://decision-basis-v1",
+        "synthetic://implementation-receipt-v1"
+      ],
+      "known_at": "2026-12-17T00:00:00Z",
+      "valid_time": "2026-12-01T00:00:00Z",
+      "limitations": [
+        "no real implementation or effect verified"
+      ]
+    },
+    {
+      "value_id": "sustainability",
+      "obligation_id": "SUS-01",
+      "disposition": "NOT_APPLICABLE",
+      "evidence_refs": [],
+      "known_at": "2026-12-17T00:00:00Z",
+      "valid_time": "2026-12-01T00:00:00Z",
+      "limitations": [
+        "synthetic administrative-only exercise"
+      ],
+      "not_applicable": {
+        "rationale": "This synthetic exercise contains no claimed physical or ecological effect; a production programme would require a fresh scope assessment.",
+        "review_ref": "synthetic://scope-review-01"
+      }
+    },
+    {
+      "value_id": "knowledge",
+      "obligation_id": "KNO-01",
+      "disposition": "SATISFIED",
+      "evidence_refs": [
+        "synthetic://claim-envelope-v1",
+        "synthetic://lineage-receipt-v1"
+      ],
+      "known_at": "2026-12-17T00:00:00Z",
+      "valid_time": "2026-12-01T00:00:00Z",
+      "limitations": [
+        "the underlying evidence is synthetic"
+      ]
+    },
+    {
+      "value_id": "solidarity",
+      "obligation_id": "SOL-01",
+      "disposition": "VIOLATED",
+      "evidence_refs": [
+        "synthetic://conditionality-negative-control-01"
+      ],
+      "known_at": "2026-12-17T00:00:00Z",
+      "valid_time": "2026-12-01T00:00:00Z",
+      "limitations": [
+        "synthetic hard-negative; not an actual programme finding"
+      ],
+      "remedy_ref": "synthetic://remedy-required-01"
+    }
+  ],
+  "claim_ceiling": [
+    "Synthetic schema example only; not a programme assessment, certification, legal conclusion or empirical impact result.",
+    "No person-level score or aggregate value score is produced.",
+    "Findings are independent and non-compensatory; a violation cannot be offset by another value finding."
+  ]
+}
