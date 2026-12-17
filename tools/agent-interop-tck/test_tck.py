@@ -110,6 +110,21 @@ class ProjectionTckTests(unittest.TestCase):
         finally:
             malformed.unlink(missing_ok=True)
 
+    def test_malformed_extension_shape_returns_invalid_input(self):
+        case = dict(self.by_id["A2A-CARD-001"])
+        case["input"] = dict(case["input"])
+        case["input"]["capabilities"] = {"extensions": None}
+        output = project_case(case)
+        self.assertEqual(output["disposition"], "INVALID_INPUT")
+        self.assertIn("AGENT_EXTENSIONS_MUST_BE_ARRAY", output["findings"])
+
+    def test_malformed_test_context_returns_invalid_input(self):
+        case = dict(self.by_id["A2A-CARD-005"])
+        case["test_context"] = {"client_supported_extensions": [None]}
+        output = project_case(case)
+        self.assertEqual(output["disposition"], "INVALID_INPUT")
+        self.assertIn("CLIENT_SUPPORTED_EXTENSIONS_MUST_BE_STRING_ARRAY", output["findings"])
+
     def test_oversized_fixture_is_rejected(self):
         oversized = FIXTURES.with_name("oversized-temp.jsonl")
         oversized.write_bytes(b" " * (4 * 1024 * 1024 + 1))
