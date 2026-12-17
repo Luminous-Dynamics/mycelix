@@ -11,6 +11,7 @@ use mycelix_governance_electorate::{
     BallotQualification, ElectorateMembershipEvidence, ElectorateSnapshot, SnapshotBoundTally,
 };
 use mycelix_governance_rights::{BindingBallot, BindingTallyPolicy, RightPermit};
+use mycelix_governance_constitution::{Digest32 as ConstitutionDigest32, RightsFloorProfileRef};
 use mycelix_institutional_core::Digest32;
 use std::collections::BTreeSet;
 
@@ -35,6 +36,9 @@ pub struct ElectionConfiguration {
     pub id: String,
     pub proposal_id: String,
     pub proposal_authority_binding: ActionHash,
+    /// Exact constitutional statement and non-degradable rights floor in force at ballot creation.
+    pub constitution_statement_digest: ConstitutionDigest32,
+    pub rights_floor: RightsFloorProfileRef,
     pub snapshot: ElectorateSnapshot,
     pub tally_policy: BindingTallyPolicy,
     pub tally_policy_profile: String,
@@ -53,6 +57,15 @@ impl ElectionConfiguration {
         if !self.proposal_id.starts_with("MIP-") {
             return Err("Binding election proposal id must start with MIP-".into());
         }
+        if self.constitution_statement_digest.is_zero() {
+            return Err("Election configuration requires a non-zero constitution statement digest".into());
+        }
+        self.rights_floor
+            .validate("election.rights_floor")
+            .map_err(|e| format!("Invalid election rights-floor reference: {e}"))?;
+        self.rights_floor
+            .commitment_digest()
+            .map_err(|e| format!("Cannot commit election rights-floor reference: {e}"))?;
         if self.snapshot.proposal.as_str() != self.proposal_id {
             return Err("Electorate snapshot targets a different proposal".into());
         }
