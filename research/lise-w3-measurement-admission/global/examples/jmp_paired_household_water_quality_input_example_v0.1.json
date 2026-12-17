@@ -1,0 +1,98 @@
+{
+  "expected_sample_pairs": [
+    {
+      "sample_pair_id": "pair-001",
+      "household_id": "hh-001",
+      "cluster_id": "cluster-001",
+      "final_population_weight": 2
+    },
+    {
+      "sample_pair_id": "pair-002",
+      "household_id": "hh-002",
+      "cluster_id": "cluster-001",
+      "final_population_weight": 3
+    }
+  ],
+  "test_records": [
+    {
+      "test_id": "test-001-w6",
+      "sample_pair_id": "pair-001",
+      "household_id": "hh-001",
+      "cluster_id": "cluster-001",
+      "point": "W6_SOURCE",
+      "collected_at": "2026-12-16T10:00:00Z",
+      "tested_at": "2026-12-16T10:20:00Z",
+      "ecoli_cfu_per_100ml": 0,
+      "quality_control_status": "PASS",
+      "test_method_profile_id": "JMP-2018-PAIRED-HOUSEHOLD-ECOLI-TEST-METHOD-v0.1",
+      "kit_id": "DEMO-KIT-01",
+      "lot_id": "DEMO-LOT-01",
+      "kit_expiry_date": "2027-06-30",
+      "analyst_pseudonym": "ANALYST-A"
+    },
+    {
+      "test_id": "test-001-xw12",
+      "sample_pair_id": "pair-001",
+      "household_id": "hh-001",
+      "cluster_id": "cluster-001",
+      "point": "XW12_HOUSEHOLD",
+      "collected_at": "2026-12-16T10:05:00Z",
+      "tested_at": "2026-12-16T10:24:00Z",
+      "ecoli_cfu_per_100ml": 101,
+      "quality_control_status": "PASS",
+      "test_method_profile_id": "JMP-2018-PAIRED-HOUSEHOLD-ECOLI-TEST-METHOD-v0.1",
+      "kit_id": "DEMO-KIT-01",
+      "lot_id": "DEMO-LOT-01",
+      "kit_expiry_date": "2027-06-30",
+      "analyst_pseudonym": "ANALYST-A"
+    },
+    {
+      "test_id": "test-002-w6",
+      "sample_pair_id": "pair-002",
+      "household_id": "hh-002",
+      "cluster_id": "cluster-001",
+      "point": "W6_SOURCE",
+      "collected_at": "2026-12-16T11:00:00Z",
+      "tested_at": "2026-12-16T11:18:00Z",
+      "ecoli_cfu_per_100ml": 998,
+      "quality_control_status": "PASS",
+      "test_method_profile_id": "JMP-2018-PAIRED-HOUSEHOLD-ECOLI-TEST-METHOD-v0.1",
+      "kit_id": "DEMO-KIT-01",
+      "lot_id": "DEMO-LOT-01",
+      "kit_expiry_date": "2027-06-30",
+      "analyst_pseudonym": "ANALYST-A"
+    }
+  ],
+  "household_context_responses": [
+    {
+      "sample_pair_id": "pair-001",
+      "household_id": "hh-001",
+      "survey_round_id": "QUALITY-DEMO-ROUND",
+      "interviewed_at": "2026-12-16T10:30:00Z",
+      "xw13_household_treatment": "YES",
+      "xw14_treatment_methods": [
+        "BLEACH_CHLORINE",
+        "WATER_FILTER"
+      ]
+    },
+    {
+      "sample_pair_id": "pair-002",
+      "household_id": "hh-002",
+      "survey_round_id": "QUALITY-DEMO-ROUND",
+      "interviewed_at": "2026-12-16T11:30:00Z",
+      "xw13_household_treatment": "NO",
+      "xw14_treatment_methods": "NOT_APPLICABLE"
+    }
+  ],
+  "survey_round_id": "QUALITY-DEMO-ROUND",
+  "quality_sampling_design_binding": {
+    "profile_id": "DEMO-QUALITY-SUBSAMPLE-DESIGN-v1",
+    "profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "test_method_binding": {
+    "profile_id": "JMP-2018-PAIRED-HOUSEHOLD-ECOLI-TEST-METHOD-v0.1",
+    "profile_sha256": "89207c5e93a04c864e6ee0352ef1f170f6647d69a09124e388331316fd56af3d"
+  },
+  "assessment_cutoff": "2026-12-17T00:00:00Z",
+  "roster_complete": true
+}
