@@ -110,7 +110,11 @@
         "w4_round_trip_time_reported_as_one_way_or_queue_omitted",
         "w4_hours_per_day_substituted_for_collection_trip_minutes",
         "w3_or_w4_not_asked_collapsed_into_off_premises",
-        "w3_w4_wrong_minute_unit_or_reserved_code_accepted"
+        "w3_w4_wrong_minute_unit_or_reserved_code_accepted",
+        "W1_code_13_or_14_routed_to_W3_instead_of_W4",
+        "W2_code_13_or_14_routed_to_W4_without_W3",
+        "source_skip_map_keyed_only_by_code_not_question_and_code",
+        "W1_packaged_81_82_secondary_W2_source_promoted_to_W1_drinking_water_premises"
       ],
       "target_gates": [
         {
@@ -194,7 +198,10 @@
         "W3 not asked by source skip pattern does not establish off-premises location.",
         "W4 is total single round trip including queueing, not one-way time or piped hours/day.",
         "W4 members-do-not-collect (000) is not numeric zero minutes; don't know (998) is not 998 minutes.",
-        "W4 collection time does not establish affordability, safety of route, gender of collector or household sufficiency."
+        "W4 collection time does not establish affordability, safety of route, gender of collector or household sufficiency.",
+        "JMP W1 and W2 source-code skip paths differ; all skip mappings must bind both question ID and source code.",
+        "W1 source codes 13/14 route to W4, while W2 codes 13/14 route to W3 then W4 if elsewhere.",
+        "W1 bottled/sachet sources route to W2; a W2 secondary-source location cannot establish W1 primary drinking-water premises status."
       ]
     },
     {
