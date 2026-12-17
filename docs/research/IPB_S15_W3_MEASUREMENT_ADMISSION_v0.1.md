@@ -130,7 +130,7 @@ The structural checks include:
 - explicit known-shared and unknown dependency handling;
 - claim ceiling fixed to `STRUCTURAL_PACKAGE_COMPLETENESS_ONLY`.
 
-Current local validation covers 27 fully synthetic controls: 2 structurally ready for owner review, 21 blocked, and 4 indeterminate. All 27 output records retain `w3_admitted=false`. The combined W3-admission and obligation-metric suite now passes 32 focused tests; the four Draft 2020-12 schemas and the 33-obligation profile v0.2 validate. The development oracle is public and author-generated, not blinded. These numbers prove deterministic local regression only—not owner approval, hidden-oracle correctness, field validity or an observed service outcome.
+Current local validation covers 27 fully synthetic controls: 2 structurally ready for owner review, 21 blocked, and 4 indeterminate. All 27 output records retain `w3_admitted=false`. The combined W3-admission and obligation-metric suite now passes 32 focused tests; the four Draft 2020-12 schemas and the 50-obligation profile v0.3 validate. The development oracle is public and author-generated, not blinded. These numbers prove deterministic local regression only—not owner approval, hidden-oracle correctness, field validity or an observed service outcome.
 
 ## 5. Benchmark programme and proposed ambition
 
@@ -220,3 +220,8 @@ The local evaluator was also hardened to require expected-sample manifests to sp
 - 2026 review of 86 AI leak-detection studies: https://iwaponline.com/jh/article/28/9/1143/113064/AI-based-leak-detection-in-water-distribution
 - LISE composition programme: https://github.com/Luminous-Dynamics/mycelix/issues/6113
 - CivBench water vertical: https://github.com/Luminous-Dynamics/symtropy/issues/3319
+
+
+## Exact obligation binding
+
+The W3 package now binds an exact registry profile ID and SHA-256 digest, stable obligation ID, metric code, unit and scope level. The resolver returns RESOLVED only when the binding matches; evaluator status is separately SUPPORTED_NOT_EVALUATED or UNSUPPORTED. It does not determine legal applicability or W3 admission. See [registry binding design](IPB_S15_OBLIGATION_REGISTRY_BINDING_v0.1.md), the [50-obligation profile](SA_SERVICE_OBLIGATION_PROFILES_v0.3.md), and Mycelix issue [#6998](https://github.com/Luminous-Dynamics/mycelix/issues/6998).
