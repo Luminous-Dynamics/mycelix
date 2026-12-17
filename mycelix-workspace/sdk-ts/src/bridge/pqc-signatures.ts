@@ -193,7 +193,11 @@ function requireProvider(
       SecurityErrorCode.INVALID_SIGNATURE
     );
   }
-  if (!provider.providerId || !provider.supports(algorithm)) {
+  if (
+    typeof provider.providerId !== 'string' ||
+    provider.providerId.trim().length === 0 ||
+    provider.supports(algorithm) !== true
+  ) {
     throw new SecurityError(
       `Cryptographic provider '${provider.providerId || 'unknown'}' does not support ${algorithm}.`,
       SecurityErrorCode.INVALID_SIGNATURE
@@ -319,10 +323,16 @@ export class PQCKeyManager {
   private didToKeys = new Map<string, Set<string>>();
   private happToKeys = new Map<HappId, Set<string>>();
 
+  readonly primitiveProvider?: PQCPrimitiveProvider;
+  readonly providerOptions: PQCProviderOptions;
+
   constructor(
-    readonly primitiveProvider?: PQCPrimitiveProvider,
-    readonly providerOptions: PQCProviderOptions = {}
-  ) {}
+    primitiveProvider?: PQCPrimitiveProvider,
+    providerOptions: PQCProviderOptions = {}
+  ) {
+    this.primitiveProvider = primitiveProvider;
+    this.providerOptions = Object.freeze({ ...providerOptions });
+  }
 
   generateKeyPair(
     algorithm: PQCAlgorithm = 'ML-DSA-65',
@@ -574,12 +584,15 @@ export class PQCSignatureService {
     this.usedNonces.set(nonceKey, Number.POSITIVE_INFINITY);
     let valid = false;
     try {
-      valid = await provider.verify(
+      const providerResult = await provider.verify(
         algorithm,
         cloneBytes(registeredKey.publicKey),
         signatureTranscript(signature),
         cloneBytes(signature.signature)
       );
+      // Do not let JS truthiness convert malformed provider output into an
+      // accepted signature. Only the literal boolean true is a verification.
+      valid = providerResult === true;
     } catch {
       valid = false;
     }
@@ -702,7 +715,7 @@ export function configurePQCProvider(
     );
   }
   configuredProvider = provider;
-  configuredProviderOptions = options;
+  configuredProviderOptions = Object.freeze({ ...options });
 }
 
 export function getPQCKeyManager(): PQCKeyManager {
