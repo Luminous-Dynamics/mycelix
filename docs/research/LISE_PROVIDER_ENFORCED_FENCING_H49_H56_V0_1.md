@@ -1,4 +1,4 @@
-# LISE provider-enforced generation fencing (H49-H58) v0.1
+# LISE provider-enforced generation fencing (H49-H59) v0.1
 
 **Owner:** Mycelix LISE effect-consistency work, issue #6193.  
 **Stack:** child of #6972 (durable local process-fault sandbox), which is stacked on #6971 (independent distributed effect history corpus).  
@@ -47,6 +47,7 @@ A proxy can act as the resource enforcement point only when it is the sole mutat
 | H56 | Provider available, authority partitioned | New mutation held; read-only reconciliation remains available |
 | H57 | Provider generation register rolls back from 2 to 1 | Counterexample: old generation-1 capability applies; `E_PROVIDER_FENCE_REGISTER_ROLLBACK` is reported |
 | H58 | Provider idempotency record rolls back after an applied effect | Counterexample: same logical operation applies twice; idempotency rollback and duplicate-effect violations are reported |
+| H59 | Provider activates generation 2 but acknowledgement is lost | New capability issuance is deferred; old generation is fenced at provider; read-only reconciliation confirms generation 2 before issuing the new capability |
 
 The input fixture and expected oracle are separate files. Fixture and oracle bytes are pinned in the effect-consistency SHA256SUMS manifest and checked by CI.
 
@@ -82,3 +83,8 @@ References:
 - AWS DynamoDB, *Working with items and attributes* (conditional-write idempotence): https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html
 
 The contribution here is not a new fencing algorithm. It is a LISE-specific, independently checkable corpus and protocol boundary for agent-originated effects: capability spendability follows provider/resource generation activation; every mutation route must be fenced; provider idempotency state is a separate trust domain; rollback of either provider-owned state is represented as an explicit counterexample; and read-only reconciliation remains independently available during mutation pauses. H49-H58 are synthetic histories, not proof of a production implementation.
+
+
+## Activation acknowledgement loss (H059)
+
+Provider-side activation and the authority's receipt/verification of that activation are separate events. H059 models a provider durably advancing to generation 2 while the activation response is lost. The resource rejects generation-1 operations, but the authority refuses to issue generation-2 capabilities until a read-only provider reconciliation confirms the active generation and records the acknowledgement. This avoids assuming that a local request or timeout proves provider activation.
