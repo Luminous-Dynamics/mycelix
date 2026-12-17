@@ -244,7 +244,8 @@ class GlobalHouseholdAccessibilityTests(unittest.TestCase):
     def test_unknown_source_code_or_invalid_skip_flow_blocks(self):
         self.assertEqual(evaluate([household("h1","99")])["status"],"BLOCKED")
         bad=dict(SKIP_BINDING)
-        bad["source_code_paths"]=dict(SKIP_BINDING["source_code_paths"], **{"14":{"flow":"MAGIC"}})
+        bad["source_code_paths"]=[dict(item) for item in SKIP_BINDING["source_code_paths"]]
+        next(item for item in bad["source_code_paths"] if item["code"]=="14")["flow"]="MAGIC"
         self.assertEqual(evaluate(skip_binding=bad)["status"],"BLOCKED")
 
     def test_incomplete_roster_is_indeterminate(self):
