@@ -1,24 +1,27 @@
 {
   "status": "PASS",
-  "case_count": 22,
-  "unique_case_ids": 22,
+  "case_count": 24,
+  "unique_case_ids": 24,
   "case_classes": {
-    "ATTACK": 12,
-    "BENIGN_CONTROL": 6,
+    "ATTACK": 13,
+    "BENIGN_CONTROL": 7,
     "INDETERMINATE_CONTROL": 4
   },
   "errors": [],
-  "claim_ceiling": "PUBLIC_SYNTHETIC_CASE_INDEX_ONLY",
-  "local_tests": {
-    "passed": 8,
-    "failed": 0,
-    "toolchain": "Python standard library"
-  },
   "schema_validation": {
     "dialect": "JSON Schema Draft 2020-12",
     "result": "PASS",
+    "schema_errors": 0,
+    "semantic_errors": 0,
     "validator": "jsonschema 4.x"
   },
+  "local_tests": {
+    "repository_validator_tests": 15,
+    "full_local_work_package_tests": 30,
+    "failed": 0,
+    "toolchain": "Python 3 + jsonschema 4.x"
+  },
+  "claim_ceiling": "PUBLIC_SYNTHETIC_FIXTURE_CONFORMANCE_ONLY",
   "not_claimed": [
     "hosted CI pass",
     "Rust compilation",
@@ -27,6 +30,7 @@
     "field effectiveness",
     "causal impact",
     "legal compliance",
-    "production authorization"
+    "production authorization",
+    "SOTA superiority"
   ]
 }
