@@ -4,7 +4,8 @@ pub mod contract;
 pub mod furnishing_discovery;
 pub use furnishing_discovery::{
     FurnishingDiscoveryAdapter, FurnishingDiscoverySnapshot, ListingReadPort,
-    project_listing_snapshot,
+    project_listing_snapshot, validate_listing_catalog_snapshot_v1,
+    validate_listing_resolution_v1,
 };
 
 use async_trait::async_trait;
