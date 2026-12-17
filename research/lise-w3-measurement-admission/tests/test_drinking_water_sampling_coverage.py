@@ -359,5 +359,30 @@ class DrinkingWaterSamplingCoverageTests(unittest.TestCase):
         self.assertEqual(result["duplicate_sample_ids"],["sample-1"])
 
 
+    def test_excess_samples_do_not_replace_an_unqualified_planned_sample(self):
+        first=sample(sample_id="first",chain="INCOMPLETE")
+        extra=sample(sample_id="extra",collected="2026-01-01T12:00:00Z")
+        forward=evaluate(samples=[first,extra])
+        reverse=evaluate(samples=[extra,first])
+        self.assertEqual(forward["slots"][0]["counted_sample_ids"],["first"])
+        self.assertEqual(reverse["slots"][0]["counted_sample_ids"],["first"])
+        self.assertEqual(forward["slots"][0]["excess_sample_ids"],["extra"])
+        self.assertEqual(reverse["slots"][0]["excess_sample_ids"],["extra"])
+        self.assertEqual(forward["slots"][0]["slot_status"],"UNQUALIFIED")
+        self.assertEqual(reverse["slots"][0]["slot_status"],"UNQUALIFIED")
+
+    def test_required_replicate_count_counts_only_planned_number(self):
+        rows=[
+            sample(sample_id="rep-1",collected="2026-01-01T08:00:00Z"),
+            sample(sample_id="rep-2",collected="2026-01-01T09:00:00Z"),
+            sample(sample_id="extra",collected="2026-01-01T10:00:00Z"),
+        ]
+        result=evaluate(slots=[slot(required=2)],samples=rows)
+        self.assertEqual(result["expected_sample_count"],2)
+        self.assertEqual(result["counted_sample_count"],2)
+        self.assertEqual(result["excess_sample_count"],1)
+        self.assertEqual(result["observed_coverage_fraction"],1.0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
