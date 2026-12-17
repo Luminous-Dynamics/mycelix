@@ -138,7 +138,7 @@ def evaluate_elapsed_target(*, metric_id: str, expected_incident_ids: Iterable[s
         completion_raw = item.get(completion_field)
         if completion_raw in (None, ""):
             elapsed_at_cutoff = (cutoff - start).total_seconds() / 3600
-            if elapsed_at_cutoff >= maximum_hours:
+            if elapsed_at_cutoff > maximum_hours:
                 failure += 1
             else:
                 pending += 1
@@ -155,7 +155,7 @@ def evaluate_elapsed_target(*, metric_id: str, expected_incident_ids: Iterable[s
             # The later completion is outside the evaluation's knowledge cut.
             # Do not let future information leak into a historical score.
             elapsed_at_cutoff = (cutoff - start).total_seconds() / 3600
-            if elapsed_at_cutoff >= maximum_hours:
+            if elapsed_at_cutoff > maximum_hours:
                 failure += 1
             else:
                 pending += 1
