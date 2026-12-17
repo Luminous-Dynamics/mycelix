@@ -521,6 +521,10 @@ def evaluate_jmp_expanded_household_water(
         (xw8_known_days_weight + 31 * xw8_unknown_weight) / xw8_denominator
         if xw8_denominator else None
     )
+    if xw8_upper is not None and not math.isfinite(xw8_upper):
+        result["status"] = "BLOCKED"
+        result["input_errors"].append("XW8 upper-bound weighted mean is non-finite")
+        return result
     xw8_result = {
         "eligible_weighted_denominator": xw8_denominator,
         "known_days_weighted_sum": xw8_known_days_weight,
@@ -543,14 +547,16 @@ def evaluate_jmp_expanded_household_water(
         denominator = known_weight + unknown_weight
         if not all(math.isfinite(v) for v in (known_weight, unknown_weight, weighted_sum, denominator)):
             raise OverflowError("numeric XW9 weighted totals are non-finite")
+        lower = weighted_sum / denominator if denominator else None
+        upper = (weighted_sum + max_value * unknown_weight) / denominator if denominator else None
+        if (lower is not None and not math.isfinite(lower)) or (upper is not None and not math.isfinite(upper)):
+            raise OverflowError("numeric XW9 weighted mean bound is non-finite")
         return {
             "eligible_weighted_denominator": denominator,
             "known_value_weight": known_weight,
             "unknown_value_weight": unknown_weight,
-            "weighted_mean_lower_bound": weighted_sum / denominator if denominator else None,
-            "weighted_mean_upper_bound": (
-                (weighted_sum + max_value * unknown_weight) / denominator if denominator else None
-            ),
+            "weighted_mean_lower_bound": lower,
+            "weighted_mean_upper_bound": upper,
             "unit": unit,
         }
 
