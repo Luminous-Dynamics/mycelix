@@ -8,6 +8,8 @@ on:
     paths:
       - "mycelix-marketplace/frontend-leptos/crates/marketplace-domain/**"
       - "mycelix-marketplace/frontend-leptos/crates/marketplace-client/**"
+      - "mycelix-marketplace/frontend-leptos/apps/marketplace-web/src/**"
+      - "mycelix-marketplace/frontend-leptos/apps/marketplace-web/style/**"
       - ".github/workflows/furnishing-discovery-audit.yml"
   workflow_dispatch:
 
@@ -35,6 +37,8 @@ jobs:
           actual_head="$(git rev-parse HEAD)"
           test "$actual_head" = "$expected_head"
           echo "Qualified source SHA: $actual_head"
+      - name: Check canonical Leptos app source formatting
+        run: rustfmt --edition 2024 --check mycelix-marketplace/frontend-leptos/apps/marketplace-web/src/main.rs
       - name: Prepare isolated domain/client workspace
         shell: bash
         run: |
