@@ -15,7 +15,7 @@
   },
   "source_use_mapping_binding": {
     "profile_id": "GLOBAL-MULTISOURCE-USE-ROLE-MAPPING-v0.1",
-    "profile_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    "profile_sha256": "e3b78d28816a14d8ced12bd6fdf7a0f8ed25627954c0f6e6b1cc18307fc41d52"
   },
   "expected_households": [
     {
