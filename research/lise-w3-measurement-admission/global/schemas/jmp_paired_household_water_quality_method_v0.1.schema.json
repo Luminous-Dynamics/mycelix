@@ -1,0 +1,326 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/jmp-paired-household-water-quality-method-v0.1.schema.json",
+  "title": "JMP paired W6/XW12 household water-quality method crosswalk",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "status",
+    "source",
+    "samples",
+    "pairing",
+    "result_mapping",
+    "method_quality",
+    "household_context",
+    "non_equivalence_rules",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "const": "research_method_crosswalk_to_jmp_2018_w6_xw12_not_official_lab_protocol"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "title",
+        "url",
+        "pages",
+        "instrument_version"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "pages": {
+          "type": "string"
+        },
+        "instrument_version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "samples": {
+      "type": "object",
+      "required": [
+        "W6_SOURCE",
+        "XW12_HOUSEHOLD"
+      ],
+      "properties": {
+        "W6_SOURCE": {
+          "$ref": "#/$defs/sample"
+        },
+        "XW12_HOUSEHOLD": {
+          "$ref": "#/$defs/sample"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pairing": {
+      "type": "object",
+      "required": [
+        "pair_key",
+        "required_points",
+        "semantics",
+        "sample_design",
+        "no_universal_sample_count"
+      ],
+      "properties": {
+        "pair_key": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string"
+          }
+        },
+        "required_points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "enum": [
+              "W6_SOURCE",
+              "XW12_HOUSEHOLD"
+            ]
+          }
+        },
+        "semantics": {
+          "type": "string"
+        },
+        "sample_design": {
+          "type": "string"
+        },
+        "no_universal_sample_count": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "result_mapping": {
+      "type": "object",
+      "required": [
+        "0",
+        "1-100",
+        "101",
+        "998"
+      ],
+      "properties": {
+        "0": {
+          "type": "string"
+        },
+        "101": {
+          "type": "string"
+        },
+        "998": {
+          "type": "string"
+        },
+        "1-100": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "method_quality": {
+      "type": "object",
+      "required": [
+        "collection_to_test_seconds_maximum",
+        "nonconforming_policy",
+        "qc_policy",
+        "expiry_policy",
+        "chain_of_custody"
+      ],
+      "properties": {
+        "collection_to_test_seconds_maximum": {
+          "const": 1800
+        },
+        "nonconforming_policy": {
+          "type": "string"
+        },
+        "qc_policy": {
+          "type": "string"
+        },
+        "expiry_policy": {
+          "type": "string"
+        },
+        "chain_of_custody": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "household_context": {
+      "type": "object",
+      "required": [
+        "XW13",
+        "XW14",
+        "XW15"
+      ],
+      "properties": {
+        "XW13": {
+          "type": "object",
+          "required": [
+            "question",
+            "response_categories",
+            "note"
+          ],
+          "properties": {
+            "question": {
+              "type": "string"
+            },
+            "response_categories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "XW14": {
+          "type": "object",
+          "required": [
+            "question",
+            "multi_select",
+            "note"
+          ],
+          "properties": {
+            "question": {
+              "type": "string"
+            },
+            "multi_select": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "XW15": {
+          "type": "object",
+          "required": [
+            "question",
+            "categories",
+            "note"
+          ],
+          "properties": {
+            "question": {
+              "type": "string"
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "non_equivalence_rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "claim_ceiling": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "sample": {
+      "type": "object",
+      "required": [
+        "question_id",
+        "sampling_point",
+        "analyte",
+        "sample_volume_ml",
+        "test_within_minutes",
+        "result_encoding",
+        "sampling_note"
+      ],
+      "properties": {
+        "question_id": {
+          "enum": [
+            "W6",
+            "XW12"
+          ]
+        },
+        "sampling_point": {
+          "type": "string"
+        },
+        "analyte": {
+          "const": "E_COLI"
+        },
+        "sample_volume_ml": {
+          "const": 100
+        },
+        "test_within_minutes": {
+          "const": 30
+        },
+        "result_encoding": {
+          "type": "object",
+          "required": [
+            "exact_count_range",
+            "top_code",
+            "top_code_meaning",
+            "unreadable_or_lost_code",
+            "unreadable_or_lost_meaning"
+          ],
+          "properties": {
+            "exact_count_range": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": 0
+                },
+                {
+                  "const": 100
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "top_code": {
+              "const": 101
+            },
+            "top_code_meaning": {
+              "type": "string"
+            },
+            "unreadable_or_lost_code": {
+              "const": 998
+            },
+            "unreadable_or_lost_meaning": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "sampling_note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
