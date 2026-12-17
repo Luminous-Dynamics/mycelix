@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
-from validate_extrel_fixture import validate_fixture, validate_casebook
+from validate_extrel_fixture import EXPECTED_PROFILES, validate_fixture, validate_casebook
 
 ROOT = Path(__file__).resolve().parent
 
@@ -34,6 +34,10 @@ class FixtureTests(unittest.TestCase):
         e = validate_fixture(self.altered(lambda d: d["owner_issue_refs"].pop()))
         self.assertTrue(any("owner issue reference" in x for x in e))
 
+    def test_duplicate_owner_ref_rejected(self):
+        e = validate_fixture(self.altered(lambda d: d["owner_issue_refs"].append(5709)))
+        self.assertTrue(any("owner issue reference" in x for x in e))
+
     def test_no_implicit_reciprocity(self):
         def mutate(d):
             x = copy.deepcopy(d["recognition_edges"][0])
@@ -41,6 +45,10 @@ class FixtureTests(unittest.TestCase):
             d["recognition_edges"].append(x)
         e = validate_fixture(self.altered(mutate))
         self.assertTrue(any("reciprocity" in x for x in e))
+
+    def test_unknown_party_edge_rejected(self):
+        e = validate_fixture(self.altered(lambda d: d["recognition_edges"][0].update(to="missing-party")))
+        self.assertTrue(any("unknown party" in x for x in e))
 
     def test_consultation_not_consent(self):
         e = validate_fixture(self.altered(lambda d: d["affected_groups"][0].update(consent="consented")))
@@ -65,6 +73,10 @@ class FixtureTests(unittest.TestCase):
     def test_source_candidate_not_party(self):
         e = validate_fixture(self.altered(lambda d: d["external_source_candidates"][0].update(is_party=True)))
         self.assertTrue(any("source candidate" in x for x in e))
+
+    def test_active_action_not_allowed(self):
+        e = validate_fixture(self.altered(lambda d: d["requested_actions"][0].update(expected="approved")))
+        self.assertTrue(any("cannot authorize" in x for x in e))
 
     def test_exact_casebook(self):
         errors, count, profiles = validate_casebook(ROOT / "EXTREL_BENCHMARK_CASEBOOK_001.csv")
