@@ -158,7 +158,7 @@ pub fn get_events_by_category(category: String) -> ExternResult<Vec<Record>> {
 /// This query scans the all-events index and filters against the conductor's
 /// current time. It is correct for the current index size, but a time-bucketed
 /// index should replace the full scan before large-scale deployment.
-fn is_upcoming_event(start_time: Timestamp, now: Timestamp) -> bool {
+fn is_upcoming_event(start_time: &Timestamp, now: &Timestamp) -> bool {
     start_time >= now
 }
 
@@ -193,7 +193,7 @@ pub fn get_upcoming_events(limit: u32) -> ExternResult<Vec<Record>> {
                 .ok()
                 .flatten()?;
             let start_time = event.start_time;
-            if is_upcoming_event(start_time, now) {
+            if is_upcoming_event(&start_time, &now) {
                 Some((start_time, record))
             } else {
                 None
@@ -397,21 +397,21 @@ mod tests {
     #[test]
     fn upcoming_event_includes_start_exactly_at_now() {
         let now = Timestamp::from_micros(10_000_000);
-        assert!(is_upcoming_event(now.clone(), now));
+        assert!(is_upcoming_event(&now, &now));
     }
 
     #[test]
     fn upcoming_event_excludes_past_events() {
         let now = Timestamp::from_micros(10_000_000);
         let past = Timestamp::from_micros(9_999_999);
-        assert!(!is_upcoming_event(past, now));
+        assert!(!is_upcoming_event(&past, &now));
     }
 
     #[test]
     fn upcoming_event_includes_future_events() {
         let now = Timestamp::from_micros(10_000_000);
         let future = Timestamp::from_micros(10_000_001);
-        assert!(is_upcoming_event(future, now));
+        assert!(is_upcoming_event(&future, &now));
     }
 
     #[test]
