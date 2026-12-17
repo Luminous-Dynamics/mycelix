@@ -193,7 +193,42 @@
         "validity": {
           "$ref": "#/$defs/validity"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verification_status": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "verification_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "evidence_ref",
+              "issuer_ref",
+              "signature_ref"
+            ],
+            "properties": {
+              "evidence_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issuer_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "signature_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
     },
     "node": {
       "type": "object",
