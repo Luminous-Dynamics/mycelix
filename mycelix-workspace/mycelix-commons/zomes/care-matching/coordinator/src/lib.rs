@@ -11,7 +11,7 @@ use mycelix_zome_helpers as _;
 use mycelix_zome_helpers::records_from_links;
 
 // Advisory shortlist threshold; not a safety or eligibility threshold.
-// This preserves the previous 0.30 cutoff after removing the unassessed 0.10 trust term.
+// The former 0.30 cutoff maps to 0.25 after removing the fixed 0.10 trust term.
 const CARE_MATCH_MIN_SUGGESTION_SCORE: f32 = 0.25;
 
 // holochain_serialized_bytes is a dependency needed by the SerializedBytes derive macro
@@ -925,6 +925,13 @@ mod tests {
     }
 
     #[test]
+    fn advisory_cutoff_preserves_legacy_baseline_boundary() {
+        let legacy_score_at_cutoff =
+            0.8 * CARE_MATCH_MIN_SUGGESTION_SCORE + 0.1;
+        assert!((legacy_score_at_cutoff - 0.3).abs() < 0.000_001);
+    }
+
+    #[test]
     fn score_clamped_to_max_1() {
         // Even with values > 1.0, clamp to 1.0
         let factors = MatchFactors {
@@ -977,7 +984,10 @@ mod tests {
         let request = make_request(ServiceCategory::Tutoring, "Austin", "flexible", 5.0);
         let factors = calculate_match_factors(&offer, &request);
         let score = compute_overall_score(&factors);
-        assert!(score >= CARE_MATCH_MIN_SUGGESTION_SCORE, "Good suggestion should be above the advisory cutoff");
+        assert!(
+            score >= CARE_MATCH_MIN_SUGGESTION_SCORE,
+            "Good suggestion should be above the advisory cutoff"
+        );
     }
 
     #[test]
@@ -986,7 +996,10 @@ mod tests {
         let request = make_request(ServiceCategory::Cooking, "Houston", "Weekends", 10.0);
         let factors = calculate_match_factors(&offer, &request);
         let score = compute_overall_score(&factors);
-        assert!(score < CARE_MATCH_MIN_SUGGESTION_SCORE, "Poor suggestion should be below the advisory cutoff");
+        assert!(
+            score < CARE_MATCH_MIN_SUGGESTION_SCORE,
+            "Poor suggestion should be below the advisory cutoff"
+        );
     }
 
     // ========================================================================

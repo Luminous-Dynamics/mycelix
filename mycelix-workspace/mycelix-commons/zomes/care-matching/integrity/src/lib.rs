@@ -31,7 +31,8 @@ pub struct MatchFactors {
     /// Availability-text heuristic (0.0 - 1.0); not a confirmed calendar commitment.
     pub schedule_compatibility: f32,
     /// Legacy v1 wire-compatibility placeholder; 0.5 means not assessed.
-    /// Excluded from ranking; never treat as trust, reputation, credential or safeguarding evidence.
+    /// Excluded from ranking; never treat as trust, reputation, credential,
+    /// or safeguarding evidence.
     pub trust_score: f32,
 }
 
