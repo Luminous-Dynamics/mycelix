@@ -91,6 +91,8 @@ def _state_or_value(field: str, value: Any) -> Any:
             raise ValueError(f"{field}: invalid response category")
         return value
     if field in NUMERIC:
+        if field == "w4_collection_minutes" and value == "NO_COLLECTION":
+            return value
         low, high = NUMERIC[field]
         if type(value) is not int or value < low or value > high:
             raise ValueError(f"{field}: value outside valid integer range")
@@ -126,30 +128,48 @@ def _normalise_skip_patterns(values: dict[str, Any]) -> None:
     main = values["w1_main_source_code"]
     secondary = values["w2_secondary_source_code"]
 
-    if main in PACKAGED_CODES and secondary not in SPECIAL and secondary is None:
-        raise ValueError("packaged main drinking-water source requires W2 secondary source response")
-    if main not in PACKAGED_CODES and secondary not in {"NOT_ASKED", "NOT_APPLICABLE"}:
-        raise ValueError("W2 is only applicable when the main source is packaged water")
+    if main in PACKAGED_CODES:
+        effective_source = secondary if secondary not in SPECIAL else None
+    elif main in W1_CODES:
+        if secondary not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"}:
+            raise ValueError("W2 is only applicable when the main source is packaged water")
+        values["w2_secondary_source_code"] = "NOT_APPLICABLE"
+        effective_source = main
+    else:
+        effective_source = None
 
-    effective_source = secondary if main in PACKAGED_CODES and secondary not in SPECIAL else main
+    if effective_source in W1_CODES and values["xw1_other_source_codes"] not in SPECIAL:
+        if effective_source in values["xw1_other_source_codes"]:
+            raise ValueError("XW1 alternative sources must not duplicate the main/secondary source")
+
+    # Reproduce the JMP W1/W2 skip path for source location and collection time.
+    if effective_source in {"11", "12", "13", "14", "61", "62", "72", "91"}:
+        if values["w3_source_location"] not in SPECIAL:
+            raise ValueError("W3 is structurally skipped for this W1/W2 source code")
+        values["w3_source_location"] = "NOT_APPLICABLE"
+    elif effective_source in W1_CODES:
+        if values["w3_source_location"] in {"IN_DWELLING", "IN_YARD_OR_PLOT"}:
+            if values["w4_collection_minutes"] not in SPECIAL and values["w4_collection_minutes"] != "NO_COLLECTION":
+                raise ValueError("W4 is skipped when the source is in the dwelling or yard/plot")
+            values["w4_collection_minutes"] = "NOT_APPLICABLE"
+
     is_piped = effective_source in PIPED_CODES
 
     for field in ("xw4_piped_network_type", "xw7_piped_hours_category"):
         if not is_piped and values[field] not in {"NOT_ASKED", "NOT_APPLICABLE", "NO_RESPONSE"}:
             raise ValueError(f"{field} is only applicable to piped supplies")
-        if not is_piped and values[field] == "NO_RESPONSE":
+        if effective_source in W1_CODES and not is_piped and values[field] in {"NO_RESPONSE", "DONT_KNOW"}:
             values[field] = "NOT_APPLICABLE"
 
-    if values["w5_response"] != "YES_AT_LEAST_ONCE":
-        if values["xw6_reason_unavailable"] not in {"NOT_ASKED", "NOT_APPLICABLE", "NO_RESPONSE"}:
-            raise ValueError("XW6 reason is a follow-up to a W5 insufficiency response")
-        if values["xw6_reason_unavailable"] == "NO_RESPONSE":
-            values["xw6_reason_unavailable"] = "NOT_APPLICABLE"
+    if values["w5_response"] in {"NO_ALWAYS_SUFFICIENT", "DONT_KNOW"}:
+        if values["xw6_reason_unavailable"] not in SPECIAL:
+            raise ValueError("XW6 reason is only applicable after W5 Yes")
+        values["xw6_reason_unavailable"] = "NOT_APPLICABLE"
 
-    if values["w4_collection_minutes"] == "NO_COLLECTION":
+    if values["w4_collection_minutes"] in {"NO_COLLECTION", "NOT_ASKED", "NOT_APPLICABLE"}:
         for field in ("xw2_collector_role", "xw3_trips_last_week"):
             if values[field] not in SPECIAL:
-                raise ValueError(f"{field} cannot be answered when no household member collects")
+                raise ValueError(f"{field} cannot be answered when collection is not applicable")
             values[field] = "NOT_APPLICABLE"
 
     if values["xw9_large_tank_present"] == "NO":
