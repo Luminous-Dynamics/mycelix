@@ -1,4 +1,4 @@
-# South African Water-Service Obligation Profiles for LISE S15 v0.1
+> **SUPERSEDED by v0.2:** this was a selective initial crosswalk and contained incorrect basic-service subclause labels. Use [SA_SERVICE_OBLIGATION_PROFILES_v0.2.md](SA_SERVICE_OBLIGATION_PROFILES_v0.2.md) and the v0.2 machine-readable profile for current work.\n\n# South African Water-Service Obligation Profiles for LISE S15 v0.1
 
 **Source:** Revised Compulsory National Water and Sanitation Services Standards, Government Gazette 52814, 6 June 2025. This is a benchmark crosswalk, not a legal opinion or a finding that a municipality complies.
 
