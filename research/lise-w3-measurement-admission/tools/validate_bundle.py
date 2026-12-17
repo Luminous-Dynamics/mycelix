@@ -176,6 +176,37 @@ assert all(item["availability_source_question"] == "W2" for item in w3w4_w2_exam
 assert w3w4_flow[("W2", "14")] == "ASK_W3_THEN_W4_IF_W3_ELSEWHERE"
 print("JMP_W3_W4_W2_SECONDARY_SOURCE_EXAMPLE_PASS", len(w3w4_w2_example["expected_households"]))
 
+source_use_mapping = json.loads((root / "global/source_use_role_purpose_mapping_v0.1.json").read_text(encoding="utf-8"))
+source_use_mapping_schema = json.loads((root / "global/schemas/source_use_role_purpose_mapping_v0.1.schema.json").read_text(encoding="utf-8"))
+Draft202012Validator(source_use_mapping_schema, format_checker=FormatChecker()).validate(source_use_mapping)
+source_use_graph_schema = json.loads((root / "global/schemas/source_use_graph_v0.1.schema.json").read_text(encoding="utf-8"))
+source_use_graph_example = json.loads((root / "global/examples/multi_source_household_water_use_graph_example_v0.1.json").read_text(encoding="utf-8"))
+Draft202012Validator(source_use_graph_schema, format_checker=FormatChecker()).validate(source_use_graph_example)
+source_use_mapping_digest = sha256_bytes(root / "global/source_use_role_purpose_mapping_v0.1.json")
+assert source_use_graph_example["source_use_mapping_binding"]["profile_id"] == source_use_mapping["profile_id"]
+assert source_use_graph_example["source_use_mapping_binding"]["profile_sha256"] == source_use_mapping_digest
+assert source_use_graph_example["survey_design_binding"]["profile_id"] == survey_design_example["profile_id"]
+assert source_use_graph_example["survey_design_binding"]["profile_sha256"] == survey_design_digest
+assert source_use_graph_example["source_classification_binding"]["profile_id"] == source_crosswalk["profile_id"]
+assert source_use_graph_example["source_classification_binding"]["profile_sha256"] == example_source_digest
+source_use_household_ids = [h["household_id"] for h in source_use_graph_example["expected_households"]]
+source_use_relation_ids = [r["relation_id"] for r in source_use_graph_example["source_use_relations"]]
+source_use_source_ids = [s["source_id"] for s in source_use_graph_example["sources"]]
+assert len(source_use_household_ids) == len(set(source_use_household_ids))
+assert len(source_use_relation_ids) == len(set(source_use_relation_ids))
+assert len(source_use_source_ids) == len(set(source_use_source_ids))
+assert all(r["household_id"] in set(source_use_household_ids) for r in source_use_graph_example["source_use_relations"])
+assert all(r["source_id"] in set(source_use_source_ids) for r in source_use_graph_example["source_use_relations"])
+assert len(source_use_household_ids) == 2 and len(source_use_relation_ids) == 5
+w1_relations = [r for r in source_use_graph_example["source_use_relations"] if r["questionnaire_context"]["source_question"] == "W1"]
+w2_relations = [r for r in source_use_graph_example["source_use_relations"] if r["questionnaire_context"]["source_question"] == "W2"]
+assert any(r["role"] == "MAIN" and "DRINKING" in r["purposes"] for r in w1_relations)
+assert all(r["role"] != "MAIN" or "DRINKING" not in r["purposes"] for r in w2_relations)
+assert any(r["role"] == "EMERGENCY" for r in source_use_graph_example["source_use_relations"])
+assert any(r["role"] == "SEASONAL" for r in source_use_graph_example["source_use_relations"])
+print("GLOBAL_MULTI_SOURCE_GRAPH_AND_PROFILE_BINDINGS_PASS", len(source_use_household_ids), len(source_use_relation_ids))
+
+
 
 
 survey_design_digest = sha256_bytes(root / "global/examples/complex_survey_design_profile_example_v0.1.json")
