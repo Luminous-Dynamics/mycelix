@@ -1,0 +1,16 @@
+{
+  "profile_id": "org.mycelix.agent-interop.a2a-candidate-evidence.v0.1",
+  "profile_version": "0.1.0",
+  "parent_issue": "Luminous-Dynamics/mycelix#889",
+  "authority_created": false,
+  "effects_enabled": false,
+  "a2a_release": "v1.0.1",
+  "a2a_protocol_version": "1.0",
+  "a2a_spec_reference": "https://a2a-protocol.org/v1.0.0/specification/",
+  "official_a2a_tck": "https://github.com/a2aproject/a2a-tck",
+  "supported_surfaces": ["AgentCard", "Message", "Task", "Artifact"],
+  "candidate_evidence_only": true,
+  "no_cryptographic_verification_claim": true,
+  "no_identity_or_authority_minting": true,
+  "no_network_or_effect_adapter": true
+}
