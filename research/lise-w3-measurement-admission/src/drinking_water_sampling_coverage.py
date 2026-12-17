@@ -75,7 +75,9 @@ def evaluate_drinking_water_sampling_coverage(
         "qc_incomplete_slot_count": 0,
         "qc_failed_slot_count": 0,
         "out_of_plan_sample_count": 0,
+        "excess_sample_count": 0,
         "duplicate_sample_ids": [],
+        "laboratory_claim_status_counts": {},
         "duplicate_slot_ids": [],
         "invalid_record_refs": [],
         "input_errors": [],
@@ -284,13 +286,26 @@ def evaluate_drinking_water_sampling_coverage(
         if not (slot["_start"] <= collected_at <= slot["_end"]):
             result["invalid_record_refs"].append(f"{ref}:collection_outside_planned_window")
             continue
-        if received_at < collected_at or analyzed_at < received_at:
+        if received_at < collected_at or analyzed_at < received_at or recorded_at < analyzed_at:
             result["invalid_record_refs"].append(f"{ref}:sample_timestamp_order_invalid")
             continue
-        if not isinstance(sample.get("analytical_method_sha256"), str) or len(sample["analytical_method_sha256"]) != 64:
+        if cutoff is not None and (received_at > cutoff or analyzed_at > cutoff):
+            result["invalid_record_refs"].append(f"{ref}:result_not_available_by_assessment_cutoff")
+            continue
+        if sample.get("result_state") not in {"NUMERIC_RESULT","DETECTED","NOT_DETECTED","BELOW_REPORTING_LIMIT","ABOVE_REPORTING_LIMIT","INVALID","CANCELLED","UNKNOWN"}:
+            result["invalid_record_refs"].append(f"{ref}:invalid_result_state")
+            continue
+        value = sample.get("result_value")
+        if type(value) in (int, float) and not math.isfinite(float(value)):
+            result["invalid_record_refs"].append(f"{ref}:non_finite_result_value")
+            continue
+        if sample.get("result_state") == "NUMERIC_RESULT" and type(value) not in (int, float):
+            result["invalid_record_refs"].append(f"{ref}:numeric_result_state_without_numeric_value")
+            continue
+        if not isinstance(sample.get("analytical_method_sha256"), str) or len(sample["analytical_method_sha256"]) != 64 or any(c not in "0123456789abcdef" for c in sample["analytical_method_sha256"]):
             result["invalid_record_refs"].append(f"{ref}:invalid_method_digest")
             continue
-        if not isinstance(sample.get("evidence_digest_sha256"), str) or len(sample["evidence_digest_sha256"]) != 64:
+        if not isinstance(sample.get("evidence_digest_sha256"), str) or len(sample["evidence_digest_sha256"]) != 64 or any(c not in "0123456789abcdef" for c in sample["evidence_digest_sha256"]):
             result["invalid_record_refs"].append(f"{ref}:invalid_evidence_digest")
             continue
         if sample.get("chain_of_custody_status") not in {"COMPLETE", "INCOMPLETE", "CONTESTED", "NOT_PROVIDED"}:
@@ -316,6 +331,8 @@ def evaluate_drinking_water_sampling_coverage(
             "sample": sample,
             "evidence_ok": evidence_ok,
         })
+        lab_state = sample["laboratory_claim_status"]
+        result["laboratory_claim_status_counts"][lab_state] = result["laboratory_claim_status_counts"].get(lab_state, 0) + 1
 
     if result["invalid_record_refs"] or result["duplicate_sample_ids"]:
         result["invalid_record_refs"] = sorted(set(result["invalid_record_refs"]))
@@ -324,6 +341,7 @@ def evaluate_drinking_water_sampling_coverage(
 
     qc_by_sample: dict[str, list[dict[str, Any]]] = {}
     qc_ids: set[str] = set()
+    qc_sample_type_pairs: set[tuple[str, str]] = set()
     for index, qc in enumerate(qc_rows):
         ref = f"qc_index:{index}"
         if not isinstance(qc, dict):
@@ -358,6 +376,11 @@ def evaluate_drinking_water_sampling_coverage(
         if not isinstance(digest, str) or len(digest) != 64:
             result["invalid_record_refs"].append(f"{ref}:invalid_qc_digest")
             continue
+        pair = (sample_id, qc_type)
+        if pair in qc_sample_type_pairs:
+            result["invalid_record_refs"].append(f"{ref}:duplicate_qc_type_for_sample")
+            continue
+        qc_sample_type_pairs.add(pair)
         qc_by_sample.setdefault(sample_id, []).append(qc)
         result["qc_summary"]["record_count"] += 1
         result["qc_summary"][{
@@ -389,9 +412,12 @@ def evaluate_drinking_water_sampling_coverage(
     for slot_id, slot in slot_by_id.items():
         items=samples_by_slot[slot_id]
         observed=len(items)
-        qualified=sum(1 for item in items if item["evidence_ok"])
-        unqualified=observed-qualified
         required=slot["required_sample_count"]
+        if observed > required:
+            result["excess_sample_count"] += observed - required
+        qualified=min(required, sum(1 for item in items if item["evidence_ok"]))
+        unqualified=min(required, observed-qualified)
+        effective_observed=min(observed, required)
         required_qc=set(slot.get("required_qc_types",[]))
         qc_missing=0
         qc_fail=0
@@ -405,10 +431,10 @@ def evaluate_drinking_water_sampling_coverage(
                     qc_missing+=1
                 elif state=="FAIL":
                     qc_fail+=1
-        missing=max(0,required-observed)
+        missing=max(0,required-effective_observed)
         if observed==0:
             state="MISSING"
-        elif observed<required:
+        elif effective_observed<required:
             state="PARTIAL"
         elif unqualified>0:
             state="UNQUALIFIED"
@@ -432,6 +458,7 @@ def evaluate_drinking_water_sampling_coverage(
             "parameter_id":slot["parameter_id"],"parameter_name":slot["parameter_name"],
             "required_unit":slot["required_unit"],"planned_window":slot["planned_window"],
             "required_sample_count":required,"observed_sample_count":observed,
+            "counted_sample_count":effective_observed,"excess_sample_count":max(0,observed-required),
             "qualified_sample_count":qualified,"unqualified_sample_count":unqualified,
             "missing_sample_count":missing,"required_qc_types":sorted(required_qc),
             "qc_missing_count":qc_missing,"qc_fail_count":qc_fail,"slot_status":state,
@@ -441,7 +468,7 @@ def evaluate_drinking_water_sampling_coverage(
         group_slots.append({
             "system":slot["system_id"],"point":slot["point_id"],
             "parameter":slot["parameter_id"],"period":slot["planned_window"]["starts_at"][:10],
-            "required_sample_count":required,"observed_count":observed,
+            "required_sample_count":required,"observed_count":effective_observed,
             "qualified_count":qualified,"unqualified_count":unqualified
         })
 
