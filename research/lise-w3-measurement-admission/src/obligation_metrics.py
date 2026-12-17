@@ -21,7 +21,12 @@ def _dt(value: str) -> datetime:
 
 
 def _finite_number(value: Any) -> bool:
-    return type(value) in (int, float) and math.isfinite(float(value))
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except (OverflowError, TypeError, ValueError):
+        return False
 
 
 def _base(metric_id: str, expected_ids: list[str], roster_complete: bool) -> dict[str, Any]:
