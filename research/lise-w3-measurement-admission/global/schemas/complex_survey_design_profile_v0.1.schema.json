@@ -1,0 +1,594 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/complex-survey-design-profile-v0.1.schema.json",
+  "title": "Complex household survey design profile",
+  "description": "Describes a survey's sampling and variance design. It does not itself calculate variance or certify national representativeness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "profile_version",
+    "status",
+    "survey_round_id",
+    "instrument",
+    "target_population",
+    "estimand_unit",
+    "design_type",
+    "sampling_frame",
+    "stages",
+    "weighting",
+    "variance_method",
+    "domain_policy",
+    "missing_data_policy",
+    "privacy_policy",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "DECLARED_NOT_VALIDATED",
+        "OWNER_REVIEWED",
+        "ORACLE_VALIDATED",
+        "RETIRED"
+      ]
+    },
+    "survey_round_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "jurisdiction": {
+      "type": "string"
+    },
+    "instrument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instrument_id",
+        "version"
+      ],
+      "properties": {
+        "instrument_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language_or_translation": {
+          "type": "string"
+        },
+        "questionnaire_digest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "target_population": {
+      "type": "string",
+      "minLength": 1
+    },
+    "estimand_unit": {
+      "enum": [
+        "HOUSEHOLD",
+        "PERSON",
+        "SERVICE_POINT",
+        "OTHER"
+      ]
+    },
+    "design_type": {
+      "enum": [
+        "SIMPLE_RANDOM",
+        "STRATIFIED",
+        "CLUSTER",
+        "MULTISTAGE",
+        "TWO_PHASE",
+        "COMPLEX_OTHER",
+        "UNKNOWN"
+      ]
+    },
+    "sampling_frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frame_description",
+        "frame_reference_date",
+        "coverage_assessment"
+      ],
+      "properties": {
+        "frame_description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "frame_reference_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "frame_population_size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "coverage_assessment": {
+          "enum": [
+            "ASSESSED_COMPLETE",
+            "KNOWN_UNDERCOVERAGE",
+            "KNOWN_OVER_COVERAGE",
+            "UNKNOWN"
+          ]
+        },
+        "coverage_notes": {
+          "type": "string"
+        },
+        "excluded_population": {
+          "type": "string"
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage_number",
+          "selection_unit",
+          "selection_method"
+        ],
+        "properties": {
+          "stage_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "selection_unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "selection_method": {
+            "enum": [
+              "SRS",
+              "SYSTEMATIC",
+              "PPS",
+              "STRATIFIED_SRS",
+              "CERTAINTY",
+              "OTHER",
+              "UNKNOWN"
+            ]
+          },
+          "cluster_id_variable": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stratum_id_variable": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inclusion_probability_variable": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "base_weight_variable": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "finite_population_size_variable": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fpc_fraction_variable": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "certainty_selection": {
+            "type": "boolean"
+          },
+          "with_replacement": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "weighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "final_weight_variable",
+        "weight_unit",
+        "weight_construction"
+      ],
+      "properties": {
+        "base_weight_variable": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "final_weight_variable": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weight_unit": {
+          "enum": [
+            "HOUSEHOLD",
+            "PERSON",
+            "OTHER"
+          ]
+        },
+        "weight_construction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nonresponse_adjustment": {
+          "type": "string"
+        },
+        "calibration_or_poststratification": {
+          "type": "string"
+        },
+        "de_jure_household_size_variable": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "population_weight_already_includes_household_size": {
+          "type": "boolean"
+        },
+        "finite_population_correction_applied": {
+          "type": "boolean"
+        },
+        "weight_trimming_or_winsorization": {
+          "type": "string"
+        }
+      }
+    },
+    "variance_method": {
+      "enum": [
+        "TAYLOR_LINEARIZATION",
+        "REPLICATE_WEIGHTS",
+        "NOT_ESTIMATED",
+        "UNSUPPORTED"
+      ]
+    },
+    "taylor_options": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ultimate_cluster_method",
+        "singleton_psu_policy"
+      ],
+      "properties": {
+        "ultimate_cluster_method": {
+          "type": "boolean"
+        },
+        "singleton_psu_policy": {
+          "enum": [
+            "ERROR",
+            "CERTAINTY",
+            "AVERAGE",
+            "CENTERED",
+            "ADJUST",
+            "OTHER_DECLARED"
+          ]
+        },
+        "fpc_source": {
+          "type": "string"
+        },
+        "degrees_of_freedom_policy": {
+          "type": "string"
+        },
+        "certainty_psu_variables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lonely_psu_notes": {
+          "type": "string"
+        }
+      }
+    },
+    "replicate_weight_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "replicate_weight_columns",
+        "scale",
+        "rscales",
+        "mse"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "BRR",
+            "BRR_FAY",
+            "JACKKNIFE",
+            "BOOTSTRAP",
+            "OTHER"
+          ]
+        },
+        "replicate_weight_columns": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "rscales": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "fay_coefficient": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "mse": {
+          "type": "boolean"
+        },
+        "replicate_degrees_of_freedom": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "domain_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain_estimation_method",
+        "subgroup_suppression_policy"
+      ],
+      "properties": {
+        "domain_estimation_method": {
+          "enum": [
+            "DESIGN_BASED_SUBPOPULATION",
+            "RESTRICTED_SAMPLE_REDESIGN",
+            "NOT_DEFINED"
+          ]
+        },
+        "subgroup_suppression_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "small_domain_warning_threshold": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "missing_data_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_nonresponse_policy",
+        "unit_nonresponse_policy",
+        "imputation_status"
+      ],
+      "properties": {
+        "item_nonresponse_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_nonresponse_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "imputation_status": {
+          "enum": [
+            "NONE",
+            "WEIGHT_ADJUSTMENT",
+            "MULTIPLE_IMPUTATION",
+            "HOT_DECK",
+            "OTHER",
+            "UNKNOWN"
+          ]
+        },
+        "imputation_method_reference": {
+          "type": "string"
+        }
+      }
+    },
+    "software_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "software",
+        "version",
+        "method_reference"
+      ],
+      "properties": {
+        "software": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code_digest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "oracle_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "oracle_status"
+      ],
+      "properties": {
+        "oracle_status": {
+          "enum": [
+            "NOT_RUN",
+            "INDEPENDENTLY_COMPARED",
+            "DISCREPANCY_OPEN",
+            "FAILED"
+          ]
+        },
+        "reference_output_uri": {
+          "type": "string"
+        },
+        "reference_digest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "tolerance_policy": {
+          "type": "string"
+        }
+      }
+    },
+    "privacy_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "microdata_access",
+        "disclosure_control"
+      ],
+      "properties": {
+        "microdata_access": {
+          "enum": [
+            "PUBLIC",
+            "CONTROLLED",
+            "LOCAL_ONLY",
+            "RESTRICTED"
+          ]
+        },
+        "disclosure_control": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geographic_precision_policy": {
+          "type": "string"
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "string",
+      "const": "SURVEY_DESIGN_DECLARATION_ONLY_UNTIL_ORACLE_VALIDATED"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "variance_method": {
+            "const": "TAYLOR_LINEARIZATION"
+          }
+        },
+        "required": [
+          "variance_method"
+        ]
+      },
+      "then": {
+        "required": [
+          "taylor_options"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "variance_method": {
+            "const": "REPLICATE_WEIGHTS"
+          }
+        },
+        "required": [
+          "variance_method"
+        ]
+      },
+      "then": {
+        "required": [
+          "replicate_weight_spec"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "variance_method": {
+            "enum": [
+              "NOT_ESTIMATED",
+              "UNSUPPORTED"
+            ]
+          }
+        },
+        "required": [
+          "variance_method"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "taylor_options"
+              ]
+            },
+            {
+              "required": [
+                "replicate_weight_spec"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
