@@ -118,14 +118,15 @@ pub struct EvidenceIndependenceInput {
     pub assertions: Vec<OriginAssertion>,
     /// Coverage of the source-lineage inventory.
     pub lineage_coverage: LineageCoverage,
-    /// Defensible upper bound on possible independent origins, if known.
+    /// Defensible upper bound on possible supporting origins, if known.
     ///
-    /// This must come from lineage evidence, not from the number of records.
+    /// This must come from claim-bound polarity and lineage evidence, not
+    /// from the number of visible records.
     pub maximum_possible_supporting_origins: Option<usize>,
     /// Evidence supporting the supplied upper bound.
     pub upper_bound_evidence_ref: Option<String>,
     /// Policy threshold for this claim/domain/risk class.
-    pub minimum_independent_origins: usize,
+    pub minimum_supporting_origins: usize,
 }
 
 /// Whether a submitted upper-bound proof was independently authenticated.
@@ -148,9 +149,9 @@ pub enum UpperBoundStatus {
 /// Three-way result that preserves uncertainty.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum IndependenceDecision {
-    /// The verified lower bound meets the policy threshold.
+    /// The verified supporting-origin lower bound meets the policy threshold.
     Sufficient,
-    /// A defensible upper bound proves the threshold cannot be met.
+    /// An authenticated upper bound proves the support threshold cannot be met.
     Insufficient,
     /// Available evidence cannot establish either sufficiency or insufficiency.
     Indeterminate,
@@ -160,7 +161,7 @@ pub enum IndependenceDecision {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct IndependenceAssessment {
     pub decision: IndependenceDecision,
-    pub minimum_independent_origins: usize,
+    pub minimum_supporting_origins: usize,
     /// Number of distinct canonical origins whose evidence supports the claim.
     pub verified_independent_origins_lower_bound: usize,
     /// None means no defensible finite upper bound is currently available.
@@ -188,7 +189,7 @@ pub struct IndependenceAssessment {
 /// Invalid or internally inconsistent assessment input.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum IndependenceError {
-    #[error("minimum_independent_origins must be at least one")]
+    #[error("minimum_supporting_origins must be at least one")]
     ZeroRequiredOrigins,
     #[error("claim_digest must not be empty")]
     EmptyClaimDigest,
@@ -233,7 +234,7 @@ pub fn assess_independence<V: OriginVerifier>(
     input: &EvidenceIndependenceInput,
     verifier: &V,
 ) -> Result<IndependenceAssessment, IndependenceError> {
-    if input.minimum_independent_origins == 0 {
+    if input.minimum_supporting_origins == 0 {
         return Err(IndependenceError::ZeroRequiredOrigins);
     }
     if input.claim_digest.trim().is_empty() {
@@ -358,9 +359,9 @@ pub fn assess_independence<V: OriginVerifier>(
         }
     }
 
-    let decision = if lower_bound >= input.minimum_independent_origins {
+    let decision = if lower_bound >= input.minimum_supporting_origins {
         IndependenceDecision::Sufficient
-    } else if upper_bound.is_some_and(|upper| upper < input.minimum_independent_origins) {
+    } else if upper_bound.is_some_and(|upper| upper < input.minimum_supporting_origins) {
         IndependenceDecision::Insufficient
     } else {
         IndependenceDecision::Indeterminate
@@ -368,7 +369,7 @@ pub fn assess_independence<V: OriginVerifier>(
 
     Ok(IndependenceAssessment {
         decision,
-        minimum_independent_origins: input.minimum_independent_origins,
+        minimum_supporting_origins: input.minimum_supporting_origins,
         verified_independent_origins_lower_bound: lower_bound,
         possible_supporting_origins_upper_bound: upper_bound,
         upper_bound_status,
@@ -450,7 +451,7 @@ mod tests {
             lineage_coverage: LineageCoverage::Partial,
             maximum_possible_supporting_origins: None,
             upper_bound_evidence_ref: None,
-            minimum_independent_origins: minimum,
+            minimum_supporting_origins: minimum,
         }
     }
 
