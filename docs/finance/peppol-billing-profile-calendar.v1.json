@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.1.0",
+  "registry_id": "peppol-bis-billing-mandatory-use-calendar-v1",
+  "snapshot_as_of": "2026-12-16",
+  "status": "source_pinned_profile_calendar_not_conformance_evidence",
+  "date_basis": "participant_network_conformance_as_of_not_invoice_issue_date",
+  "selection_requires": [
+    "explicit_profile_selection",
+    "participant_network_profile_confirmation",
+    "jurisdiction_or_localization_profile_confirmation",
+    "network_conformance_effective_date",
+    "exact_validation_artifact_bundle_digest",
+    "syntax_and_document_type",
+    "applicable_country_and_counterparty_context"
+  ],
+  "peppol_bis_billing": {
+    "profile_id": "PEPPOL_BIS_BILLING_3_EU",
+    "jurisdiction": "EU",
+    "applicability": "EU_network_profile_only_not_a_global_Peppol_calendar",
+    "versions": [
+      {
+        "version": "3.0.20-hotfix",
+        "release_date": "2026-01-27",
+        "schedule_publication_date": "2026-01-27",
+        "mandatory_use_from": "2026-02-23",
+        "mandatory_use_until": "2026-08-16",
+        "status_at_snapshot": "historical",
+        "jurisdiction": "EU",
+        "validation_artifact_bundle_sha256": null,
+        "source_release_notes": "https://docs.peppol.eu/poacc/billing/3.0/release-notes/"
+      },
+      {
+        "version": "3.0.21",
+        "release_date": "2026-05-20",
+        "schedule_publication_date": "2026-05-20",
+        "mandatory_use_from": "2026-08-17",
+        "mandatory_use_until": "2026-12-13",
+        "status_at_snapshot": "superseded_for_mandatory_use",
+        "jurisdiction": "EU",
+        "validation_artifact_bundle_sha256": null,
+        "source_release_notes": "https://docs.peppol.eu/poacc/billing/3.0/release-notes/"
+      },
+      {
+        "version": "3.0.22-hotfix",
+        "release_date": "2026-10-28",
+        "schedule_publication_date": "2026-11-23",
+        "mandatory_use_from": "2026-12-14",
+        "mandatory_use_until": "2027-02-21",
+        "status_at_snapshot": "current_mandatory_use",
+        "jurisdiction": "EU",
+        "validation_artifact_bundle_sha256": null,
+        "source_release_notes": "https://docs.peppol.eu/poacc/billing/3.0/release-notes/"
+      },
+      {
+        "version": "3.1.0",
+        "release_date": "2026-11-23",
+        "schedule_publication_date": "2026-11-23",
+        "mandatory_use_from": "2027-02-22",
+        "mandatory_use_until": null,
+        "status_at_snapshot": "published_future_mandatory_use",
+        "jurisdiction": "EU",
+        "validation_artifact_bundle_sha256": null,
+        "source_release_notes": "https://docs.peppol.eu/poacc/billing/3.0/upcoming/release-notes/",
+        "validation_artifact_release": "1.3.17",
+        "validation_artifact_publication_date": "2026-10-09"
+      }
+    ],
+    "current_mandatory_use_version_at_snapshot": "3.0.22-hotfix",
+    "current_mandatory_use_version_source": "https://peppol.org/documentation/technical-documentation/post-award-documentation/",
+    "profile_conformance_ready": false,
+    "not_ready_reason": "Official validator artefact bundle bytes and SHA-256 digests are not included in this research snapshot; participant network and jurisdiction applicability must also be confirmed."
+  },
+  "pint_bis_billing_global_base": {
+    "profile_id": "PEPPOL_PINT_BIS_BILLING_GLOBAL_BASE",
+    "scope": "global_base_model_requires_jurisdictional_specialization",
+    "requires_localization_profile": true,
+    "versions": [
+      {
+        "version": "1.1.3",
+        "publication_date": "2026-06-08",
+        "mandatory_use_from": "2026-09-07",
+        "mandatory_use_until": "2027-03-07",
+        "status_at_snapshot": "current_global_base",
+        "validation_artifact_bundle_sha256": null,
+        "source_release_notes": "https://docs.peppol.eu/poac/pint/"
+      },
+      {
+        "version": "1.1.4",
+        "publication_date": "2026-12-07",
+        "mandatory_use_from": "2027-03-08",
+        "mandatory_use_until": null,
+        "status_at_snapshot": "published_future_global_base",
+        "validation_artifact_bundle_sha256": null,
+        "source_release_notes": "https://docs.peppol.eu/poac/pint/upcoming/"
+      }
+    ],
+    "current_global_base_version_at_snapshot": "1.1.3",
+    "source_mandatory_use_calendar": "https://peppol.org/documentation/technical-documentation/post-award-documentation/",
+    "profile_conformance_ready": false,
+    "not_ready_reason": "PINT is a global base model; a selected jurisdictional localization and its exact validation artefacts are required before participant conformance can be evaluated."
+  },
+  "independent_syntax_standard": {
+    "profile_id": "OASIS_UBL_2_5",
+    "version": "2.5",
+    "status": "OASIS_Standard",
+    "standard_date": "2026-08-12",
+    "authoritative_specification": "https://docs.oasis-open.org/ubl/UBL-2.5.html",
+    "not_equivalent_to_peppol_bis_profile": true,
+    "not_sufficient_for_jurisdictional_tax_conformance": true
+  },
+  "jurisdiction_profiles": [
+    {
+      "profile_id": "SARS_VAT_MODERNISATION_ZA",
+      "jurisdiction": "ZA",
+      "status": "regulatory_profile_pending",
+      "consultation_opened": "2026-08-17",
+      "consultation_deadline": "2026-10-16",
+      "model": "proposed_five_corner_decentralized_invoice_exchange_and_reporting",
+      "initial_participation": "proposed_pilot_and_voluntary_participation",
+      "mandatory_adoption": "proposed_later_for_specific_segments_and_sectors",
+      "indicative_phased_implementation_from": "2030",
+      "timeline_qualifier": "subject_to_consultation_approvals_and_readiness",
+      "technical_profile_digest": null,
+      "validation_artifact_bundle_sha256": null,
+      "accreditation_profile_digest": null,
+      "may_be_substituted_by_peppol": false,
+      "source_faq": "https://www.sars.gov.za/types-of-tax/value-added-tax/vat-modernisation/frequently-asked-questions-on-vat-modernisation/",
+      "source_consultation_page": "https://www.sars.gov.za/types-of-tax/value-added-tax/vat-modernisation/"
+    }
+  ],
+  "non_equivalences": [
+    "UBL_2_5_syntax_valid_is_not_Peppol_BIS_conformance",
+    "Peppol_BIS_conformance_is_not_SARS_VAT_Modernisation_compliance",
+    "invoice_response_is_not_bank_settlement",
+    "payment_initiation_or_processing_status_is_not_automatically_settlement_finality",
+    "invoice_validity_is_not_delivery_acceptance_or_accounting_recognition",
+    "signature_authentication_is_not_underlying_claim_truth",
+    "EU_Peppol_BIS_Billing_3_calendar_is_not_a_global_Peppol_calendar",
+    "PINT_global_base_model_is_not_a_jurisdictional_localization",
+    "PINT_localization_conformance_is_not_implied_by_global_base_model_conformance"
+  ],
+  "sources": [
+    {
+      "authority": "OpenPeppol",
+      "url": "https://docs.peppol.eu/poacc/billing/3.0/release-notes/",
+      "supports": ["3.0.20-hotfix", "3.0.21", "3.0.22-hotfix"]
+    },
+    {
+      "authority": "OpenPeppol",
+      "url": "https://docs.peppol.eu/poacc/billing/3.0/upcoming/release-notes/",
+      "supports": ["3.0.22-hotfix", "3.1.0"]
+    },
+    {
+      "authority": "OpenPeppol",
+      "url": "https://peppol.org/documentation/technical-documentation/post-award-documentation/",
+      "supports": ["EU BIS Billing 3.0 release dates and mandatory-use dates", "global PINT BIS Billing 1.1.3 and 1.1.4 dates"]
+    },
+    {
+      "authority": "OpenPeppol",
+      "url": "https://docs.peppol.eu/poac/pint/",
+      "supports": ["PINT BIS Billing 1.1.3 global base model"]
+    },
+    {
+      "authority": "OpenPeppol",
+      "url": "https://docs.peppol.eu/poac/pint/upcoming/",
+      "supports": ["PINT BIS Billing 1.1.4 global base model"]
+    },
+    {
+      "authority": "OASIS",
+      "url": "https://docs.oasis-open.org/ubl/UBL-2.5.html",
+      "supports": ["UBL 2.5 standard status and date"]
+    },
+    {
+      "authority": "SARS",
+      "url": "https://www.sars.gov.za/types-of-tax/value-added-tax/vat-modernisation/frequently-asked-questions-on-vat-modernisation/",
+      "supports": ["five-corner proposal", "voluntary pilot", "indicative 2030 phased implementation"]
+    },
+    {
+      "authority": "SARS",
+      "url": "https://www.sars.gov.za/types-of-tax/value-added-tax/vat-modernisation/",
+      "supports": ["VAT Modernisation consultation and proposed implementation context"]
+    }
+  ]
+}
