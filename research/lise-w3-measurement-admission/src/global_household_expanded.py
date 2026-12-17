@@ -155,6 +155,11 @@ def evaluate_jmp_expanded_household_water(
         if error:
             result["input_errors"].append(error)
 
+    if not isinstance(response_mapping_binding, dict) or response_mapping_binding.get("xw5_scale") not in {"FREQUENCY_5_LEVEL", "BINARY"}:
+        result["input_errors"].append("response_mapping_binding.xw5_scale must be FREQUENCY_5_LEVEL or BINARY")
+    if not isinstance(response_mapping_binding, dict) or response_mapping_binding.get("storage_reference_period") != storage_reference_period:
+        result["input_errors"].append("response mapping storage_reference_period must match the declared WEEK/MONTH period")
+
     if not isinstance(assessment_cutoff, str) or not assessment_cutoff:
         cutoff = None
         result["input_errors"].append("assessment_cutoff must be a timezone-aware ISO timestamp")
@@ -206,6 +211,10 @@ def evaluate_jmp_expanded_household_water(
         if xw7_applicability not in {"APPLICABLE", "NOT_APPLICABLE", "REVIEW_REQUIRED"}:
             result["invalid_record_refs"].append(f"{ref}:invalid_xw7_applicability")
             continue
+        xw9_applicability = household.get("xw9_applicability")
+        if xw9_applicability not in {"APPLICABLE", "NOT_APPLICABLE", "REVIEW_REQUIRED"}:
+            result["invalid_record_refs"].append(f"{ref}:invalid_xw9_applicability")
+            continue
 
         if weight_basis == "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE":
             survey_weight = household.get("household_weight")
@@ -249,6 +258,7 @@ def evaluate_jmp_expanded_household_water(
             result["invalid_record_refs"].append(f"{ref}:invalid_interviewed_at")
             continue
         if cutoff is not None and interviewed > cutoff:
+            future_interviews_ignored += 1
             continue
         response_id = row.get("response_id")
         household_id = row.get("household_id")
@@ -320,7 +330,10 @@ def evaluate_jmp_expanded_household_water(
     xw7_review_required_weight = 0.0
     xw9_not_applicable_weight = 0.0
     xw9_unknown_eligibility_weight = 0.0
-    xw8_days_known_minmax = [0, 31]
+    xw9_review_required_weight = 0.0
+    xw6_unknown_eligibility_weight = 0.0
+    xw8_not_asked_weight = 0.0
+    future_interviews_ignored = 0
 
     for household_id, household in frame_by_id.items():
         weight = weights[household_id]
@@ -354,11 +367,16 @@ def evaluate_jmp_expanded_household_water(
                 result["invalid_record_refs"].append(f"response:{household_id}:invalid_xw6_reason_or_skip")
                 continue
             xw6_rows.append((household_id, weight, xw6_value))
-        else:
-            if xw6 is not None:
+        elif w5 == "NO_ALWAYS_SUFFICIENT":
+            if xw6 not in (None, "NOT_ASKED", "NOT_APPLICABLE"):
                 result["invalid_record_refs"].append(f"response:{household_id}:xw6_answer_when_w5_followup_not_eligible")
                 continue
             xw6_not_applicable_weight += weight
+        else:
+            if xw6 not in (None, "NOT_ASKED", "NOT_APPLICABLE"):
+                result["invalid_record_refs"].append(f"response:{household_id}:xw6_answer_with_unknown_w5_eligibility")
+                continue
+            xw6_unknown_eligibility_weight += weight
 
         # XW7 applicability is an externally reviewed survey-instrument decision.
         applicability = household["xw7_applicability"]
@@ -373,12 +391,12 @@ def evaluate_jmp_expanded_household_water(
                 continue
             xw7_rows.append((household_id, weight, xw7_value))
         elif applicability == "NOT_APPLICABLE":
-            if xw7 is not None:
+            if xw7 not in (None, "NOT_APPLICABLE"):
                 result["invalid_record_refs"].append(f"response:{household_id}:xw7_answer_for_not_applicable_supply")
                 continue
             xw7_not_applicable_weight += weight
         else:
-            if xw7 is not None:
+            if xw7 not in (None, "REVIEW_REQUIRED"):
                 result["invalid_record_refs"].append(f"response:{household_id}:xw7_answer_with_unresolved_applicability")
                 continue
             xw7_review_required_weight += weight
@@ -388,6 +406,9 @@ def evaluate_jmp_expanded_household_water(
         xw8_eligible_weight += weight
         if xw8 is None or xw8 == 98 or xw8 == "DONT_KNOW":
             xw8_unknown_weight += weight
+        elif xw8 == "NOT_ASKED":
+            xw8_unknown_weight += weight
+            xw8_not_asked_weight += weight
         elif type(xw8) is int and 0 <= xw8 <= 31:
             xw8_rows.append((household_id, weight, xw8))
             xw8_known_days_weight += xw8 * weight
@@ -398,6 +419,31 @@ def evaluate_jmp_expanded_household_water(
 
         # XW9 tank owner question gates capacity/fills/storage follow-ups.
         tank = row.get("xw9_has_large_tank") if row is not None else None
+        xw9_applicability = household["xw9_applicability"]
+        if xw9_applicability == "NOT_APPLICABLE":
+            if any(value is not None for value in (
+                row.get("xw9_has_large_tank") if row else None,
+                row.get("xw9_capacity_litres") if row else None,
+                row.get("xw9_fill_count") if row else None,
+                row.get("xw9_storage_insufficient") if row else None,
+                row.get("storage_reference_period") if row else None,
+            )):
+                result["invalid_record_refs"].append(f"response:{household_id}:xw9_answer_for_not_applicable_household")
+                continue
+            xw9_not_applicable_weight += weight
+            continue
+        if xw9_applicability == "REVIEW_REQUIRED":
+            if any(value is not None for value in (
+                row.get("xw9_has_large_tank") if row else None,
+                row.get("xw9_capacity_litres") if row else None,
+                row.get("xw9_fill_count") if row else None,
+                row.get("xw9_storage_insufficient") if row else None,
+                row.get("storage_reference_period") if row else None,
+            )):
+                result["invalid_record_refs"].append(f"response:{household_id}:xw9_answer_with_unresolved_applicability")
+                continue
+            xw9_review_required_weight += weight
+            continue
         if tank is None:
             tank_value = "NO_RESPONSE"
         elif tank in XW9_TANK_PRESENCE:
@@ -480,6 +526,7 @@ def evaluate_jmp_expanded_household_water(
         "known_days_weighted_sum": xw8_known_days_weight,
         "known_response_weight": xw8_known_response_weight,
         "unknown_response_weight": xw8_unknown_weight,
+        "not_asked_weight": xw8_not_asked_weight,
         "known_response_coverage_fraction": (
             xw8_known_response_weight / xw8_denominator if xw8_denominator else None
         ),
@@ -506,6 +553,7 @@ def evaluate_jmp_expanded_household_water(
         }
 
     result["matched_household_count"] = len(response_by_id)
+    result["future_interviews_ignored"] = future_interviews_ignored
     result["xw5"] = {
         **xw5_result,
         "question": "categorical perceived availability frequency from main source",
@@ -515,6 +563,7 @@ def evaluate_jmp_expanded_household_water(
         **xw6_result,
         "eligible_after_core_w5_yes_weight": xw6_result["weighted_denominator"],
         "not_applicable_weight_when_core_w5_not_yes": xw6_not_applicable_weight,
+        "unknown_core_w5_eligibility_weight": xw6_unknown_eligibility_weight,
         "question": "one main reason for inability to access sufficient quantities when needed",
         "affordability_claim": "NOT_ESTABLISHED_BY_XW6_ALONE",
     }
@@ -536,7 +585,8 @@ def evaluate_jmp_expanded_household_water(
         "capacity_litres": numeric_measure(xw9_capacity_rows, 9997, "LITRES_PER_LARGE_TANK"),
         "fill_count": numeric_measure(xw9_fill_rows, 97, f"FILLS_PER_{storage_reference_period}"),
         "storage_sufficiency": xw9_suff_result,
-        "not_applicable_weight_no_large_tank": xw9_not_applicable_weight,
+        "not_applicable_weight": xw9_not_applicable_weight,
+        "review_required_applicability_weight": xw9_review_required_weight,
         "unknown_tank_eligibility_weight": xw9_unknown_eligibility_weight,
         "storage_reference_period": storage_reference_period,
         "question": "large household water storage tank and storage sufficiency",
