@@ -296,10 +296,19 @@ impl LineageSnapshotV1 {
 
         let mut node_ids = BTreeSet::new();
         let mut artifact_nodes = BTreeMap::new();
+        let mut typed_owner_refs = BTreeSet::new();
         for node in &self.nodes {
             node.validate()?;
             if !node_ids.insert(node.id) {
                 return Err(Error::Validation("duplicate lineage node ID".to_string()));
+            }
+            if let Some(owner_ref) = &node.owner_ref {
+                if !typed_owner_refs.insert((node.kind, owner_ref.clone())) {
+                    return Err(Error::Validation(
+                        "a typed owner reference may map to only one node ID per snapshot"
+                            .to_string(),
+                    ));
+                }
             }
             if let Some(artifact_id) = node.artifact_id {
                 if artifact_nodes.insert(artifact_id, node.id).is_some() {
@@ -394,7 +403,13 @@ pub struct LineageProjection {
 pub struct SharedDependency {
     pub node_id: LineageNodeId,
     pub node_kind: LineageNodeKindV1,
-    pub failure_modes: Vec<LineageFailureModeV1>,
+    /// Failure modes declared along the left observation's path.
+    pub left_failure_modes: Vec<LineageFailureModeV1>,
+    /// Failure modes declared along the right observation's path.
+    pub right_failure_modes: Vec<LineageFailureModeV1>,
+    /// Exact failure-mode overlap. Empty means the shared node's impact
+    /// classification differs between paths and requires review.
+    pub overlapping_failure_modes: Vec<LineageFailureModeV1>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -458,6 +473,9 @@ impl LineageProjection {
                     let mut required_artifacts = BTreeSet::new();
                     required_artifacts.extend(snapshot.observation_artifact_ids.iter().copied());
                     for node in &snapshot.nodes {
+                        if let Some(artifact_id) = node.artifact_id {
+                            required_artifacts.insert(artifact_id);
+                        }
                         required_artifacts.extend(node.supporting_evidence_ids.iter().copied());
                     }
                     for edge in &snapshot.edges {
@@ -528,24 +546,26 @@ impl LineageProjection {
         let mut shared = Vec::new();
         for (node_id, left_modes) in &left_dependencies {
             if let Some(right_modes) = right_dependencies.get(node_id) {
-                let modes: Vec<_> = left_modes
-                    .intersection(right_modes)
+                let left_modes: Vec<_> = left_modes.iter().copied().collect();
+                let right_modes: Vec<_> = right_modes.iter().copied().collect();
+                let overlapping_failure_modes: Vec<_> = left_modes
+                    .iter()
                     .copied()
-                    .filter(|mode| snapshot.required_failure_modes.contains(mode))
+                    .filter(|mode| right_modes.contains(mode))
                     .collect();
-                if !modes.is_empty() {
-                    let node_kind = snapshot
-                        .nodes
-                        .iter()
-                        .find(|node| node.id == *node_id)
-                        .map(|node| node.kind)
-                        .expect("reachable dependency must exist in the validated snapshot");
-                    shared.push(SharedDependency {
-                        node_id: *node_id,
-                        node_kind,
-                        failure_modes: modes,
-                    });
-                }
+                let node_kind = snapshot
+                    .nodes
+                    .iter()
+                    .find(|node| node.id == *node_id)
+                    .map(|node| node.kind)
+                    .expect("reachable dependency must exist in the validated snapshot");
+                shared.push(SharedDependency {
+                    node_id: *node_id,
+                    node_kind,
+                    left_failure_modes: left_modes,
+                    right_failure_modes: right_modes,
+                    overlapping_failure_modes,
+                });
             }
         }
         shared.sort_by_key(|dependency| dependency.node_id);
@@ -790,7 +810,10 @@ mod tests {
             LineageDisposition::DeclaredShared { shared_dependencies, .. } => {
                 assert_eq!(shared_dependencies.len(), 1);
                 assert_eq!(shared_dependencies[0].node_kind, LineageNodeKindV1::Instrument);
-                assert_eq!(shared_dependencies[0].failure_modes, vec![LineageFailureModeV1::MeasurementBias]);
+                assert_eq!(
+                    shared_dependencies[0].overlapping_failure_modes,
+                    vec![LineageFailureModeV1::MeasurementBias]
+                );
             }
             other => panic!("unexpected disposition: {other:?}"),
         }
