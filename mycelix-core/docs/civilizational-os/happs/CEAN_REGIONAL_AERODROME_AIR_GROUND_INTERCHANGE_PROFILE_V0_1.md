@@ -42,14 +42,15 @@ Electric does not imply VTOL. A runway-based electric fixed-wing service may use
 
 | Concern | Existing owner / work | What this profile consumes |
 |---|---|---|
-| Site geometry, evidence conflicts and asset lifecycle | CAIA / Sol-Atlas context #189 | Versioned site/evidence snapshot and unresolved claims |
+| Site geometry, source rights/freshness, evidence conflicts and asset lifecycle | CAIA / Sol-Atlas #189 / #825 | Versioned site/evidence snapshot, admitted-use scope and unresolved claims |
 | Aircraft configuration and engineering lineage | Mycelix AeroCommons #3638; Mobility Commons #3708/#3709 | Configuration and external approval references; never certification |
 | Shared transport offers, booking and lifecycle | Mycelix Commons #6259/#6267 | Only after transport revival and qualification |
 | Service obligations, disputes and accepted handoff | CivOS #6929; FSRE #6938 | Scoped obligation and substitutability states |
 | Non-authoritative plan ingress | Mycelix #5044 | Verified proposal references, not bookings |
 | Multimodal route and whole-life cost | Symtropy #1601 | Candidate alternatives, unserved demand and objective manifest |
 | Physical resource identity and interval capacity | Symtropy #1639 | Resource-use report and time-window semantics |
-| Aircraft mission/charging architecture | Symtropy #3885 and Symthaea mission-energy work | Aircraft-specific, mission-bounded performance envelope |
+| Aircraft mission/charging architecture | Symtropy #3885; Symthaea #7646 | Aircraft-specific, mission-bounded performance envelope |
+| Whole-airline / airport energy and disruption integration | Symthaea #8930, composing #7646/#7809/#8603/#8862/#8902 | Cross-layer energy, fleet, airport and recovery trade-offs; no second solver |
 | Recovery sites and common-cause resilience | Symtropy #5224 | Declared recovery/outage scenarios |
 | Demand, queues and service quality | Symtropy #5248 | Qualified queue/service traces |
 | Airspace planning and batch allocation | Symtropy #2279/#5186 | Advisory planning evidence only |
@@ -91,7 +92,13 @@ Therefore:
 
 Welkom/FAWM is a project-rights reconciliation case first. Matjhabeng's 2026/27 Final IDP contains separate OF 51 and O 5 airport-related entries. Their identity/relationship and any connection between project boundaries and FAWM remain unresolved. Preserve both records; do not merge their values or infer funding close, lease execution, licence grant or construction.
 
-## 7. Paradigm shifts
+## 7. Data-admission and whole-network energy boundaries
+
+Sol-Atlas #825 owns South African aviation source admission: AIP/AD, NOTAM summaries, rights, freshness, datum and operational-applicability limits. A public AIP/NOTAM page or downloadable AD2 document is not automatically licensed for bulk archival, parsing, redistribution or operational use. This profile consumes only the source-admitted snapshot and its use scope; it must not add a second AIP/NOTAM register or scrape authenticated services.
+
+Symthaea #8930 owns the whole-airline/airport energy and disruption-recovery integration contract. It composes aircraft energy (#7646), electric propulsor mission co-design (#7809), rolling-horizon recovery (#8603), forecast/value-of-information work (#8862) and retiming/recovery bounds (#8902). Symtropy #3885 continues to own aircraft/ground energy architecture and Symtropy #5224 airport/recovery-network resilience. CEAN consumes their versioned results; it does not build another whole-airline energy or recovery solver.
+
+## 8. Paradigm shifts
 
 1. **Airport-first to door-to-door service:** compare air/ground chains with the strongest ground-only alternative on identical origin/destination, time window and passenger/cargo need.
 2. **Nominal fallback to credible substitutability:** an alternative counts only when capacity is uncommitted in the required interval, accessible to the cohort, authorized, funded and accepted when responsibility transfers.
@@ -101,7 +108,7 @@ Welkom/FAWM is a project-rights reconciliation case first. Matjhabeng's 2026/27 
 6. **One score to constrained Pareto decisions:** legal access, airworthiness, operational permissions, evidence validity and minimum accessible service are non-compensatory.
 7. **Single-site resilience to recovery-network resilience:** include correlated weather, power, road/bridge, staffing, operator, communications and data-source failure domains.
 
-## 8. Benchmark protocol
+## 9. Benchmark protocol
 
 Use matched baselines from existing work. Do not claim novelty for MILP, MNL/logit, queueing, A-CDM, AIXM, GTFS, digital twins, PV+BESS or generic route planning.
 
@@ -145,7 +152,7 @@ Proposed field targets, not achieved and only after a lawful, funded pilot:
 
 Do not claim SOTA superiority from synthetic data. Confirmatory claims require matched data, independent sampling units, common seeds, held-out airports/days/disruptions, exact small-instance oracles, paired uncertainty intervals and complete source/model/solver manifests.
 
-## 9. Qualification stages
+## 10. Qualification stages
 
 0. Design/ownership review and claim ceiling.
 1. Strict schema and positive/negative/unknown fixture conformance; no live providers or personal data.
@@ -153,7 +160,7 @@ Do not claim SOTA superiority from synthetic data. Confirmatory claims require m
 3. Transport foundation qualified through #6259/#6267: pinned toolchain, WASM build, DNA/hApp pack, production integrity validators, two-agent conductor tests, concurrency/negative controls and privacy/threat review.
 4. Controlled field study only with owner/operator permission, current regulator/ANSP/utility/OEM evidence, executed/funded contracts and independent safety review.
 
-## 10. Non-goals
+## 11. Non-goals
 
 - No new route, fleet, queue, charging, airspace or recovery optimizer.
 - No duplicate vehicle, airport, evidence or identity registry.
@@ -163,9 +170,13 @@ Do not claim SOTA superiority from synthetic data. Confirmatory claims require m
 - No assumption that any aircraft, runway, vertiport, charger or provider is available.
 - No universal readiness score or guaranteed journey outside an executed, funded, capacity-backed contract.
 
-## References and related work
+## 12. References and related work
 
 Mycelix: #3708, #3709, #5023, #5988, #5994, #6259, #6267, #6258, #6929, #6938, #5044, #6990.
+
+Sol-Atlas: #189, #825.
+
+Symthaea: #6249, #7646, #7809, #8603, #8862, #8902, #8930.
 
 Symtropy: #1601, #1639, #2279, #3885, #5224, #5248, #5186.
 
