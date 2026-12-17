@@ -343,7 +343,7 @@ def require(name: str, actual: str, expected: str) -> None:
 
 def run_oracle(cases: list[dict[str, Any]]) -> int:
     if len(cases) != 29:
-        raise AssertionError(f"expected 29 frozen cases, got {len(cases)})
+        raise AssertionError(f"expected 29 frozen cases, got {len(cases)}")
     seen: set[str] = set()
     for item in cases:
         case_id = item["case_id"]
