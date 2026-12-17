@@ -66,6 +66,10 @@ def main() -> None:
 
     by_id = {case["case_id"]: case for case in cases}
     for case in cases:
+        if case["replay"]["idempotency_key"] != case["request"]["idempotency_key"]:
+            fail(f"{case['case_id']}: replay envelope idempotency key must match request")
+        if case["replay"]["payload_digest"] != case["request"]["payload_digest"]:
+            fail(f"{case['case_id']}: replay envelope digest must match request")
         org = case["organization"]
         if org["control_key_status"] == "unknown" and org["control_status"] == "confirmed":
             fail(f"{case['case_id']}: confirmed control cannot rely on unknown controller key status")

@@ -918,7 +918,7 @@
         "idempotency_key": "idem-09"
       },
       "replay": {
-        "idempotency_key": "idem-001",
+        "idempotency_key": "idem-09",
         "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "last_accepted_sequence": 0,
         "prior_receipts": []
@@ -1813,7 +1813,7 @@
         "idempotency_key": "idem-17"
       },
       "replay": {
-        "idempotency_key": "idem-001",
+        "idempotency_key": "idem-17",
         "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "last_accepted_sequence": 0,
         "prior_receipts": []
