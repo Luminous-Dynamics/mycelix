@@ -170,3 +170,16 @@ Mycelix: #3708, #3709, #5023, #5988, #5994, #6259, #6267, #6258, #6929, #6938, #
 Symtropy: #1601, #1639, #2279, #3885, #5224, #5248, #5186.
 
 Standards: AIXM, AIDX, GTFS, GTFS-Realtime, GTFS-Flex, IFC 4.3.
+
+### Public research references
+
+- South African Civil Aviation Regulations, Regulation 139.06.1, including the 2026 substitution by the Thirty-Third Amendment (Notice 7844, Government Gazette 55226, 21 August 2026): https://www.acts.co.za/civil-aviation-act-2009/nr425_139_06_1_applicability . This is a public reproduction; verify the original Gazette and current consolidated regulations with SACAA/aviation counsel before legal reliance.
+- SACAA, Technical Guidance Material for Registration of Unlicensed Aerodromes, effective 22 January 2025: https://caasanwebsitestorage.blob.core.windows.net/airport-tgm/TGM%20for%20Registration%20of%20Unlicensed%20Aerodromes.pdf .
+- US GAO, GAO-26-107816, Electric Aircraft: FAA Is Evaluating Designs for Certification and Considering Long-Term Regulatory Approaches, 27 May 2026: https://files.gao.gov/reports/GAO-26-107816/index.html . This is a US regulatory/airport-infrastructure comparator, not South African law. GAO distinguishes runway-capable electric aircraft from vertical-lift designs; it also notes that the FAA had not issued a type certificate for a manned electric aircraft as of March 2026 and that the 47 US airports with charging identified in airport plans do not necessarily represent active operational charging stations.
+- EUROCONTROL Airport Collaborative Decision-Making: https://www.eurocontrol.int/concept/airport-collaborative-decision-making . The current page describes A-CDM at 35 European airports and its focus on airport/aircraft operators, ground handlers, ATC and Network Manager collaboration, particularly turnaround and pre-departure. A-CDM is a mature baseline to interoperate with, not a feature CEAN should claim to invent.
+- EUROCONTROL Specification for Airport Collaborative Decision Making, Edition 1.0, 30 January 2025: https://www.eurocontrol.int/publication/eurocontrol-specification-airport-collaborative-decision-making-cdm .
+- EUROCONTROL PRC Airport Operations Centres Factsheets, 2026 edition, 19 March 2026: https://www.eurocontrol.int/publication/prc-airport-operations-centres-apoc-factsheets . Its 32-airport APOC inventory is a different measure from the A-CDM implementation count; do not conflate the two.
+- IATA AIDX: https://www.iata.org/en/publications/info-data-exchange/ .
+- GTFS specifications: https://gtfs.org/documentation/overview/ and https://gtfs.org/getting-started/features/flexible-services/ .
+- AIXM: https://aixm.aero/ .
+- buildingSMART IFC: https://www.buildingsmart.org/standards/bsi-standards/industry-foundation-classes/ .
