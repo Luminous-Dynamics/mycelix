@@ -10,7 +10,7 @@ The validator emits READY_FOR_OWNER_REVIEW, BLOCKED or INDETERMINATE. Every outp
 
 Install the optional schema validation dependency with python3 -m pip install -r requirements-dev.txt, then run ./run_all.sh.
 
-The generated panel contains 27 synthetic cases and a public author-generated development oracle. Two positive controls mean only structurally complete for owner review. They are not W3 field-admitted observations.
+The generated panel contains 27 synthetic cases and a public author-generated development oracle. The combined local regression suite now has 29 tests, including temporal-cutoff and full-interval coverage controls. Two positive controls mean only structurally complete for owner review. They are not W3 field-admitted observations.
 
 ## Scope
 
@@ -18,6 +18,6 @@ Checks raw-series, expected-coverage-manifest and calibration-certificate SHA-25
 
 ## Service-obligation metrics
 
-The obligations directory provides a machine-readable crosswalk to the 2025 South African compulsory water-service standards, with explicit populations, denominators, missing-data rules and claim ceilings. src/obligation_metrics.py implements selected denominator-explicit metrics for household-month volume, leak response and burst isolation. It does not certify legal compliance or calculate pressure, availability or SANS 241 quality compliance.
+The obligations directory provides a 14-obligation machine-readable crosswalk to the 2025 South African compulsory water-service standards, with explicit populations, denominators, missing-data rules and claim ceilings. src/obligation_metrics.py implements selected denominator-explicit metrics for household-month volume, leak response and burst isolation. It does not certify legal compliance or calculate pressure, availability, SANS 241 quality compliance or the clause 16(8) aggregate KPI bands.
 
-See the [service-obligation profiles](../../docs/research/SA_SERVICE_OBLIGATION_PROFILES_v0.1.md) and [denominator protocol](../../docs/research/IPB_S15_OBLIGATION_METRIC_DENOMINATORS_v0.1.md).
+See the [CivBench Water Operations Benchmark](../../docs/research/CIVBENCH_WATER_OPERATIONAL_BENCHMARK_v0.1.md), the [service-obligation profiles](../../docs/research/SA_SERVICE_OBLIGATION_PROFILES_v0.1.md) and [denominator protocol](../../docs/research/IPB_S15_OBLIGATION_METRIC_DENOMINATORS_v0.1.md).
