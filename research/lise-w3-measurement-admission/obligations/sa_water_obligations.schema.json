@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous-dynamics:ipb-s15-sa-water-obligations-v0.3",
+  "title": "SA Water Service Obligations Benchmark Profile v0.3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "status",
+    "source",
+    "ruleset_version",
+    "principles",
+    "obligations"
+  ],
+  "properties": {
+    "profile_id": {
+      "const": "SA-WATER-SERVICE-OBLIGATIONS-2025-v0.3"
+    },
+    "status": {
+      "const": "research_crosswalk_not_legal_opinion"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "title",
+        "gazette",
+        "publication_date",
+        "url"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "gazette": {
+          "type": "string"
+        },
+        "publication_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "ruleset_version": {
+      "type": "string"
+    },
+    "principles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "obligation_id",
+          "clause",
+          "requirement",
+          "metric",
+          "population",
+          "denominator",
+          "numerator",
+          "missing_data_rule",
+          "required_evidence",
+          "claim_ceiling"
+        ],
+        "properties": {
+          "obligation_id": {
+            "type": "string"
+          },
+          "clause": {
+            "type": "string"
+          },
+          "requirement": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "population": {
+            "type": "string"
+          },
+          "denominator": {
+            "type": "string"
+          },
+          "numerator": {
+            "type": "string"
+          },
+          "missing_data_rule": {
+            "type": "string"
+          },
+          "required_evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "claim_ceiling": {
+            "type": "string"
+          },
+          "threshold": {
+            "type": "object"
+          },
+          "time_limit": {
+            "type": "object"
+          },
+          "measurement_contract": {
+            "type": "object",
+            "required": [
+              "metric_code",
+              "unit",
+              "allowed_scope_levels"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "metric_code": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "allowed_scope_levels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evaluator_key": {
+                "enum": [
+                  "minimum_threshold",
+                  "elapsed_target"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

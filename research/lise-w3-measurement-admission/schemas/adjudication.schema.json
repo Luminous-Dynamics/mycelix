@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous-dynamics:ipb-s15-w3-adjudication-v0.3",
+  "title": "S15 W3 Structural Admission Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "structural_disposition",
+    "w3_admitted",
+    "claim_ceiling",
+    "blockers",
+    "uncertainties",
+    "warnings",
+    "obligation_resolution"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string"
+    },
+    "structural_disposition": {
+      "enum": [
+        "READY_FOR_OWNER_REVIEW",
+        "BLOCKED",
+        "INDETERMINATE"
+      ]
+    },
+    "w3_admitted": {
+      "const": false
+    },
+    "claim_ceiling": {
+      "const": "STRUCTURAL_PACKAGE_COMPLETENESS_ONLY"
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "uncertainties": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "obligation_resolution": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "status",
+        "evaluation_status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "RESOLVED",
+            "BLOCKED"
+          ]
+        },
+        "evaluation_status": {
+          "enum": [
+            "SUPPORTED_NOT_EVALUATED",
+            "UNSUPPORTED",
+            "NOT_EVALUATED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
