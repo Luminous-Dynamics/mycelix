@@ -15,6 +15,8 @@
 //! - Structured error handling with descriptive messages
 
 mod benchmarks;
+pub mod attempt_receipt;
+pub mod capability_assurance;
 pub mod contracts;
 pub mod crypto;
 pub mod errors;

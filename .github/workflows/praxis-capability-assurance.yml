@@ -1,0 +1,58 @@
+name: Praxis Capability Assurance Contracts
+
+on:
+  pull_request:
+    paths:
+      - "mycelix-workspace/mycelix-praxis/docs/capability-assurance/**"
+      - "mycelix-workspace/mycelix-praxis/schemas/capability-assurance/**"
+      - "mycelix-workspace/mycelix-praxis/examples/capability-assurance/**"
+      - "mycelix-workspace/mycelix-praxis/scripts/validate_capability_assurance.py"
+      - "mycelix-workspace/mycelix-praxis/scripts/requirements-capability-assurance.txt"
+      - "mycelix-workspace/mycelix-praxis/Cargo.toml"
+      - "mycelix-workspace/mycelix-praxis/crates/praxis-core/**"
+      - ".github/workflows/praxis-capability-assurance.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mycelix-workspace/mycelix-praxis/docs/capability-assurance/**"
+      - "mycelix-workspace/mycelix-praxis/schemas/capability-assurance/**"
+      - "mycelix-workspace/mycelix-praxis/examples/capability-assurance/**"
+      - "mycelix-workspace/mycelix-praxis/scripts/validate_capability_assurance.py"
+      - "mycelix-workspace/mycelix-praxis/scripts/requirements-capability-assurance.txt"
+      - "mycelix-workspace/mycelix-praxis/Cargo.toml"
+      - "mycelix-workspace/mycelix-praxis/crates/praxis-core/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-contracts:
+    name: validate-capability-assurance-contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned schema validator
+        run: python -m pip install --disable-pip-version-check -r mycelix-workspace/mycelix-praxis/scripts/requirements-capability-assurance.txt
+      - name: Validate schemas, fixtures and negative controls
+        run: python mycelix-workspace/mycelix-praxis/scripts/validate_capability_assurance.py
+      - name: Set up Rust stable with rustfmt
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Check capability assurance Rust formatting
+        run: |
+          rustfmt --edition 2024 --check mycelix-workspace/mycelix-praxis/crates/praxis-core/src/capability_assurance.rs
+          rustfmt --edition 2024 --check mycelix-workspace/mycelix-praxis/crates/praxis-core/src/attempt_receipt.rs
+          rustfmt --edition 2024 --check mycelix-workspace/mycelix-praxis/crates/praxis-core/src/bin/attempt_receipt_verify.rs
+      - name: Run independent receipt verifier CLI tests
+        run: cargo test --manifest-path mycelix-workspace/mycelix-praxis/Cargo.toml -p praxis-core --bin praxis-attempt-receipt-verify -- --nocapture
+      - name: Run native attempt receipt verification tests
+        run: cargo test --manifest-path mycelix-workspace/mycelix-praxis/Cargo.toml -p praxis-core attempt_receipt::tests -- --nocapture
+      - name: Run native capability assurance tests
+        run: cargo test --manifest-path mycelix-workspace/mycelix-praxis/Cargo.toml -p praxis-core capability_assurance::tests -- --nocapture

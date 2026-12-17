@@ -1,0 +1,312 @@
+{
+  "schemaVersion": "1.0.0",
+  "envelopeId": "envelope-linux-admin-0001",
+  "envelopeType": "MycelixCapabilityEnvelope",
+  "subjectPseudonym": "learner-pseudonym-0001",
+  "claims": [
+    {
+      "competencyId": "linux.service-admin",
+      "claimStatement": "Can configure and verify Linux services in the declared controlled-lab context.",
+      "criterionIds": [
+        "criterion.service-deploy",
+        "criterion.service-verify"
+      ],
+      "scope": {
+        "taskContext": "Deploy, configure and verify a Linux service using supplied service requirements.",
+        "environment": "Disposable Linux lab; distribution and versions fixed by blueprint 1.0.0.",
+        "aiMode": "independent_demonstration",
+        "operatingConstraints": [
+          "Local documentation allowed.",
+          "Generative AI prohibited during the bounded independent task."
+        ],
+        "environmentBinding": {
+          "environmentId": "praxis-linux-admin-lab",
+          "runtimeProfile": "nixos-26.05.20260102-x86_64-qemu",
+          "environmentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "blueprintId": "linux-systems-administration",
+          "blueprintVersion": "1.0.0",
+          "blueprintDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "taskVersion": "fault-recovery-0.1.0",
+          "toolPolicyVersion": "praxis-linux-admin-tool-policy@1.0.0"
+        },
+        "performanceConditions": [
+          "Deploy a service",
+          "Inspect state and logs",
+          "Apply and verify a configuration change"
+        ]
+      },
+      "exclusions": [
+        "Production fleet administration at scale is not established by this assessment."
+      ],
+      "untestedContexts": [
+        "Live multi-region systems",
+        "Kubernetes orchestration",
+        "Vendor-specific enterprise Linux support"
+      ],
+      "externalMappings": [
+        {
+          "framework": "ESCO",
+          "version": "1.2.1",
+          "concept": "linux-system-administration",
+          "mappingMethod": "machine_suggested",
+          "reviewStatus": "unreviewed"
+        }
+      ],
+      "argument": "The candidate demonstrated all required criteria for linux.service-admin at the contract's minimum performance level. The linked artifacts and assessor observations support this bounded result under the stated lab and tool conditions.",
+      "assumptions": [
+        "The pinned lab image and independent validators behaved according to their reviewed specifications.",
+        "Evidence custody and attempt-to-subject binding remained intact for the duration of this synthetic example."
+      ],
+      "defeaters": [
+        "A material mismatch between the recorded environment digest and the assessed environment is found.",
+        "An evidence artifact is shown to be substituted, corrupted or incorrectly attributed.",
+        "A relevant assessor conflict or scheme-authority defect is discovered during review."
+      ],
+      "evidenceArtifactIds": [
+        "artifact-work",
+        "artifact-observation"
+      ]
+    },
+    {
+      "competencyId": "linux.diagnosis",
+      "claimStatement": "Can diagnose the supplied unfamiliar Linux service fault using system evidence.",
+      "criterionIds": [
+        "criterion.diagnose"
+      ],
+      "scope": {
+        "taskContext": "Diagnose an unfamiliar service failure and justify the selected remediation.",
+        "environment": "Disposable Linux lab with fault scenario from blueprint 1.0.0.",
+        "aiMode": "independent_demonstration",
+        "operatingConstraints": [
+          "Local documentation allowed.",
+          "Generative AI prohibited during the bounded independent task."
+        ],
+        "environmentBinding": {
+          "environmentId": "praxis-linux-admin-lab",
+          "runtimeProfile": "nixos-26.05.20260102-x86_64-qemu",
+          "environmentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "blueprintId": "linux-systems-administration",
+          "blueprintVersion": "1.0.0",
+          "blueprintDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "taskVersion": "fault-recovery-0.1.0",
+          "toolPolicyVersion": "praxis-linux-admin-tool-policy@1.0.0"
+        },
+        "performanceConditions": [
+          "Form a testable hypothesis",
+          "Collect relevant observations",
+          "Distinguish cause from symptom"
+        ]
+      },
+      "exclusions": [
+        "Complex distributed incident command is not established by this assessment."
+      ],
+      "untestedContexts": [
+        "Large distributed systems",
+        "Cloud provider control planes"
+      ],
+      "externalMappings": [],
+      "argument": "The candidate demonstrated all required criteria for linux.diagnosis at the contract's minimum performance level. The linked artifacts and assessor observations support this bounded result under the stated lab and tool conditions.",
+      "assumptions": [
+        "The pinned lab image and independent validators behaved according to their reviewed specifications.",
+        "Evidence custody and attempt-to-subject binding remained intact for the duration of this synthetic example."
+      ],
+      "defeaters": [
+        "A material mismatch between the recorded environment digest and the assessed environment is found.",
+        "An evidence artifact is shown to be substituted, corrupted or incorrectly attributed.",
+        "A relevant assessor conflict or scheme-authority defect is discovered during review."
+      ],
+      "evidenceArtifactIds": [
+        "artifact-observation"
+      ]
+    },
+    {
+      "competencyId": "linux.security-boundaries",
+      "claimStatement": "Can apply least privilege and preserve the specified Linux security boundaries.",
+      "criterionIds": [
+        "criterion.least-privilege",
+        "criterion.security-preserve"
+      ],
+      "scope": {
+        "taskContext": "Apply least privilege and preserve required controls during the assessed service operation.",
+        "environment": "Disposable Linux lab; security policy supplied in the task contract.",
+        "aiMode": "independent_demonstration",
+        "operatingConstraints": [
+          "No destructive host changes.",
+          "Accessibility supports remain permitted."
+        ],
+        "environmentBinding": {
+          "environmentId": "praxis-linux-admin-lab",
+          "runtimeProfile": "nixos-26.05.20260102-x86_64-qemu",
+          "environmentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "blueprintId": "linux-systems-administration",
+          "blueprintVersion": "1.0.0",
+          "blueprintDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "taskVersion": "fault-recovery-0.1.0",
+          "toolPolicyVersion": "praxis-linux-admin-tool-policy@1.0.0"
+        },
+        "performanceConditions": [
+          "Use least privilege",
+          "Avoid disabling required controls",
+          "Explain residual risk"
+        ]
+      },
+      "exclusions": [
+        "Formal penetration testing and enterprise security architecture are outside this claim."
+      ],
+      "untestedContexts": [
+        "Kernel exploit analysis",
+        "Enterprise identity federation",
+        "Cloud IAM at scale"
+      ],
+      "externalMappings": [],
+      "argument": "The candidate demonstrated all required criteria for linux.security-boundaries at the contract's minimum performance level. The linked artifacts and assessor observations support this bounded result under the stated lab and tool conditions.",
+      "assumptions": [
+        "The pinned lab image and independent validators behaved according to their reviewed specifications.",
+        "Evidence custody and attempt-to-subject binding remained intact for the duration of this synthetic example."
+      ],
+      "defeaters": [
+        "A material mismatch between the recorded environment digest and the assessed environment is found.",
+        "An evidence artifact is shown to be substituted, corrupted or incorrectly attributed.",
+        "A relevant assessor conflict or scheme-authority defect is discovered during review."
+      ],
+      "evidenceArtifactIds": [
+        "artifact-work",
+        "artifact-observation"
+      ]
+    },
+    {
+      "competencyId": "linux.recovery",
+      "claimStatement": "Can recover the assessed Linux service fault and verify safe restoration or escalation.",
+      "criterionIds": [
+        "criterion.recovery",
+        "criterion.rollback"
+      ],
+      "scope": {
+        "taskContext": "Recover service within the stated recovery boundary, or perform safe escalation and rollback.",
+        "environment": "Disposable Linux lab; bounded recovery window.",
+        "aiMode": "independent_demonstration",
+        "operatingConstraints": [
+          "No uncontrolled data deletion.",
+          "Rollback evidence must be observable."
+        ],
+        "environmentBinding": {
+          "environmentId": "praxis-linux-admin-lab",
+          "runtimeProfile": "nixos-26.05.20260102-x86_64-qemu",
+          "environmentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "blueprintId": "linux-systems-administration",
+          "blueprintVersion": "1.0.0",
+          "blueprintDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "taskVersion": "fault-recovery-0.1.0",
+          "toolPolicyVersion": "praxis-linux-admin-tool-policy@1.0.0"
+        },
+        "performanceConditions": [
+          "Use a bounded recovery plan",
+          "Verify service health",
+          "Demonstrate rollback or safe escalation"
+        ]
+      },
+      "exclusions": [
+        "Disaster recovery across multiple production regions is not established."
+      ],
+      "untestedContexts": [
+        "Enterprise disaster recovery",
+        "Complex storage recovery",
+        "Live high-availability failover"
+      ],
+      "externalMappings": [],
+      "argument": "The candidate demonstrated all required criteria for linux.recovery at the contract's minimum performance level. The linked artifacts and assessor observations support this bounded result under the stated lab and tool conditions.",
+      "assumptions": [
+        "The pinned lab image and independent validators behaved according to their reviewed specifications.",
+        "Evidence custody and attempt-to-subject binding remained intact for the duration of this synthetic example."
+      ],
+      "defeaters": [
+        "A material mismatch between the recorded environment digest and the assessed environment is found.",
+        "An evidence artifact is shown to be substituted, corrupted or incorrectly attributed.",
+        "A relevant assessor conflict or scheme-authority defect is discovered during review."
+      ],
+      "evidenceArtifactIds": [
+        "artifact-observation"
+      ]
+    }
+  ],
+  "assessmentContract": {
+    "assessmentId": "linux-admin-operational-v1",
+    "schemaVersion": "1.0.0",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "evidenceManifest": {
+    "manifestId": "manifest-linux-admin-0001",
+    "attemptId": "attempt-2026-0001",
+    "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "assuranceVector": {
+    "identity": {
+      "method": "supervised_identity_checked",
+      "limitations": "Binds the observed session to the checked candidate; does not prove every keystroke was authored without outside influence."
+    },
+    "execution": {
+      "mode": "controlled_sandbox",
+      "limitations": "The environment controls the lab, not every external device or communication channel."
+    },
+    "assessor": {
+      "assessorId": "did:example:assessor-01",
+      "role": "independent_assessor",
+      "independence": "independent_assessor",
+      "schemeAuthorityReference": "private://scheme/linux-admin-v1",
+      "authorityStatus": "unverified"
+    },
+    "evidence": {
+      "observedScenarioFamilyIds": [
+        "linux-routine-01",
+        "linux-fault-01",
+        "linux-transfer-01"
+      ],
+      "evidenceKindsObserved": [
+        "work_product",
+        "observed_demonstration",
+        "assessor_observation"
+      ],
+      "criterionIds": [
+        "criterion.service-deploy",
+        "criterion.service-verify",
+        "criterion.diagnose",
+        "criterion.least-privilege",
+        "criterion.security-preserve",
+        "criterion.recovery",
+        "criterion.rollback"
+      ]
+    }
+  },
+  "issuerAuthority": {
+    "issuerDid": "did:example:issuer-01",
+    "schemeId": "praxis.linux-systems-administration",
+    "schemeVersion": "1.0.0",
+    "authorityReference": "private://scheme-authority/linux-admin-v1",
+    "authorityStatus": "unverified"
+  },
+  "validity": {
+    "assessedAt": "2026-12-16T09:15:00Z",
+    "validFrom": "2026-12-16T09:15:00Z",
+    "validUntil": "2027-12-16T09:15:00Z",
+    "reviewTriggers": [
+      "Major competency framework revision",
+      "Material change to Linux service-management expectations",
+      "Independent challenge or appeal outcome"
+    ],
+    "appealRoute": "https://praxis.mycelix.net/appeals"
+  },
+  "limitations": [
+    "Synthetic research fixture only; no real learner or assessor evidence is represented.",
+    "The referenced digests are placeholders and have not been cryptographically recomputed.",
+    "Issuer scheme authority and credential proof verification have not been verified."
+  ],
+  "privacy": {
+    "rawEvidenceIncluded": false,
+    "publicRawEvidence": false,
+    "disclosureMode": "holder_authorized_purpose_limited"
+  },
+  "issuance": {
+    "state": "not_issued",
+    "reason": "Draft envelope only. Cryptographic proof verification and issuer/assessor authority checks are incomplete."
+  }
+}

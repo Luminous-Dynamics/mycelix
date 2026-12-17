@@ -1,0 +1,182 @@
+{
+  "schemaVersion": "1.0.0",
+  "receiptStatus": "sealed",
+  "attemptId": "schema-only-example-0001",
+  "attemptNonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "environment": {
+    "environmentId": "praxis-linux-admin-lab",
+    "runtimeProfile": "nixos-26.05.20260102-x86_64-qemu",
+    "environmentDigestSha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "blueprintId": "linux-systems-administration",
+    "blueprintVersion": "1.0.0",
+    "blueprintDigestSha256": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "taskVersion": "fault-recovery-0.1.0",
+    "toolPolicyVersion": "praxis-linux-admin-tool-policy@1.0.0"
+  },
+  "launchPolicy": {
+    "requireNoNetworkDevices": true,
+    "requireNoForwardedPorts": true,
+    "requireNoSharedFolderDevices": true,
+    "requireNoGuestAgent": true,
+    "requireEphemeralRoot": true,
+    "requireReadOnlyStoreImage": true,
+    "prohibitHostNixStoreMount": true
+  },
+  "hostLaunch": {
+    "qemuBinary": "/nix/store/example-qemu/bin/qemu-system-x86_64",
+    "qemuVersion": "QEMU emulator version 10.0",
+    "normalizedLaunchArgsDigestSha256": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "machineType": "pc",
+    "vcpuCount": 2,
+    "memoryMib": 2048,
+    "networkDevices": [],
+    "forwardedPorts": [],
+    "sharedFolderDevices": [],
+    "guestAgentEnabled": false,
+    "rootEphemeral": true,
+    "readOnlyStoreImage": true,
+    "hostNixStoreMounted": false
+  },
+  "artifacts": [
+    {
+      "artifactId": "host-launch",
+      "producerDomain": "host",
+      "captureMethod": "qmp_query",
+      "schemaVersion": "1.0.0",
+      "attemptNonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "contentDigestSha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "artifactId": "guest-observation",
+      "producerDomain": "guest",
+      "captureMethod": "guest_validator",
+      "schemaVersion": "1.0.0",
+      "attemptNonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "contentDigestSha256": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "artifactId": "candidate-work",
+      "producerDomain": "candidate",
+      "captureMethod": "candidate_submission",
+      "schemaVersion": "1.0.0",
+      "attemptNonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "contentDigestSha256": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    {
+      "artifactId": "assessor-record",
+      "producerDomain": "assessor",
+      "captureMethod": "human_assessor_record",
+      "schemaVersion": "1.0.0",
+      "attemptNonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "contentDigestSha256": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+  ],
+  "events": [
+    {
+      "payload": {
+        "sequence": 1,
+        "state": "prepared",
+        "producerDomain": "host",
+        "attemptNonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "timestampUtc": "2026-12-16T10:00:01Z",
+        "hostMonotonicNs": 1000,
+        "artifactIds": []
+      },
+      "eventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "payload": {
+        "sequence": 2,
+        "state": "reset_verified",
+        "producerDomain": "host",
+        "attemptNonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "timestampUtc": "2026-12-16T10:00:02Z",
+        "hostMonotonicNs": 2000,
+        "previousEventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "artifactIds": []
+      },
+      "eventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "payload": {
+        "sequence": 3,
+        "state": "launched",
+        "producerDomain": "host",
+        "attemptNonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "timestampUtc": "2026-12-16T10:00:03Z",
+        "hostMonotonicNs": 3000,
+        "previousEventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "artifactIds": [
+          "host-launch"
+        ]
+      },
+      "eventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "payload": {
+        "sequence": 4,
+        "state": "candidate_active",
+        "producerDomain": "host",
+        "attemptNonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "timestampUtc": "2026-12-16T10:00:04Z",
+        "hostMonotonicNs": 4000,
+        "previousEventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "artifactIds": []
+      },
+      "eventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "payload": {
+        "sequence": 5,
+        "state": "candidate_closed",
+        "producerDomain": "host",
+        "attemptNonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "timestampUtc": "2026-12-16T10:00:05Z",
+        "hostMonotonicNs": 5000,
+        "previousEventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "artifactIds": [
+          "candidate-work"
+        ]
+      },
+      "eventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "payload": {
+        "sequence": 6,
+        "state": "observed",
+        "producerDomain": "host",
+        "attemptNonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "timestampUtc": "2026-12-16T10:00:06Z",
+        "hostMonotonicNs": 6000,
+        "previousEventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "artifactIds": [
+          "guest-observation"
+        ]
+      },
+      "eventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "payload": {
+        "sequence": 7,
+        "state": "sealed",
+        "producerDomain": "host",
+        "attemptNonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "timestampUtc": "2026-12-16T10:00:07Z",
+        "hostMonotonicNs": 7000,
+        "previousEventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "artifactIds": [
+          "host-launch",
+          "guest-observation",
+          "candidate-work",
+          "assessor-record"
+        ]
+      },
+      "eventDigestSha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  ],
+  "supervisorSignature": {
+    "keyId": "fixture-only-not-trusted",
+    "algorithm": "ed25519",
+    "valueBase64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+  }
+}

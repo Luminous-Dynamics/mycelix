@@ -1,0 +1,22 @@
+{
+  "policyId": "praxis-linux-admin-tool-policy",
+  "version": "1.0.0",
+  "environment": "offline-disposable-nixos-vm",
+  "candidateTools": {
+    "shell": "allowed",
+    "systemdInspectionAndManagement": "allowed",
+    "localReferenceMaterial": "allowed",
+    "editor": "allowed",
+    "loopbackHttpClient": "allowed",
+    "externalNetwork": "prohibited"
+  },
+  "generativeAi": "governed-by-assessment-contract",
+  "assistiveTechnology": "permitted-subject-to-candidate-accommodation",
+  "telemetry": {
+    "keystrokeCapture": false,
+    "screenRecording": false,
+    "biometricCapture": false,
+    "processAndServiceState": "assessor-verified-only"
+  },
+  "disclosure": "Candidate-visible tools and constraints are disclosed before the attempt. Infrastructure and accessibility failures invalidate or reschedule an attempt rather than count against the candidate."
+}

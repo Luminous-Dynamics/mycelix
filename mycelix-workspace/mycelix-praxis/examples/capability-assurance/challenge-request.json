@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "requestId": "challenge-request-0001",
+  "credentialId": "credential-linux-admin-0001",
+  "requester": {
+    "id": "did:example:employer-01",
+    "type": "employer",
+    "authorityReference": "private://verifier-authority/employer-01"
+  },
+  "purpose": "role_requirement",
+  "competencyIds": [
+    "linux.diagnosis",
+    "linux.recovery"
+  ],
+  "holderAuthorization": {
+    "status": "approved",
+    "authorizedAt": "2026-12-16T10:00:00Z",
+    "authorizationArtifactId": "private://holder-consent/challenge-0001",
+    "requestedAt": "2026-12-16T09:55:00Z"
+  },
+  "limits": {
+    "maximumAttempts": 1,
+    "timeCapMinutes": 60,
+    "costBearer": "requester",
+    "expiresAt": "2027-01-16T10:00:00Z"
+  },
+  "disclosure": {
+    "fields": [
+      "challenge_result",
+      "criterion_outcomes",
+      "assessor_attestation"
+    ],
+    "rawEvidenceIncluded": false
+  },
+  "safeguards": {
+    "noAutomaticRevocation": true,
+    "failureIsSeparateResult": true,
+    "declineAllowed": true,
+    "appealAvailable": true
+  }
+}

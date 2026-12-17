@@ -1,0 +1,74 @@
+name: Praxis Linux Administration Pilot Lab
+
+on:
+  pull_request:
+    paths:
+      - "mycelix-workspace/mycelix-praxis/pilot-labs/linux-admin/**"
+      - ".github/workflows/praxis-linux-admin-lab.yml"
+  push:
+    paths:
+      - "mycelix-workspace/mycelix-praxis/pilot-labs/linux-admin/**"
+      - ".github/workflows/praxis-linux-admin-lab.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-linux-admin-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mycelix-workspace/mycelix-praxis/pilot-labs/linux-admin
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix with flakes
+        uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          enable_kvm: false
+
+      - name: Validate Python lab tooling and task syntax
+        run: python3 -m py_compile health-service.py scripts/emit_environment_binding.py scripts/test_emit_environment_binding.py scripts/production_vm_smoke.py scripts/test_production_vm.py
+
+      - name: Test deterministic environment binding normalizer
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+
+      - name: Validate shell checker syntax
+        run: bash -n scripts/check-isolation.sh
+
+      - name: Evaluate pinned NixOS flake
+        run: nix flake check --no-build --show-trace
+
+      - name: Assert effective VM isolation options
+        run: bash scripts/check-isolation.sh
+
+      - name: Build disposable Linux administration VM
+        run: nix build .#linux-admin-vm --no-link --print-build-logs
+
+      - name: Boot guest and verify fault diagnosis, repair and runtime controls
+        run: nix build .#checks.x86_64-linux.linux-admin-runtime --no-link --print-build-logs
+
+      - name: Boot production VM and inspect host-visible QEMU topology
+        run: python3 scripts/production_vm_smoke.py --timeout-seconds 420 > "$RUNNER_TEMP/praxis-linux-admin-production-vm-smoke.json"
+
+      - name: Upload production VM host-observation smoke receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: praxis-linux-admin-production-vm-smoke
+          path: ${{ runner.temp }}/praxis-linux-admin-production-vm-smoke.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Emit environment binding from the actual Nix closure
+        run: python3 scripts/emit_environment_binding.py > "$RUNNER_TEMP/praxis-linux-admin-environment-binding.json"
+
+      - name: Upload environment binding receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: praxis-linux-admin-environment-binding
+          path: ${{ runner.temp }}/praxis-linux-admin-environment-binding.json
+          if-no-files-found: error
+          retention-days: 14

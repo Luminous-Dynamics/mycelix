@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.org/schemas/capability-assurance/evidence-manifest.v1.schema.json",
+  "title": "Praxis Capability Evidence Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "manifestId",
+    "assessmentContractDigest",
+    "environment",
+    "attemptId",
+    "subjectPseudonym",
+    "artifacts",
+    "criterionResults",
+    "assessor",
+    "decision",
+    "integrity",
+    "privacy",
+    "identityAssurance",
+    "executionControl",
+    "observedScenarioFamilyIds",
+    "evidenceKindsObserved"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "manifestId": {
+      "type": "string",
+      "minLength": 3
+    },
+    "assessmentContractDigest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "attemptId": {
+      "type": "string",
+      "minLength": 3
+    },
+    "subjectPseudonym": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "digest",
+          "storageScope",
+          "capturedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "work_product",
+              "observed_demonstration",
+              "candidate_explanation",
+              "test_result",
+              "assessor_observation",
+              "environment_record",
+              "authorization_record"
+            ]
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "storageScope": {
+            "enum": [
+              "learner_private",
+              "issuer_restricted",
+              "independent_custodian"
+            ]
+          },
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "criterionResults": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "competencyId",
+          "outcome",
+          "critical",
+          "criticalGatePassed",
+          "evidenceArtifactIds",
+          "criterionId",
+          "performanceLevel"
+        ],
+        "properties": {
+          "competencyId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "enum": [
+              "demonstrated",
+              "partially_demonstrated",
+              "not_demonstrated",
+              "insufficient_evidence",
+              "invalidated"
+            ]
+          },
+          "critical": {
+            "type": "boolean"
+          },
+          "criticalGatePassed": {
+            "type": "boolean"
+          },
+          "evidenceArtifactIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "assessorRationale": {
+            "type": "string"
+          },
+          "criterionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "performanceLevel": {
+            "enum": [
+              "not_observed",
+              "below_standard",
+              "meets_standard",
+              "exceeds_standard"
+            ]
+          }
+        }
+      }
+    },
+    "assessor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assessorId",
+        "role",
+        "independence",
+        "attestationArtifactId",
+        "schemeAuthorityReference"
+      ],
+      "properties": {
+        "assessorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "instructor",
+            "independent_assessor",
+            "external_assessor",
+            "two_stage_panel"
+          ]
+        },
+        "independence": {
+          "enum": [
+            "same_instructor_with_review",
+            "independent_assessor",
+            "independent_two_stage"
+          ]
+        },
+        "attestationArtifactId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schemeAuthorityReference": {
+          "type": "string"
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "issuedAsCapabilityClaim",
+        "humanReviewCompleted"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "demonstrated",
+            "partially_demonstrated",
+            "not_demonstrated",
+            "insufficient_evidence",
+            "invalidated"
+          ]
+        },
+        "issuedAsCapabilityClaim": {
+          "type": "boolean"
+        },
+        "humanReviewCompleted": {
+          "type": "boolean"
+        },
+        "appealReference": {
+          "type": "string"
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digestAlgorithm",
+        "canonicalization",
+        "manifestDigest"
+      ],
+      "properties": {
+        "digestAlgorithm": {
+          "const": "sha-256"
+        },
+        "canonicalization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manifestDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "signatureReference": {
+          "type": "string"
+        },
+        "securingMechanism": {
+          "type": "string"
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "publicRawEvidence",
+        "biometricEvidenceStored",
+        "disclosureMode"
+      ],
+      "properties": {
+        "publicRawEvidence": {
+          "const": false
+        },
+        "biometricEvidenceStored": {
+          "const": false
+        },
+        "disclosureMode": {
+          "const": "purpose_limited_and_learner_authorized"
+        }
+      }
+    },
+    "identityAssurance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "limitations"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "none",
+            "account_bound",
+            "identity_checked",
+            "supervised_identity_checked"
+          ]
+        },
+        "limitations": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceReference": {
+          "type": "string"
+        }
+      }
+    },
+    "executionControl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "limitations"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "take_home",
+            "controlled_sandbox",
+            "supervised_remote",
+            "in_person",
+            "live_workplace"
+          ]
+        },
+        "limitations": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "observedScenarioFamilyIds": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "evidenceKindsObserved": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "work_product",
+          "observed_demonstration",
+          "candidate_explanation",
+          "test_result",
+          "assessor_observation",
+          "environment_record",
+          "authorization_record"
+        ]
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environmentId",
+        "runtimeProfile",
+        "environmentDigest",
+        "blueprintId",
+        "blueprintVersion",
+        "blueprintDigest",
+        "taskVersion",
+        "toolPolicyVersion"
+      ],
+      "properties": {
+        "environmentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtimeProfile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environmentDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "blueprintId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blueprintVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blueprintDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "taskVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolPolicyVersion": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
