@@ -323,7 +323,15 @@ def evaluate_jmp_w3_w4_household_accessibility(
 
     result["future_interviews_ignored"] = future_interviews_ignored
     result["matched_household_count"] = len(response_by_id)
-    result["missing_response_household_ids"] = sorted(set(frame_by_id) - set(response_by_id))
+    response_expected_household_ids = {
+        household_id
+        for household_id, household in frame_by_id.items()
+        if source_paths[f"{household['availability_source_question']}:{household['availability_source_code']}"]["flow"]
+        not in {"SKIP_W3_W4_TO_W5", "ROUTE_TO_W2_SECONDARY_SOURCE"}
+    }
+    result["missing_response_household_ids"] = sorted(
+        response_expected_household_ids - set(response_by_id)
+    )
     result["unexpected_response_household_ids"] = sorted(set(result["unexpected_response_household_ids"]))
     result["duplicate_response_household_ids"] = sorted(set(result["duplicate_response_household_ids"]))
     if result["input_errors"] or result["invalid_record_refs"] or result["unexpected_response_household_ids"] or result["duplicate_response_household_ids"]:
