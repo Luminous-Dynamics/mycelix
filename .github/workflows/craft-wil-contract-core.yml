@@ -8,6 +8,7 @@ on:
       - 'mycelix-workspace/mycelix-craft/Cargo.toml'
       - 'mycelix-workspace/mycelix-craft/crates/wil-contract-core/**'
       - 'mycelix-workspace/mycelix-craft/contracts/craft_wil_offer_contract_v1.*'
+      - 'mycelix-workspace/mycelix-craft/scripts/validate_wil_contract_fixture.py'
       - 'mycelix-workspace/mycelix-craft/docs/WIL-OFFER-AGREEMENT-CONTRACT-V1.md'
       - '.github/workflows/craft-wil-contract-core.yml'
   push:

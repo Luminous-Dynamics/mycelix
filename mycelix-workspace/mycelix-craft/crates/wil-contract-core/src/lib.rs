@@ -496,7 +496,7 @@ pub fn evaluate_case(case: &ContractCase) -> Evaluation {
         Disposition::Deduplicated
     } else if committed_total == 0 && qualified_total > 0 {
         if case.offer.as_ref().is_some_and(|offer| {
-            matches!(offer.state, OfferState::Submitted | OfferState::Draft)
+            offer.state == OfferState::Submitted || offer.state == OfferState::Draft
         }) {
             Disposition::ExpressionOnly
         } else {

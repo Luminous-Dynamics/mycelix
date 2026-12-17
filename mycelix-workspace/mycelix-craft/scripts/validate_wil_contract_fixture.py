@@ -132,6 +132,22 @@ def semantic_checks(fixture: dict[str, Any]) -> None:
             and commitment["period"]["end_date"] >= case["as_of"]
         ]
 
+        if case_id == "CW-17" and (
+            offer["support"]["payment_status"] != "paid"
+            or disposition != "hold_support"
+        ):
+            fail("CW-17: pending required payment must block the offer")
+        if case_id == "CW-18" and matching_active:
+            fail("CW-18: stale offer revision must not authorize capacity")
+        if case_id == "CW-19":
+            replay = duplicate_commitments.get("commit-CW-19-0", [])
+            if len(replay) != 2 or replay[0] != replay[1]:
+                fail("CW-19: idempotent replay must duplicate identical commitment bytes")
+            if expected["committed_slots"] != 6:
+                fail("CW-19: identical commitment replay inflated capacity")
+        if case_id == "CW-20":
+            if not conflicting_ids or disposition != "indeterminate":
+                fail("CW-20: conflicting commitment-ID reuse must remain indeterminate")
         if disposition == "qualified_uncommitted" and matching_active:
             fail(f"{case_id}: qualified-uncommitted case has a matching active commitment")
         if expected["committed_slots"] not in (None, 0) and not matching_active:

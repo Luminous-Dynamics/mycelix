@@ -180,7 +180,7 @@ Report p50/p95 validation, projection and query latency only after a named-hardw
 
 The current Identity VC and revocation primitives can verify issuer signatures, expiry and credential status, but do not yet establish the complete employer-organization / member / role / action / scope relationship required for WIL commitments. Mycelix DeSci has a signed receipt-time authority pattern that is a useful reference, not a generic employer authorization service.
 
-The required organization-scoped authority work is tracked in [IDENTITY-ORG-AUTH-001 #7042](https://github.com/Luminous-Dynamics/mycelix/issues/7042). Craft must not treat an `issuer_type: Organization` label, a personal DID, guild rank, reputation or an unverified caller-supplied status as employer authority. Live zome integration remains blocked on an independently verifiable, source-owned organization grant.
+The required organization-scoped authority work is tracked in [IDENTITY-ORG-AUTH-001 #7042](https://github.com/Luminous-Dynamics/mycelix/issues/7042); the versioned Holochain adapter and private agreement migration are tracked in [CRAFT-WIL-ZOME-V1-001 #7043](https://github.com/Luminous-Dynamics/mycelix/issues/7043). Craft must not treat an `issuer_type: Organization` label, a personal DID, guild rank, reputation or an unverified caller-supplied status as employer authority. Live zome integration remains blocked on an independently verifiable, source-owned organization grant.
 
 ## 11. References
 
@@ -189,7 +189,10 @@ The required organization-scoped authority work is tracked in [IDENTITY-ORG-AUTH
 - [CRAFT-BENCH-001 #6693](https://github.com/Luminous-Dynamics/mycelix/issues/6693)
 - [CRAFT-CAPABILITY-COMMONS-001 #6715](https://github.com/Luminous-Dynamics/mycelix/issues/6715)
 - [W3C Verifiable Credentials Data Model 2.0 Recommendation](https://www.w3.org/TR/vc-data-model/)
-- [W3C Verifiable Credentials Data Model 2.1 Working Draft (13 Dec 2026)](https://www.w3.org/TR/2026/WD-vc-data-model-2.1-20261213/)
+- [W3C Verifiable Credentials Data Model 2.1 Working Draft (13 Dec 2026)](https://www.w3.org/standards/history/vc-data-model-2.1/)
+- [W3C Recognized Entities 1.0 Working Draft (9 Dec 2026)](https://www.w3.org/TR/2026/WD-vc-recognized-entities-1.0-20261209/) — candidate interoperability vocabulary for recognized persons/organizations and actions; it is a draft, not a complete organization-membership or employer-authority solution.
+- [W3C Verifiable Credential Data Integrity 1.1 Editor's Draft (16 Dec 2026)](https://w3c.github.io/vc-data-integrity/) — monitor for current cryptographic proof interoperability; do not treat the Editor's Draft as normative.
+- [ILO Recommendation No. 208 on Quality Apprenticeships](https://normlex.ilo.org/dyn/nrmlx_en/f?p=NORMLEXPUB:12100:0::NO::P12100_ILO_CODE:R208)
 - [1EdTech Open Badges 3.0](https://www.imsglobal.org/spec/ob/v3p0/)
 - [1EdTech Comprehensive Learner Record](https://www.1edtech.org/standards/clr)
 
