@@ -44,3 +44,5 @@ The provider-fencing model is synthetic. It assumes the resource-owned monotonic
 
 
 The H49-H58 provider-fencing corpus includes H57-H58 negative controls: rollback of the resource-owned generation register, and rollback of provider idempotency history after an effect. Both demonstrate that provider-side monotonicity and deduplication must survive the relevant backup/restore failure domain.
+
+H059 separates provider/resource generation activation from receipt of the activation acknowledgement. An activated generation fences old capabilities immediately, but the authority must not issue new-generation capabilities until a read-only reconciliation verifies provider state and records the acknowledgement.
