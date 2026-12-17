@@ -33,5 +33,7 @@
     "origin-a",
     "origin-b"
   ],
-  "authenticated_support_upper_bound": 2
+  "authenticated_support_upper_bound": 2,
+  "oirb_minimum_supporting_origins": 2,
+  "oirb_verifier_profile_ref": "urn:verifier:unit"
 }
