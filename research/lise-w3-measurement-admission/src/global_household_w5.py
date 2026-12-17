@@ -171,7 +171,11 @@ def evaluate_jmp_w5_household_sufficiency(
             if type(size) is not int or size <= 0:
                 result["invalid_record_refs"].append(f"{ref}:invalid_de_jure_household_size")
                 continue
-            population_weight = float(weight) * size
+            try:
+                population_weight = float(weight) * size
+            except (OverflowError, TypeError, ValueError):
+                result["invalid_record_refs"].append(f"{ref}:non_finite_population_weight")
+                continue
             if not math.isfinite(population_weight) or population_weight <= 0.0:
                 result["invalid_record_refs"].append(f"{ref}:non_finite_population_weight")
                 continue
