@@ -1,0 +1,24 @@
+{
+  "schema_version": "aurelia.snapshot.v1",
+  "trial_id": "NCT00000001",
+  "snapshot_id": "synthetic-v1",
+  "provider": "synthetic_registry",
+  "version_id": "1",
+  "publicly_available_at": "2026-01-01T10:00:00Z",
+  "availability_time_type": "actual",
+  "retrieved_at": "2026-01-02T10:00:00Z",
+  "source_locator": "https://example.invalid/synthetic-v1",
+  "source_hash_status": "not_archived",
+  "source_content_sha256": null,
+  "original_bytes_archived": false,
+  "assertions": [{
+    "assertion_id": "v1-p1",
+    "logical_key": "primary_outcome:primary-1",
+    "domain": "primary_outcome",
+    "role": "registered",
+    "value_type": "object",
+    "state": "observed",
+    "scope": {"population": "randomized", "analysis_set": "ITT", "endpoint_id": "primary-1", "timepoint": "week 3", "hierarchy": "primary"},
+    "value": {"measure": "MADRS", "summary": "change_from_baseline"}
+  }]
+}

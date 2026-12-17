@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/aurelia.snapshot.v1.json",
+  "title": "AURELIA Trial Source Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "trial_id", "snapshot_id", "provider", "version_id", "publicly_available_at", "availability_time_type", "retrieved_at", "source_locator", "source_hash_status", "assertions"],
+  "properties": {
+    "schema_version": {"const": "aurelia.snapshot.v1"},
+    "trial_id": {"type": "string", "minLength": 1},
+    "snapshot_id": {"type": "string", "minLength": 1},
+    "provider": {"type": "string", "minLength": 1},
+    "version_id": {"type": "string", "minLength": 1},
+    "publicly_available_at": {"type": ["string", "null"]},
+    "availability_time_type": {"enum": ["actual", "estimated", "unknown"]},
+    "retrieved_at": {"type": "string", "format": "date-time"},
+    "source_locator": {"type": "string", "minLength": 1},
+    "source_hash_status": {"enum": ["computed", "not_archived", "not_applicable"]},
+    "source_content_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "original_bytes_archived": {"type": "boolean"},
+    "assertions": {"type": "array", "items": {"$ref": "#/$defs/assertion"}}
+  },
+  "$defs": {
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assertion_id", "logical_key", "domain", "role", "value_type", "state", "scope", "value"],
+      "properties": {
+        "assertion_id": {"type": "string", "minLength": 1},
+        "logical_key": {"type": "string", "minLength": 1},
+        "domain": {"type": "string", "minLength": 1},
+        "role": {"enum": ["registered", "planned", "observed", "reported", "unknown"]},
+        "value_type": {"type": "string", "minLength": 1},
+        "state": {"enum": ["observed", "not_reported", "not_obtained", "withheld", "not_applicable"]},
+        "scope": {"type": "object"},
+        "value": {}
+      }
+    }
+  }
+}
