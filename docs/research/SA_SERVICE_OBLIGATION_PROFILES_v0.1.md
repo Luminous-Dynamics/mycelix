@@ -53,7 +53,8 @@ The Gazette defines a supply zone as an area determined by the WSA in which cons
 1. Basic service: household/connection quantity, flow, availability days, maximum interruption and quality.
 2. Incident response: leak repair time, burst isolation time, incident denominator completeness and feedback.
 3. Pressure/hydraulics: 20–90 m operating envelope, exceedances and controller effectiveness.
-4. Measurement/accounting: daily source/treatment and zone supply measurements, in-situ meter verification/calibration, monthly balance and quarterly reporting trace.
+4. Progressive water-efficiency KPIs under cl.16(8): NRW 20–30%, water losses 10–20%, ILI 2–4 and per-capita usage 120–180 L/capita/day, each with its own denominator and data-quality profile.
+5. Measurement/accounting: daily source/treatment and zone supply measurements, in-situ meter verification/calibration, monthly balance and quarterly reporting trace.
 
 Report distribution, worst decile and denominator/coverage, not only zone means. A high average must not hide household-level failure.
 
