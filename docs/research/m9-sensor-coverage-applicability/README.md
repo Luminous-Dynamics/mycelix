@@ -53,7 +53,7 @@ It never returns PERMIT, AUTHORIZED, CURRENT=true, INDEPENDENT=true or a generic
 
     python3 validate.py
 
-The validator uses only Python's standard library. The Draft 2020-12 schema is supplied for independent schema validation; the bundled validator performs its own closed-field/semantic checks but is not represented as a full JSON Schema 2020-12 engine.
+The validator uses only Python's standard library. The Draft 2020-12 corpus schema validates the top-level scenario envelope and references the per-record scenario schema; the oracle has its own schema. The bundled validator performs closed-field/semantic checks using the Python standard library and is not represented as a full JSON Schema 2020-12 engine.
 
 ## Qualification targets (prospective, not results)
 
