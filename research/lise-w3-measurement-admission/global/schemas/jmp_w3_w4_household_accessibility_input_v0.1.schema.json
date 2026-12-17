@@ -139,7 +139,7 @@
         "w4_max_minutes": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 997
+          "maximum": 999
         },
         "source_code_paths": {
           "type": "array",
@@ -259,7 +259,7 @@
         "w4_minutes": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 997
+          "maximum": 999
         }
       },
       "allOf": [
