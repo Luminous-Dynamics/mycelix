@@ -29,6 +29,7 @@ const MAX_MISSION_GRANTS: usize = 1_024;
 pub enum GuardError {
     Serialization,
     UnauthorizedSigner,
+    ExecutionIdentityMismatch,
     InvalidSignature,
     InvalidContract,
     ContractNotYetValid,
@@ -161,6 +162,8 @@ pub struct MissionContract {
     pub principal_id: String,
     pub agent_id: String,
     pub sponsor_id: String,
+    /// Identities authorized by governance to approve this mission's step-ups.
+    pub authorized_step_up_approvers: BTreeSet<String>,
     pub request_digest_hex: String,
     pub outcome_digest_hex: String,
     pub issued_at_ms: u64,
@@ -180,6 +183,8 @@ impl MissionContract {
             || self.principal_id.is_empty()
             || self.agent_id.is_empty()
             || self.sponsor_id.is_empty()
+            || self.authorized_step_up_approvers.is_empty()
+            || self.authorized_step_up_approvers.iter().any(|id| id.trim().is_empty())
             || !is_sha256_hex(&self.request_digest_hex)
             || !is_sha256_hex(&self.outcome_digest_hex)
             || self.expires_at_ms <= self.issued_at_ms
@@ -471,6 +476,13 @@ pub struct AdmissionReceipt {
     pub admitted_at_ms: u64,
 }
 
+/// Identity asserted by the authenticated execution adapter, not agent input.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExecutionIdentity {
+    pub principal_id: String,
+    pub agent_id: String,
+}
+
 /// Process-local reference ledger. Replace with a durable transaction-backed
 /// store before production use; never treat this mutex as cross-process safety.
 #[derive(Default)]
@@ -506,11 +518,15 @@ impl MissionGuard {
         signed_mission: &SignedMissionContract,
         signed_context: &SignedContextInventory,
         effect: &EffectPlan,
+        execution: &ExecutionIdentity,
         step_up: Option<&SignedStepUpReceipt>,
         now_ms: u64,
     ) -> Result<AdmissionReceipt, GuardError> {
         let mission = &signed_mission.contract;
         mission.validate(now_ms, self.policy.max_future_skew_ms)?;
+        if execution.principal_id != mission.principal_id || execution.agent_id != mission.agent_id {
+            return Err(GuardError::ExecutionIdentityMismatch);
+        }
         let mission_digest = digest(MISSION_DOMAIN, mission)?;
         verify_digest_signature(
             MISSION_DOMAIN,
@@ -680,6 +696,7 @@ fn verify_step_up(
         || claims.mission_version != mission.mission_version
         || claims.policy_version != mission.policy_version
         || claims.principal_id != mission.principal_id
+        || !mission.authorized_step_up_approvers.contains(&claims.approver_id)
         || claims.context_root_digest_hex != context_root
         || claims.effect_digest_hex != effect_digest
         || claims.tool != effect.tool
@@ -696,7 +713,9 @@ fn verify_step_up(
         return Err(GuardError::InvalidStepUp);
     }
     let nonce = hex::decode(&claims.nonce_hex).map_err(|_| GuardError::InvalidStepUp)?;
-    if nonce.len() != 16 {
+    if nonce.len() != 16 || hex::encode(&nonce) != claims.nonce_hex {
+        // Store and compare one canonical representation so uppercase/lowercase
+        // spellings of the same nonce cannot become distinct replay keys.
         return Err(GuardError::InvalidStepUp);
     }
     let claims_digest = digest(STEP_UP_DOMAIN, claims)?;
@@ -782,6 +801,7 @@ mod tests {
         context: SignedContextInventory,
         effect: EffectPlan,
         approver: SigningKey,
+        execution: ExecutionIdentity,
     }
 
     fn fixture(
@@ -825,6 +845,7 @@ mod tests {
             principal_id: "did:mycelix:principal-1".into(),
             agent_id: "agent-1".into(),
             sponsor_id: "did:mycelix:sponsor-1".into(),
+            authorized_step_up_approvers: BTreeSet::from(["sponsor-approver".to_string()]),
             request_digest_hex: "11".repeat(32),
             outcome_digest_hex: "22".repeat(32),
             issued_at_ms: 0,
@@ -910,6 +931,10 @@ mod tests {
             context,
             effect,
             approver,
+            execution: ExecutionIdentity {
+                principal_id: "did:mycelix:principal-1".into(),
+                agent_id: "agent-1".into(),
+            },
         }
     }
 
@@ -963,10 +988,10 @@ mod tests {
             false,
             generous_budget(),
         );
-        let receipt = f.guard.admit(&f.mission, &f.context, &f.effect, None, 200).unwrap();
+        let receipt = f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, None, 200).unwrap();
         assert_eq!(receipt.effect_id, "effect-001");
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &f.effect, None, 200),
+            f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, None, 200),
             Err(GuardError::EffectReplay)
         );
     }
@@ -982,11 +1007,11 @@ mod tests {
             generous_budget(),
         );
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &f.effect, None, 200),
+            f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, None, 200),
             Err(GuardError::StepUpRequired)
         );
         let approval = step_up(&f, &f.effect, 0xA1);
-        assert!(f.guard.admit(&f.mission, &f.context, &f.effect, Some(&approval), 200).is_ok());
+        assert!(f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, Some(&approval), 200).is_ok());
     }
 
     #[test]
@@ -1002,7 +1027,7 @@ mod tests {
         let mut effect = f.effect.clone();
         effect.downstream_effects_max = None;
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &effect, None, 200),
+            f.guard.admit(&f.mission, &f.context, &effect, &f.execution, None, 200),
             Err(GuardError::UnknownConsequence)
         );
     }
@@ -1020,7 +1045,7 @@ mod tests {
         let mut effect = f.effect.clone();
         effect.destination = "attacker.example".into();
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &effect, None, 200),
+            f.guard.admit(&f.mission, &f.context, &effect, &f.execution, None, 200),
             Err(GuardError::MissingGrant)
         );
     }
@@ -1036,13 +1061,13 @@ mod tests {
             generous_budget(),
         );
         let approval_one = step_up(&f, &f.effect, 0xB2);
-        f.guard.admit(&f.mission, &f.context, &f.effect, Some(&approval_one), 200).unwrap();
+        f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, Some(&approval_one), 200).unwrap();
 
         let mut second_effect = f.effect.clone();
         second_effect.effect_id = "effect-002".into();
         let approval_two = step_up(&f, &second_effect, 0xB2);
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &second_effect, Some(&approval_two), 200),
+            f.guard.admit(&f.mission, &f.context, &second_effect, &f.execution, Some(&approval_two), 200),
             Err(GuardError::StepUpReplay)
         );
     }
@@ -1060,7 +1085,7 @@ mod tests {
             ceiling,
         );
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &f.effect, None, 200),
+            f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, None, 200),
             Err(GuardError::BudgetExceeded)
         );
     }
@@ -1077,7 +1102,7 @@ mod tests {
             false,
             ceiling,
         );
-        f.guard.admit(&f.mission, &f.context, &f.effect, None, 200).unwrap();
+        f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, None, 200).unwrap();
 
         let mut second_effect = f.effect.clone();
         second_effect.effect_id = "effect-002".into();
@@ -1106,7 +1131,7 @@ mod tests {
         context.collector_public_key_hex = key_hex;
         context.signature_hex = signature_hex;
         assert_eq!(
-            f.guard.admit(&f.mission, &context, &f.effect, None, 200),
+            f.guard.admit(&f.mission, &context, &f.effect, &f.execution, None, 200),
             Err(GuardError::InvalidContext)
         );
     }
@@ -1129,7 +1154,7 @@ mod tests {
         f.mission.signer_public_key_hex = key_hex;
         f.mission.signature_hex = signature_hex;
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &f.effect, None, 200),
+            f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, None, 200),
             Err(GuardError::InvalidEffect)
         );
     }
@@ -1147,8 +1172,71 @@ mod tests {
         let mut effect = f.effect.clone();
         effect.request_digest_hex = "66".repeat(32);
         assert_eq!(
-            f.guard.admit(&f.mission, &f.context, &effect, None, 200),
+            f.guard.admit(&f.mission, &f.context, &effect, &f.execution, None, 200),
             Err(GuardError::MissingGrant)
+        );
+    }
+
+
+    #[test]
+    fn mission_cannot_be_replayed_by_another_runtime_identity() {
+        let f = fixture(
+            OriginTaint::Trusted,
+            EffectClass::Read,
+            DataClass::Public,
+            DestinationTrust::Trusted,
+            false,
+            generous_budget(),
+        );
+        let wrong_identity = ExecutionIdentity {
+            principal_id: f.execution.principal_id.clone(),
+            agent_id: "agent-attacker".into(),
+        };
+        assert_eq!(
+            f.guard.admit(&f.mission, &f.context, &f.effect, &wrong_identity, None, 200),
+            Err(GuardError::ExecutionIdentityMismatch)
+        );
+    }
+
+    #[test]
+    fn step_up_nonce_requires_canonical_lowercase_hex() {
+        let f = fixture(
+            OriginTaint::Untrusted,
+            EffectClass::Mutate,
+            DataClass::Internal,
+            DestinationTrust::Trusted,
+            false,
+            generous_budget(),
+        );
+        let mut approval = step_up(&f, &f.effect, 0xC3);
+        approval.claims.nonce_hex = approval.claims.nonce_hex.to_ascii_uppercase();
+        let (key_hex, signature_hex) = sign(STEP_UP_DOMAIN, &approval.claims, &f.approver);
+        approval.signer_public_key_hex = key_hex;
+        approval.signature_hex = signature_hex;
+        assert_eq!(
+            f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, Some(&approval), 200),
+            Err(GuardError::InvalidStepUp)
+        );
+    }
+
+    #[test]
+    fn step_up_signer_must_be_authorized_by_the_mission() {
+        let f = fixture(
+            OriginTaint::Untrusted,
+            EffectClass::Mutate,
+            DataClass::Internal,
+            DestinationTrust::Trusted,
+            false,
+            generous_budget(),
+        );
+        let mut approval = step_up(&f, &f.effect, 0xD4);
+        approval.claims.approver_id = "unlisted-approver".into();
+        let (key_hex, signature_hex) = sign(STEP_UP_DOMAIN, &approval.claims, &f.approver);
+        approval.signer_public_key_hex = key_hex;
+        approval.signature_hex = signature_hex;
+        assert_eq!(
+            f.guard.admit(&f.mission, &f.context, &f.effect, &f.execution, Some(&approval), 200),
+            Err(GuardError::InvalidStepUp)
         );
     }
 
@@ -1171,7 +1259,7 @@ mod tests {
         context.collector_public_key_hex = key_hex;
         context.signature_hex = signature_hex;
         assert_eq!(
-            f.guard.admit(&f.mission, &context, &f.effect, None, 200),
+            f.guard.admit(&f.mission, &context, &f.effect, &f.execution, None, 200),
             Err(GuardError::IncompleteContext)
         );
     }
