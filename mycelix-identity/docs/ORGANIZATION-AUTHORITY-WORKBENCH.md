@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The Identity app route /organization-authority is a review surface for the organization-scoped authority contract in PR #7045. It loads the frozen 27-case fixture from contracts/organization_authority_grants_v1.json at compile time and evaluates each case with mycelix-org-authority-core::evaluate_case.
+The Identity app route /organization-authority is a review surface for the organization-scoped authority contract in PR #7045. It loads the frozen 28-case fixture from contracts/organization_authority_grants_v1.json at compile time and evaluates each case with mycelix-org-authority-core::evaluate_case.
 
 The UI shows the linked organization principal, controller-proof status, membership, actor key and key state, role, scoped grant, delegation and delegator key binding, requested action/resource, payload digest, idempotency key, sequence, source status and prior-receipt context. It reports the reference evaluator's disposition alongside the fixture expectation. Case selection is local and does not make a zome call.
 
@@ -10,7 +10,7 @@ The UI shows the linked organization principal, controller-proof status, members
 
 This is a **synthetic reference workbench**. The core consumes structured verification statuses; it does not verify signatures, establish legal-entity status, query a live organization registry, or mutate Identity state. The page does not issue grants, change membership, approve a WIL offer, or authorize a Holochain call.
 
-The 27 vectors are marked SYNTHETIC_TEST_ONLY. An “Authorized” result means only that the pure reference evaluator returns the fixture's expected disposition for those synthetic inputs. It is not a production authorization, legal employer verification or permission receipt.
+The 28 vectors are marked SYNTHETIC_TEST_ONLY. An “Authorized” result means only that the pure reference evaluator returns the fixture's expected disposition for those synthetic inputs. It is not a production authorization, legal employer verification or permission receipt.
 
 ## Architecture: separate decision from enforcement
 
@@ -26,7 +26,7 @@ The browser is not a PEP and must never be trusted to enforce the decision. PR #
 
 ## Current product capabilities
 
-- Fixture selection across 27 frozen synthetic vectors.
+- Fixture selection across 28 frozen synthetic vectors.
 - Direct rendering of actual evaluate_case output.
 - Explicit expected-versus-actual disposition.
 - Organization-controller, membership, membership-key, grant, delegation/delegator-key and replay evidence panels.
