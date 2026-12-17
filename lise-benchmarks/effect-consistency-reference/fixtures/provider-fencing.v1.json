@@ -3,7 +3,7 @@
   "suite_id": "LISE-PROVIDER-FENCING-001",
   "status": "synthetic-development-seed",
   "claim_ceiling": "abstract provider/resource model only; no real provider, consensus, cryptographic authority, or cross-host implementation",
-  "count": 10,
+  "count": 11,
   "histories": [
     {
       "id": "H049-split-brain-provider-generation-wins",
@@ -430,6 +430,76 @@
         {
           "kind": "dispatch",
           "capability_id": "cap-v2",
+          "route": "provider"
+        }
+      ]
+    },
+    {
+      "id": "H059-provider-activation-ack-lost-reconcile-before-capability",
+      "description": "The provider durably activates generation 2, but the activation response is lost. The authority must not issue generation-2 capabilities until a read-only reconciliation verifies the provider's active generation; the provider already fences generation-1 capabilities.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-old",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 1,
+          "operation_id": "op-old",
+          "fingerprint": "fp-old"
+        },
+        {
+          "kind": "request_generation_activation",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 2
+        },
+        {
+          "kind": "resource_activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 2
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-premature",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 2,
+          "operation_id": "op-new",
+          "fingerprint": "fp-new"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-old",
+          "route": "provider"
+        },
+        {
+          "kind": "read_only_reconcile"
+        },
+        {
+          "kind": "reconcile_generation_activation",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 2
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-new",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 2,
+          "operation_id": "op-new",
+          "fingerprint": "fp-new"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-new",
           "route": "provider"
         }
       ]
