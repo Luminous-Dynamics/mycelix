@@ -114,7 +114,7 @@ fn main() {
         let query = ListingBrowseQuery {
             text: "synthetic desk writing".into(),
             category: Some(ListingCategory::HomeGarden),
-            sort: ListingBrowseSort::RecentlyUpdated,
+            sort: ListingBrowseSort::Relevance,
         };
         let build_start = Instant::now();
         let index = ListingBrowseIndex::from_snapshot(black_box(&frozen))
