@@ -5,6 +5,8 @@ exclude = ["tests", "cli", "crates/identity-leptos-types", "apps"]
 members = [
     # Shared crypto-agile types (PQE abstraction layer)
     "crates/mycelix-crypto",
+    # W3C VC Bitstring Status List core (pure Rust, deterministic wire format)
+    "crates/bitstring-status-list",
     # eIDAS 2.0 ZKP selective disclosure
     "crates/eidas-zkp",
     # Zomes
@@ -59,6 +61,10 @@ holochain_serialized_bytes = "=0.0.57"
 # Serialization
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0"
+
+# Compression and Multibase for W3C Bitstring Status List v1.0
+base64 = "0.22"
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
 
 # Cryptography (for ZK commitments)
 sha2 = { version = "0.11", default-features = false }
