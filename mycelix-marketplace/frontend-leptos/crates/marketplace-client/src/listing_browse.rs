@@ -198,13 +198,13 @@ impl ListingBrowseIndex {
             .map(|group| group.group.clone())
             .collect::<Vec<_>>();
 
-        sort_items(&mut active, query.sort);
-        sort_items(&mut inactive, query.sort);
+        sort_indexed_items(&mut active, query.sort);
+        sort_indexed_items(&mut inactive, query.sort);
         conflicts.sort_by_key(|group| group.root_listing_hash.to_holochain_b64());
 
         ListingBrowseResult {
-            active,
-            inactive,
+            active: active.into_iter().map(|item| item.item.clone()).collect(),
+            inactive: inactive.into_iter().map(|item| item.item.clone()).collect(),
             conflicts,
             coverage: self.coverage,
         }
