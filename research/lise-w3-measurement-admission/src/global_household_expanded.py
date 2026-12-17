@@ -14,9 +14,9 @@ from typing import Any, Iterable
 SOURCE_CLASSES = {"IMPROVED", "UNIMPROVED", "SURFACE_WATER", "REVIEW_REQUIRED"}
 XW5_FREQUENCY = {"ALWAYS_AVAILABLE", "MOST_OF_TIME", "SOME_OF_TIME", "RARELY", "DONT_KNOW"}
 XW5_BINARY = {"ALWAYS_AVAILABLE", "NOT_ALWAYS_AVAILABLE", "DONT_KNOW"}
-XW6_REASONS = {"SOURCE_UNAVAILABLE", "TOO_EXPENSIVE", "SOURCE_INACCESSIBLE", "OTHER", "DONT_KNOW"}
-XW7_BANDS = {"HOURS_24", "HOURS_18_24", "HOURS_12_17", "HOURS_6_11", "HOURS_LT_6", "DONT_KNOW"}
-XW9_TANK_PRESENCE = {"YES", "NO", "DONT_KNOW"}
+XW6_REASONS = {"SOURCE_UNAVAILABLE", "TOO_EXPENSIVE", "SOURCE_INACCESSIBLE", "OTHER", "DONT_KNOW", "NOT_ASKED"}
+XW7_BANDS = {"HOURS_24", "HOURS_18_24", "HOURS_12_17", "HOURS_6_11", "HOURS_LT_6", "DONT_KNOW", "NOT_ASKED"}
+XW9_TANK_PRESENCE = {"YES", "NO", "DONT_KNOW", "NOT_ASKED"}
 XW9_STORAGE_SUFFICIENCY = {"YES_AT_LEAST_ONCE", "NO", "DONT_KNOW"}
 
 
@@ -301,7 +301,6 @@ def evaluate_jmp_expanded_household_water(
     # and to XW5/XW8; per-question eligibility is handled separately.
     xw5_rows: list[tuple[str, float, str]] = []
     xw5_categories = XW5_FREQUENCY if response_mapping_binding.get("xw5_scale") == "FREQUENCY_5_LEVEL" else XW5_BINARY
-    xw5_unknown_tokens = {None, "DONT_KNOW"}
     xw5_value_map = {
         "ALWAYS_AVAILABLE": "ALWAYS_AVAILABLE",
         "MOST_OF_TIME": "MOST_OF_TIME",
@@ -554,6 +553,10 @@ def evaluate_jmp_expanded_household_water(
 
     result["matched_household_count"] = len(response_by_id)
     result["future_interviews_ignored"] = future_interviews_ignored
+    if not math.isfinite(sum(result["source_class_population_weights"].values())):
+        result["status"] = "BLOCKED"
+        result["input_errors"].append("source-class population-weight totals are non-finite")
+        return result
     result["xw5"] = {
         **xw5_result,
         "question": "categorical perceived availability frequency from main source",
