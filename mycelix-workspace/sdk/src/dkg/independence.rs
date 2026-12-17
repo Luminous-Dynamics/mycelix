@@ -426,6 +426,10 @@ pub enum ProfileExportError {
     EmptyClaimDigest,
     #[error("assessment threshold {assessment} differs from input threshold {input}")]
     ThresholdMismatch { input: usize, assessment: usize },
+    #[error("input and assessment lineage coverage differ")]
+    LineageCoverageMismatch,
+    #[error("assessment decision is inconsistent with the verified support bounds")]
+    DecisionInconsistent,
     #[error("profile field {field} exceeds the v1 u32 wire range")]
     CountOverflow { field: &'static str },
     #[error("supporting-origin lower bound does not match canonical origin list")]
@@ -448,6 +452,12 @@ impl EvidenceIndependenceProfile {
     ) -> Result<Self, ProfileExportError> {
         if input.claim_digest.trim().is_empty() {
             return Err(ProfileExportError::EmptyClaimDigest);
+        }
+        if input.minimum_supporting_origins == 0 {
+            return Err(ProfileExportError::DecisionInconsistent);
+        }
+        if input.lineage_coverage != assessment.lineage_coverage {
+            return Err(ProfileExportError::LineageCoverageMismatch);
         }
         if input.minimum_supporting_origins != assessment.minimum_supporting_origins {
             return Err(ProfileExportError::ThresholdMismatch {
@@ -479,6 +489,9 @@ impl EvidenceIndependenceProfile {
             .map(|value| to_u32("possible_supporting_origins_upper_bound", value))
             .transpose()?;
 
+        if input.maximum_possible_supporting_origins != possible_supporting_origins_upper_bound.map(|v| v as usize) {
+            return Err(ProfileExportError::UpperBoundStatusMismatch);
+        }
         match (assessment.upper_bound_status, possible_supporting_origins_upper_bound) {
             (UpperBoundStatus::Verified, Some(upper)) => {
                 if upper < verified_independent_origins_lower_bound {
@@ -492,6 +505,21 @@ impl EvidenceIndependenceProfile {
             | (UpperBoundStatus::Unverified, None)
             | (UpperBoundStatus::Invalid, None) => {}
             (_, Some(_)) => return Err(ProfileExportError::UpperBoundStatusMismatch),
+        }
+        match assessment.decision {
+            IndependenceDecision::Sufficient
+                if verified_independent_origins_lower_bound < minimum_supporting_origins =>
+            {
+                return Err(ProfileExportError::DecisionInconsistent);
+            }
+            IndependenceDecision::Insufficient
+                if assessment.upper_bound_status != UpperBoundStatus::Verified
+                    || possible_supporting_origins_upper_bound
+                        .is_none_or(|upper| upper >= minimum_supporting_origins) =>
+            {
+                return Err(ProfileExportError::DecisionInconsistent);
+            }
+            _ => {}
         }
 
         Ok(Self {
