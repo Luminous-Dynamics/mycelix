@@ -188,7 +188,7 @@ DispatchNew(cap) ==
           capabilities >>
 
 DispatchExactRetry(cap) ==
-  (\* A returned prior outcome is read-only; it cannot create a new effect. *)
+  (* A returned prior outcome is read-only; it cannot create a new effect. *)
   /\ cap \in capabilities
   /\ idempotency[cap.operation] = cap.fingerprint
   /\ lastDisposition' = "ALREADY_APPLIED"
