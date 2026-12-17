@@ -23,4 +23,19 @@ obligation_schema = json.loads((root / "obligations/sa_water_obligations.schema.
 Draft202012Validator(obligation_schema).validate(obligations)
 ids = [item["obligation_id"] for item in obligations["obligations"]]
 assert len(ids) == 33 and len(ids) == len(set(ids))
+clauses = {item["obligation_id"]: item["clause"] for item in obligations["obligations"]}
+expected_clause_refs = {
+    "SA-WATER-BASIC-VOLUME-2025": "2(2)(b)",
+    "SA-WATER-BASIC-FLOW-2025": "2(2)(b)(i)",
+    "SA-WATER-BASIC-AVAILABILITY-2025": "2(2)(b)(ii)",
+    "SA-WATER-MAX-INTERRUPTION-2025": "2(2)(b)(iii)",
+    "SA-WATER-DRINKING-QUALITY-2025": "2(2)(c)",
+    "SA-WATER-NRW-KPI-2025": "16(8)(a)",
+    "SA-WATER-LOSSES-KPI-2025": "16(8)(b)",
+    "SA-WATER-ILI-KPI-2025": "16(8)(c)",
+    "SA-WATER-PCU-KPI-2025": "16(8)(d)",
+}
+for obligation_id, clause in expected_clause_refs.items():
+    assert clauses.get(obligation_id) == clause, (obligation_id, clauses.get(obligation_id), clause)
 print("OBLIGATION_PROFILE_SCHEMA_PASS", len(ids), "version", obligations["profile_id"])
+print("OBLIGATION_CLAUSE_CROSSWALK_PASS", len(expected_clause_refs))
