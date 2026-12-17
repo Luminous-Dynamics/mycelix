@@ -1,0 +1,464 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/jmp-expanded-household-water-mapping-v0.1.schema.json",
+  "title": "JMP expanded household water question mapping",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "status",
+    "source",
+    "questions",
+    "statuses",
+    "non_equivalence_rules"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "const": "research_normalization_of_jmp_2018_expanded_questions_not_official_estimation_software"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "title",
+        "url",
+        "pages",
+        "instrument_version"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "pages": {
+          "type": "string"
+        },
+        "instrument_version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "questions": {
+      "type": "object",
+      "required": [
+        "W3",
+        "W4",
+        "XW1",
+        "XW2",
+        "XW3",
+        "XW4",
+        "XW5",
+        "XW6",
+        "XW7",
+        "XW8",
+        "XW9",
+        "XW10",
+        "XW11",
+        "XW13",
+        "XW14",
+        "XW15"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "W3": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "eligibility"
+          ],
+          "properties": {
+            "field": {
+              "const": "w3_source_location"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "eligibility": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "W4": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "unit",
+            "reference_period"
+          ],
+          "properties": {
+            "field": {
+              "const": "w4_collection_minutes"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "unit": {
+              "const": "minutes"
+            },
+            "reference_period": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW1": {
+          "type": "object",
+          "required": [
+            "field",
+            "type",
+            "source_codes",
+            "empty_array"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw1_other_source_codes"
+            },
+            "type": {
+              "const": "multi_select_source_codes"
+            },
+            "source_codes": {
+              "type": "string"
+            },
+            "empty_array": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW2": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "privacy"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw2_collector_role"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "privacy": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW3": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "unit",
+            "reference_period"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw3_trips_last_week"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "unit": {
+              "const": "trips"
+            },
+            "reference_period": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW4": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "eligibility"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw4_piped_network_type"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "eligibility": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW5": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "note"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw5_availability_frequency"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW6": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "note"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw6_reason_unavailable"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW7": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "note"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw7_piped_hours_category"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW8": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "unit",
+            "reference_period"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw8_days_unavailable"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "unit": {
+              "const": "days"
+            },
+            "reference_period": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW9": {
+          "type": "object",
+          "required": [
+            "fields",
+            "presence_codes",
+            "capacity_codes",
+            "fill_count_codes",
+            "fill_reference_period",
+            "sufficiency_codes"
+          ],
+          "properties": {
+            "fields": {
+              "type": "array",
+              "minItems": 5,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "presence_codes": {
+              "type": "object"
+            },
+            "capacity_codes": {
+              "type": "object"
+            },
+            "fill_count_codes": {
+              "type": "object"
+            },
+            "fill_reference_period": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "enum": [
+                  "LAST_WEEK",
+                  "LAST_MONTH"
+                ]
+              }
+            },
+            "sufficiency_codes": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW10": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "note"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw10_small_container_status"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW11": {
+          "type": "object",
+          "required": [
+            "fields",
+            "codes",
+            "note"
+          ],
+          "properties": {
+            "fields": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "string"
+              }
+            },
+            "codes": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW13": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "eligibility"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw13_household_treatment"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "eligibility": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW14": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "type",
+            "eligibility"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw14_treatment_methods"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "type": {
+              "const": "multi_select"
+            },
+            "eligibility": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW15": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "eligibility",
+            "note"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw15_acceptability"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "eligibility": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    },
+    "statuses": {
+      "type": "object",
+      "required": [
+        "NOT_ASKED",
+        "NOT_APPLICABLE",
+        "NO_RESPONSE",
+        "DONT_KNOW"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "non_equivalence_rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

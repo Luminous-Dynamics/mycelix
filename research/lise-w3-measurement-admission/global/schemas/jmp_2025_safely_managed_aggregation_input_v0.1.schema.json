@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/jmp-2025-safely-managed-aggregation-input-v0.1.schema.json",
+  "title": "JMP 2025 safely-managed component arithmetic cross-check input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scope",
+    "improved_source_population_share",
+    "criterion_share_among_improved",
+    "criterion_data_available",
+    "country_relevant_population_coverage_fraction",
+    "regional_criterion_data_coverage_fraction",
+    "method_binding"
+  ],
+  "properties": {
+    "scope": {
+      "enum": [
+        "COUNTRY",
+        "REGIONAL_GLOBAL"
+      ]
+    },
+    "improved_source_population_share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "criterion_share_among_improved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on_premises",
+        "available_when_needed",
+        "free_from_contamination"
+      ],
+      "properties": {
+        "on_premises": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "available_when_needed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "free_from_contamination": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "criterion_data_available": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on_premises",
+        "available_when_needed",
+        "free_from_contamination"
+      ],
+      "properties": {
+        "on_premises": {
+          "type": "boolean"
+        },
+        "available_when_needed": {
+          "type": "boolean"
+        },
+        "free_from_contamination": {
+          "type": "boolean"
+        }
+      }
+    },
+    "country_relevant_population_coverage_fraction": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "regional_criterion_data_coverage_fraction": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "on_premises",
+            "available_when_needed",
+            "free_from_contamination"
+          ],
+          "properties": {
+            "on_premises": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "available_when_needed": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "free_from_contamination": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      ]
+    },
+    "method_binding": {
+      "$ref": "#/$defs/binding"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "COUNTRY"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "country_relevant_population_coverage_fraction": {
+            "type": "number"
+          },
+          "regional_criterion_data_coverage_fraction": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "REGIONAL_GLOBAL"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "country_relevant_population_coverage_fraction": {
+            "type": "null"
+          },
+          "regional_criterion_data_coverage_fraction": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

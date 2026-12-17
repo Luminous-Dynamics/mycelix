@@ -1,0 +1,20 @@
+{
+  "scope": "COUNTRY",
+  "improved_source_population_share": 0.8,
+  "criterion_share_among_improved": {
+    "on_premises": 0.9,
+    "available_when_needed": 0.7,
+    "free_from_contamination": 0.95
+  },
+  "criterion_data_available": {
+    "on_premises": true,
+    "available_when_needed": true,
+    "free_from_contamination": true
+  },
+  "country_relevant_population_coverage_fraction": 0.9,
+  "regional_criterion_data_coverage_fraction": null,
+  "method_binding": {
+    "profile_id": "JMP-2025-HOUSEHOLD-SAFELY-MANAGED-DRINKING-WATER-METHOD-v0.1",
+    "profile_sha256": "47636dfc900dfd94be42dddb7a3a9e08f3aef9a65d5b147c5b793564de3fb990"
+  }
+}

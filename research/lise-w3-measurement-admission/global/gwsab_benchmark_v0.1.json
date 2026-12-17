@@ -63,7 +63,34 @@
         "w5_known_response_coverage",
         "w5_conservative_sufficient_share_lower_upper_bounds",
         "survey_weight_basis_and_household_size_mapping",
-        "kish_effective_sample_size_descriptive_only"
+        "kish_effective_sample_size_descriptive_only",
+        "jmp_expanded_w3_source_location_distribution",
+        "jmp_expanded_w4_round_trip_collection_time_and_no_collection",
+        "xw1_multiple_drinking_source_selection",
+        "xw2_primary_collector_role_distribution_privacy_safe",
+        "xw3_last_week_collection_trip_count",
+        "xw4_piped_network_type_distribution",
+        "xw5_reported_availability_frequency",
+        "xw6_main_barrier_reason_distribution",
+        "xw7_piped_supply_hour_categories",
+        "xw8_days_unavailable_last_month",
+        "xw9_storage_capacity_and_refill_by_reference_period",
+        "xw10_small_container_observation_distribution",
+        "xw11_wet_dry_season_source_distribution",
+        "question_specific_eligible_population_weight",
+        "question_specific_unknown_and_skip_coverage",
+        "jmp_official_method_country_coverage_gate",
+        "jmp_safely_managed_on_premises_population_share",
+        "jmp_safely_managed_available_when_needed_population_share",
+        "jmp_safely_managed_free_from_contamination_population_share",
+        "jmp_safely_managed_minimum_of_three_population_shares",
+        "jmp_country_estimate_data_coverage_fraction",
+        "jmp_regional_basic_service_data_coverage",
+        "jmp_regional_safely_managed_criterion_coverage",
+        "xw13_household_treatment_self_report_distribution",
+        "xw14_multi_select_household_treatment_method_distribution",
+        "xw15_source_acceptability_distribution",
+        "question_specific_sampling_denominator_for_xw13_xw14_vs_general_xw15"
       ],
       "hard_negatives": [
         "improved_source_claimed_safely_managed_without_availability",
@@ -75,7 +102,26 @@
         "dont_know_not_asked_refused_or_missing_response_dropped_from_denominator",
         "w5_yes_at_least_once_converted_to_unavailable_day_fraction",
         "kish_effective_sample_size_presented_as_design_based_variance",
-        "w5_household_metric_promoted_to_complete_safely_managed_sdg_6_1_1"
+        "w5_household_metric_promoted_to_complete_safely_managed_sdg_6_1_1",
+        "w4_members_do_not_collect_coerced_to_zero_minutes",
+        "xw7_hour_category_converted_to_an_invented_exact_hour_value",
+        "xw6_too_expensive_reason_claimed_as_complete_affordability_measure",
+        "xw9_last_week_and_last_month_refill_counts_pooled_into_one_mean",
+        "xw11_wet_and_dry_season_sources_collapsed_into_one_annual_source",
+        "structural_skip_dont_know_silently_recoded_as_not_applicable",
+        "xw2_collector_member_name_or_household_line_identifier_exported",
+        "xw1_multiple_sources_truncated_to_one_category",
+        "w1_packaged_source_w2_secondary_source_skip_routing_ignored",
+        "xw12_point_of_consumption_ecoli_measure_confused_with_container_observation",
+        "jmp_minimum_of_three_criteria_replaced_by_weighted_mean",
+        "country_level_jmp_estimate_published_below_80_percent_relevant_population_coverage",
+        "regional_basic_estimate_published_below_50_percent_actual_data_coverage",
+        "regional_safely_managed_element_used_below_30_percent_relevant_population_data_coverage",
+        "missing_water_quality_and_all_other_safely_managed_criteria_still_claimed_official_estimate",
+        "xw13_household_treatment_self_report_substituted_for_ecoli_lab_result",
+        "xw14_multi_select_truncated_to_single_treatment_method",
+        "xw15_acceptability_used_as_microbiological_or_chemical_safety_evidence",
+        "xw15_general_household_denominator_restricted_to_ecoli_testing_subsample"
       ],
       "target_gates": [
         {
@@ -95,6 +141,48 @@
           "metric": "false_always_sufficient_on_unknown_or_missing",
           "target": 0,
           "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T4",
+          "metric": "expanded_questionnaire_valid_response_code_mapping",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T5",
+          "metric": "question_specific_denominator_preservation",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T6",
+          "metric": "cross_period_storage_refill_pooling",
+          "target": 0,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T7",
+          "metric": "small_cell_or_direct_collector_identity_leakage",
+          "target": 0,
+          "status": "proposed_privacy_gate"
+        },
+        {
+          "id": "G1-T8",
+          "metric": "reproduction_of_JMP_2025_method_logic_on_frozen_reference_cases",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T9",
+          "metric": "JMP_minimum_not_mean_mutation_rejection",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T10",
+          "metric": "coverage_gate_and_scope_classification_correctness",
+          "target": 1,
+          "status": "proposed_test_gate"
         }
       ],
       "holdouts": [
@@ -108,7 +196,10 @@
         "JMP-aligned_household_survey_or_census_of_sufficient_quantities_when_needed",
         "improved_source_on_premises_assessment",
         "water_quality_source_and_sampling_evidence",
-        "JMP_W5_household_reported_sufficiency_using_population_weights"
+        "JMP_W5_household_reported_sufficiency_using_population_weights",
+        "JMP_2018_expanded_household_water_questions_W3_W4_XW1_to_XW11_separate_variables",
+        "JMP_2025_Annex_1_country_and_regional_safely_managed_estimation_method_as_external_comparator",
+        "JMP_XW13_XW14_quality_subsample_self_report_and_XW15_general_household_acceptability_kept_separate"
       ],
       "non_equivalence_rules": [
         "JMP household-reported availability is not an interval uptime percentage.",
@@ -116,7 +207,20 @@
         "W5 Yes/No/Don't know responses must not be converted into a continuous uptime percentage.",
         "Survey-weighted W5 sufficiency is not equivalent to scheduled telemetry availability or network supply hours.",
         "Kish effective sample size is not a design-based variance or confidence interval.",
-        "W5 alone is not the complete SDG 6.1.1 safely-managed drinking-water estimate."
+        "W5 alone is not the complete SDG 6.1.1 safely-managed drinking-water estimate.",
+        "W4 round-trip collection minutes including queuing is not straight-line distance or just time at source.",
+        "A W4 response of Members do not collect is not zero minutes.",
+        "XW9 refill count requires a reference period; weekly and monthly refill counts are not poolable.",
+        "XW11 wet- and dry-season source responses are separate source observations.",
+        "XW10 container observation is not water-quality test data; XW12 is a separate module.",
+        "JMP expanded response categories and skip patterns may be adapted nationally; each instrument adaptation needs a versioned map.",
+        "The 80% relevant-population data coverage gate for JMP country estimates is not a universal legal threshold or a substitute for a study-specific sampling design.",
+        "The JMP regional/global 50% threshold for basic service reporting and 30% thresholds for safely-managed elements/criteria are distinct; they must not be interchanged.",
+        "The official JMP safely-managed drinking-water estimate uses three separate population-share criteria and their minimum, not an arithmetic mean or a W5-only calculation.",
+        "A W5 household evaluator or an expanded questionnaire summary is not an official JMP national trend estimate or complete SDG 6.1.1.",
+        "XW13/XW14 treatment reports belong to the XW12 quality-module sub-sample; XW15 source acceptability belongs to the broader household survey denominator and is not part of the lab sub-sample.",
+        "Household self-reported treatment is not laboratory evidence and does not establish microbiological, chemical or radiological safety.",
+        "XW15 subjective source acceptability is not a water-quality lab result."
       ]
     },
     {
@@ -218,14 +322,31 @@
         "lab_quality_coverage",
         "unsafe_event_recall",
         "sample_representativeness",
-        "risk_action_closure"
+        "risk_action_closure",
+        "paired_W6_source_point_ecoli_result_distribution",
+        "paired_XW12_household_point_ecoli_result_distribution",
+        "source_to_household_paired_ecoli_outcome_cross_tab",
+        "ecoli_sample_pair_population_weight_coverage",
+        "collection_to_test_time_conformance",
+        "ecoli_101_right_censored_weight",
+        "ecoli_998_unreadable_unknown_weight",
+        "test_kit_qc_and_expiry_qualification",
+        "cluster_subsample_selection_and_nonresponse_coverage"
       ],
       "hard_negatives": [
         "single_sample_promoted_to_annual_zone_safety",
         "required_parameter_omitted",
         "failed_sample_removed",
         "unqualified_lab_method_accepted",
-        "sample_point_not_mapped_to_supply_system"
+        "sample_point_not_mapped_to_supply_system",
+        "W6_source_point_test_collapsed_with_XW12_household_point_test",
+        "ecoli_998_unreadable_or_lost_treated_as_zero",
+        "ecoli_101_topcode_treated_as_exact_count_101",
+        "source_or_household_sample_tested_after_30_minutes_silently_qualified",
+        "missing_or_unselected_quality_sample_treated_as_safe",
+        "household_treatment_self_report_used_as_lab_evidence",
+        "acceptable_taste_or_colour_used_as_ecoli_safety_evidence",
+        "ecoli_only_evidence_promoted_to_full_chemical_and_radiological_safety"
       ],
       "target_gates": [
         {
@@ -234,6 +355,30 @@
           "target": 0,
           "status": "proposed_test_gate",
           "condition": "Zero false-safe outcomes in at least 3,000 frozen high-severity negative controls; publish one-sided confidence bound and suite composition."
+        },
+        {
+          "id": "G4-T2",
+          "metric": "998_unreadable_not_false_safe_and_101_right_censor_semantics",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G4-T3",
+          "metric": "W6_XW12_sample_point_and_pair_join_correctness",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G4-T4",
+          "metric": "collection_to_test_30_minute_quality_flag_correctness",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G4-T5",
+          "metric": "E_coli_only_claim_promotion_to_full_safely_managed_or_chemical_safety",
+          "target": 0,
+          "status": "proposed_claim_ceiling_gate"
         }
       ],
       "holdouts": [
@@ -242,6 +387,15 @@
         "parameter",
         "season",
         "jurisdiction"
+      ],
+      "measurement_methods": [
+        "JMP_2018_paired_W6_source_and_XW12_household_Ecoli_sampling_method"
+      ],
+      "non_equivalence_rules": [
+        "W6 and XW12 are paired but different physical sampling points; report point-specific test results and a paired cross-tab without pooling.",
+        "E. coli testing does not establish priority chemical or radiological safety.",
+        "No E. coli detected in a single sampled 100 mL portion does not establish year-round or full safely-managed service.",
+        "The 4-5 household per cluster sub-sample described in the 2018 JMP instrument is not a universal sample-size rule; use the actual survey's versioned sampling design."
       ]
     },
     {

@@ -1,0 +1,621 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/jmp-expanded-household-water-input-v0.1.schema.json",
+  "title": "JMP expanded household drinking-water survey input",
+  "description": "Normalized survey observations for W3/W4 and XW1-XW11. The questionnaire variables remain distinct.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "expected_households",
+    "responses",
+    "survey_round_id",
+    "weight_basis",
+    "source_crosswalk_binding",
+    "assessment_cutoff",
+    "roster_complete",
+    "expanded_question_mapping_binding"
+  ],
+  "properties": {
+    "expected_households": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/household"
+      }
+    },
+    "responses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/response"
+      }
+    },
+    "survey_round_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "weight_basis": {
+      "type": "string",
+      "enum": [
+        "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
+        "DIRECT_POPULATION_WEIGHT"
+      ]
+    },
+    "source_crosswalk_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "assessment_cutoff": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "roster_complete": {
+      "type": "boolean"
+    },
+    "expanded_question_mapping_binding": {
+      "$ref": "#/$defs/binding"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "weight_basis": {
+            "const": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_households": {
+            "items": {
+              "required": [
+                "household_weight",
+                "de_jure_household_size"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "weight_basis": {
+            "const": "DIRECT_POPULATION_WEIGHT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_households": {
+            "items": {
+              "required": [
+                "population_weight"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "household": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "household_id"
+      ],
+      "properties": {
+        "household_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "household_weight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "de_jure_household_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "population_weight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "response_id",
+        "household_id",
+        "survey_round_id",
+        "interviewed_at",
+        "w1_main_source_code",
+        "w2_secondary_source_code",
+        "w3_source_location",
+        "w4_collection_minutes",
+        "xw1_other_source_codes",
+        "xw2_collector_role",
+        "xw3_trips_last_week",
+        "xw4_piped_network_type",
+        "xw5_availability_frequency",
+        "w5_response",
+        "xw6_reason_unavailable",
+        "xw7_piped_hours_category",
+        "xw8_days_unavailable",
+        "xw9_large_tank_present",
+        "xw9_capacity_litres",
+        "xw9_fill_count",
+        "xw9_fill_period",
+        "xw9_storage_insufficiency",
+        "xw10_small_container_status",
+        "xw11_wet_source_code",
+        "xw11_dry_source_code",
+        "xw13_household_treatment",
+        "xw14_treatment_methods",
+        "xw15_acceptability"
+      ],
+      "properties": {
+        "response_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "household_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "survey_round_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "w1_main_source_code": {
+          "type": "string",
+          "enum": [
+            "11",
+            "12",
+            "13",
+            "14",
+            "21",
+            "31",
+            "32",
+            "41",
+            "42",
+            "51",
+            "61",
+            "62",
+            "72",
+            "81",
+            "82",
+            "91",
+            "96",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "w2_secondary_source_code": {
+          "type": "string",
+          "enum": [
+            "11",
+            "12",
+            "13",
+            "14",
+            "21",
+            "31",
+            "32",
+            "41",
+            "42",
+            "51",
+            "61",
+            "62",
+            "72",
+            "81",
+            "82",
+            "91",
+            "96",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "w3_source_location": {
+          "type": "string",
+          "enum": [
+            "IN_DWELLING",
+            "IN_YARD_OR_PLOT",
+            "ELSEWHERE",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "w4_collection_minutes": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 997
+            },
+            {
+              "type": "string",
+              "enum": [
+                "NOT_ASKED",
+                "NOT_APPLICABLE",
+                "NO_RESPONSE",
+                "DONT_KNOW",
+                "NO_COLLECTION"
+              ]
+            }
+          ]
+        },
+        "xw1_other_source_codes": {
+          "oneOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "11",
+                  "12",
+                  "13",
+                  "14",
+                  "21",
+                  "31",
+                  "32",
+                  "41",
+                  "42",
+                  "51",
+                  "61",
+                  "62",
+                  "72",
+                  "81",
+                  "82",
+                  "91",
+                  "96"
+                ]
+              }
+            },
+            {
+              "type": "string",
+              "enum": [
+                "NOT_ASKED",
+                "NOT_APPLICABLE",
+                "NO_RESPONSE",
+                "DONT_KNOW"
+              ]
+            }
+          ]
+        },
+        "xw2_collector_role": {
+          "type": "string",
+          "enum": [
+            "ADULT_WOMAN",
+            "ADULT_MAN",
+            "GIRL",
+            "BOY",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw3_trips_last_week": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 97
+            },
+            {
+              "type": "string",
+              "enum": [
+                "NOT_ASKED",
+                "NOT_APPLICABLE",
+                "NO_RESPONSE",
+                "DONT_KNOW"
+              ]
+            }
+          ]
+        },
+        "xw4_piped_network_type": {
+          "type": "string",
+          "enum": [
+            "UTILITY_NETWORK",
+            "COMMUNITY_NETWORK",
+            "HOUSEHOLD_NETWORK",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw5_availability_frequency": {
+          "type": "string",
+          "enum": [
+            "ALWAYS",
+            "MOST_OF_TIME",
+            "SOME_OF_TIME",
+            "RARELY",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "w5_response": {
+          "type": "string",
+          "enum": [
+            "YES_AT_LEAST_ONCE",
+            "NO_ALWAYS_SUFFICIENT",
+            "DONT_KNOW",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE"
+          ]
+        },
+        "xw6_reason_unavailable": {
+          "type": "string",
+          "enum": [
+            "SOURCE_UNAVAILABLE",
+            "TOO_EXPENSIVE",
+            "SOURCE_INACCESSIBLE",
+            "OTHER",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw7_piped_hours_category": {
+          "type": "string",
+          "enum": [
+            "HOURS_24",
+            "HOURS_18_TO_24",
+            "HOURS_12_TO_17",
+            "HOURS_6_TO_11",
+            "HOURS_LT_6",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw8_days_unavailable": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 31
+            },
+            {
+              "type": "string",
+              "enum": [
+                "NOT_ASKED",
+                "NOT_APPLICABLE",
+                "NO_RESPONSE",
+                "DONT_KNOW"
+              ]
+            }
+          ]
+        },
+        "xw9_large_tank_present": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw9_capacity_litres": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9997
+            },
+            {
+              "type": "string",
+              "enum": [
+                "NOT_ASKED",
+                "NOT_APPLICABLE",
+                "NO_RESPONSE",
+                "DONT_KNOW"
+              ]
+            }
+          ]
+        },
+        "xw9_fill_count": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 97
+            },
+            {
+              "type": "string",
+              "enum": [
+                "NOT_ASKED",
+                "NOT_APPLICABLE",
+                "NO_RESPONSE",
+                "DONT_KNOW"
+              ]
+            }
+          ]
+        },
+        "xw9_fill_period": {
+          "type": "string",
+          "enum": [
+            "LAST_WEEK",
+            "LAST_MONTH",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw9_storage_insufficiency": {
+          "type": "string",
+          "enum": [
+            "YES_AT_LEAST_ONCE",
+            "NO",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw10_small_container_status": {
+          "type": "string",
+          "enum": [
+            "NOT_STORED",
+            "STORED_COVERED",
+            "STORED_UNCOVERED",
+            "UNABLE_TO_OBSERVE",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw11_wet_source_code": {
+          "type": "string",
+          "enum": [
+            "11",
+            "12",
+            "13",
+            "14",
+            "21",
+            "31",
+            "32",
+            "41",
+            "42",
+            "51",
+            "61",
+            "62",
+            "72",
+            "81",
+            "82",
+            "91",
+            "96",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw11_dry_source_code": {
+          "type": "string",
+          "enum": [
+            "11",
+            "12",
+            "13",
+            "14",
+            "21",
+            "31",
+            "32",
+            "41",
+            "42",
+            "51",
+            "61",
+            "62",
+            "72",
+            "81",
+            "82",
+            "91",
+            "96",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw13_household_treatment": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw14_treatment_methods": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "BOIL",
+                  "BLEACH_CHLORINE",
+                  "CLOTH_FILTER",
+                  "WATER_FILTER",
+                  "SOLAR_DISINFECTION",
+                  "SETTLE",
+                  "OTHER"
+                ]
+              }
+            },
+            {
+              "type": "string",
+              "enum": [
+                "DONT_KNOW",
+                "NOT_ASKED",
+                "NOT_APPLICABLE",
+                "NO_RESPONSE"
+              ]
+            }
+          ]
+        },
+        "xw15_acceptability": {
+          "type": "string",
+          "enum": [
+            "ACCEPTABLE",
+            "UNACCEPTABLE_TASTE",
+            "UNACCEPTABLE_COLOUR",
+            "UNACCEPTABLE_SMELL",
+            "UNACCEPTABLE_MATERIALS",
+            "UNACCEPTABLE_OTHER",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        }
+      }
+    }
+  }
+}

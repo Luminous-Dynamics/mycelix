@@ -1,0 +1,210 @@
+{
+  "profile_id": "JMP-2018-EXPANDED-HOUSEHOLD-WATER-MAPPING-v0.1",
+  "status": "research_normalization_of_jmp_2018_expanded_questions_not_official_estimation_software",
+  "source": {
+    "title": "WHO/UNICEF JMP Core questions on drinking water, sanitation and hygiene for household surveys: 2018 update",
+    "url": "https://data.unicef.org/wp-content/uploads/2020/04/JMP-2018-core-questions-for-household-surveys-1.pdf",
+    "pages": "17-19",
+    "instrument_version": "2018_UPDATE"
+  },
+  "questions": {
+    "W3": {
+      "field": "w3_source_location",
+      "codes": {
+        "1": "IN_DWELLING",
+        "2": "IN_YARD_OR_PLOT",
+        "3": "ELSEWHERE"
+      },
+      "eligibility": "Source codes routed to W3; W1/W2 on-premises piped codes 11/12 skip W3; codes 13/14 and delivered/surface-water codes may route directly to W4."
+    },
+    "W4": {
+      "field": "w4_collection_minutes",
+      "codes": {
+        "998": "DONT_KNOW",
+        "000": "NO_COLLECTION",
+        "001-997": "ROUND_TRIP_MINUTES"
+      },
+      "unit": "minutes",
+      "reference_period": "one round trip including queuing"
+    },
+    "XW1": {
+      "field": "xw1_other_source_codes",
+      "type": "multi_select_source_codes",
+      "source_codes": "W1_CODE_SET",
+      "empty_array": "NO_OTHER_REGULAR_SOURCE"
+    },
+    "XW2": {
+      "field": "xw2_collector_role",
+      "codes": {
+        "1": "ADULT_WOMAN",
+        "2": "ADULT_MAN",
+        "3": "GIRL",
+        "4": "BOY"
+      },
+      "privacy": "Aggregate only; do not export household member names or line identifiers."
+    },
+    "XW3": {
+      "field": "xw3_trips_last_week",
+      "codes": {
+        "98": "DONT_KNOW",
+        "00-97": "TRIPS_LAST_WEEK"
+      },
+      "unit": "trips",
+      "reference_period": "last_week"
+    },
+    "XW4": {
+      "field": "xw4_piped_network_type",
+      "codes": {
+        "1": "UTILITY_NETWORK",
+        "2": "COMMUNITY_NETWORK",
+        "3": "HOUSEHOLD_NETWORK"
+      },
+      "eligibility": "Piped water users only."
+    },
+    "XW5": {
+      "field": "xw5_availability_frequency",
+      "codes": {
+        "1": "ALWAYS",
+        "2": "MOST_OF_TIME",
+        "3": "SOME_OF_TIME",
+        "4": "RARELY",
+        "8": "DONT_KNOW"
+      },
+      "note": "Categorical frequency response; not interval uptime."
+    },
+    "XW6": {
+      "field": "xw6_reason_unavailable",
+      "codes": {
+        "1": "SOURCE_UNAVAILABLE",
+        "2": "TOO_EXPENSIVE",
+        "3": "SOURCE_INACCESSIBLE",
+        "6": "OTHER"
+      },
+      "note": "Follow-up to W5 insufficiency. Cost as main barrier is not a complete affordability measure."
+    },
+    "XW7": {
+      "field": "xw7_piped_hours_category",
+      "codes": {
+        "1": "HOURS_24",
+        "2": "HOURS_18_TO_24",
+        "3": "HOURS_12_TO_17",
+        "4": "HOURS_6_TO_11",
+        "5": "HOURS_LT_6",
+        "8": "DONT_KNOW"
+      },
+      "note": "Typically applies to piped supplies; response categories are ordinal bins, not exact hours."
+    },
+    "XW8": {
+      "field": "xw8_days_unavailable",
+      "codes": {
+        "98": "DONT_KNOW",
+        "00-31": "DAYS_UNAVAILABLE_LAST_MONTH"
+      },
+      "unit": "days",
+      "reference_period": "past_month"
+    },
+    "XW9": {
+      "fields": [
+        "xw9_large_tank_present",
+        "xw9_capacity_litres",
+        "xw9_fill_count",
+        "xw9_fill_period",
+        "xw9_storage_insufficiency"
+      ],
+      "presence_codes": {
+        "1": "YES",
+        "2": "NO"
+      },
+      "capacity_codes": {
+        "9998": "DONT_KNOW",
+        "0001-9997": "LITRES"
+      },
+      "fill_count_codes": {
+        "98": "DONT_KNOW",
+        "00-97": "FILL_COUNT"
+      },
+      "fill_reference_period": [
+        "LAST_WEEK",
+        "LAST_MONTH"
+      ],
+      "sufficiency_codes": {
+        "1": "YES_AT_LEAST_ONCE",
+        "2": "NO",
+        "8": "DONT_KNOW"
+      }
+    },
+    "XW10": {
+      "field": "xw10_small_container_status",
+      "codes": {
+        "1": "NOT_STORED",
+        "2": "STORED_COVERED",
+        "3": "STORED_UNCOVERED",
+        "4": "UNABLE_TO_OBSERVE"
+      },
+      "note": "Observation at household; not a water-quality test."
+    },
+    "XW11": {
+      "fields": [
+        "xw11_wet_source_code",
+        "xw11_dry_source_code"
+      ],
+      "codes": "SAME_AS_W1",
+      "note": "Keep wet and dry source answers separate; code 96 requires reviewed classification."
+    },
+    "XW13": {
+      "field": "xw13_household_treatment",
+      "codes": {
+        "1": "YES",
+        "2": "NO",
+        "8": "DONT_KNOW"
+      },
+      "eligibility": "Follow-up to XW12; the quality-testing sub-sample only. NOT_ASKED remains distinct for households outside the sub-sample."
+    },
+    "XW14": {
+      "field": "xw14_treatment_methods",
+      "codes": {
+        "1": "BOIL",
+        "2": "BLEACH_CHLORINE",
+        "3": "CLOTH_FILTER",
+        "4": "WATER_FILTER",
+        "5": "SOLAR_DISINFECTION",
+        "6": "SETTLE",
+        "96": "OTHER",
+        "98": "DONT_KNOW"
+      },
+      "type": "multi_select",
+      "eligibility": "Follow-up to XW13 Yes; record all methods used."
+    },
+    "XW15": {
+      "field": "xw15_acceptability",
+      "codes": {
+        "1": "ACCEPTABLE",
+        "2": "UNACCEPTABLE_TASTE",
+        "3": "UNACCEPTABLE_COLOUR",
+        "4": "UNACCEPTABLE_SMELL",
+        "5": "UNACCEPTABLE_MATERIALS",
+        "6": "UNACCEPTABLE_OTHER",
+        "8": "DONT_KNOW"
+      },
+      "eligibility": "Follow-up to W1 main source; distinct from W6/XW12 laboratory results.",
+      "note": "Subjective and context-specific."
+    }
+  },
+  "statuses": {
+    "NOT_ASKED": "Question not included/administered for this respondent; excluded from its eligible denominator.",
+    "NOT_APPLICABLE": "Structural or logical skip; excluded from its eligible denominator.",
+    "NO_RESPONSE": "Question was expected/asked but no usable response was recorded; retained as unknown.",
+    "DONT_KNOW": "Respondent selected the questionnaire's don't-know response; retained as unknown."
+  },
+  "non_equivalence_rules": [
+    "W5 household sufficiency, XW5 frequency, XW7 piped-supply hours, XW8 unavailable days and operational interval uptime are distinct constructs.",
+    "XW6 too-expensive reason is not a complete household expenditure or affordability measure.",
+    "XW3 responsible collector role and trip burden must not be published with personally identifying household member data.",
+    "XW9 storage capacity/refill/sufficiency is an adaptation measure and not proof of continuous source availability.",
+    "XW11 wet/dry season source values are separate observations and must not be collapsed into a single annual source.",
+    "JMP source type and source location are distinct; an improved source can be off premises.",
+    "XW13/XW14 household treatment self-report is not a laboratory result; XW13 follows XW12 in the selected quality-testing sub-sample.",
+    "XW15 acceptability follows W1 and belongs to the broader household survey denominator, not the paired W6/XW12 laboratory sub-sample.",
+    "XW15 taste/colour/smell/material acceptability does not establish microbiological or chemical safety."
+  ]
+}

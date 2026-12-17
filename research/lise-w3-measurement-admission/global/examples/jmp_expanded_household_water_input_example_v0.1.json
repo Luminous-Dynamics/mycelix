@@ -1,0 +1,94 @@
+{
+  "expected_households": [
+    {
+      "household_id": "hh-001",
+      "household_weight": 2,
+      "de_jure_household_size": 4
+    },
+    {
+      "household_id": "hh-002",
+      "household_weight": 1,
+      "de_jure_household_size": 3
+    }
+  ],
+  "responses": [
+    {
+      "response_id": "resp-001",
+      "household_id": "hh-001",
+      "survey_round_id": "DEMO-EXPANDED-ROUND",
+      "interviewed_at": "2026-12-16T12:00:00Z",
+      "w1_main_source_code": "14",
+      "w2_secondary_source_code": "NOT_APPLICABLE",
+      "w3_source_location": "NOT_APPLICABLE",
+      "w4_collection_minutes": 20,
+      "xw1_other_source_codes": [
+        "61",
+        "51"
+      ],
+      "xw2_collector_role": "ADULT_WOMAN",
+      "xw3_trips_last_week": 5,
+      "xw4_piped_network_type": "UTILITY_NETWORK",
+      "xw5_availability_frequency": "SOME_OF_TIME",
+      "w5_response": "YES_AT_LEAST_ONCE",
+      "xw6_reason_unavailable": "TOO_EXPENSIVE",
+      "xw7_piped_hours_category": "HOURS_12_TO_17",
+      "xw8_days_unavailable": 4,
+      "xw9_large_tank_present": "YES",
+      "xw9_capacity_litres": 5000,
+      "xw9_fill_count": 2,
+      "xw9_fill_period": "LAST_WEEK",
+      "xw9_storage_insufficiency": "YES_AT_LEAST_ONCE",
+      "xw10_small_container_status": "STORED_COVERED",
+      "xw11_wet_source_code": "51",
+      "xw11_dry_source_code": "61",
+      "xw13_household_treatment": "YES",
+      "xw14_treatment_methods": [
+        "BLEACH_CHLORINE",
+        "WATER_FILTER"
+      ],
+      "xw15_acceptability": "UNACCEPTABLE_TASTE"
+    },
+    {
+      "response_id": "resp-002",
+      "household_id": "hh-002",
+      "survey_round_id": "DEMO-EXPANDED-ROUND",
+      "interviewed_at": "2026-12-16T13:00:00Z",
+      "w1_main_source_code": "11",
+      "w2_secondary_source_code": "NOT_APPLICABLE",
+      "w3_source_location": "NOT_APPLICABLE",
+      "w4_collection_minutes": "NOT_APPLICABLE",
+      "xw1_other_source_codes": [],
+      "xw2_collector_role": "NOT_APPLICABLE",
+      "xw3_trips_last_week": "NOT_APPLICABLE",
+      "xw4_piped_network_type": "COMMUNITY_NETWORK",
+      "xw5_availability_frequency": "ALWAYS",
+      "w5_response": "NO_ALWAYS_SUFFICIENT",
+      "xw6_reason_unavailable": "NOT_APPLICABLE",
+      "xw7_piped_hours_category": "HOURS_24",
+      "xw8_days_unavailable": 0,
+      "xw9_large_tank_present": "NO",
+      "xw9_capacity_litres": "NOT_APPLICABLE",
+      "xw9_fill_count": "NOT_APPLICABLE",
+      "xw9_fill_period": "NOT_APPLICABLE",
+      "xw9_storage_insufficiency": "NOT_APPLICABLE",
+      "xw10_small_container_status": "NOT_STORED",
+      "xw11_wet_source_code": "11",
+      "xw11_dry_source_code": "11",
+      "xw13_household_treatment": "NOT_ASKED",
+      "xw14_treatment_methods": "NOT_ASKED",
+      "xw15_acceptability": "ACCEPTABLE"
+    }
+  ],
+  "survey_round_id": "DEMO-EXPANDED-ROUND",
+  "weight_basis": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
+  "source_crosswalk_binding": {
+    "profile_id": "JMP-2018-DRINKING-WATER-SOURCE-CROSSWALK-v0.1",
+    "profile_sha256": "0122b254c6a2d70384f56a8a70ee4b9b9fda71bf66a5f09a7d6ade4a77c53b23"
+  },
+  "expanded_question_mapping_binding": {
+    "profile_id": "JMP-2018-EXPANDED-HOUSEHOLD-WATER-MAPPING-v0.1",
+    "profile_sha256": "c82c62bd349c62a46a87bf6257c958097bc6c07f4e5cfcea46acad763ffa2267"
+  },
+  "assessment_cutoff": "2026-12-17T00:00:00Z",
+  "roster_complete": true
+}
