@@ -849,12 +849,95 @@ fn validate_create_link(
             }
             Ok(ValidateCallbackResult::Valid)
         }
-        LinkTypes::ResourceToPermitDelegates
-        | LinkTypes::ResourceToOwnerAvailabilityPermits
-        | LinkTypes::DelegateToRevocations => {
+        LinkTypes::ResourceToPermitDelegates => {
             if tag.0.len() > 256 {
                 return Ok(ValidateCallbackResult::Invalid(
-                    "Resource availability-permit link tag too long (max 256 bytes)".into(),
+                    "ResourceToPermitDelegates tag too long (max 256 bytes)".into(),
+                ));
+            }
+            let Some(base_hash) = base_address.into_action_hash() else {
+                return Ok(ValidateCallbackResult::Invalid(
+                    "Permit delegate link base must be a resource action hash".into(),
+                ));
+            };
+            let Some(target_hash) = target_address.into_action_hash() else {
+                return Ok(ValidateCallbackResult::Invalid(
+                    "Permit delegate link target must be a delegation action hash".into(),
+                ));
+            };
+            let target = must_get_valid_record(target_hash)?;
+            let delegate: ServiceabilityPermitDelegate = target
+                .entry()
+                .to_app_option()
+                .map_err(|e| wasm_error!(e))?
+                .ok_or(wasm_error!(WasmErrorInner::Guest(
+                    "Permit delegate link must target a delegation record".into()
+                )))?;
+            if delegate.resource_hash != base_hash {
+                return Ok(ValidateCallbackResult::Invalid(
+                    "Permit delegate link must reference its own resource".into(),
+                ));
+            }
+            Ok(ValidateCallbackResult::Valid)
+        }
+        LinkTypes::ResourceToOwnerAvailabilityPermits => {
+            if tag.0.len() > 256 {
+                return Ok(ValidateCallbackResult::Invalid(
+                    "ResourceToOwnerAvailabilityPermits tag too long (max 256 bytes)".into(),
+                ));
+            }
+            let Some(base_hash) = base_address.into_action_hash() else {
+                return Ok(ValidateCallbackResult::Invalid(
+                    "Availability permit link base must be a resource action hash".into(),
+                ));
+            };
+            let Some(target_hash) = target_address.into_action_hash() else {
+                return Ok(ValidateCallbackResult::Invalid(
+                    "Availability permit link target must be a permit action hash".into(),
+                ));
+            };
+            let target = must_get_valid_record(target_hash)?;
+            let permit: OwnerAvailabilityPermit = target
+                .entry()
+                .to_app_option()
+                .map_err(|e| wasm_error!(e))?
+                .ok_or(wasm_error!(WasmErrorInner::Guest(
+                    "Availability permit link must target a permit record".into()
+                )))?;
+            if permit.resource_hash != base_hash {
+                return Ok(ValidateCallbackResult::Invalid(
+                    "Availability permit link must reference its own resource".into(),
+                ));
+            }
+            Ok(ValidateCallbackResult::Valid)
+        }
+        LinkTypes::DelegateToRevocations => {
+            if tag.0.len() > 256 {
+                return Ok(ValidateCallbackResult::Invalid(
+                    "DelegateToRevocations tag too long (max 256 bytes)".into(),
+                ));
+            }
+            let Some(base_hash) = base_address.into_action_hash() else {
+                return Ok(ValidateCallbackResult::Invalid(
+                    "Delegate revocation link base must be a delegation action hash".into(),
+                ));
+            };
+            let Some(target_hash) = target_address.into_action_hash() else {
+                return Ok(ValidateCallbackResult::Invalid(
+                    "Delegate revocation link target must be a revocation action hash".into(),
+                ));
+            };
+            let target = must_get_valid_record(target_hash)?;
+            let revocation: ServiceabilityPermitDelegateRevocation = target
+                .entry()
+                .to_app_option()
+                .map_err(|e| wasm_error!(e))?
+                .ok_or(wasm_error!(WasmErrorInner::Guest(
+                    "Delegate revocation link must target a revocation record".into()
+                )))?;
+            if revocation.delegate_hash != base_hash {
+                return Ok(ValidateCallbackResult::Invalid(
+                    "Delegate revocation link must reference its own delegation".into(),
                 ));
             }
             Ok(ValidateCallbackResult::Valid)
