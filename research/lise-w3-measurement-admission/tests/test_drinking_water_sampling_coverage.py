@@ -185,7 +185,7 @@ class DrinkingWaterSamplingCoverageTests(unittest.TestCase):
         self.assertEqual(result["missing_sample_count"], 1)
 
     def test_analysis_after_as_of_cutoff_blocks_historical_result(self):
-        row = sample(analyzed="2026-01-03T01:00:00Z", recorded="2026-01-03T02:00:00Z")
+        row = sample(analyzed="2026-01-03T01:00:00Z", recorded="2026-01-02T23:00:00Z")
         result = evaluate(samples=[row], cutoff=CUTOFF)
         self.assertEqual(result["status"], "BLOCKED")
 
@@ -293,6 +293,70 @@ class DrinkingWaterSamplingCoverageTests(unittest.TestCase):
         self.assertEqual(result["observed_sample_count"], 1)
         self.assertEqual(result["missing_sample_count"], 1)
         self.assertEqual(result["qc_summary"]["record_count"], 1)
+
+
+    def test_extra_samples_do_not_inflate_qualified_coverage(self):
+        rows=[sample(),sample(sample_id="sample-extra")]
+        result=evaluate(samples=rows)
+        self.assertEqual(result["counted_sample_count"],1)
+        self.assertEqual(result["qualified_sample_count"],1)
+        self.assertEqual(result["excess_sample_count"],1)
+        self.assertEqual(result["qualified_coverage_fraction"],1.0)
+
+    def test_qc_record_after_cutoff_does_not_complete_required_qc(self):
+        row=qc()
+        row["performed_at"]="2026-01-04T00:00:00Z"
+        result=evaluate(slots=[slot(qc=["FIELD_BLANK"])],qcs=[row])
+        self.assertEqual(result["qc_summary"]["record_count"],0)
+        self.assertEqual(result["slots"][0]["slot_status"],"QC_INCOMPLETE")
+
+    def test_qc_failure_on_non_required_control_is_preserved_but_not_required_gate(self):
+        result=evaluate(qcs=[qc(control="TRIP_BLANK",state="FAIL")])
+        self.assertEqual(result["qc_summary"]["fail_count"],1)
+        self.assertEqual(result["slots"][0]["slot_status"],"COMPLETE")
+
+    def test_unqualified_sample_is_preserved_in_slot_results(self):
+        row=sample(chain="NOT_PROVIDED",quality="CONTESTED")
+        result=evaluate(samples=[row])
+        self.assertEqual(result["slots"][0]["results"][0]["sample_quality_state"],"CONTESTED")
+        self.assertEqual(result["unqualified_sample_count"],1)
+        self.assertEqual(result["qualified_sample_count"],0)
+
+    def test_result_state_invalid_is_not_counted_as_qualified(self):
+        result=evaluate(samples=[sample(result_state="INVALID",result_value=None)])
+        self.assertEqual(result["qualified_sample_count"],0)
+        self.assertEqual(result["unqualified_sample_count"],1)
+
+    def test_laboratory_claim_is_not_authenticated_by_self_declaration(self):
+        result=evaluate(samples=[sample(lab_status="OWNER_DECLARED")])
+        self.assertEqual(result["laboratory_claim_status_counts"]["OWNER_DECLARED"],1)
+        self.assertEqual(result["safety_disposition"],"NOT_EVALUATED")
+
+    def test_required_replicates_are_explicit_planned_slots(self):
+        slots=[slot("rep-1",required=1),slot("rep-2",required=1)]
+        rows=[sample(slot_id="rep-1"),sample(sample_id="sample-2",slot_id="rep-2")]
+        result=evaluate(slots=slots,samples=rows)
+        self.assertEqual(result["expected_slot_count"],2)
+        self.assertEqual(result["expected_sample_count"],2)
+        self.assertEqual(result["complete_slot_count"],2)
+
+    def test_method_digest_requires_hex_characters(self):
+        row=sample()
+        row["analytical_method_sha256"]="g"*64
+        result=evaluate(samples=[row])
+        self.assertEqual(result["status"],"BLOCKED")
+
+    def test_evidence_digest_requires_hex_characters(self):
+        row=sample()
+        row["evidence_digest_sha256"]="z"*64
+        result=evaluate(samples=[row])
+        self.assertEqual(result["status"],"BLOCKED")
+
+    def test_duplicate_sample_id_does_not_inflate_coverage(self):
+        rows=[sample(),sample(sample_id="sample-1")]
+        result=evaluate(samples=rows)
+        self.assertEqual(result["status"],"BLOCKED")
+        self.assertEqual(result["duplicate_sample_ids"],["sample-1"])
 
 
 if __name__ == "__main__":
