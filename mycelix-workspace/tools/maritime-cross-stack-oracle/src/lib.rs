@@ -450,8 +450,7 @@ pub fn evaluate_bytes(
             || fixture.owner_outputs.dependency != expected_owner.dependency
             || fixture.owner_outputs.provider_effect_evidence
                 != expected_owner.provider_effect_evidence
-            || fixture.owner_outputs.model_action_authority
-                != expected_owner.model_action_authority
+            || fixture.owner_outputs.model_action_authority != expected_owner.model_action_authority
             || fixture.expected_stay_disposition != expected_owner.stay_disposition
         {
             return Err(OracleError::InvalidOracleInputs);
