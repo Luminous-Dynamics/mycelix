@@ -445,7 +445,10 @@
             "required": [
               "idempotency_key",
               "payload_digest",
-              "sequence"
+              "sequence",
+              "organization_id",
+              "actor_did",
+              "action"
             ],
             "properties": {
               "idempotency_key": {
@@ -459,6 +462,23 @@
               "sequence": {
                 "type": "integer",
                 "minimum": 1
+              },
+              "organization_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "actor_did": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "enum": [
+                  "wil.offer.create",
+                  "wil.offer.amend",
+                  "wil.capacity.commit",
+                  "wil.offer.suspend",
+                  "wil.offer.revoke"
+                ]
               }
             }
           }
