@@ -111,6 +111,29 @@ Use Morris screening for broad factor identification where appropriate, then a j
 - Compare short-, medium- and multi-generational horizons with explicit clocks.
 - Include feedback-edge ablations and structural counterexamples.
 
+
+## 5A. Financial-fragility and Ponzi-fraud distinction
+
+CIV-ECON must keep at least three different questions separate:
+
+1. **Debt-service capacity:** can the relevant unit's cash flow meet interest and principal due over the declared period?
+2. **Financing-regime dependence:** does principal repayment require rollover, or does interest itself require new borrowing, asset realization or capitalization under the named Minsky profile?
+3. **Criminal Ponzi fraud:** are earlier investors being paid with funds collected from newer investors under deceptive investment representations? This is a distinct fraud concept, not an automatic interpretation of ordinary borrowing or refinancing. See the U.S. SEC's [Investor.gov definition](https://www.investor.gov/protect-your-investments/fraud/types-fraud/ponzi-scheme).
+
+The first Symthaea implementation [PR #14482](https://github.com/Luminous-Dynamics/symthaea/pull/14482) is limited to non-financial firms and households under exact versioned cash-flow measurement profiles. It emits unit-level candidate dispositions only. It does not classify sovereigns, banks, sectors, countries or global aggregates.
+
+Required qualification controls:
+- high debt stock with strong debt-service cash flow remains a positive hedge-finance control;
+- interest-covered principal rollover is distinct from inability to cover interest;
+- new borrowing / capitalized interest / asset-sale support is separately observed rather than inferred from aggregate DSR;
+- partial rollover and partial interest support preserve residual unpaid amounts;
+- unknown cash flow or unknown support produces indeterminate results;
+- the same upstream data republished by multiple outlets counts as one provenance family;
+- unit classifications are not averaged into a country/global label without a separately specified aggregation theorem;
+- Minsky candidate classifications are never promoted into criminal fraud claims.
+
+Useful source comparators are BIS DSR for household/non-financial-corporate debt-service burdens and IMF sovereign risk/DSA for distinct sovereign solvency and liquidity/rollover analysis. Neither is itself a Minsky label or fraud finding.
+
 ## 5. Matched comparison design
 
 Every institutional comparison must begin with the same world:
