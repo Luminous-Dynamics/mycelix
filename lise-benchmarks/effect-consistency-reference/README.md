@@ -16,6 +16,7 @@ The 48 traces include clean controls and adversarial cases for duplicate grants,
 gzip -dc checker.py.gz > checker.py
 python3 checker.py
 python3 -m unittest discover -s tests -v
+python3 interleaving_explorer.py
 ```
 
 The frozen corpus is stored at `fixtures/histories.v1.json.gz`. Expected violation sets are authored in the fixture separately from checker output. Tests include metamorphic negative controls that mutate safe traces into unsafe traces. CI verifies fixture SHA-256 before running the checker.
@@ -32,12 +33,13 @@ A new independent reference model and eleven frozen histories extend the #6193 c
 
 H49-H59 cover split-brain leaders, stale leader resumption, cloned snapshots, local and provider-state rollback, unavailable provider idempotency history, a deliberate gateway-only direct-route bypass, authority/fencing outages, and a lost activation acknowledgement. Read-only reconciliation remains available in the fail-closed availability cases.
 
-Exact retries of a generation-activation request are idempotent: the same outstanding generation returns `ALREADY_REQUESTED`; a lower generation is rejected; the currently active generation returns `ALREADY_ACTIVE`. An activation at the resource and the authority's acknowledgement remain separate events.
+Exact retries of a generation-activation request are idempotent: the same outstanding generation returns `ALREADY_REQUESTED`; a lower generation is rejected; the currently active and acknowledged generation returns `ALREADY_ACTIVE`. An activation at the resource and the authority's acknowledgement remain separate events. A different generation cannot supersede an outstanding, unacknowledged request whether the provider has applied it yet or not.
 
 Run the focused extension with:
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_provider_fencing.py' -v
+python3 -m unittest discover -s tests -p 'test_interleaving_explorer.py' -v
 ```
 
 H054 must detect `E_UNFENCED_DIRECT_ROUTE_EFFECT`. This is a deliberate counterexample showing that a gateway check is insufficient when a direct resource mutation path bypasses the generation gate.
@@ -46,6 +48,8 @@ H057 and H058 are deliberate rollback counterexamples: provider-owned fencing or
 
 The provider-fencing model is synthetic. It assumes the resource-owned monotonic generation register and provider idempotency history are durable and outside the local snapshot/restore failure domain. It does not implement consensus, authenticate provider receipts, prove route completeness, or establish real provider enforcement.
 
-An exact retry of an outstanding generation-activation request is idempotent. A new generation request is held with `ACTIVATION_ACK_PENDING` if the resource is already ahead of the authority's last acknowledged generation; the prior activation must be reconciled before another handoff can begin.
+## Bounded interleaving exploration
 
-An outstanding activation request must be resolved before a different generation may be requested, whether or not the provider has applied the request yet. Exact retries remain `ALREADY_REQUESTED`; a different generation is held with `ACTIVATION_ACK_PENDING` until the original request is reconciled.
+`interleaving_explorer.py` exhausts a deliberately small finite model with one resource, generations 1–3, one outstanding activation handoff, one stale capability, and at most one operation per generation. The pinned development result is 42 states, 49 transitions, maximum depth 11, and zero invariant violations.
+
+This is an independent bounded challenger, not TLA+/PlusCal, not an unbounded proof, and not a distributed implementation. It omits multi-replica consensus, provider register rollback, cryptographic authenticity, complete route inventory, fairness/liveness and real provider behavior. Those remain separate acceptance requirements.
