@@ -1006,6 +1006,7 @@ impl AtomicScientificCommitStore for PostgresAuthorityStore {
         }
         candidate_stream.push(event.clone());
         ClaimProjection::rebuild(&candidate_stream)?;
+        crate::evidence_lineage::LineageProjection::rebuild(&candidate_stream)?;
 
         let event_hash = event.event_hash()?;
         let receipt_hash = receipt.receipt_hash()?;
@@ -1533,6 +1534,7 @@ impl ScientificAuthorityAuditStore for PostgresAuthorityStore {
         }
         for stream in event_streams.values() {
             ClaimProjection::rebuild(stream)?;
+            crate::evidence_lineage::LineageProjection::rebuild(stream)?;
         }
 
         let receipt_rows = sqlx::query(
