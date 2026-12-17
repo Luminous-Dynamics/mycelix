@@ -566,6 +566,11 @@ impl FixtureTransport {
                 )
             })?;
         if let Some(result) = state.disputes[dispute_index].result.clone() {
+            drop(state);
+            // Match the coordinator's retry behavior: a durable result can exist
+            // even when the prior reputation projection failed. Projection is
+            // idempotent by its result-derived event keys.
+            self.project_arbitration_events(result.result_hash.clone())?;
             return Ok(result);
         }
         let current = state.disputes[dispute_index].current.clone();
@@ -645,6 +650,10 @@ impl FixtureTransport {
             dispute: resolved,
         };
         revision.result = Some(result.clone());
+        drop(state);
+        // The live arbitration coordinator projects winner/loser reputation
+        // evidence as part of finalization. Keep fixture semantics aligned.
+        self.project_arbitration_events(result.result_hash.clone())?;
         Ok(result)
     }
 
@@ -1303,10 +1312,20 @@ mod tests {
         assert_eq!(result.result.vote_hashes, vec![vote.vote_hash]);
         assert_eq!(result.result.weighted_vote, 1.0);
         assert_eq!(result.result.winner, fixture_agent());
+
+        // Retrying finalization must recover the same durable result and
+        // idempotently re-run reputation projection without duplicate events.
+        let retried = arbitrator
+            .finalize_dispute(opened.dispute_hash.clone())
+            .unwrap();
+        assert_eq!(retried.result_hash, result.result_hash);
+
         let winner = arbitrator.derived_reputation(fixture_agent());
         let loser = arbitrator.derived_reputation(listing.seller_agent_id);
         assert_eq!(winner.positive_events, 1);
+        assert_eq!(winner.event_count, 1);
         assert_eq!(loser.negative_events, 1);
+        assert_eq!(loser.event_count, 1);
     }
 
     #[test]
