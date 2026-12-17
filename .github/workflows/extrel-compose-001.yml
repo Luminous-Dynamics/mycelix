@@ -30,10 +30,12 @@ jobs:
         run: |
           python validate_extrel_fixture.py
           python -m jsonschema --instance EXTREL_COMPOSITION_TRACE_001.json EXTREL_COMPOSITION_TRACE_001.schema.json
-      - name: Validate partial-order trace
+      - name: Validate composition replay and source dependencies
         working-directory: mycelix-workspace/research/extrel-compose-001
         run: |
           python trace_replay_reference.py
+          python source_dependency_assurance.py
+          python -m jsonschema --instance SOURCE_DEPENDENCY_FIXTURE_001.json source_dependency_schema.json
           python -m unittest -v
       - name: Compile Python reference sources
         working-directory: mycelix-workspace/research/extrel-compose-001

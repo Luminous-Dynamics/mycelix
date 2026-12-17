@@ -3,7 +3,6 @@
 This folder contains a bounded external-relations profile and synthetic composition benchmark. It composes existing Mycelix owners; it does not create another authority, treaty, identity, evidence, mediation or execution subsystem.
 
 ## Engagement profile and first fixture
-
 - `EXTREL_COMPOSITION_PROFILE_001.md`: actor taxonomy, owner crosswalk, engagement boundaries and composition sequence.
 - `EXTREL_WATERSHED_COMPACT_FIXTURE_001.json`: initial synthetic compact fixture.
 - `EXTREL_BENCHMARK_CASEBOOK_001.csv`: 40 initial adversarial engagement cases.
@@ -11,7 +10,6 @@ This folder contains a bounded external-relations profile and synthetic composit
 - `INDUSTRY_AND_RESEARCH_CROSSWALK.md`: standards and industry comparison boundaries.
 
 ## Partial-order composition trace
-
 - `EXTREL_COMPOSITION_TRACE_001.json`: 18 synthetic events over 10 owner streams.
 - `EXTREL_COMPOSITION_TRACE_001.schema.json`: JSON Schema Draft 2020-12.
 - `trace_replay_reference.py`: owner-local sequence validation, causal DAG construction, deterministic topological replay, causally closed frontier checks and typed synthetic projections.
@@ -21,22 +19,28 @@ This folder contains a bounded external-relations profile and synthetic composit
 - `TRACE_ORDERING_BASELINE_RESULTS_001.json` and `TRACE_SCALE_RESULTS_001.json`: fixture-specific ordering and structural microbenchmark results.
 - `validate_extrel_fixture.py` and `test_validate_extrel_fixture.py`: initial profile/fixture structural checks.
 
+## Source dependency assurance
+- `source_dependency_assurance.py`: typed, per-axis dependency closure and conservative comparison evaluator.
+- `SOURCE_DEPENDENCY_FIXTURE_001.json` and `source_dependency_schema.json`: synthetic fixture and JSON Schema Draft 2020-12.
+- `test_source_dependency_assurance.py`: adversarial tests for shared causes, incomplete inventories, graph defects and deterministic replay.
+- `SOURCE_DEPENDENCY_ASSURANCE_001.md`: model, claim ceiling, research crosswalk and microbenchmark caveats.
+
+The evaluator reports declared shared dependencies; no declared shared dependency only within an explicitly complete, reviewed scope; or unknown/incomplete. It never asserts statistical independence, truth, authority or legal effect. Dependency axes are kept separate rather than silently propagating edges across them.
+
 ## Run locally
-
-From this directory:
-
-```bash
+```sh
 python validate_extrel_fixture.py
 python -m jsonschema --instance EXTREL_COMPOSITION_TRACE_001.json EXTREL_COMPOSITION_TRACE_001.schema.json
 python trace_replay_reference.py
+python source_dependency_assurance.py
+python -m jsonschema --instance SOURCE_DEPENDENCY_FIXTURE_001.json source_dependency_schema.json
 python -m unittest -v
 python -m py_compile *.py
 ```
 
-The GitHub Actions workflow runs these checks on the exact PR head. The larger companion research package also contains a more extensive 50-test trace oracle and benchmark scripts; its results are reported separately and are not substituted for the committed GitHub CI checks.
+The GitHub Actions workflow runs structural, schema, replay and unit checks on the exact PR head. Larger companion oracles and microbenchmarks are reported separately; they are not substituted for the committed GitHub checks.
 
 ## Claim ceiling
-
 These are synthetic structural/reference checks. They do not authenticate owner references, credentials, signatures, authority or consent; determine law or diplomatic recognition; establish evidence truth or observer independence; validate Holochain DHT behavior; prove physical effects; or demonstrate field outcomes. No external actor contact or field deployment is authorized.
 
-See [tracking issue #6978](https://github.com/Luminous-Dynamics/mycelix/issues/6978) and [draft PR #6979](https://github.com/Luminous-Dynamics/mycelix/pull/6979).
+See issue #6978 and draft PR #6979.
