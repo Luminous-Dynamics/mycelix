@@ -427,7 +427,7 @@ fn subprocess_fault_hook() {
                     &request("op-1", "digest-1"),
                     120
                 ),
-                DurableReserveOutcome::Reserved(_)
+                DurableReserveOutcome::Reserved
             ));
             let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
             assert_eq!(
@@ -507,7 +507,7 @@ fn abrupt_process_death_after_provider_apply_before_ack_retries_by_same_key() {
             &request("op-1", "digest-1"),
             120
         ),
-        DurableReserveOutcome::AlreadyReserved(_)
+        DurableReserveOutcome::AlreadyReserved
     ));
     let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
     assert_eq!(
@@ -543,11 +543,11 @@ fn isolated_replica_journals_expose_the_split_brain_counterexample() {
 
     assert!(matches!(
         replica_a.reserve(&cap, &req, 120),
-        DurableReserveOutcome::Reserved(_)
+        DurableReserveOutcome::Reserved
     ));
     assert!(matches!(
         replica_b.reserve(&cap, &req, 120),
-        DurableReserveOutcome::Reserved(_)
+        DurableReserveOutcome::Reserved
     ));
     assert_eq!(replica_a.reserved_count(), 1);
     assert_eq!(replica_b.reserved_count(), 1);
@@ -565,7 +565,7 @@ fn torn_owner_journal_tail_fails_closed_instead_of_resurrecting_nonce() {
                 &request("op-1", "digest-1"),
                 120
             ),
-            DurableReserveOutcome::Reserved(_)
+            DurableReserveOutcome::Reserved
         ));
     }
     let mut journal = OpenOptions::new().append(true).open(&owner_path).unwrap();
