@@ -543,28 +543,17 @@ fn render_listing_browse_result(result: ListingBrowseResult) -> impl IntoView {
 
 #[component]
 fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl IntoView {
-    const IPFS_GATEWAYS: [&str; 2] = [
-        "https://ipfs.io/ipfs/",
-        "https://cloudflare-ipfs.com/ipfs/",
-    ];
-
     let href = format!("/listing/{}", root_listing_hash);
     let title = listing.listing.title.clone();
-    let image_alt = format!("Listing photo: {}", title);
-    let image_cid = listing
+    let safe_photo_cids = listing
         .listing
         .photos_ipfs_cids
         .iter()
-        .find_map(|value| safe_ipfs_cid_path_segment(value).map(str::to_owned));
-    let image_gateway = RwSignal::new(0_usize);
-    let image_failed = RwSignal::new(false);
-    let image_url = move || {
-        image_cid.as_ref().and_then(|cid| {
-            IPFS_GATEWAYS
-                .get(image_gateway.get())
-                .map(|gateway| format!("{gateway}{cid}"))
-        })
-    };
+        .filter_map(|value| safe_ipfs_cid_path_segment(value).map(str::to_owned))
+        .collect::<Vec<_>>();
+    let photo_count = listing.listing.photos_ipfs_cids.len();
+    let valid_photo_count = safe_photo_cids.len();
+    let first_cid = safe_photo_cids.first().cloned();
 
     let description = listing.listing.description.clone();
     let price = listing.listing.formatted_price();
@@ -577,42 +566,28 @@ fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl In
     );
     let seller = listing.seller_agent_id.to_string();
     let quantity = listing.listing.quantity_available;
-    let photo_count = listing.listing.photos_ipfs_cids.len();
+
+    let media_panel = match first_cid {
+        Some(cid) => view! {
+            <div class="listing-image-placeholder" role="group" aria-label="Content-addressed listing media">
+                <span>"CONTENT-ADDRESSED MEDIA"</span>
+                <code>{cid}</code>
+                <small>"CID reference present. Verified browser image retrieval is not connected in this build."</small>
+                <small>{format!("{valid_photo_count} valid CID reference(s) · {photo_count} raw reference(s)")}</small>
+            </div>
+        }.into_any(),
+        None => view! {
+            <div class="listing-image-placeholder" role="img" aria-label="No usable listing image reference">
+                <span>"NO USABLE IMAGE REFERENCE"</span>
+                <small>{format!("{photo_count} raw photo reference(s); none passed the path-syntax guard")}</small>
+            </div>
+        }.into_any(),
+    };
 
     view! {
         <article class="listing-card">
             <div class="listing-image">
-                {move || match image_url() {
-                    Some(src) if !image_failed.get() => view! {
-                        <img
-                            src=src
-                            alt=image_alt.clone()
-                            loading="lazy"
-                            decoding="async"
-                            on:error=move |_| {
-                                if image_gateway.get() + 1 < IPFS_GATEWAYS.len() {
-                                    image_gateway.set(image_gateway.get() + 1);
-                                } else {
-                                    image_failed.set(true);
-                                }
-                            }
-                        />
-                    }.into_any(),
-                    _ => view! {
-                        <div
-                            class="listing-image-placeholder"
-                            role="img"
-                            aria-label=image_alt.clone()
-                        >
-                            <span>"IMAGE UNAVAILABLE"</span>
-                            <small>{if photo_count == 0 {
-                                "No photo CID supplied".to_string()
-                            } else {
-                                "Neither configured IPFS gateway returned this CID".to_string()
-                            }}</small>
-                        </div>
-                    }.into_any(),
-                }}
+                {media_panel}
             </div>
             <div class="listing-body">
                 <div class="listing-meta">
@@ -627,7 +602,7 @@ fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl In
                 </p>
                 <strong class="price">{price}</strong>
                 <p class="listing-photo-note">
-                    {format!("{photo_count} content-addressed photo reference(s) · gateway retrieval is best-effort")}
+                    "Content addresses are shown as references only. Retrieval must verify bytes against the CID."
                 </p>
             </div>
         </article>
@@ -635,8 +610,8 @@ fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl In
 }
 
 fn safe_ipfs_cid_path_segment(value: &str) -> Option<&str> {
-    // This prevents a seller-supplied CID field from injecting URL path,
-    // query or fragment syntax. It is not a cryptographic CID parser.
+    // This only blocks URL path/query/fragment syntax. It is not a cryptographic
+    // CID parser or content-integrity check.
     if (20..=128).contains(&value.len())
         && value.as_bytes().iter().all(u8::is_ascii_alphanumeric)
     {
@@ -797,6 +772,14 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
     let formatted_price = listing.listing.formatted_price();
     let seller_label = seller.to_string();
     let hash_label = listing_hash.to_string();
+    let safe_photo_cids = listing
+        .listing
+        .photos_ipfs_cids
+        .iter()
+        .filter_map(|value| safe_ipfs_cid_path_segment(value).map(str::to_owned))
+        .collect::<Vec<_>>();
+    let raw_photo_count = listing.listing.photos_ipfs_cids.len();
+
     let can_purchase_listing = status == ListingStatus::Active && available > 0;
 
     let seller_for_submit = seller.clone();
@@ -835,7 +818,27 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
 
     view! {
         <section class="detail-grid">
-            <div class="detail-visual">"EVIDENCE IMAGE / IPFS RENDERER PENDING"</div>
+            <section class="detail-visual detail-media-panel" aria-label="Content-addressed listing media">
+                <p class="eyebrow">"MEDIA REFERENCES"</p>
+                {if safe_photo_cids.is_empty() {
+                    view! {
+                        <p class="media-status">"No usable photo CID is present in the Listing record."</p>
+                    }.into_any()
+                } else {
+                    view! {
+                        <>
+                            <p class="media-status">"Content identifiers are present; verified image rendering is not connected in this build."</p>
+                            <ul class="media-cid-list">
+                                {safe_photo_cids.iter().cloned().map(|cid| view! {
+                                    <li><code>{cid}</code></li>
+                                }).collect_view()}
+                            </ul>
+                        </>
+                    }.into_any()
+                }}
+                <p class="media-status">{format!("{raw_photo_count} raw reference(s) · {} passed path-syntax checks", safe_photo_cids.len())}</p>
+                <p class="media-status">"A CID identifies expected content; production browser rendering must verify retrieved bytes against that CID."</p>
+            </section>
             <article class="detail-copy">
                 <p class="eyebrow">{category}</p>
                 <h1>{title}</h1>
