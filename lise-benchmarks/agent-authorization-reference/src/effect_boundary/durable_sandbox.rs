@@ -56,8 +56,8 @@ struct OwnerJournalRecordV1 {
 
 #[derive(Debug)]
 enum DurableReserveOutcome {
-    Reserved(EffectReceiptV1),
-    AlreadyReserved(EffectReceiptV1),
+    Reserved,
+    AlreadyReserved,
     Denied,
     Indeterminate,
 }
@@ -172,11 +172,9 @@ impl JournaledOwnerV1 {
                     self.poisoned = true;
                     return DurableReserveOutcome::Indeterminate;
                 }
-                DurableReserveOutcome::Reserved(receipt)
+                DurableReserveOutcome::Reserved
             }
-            CommitOutcome::AlreadyCommitted(receipt) => {
-                DurableReserveOutcome::AlreadyReserved(receipt)
-            }
+            CommitOutcome::AlreadyCommitted(_) => DurableReserveOutcome::AlreadyReserved
             CommitOutcome::Denied(_) => DurableReserveOutcome::Denied,
         }
     }
@@ -413,7 +411,7 @@ fn subprocess_fault_hook() {
                     &request("op-1", "digest-1"),
                     120
                 ),
-                DurableReserveOutcome::Reserved(_)
+                DurableReserveOutcome::Reserved
             ));
             println!("LISE_READY reserved_before_dispatch");
             io::stdout().flush().unwrap();
@@ -475,7 +473,7 @@ fn abrupt_process_death_after_reservation_recovers_and_completes_once() {
             &request("op-1", "digest-1"),
             120
         ),
-        DurableReserveOutcome::AlreadyReserved(_)
+        DurableReserveOutcome::AlreadyReserved
     ));
     let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
     assert_eq!(
