@@ -1,0 +1,41 @@
+name: Photonic Observation Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "mycelix-workspace/crates/photonic-observation/**"
+      - ".github/workflows/photonic-observation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mycelix-workspace/crates/photonic-observation/**"
+      - ".github/workflows/photonic-observation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: Format and test photonic-observation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mycelix-workspace/crates/photonic-observation
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install workspace Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.96.0
+          components: rustfmt
+
+      - name: Check formatting
+        run: cargo fmt -- --check
+
+      - name: Run deterministic observation-contract tests
+        run: cargo test --offline

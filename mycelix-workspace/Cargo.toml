@@ -73,6 +73,9 @@ exclude = [
     "crates/mycelix-zkp-core/target",
     "crates/mycelix-zome-helpers",
     "crates/orbital-mechanics",
+    # Keep the observation-contract oracle independently buildable without resolving
+    # the broad Mycelix/Holochain workspace graph; it remains in this repository.
+    "crates/photonic-observation",
     "crates/sovereign-profile",
     "crates/sovereign-profile/target",
     "crates/sweettest-harness",
