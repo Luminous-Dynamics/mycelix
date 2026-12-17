@@ -365,15 +365,34 @@
       "status": "open_draft_ci_queued",
       "branch": "research/civdyn-causal-path-snapshot-integrity-2026-12-17",
       "base": "research/civdyn-causal-path-2026-11",
-      "head_sha": "c5ed1ed6d5fe02ad9e7a55ad6e5870fca060e9f1",
+      "head_sha": "312543a49a64d623ae3f7e85f22c1db729e735df",
       "exact_head_workflows": [],
       "workflow_observation": {
-        "run_id": 50022695379,
+        "run_id": 50024902412,
         "event": "pull_request",
         "status": "queued",
         "conclusion": null,
         "observed_at": "2026-12-17"
-      }
+      },
+      "workflow_history": [
+        {
+          "run_id": 50022695379,
+          "head_sha": "c5ed1ed6d5fe02ad9e7a55ad6e5870fca060e9f1",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "failure",
+          "observed_at": "2026-12-17",
+          "failure_stage": "demo_csv_row_width"
+        },
+        {
+          "run_id": 50024902412,
+          "head_sha": "312543a49a64d623ae3f7e85f22c1db729e735df",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "observed_at": "2026-12-17"
+        }
+      ]
     }
   ],
   "state_ownership": [
