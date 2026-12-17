@@ -1,0 +1,37 @@
+{
+  "schema": "mycelix.crypto-profile.v1",
+  "status": "provider-required",
+  "defaultProvider": null,
+  "signatureTranscriptVersion": 2,
+  "acceptedSignatureAlgorithms": [
+    "Ed25519",
+    "ML-DSA-65",
+    "ML-DSA-87",
+    "SLH-DSA-SHA2-128s",
+    "SLH-DSA-SHAKE-128s"
+  ],
+  "standardizedPostQuantumSignatures": [
+    "ML-DSA-65",
+    "ML-DSA-87",
+    "SLH-DSA-SHA2-128s",
+    "SLH-DSA-SHAKE-128s"
+  ],
+  "nonSignatureAlgorithms": [
+    "ML-KEM-768",
+    "ML-KEM-1024"
+  ],
+  "rejectedLegacyAliases": [
+    "Dilithium3",
+    "Dilithium5",
+    "Falcon512",
+    "SPHINCS+",
+    "Hybrid-Ed25519-Dilithium3"
+  ],
+  "hybridConstruction": null,
+  "notes": [
+    "No crypto provider is bundled or configured by default.",
+    "Key generation and signing fail closed without an explicit provider.",
+    "Verification never returns valid when the cryptographic check fails or is unavailable.",
+    "Local numeric algorithm identifiers are not registered COSE/JOSE or multicodec values."
+  ]
+}
