@@ -63,3 +63,5 @@ This project does not claim a new revocation standard or superiority over these 
 - No weighted score may trade safety violations against latency or task success.
 
 See architecture-and-next-steps.md, bitstring-status-list-audit.md and standards-crosswalk.md.
+
+The production Bitstring Status List work must still implement the standard's minimum-size and actual encoding algorithm (default minimum 131,072 entries, at least 16 KB uncompressed bitstring, GZIP plus Multibase base64url, defined bit order), randomized index assignment, privacy-preserving status-list delivery, and cross-language decoding vectors. The v0.1 fixtures only exercise shape/decision semantics; they are not valid status-list wire vectors. A holder-stapled list may be privacy preserving, but a verifier may require a newer list.
