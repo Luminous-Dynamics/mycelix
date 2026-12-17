@@ -100,6 +100,22 @@ class MiprEvaluatorTests(unittest.TestCase):
         with self.assertRaises(EvaluationError):
             evaluate(self.queries, self.corpus, self.qrels, run)
 
+    def test_partial_scores_with_unscored_prefix_fail(self):
+        run = [
+            {"qid": "1", "ranked": [{"did": "p1"}, {"did": "p2", "score": 0.8}]},
+            {"qid": "2", "ranked": [{"did": "p6"}]},
+        ]
+        with self.assertRaisesRegex(EvaluationError, "scores must be present on every result or none"):
+            evaluate(self.queries, self.corpus, self.qrels, run)
+
+    def test_partial_scores_with_unscored_suffix_fail(self):
+        run = [
+            {"qid": "1", "ranked": [{"did": "p1", "score": 0.9}, {"did": "p2"}]},
+            {"qid": "2", "ranked": [{"did": "p6"}]},
+        ]
+        with self.assertRaisesRegex(EvaluationError, "scores must be present on every result or none"):
+            evaluate(self.queries, self.corpus, self.qrels, run)
+
     def test_leaf_category_extraction(self):
         self.assertEqual(leaf_category("家清-环境清洁-清洁剂-除垢剂"), "除垢剂")
 
