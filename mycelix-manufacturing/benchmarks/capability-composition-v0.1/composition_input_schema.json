@@ -3,29 +3,120 @@
   "$id": "https://luminousdynamics.org/schemas/capability-composition-input-v0.1.json",
   "title": "Industrial Capability Composition Evaluation Input",
   "type": "object",
-  "required": ["case_id", "routes", "evidence"],
+  "required": [
+    "case_id",
+    "routes",
+    "evidence"
+  ],
   "properties": {
-    "case_id": {"type": "string", "minLength": 1},
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "routes": {
-      "type": "array", "minItems": 1,
+      "type": "array",
+      "minItems": 1,
       "items": {
-        "type": "object", "required": ["route_id", "requirements"],
+        "type": "object",
+        "required": [
+          "route_id",
+          "requirements"
+        ],
         "properties": {
-          "route_id": {"type": "string", "minLength": 1},
+          "route_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "requirements": {
-            "type": "array", "minItems": 1,
+            "type": "array",
+            "minItems": 1,
             "items": {
               "type": "object",
-              "required": ["requirement_id", "legal_entity_id", "site_id", "resource_id", "process_id", "product_revision", "scope_digest", "method_id", "unit", "capacity_semantics", "start", "end", "quantity", "capability_claim_id", "capacity_pool_id", "reservation_id", "order_id"],
+              "required": [
+                "requirement_id",
+                "legal_entity_id",
+                "site_id",
+                "resource_id",
+                "process_id",
+                "product_revision",
+                "scope_digest",
+                "method_id",
+                "unit",
+                "capacity_semantics",
+                "start",
+                "end",
+                "quantity",
+                "capability_claim_id",
+                "capacity_pool_id",
+                "reservation_id",
+                "order_id",
+                "claim_type",
+                "issuer_role"
+              ],
               "properties": {
-                "requirement_id": {"type": "string"}, "legal_entity_id": {"type": "string"},
-                "site_id": {"type": "string"}, "resource_id": {"type": "string"},
-                "process_id": {"type": "string"}, "product_revision": {"type": "string"},
-                "scope_digest": {"type": "string"}, "method_id": {"type": "string"},
-                "unit": {"type": "string"}, "capacity_semantics": {"enum": ["CONCURRENT_OCCUPANCY", "THROUGHPUT_RATE"]},
-                "start": {"type": "integer"}, "end": {"type": "integer"}, "quantity": {"type": "integer", "minimum": 1},
-                "capability_claim_id": {"type": "string"}, "capacity_pool_id": {"type": "string"},
-                "reservation_id": {"type": "string"}, "order_id": {"type": "string"}
+                "requirement_id": {
+                  "type": "string"
+                },
+                "legal_entity_id": {
+                  "type": "string"
+                },
+                "site_id": {
+                  "type": "string"
+                },
+                "resource_id": {
+                  "type": "string"
+                },
+                "process_id": {
+                  "type": "string"
+                },
+                "product_revision": {
+                  "type": "string"
+                },
+                "scope_digest": {
+                  "type": "string"
+                },
+                "method_id": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "capacity_semantics": {
+                  "enum": [
+                    "CONCURRENT_OCCUPANCY",
+                    "THROUGHPUT_RATE"
+                  ]
+                },
+                "start": {
+                  "type": "integer"
+                },
+                "end": {
+                  "type": "integer"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "capability_claim_id": {
+                  "type": "string"
+                },
+                "capacity_pool_id": {
+                  "type": "string"
+                },
+                "reservation_id": {
+                  "type": "string"
+                },
+                "order_id": {
+                  "type": "string"
+                },
+                "claim_type": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "issuer_role": {
+                  "type": "string",
+                  "minLength": 1
+                }
               },
               "additionalProperties": false
             }
@@ -35,11 +126,333 @@
       }
     },
     "evidence": {
-      "type": "object", "required": ["capability_claims", "capacity_pools", "reservations"],
+      "type": "object",
+      "required": [
+        "capability_claims",
+        "capacity_pools",
+        "reservations"
+      ],
       "properties": {
-        "capability_claims": {"type": "array", "items": {"type": "object"}},
-        "capacity_pools": {"type": "array", "items": {"type": "object"}},
-        "reservations": {"type": "array", "items": {"type": "object"}}
+        "capability_claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "claim_id",
+              "legal_entity_id",
+              "site_id",
+              "resource_id",
+              "process_id",
+              "product_revision",
+              "scope_digest",
+              "method_id",
+              "unit",
+              "claim_type",
+              "issuer_role",
+              "evidence_state",
+              "issuer_authorized",
+              "qualification_state",
+              "issuer_authorized_for_claim_type",
+              "document_digest",
+              "valid_from",
+              "valid_until"
+            ],
+            "properties": {
+              "claim_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "legal_entity_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "site_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "process_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "product_revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope_digest": {
+                "type": "string",
+                "pattern": "^sha256:[A-Za-z0-9_-]+$"
+              },
+              "method_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "claim_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issuer_role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_state": {
+                "enum": [
+                  "self_declared",
+                  "attested",
+                  "independently_verified",
+                  "revoked"
+                ]
+              },
+              "issuer_authorized": {
+                "type": "boolean"
+              },
+              "qualification_state": {
+                "enum": [
+                  "candidate",
+                  "qualified",
+                  "suspended",
+                  "expired",
+                  "revoked",
+                  "unknown",
+                  "attested"
+                ]
+              },
+              "issuer_authorized_for_claim_type": {
+                "type": "boolean"
+              },
+              "document_digest": {
+                "type": "string",
+                "minLength": 1
+              },
+              "valid_from": {
+                "type": "integer"
+              },
+              "valid_until": {
+                "type": "integer"
+              },
+              "revoked": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "capacity_pools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "pool_id",
+              "resource_id",
+              "site_id",
+              "unit",
+              "capacity_kind",
+              "scope_digest",
+              "evidence_state",
+              "issuer_authorized",
+              "capacity_claim_type",
+              "issuer_role",
+              "issuer_authorized_for_claim_type",
+              "capacity_revision",
+              "valid_from",
+              "valid_until",
+              "window_start",
+              "window_end",
+              "segments"
+            ],
+            "properties": {
+              "pool_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "site_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "capacity_kind": {
+                "enum": [
+                  "concurrent_occupancy",
+                  "throughput_rate"
+                ]
+              },
+              "scope_digest": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_state": {
+                "enum": [
+                  "independently_verified",
+                  "self_declared",
+                  "attested",
+                  "revoked"
+                ]
+              },
+              "issuer_authorized": {
+                "type": "boolean"
+              },
+              "capacity_claim_type": {
+                "type": "string"
+              },
+              "issuer_role": {
+                "type": "string"
+              },
+              "issuer_authorized_for_claim_type": {
+                "type": "boolean"
+              },
+              "capacity_revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "valid_from": {
+                "type": "integer"
+              },
+              "valid_until": {
+                "type": "integer"
+              },
+              "window_start": {
+                "type": "integer"
+              },
+              "window_end": {
+                "type": "integer"
+              },
+              "segments": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "start",
+                    "end",
+                    "capacity"
+                  ],
+                  "properties": {
+                    "start": {
+                      "type": "integer"
+                    },
+                    "end": {
+                      "type": "integer"
+                    },
+                    "capacity": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "reservations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "reservation_id",
+              "order_id",
+              "site_id",
+              "resource_id",
+              "scope_digest",
+              "unit",
+              "start",
+              "end",
+              "quantity",
+              "state",
+              "owner_authorized",
+              "authorization_ref",
+              "booking_authority_role",
+              "capacity_revision",
+              "valid_from",
+              "valid_until",
+              "revoked"
+            ],
+            "properties": {
+              "reservation_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "order_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "site_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope_digest": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start": {
+                "type": "integer"
+              },
+              "end": {
+                "type": "integer"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "state": {
+                "enum": [
+                  "HELD",
+                  "COMMITTED",
+                  "RELEASED",
+                  "CANCELLED"
+                ]
+              },
+              "owner_authorized": {
+                "type": "boolean"
+              },
+              "authorization_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "booking_authority_role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "capacity_revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "valid_from": {
+                "type": "integer"
+              },
+              "valid_until": {
+                "type": "integer"
+              },
+              "revoked": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
       },
       "additionalProperties": false
     }
