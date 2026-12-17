@@ -26,11 +26,13 @@ This is a reference model and conformance corpus, not a production distributed i
 
 Next required evidence belongs in the real owner adapter and fault-injected integration harness: durable fencing under partition/failover, backup/restore safety, provider idempotency semantics, and independent post-effect reconciliation. TLC/Apalache results are not claimed by this increment.
 
-## Provider-enforced generation fencing (H49-H56)
+## Provider-enforced generation fencing (H49-H59)
 
-A new independent reference model and eight frozen histories extend the #6193 consistency corpus. The model encodes the ordering requirement that a resource/provider durably activate a monotonic generation before a capability at that generation becomes spendable, and that every mutation path enforces the active generation.
+A new independent reference model and eleven frozen histories extend the #6193 consistency corpus. The model encodes the ordering requirement that a resource/provider durably activate a monotonic generation before a capability at that generation becomes spendable, and that every mutation path enforces the active generation.
 
-H49-H56 cover split-brain leaders, a stale leader resuming after activation, cloned VM snapshots, local backup rollback, unavailable provider idempotency history, a gateway-only direct-route bypass negative control, provider-fencing unavailability, and authority unavailability. Read-only reconciliation remains available in the fail-closed availability cases.
+H49-H59 cover split-brain leaders, stale leader resumption, cloned snapshots, local and provider-state rollback, unavailable provider idempotency history, a deliberate gateway-only direct-route bypass, authority/fencing outages, and a lost activation acknowledgement. Read-only reconciliation remains available in the fail-closed availability cases.
+
+Exact retries of a generation-activation request are idempotent: the same outstanding generation returns `ALREADY_REQUESTED`; a lower generation is rejected; the currently active generation returns `ALREADY_ACTIVE`. An activation at the resource and the authority's acknowledgement remain separate events.
 
 Run the focused extension with:
 
@@ -40,9 +42,6 @@ python3 -m unittest discover -s tests -p 'test_provider_fencing.py' -v
 
 H054 must detect `E_UNFENCED_DIRECT_ROUTE_EFFECT`. This is a deliberate counterexample showing that a gateway check is insufficient when a direct resource mutation path bypasses the generation gate.
 
+H057 and H058 are deliberate rollback counterexamples: provider-owned fencing or idempotency state restored from stale snapshots can invalidate the safety premise. H059 demonstrates that a provider activation with a lost acknowledgement fences stale capabilities immediately, but does not make a new capability spendable until read-only reconciliation confirms the provider's active generation.
+
 The provider-fencing model is synthetic. It assumes the resource-owned monotonic generation register and provider idempotency history are durable and outside the local snapshot/restore failure domain. It does not implement consensus, authenticate provider receipts, prove route completeness, or establish real provider enforcement.
-
-
-The H49-H58 provider-fencing corpus includes H57-H58 negative controls: rollback of the resource-owned generation register, and rollback of provider idempotency history after an effect. Both demonstrate that provider-side monotonicity and deduplication must survive the relevant backup/restore failure domain.
-
-H059 separates provider/resource generation activation from receipt of the activation acknowledgement. An activated generation fences old capabilities immediately, but the authority must not issue new-generation capabilities until a read-only reconciliation verifies provider state and records the acknowledgement.
