@@ -45,8 +45,8 @@
   "survey_round_id": "DEMO-ROUND-A",
   "weight_basis": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
   "survey_design_binding": {
-    "profile_id": "DEMO-SURVEY-DESIGN-v1",
-    "profile_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    "profile_id": "SYNTHETIC-WASH-SURVEY-DESIGN-DEMO-v0.1",
+    "profile_sha256": "203b4b9023c8886c209798d32b3eb0ea4d3bc641dcc0dc888f5b46b27d915a30"
   },
   "source_classification_binding": {
     "profile_id": "JMP-2018-DRINKING-WATER-SOURCE-CROSSWALK-v0.1",
