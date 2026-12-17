@@ -393,5 +393,69 @@ class GlobalJMPExpandedWaterTests(unittest.TestCase):
         self.assertEqual(summary["weighted_means_by_reference_period"]["LAST_MONTH"]["weighted_mean"], 4.0)
 
 
+    def test_xw13_treatment_xw14_methods_and_xw15_acceptability_are_separate(self):
+        result = evaluate(rows=[response(
+            "h1", w1_main_source_code="14",
+            xw13_household_treatment="YES",
+            xw14_treatment_methods=["BLEACH_CHLORINE", "WATER_FILTER"],
+            xw15_acceptability="UNACCEPTABLE_TASTE",
+        )])
+        self.assertEqual(
+            result["question_summaries"]["xw13_household_treatment"]["weighted_distribution"],
+            {"YES": 1.0},
+        )
+        self.assertEqual(
+            result["question_summaries"]["xw14_treatment_methods"]["weighted_selections"],
+            {"BLEACH_CHLORINE": 1.0, "WATER_FILTER": 1.0},
+        )
+        self.assertEqual(
+            result["question_summaries"]["xw15_acceptability"]["weighted_distribution"],
+            {"UNACCEPTABLE_TASTE": 1.0},
+        )
+
+    def test_xw13_not_asked_keeps_xw14_out_of_sample(self):
+        result = evaluate(rows=[response(
+            "h1", w1_main_source_code="11",
+            xw13_household_treatment="NOT_ASKED",
+            xw14_treatment_methods="NOT_ASKED",
+            xw15_acceptability="ACCEPTABLE",
+        )])
+        self.assertEqual(
+            result["question_summaries"]["xw13_household_treatment"]["not_asked_population_weight"], 1.0
+        )
+        self.assertEqual(
+            result["question_summaries"]["xw14_treatment_methods"]["not_applicable_population_weight"], 1.0
+        )
+        self.assertEqual(
+            result["question_summaries"]["xw15_acceptability"]["weighted_distribution"], {"ACCEPTABLE": 1.0}
+        )
+
+    def test_xw14_treatment_method_is_invalid_when_xw13_says_no(self):
+        result = evaluate(rows=[response(
+            "h1", w1_main_source_code="11",
+            xw13_household_treatment="NO",
+            xw14_treatment_methods=["BOIL"],
+        )])
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_xw14_dont_know_after_xw13_yes_remains_unknown(self):
+        result = evaluate(rows=[response(
+            "h1", w1_main_source_code="11",
+            xw13_household_treatment="YES",
+            xw14_treatment_methods="DONT_KNOW",
+        )])
+        self.assertEqual(
+            result["question_summaries"]["xw14_treatment_methods"]["dont_know_population_weight"], 1.0
+        )
+        self.assertEqual(result["status"], "MEASURED_WITH_UNKNOWN")
+
+    def test_xw15_acceptability_dont_know_is_not_lab_unknown_or_quality_pass(self):
+        result = evaluate(rows=[response(
+            "h1", w1_main_source_code="11", xw15_acceptability="DONT_KNOW"
+        )])
+        summary = result["question_summaries"]["xw15_acceptability"]
+        self.assertEqual(summary["dont_know_population_weight"], 1.0)
+        self.assertEqual(summary["weighted_distribution"], {})
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
