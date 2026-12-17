@@ -74,7 +74,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -178,7 +177,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -281,7 +279,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -385,7 +382,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -489,7 +485,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "revoked"
       },
       "duplicate_grants": [],
@@ -593,7 +588,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -697,7 +691,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -801,7 +794,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -905,7 +897,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1057,7 +1048,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1178,7 +1168,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1299,7 +1288,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1403,7 +1391,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1507,7 +1494,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1611,7 +1597,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1714,7 +1699,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [
@@ -1761,7 +1745,6 @@
           },
           "signature_status": "verified",
           "sequence": 1,
-          "actor_key_status": "active",
           "issuer_key_status": "active"
         }
       ],
@@ -1865,7 +1848,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2014,7 +1996,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2164,7 +2145,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2314,7 +2294,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2464,7 +2443,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2569,7 +2547,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2674,7 +2651,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2779,7 +2755,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "unknown"
       },
       "duplicate_grants": [],
@@ -2884,7 +2859,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2892,7 +2866,7 @@
       "request": {
         "organization_id": "org-syn-01",
         "actor_did": "did:mycelix:agent-syn-01",
-        "actor_key_id": "did:key:actor-rotated-or-unbound",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
         "action": "wil.offer.create",
         "scope": {
           "programme_id": "artisan-wil",
@@ -2917,7 +2891,7 @@
             "organization_id": "org-syn-01",
             "actor_did": "did:mycelix:agent-syn-01",
             "action": "wil.offer.create",
-            "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+            "actor_key_id": "did:mycelix:agent-syn-99#key-1",
             "scope": {
               "programme_id": "artisan-wil",
               "task_scope_id": "water-maintenance-v1",
@@ -2930,10 +2904,9 @@
       },
       "expected": {
         "disposition": "replay_conflict",
-        "reason": "idempotent_replay_actor_key_mismatch"
+        "reason": "Same idempotency key and payload cannot be replayed under a different actor signing key."
       },
-      "delegated_membership": null,
-      "description": "A repeated idempotency key and digest is not the same operation if the request signing key changes."
+      "delegated_membership": null
     },
     {
       "case_id": "OA-26",
@@ -3006,7 +2979,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -3020,7 +2992,7 @@
           "programme_id": "artisan-wil",
           "task_scope_id": "water-maintenance-v1",
           "qualification_route_id": "artisan-water-v1",
-          "site_id": "site-other-unbound",
+          "site_id": "site-gp-01",
           "region": "Gauteng"
         },
         "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -3044,7 +3016,7 @@
               "programme_id": "artisan-wil",
               "task_scope_id": "water-maintenance-v1",
               "qualification_route_id": "artisan-water-v1",
-              "site_id": "site-gp-01",
+              "site_id": "site-gp-02",
               "region": "Gauteng"
             }
           }
@@ -3052,10 +3024,9 @@
       },
       "expected": {
         "disposition": "replay_conflict",
-        "reason": "idempotent_replay_scope_mismatch"
+        "reason": "Same idempotency key and actor cannot be replayed for a different resource scope."
       },
-      "delegated_membership": null,
-      "description": "A repeated idempotency key and digest is not the same operation if the effective resource scope changes."
+      "delegated_membership": null
     }
   ]
 }
