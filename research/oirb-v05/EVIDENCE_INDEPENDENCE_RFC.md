@@ -35,10 +35,10 @@ The new module defines:
 
 - `LineageCoverage`: `Complete`, `Partial`, or `Unknown`.
 - `OriginAssertion`: stable assertion ID, asserted origin ID, evidence reference and optional lineage-proof reference.
-- `OriginVerification`: verifier result (`Verified` with canonical origin, `Unverified`, or `Invalid`).
+- `OriginVerification`: verifier result (`Verified` with canonical origin and `EvidenceRelation`, `Unverified`, or `Invalid`). `EvidenceRelation` is `Supports`, `Refutes`, `Mixed`, `Contextual` or `Unclear`.
 - `OriginVerifier`: adapter boundary that receives the exact target `claim_digest`, authenticates assertion evidence, verifies that evidence is bound to that proposition, and maps aliases, reposts and common-origin copies to canonical origins. It also separately authenticates any proposed upper bound against the same claim digest, cap value, evidence reference and coverage declaration.
 - `EvidenceIndependenceInput`: exact claim digest, assertions, coverage, optional evidence-backed maximum, and policy threshold.
-- `IndependenceAssessment`: decision, verified lower bound, verifier-approved possible upper bound, upper-bound proof status, canonical origin IDs and diagnostic counts.
+- `IndependenceAssessment`: decision, verified supporting-origin lower bound, verifier-approved possible upper bound, upper-bound proof status, separate supporting/refuting/mixed/contextual/unclear origin sets and diagnostic counts.
 
 No raw private payload is required in the assessment record; references should be stable content IDs, hashes or opaque handles.
 
@@ -46,7 +46,7 @@ No raw private payload is required in the assessment record; references should b
 
 Let:
 
-- (L) = number of distinct canonical origins returned as verified by the configured verifier;
+- (L) = number of distinct canonical origins whose evidence is verified as **supporting** the exact proposition by the configured verifier;
 - (U) = a defensible, evidence-backed upper bound on possible independent origins, or unknown;
 - (k) = policy-required minimum.
 
@@ -60,17 +60,20 @@ Unknown lineage does not create a finite upper bound. The number of visible reco
 
 A complete lineage inventory must provide an explicit upper bound with an evidence reference. That reference and the exact cap must be authenticated by `OriginVerifier`; a non-empty reference alone is not proof. An unverified or invalid cap is ignored and cannot produce `Insufficient`. A verified upper bound lower than the verified lower bound is rejected as inconsistent.
 
+A verified `Refutes`, `Mixed`, `Contextual` or `Unclear` assertion never increases (L). Refuting, mixed, contextual and unclear origins are retained in separate assessment fields. `Sufficient` means only that a support-origin count threshold was met; it is not a verdict that the proposition is true and does not cancel out counterevidence. Applications requiring conflict resolution must inspect both support and refutation sets.
+
 ## Trust boundary and non-goals
 
 The module is a policy evaluator, not a cryptographic verifier. The configured `OriginVerifier` is responsible for:
 
 1. authenticating the issuer and evidence reference;
 2. binding each evidence assertion to the exact target claim digest supplied to the verifier;
-3. validating any upper-bound proof against the exact claim digest, cap value, evidence reference and lineage coverage;
-4. validating lineage-proof integrity and revocation status;
-5. canonicalizing aliases, reposts, translations, syndications, and derived summaries when evidence supports that mapping;
-6. distinguishing common publication origin from independent collection or measurement origin; and
-7. returning `Unverified` rather than guessing when the mapping is unresolved.
+3. classifying its relation to that exact proposition (`Supports`, `Refutes`, `Mixed`, `Contextual` or `Unclear`) with evidence, rather than inferring polarity from publisher or attester reputation;
+4. validating any upper-bound proof against the exact claim digest, cap value, evidence reference and lineage coverage;
+5. validating lineage-proof integrity and revocation status;
+6. canonicalizing aliases, reposts, translations, syndications, and derived summaries when evidence supports that mapping;
+7. distinguishing common publication origin from independent collection or measurement origin; and
+8. returning `Unverified` rather than guessing when the mapping is unresolved.
 
 The module does **not** establish:
 
@@ -117,7 +120,10 @@ The Rust module contains tests for:
 14. rejection of an upper-bound evidence reference without an upper bound;
 15. unverified upper-bound evidence cannot prove insufficiency;
 16. invalid upper-bound evidence cannot prove insufficiency; and
-17. a complete verified inventory returns its authenticated bound.
+17. a complete verified inventory returns its authenticated bound;
+18. refuting evidence is preserved but not counted as support;
+19. contextual and unclear evidence do not count as support; and
+20. mixed evidence is not silently treated as support.
 
 Rust compilation and test execution are still required in the repository's pinned Nix environment before merge.
 
