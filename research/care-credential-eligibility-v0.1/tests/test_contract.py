@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from care_eligibility import evaluate_credential, evaluate_consent, combine, effect_action
 
 NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+_UNSET = object()
 POLICY = {"requires_credential": True, "consent_required": True,
           "required_credential_types": ["CPR"], "required_task_scope": "first_aid",
           "jurisdiction": "ZA-GP", "trusted_issuers": ["did:issuer"],
@@ -35,10 +36,15 @@ CONSENT = {"subject_did": "did:resident", "grantee_did": "did:holder",
            "currentness_proof_verification": "VALID", "consent_digest": "sha256:consent"}
 
 
-def evaluate(c=None, m=None, r=None, p=None):
-    return evaluate_credential(p or copy.deepcopy(POLICY), copy.deepcopy(CARE),
-                               copy.deepcopy(CRED), copy.deepcopy(MAPPING) if m is None else m,
-                               copy.deepcopy(REV) if r is None else r, NOW)
+def evaluate(c=_UNSET, m=_UNSET, r=_UNSET, p=_UNSET):
+    return evaluate_credential(
+        copy.deepcopy(POLICY if p is _UNSET else p),
+        copy.deepcopy(CARE),
+        copy.deepcopy(CRED if c is _UNSET else c),
+        copy.deepcopy(MAPPING if m is _UNSET else m),
+        copy.deepcopy(REV if r is _UNSET else r),
+        NOW,
+    )
 
 
 class ContractTests(unittest.TestCase):
@@ -50,7 +56,7 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(evaluate(c=cred).disposition, "INDETERMINATE")
 
     def test_missing_revocation_is_unknown(self):
-        self.assertEqual(evaluate(r=None if False else {}).disposition, "INDETERMINATE")
+        self.assertEqual(evaluate(r=None).disposition, "INDETERMINATE")
 
     def test_not_found_is_not_active(self):
         status = copy.deepcopy(REV); status["status"] = "NOT_FOUND"
