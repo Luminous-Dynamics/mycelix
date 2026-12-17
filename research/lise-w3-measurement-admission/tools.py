@@ -22,8 +22,8 @@ expected = []
 observed = []
 for i in range(24):
     timestamp = (start + timedelta(hours=i)).isoformat().replace("+00:00", "Z")
-    expected.append({"timestamp_utc": timestamp, "site_id": "DMA-SYNTHETIC-01", "metric_code": "pressure_kpa", "unit": "kPa"})
-    observed.append({"timestamp_utc": timestamp, "site_id": "DMA-SYNTHETIC-01", "metric_code": "pressure_kpa", "value": str(310 - i * 1.8), "unit": "kPa", "instrument_id": "PS-SYNTHETIC-01", "quality_flag": "GOOD"})
+    expected.append({"timestamp_utc": timestamp, "site_id": "DMA-SYNTHETIC-01", "metric_code": "pressure_head_distribution_and_exceedance", "unit": "m water"})
+    observed.append({"timestamp_utc": timestamp, "site_id": "DMA-SYNTHETIC-01", "metric_code": "pressure_head_distribution_and_exceedance", "value": str(round(32.0 - i * 0.18, 3)), "unit": "m water", "instrument_id": "PS-SYNTHETIC-01", "quality_flag": "GOOD"})
 
 for name, rows, fields in (
     ("expected-pressure-samples.csv", expected, list(expected[0])),
@@ -33,6 +33,10 @@ for name, rows, fields in (
         writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+
+PROFILE_PATH = ROOT / "obligations" / "sa_water_obligations_v0.3.json"
+PROFILE = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
+PROFILE_SHA256 = sha(PROFILE_PATH)
 
 cert = FIX / "synthetic-calibration-certificate.txt"
 if not cert.exists():
@@ -47,9 +51,15 @@ base = {
     "evidence_kind": "INSTRUMENT_READING_EXPORT",
     "clock_quality": "UTC_SYNCHRONIZED_WITH_EVIDENCE",
     "owner_review_status": "PENDING",
+    "obligation_binding": {
+        "profile_id": PROFILE["profile_id"],
+        "profile_sha256": PROFILE_SHA256,
+        "obligation_id": "SA-WATER-PRESSURE-MANAGEMENT-2025",
+        "scope_level": "ZONE",
+    },
     "measurement": {
-        "metric_code": "pressure_kpa", "unit": "kPa", "site_id": "DMA-SYNTHETIC-01",
-        "service_obligation_ref": "SYNTHETIC-OBLIGATION-001",
+        "metric_code": "pressure_head_distribution_and_exceedance", "unit": "m water", "site_id": "DMA-SYNTHETIC-01",
+        "service_obligation_ref": "SA-WATER-PRESSURE-MANAGEMENT-2025",
         "interval_start_utc": "2026-12-16T00:00:00Z",
         "interval_end_exclusive_utc": "2026-12-17T00:00:00Z",
         "sample_period_seconds": 3600, "aggregation": "RAW_INTERVAL_SAMPLE",
@@ -73,9 +83,9 @@ base = {
             "certificate_path": "fixtures/synthetic-calibration-certificate.txt",
             "calibrated_at_utc": "2026-11-01T00:00:00Z",
             "valid_until_utc": "2027-11-01T00:00:00Z",
-            "expanded_uncertainty": 1.5,
+            "expanded_uncertainty": 0.15,
             "coverage_factor": 2,
-            "unit": "kPa",
+            "unit": "m water",
             "traceability_ref": "synthetic-lab-chain-not-real",
         },
     }],
