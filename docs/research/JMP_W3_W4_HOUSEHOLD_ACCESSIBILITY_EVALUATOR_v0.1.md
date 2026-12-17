@@ -27,11 +27,16 @@ The note requires the total time for a single round trip, including queuing. W3 
 | W1/W2 code | Source | Instrument path |
 |---|---|---|
 | 11, 12 | Piped into dwelling / compound-yard-plot | Skip W3 and W4; on-premises by source-category definition |
-| 13, 14, 21, 31, 32, 41, 42, 51, 96 | Neighbour pipe, standpipe, borehole, wells, springs, rainwater, other | Ask W3; ask W4 only if W3=ELSEWHERE |
-| 61, 62, 72, 91 | Tanker, cart, kiosk, surface water | Ask W4 only; W3 is not asked |
-| 81, 82 | Bottled/sachet water | Skip W3 and W4 to W5 |
+| W1 13, 14 | Piped to neighbour / public tap or standpipe | Ask W4 only; W3 is skipped |
+| W1 21, 31, 32, 41, 42, 51, 96 | Borehole, wells, springs, rainwater, other | Ask W3; ask W4 only if W3=ELSEWHERE |
+| W1 61, 62, 72, 91 | Tanker, cart, kiosk, surface water | Ask W4 only; W3 is not asked |
+| W1 81, 82 | Bottled/sachet water | Route to W2 (secondary source for other household uses); do not assign W3/W4 or premises to the W1 packaged source |
+| W2 13, 14, 21, 31, 32, 41, 42, 51, 96 | Neighbour pipe, standpipe, borehole, wells, springs, rainwater, other | Ask W3; ask W4 only if W3=ELSEWHERE |
+| W2 61, 62, 72, 91 | Tanker, cart, kiosk, surface water | Ask W4 only; W3 is not asked |
+| W2 81, 82 | Bottled/sachet water | Skip W3 and W4 to W5 |
+| W1/W2 11, 12 | Piped into dwelling / own yard/plot | Skip W3 and W4; on-premises by the precise source category, within that question's scope |
 
-The exact source-code paths are kept in `global/jmp_w3_w4_accessibility_mapping_v0.1.json`, not inferred by the evaluator from a service-modality name.
+The exact source-code paths are keyed by **both questionnaire question and source code** in `global/jmp_w3_w4_accessibility_mapping_v0.1.json`. They are not inferred by the evaluator from a service-modality label. W1 describes the main drinking-water source; W2 describes the secondary source used for other household purposes. A W2 result must never be substituted for W1 drinking-water accessibility.
 
 ## 2. Accessibility is not source classification
 
@@ -113,7 +118,7 @@ The repository validator checks the committed synthetic example against the exac
 ## 6. Benchmark controls
 
 The synthetic test module covers:
-- all four W1/W2 skip paths;
+- all W1 and W2 source skip paths, including divergent W1/W2 handling for codes 13/14 and W1 packaged-to-W2 routing;
 - source-category on-premises vs W3-reported on-premises and W3 elsewhere;
 - no-response W3 and unknown W4 eligibility;
 - instrument-skip violations;
