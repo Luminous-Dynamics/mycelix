@@ -137,12 +137,14 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
             OpEntry::UpdateEntry {
                 app_entry,
                 action,
-                original_action_hash: _,
-                original_entry_hash: _,
+                original_action_hash,
+                ..
             } => match app_entry {
                 EntryTypes::Anchor(_) => Ok(ValidateCallbackResult::Valid),
-                EntryTypes::CarePlan(plan) => validate_update_plan(action, plan),
-                EntryTypes::CareSession(_) => Ok(ValidateCallbackResult::Valid),
+                EntryTypes::CarePlan(plan) => {
+                    validate_update_plan_against_original(action, plan, original_action_hash)
+                }
+                EntryTypes::CareSession(_) => Ok(reject_care_session_update()),
             },
             _ => Ok(ValidateCallbackResult::Valid),
         },
@@ -211,21 +213,22 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
         }
         FlatOp::StoreRecord(_) => Ok(ValidateCallbackResult::Valid),
         FlatOp::RegisterAgentActivity(_) => Ok(ValidateCallbackResult::Valid),
-        FlatOp::RegisterUpdate(update) => {
-            let action = match &update {
-                OpUpdate::Entry { action, .. }
-                | OpUpdate::PrivateEntry { action, .. }
-                | OpUpdate::Agent { action, .. }
-                | OpUpdate::CapClaim { action, .. }
-                | OpUpdate::CapGrant { action, .. } => action,
-            };
-            let original = must_get_action(action.original_action_address.clone())?;
-            Ok(check_author_match(
-                original.action().author(),
-                &action.author,
-                "update",
-            ))
-        }
+        FlatOp::RegisterUpdate(update) => match update {
+            OpUpdate::Entry {
+                action, app_entry, ..
+            } => match app_entry {
+                EntryTypes::Anchor(_) => validate_update_author(action),
+                EntryTypes::CarePlan(plan) => {
+                    let original_action_hash = action.original_action_address.clone();
+                    validate_update_plan_against_original(action, plan, original_action_hash)
+                }
+                EntryTypes::CareSession(_) => Ok(reject_care_session_update()),
+            },
+            OpUpdate::PrivateEntry { action, .. }
+            | OpUpdate::Agent { action, .. }
+            | OpUpdate::CapClaim { action, .. }
+            | OpUpdate::CapGrant { action, .. } => validate_update_author(action),
+        },
         FlatOp::RegisterDelete(OpDelete { action, .. }) => {
             let original_action = must_get_action(action.deletes_address.clone())?;
             Ok(check_author_match(
@@ -255,120 +258,188 @@ fn validate_create_plan(action: Create, plan: CarePlan) -> ExternResult<Validate
             "Care plan must be committed by its recipient or one of its assigned caregivers".into(),
         ));
     }
+    if let Err(message) = validate_plan_field_bounds(&plan) {
+        return Ok(ValidateCallbackResult::Invalid(message));
+    }
+    Ok(ValidateCallbackResult::Valid)
+}
+
+fn validate_plan_field_bounds(plan: &CarePlan) -> Result<(), String> {
     if plan.title.trim().is_empty() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan title cannot be empty".into(),
-        ));
+        return Err("Plan title cannot be empty".into());
     }
     if plan.title.len() > 256 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan title must be 256 characters or fewer".into(),
-        ));
+        return Err("Plan title must be 256 characters or fewer".into());
     }
     if plan.description.trim().is_empty() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan description cannot be empty".into(),
-        ));
+        return Err("Plan description cannot be empty".into());
     }
     if plan.description.len() > 4096 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan description must be 4096 characters or fewer".into(),
-        ));
+        return Err("Plan description must be 4096 characters or fewer".into());
     }
     if plan.schedule.trim().is_empty() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Schedule cannot be empty".into(),
-        ));
+        return Err("Schedule cannot be empty".into());
     }
     if plan.schedule.len() > 512 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Schedule must be 512 characters or fewer".into(),
-        ));
+        return Err("Schedule must be 512 characters or fewer".into());
     }
     if plan.caregivers.is_empty() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "At least one caregiver must be assigned".into(),
-        ));
+        return Err("At least one caregiver must be assigned".into());
     }
     if plan.caregivers.len() > 50 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Cannot have more than 50 caregivers".into(),
-        ));
+        return Err("Cannot have more than 50 caregivers".into());
     }
     if !plan.hours_per_week.is_finite() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Hours per week must be a finite number".into(),
-        ));
+        return Err("Hours per week must be a finite number".into());
     }
     if plan.hours_per_week <= 0.0 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Hours per week must be positive".into(),
-        ));
+        return Err("Hours per week must be positive".into());
     }
     if plan.hours_per_week > 168.0 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Hours per week cannot exceed 168".into(),
-        ));
+        return Err("Hours per week cannot exceed 168".into());
     }
     if plan.special_instructions.len() > 4096 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Special instructions must be 4096 characters or fewer".into(),
-        ));
+        return Err("Special instructions must be 4096 characters or fewer".into());
     }
-    if let Err(msg) = validate_care_type_other(&plan.care_type) {
-        return Ok(ValidateCallbackResult::Invalid(msg));
-    }
-    Ok(ValidateCallbackResult::Valid)
+    validate_care_type_other(&plan.care_type)?;
+    Ok(())
 }
 
-fn validate_update_plan(action: Update, plan: CarePlan) -> ExternResult<ValidateCallbackResult> {
-    if plan.recipient != action.author && !plan.caregivers.contains(&action.author) {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Care plan must be committed by its recipient or one of its assigned caregivers".into(),
-        ));
-    }
-    if plan.title.trim().is_empty() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan title cannot be empty".into(),
-        ));
-    }
-    if plan.title.len() > 256 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan title must be 256 characters or fewer".into(),
-        ));
-    }
-    if plan.description.len() > 4096 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Plan description must be 4096 characters or fewer".into(),
-        ));
-    }
-    if plan.schedule.len() > 512 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Schedule must be 512 characters or fewer".into(),
-        ));
-    }
-    if plan.caregivers.is_empty() {
-        return Ok(ValidateCallbackResult::Invalid(
-            "At least one caregiver must be assigned".into(),
-        ));
-    }
-    if plan.caregivers.len() > 50 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Cannot have more than 50 caregivers".into(),
-        ));
-    }
-    if plan.special_instructions.len() > 4096 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Special instructions must be 4096 characters or fewer".into(),
-        ));
-    }
-    if let Err(msg) = validate_care_type_other(&plan.care_type) {
-        return Ok(ValidateCallbackResult::Invalid(msg));
-    }
-    Ok(ValidateCallbackResult::Valid)
+fn validate_update_author(action: Update) -> ExternResult<ValidateCallbackResult> {
+    let original = must_get_action(action.original_action_address.clone())?;
+    Ok(check_author_match(
+        original.action().author(),
+        &action.author,
+        "update",
+    ))
 }
 
+/// Care plans are append-versioned: only status and updated_at may change.
+fn validate_update_plan_against_original(
+    action: Update,
+    plan: CarePlan,
+    original_action_hash: ActionHash,
+) -> ExternResult<ValidateCallbackResult> {
+    let original_record = must_get_valid_record(original_action_hash)?;
+    let original: CarePlan = original_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Original care plan entry is missing".into()
+        )))?;
+    if let Err(message) = validate_plan_field_bounds(&plan) {
+        return Ok(ValidateCallbackResult::Invalid(message));
+    }
+    Ok(validate_plan_update(&original, &plan, &action.author))
+}
+
+fn validate_plan_update(
+    original: &CarePlan,
+    updated: &CarePlan,
+    author: &AgentPubKey,
+) -> ValidateCallbackResult {
+    if author != &original.recipient && !original.caregivers.contains(author) {
+        return ValidateCallbackResult::Invalid(
+            "Only the recipient or an originally assigned caregiver may update plan status".into(),
+        );
+    }
+    if let Err(message) = validate_plan_update_delta(original, updated) {
+        return ValidateCallbackResult::Invalid(message);
+    }
+    ValidateCallbackResult::Valid
+}
+
+fn validate_plan_update_delta(original: &CarePlan, updated: &CarePlan) -> Result<(), String> {
+    if updated.recipient != original.recipient
+        || updated.title != original.title
+        || updated.description != original.description
+        || updated.care_type != original.care_type
+        || updated.schedule != original.schedule
+        || updated.caregivers != original.caregivers
+        || updated.created_at != original.created_at
+        || updated.hours_per_week != original.hours_per_week
+        || updated.special_instructions != original.special_instructions
+    {
+        return Err(
+            "Care plan terms and authority are immutable after creation; create a new plan version with recipient acceptance"
+                .into(),
+        );
+    }
+    if updated.updated_at < original.updated_at {
+        return Err("Care plan updated_at cannot move backwards".into());
+    }
+    let allowed = original.status == updated.status
+        || matches!(
+            (&original.status, &updated.status),
+            (PlanStatus::Draft, PlanStatus::Active)
+                | (PlanStatus::Draft, PlanStatus::Cancelled)
+                | (PlanStatus::Active, PlanStatus::Paused)
+                | (PlanStatus::Active, PlanStatus::Completed)
+                | (PlanStatus::Active, PlanStatus::Cancelled)
+                | (PlanStatus::Paused, PlanStatus::Active)
+                | (PlanStatus::Paused, PlanStatus::Cancelled)
+        );
+    if !allowed {
+        return Err("Invalid care plan status transition".into());
+    }
+    Ok(())
+}
+
+fn reject_care_session_update() -> ValidateCallbackResult {
+    ValidateCallbackResult::Invalid(
+        "Care sessions are append-only; record a correction or contestation instead of rewriting a session"
+            .into(),
+    )
+}
 fn validate_create_session(
+    action: Create,
+    session: CareSession,
+) -> ExternResult<ValidateCallbackResult> {
+    let field_result = validate_create_session_fields(action, session.clone())?;
+    if field_result != ValidateCallbackResult::Valid {
+        return Ok(field_result);
+    }
+
+    let plan_record = must_get_valid_record(session.plan_hash.clone())?;
+    let plan: CarePlan = match plan_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+    {
+        Some(plan) => plan,
+        None => {
+            return Ok(ValidateCallbackResult::Invalid(
+                "CareSession plan_hash must reference a CarePlan".into(),
+            ));
+        }
+    };
+
+    Ok(validate_session_plan_binding(&session, &plan))
+}
+
+/// Pure cross-record policy: a session can only be recorded against an active
+/// plan that explicitly assigns the committing caregiver.
+fn validate_session_plan_binding(session: &CareSession, plan: &CarePlan) -> ValidateCallbackResult {
+    if plan.status != PlanStatus::Active {
+        return ValidateCallbackResult::Invalid(
+            "CareSession can only reference an active CarePlan".into(),
+        );
+    }
+    if !plan.caregivers.contains(&session.caregiver) {
+        return ValidateCallbackResult::Invalid(
+            "CareSession caregiver must be assigned to the referenced CarePlan".into(),
+        );
+    }
+    if session.started_at < plan.created_at {
+        return ValidateCallbackResult::Invalid(
+            "CareSession cannot start before the referenced CarePlan was created".into(),
+        );
+    }
+    ValidateCallbackResult::Valid
+}
+
+fn validate_create_session_fields(
     action: Create,
     session: CareSession,
 ) -> ExternResult<ValidateCallbackResult> {
@@ -438,6 +509,10 @@ mod tests {
         AgentPubKey::from_raw_36(vec![0xdc; 36])
     }
 
+    fn valid_agent_3() -> AgentPubKey {
+        AgentPubKey::from_raw_36(vec![0xdd; 36])
+    }
+
     fn valid_action_hash() -> ActionHash {
         ActionHash::from_raw_36(vec![0xab; 36])
     }
@@ -481,30 +556,18 @@ mod tests {
         }
     }
 
+    fn plan_assigning_valid_session_caregiver() -> CarePlan {
+        let mut plan = valid_plan();
+        plan.caregivers = vec![valid_agent()];
+        plan
+    }
+
     fn mock_create_action() -> Create {
         Create {
             author: valid_agent(),
             timestamp: valid_timestamp_start(),
             action_seq: 0,
             prev_action: ActionHash::from_raw_36(vec![0; 36]),
-            entry_type: EntryType::App(AppEntryDef {
-                entry_index: 0.into(),
-                zome_index: 0.into(),
-                visibility: EntryVisibility::Public,
-            }),
-            entry_hash: EntryHash::from_raw_36(vec![0; 36]),
-            weight: Default::default(),
-        }
-    }
-
-    fn mock_update_action() -> Update {
-        Update {
-            author: valid_agent(),
-            timestamp: valid_timestamp_start(),
-            action_seq: 1,
-            prev_action: ActionHash::from_raw_36(vec![0; 36]),
-            original_action_address: ActionHash::from_raw_36(vec![0; 36]),
-            original_entry_address: EntryHash::from_raw_36(vec![0; 36]),
             entry_type: EntryType::App(AppEntryDef {
                 entry_index: 0.into(),
                 zome_index: 0.into(),
@@ -773,65 +836,123 @@ mod tests {
     // ============================================================================
 
     #[test]
-    fn test_valid_plan_update_passes() {
-        let plan = valid_plan();
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+    fn test_plan_update_allows_status_only_transition() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.status = PlanStatus::Paused;
+        updated.updated_at = Timestamp::from_micros(3_000_000);
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Valid
+        ));
     }
 
     #[test]
-    fn test_plan_update_forged_author_rejected() {
-        let mut plan = valid_plan();
-        plan.recipient = valid_agent_2();
-        plan.caregivers = vec![valid_agent_2()];
-        // mock_update_action()'s author (valid_agent()) is neither recipient nor caregiver.
-        let result = validate_update_plan(mock_update_action(), plan);
-        match result {
-            Ok(ValidateCallbackResult::Invalid(msg)) => {
-                assert!(msg.contains("recipient or one of its assigned caregivers"));
-            }
-            other => panic!("Expected Invalid result, got {other:?}"),
-        }
+    fn test_assigned_caregiver_can_update_status() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.status = PlanStatus::Paused;
+        updated.updated_at = Timestamp::from_micros(3_000_000);
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent_2()),
+            ValidateCallbackResult::Valid
+        ));
     }
 
     #[test]
-    fn test_plan_update_empty_title() {
-        let mut plan = valid_plan();
-        plan.title = "".to_string();
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+    fn test_plan_update_rejects_recipient_rewrite() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.recipient = valid_agent_3();
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     #[test]
-    fn test_plan_update_empty_caregivers() {
-        let mut plan = valid_plan();
-        plan.caregivers = vec![];
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+    fn test_plan_update_rejects_caregiver_authority_expansion() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.caregivers.push(valid_agent_3());
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     #[test]
-    fn test_plan_update_single_caregiver() {
-        let mut plan = valid_plan();
-        plan.caregivers = vec![valid_agent()];
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+    fn test_plan_update_rejects_care_term_rewrite() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.description = "Changed terms without recipient acceptance".into();
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     #[test]
-    fn test_plan_update_rejects_long_description() {
-        let mut plan = valid_plan();
-        plan.description = "x".repeat(4097);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+    fn test_plan_update_rejects_schedule_rewrite() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.schedule = "Every day, all day".into();
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     #[test]
-    fn test_plan_update_description_at_limit() {
-        let mut plan = valid_plan();
-        plan.description = "x".repeat(4096);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+    fn test_plan_update_rejects_special_instruction_rewrite() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.special_instructions = "New instructions".into();
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
+    }
+
+    #[test]
+    fn test_plan_update_rejects_terminal_status_reopen() {
+        let mut original = valid_plan();
+        original.status = PlanStatus::Completed;
+        let mut updated = original.clone();
+        updated.status = PlanStatus::Active;
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
+    }
+
+    #[test]
+    fn test_plan_update_rejects_backward_timestamp() {
+        let original = valid_plan();
+        let mut updated = original.clone();
+        updated.updated_at = Timestamp::from_micros(500_000);
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent()),
+            ValidateCallbackResult::Invalid(_)
+        ));
+    }
+
+    #[test]
+    fn test_plan_update_rejects_non_party_author() {
+        let original = valid_plan();
+        let updated = original.clone();
+        assert!(matches!(
+            validate_plan_update(&original, &updated, &valid_agent_3()),
+            ValidateCallbackResult::Invalid(_)
+        ));
+    }
+
+    #[test]
+    fn test_care_session_updates_are_rejected() {
+        assert!(matches!(
+            reject_care_session_update(),
+            ValidateCallbackResult::Invalid(_)
+        ));
     }
 
     // ============================================================================
@@ -839,9 +960,54 @@ mod tests {
     // ============================================================================
 
     #[test]
+    fn session_plan_binding_accepts_assigned_caregiver_on_active_plan() {
+        let session = valid_session();
+        let plan = plan_assigning_valid_session_caregiver();
+        assert!(matches!(
+            validate_session_plan_binding(&session, &plan),
+            ValidateCallbackResult::Valid
+        ));
+    }
+
+    #[test]
+    fn session_plan_binding_rejects_unassigned_caregiver() {
+        let session = valid_session();
+        let plan = valid_plan();
+        assert!(matches!(
+            validate_session_plan_binding(&session, &plan),
+            ValidateCallbackResult::Invalid(msg)
+                if msg.contains("must be assigned")
+        ));
+    }
+
+    #[test]
+    fn session_plan_binding_rejects_inactive_plan() {
+        let session = valid_session();
+        let mut plan = plan_assigning_valid_session_caregiver();
+        plan.status = PlanStatus::Paused;
+        assert!(matches!(
+            validate_session_plan_binding(&session, &plan),
+            ValidateCallbackResult::Invalid(msg)
+                if msg.contains("active CarePlan")
+        ));
+    }
+
+    #[test]
+    fn session_plan_binding_rejects_session_before_plan_creation() {
+        let mut session = valid_session();
+        session.started_at = Timestamp::from_micros(999_999);
+        let plan = plan_assigning_valid_session_caregiver();
+        assert!(matches!(
+            validate_session_plan_binding(&session, &plan),
+            ValidateCallbackResult::Invalid(msg)
+                if msg.contains("before the referenced CarePlan")
+        ));
+    }
+
+    #[test]
     fn test_valid_session_passes() {
         let session = valid_session();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -850,7 +1016,7 @@ mod tests {
         let mut session = valid_session();
         session.caregiver = valid_agent_2();
         // mock_create_action()'s author (valid_agent()) doesn't match caregiver.
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         match result {
             Ok(ValidateCallbackResult::Invalid(msg)) => {
                 assert!(msg.contains("caregiver must match"));
@@ -863,7 +1029,7 @@ mod tests {
     fn test_session_zero_hours() {
         let mut session = valid_session();
         session.hours = 0.0;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -871,7 +1037,7 @@ mod tests {
     fn test_session_negative_hours() {
         let mut session = valid_session();
         session.hours = -1.0;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -879,7 +1045,7 @@ mod tests {
     fn test_session_hours_exceed_24() {
         let mut session = valid_session();
         session.hours = 24.1;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -887,7 +1053,7 @@ mod tests {
     fn test_session_exactly_24_hours() {
         let mut session = valid_session();
         session.hours = 24.0;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -895,7 +1061,7 @@ mod tests {
     fn test_session_23_point_9_hours() {
         let mut session = valid_session();
         session.hours = 23.9;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -903,7 +1069,7 @@ mod tests {
     fn test_session_minimum_positive_hours() {
         let mut session = valid_session();
         session.hours = 0.1;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -911,7 +1077,7 @@ mod tests {
     fn test_session_notes_too_long() {
         let mut session = valid_session();
         session.notes = "x".repeat(4097);
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -919,7 +1085,7 @@ mod tests {
     fn test_session_notes_exactly_4096_chars() {
         let mut session = valid_session();
         session.notes = "x".repeat(4096);
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -927,7 +1093,7 @@ mod tests {
     fn test_session_notes_4095_chars() {
         let mut session = valid_session();
         session.notes = "x".repeat(4095);
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -935,7 +1101,7 @@ mod tests {
     fn test_session_empty_notes() {
         let mut session = valid_session();
         session.notes = "".to_string();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -943,7 +1109,7 @@ mod tests {
     fn test_session_too_many_tasks() {
         let mut session = valid_session();
         session.tasks_completed = (0..51).map(|i| format!("Task {}", i)).collect();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -951,7 +1117,7 @@ mod tests {
     fn test_session_exactly_50_tasks() {
         let mut session = valid_session();
         session.tasks_completed = (0..50).map(|i| format!("Task {}", i)).collect();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -959,7 +1125,7 @@ mod tests {
     fn test_session_49_tasks() {
         let mut session = valid_session();
         session.tasks_completed = (0..49).map(|i| format!("Task {}", i)).collect();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -967,7 +1133,7 @@ mod tests {
     fn test_session_zero_tasks() {
         let mut session = valid_session();
         session.tasks_completed = vec![];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -975,7 +1141,7 @@ mod tests {
     fn test_session_single_task() {
         let mut session = valid_session();
         session.tasks_completed = vec!["One task".to_string()];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -983,7 +1149,7 @@ mod tests {
     fn test_session_task_too_long() {
         let mut session = valid_session();
         session.tasks_completed = vec!["x".repeat(257)];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -991,7 +1157,7 @@ mod tests {
     fn test_session_task_exactly_256_chars() {
         let mut session = valid_session();
         session.tasks_completed = vec!["x".repeat(256)];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -999,7 +1165,7 @@ mod tests {
     fn test_session_task_255_chars() {
         let mut session = valid_session();
         session.tasks_completed = vec!["x".repeat(255)];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1011,7 +1177,7 @@ mod tests {
             "x".repeat(257),
             "Another valid task".to_string(),
         ];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -1020,7 +1186,7 @@ mod tests {
         let mut session = valid_session();
         session.started_at = valid_timestamp_end();
         session.ended_at = valid_timestamp_start();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -1028,7 +1194,7 @@ mod tests {
     fn test_session_ended_equals_started() {
         let mut session = valid_session();
         session.ended_at = session.started_at;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -1037,7 +1203,7 @@ mod tests {
         let mut session = valid_session();
         session.started_at = Timestamp::from_micros(1000000);
         session.ended_at = Timestamp::from_micros(1000001);
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1230,7 +1396,7 @@ mod tests {
         let mut session = valid_session();
         // Each task exactly 256 chars (largest valid size)
         session.tasks_completed = (0..50).map(|_| "x".repeat(256)).collect();
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1246,7 +1412,7 @@ mod tests {
     fn test_session_with_fractional_hours() {
         let mut session = valid_session();
         session.hours = 2.75;
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1385,7 +1551,7 @@ mod tests {
             notes: "".to_string(),
             tasks_completed: vec![],
         };
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
     }
 
@@ -1433,80 +1599,80 @@ mod tests {
     fn test_update_plan_title_at_limit() {
         let mut plan = valid_plan();
         plan.title = "t".repeat(256);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_ok());
     }
 
     #[test]
     fn test_update_plan_title_too_long() {
         let mut plan = valid_plan();
         plan.title = "t".repeat(257);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_err());
     }
 
     #[test]
     fn test_update_plan_schedule_at_limit() {
         let mut plan = valid_plan();
         plan.schedule = "s".repeat(512);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_ok());
     }
 
     #[test]
     fn test_update_plan_schedule_too_long() {
         let mut plan = valid_plan();
         plan.schedule = "s".repeat(513);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_err());
     }
 
     #[test]
     fn test_update_plan_special_instructions_at_limit() {
         let mut plan = valid_plan();
         plan.special_instructions = "i".repeat(4096);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_ok());
     }
 
     #[test]
     fn test_update_plan_special_instructions_too_long() {
         let mut plan = valid_plan();
         plan.special_instructions = "i".repeat(4097);
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_err());
     }
 
     #[test]
     fn test_update_plan_too_many_caregivers() {
         let mut plan = valid_plan();
         plan.caregivers = (0..51).map(|_| valid_agent()).collect();
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_err());
     }
 
     #[test]
     fn test_update_plan_50_caregivers_at_limit() {
         let mut plan = valid_plan();
         plan.caregivers = (0..50).map(|_| valid_agent()).collect();
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Valid)));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_ok());
     }
 
     #[test]
     fn test_update_plan_custom_care_type_too_long() {
         let mut plan = valid_plan();
         plan.care_type = CareType::Other("a".repeat(129));
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_err());
     }
 
     #[test]
     fn test_update_plan_custom_care_type_empty() {
         let mut plan = valid_plan();
         plan.care_type = CareType::Other("".to_string());
-        let result = validate_update_plan(mock_update_action(), plan);
-        assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
+        let result = validate_plan_field_bounds(&plan);
+        assert!(result.is_err());
     }
 
     // ============================================================================
@@ -1517,7 +1683,7 @@ mod tests {
     fn test_session_task_empty_string() {
         let mut session = valid_session();
         session.tasks_completed = vec!["".to_string()];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -1525,7 +1691,7 @@ mod tests {
     fn test_session_task_whitespace_only() {
         let mut session = valid_session();
         session.tasks_completed = vec!["   ".to_string()];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 
@@ -1533,7 +1699,7 @@ mod tests {
     fn test_session_mixed_valid_and_empty_task() {
         let mut session = valid_session();
         session.tasks_completed = vec!["Valid task".to_string(), "".to_string()];
-        let result = validate_create_session(mock_create_action(), session);
+        let result = validate_create_session_fields(mock_create_action(), session);
         assert!(matches!(result, Ok(ValidateCallbackResult::Invalid(_))));
     }
 }

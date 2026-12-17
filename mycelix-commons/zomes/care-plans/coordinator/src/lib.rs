@@ -21,6 +21,48 @@ fn ensure_anchor(anchor_str: &str) -> ExternResult<EntryHash> {
     anchor_hash(anchor_str)
 }
 
+/// Coordinator read paths expose a plan only to its recipient or an
+/// explicitly assigned caregiver. This is an application-layer access check;
+/// public DHT entry visibility still requires a separate encrypted/private
+/// data migration and cannot be made confidential by this helper.
+fn can_read_plan(caller: &AgentPubKey, plan: &CarePlan) -> bool {
+    caller == &plan.recipient || plan.caregivers.contains(caller)
+}
+
+fn filter_plan_records<F>(records: Vec<Record>, predicate: F) -> ExternResult<Vec<Record>>
+where
+    F: Fn(&CarePlan) -> bool,
+{
+    let mut filtered = Vec::new();
+    for record in records {
+        let plan: Option<CarePlan> = record
+            .entry()
+            .to_app_option()
+            .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?;
+        if plan.as_ref().is_some_and(&predicate) {
+            filtered.push(record);
+        }
+    }
+    Ok(filtered)
+}
+
+fn care_plan_from_record(record: &Record) -> ExternResult<CarePlan> {
+    record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Invalid care plan entry".into()
+        )))
+}
+
+fn care_session_from_record(record: &Record) -> ExternResult<Option<CareSession>> {
+    record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))
+}
+
 /// Create a new care plan
 #[hdk_extern]
 pub fn create_care_plan(plan: CarePlan) -> ExternResult<Record> {
@@ -127,12 +169,32 @@ pub fn log_session(session: CareSession) -> ExternResult<Record> {
 /// Get all sessions for a care plan
 #[hdk_extern]
 pub fn get_plan_sessions(plan_hash: ActionHash) -> ExternResult<Vec<Record>> {
+    let caller = agent_info()?.agent_initial_pubkey;
+    let plan_record = get(plan_hash.clone(), GetOptions::default())?.ok_or(wasm_error!(
+        WasmErrorInner::Guest("Care plan not found".into())
+    ))?;
+    let plan = care_plan_from_record(&plan_record)?;
+    if !can_read_plan(&caller, &plan) {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Only the recipient or assigned caregivers may read plan sessions".into()
+        )));
+    }
+
     let plan_anchor = anchor_hash(&format!("plan_sessions:{}", plan_hash))?;
     let links = get_links(
         LinkQuery::try_new(plan_anchor, LinkTypes::PlanToSessions)?,
         GetStrategy::default(),
     )?;
-    records_from_links(links)
+    let records = records_from_links(links)?;
+    let mut sessions = Vec::new();
+    for record in records {
+        if let Some(session) = care_session_from_record(&record)? {
+            if session.plan_hash == plan_hash {
+                sessions.push(record);
+            }
+        }
+    }
+    Ok(sessions)
 }
 
 /// Input for updating plan status
@@ -191,7 +253,7 @@ pub fn get_my_care_plans(_: ()) -> ExternResult<Vec<Record>> {
         LinkQuery::try_new(recipient_anchor, LinkTypes::RecipientToPlans)?,
         GetStrategy::default(),
     )?;
-    records_from_links(links)
+    filter_plan_records(records_from_links(links)?, |plan| plan.recipient == caller)
 }
 
 /// Get care plans where the caller is an assigned caregiver
@@ -203,7 +265,9 @@ pub fn get_my_caregiver_plans(_: ()) -> ExternResult<Vec<Record>> {
         LinkQuery::try_new(cg_anchor, LinkTypes::CaregiverToPlans)?,
         GetStrategy::default(),
     )?;
-    records_from_links(links)
+    filter_plan_records(records_from_links(links)?, |plan| {
+        plan.caregivers.contains(&caller)
+    })
 }
 
 /// Get all sessions logged by the calling caregiver
@@ -215,29 +279,52 @@ pub fn get_my_sessions(_: ()) -> ExternResult<Vec<Record>> {
         LinkQuery::try_new(cg_anchor, LinkTypes::CaregiverToSessions)?,
         GetStrategy::default(),
     )?;
-    records_from_links(links)
+    let records = records_from_links(links)?;
+    let mut sessions = Vec::new();
+    for record in records {
+        let Some(session) = care_session_from_record(&record)? else {
+            continue;
+        };
+        if session.caregiver != caller {
+            continue;
+        }
+        let Some(plan_record) = get(session.plan_hash, GetOptions::default())? else {
+            continue;
+        };
+        let plan = care_plan_from_record(&plan_record)?;
+        if plan.caregivers.contains(&caller) && can_read_plan(&caller, &plan) {
+            sessions.push(record);
+        }
+    }
+    Ok(sessions)
 }
 
 /// Get all care plans
 #[hdk_extern]
 pub fn get_all_care_plans(_: ()) -> ExternResult<Vec<Record>> {
+    let caller = agent_info()?.agent_initial_pubkey;
     let all_anchor = anchor_hash("all_care_plans")?;
     let links = get_links(
         LinkQuery::try_new(all_anchor, LinkTypes::AllPlans)?,
         GetStrategy::default(),
     )?;
-    records_from_links(links)
+    filter_plan_records(records_from_links(links)?, |plan| {
+        can_read_plan(&caller, plan)
+    })
 }
 
 /// Get care plans by type
 #[hdk_extern]
 pub fn get_plans_by_type(care_type: CareType) -> ExternResult<Vec<Record>> {
+    let caller = agent_info()?.agent_initial_pubkey;
     let type_anchor = anchor_hash(&format!("care_type:{}", care_type.anchor_key()))?;
     let links = get_links(
         LinkQuery::try_new(type_anchor, LinkTypes::TypeToPlans)?,
         GetStrategy::default(),
     )?;
-    records_from_links(links)
+    filter_plan_records(records_from_links(links)?, |plan| {
+        plan.care_type == care_type && can_read_plan(&caller, plan)
+    })
 }
 
 /// Summary of total hours logged for a plan
@@ -288,6 +375,33 @@ mod tests {
 
     fn fake_action_hash() -> ActionHash {
         ActionHash::from_raw_36(vec![0u8; 36])
+    }
+
+    fn sample_care_plan() -> CarePlan {
+        CarePlan {
+            recipient: fake_agent(),
+            title: "Support plan".into(),
+            description: "Private support details".into(),
+            care_type: CareType::Respite,
+            schedule: "Flexible".into(),
+            caregivers: vec![AgentPubKey::from_raw_36(vec![2u8; 36])],
+            status: PlanStatus::Active,
+            created_at: Timestamp::from_micros(1),
+            updated_at: Timestamp::from_micros(1),
+            hours_per_week: 4.0,
+            special_instructions: "Minimum necessary detail".into(),
+        }
+    }
+
+    #[test]
+    fn care_plan_read_authorization_is_recipient_or_assigned_caregiver_only() {
+        let plan = sample_care_plan();
+        let recipient = fake_agent();
+        let caregiver = AgentPubKey::from_raw_36(vec![2u8; 36]);
+        let outsider = AgentPubKey::from_raw_36(vec![3u8; 36]);
+        assert!(can_read_plan(&recipient, &plan));
+        assert!(can_read_plan(&caregiver, &plan));
+        assert!(!can_read_plan(&outsider, &plan));
     }
 
     // ── UpdatePlanStatusInput serde roundtrip ────────────────────────────

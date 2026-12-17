@@ -1,0 +1,355 @@
+{
+  "catalogue": "Care-Timebank Exchange and Credit Integrity",
+  "version": "1.2.0",
+  "created": "2026-12-16",
+  "purpose": "Adversarial scenarios for exchange reference integrity, two-party acceptance, service evidence, credit accounting and history-link integrity.",
+  "interpretation": {
+    "planned": "These scenarios are not implemented or evaluated by the current PR. They are candidate requirements for the next care-timebank assurance slice.",
+    "not_evaluated": "Must not be reported as passed until there is an executable harness, independent expected outcomes and exact-head CI."
+  },
+  "scenarios": [
+    {
+      "id": "CTB-EX-001",
+      "title": "Exchange references a missing ServiceOffer",
+      "family": "reference_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "OfferMustResolveToServiceOffer",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-002",
+      "title": "Exchange references a non-ServiceOffer entry",
+      "family": "reference_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "OfferTargetType",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-003",
+      "title": "Exchange references a missing ServiceRequest",
+      "family": "reference_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "RequestMustResolveToServiceRequest",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-004",
+      "title": "Exchange references a non-ServiceRequest entry",
+      "family": "reference_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "RequestTargetType",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-005",
+      "title": "Provider differs from referenced offer owner",
+      "family": "party_binding",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ProviderMustMatchOfferOwner",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-006",
+      "title": "Recipient differs from referenced request owner",
+      "family": "party_binding",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "RecipientMustMatchRequestOwner",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-007",
+      "title": "Offer, request and exchange categories differ",
+      "family": "category_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "AllThreeCategoriesMustAgree",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-008",
+      "title": "Exchange hours exceed offer's available hours",
+      "family": "capacity_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NoOfferCapacityOverstatement",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-009",
+      "title": "Exchange hours exceed request's requested hours",
+      "family": "capacity_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NoRequestScopeOverstatement",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-010",
+      "title": "Exchange references an initially inactive offer",
+      "family": "listing_lifecycle",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "InactiveOfferCannotBeFulfilled",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-011",
+      "title": "Exchange references an initially closed request",
+      "family": "listing_lifecycle",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ClosedRequestCannotBeFulfilled",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-012",
+      "title": "Exchange is posted after owner withdrawal/closure event",
+      "family": "listing_lifecycle",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "CurrentListingResolverMustReject",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-013",
+      "title": "Provider creates exchange without recipient acceptance receipt",
+      "family": "two_party_acceptance",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NoMutualAcceptanceClaim",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-014",
+      "title": "Recipient creates exchange without provider acceptance receipt",
+      "family": "two_party_acceptance",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NoMutualAcceptanceClaim",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-015",
+      "title": "Parties accept different proposal digests",
+      "family": "two_party_acceptance",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "AcceptanceMustBindSameDigest",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-016",
+      "title": "Terms mutate after one party accepts",
+      "family": "two_party_acceptance",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "FreshAcceptanceOnMaterialChange",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-017",
+      "title": "Provider asserts delivery and recipient contests",
+      "family": "delivery_evidence",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ContestedNotConfirmed",
+      "release_gate": false
+    },
+    {
+      "id": "CTB-EX-018",
+      "title": "Recipient does not respond to delivery assertion",
+      "family": "delivery_evidence",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "SilenceIsUnknown",
+      "release_gate": false
+    },
+    {
+      "id": "CTB-EX-019",
+      "title": "Independent verifier is one of the exchange parties",
+      "family": "independence",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NoSelfVerification",
+      "release_gate": false
+    },
+    {
+      "id": "CTB-EX-020",
+      "title": "Historical exchange record is overwritten",
+      "family": "append_only",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "RejectExchangeMutation",
+      "release_gate": false
+    },
+    {
+      "id": "CTB-EX-021",
+      "title": "AgentToExchange link targets non-TimeExchange entry",
+      "family": "exchange_index_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "TargetMustBeTimeExchange",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-022",
+      "title": "AgentToExchange link base is neither provider nor recipient",
+      "family": "exchange_index_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "BaseMustMatchExchangeParty",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-023",
+      "title": "OfferToExchange link base points to another offer",
+      "family": "exchange_index_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "BaseMustMatchExchangeOffer",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-024",
+      "title": "RequestToExchange link base points to another request",
+      "family": "exchange_index_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "BaseMustMatchExchangeRequest",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-025",
+      "title": "Exchange index link created by a non-party",
+      "family": "exchange_index_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "LinkAuthorMustBeExchangeParty",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-026",
+      "title": "AgentToCredit link points to another agent's credit entry",
+      "family": "credit_index_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "CreditAgentMustMatchAnchor",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-027",
+      "title": "Credit aggregate changes without uniquely referenced exchange movement",
+      "family": "credit_ledger",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "EveryCreditDeltaHasEvidence",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-028",
+      "title": "Duplicate exchange posts the same credit movement twice",
+      "family": "credit_ledger",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "IdempotentMovementId",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-029",
+      "title": "Credit movement replay is submitted under a new action hash",
+      "family": "credit_ledger",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "SemanticReplayRejected",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-030",
+      "title": "Credit balance projection differs from immutable movement sum",
+      "family": "credit_ledger",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ProjectionRecomputesFromLedger",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-031",
+      "title": "Provider credit movement is posted but recipient side is missing",
+      "family": "credit_conservation",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "PairedMovementConsistency",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-032",
+      "title": "Compensation reverses a movement by overwriting its original",
+      "family": "append_only",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "UseCompensatingMovement",
+      "release_gate": false
+    },
+    {
+      "id": "CTB-EX-033",
+      "title": "Exchange notes contain sensitive care instructions",
+      "family": "privacy",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NoSensitiveNarrativeInPublicRecord",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-034",
+      "title": "One party changes a rating for the other party",
+      "family": "ratings",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "OnlyOwnRatingCanChange",
+      "release_gate": false
+    },
+    {
+      "id": "CTB-EX-035",
+      "title": "Non-party adds an exchange to a participant's history index",
+      "family": "exchange_index_integrity",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NoCrossPartyHistoryPollution",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-036",
+      "title": "Cumulative completed exchanges exceed offer capacity although each event individually fits",
+      "family": "capacity_conservation",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "AggregateCapacityMustBeReservedAndConsumed",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-037",
+      "title": "One party posts an exchange without the other party accepting the same proposal digest",
+      "family": "two_party_acceptance",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "DualAcceptanceRequired",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-EX-038",
+      "title": "Exchange completion timestamp is in the future relative to its authoring action",
+      "family": "temporal_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "CompletionTimeBoundedByActionTime",
+      "release_gate": true
+    }
+  ],
+  "updated": "2026-12-16"
+}

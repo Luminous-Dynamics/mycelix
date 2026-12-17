@@ -1,0 +1,384 @@
+{
+  "catalogue": "Care-Timebank Mutual Acceptance and Capacity Reservation",
+  "version": "1.2.0",
+  "created": "2026-12-16",
+  "purpose": "Adversarial scenarios for immutable proposal hashes, separately authored acceptance receipts, proposer standing and capacity reservation.",
+  "interpretation": {
+    "source_added_ci_pending": "Source primitives have been added, but exact-head Rust CI and/or multi-conductor protocol tests have not yet qualified them.",
+    "planned": "Not implemented. Must not be reported as passed.",
+    "not_evaluated": "No executable benchmark result exists until fixtures and a harness are implemented.",
+    "reference_model_only_not_production": "Scenario semantics are covered only by the local sequential Python reference oracle. No corresponding Rust/Holochain reservation event or multi-conductor proof exists."
+  },
+  "scenarios": [
+    {
+      "id": "CTB-AC-001",
+      "title": "Provider publishes a valid immutable proposal",
+      "family": "proposal_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "BothPartiesAndListingTermsBound",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-002",
+      "title": "Non-party tries to author a proposal for two other people",
+      "family": "proposal_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ProposalAuthorMustBeParty",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-003",
+      "title": "Proposal digest length is not 32 bytes",
+      "family": "proposal_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ExactTermsDigestLength",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-004",
+      "title": "Service window has zero or negative duration",
+      "family": "proposal_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "StartBeforeEnd",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-005",
+      "title": "Proposal expiry is after service start",
+      "family": "proposal_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ExpiryNoLaterThanServiceStart",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-006",
+      "title": "Offer or request owner does not match proposal participants",
+      "family": "proposal_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "PartyBinding",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-007",
+      "title": "Proposal category differs from either listing",
+      "family": "proposal_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "CategoryBinding",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-008",
+      "title": "Proposal hours exceed offer or request capacity",
+      "family": "proposal_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "PerProposalCapacityBound",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-009",
+      "title": "Provider accepts exact proposal hash",
+      "family": "acceptance_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "AcceptanceBindsExactProposal",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-010",
+      "title": "Recipient accepts exact proposal hash",
+      "family": "acceptance_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "AcceptanceBindsExactProposal",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-011",
+      "title": "One participant attempts to create acceptance for the other",
+      "family": "acceptance_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ActionAuthorEqualsParty",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-012",
+      "title": "Non-party creates an acceptance receipt",
+      "family": "acceptance_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "OnlyNamedParticipants",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-013",
+      "title": "Acceptance is submitted after expiry",
+      "family": "acceptance_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ExpiredProposalRejected",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-014",
+      "title": "Acceptance is submitted after service starts",
+      "family": "acceptance_integrity",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "LateAcceptanceRejected",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-015",
+      "title": "Two receipts reference different proposal hashes",
+      "family": "mutual_acceptance",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "SameProposalHashRequired",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-016",
+      "title": "A proposal is modified after one party accepts",
+      "family": "immutability",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NewProposalAndFreshAcceptances",
+      "release_gate": false
+    },
+    {
+      "id": "CTB-AC-017",
+      "title": "Proposer's source-chain record is not visible yet",
+      "family": "standing",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NotAvailableBlocksAcceptance",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-018",
+      "title": "Proposer's chain is forked or invalid",
+      "family": "standing",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "BadStandingBlocksAcceptance",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-019",
+      "title": "Proposer has a warrant reported by the queried authority",
+      "family": "standing",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ObservedWarrantBlocksAcceptance",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-020",
+      "title": "Proposal appears valid but a fork is gossiped after acceptance",
+      "family": "standing",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "RecheckAndRecourseNoAbsoluteGuarantee",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-021",
+      "title": "Provider books two proposals whose sum exceeds weekly hours",
+      "family": "capacity",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "SequentialReservationSumMustNotExceedOffer",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-022",
+      "title": "Two simultaneous reservation attempts compete for final available hours",
+      "family": "capacity",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "SourceChainSerialOrderAndConflictHandling",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-023",
+      "title": "Provider publishes alternate source-chain fork double-spending capacity",
+      "family": "capacity",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ForkDetectionAndFailClosed",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-024",
+      "title": "Prior provider reservation dependency is unavailable",
+      "family": "capacity",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "UnresolvedHistoryCannotGrantCapacity",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-025",
+      "title": "Proposal crosses week boundary under single-week reservation model",
+      "family": "capacity",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "RejectOrSplitWithExplicitBucketProof",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-026",
+      "title": "Two appointments overlap in time despite weekly hours remaining",
+      "family": "schedule",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "StructuredIntervalConflictCheck",
+      "release_gate": false
+    },
+    {
+      "id": "CTB-AC-027",
+      "title": "Provider releases reservation before service starts",
+      "family": "release",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "AppendOnlyPreStartRelease",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-028",
+      "title": "Provider tries to free capacity after service has started",
+      "family": "release",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "PostStartNeedsRecourseEvent",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-029",
+      "title": "One party accepts after proposal expiry due to stale client state",
+      "family": "expiry",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "RevalidateAtAcceptance",
+      "release_gate": false
+    },
+    {
+      "id": "CTB-AC-030",
+      "title": "Both acceptances are present but no reservation exists",
+      "family": "commitment",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NoOperationalCommitmentBeforeReservation",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-031",
+      "title": "Legacy complete_exchange skips proposal/acceptance path",
+      "family": "migration",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "LegacyPathMustBeRetiredBeforeQualifiedRollout",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-032",
+      "title": "Credits are posted when only proposal acceptance exists",
+      "family": "credit",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NoCreditBeforeQualifiedSettlement",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-033",
+      "title": "Same qualified settlement is posted twice",
+      "family": "credit",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "IdempotentSettlementMovement",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-034",
+      "title": "A provider acceptance is deleted or overwritten",
+      "family": "append_only",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ReceiptsRemainImmutable",
+      "release_gate": false
+    },
+    {
+      "id": "CTB-AC-035",
+      "title": "DHT link is missing even though acceptance entry exists",
+      "family": "availability",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "NoMutualAcceptanceClaimUntilReceiptsQueryable",
+      "release_gate": false
+    },
+    {
+      "id": "CTB-AC-036",
+      "title": "Acceptance is visible but proposer source chain has not reached queried authority",
+      "family": "standing",
+      "implementation_state": "planned",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "GoodSoFarRequiresExactActionVisibility",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-037",
+      "title": "Valid chain response contains unrelated actions but omits the exact proposal hash",
+      "family": "standing",
+      "implementation_state": "source_added_ci_pending",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "ExactProposalActionMustAppearInValidActivity",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-038",
+      "title": "Retry publishes the same immutable reservation proposal twice",
+      "family": "reservation_idempotency",
+      "implementation_state": "reference_model_only_not_production",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "SameProposalRetryMustNotDoubleReserve",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-039",
+      "title": "Provider releases a reservation before service start and then reallocates capacity",
+      "family": "reservation_release",
+      "implementation_state": "reference_model_only_not_production",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "AppendOnlyPreStartReleaseAndRecomputeCapacity",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-040",
+      "title": "Provider attempts to release capacity at or after service start",
+      "family": "reservation_release",
+      "implementation_state": "reference_model_only_not_production",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "PostStartRequiresServiceRecourse",
+      "release_gate": true
+    },
+    {
+      "id": "CTB-AC-041",
+      "title": "Unknown, zero or non-finite capacity is presented for reservation",
+      "family": "capacity",
+      "implementation_state": "reference_model_only_not_production",
+      "expected_disposition": "not_evaluated",
+      "expected_reason": "UnknownCapacityFailsClosed",
+      "release_gate": true
+    }
+  ],
+  "updated": "2026-12-16"
+}

@@ -1,0 +1,157 @@
+{
+  "catalogue": "Care-Plans Read Authorization and Session Integrity",
+  "version": "1.0.0",
+  "created": "2026-12-16",
+  "purpose": "Adversarial scenarios for party-scoped care-plan reads, session-to-plan integrity and public DHT privacy boundaries.",
+  "interpretation": {
+    "source_added_ci_pending": "Source checks and pure tests have been added on the research branch, but exact-head CI and multi-conductor authorization tests are not yet complete.",
+    "planned": "Not implemented; must not be reported as passed.",
+    "known_public_dht_exposure": "Expected limitation of current public-entry schema; not a passing privacy property."
+  },
+  "scenarios": [
+    {
+      "id": "CPL-RA-001",
+      "title": "Recipient reads their own plan through get_my_care_plans",
+      "family": "api_authorization",
+      "expected_disposition": "allow",
+      "expected_reason": "RecipientRole",
+      "implementation_state": "source_added_ci_pending",
+      "release_gate": true
+    },
+    {
+      "id": "CPL-RA-002",
+      "title": "Assigned caregiver reads plan through get_my_caregiver_plans",
+      "family": "api_authorization",
+      "expected_disposition": "allow",
+      "expected_reason": "AssignedCaregiverRole",
+      "implementation_state": "source_added_ci_pending",
+      "release_gate": true
+    },
+    {
+      "id": "CPL-RA-003",
+      "title": "Unassigned agent requests plan sessions by ActionHash",
+      "family": "api_authorization",
+      "expected_disposition": "deny",
+      "expected_reason": "NonPartyCannotReadSessions",
+      "implementation_state": "source_added_ci_pending",
+      "release_gate": true
+    },
+    {
+      "id": "CPL-RA-004",
+      "title": "Global get_all_care_plans results include only caller's plans",
+      "family": "api_authorization",
+      "expected_disposition": "filtered",
+      "expected_reason": "PartyScopedGlobalList",
+      "implementation_state": "source_added_ci_pending",
+      "release_gate": true
+    },
+    {
+      "id": "CPL-RA-005",
+      "title": "get_plans_by_type filters results to recipient/caregivers",
+      "family": "api_authorization",
+      "expected_disposition": "filtered",
+      "expected_reason": "PartyScopedTypeList",
+      "implementation_state": "source_added_ci_pending",
+      "release_gate": true
+    },
+    {
+      "id": "CPL-RA-006",
+      "title": "Forged caregiver index link points to another person's plan",
+      "family": "index_consistency",
+      "expected_disposition": "filtered",
+      "expected_reason": "VerifyTargetPlanMembership",
+      "implementation_state": "source_added_ci_pending",
+      "release_gate": true
+    },
+    {
+      "id": "CPL-RA-007",
+      "title": "Session link points to session for a different plan hash",
+      "family": "index_consistency",
+      "expected_disposition": "filtered",
+      "expected_reason": "SessionPlanHashMustMatchQuery",
+      "implementation_state": "source_added_ci_pending",
+      "release_gate": true
+    },
+    {
+      "id": "CPL-RA-008",
+      "title": "Caregiver creates session on plan that does not assign them",
+      "family": "session_integrity",
+      "expected_disposition": "deny",
+      "expected_reason": "IntegrityRequiresPlanAssignment",
+      "implementation_state": "source_added_ci_pending",
+      "release_gate": true
+    },
+    {
+      "id": "CPL-RA-009",
+      "title": "Caregiver creates session against Paused/Completed/Cancelled plan",
+      "family": "session_integrity",
+      "expected_disposition": "deny",
+      "expected_reason": "OnlyActivePlanAcceptsSession",
+      "implementation_state": "source_added_ci_pending",
+      "release_gate": true
+    },
+    {
+      "id": "CPL-RA-010",
+      "title": "Session starts before referenced plan creation",
+      "family": "session_integrity",
+      "expected_disposition": "deny",
+      "expected_reason": "SessionCannotPrecedePlan",
+      "implementation_state": "source_added_ci_pending",
+      "release_gate": true
+    },
+    {
+      "id": "CPL-RA-011",
+      "title": "Peer reads public CarePlan by direct DHT ActionHash despite API filtering",
+      "family": "privacy_boundary",
+      "expected_disposition": "known_public_dht_exposure",
+      "expected_reason": "PublicEntryNotConfidential",
+      "implementation_state": "known_public_dht_exposure",
+      "release_gate": true
+    },
+    {
+      "id": "CPL-RA-012",
+      "title": "Public recipient/caregiver indexes reveal relationship metadata",
+      "family": "privacy_boundary",
+      "expected_disposition": "known_public_dht_exposure",
+      "expected_reason": "MetadataMinimizationAndMigrationRequired",
+      "implementation_state": "known_public_dht_exposure",
+      "release_gate": true
+    },
+    {
+      "id": "CPL-RA-013",
+      "title": "Revoked caregiver still has previously copied plaintext",
+      "family": "revocation",
+      "expected_disposition": "known_public_dht_exposure",
+      "expected_reason": "RevocationCannotEraseCopiedPlaintext",
+      "implementation_state": "known_public_dht_exposure",
+      "release_gate": false
+    },
+    {
+      "id": "CPL-RA-014",
+      "title": "Non-digital recipient needs assisted read/consent path",
+      "family": "accessibility",
+      "expected_disposition": "planned",
+      "expected_reason": "AssistedAndOfflinePath",
+      "implementation_state": "planned",
+      "release_gate": false
+    },
+    {
+      "id": "CPL-RA-015",
+      "title": "Encrypted CarePlan migration preserves old public history label",
+      "family": "migration",
+      "expected_disposition": "planned",
+      "expected_reason": "LegacyPublicRecordsRemainExplicit",
+      "implementation_state": "planned",
+      "release_gate": false
+    },
+    {
+      "id": "CPL-RA-016",
+      "title": "Key rotation makes new readers authorized without changing old history",
+      "family": "cryptographic_privacy",
+      "expected_disposition": "planned",
+      "expected_reason": "VersionedKeyLifecycle",
+      "implementation_state": "planned",
+      "release_gate": false
+    }
+  ]
+}

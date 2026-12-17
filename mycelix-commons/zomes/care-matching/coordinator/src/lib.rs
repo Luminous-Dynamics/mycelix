@@ -78,6 +78,172 @@ pub struct ServiceRequest {
     pub created_at: Timestamp,
 }
 
+/// Non-compensatory screening outcome. This deliberately does not produce a
+/// scalar score or claim that a provider is safe, available, or suitable.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum CandidateDisposition {
+    /// A hard requirement is known to fail.
+    Excluded,
+    /// No hard exclusion was identified, but the listed checks require human
+    /// confirmation before either party can accept an offer.
+    RequiresHumanReview,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum CandidateExclusionReason {
+    RequestClosed,
+    OfferInactive,
+    SameAgent,
+    CategoryMismatch,
+    InvalidRequestedHours,
+    InvalidOfferedHours,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum CandidateReviewRequirement {
+    /// Free-text schedules cannot establish overlap safely.
+    ScheduleConfirmation,
+    /// Free-text locations cannot establish distance, travel safety, or access.
+    LocationAndTravelConfirmation,
+    /// Current offer payloads do not prove credential issuer, scope, status,
+    /// or fitness for a particular service.
+    CredentialScopeVerification,
+    /// A supply shortfall may permit a partial offer, but it must be explicit.
+    CapacityShortfallAcceptance,
+    /// A suggestion is not acceptance by either the recipient or provider.
+    SeparateRecipientAndProviderAcceptance,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct CandidateAssessment {
+    pub disposition: CandidateDisposition,
+    pub exclusions: Vec<CandidateExclusionReason>,
+    pub review_requirements: Vec<CandidateReviewRequirement>,
+    pub requested_hours: f32,
+    pub offered_hours: f32,
+    pub capacity_shortfall_hours: f32,
+}
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct AssessOfferForRequestInput {
+    pub request_hash: ActionHash,
+    pub offer_hash: ActionHash,
+}
+
+/// Evaluate one offer against one request without creating a match or ranking
+/// candidates. Only the requester or the offer's provider may call this API.
+/// A RequiresHumanReview result is not an assignment, a credential check, or a
+/// declaration that care can safely be delivered.
+#[hdk_extern]
+pub fn assess_offer_for_request(
+    input: AssessOfferForRequestInput,
+) -> ExternResult<CandidateAssessment> {
+    let request_record = get(input.request_hash, GetOptions::default())?.ok_or(wasm_error!(
+        WasmErrorInner::Guest("Request not found".into())
+    ))?;
+    let request: ServiceRequest = request_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Invalid request entry".into()
+        )))?;
+
+    let offer_record = get(input.offer_hash, GetOptions::default())?
+        .ok_or(wasm_error!(WasmErrorInner::Guest("Offer not found".into())))?;
+    let offer: ServiceOffer = offer_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Invalid offer entry".into()
+        )))?;
+
+    let caller = agent_info()?.agent_initial_pubkey;
+    if caller != request.requester && caller != offer.provider {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Only the request recipient or offer provider may assess this candidate".into()
+        )));
+    }
+
+    Ok(assess_candidate(&offer, &request))
+}
+
+/// Constraint-first assessment. Unknown schedule, location and credential
+/// semantics are surfaced as explicit review requirements, never converted
+/// into reassuring numeric scores.
+fn is_requester(caller: &AgentPubKey, request: &ServiceRequest) -> bool {
+    caller == &request.requester
+}
+
+fn assess_candidate(offer: &ServiceOffer, request: &ServiceRequest) -> CandidateAssessment {
+    let mut exclusions = Vec::new();
+    let mut review_requirements = vec![
+        CandidateReviewRequirement::ScheduleConfirmation,
+        CandidateReviewRequirement::LocationAndTravelConfirmation,
+        CandidateReviewRequirement::CredentialScopeVerification,
+        CandidateReviewRequirement::SeparateRecipientAndProviderAcceptance,
+    ];
+
+    if !request.open {
+        exclusions.push(CandidateExclusionReason::RequestClosed);
+    }
+    if !offer.active {
+        exclusions.push(CandidateExclusionReason::OfferInactive);
+    }
+    if offer.provider == request.requester {
+        exclusions.push(CandidateExclusionReason::SameAgent);
+    }
+    if offer.category != request.category {
+        exclusions.push(CandidateExclusionReason::CategoryMismatch);
+    }
+
+    let requested_hours_valid = request.hours_needed.is_finite() && request.hours_needed > 0.0;
+    let offered_hours_valid = offer.hours_available.is_finite() && offer.hours_available > 0.0;
+
+    if !requested_hours_valid {
+        exclusions.push(CandidateExclusionReason::InvalidRequestedHours);
+    }
+    if !offered_hours_valid {
+        exclusions.push(CandidateExclusionReason::InvalidOfferedHours);
+    }
+
+    let requested_hours = if requested_hours_valid {
+        request.hours_needed
+    } else {
+        0.0
+    };
+    let offered_hours = if offered_hours_valid {
+        offer.hours_available
+    } else {
+        0.0
+    };
+    let capacity_shortfall_hours = if requested_hours_valid && offered_hours_valid {
+        (requested_hours - offered_hours).max(0.0)
+    } else {
+        0.0
+    };
+
+    if capacity_shortfall_hours > 0.0 {
+        review_requirements.push(CandidateReviewRequirement::CapacityShortfallAcceptance);
+    }
+
+    let disposition = if exclusions.is_empty() {
+        CandidateDisposition::RequiresHumanReview
+    } else {
+        CandidateDisposition::Excluded
+    };
+
+    CandidateAssessment {
+        disposition,
+        exclusions,
+        review_requirements,
+        requested_hours,
+        offered_hours,
+        capacity_shortfall_hours,
+    }
+}
+
 fn anchor_hash(anchor_str: &str) -> ExternResult<EntryHash> {
     let anchor = Anchor(anchor_str.to_string());
     hash_entry(&EntryTypes::Anchor(anchor))
@@ -116,6 +282,14 @@ pub fn find_matches_for_request(input: FindMatchesInput) -> ExternResult<Vec<Rec
             "Invalid request entry".into()
         )))?;
 
+    let caller = agent_info()?.agent_initial_pubkey;
+    if !is_requester(&caller, &request) {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Only the requester may initiate automated candidate discovery; delegated proposals use suggest_match"
+                .into()
+        )));
+    }
+
     let now = sys_time()?;
     let mut matches: Vec<(f32, Record)> = Vec::new();
 
@@ -126,13 +300,11 @@ pub fn find_matches_for_request(input: FindMatchesInput) -> ExternResult<Vec<Rec
                 .to_app_option::<ServiceOffer>()
                 .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
             {
-                // Skip if same agent
-                if offer.provider == request.requester {
-                    continue;
-                }
-
-                // Skip inactive offers
-                if !offer.active {
+                // Apply non-compensatory screening before any legacy ranking.
+                // Unknown schedule, travel, credential and acceptance requirements
+                // remain explicit human-review obligations in the assessment API.
+                let assessment = assess_candidate(&offer, &request);
+                if assessment.disposition == CandidateDisposition::Excluded {
                     continue;
                 }
 
@@ -1045,5 +1217,147 @@ mod tests {
             // Custom comparison since no PartialEq derive
             assert_eq!(json, serde_json::to_string(&back).unwrap());
         }
+    }
+
+    #[test]
+    fn constraint_assessment_excludes_closed_request() {
+        let offer = make_offer(ServiceCategory::Childcare, "North", "weekdays", 8.0);
+        let mut request = make_request(ServiceCategory::Childcare, "North", "weekdays", 4.0);
+        request.open = false;
+        let result = assess_candidate(&offer, &request);
+        assert_eq!(result.disposition, CandidateDisposition::Excluded);
+        assert!(
+            result
+                .exclusions
+                .contains(&CandidateExclusionReason::RequestClosed)
+        );
+    }
+
+    #[test]
+    fn constraint_assessment_excludes_inactive_offer() {
+        let mut offer = make_offer(ServiceCategory::Childcare, "North", "weekdays", 8.0);
+        offer.active = false;
+        let request = make_request(ServiceCategory::Childcare, "North", "weekdays", 4.0);
+        let result = assess_candidate(&offer, &request);
+        assert_eq!(result.disposition, CandidateDisposition::Excluded);
+        assert!(
+            result
+                .exclusions
+                .contains(&CandidateExclusionReason::OfferInactive)
+        );
+    }
+
+    #[test]
+    fn constraint_assessment_excludes_category_mismatch() {
+        let offer = make_offer(ServiceCategory::Childcare, "North", "weekdays", 8.0);
+        let request = make_request(ServiceCategory::Cooking, "North", "weekdays", 4.0);
+        let result = assess_candidate(&offer, &request);
+        assert_eq!(result.disposition, CandidateDisposition::Excluded);
+        assert!(
+            result
+                .exclusions
+                .contains(&CandidateExclusionReason::CategoryMismatch)
+        );
+    }
+
+    #[test]
+    fn constraint_assessment_excludes_same_agent() {
+        let mut offer = make_offer(ServiceCategory::Childcare, "North", "weekdays", 8.0);
+        let mut request = make_request(ServiceCategory::Childcare, "North", "weekdays", 4.0);
+        offer.provider = request.requester.clone();
+        request.open = true;
+        let result = assess_candidate(&offer, &request);
+        assert_eq!(result.disposition, CandidateDisposition::Excluded);
+        assert!(
+            result
+                .exclusions
+                .contains(&CandidateExclusionReason::SameAgent)
+        );
+    }
+
+    #[test]
+    fn constraint_assessment_rejects_non_finite_or_non_positive_capacity() {
+        let mut offer = make_offer(ServiceCategory::Childcare, "North", "weekdays", f32::NAN);
+        let request = make_request(ServiceCategory::Childcare, "North", "weekdays", 4.0);
+        let result = assess_candidate(&offer, &request);
+        assert_eq!(result.disposition, CandidateDisposition::Excluded);
+        assert!(
+            result
+                .exclusions
+                .contains(&CandidateExclusionReason::InvalidOfferedHours)
+        );
+
+        offer.hours_available = 0.0;
+        let result = assess_candidate(&offer, &request);
+        assert!(
+            result
+                .exclusions
+                .contains(&CandidateExclusionReason::InvalidOfferedHours)
+        );
+    }
+
+    #[test]
+    fn constraint_assessment_keeps_partial_capacity_for_explicit_review() {
+        let offer = make_offer(ServiceCategory::Childcare, "North", "weekdays", 3.0);
+        let request = make_request(ServiceCategory::Childcare, "North", "weekdays", 5.0);
+        let result = assess_candidate(&offer, &request);
+        assert_eq!(
+            result.disposition,
+            CandidateDisposition::RequiresHumanReview
+        );
+        assert!((result.capacity_shortfall_hours - 2.0).abs() < f32::EPSILON);
+        assert!(
+            result
+                .review_requirements
+                .contains(&CandidateReviewRequirement::CapacityShortfallAcceptance)
+        );
+    }
+
+    #[test]
+    fn constraint_assessment_never_claims_schedule_location_or_credentials_verified() {
+        let offer = make_offer(ServiceCategory::Childcare, "same string", "flexible", 8.0);
+        let request = make_request(ServiceCategory::Childcare, "same string", "flexible", 4.0);
+        let result = assess_candidate(&offer, &request);
+        assert_eq!(
+            result.disposition,
+            CandidateDisposition::RequiresHumanReview
+        );
+        assert!(
+            result
+                .review_requirements
+                .contains(&CandidateReviewRequirement::ScheduleConfirmation)
+        );
+        assert!(
+            result
+                .review_requirements
+                .contains(&CandidateReviewRequirement::LocationAndTravelConfirmation)
+        );
+        assert!(
+            result
+                .review_requirements
+                .contains(&CandidateReviewRequirement::CredentialScopeVerification)
+        );
+        assert!(
+            result
+                .review_requirements
+                .contains(&CandidateReviewRequirement::SeparateRecipientAndProviderAcceptance)
+        );
+    }
+
+    #[test]
+    fn constraint_assessment_does_not_return_a_composite_score() {
+        let offer = make_offer(ServiceCategory::Childcare, "North", "weekdays", 8.0);
+        let request = make_request(ServiceCategory::Childcare, "North", "weekdays", 4.0);
+        let result = assess_candidate(&offer, &request);
+        let json = serde_json::to_string(&result).unwrap();
+        assert!(!json.contains("\"score\""));
+        assert!(!json.contains("trust_score"));
+    }
+
+    #[test]
+    fn automated_candidate_discovery_is_requester_initiated() {
+        let request = make_request(ServiceCategory::Childcare, "North", "weekdays", 4.0);
+        assert!(is_requester(&agent_b(), &request));
+        assert!(!is_requester(&agent_a(), &request));
     }
 }
