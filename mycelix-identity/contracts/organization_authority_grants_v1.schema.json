@@ -249,7 +249,7 @@
         "valid_until",
         "status",
         "issuer_control_proof",
-        "key_status",
+        "issuer_key_status",
         "signature_status",
         "sequence"
       ],
@@ -320,11 +320,26 @@
           "additionalProperties": false,
           "required": [
             "organization_id",
+            "issuer_key_id",
+            "control_policy_id",
+            "control_policy_revision",
             "proof_ref",
             "status"
           ],
           "properties": {
             "organization_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "issuer_key_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "control_policy_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "control_policy_revision": {
               "type": "string",
               "minLength": 1
             },
@@ -343,7 +358,7 @@
             }
           }
         },
-        "key_status": {
+        "issuer_key_status": {
           "enum": [
             "active",
             "expired",
