@@ -53,6 +53,7 @@ def main(count: int = 10_000) -> int:
         family = families[i % len(families)]
         entry, listing, bit = mutate(family, copy.deepcopy(ENTRY), copy.deepcopy(LIST))
         result = evaluate_bitstring_status(entry=entry, status_list=listing,
+            retrieved_from=entry.get("statusListCredential"),
             trusted_status_list_issuers={ISSUER}, decoded_status_bit=bit, now=NOW,
             max_status_list_age_seconds=300)
         histogram[result.disposition] = histogram.get(result.disposition, 0) + 1
@@ -60,6 +61,7 @@ def main(count: int = 10_000) -> int:
             failures.append({"case": i, "mutation": family, "result": result.disposition})
 
     positive = evaluate_bitstring_status(entry=ENTRY, status_list=LIST,
+        retrieved_from=ENTRY["statusListCredential"],
         trusted_status_list_issuers={ISSUER}, decoded_status_bit=0, now=NOW,
         max_status_list_age_seconds=300)
     alias = dict(ENTRY, statusListIndex="00083241")
