@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/jmp-w5-response-mapping-v0.1.schema.json",
+  "title": "JMP W5 normalized household response mapping",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "status",
+    "source",
+    "responses",
+    "rules"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "const": "research_normalization_not_official_jmp_software"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "title",
+        "url",
+        "question_id",
+        "response_reference_period"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "question_id": {
+          "type": "string",
+          "const": "W5"
+        },
+        "response_reference_period": {
+          "type": "string",
+          "const": "LAST_MONTH"
+        }
+      },
+      "additionalProperties": false
+    },
+    "responses": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "source_code",
+          "source_label",
+          "normalized",
+          "classification",
+          "weight_treatment"
+        ],
+        "properties": {
+          "source_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "normalized": {
+            "enum": [
+              "YES_AT_LEAST_ONCE",
+              "NO_ALWAYS_SUFFICIENT",
+              "DONT_KNOW",
+              "NOT_ASKED",
+              "REFUSED",
+              "NO_RESPONSE"
+            ]
+          },
+          "classification": {
+            "enum": [
+              "KNOWN_INSUFFICIENCY",
+              "KNOWN_SUFFICIENCY",
+              "UNKNOWN"
+            ]
+          },
+          "weight_treatment": {
+            "type": "string",
+            "const": "IN_DENOMINATOR"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
