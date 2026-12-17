@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/jmp-paired-household-water-quality-input-v0.1.schema.json",
+  "title": "JMP paired household drinking-water quality sample input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "expected_sample_pairs",
+    "test_records",
+    "household_context_responses",
+    "survey_round_id",
+    "quality_sampling_design_binding",
+    "test_method_binding",
+    "assessment_cutoff",
+    "roster_complete"
+  ],
+  "properties": {
+    "expected_sample_pairs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/samplePair"
+      }
+    },
+    "test_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/testRecord"
+      }
+    },
+    "household_context_responses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contextRecord"
+      }
+    },
+    "survey_round_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quality_sampling_design_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "test_method_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "assessment_cutoff": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "roster_complete": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "samplePair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_pair_id",
+        "household_id",
+        "cluster_id",
+        "final_population_weight"
+      ],
+      "properties": {
+        "sample_pair_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "household_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cluster_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "final_population_weight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "testRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "test_id",
+        "sample_pair_id",
+        "household_id",
+        "cluster_id",
+        "point",
+        "collected_at",
+        "tested_at",
+        "ecoli_cfu_per_100ml",
+        "quality_control_status",
+        "test_method_profile_id",
+        "kit_id",
+        "lot_id",
+        "kit_expiry_date",
+        "analyst_pseudonym"
+      ],
+      "properties": {
+        "test_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_pair_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "household_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cluster_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "point": {
+          "enum": [
+            "W6_SOURCE",
+            "XW12_HOUSEHOLD"
+          ]
+        },
+        "collected_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "tested_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ecoli_cfu_per_100ml": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 101
+            },
+            {
+              "const": 998
+            },
+            {
+              "enum": [
+                "UNREADABLE_OR_LOST",
+                "NO_RESPONSE"
+              ]
+            }
+          ]
+        },
+        "quality_control_status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_ASSESSED"
+          ]
+        },
+        "test_method_profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kit_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kit_expiry_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "analyst_pseudonym": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "contextRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_pair_id",
+        "household_id",
+        "survey_round_id",
+        "interviewed_at",
+        "xw13_household_treatment",
+        "xw14_treatment_methods"
+      ],
+      "properties": {
+        "sample_pair_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "household_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "survey_round_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "xw13_household_treatment": {
+          "enum": [
+            "YES",
+            "NO",
+            "DONT_KNOW",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE"
+          ]
+        },
+        "xw14_treatment_methods": {
+          "oneOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "BOIL",
+                  "BLEACH_CHLORINE",
+                  "CLOTH_FILTER",
+                  "WATER_FILTER",
+                  "SOLAR_DISINFECTION",
+                  "SETTLE",
+                  "OTHER"
+                ]
+              }
+            },
+            {
+              "enum": [
+                "DONT_KNOW",
+                "NOT_ASKED",
+                "NOT_APPLICABLE",
+                "NO_RESPONSE"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
