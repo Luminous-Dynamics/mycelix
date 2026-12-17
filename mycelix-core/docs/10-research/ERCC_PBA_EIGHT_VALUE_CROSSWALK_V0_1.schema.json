@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/ercc-pba-eight-value-crosswalk-v0.1.schema.json",
+  "title": "ERCC PBA Eight-Value Institutional Crosswalk v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "profile_id",
+    "crosswalk_id",
+    "version",
+    "status",
+    "source_profile",
+    "design_invariants",
+    "value_lenses",
+    "scenario_bindings",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "profile_id": {
+      "const": "ERCC-PBA-001"
+    },
+    "crosswalk_id": {
+      "const": "ERCC-PBA-8V-CROSSWALK-001"
+    },
+    "version": {
+      "const": "0.1.0"
+    },
+    "status": {
+      "const": "proposed_research_crosswalk_not_executed"
+    },
+    "source_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "blob_sha",
+        "source_scenarios_path",
+        "source_scenarios_blob_sha",
+        "parent_pr",
+        "integration_issue",
+        "commit",
+        "branch"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blob_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "source_scenarios_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_scenarios_blob_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "parent_pr": {
+          "const": 6960
+        },
+        "integration_issue": {
+          "const": 6942
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "design_invariants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "institutional_subjects_only",
+        "no_person_level_score",
+        "no_aggregate_value_score",
+        "no_compensatory_tradeoff_between_rights",
+        "missing_or_stale_evidence_remains_unknown",
+        "evidence_is_referenced_not_duplicated",
+        "values_are_profile_declared_not_universal_truth_claims"
+      ],
+      "properties": {
+        "institutional_subjects_only": {
+          "const": true
+        },
+        "no_person_level_score": {
+          "const": true
+        },
+        "no_aggregate_value_score": {
+          "const": true
+        },
+        "no_compensatory_tradeoff_between_rights": {
+          "const": true
+        },
+        "missing_or_stale_evidence_remains_unknown": {
+          "const": true
+        },
+        "evidence_is_referenced_not_duplicated": {
+          "const": true
+        },
+        "values_are_profile_declared_not_universal_truth_claims": {
+          "const": true
+        }
+      }
+    },
+    "value_lenses": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value_id",
+          "label",
+          "definition",
+          "normative_questions",
+          "obligations",
+          "scenario_ids",
+          "owner_refs"
+        ],
+        "properties": {
+          "value_id": {
+            "enum": [
+              "autonomy",
+              "dignity",
+              "participation",
+              "equity",
+              "transparency",
+              "sustainability",
+              "knowledge",
+              "solidarity"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "normative_questions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "obligations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "obligation_id",
+                "statement",
+                "existing_profile_sections",
+                "evidence_semantics",
+                "anti_patterns"
+              ],
+              "properties": {
+                "obligation_id": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}-[0-9]{2}$"
+                },
+                "statement": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "existing_profile_sections": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+                  }
+                },
+                "evidence_semantics": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "anti_patterns": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          },
+          "scenario_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^ERCC-PBA-[0-9]{3}$"
+            }
+          },
+          "owner_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^#[0-9]+$"
+            }
+          }
+        }
+      }
+    },
+    "scenario_bindings": {
+      "type": "array",
+      "minItems": 27,
+      "maxItems": 27,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenario_id",
+          "primary_value",
+          "secondary_values"
+        ],
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "pattern": "^ERCC-PBA-[0-9]{3}$"
+          },
+          "primary_value": {
+            "enum": [
+              "autonomy",
+              "dignity",
+              "participation",
+              "equity",
+              "transparency",
+              "sustainability",
+              "knowledge",
+              "solidarity"
+            ]
+          },
+          "secondary_values": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "autonomy",
+                "dignity",
+                "participation",
+                "equity",
+                "transparency",
+                "sustainability",
+                "knowledge",
+                "solidarity"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
