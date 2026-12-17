@@ -4,7 +4,7 @@ import hashlib
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 root = Path(__file__).resolve().parents[1]
-schema_paths = ["schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json", "global/schemas/scheduled_window_availability_input_v0.1.schema.json", "global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json", "global/schemas/jmp_source_crosswalk_v0.1.schema.json", "global/schemas/jmp_w5_response_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_household_water_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_household_water_input_v0.1.schema.json"]
+schema_paths = ["schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json", "global/schemas/scheduled_window_availability_input_v0.1.schema.json", "global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json", "global/schemas/jmp_source_crosswalk_v0.1.schema.json", "global/schemas/jmp_w5_response_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_household_water_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_household_water_input_v0.1.schema.json", "global/schemas/jmp_2025_safely_managed_method_v0.1.schema.json", "global/schemas/jmp_2025_safely_managed_aggregation_input_v0.1.schema.json"]
 for rel in schema_paths:
     schema = json.loads((root / rel).read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
@@ -104,5 +104,23 @@ assert expanded_example["source_crosswalk_binding"]["profile_sha256"] == expande
 assert expanded_example["expanded_question_mapping_binding"]["profile_id"] == expanded_mapping["profile_id"]
 assert expanded_example["expanded_question_mapping_binding"]["profile_sha256"] == expanded_mapping_digest
 print("JMP_EXPANDED_INPUT_SCHEMA_AND_EXACT_PROFILE_DIGEST_BINDINGS_PASS")
+
+jmp2025_method = json.loads((root / "global/jmp_2025_safely_managed_method_v0.1.json").read_text(encoding="utf-8"))
+jmp2025_method_schema = json.loads((root / "global/schemas/jmp_2025_safely_managed_method_v0.1.schema.json").read_text(encoding="utf-8"))
+Draft202012Validator(jmp2025_method_schema, format_checker=FormatChecker()).validate(jmp2025_method)
+assert jmp2025_method["country_estimation"]["country_level_coverage_gate"]["minimum_relevant_population_fraction"] == 0.8
+assert jmp2025_method["regional_global"]["basic_services"]["minimum_actual_data_coverage_fraction"] == 0.5
+assert jmp2025_method["regional_global"]["safely_managed_elements"]["minimum_actual_data_coverage_fraction"] == 0.3
+assert len(jmp2025_method["safely_managed_drinking_water"]["criteria"]) == 3
+print("JMP_2025_METHOD_PROFILE_SCHEMA_PASS")
+
+jmp2025_aggregation_schema = json.loads((root / "global/schemas/jmp_2025_safely_managed_aggregation_input_v0.1.schema.json").read_text(encoding="utf-8"))
+jmp2025_aggregation_example = json.loads((root / "global/examples/jmp_2025_safely_managed_aggregation_input_example_v0.1.json").read_text(encoding="utf-8"))
+Draft202012Validator(jmp2025_aggregation_schema, format_checker=FormatChecker()).validate(jmp2025_aggregation_example)
+jmp2025_method_digest = sha256_bytes(root / "global/jmp_2025_safely_managed_method_v0.1.json")
+assert jmp2025_aggregation_example["method_binding"]["profile_id"] == jmp2025_method["profile_id"]
+assert jmp2025_aggregation_example["method_binding"]["profile_sha256"] == jmp2025_method_digest
+print("JMP_2025_AGGREGATION_INPUT_SCHEMA_AND_EXACT_METHOD_DIGEST_PASS")
+
 
 
