@@ -1,0 +1,173 @@
+{
+  "schema_version": "0.1.0",
+  "package_id": "SYNTHETIC-WATER-SAMPLING-COVERAGE-001",
+  "assessment_cutoff": "2026-01-03T00:00:00Z",
+  "survey_or_assessment_period": {
+    "starts_at": "2026-01-01T00:00:00Z",
+    "ends_at": "2026-01-03T00:00:00Z"
+  },
+  "sampling_plan_binding": {
+    "profile_id": "GLOBAL-DRINKING-WATER-SAMPLING-PLAN-SEMANTICS-v0.1",
+    "profile_sha256": "3968aa4c95ed734989a559423d03e8ec8e02bc2a0dc9688b74be4a9c23f3f1d3"
+  },
+  "jurisdiction_rule_binding": null,
+  "target_population": {
+    "population_id": "population-zone-1",
+    "description": "Synthetic household service population around the sampled network zone.",
+    "geography_ref": "zone-1",
+    "population_basis": "HOUSEHOLD",
+    "expected_population_count": 100,
+    "representativeness_method_id": null
+  },
+  "water_systems": [
+    {
+      "system_id": "sys-1",
+      "system_type": "PIPED_NETWORK",
+      "boundary_ref": "dma-1",
+      "operator_ref": "utility-1",
+      "jurisdiction_ref": "jurisdiction-x"
+    }
+  ],
+  "sampling_points": [
+    {
+      "point_id": "point-raw",
+      "system_id": "sys-1",
+      "point_role": "RAW_WATER_INTAKE",
+      "location_ref": "source-intake-1",
+      "population_scope_ref": "system-1",
+      "representativeness_method_id": null,
+      "risk_tier": "NOT_ASSESSED"
+    },
+    {
+      "point_id": "point-tap",
+      "system_id": "sys-1",
+      "point_role": "HOUSEHOLD_TAP",
+      "location_ref": "sampled-tap-coarse-1",
+      "population_scope_ref": "population-zone-1",
+      "representativeness_method_id": null,
+      "risk_tier": "NOT_ASSESSED"
+    }
+  ],
+  "expected_sample_slots": [
+    {
+      "slot_id": "slot-ecoli-raw-2026-01-01",
+      "system_id": "sys-1",
+      "point_id": "point-raw",
+      "parameter_id": "E_COLI",
+      "parameter_name": "Escherichia coli",
+      "required_unit": "CFU/100mL",
+      "planned_window": {
+        "starts_at": "2026-01-01T00:00:00Z",
+        "ends_at": "2026-01-02T00:00:00Z"
+      },
+      "required_method_profile_id": "ISO-9308-METHOD-v1",
+      "required_sample_count": 1,
+      "required_qc_types": [
+        "FIELD_BLANK"
+      ],
+      "population_scope_ref": "system-1",
+      "risk_trigger_ref": null
+    },
+    {
+      "slot_id": "slot-ecoli-tap-2026-01-01",
+      "system_id": "sys-1",
+      "point_id": "point-tap",
+      "parameter_id": "E_COLI",
+      "parameter_name": "Escherichia coli",
+      "required_unit": "CFU/100mL",
+      "planned_window": {
+        "starts_at": "2026-01-01T00:00:00Z",
+        "ends_at": "2026-01-02T00:00:00Z"
+      },
+      "required_method_profile_id": "ISO-9308-METHOD-v1",
+      "required_sample_count": 1,
+      "required_qc_types": [],
+      "population_scope_ref": "population-zone-1",
+      "risk_trigger_ref": null
+    },
+    {
+      "slot_id": "slot-chlorine-tap-2026-01-01",
+      "system_id": "sys-1",
+      "point_id": "point-tap",
+      "parameter_id": "FREE_CHLORINE",
+      "parameter_name": "Free chlorine residual",
+      "required_unit": "mg/L",
+      "planned_window": {
+        "starts_at": "2026-01-01T00:00:00Z",
+        "ends_at": "2026-01-02T00:00:00Z"
+      },
+      "required_method_profile_id": "DPD-COLORIMETRIC-v1",
+      "required_sample_count": 1,
+      "required_qc_types": [],
+      "population_scope_ref": "population-zone-1",
+      "risk_trigger_ref": null
+    }
+  ],
+  "samples": [
+    {
+      "sample_id": "sample-raw-ecoli-001",
+      "slot_id": "slot-ecoli-raw-2026-01-01",
+      "system_id": "sys-1",
+      "point_id": "point-raw",
+      "parameter_id": "E_COLI",
+      "unit": "CFU/100mL",
+      "collected_at": "2026-01-01T08:00:00Z",
+      "received_at": "2026-01-01T09:00:00Z",
+      "analyzed_at": "2026-01-01T11:00:00Z",
+      "recorded_at": "2026-01-01T12:00:00Z",
+      "result_state": "NUMERIC_RESULT",
+      "result_value": 0,
+      "detection_limit": 1,
+      "reporting_limit": 1,
+      "measurement_uncertainty": null,
+      "analytical_method_id": "ISO-9308-METHOD-v1",
+      "analytical_method_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "laboratory_id": "lab-1",
+      "laboratory_claim_status": "OWNER_DECLARED",
+      "chain_of_custody_status": "COMPLETE",
+      "sample_quality_state": "VALID",
+      "evidence_digest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "source_artifact_ref": "lab-report-001"
+    },
+    {
+      "sample_id": "sample-tap-ecoli-001",
+      "slot_id": "slot-ecoli-tap-2026-01-01",
+      "system_id": "sys-1",
+      "point_id": "point-tap",
+      "parameter_id": "E_COLI",
+      "unit": "CFU/100mL",
+      "collected_at": "2026-01-01T09:00:00Z",
+      "received_at": "2026-01-01T10:00:00Z",
+      "analyzed_at": "2026-01-01T12:00:00Z",
+      "recorded_at": "2026-01-01T13:00:00Z",
+      "result_state": "NUMERIC_RESULT",
+      "result_value": 1,
+      "detection_limit": 1,
+      "reporting_limit": 1,
+      "measurement_uncertainty": null,
+      "analytical_method_id": "ISO-9308-METHOD-v1",
+      "analytical_method_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "laboratory_id": "lab-1",
+      "laboratory_claim_status": "UNVERIFIED",
+      "chain_of_custody_status": "INCOMPLETE",
+      "sample_quality_state": "VALID",
+      "evidence_digest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "source_artifact_ref": "lab-report-002"
+    }
+  ],
+  "quality_control_records": [
+    {
+      "qc_id": "qc-field-blank-001",
+      "associated_sample_id": "sample-raw-ecoli-001",
+      "control_type": "FIELD_BLANK",
+      "performed_at": "2026-01-01T08:30:00Z",
+      "qc_state": "PASS",
+      "evidence_digest_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "notes": "Synthetic field blank."
+    }
+  ],
+  "claim_ceiling": "SAMPLING_PLAN_COVERAGE_AND_EVIDENCE_INTEGRITY_ONLY_NOT_WATER_SAFETY_CERTIFICATION",
+  "notes": [
+    "Synthetic fixture: 3 planned slots, 2 samples, one missing slot. One sample has incomplete custody. No safety conclusion is evaluated."
+  ]
+}
