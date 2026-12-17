@@ -72,13 +72,21 @@ pub enum OriginVerification {
 /// particular, distinct strings supplied by callers must not be treated as
 /// independent merely because they differ.
 pub trait OriginVerifier {
-    /// Verify an origin assertion and return its canonical origin if valid.
-    fn verify_origin(&self, assertion: &OriginAssertion) -> OriginVerification;
+    /// Verify that the evidence is bound to the exact claim digest and return
+    /// its canonical origin only if claim binding and lineage are valid.
+    fn verify_origin(
+        &self,
+        assertion: &OriginAssertion,
+        claim_digest: &str,
+    ) -> OriginVerification;
 }
 
 /// Input to an evidence-independence assessment.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EvidenceIndependenceInput {
+    /// Digest of the exact proposition being evaluated. The verifier must
+    /// confirm that each evidence assertion is bound to this proposition.
+    pub claim_digest: String,
     /// Origin assertions to verify.
     pub assertions: Vec<OriginAssertion>,
     /// Coverage of the source-lineage inventory.
@@ -127,6 +135,8 @@ pub struct IndependenceAssessment {
 pub enum IndependenceError {
     #[error("minimum_independent_origins must be at least one")]
     ZeroRequiredOrigins,
+    #[error("claim_digest must not be empty")]
+    EmptyClaimDigest,
     #[error("origin assertion has an empty assertion_id")]
     EmptyAssertionId,
     #[error("origin assertion has an empty asserted_origin_id")]
@@ -143,6 +153,8 @@ pub enum IndependenceError {
     CompleteLineageMissingUpperBound,
     #[error("an upper bound requires a non-empty evidence reference")]
     UpperBoundMissingEvidence,
+    #[error("upper-bound evidence reference supplied without an upper bound")]
+    UpperBoundEvidenceWithoutBound,
     #[error("upper bound {upper_bound} is below verified lower bound {lower_bound}")]
     UpperBoundBelowLowerBound {
         lower_bound: usize,
@@ -169,6 +181,9 @@ pub fn assess_independence<V: OriginVerifier>(
     if input.minimum_independent_origins == 0 {
         return Err(IndependenceError::ZeroRequiredOrigins);
     }
+    if input.claim_digest.trim().is_empty() {
+        return Err(IndependenceError::EmptyClaimDigest);
+    }
 
     if input.lineage_coverage == LineageCoverage::Complete
         && input.maximum_possible_independent_origins.is_none()
@@ -182,10 +197,9 @@ pub fn assess_independence<V: OriginVerifier>(
     ) {
         (Some(_), Some(reference)) if !reference.trim().is_empty() => {}
         (Some(_), _) => return Err(IndependenceError::UpperBoundMissingEvidence),
-        (None, Some(reference)) if !reference.trim().is_empty() => {
-            // A reference without a bound is not a bound; reject the mismatch
-            // rather than implying that it constrains the possible origins.
-            return Err(IndependenceError::UpperBoundMissingEvidence);
+        (None, Some(_)) => {
+            // A reference without a bound is not a bound; reject the mismatch.
+            return Err(IndependenceError::UpperBoundEvidenceWithoutBound);
         }
         (None, _) => {}
     }
@@ -223,7 +237,7 @@ pub fn assess_independence<V: OriginVerifier>(
         }
         seen_assertions.insert(assertion.assertion_id.as_str(), assertion);
 
-        match verifier.verify_origin(assertion) {
+        match verifier.verify_origin(assertion, &input.claim_digest) {
             OriginVerification::Verified {
                 canonical_origin_id,
             } => {
@@ -294,7 +308,11 @@ mod tests {
     }
 
     impl OriginVerifier for MockVerifier {
-        fn verify_origin(&self, assertion: &OriginAssertion) -> OriginVerification {
+        fn verify_origin(
+            &self,
+            assertion: &OriginAssertion,
+            _claim_digest: &str,
+        ) -> OriginVerification {
             self.results
                 .get(&assertion.assertion_id)
                 .cloned()
@@ -313,6 +331,7 @@ mod tests {
 
     fn input(assertions: Vec<OriginAssertion>, minimum: usize) -> EvidenceIndependenceInput {
         EvidenceIndependenceInput {
+            claim_digest: "sha256:claim-under-test".to_string(),
             assertions,
             lineage_coverage: LineageCoverage::Partial,
             maximum_possible_independent_origins: None,
