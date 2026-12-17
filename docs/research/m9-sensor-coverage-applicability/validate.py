@@ -91,6 +91,9 @@ def diff_paths(left, right, prefix=""):
 def main():
     doc = json.loads((ROOT / "scenarios.v0.1.json").read_text())
     oracle = json.loads((ROOT / "oracle.v0.1.json").read_text())
+    json.loads((ROOT / "corpus.schema.v0.1.json").read_text())
+    json.loads((ROOT / "scenario.schema.v0.1.json").read_text())
+    json.loads((ROOT / "oracle.schema.v0.1.json").read_text())
     cases, outcomes = doc["scenarios"], oracle["outcomes"]
     expected = {row["scenario_id"]: row["expected"] for row in outcomes}
     assert doc["scenario_count"] == len(cases) == 20
