@@ -190,6 +190,32 @@ class ProviderFencingCorpusTests(unittest.TestCase):
         self.assertEqual(result["violations"], [])
         self.assertEqual(result["effect_count"], 0)
 
+    def test_unapplied_activation_request_cannot_be_superseded(self) -> None:
+        history = {
+            "id": "MUTATION-UNAPPLIED-ACTIVATION-REQUEST-IN-FLIGHT",
+            "events": [
+                {"kind": "activate_generation", "owner": "o", "resource": "r", "generation": 1},
+                {"kind": "request_generation_activation", "owner": "o", "resource": "r", "generation": 2},
+                {"kind": "request_generation_activation", "owner": "o", "resource": "r", "generation": 2},
+                {"kind": "request_generation_activation", "owner": "o", "resource": "r", "generation": 3},
+                {"kind": "resource_activate_generation", "owner": "o", "resource": "r", "generation": 2},
+                {"kind": "reconcile_generation_activation", "owner": "o", "resource": "r", "generation": 2},
+                {"kind": "request_generation_activation", "owner": "o", "resource": "r", "generation": 3}
+            ]
+        }
+        result = check_history(history)
+        self.assertEqual(result["results"], [
+            "GENERATION_ACTIVATED",
+            "GENERATION_ACTIVATION_REQUESTED",
+            "ALREADY_REQUESTED",
+            "ACTIVATION_ACK_PENDING",
+            "RESOURCE_GENERATION_ACTIVATED",
+            "GENERATION_ACTIVATION_ACKNOWLEDGED",
+            "GENERATION_ACTIVATION_REQUESTED"
+        ])
+        self.assertEqual(result["violations"], [])
+        self.assertEqual(result["effect_count"], 0)
+
     def test_resource_activation_does_not_implicitly_acknowledge_authority(self) -> None:
         history = {
             "id": "MUTATION-RESOURCE-ACTIVATED-ACK-LOST",
