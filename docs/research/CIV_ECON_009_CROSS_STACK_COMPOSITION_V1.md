@@ -143,6 +143,29 @@ The first integrated result may be called **cross-stack synthetic model-conforma
 6. Run held-out structural variants and multiple behavior profiles through existing CIV-ECON / Civilization Twin contracts.
 7. Only after source-backed geography, temporal coverage, rights/consent and calibration exist, move from synthetic water to a real regional case.
 
+## 8.1 Related macro-financial fragility analysis
+
+The institutional resilience composition also consumes a separately bounded borrower-level financial-fragility candidate profile:
+
+- Symthaea [SYM-FIN-SYS-001 #5605](https://github.com/Luminous-Dynamics/symthaea/issues/5605) defines named Minsky-style hedge/speculative/Ponzi-finance candidate analysis.
+- Symthaea [synthetic oracle #5607](https://github.com/Luminous-Dynamics/symthaea/issues/5607) defines the independent qualification corpus.
+- Symthaea [PR #14482](https://github.com/Luminous-Dynamics/symthaea/pull/14482) implements the first bounded pure-std borrower kernel in `symthaea-economics`.
+- Mycelix [FIN-SYS-001 #3070](https://github.com/Luminous-Dynamics/mycelix/issues/3070) remains the owner of source-bound macro-financial observations and their provenance.
+- Mycelix [FIN-SYS-003 #3072](https://github.com/Luminous-Dynamics/mycelix/issues/3072) and synthetic accounting oracle [#3074](https://github.com/Luminous-Dynamics/mycelix/issues/3074) remain the stock-flow/accounting qualification owners.
+
+The first Minsky kernel only supports a non-financial firm under an explicitly named operating-cash-flow measurement profile and a household under a separately named disposable-cash-flow-after-essentials profile. Sovereigns, financial institutions, sectors, country systems and global aggregates return `UnsupportedProfile` until their subject-specific semantics and aggregation theorems are qualified.
+
+Preserve these distinctions:
+
+```text
+high debt stock != high debt-service burden
+principal rollover != inability to cover interest
+Minsky Ponzi-finance candidate != criminal Ponzi fraud
+borrower-level candidate != country/system/global classification
+```
+
+The kernel's 26 authored unit tests are synthetic software tests, not the full evaluator-hidden 20-case oracle or empirical validation. Its exact-head package workflow is still in progress at capture. No output from it may be promoted into a country or global label without qualified source observations, a subject-appropriate profile, independent aggregation and held-out validation.
+
 ## 9. Claim ceiling
 
 This crosswalk establishes a proposed composition boundary and a snapshot of repository artifacts/CI status. It does not prove the linked branches are merged, the whole stack compiles together, the model is empirically calibrated, the water intervention is causally effective in reality, or any economic regime is generally superior.
