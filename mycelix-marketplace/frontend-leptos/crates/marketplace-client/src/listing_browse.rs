@@ -717,6 +717,87 @@ mod tests {
     }
 
     #[test]
+    fn bm25_relevance_prefers_title_matches_over_body_only_matches() {
+        let fixture = snapshot(vec![
+            single(
+                1,
+                output(
+                    11,
+                    "Oak Desk",
+                    "Solid timber furniture",
+                    ListingCategory::HomeGarden,
+                    ListingStatus::Active,
+                    38_500,
+                    10,
+                ),
+            ),
+            single(
+                2,
+                output(
+                    12,
+                    "Writing Table",
+                    "Oak desk for a compact office",
+                    ListingCategory::HomeGarden,
+                    ListingStatus::Active,
+                    35_000,
+                    99,
+                ),
+            ),
+        ]);
+        let index = ListingBrowseIndex::from_snapshot(&fixture).unwrap();
+        let result = index.query(&ListingBrowseQuery {
+            text: "oak desk".into(),
+            sort: ListingBrowseSort::Relevance,
+            ..ListingBrowseQuery::default()
+        });
+
+        assert_eq!(result.active.len(), 2);
+        assert_eq!(result.active[0].listing.listing.title, "Oak Desk");
+    }
+
+    #[test]
+    fn tokenizer_normalizes_punctuation_and_deduplicates_terms() {
+        assert_eq!(
+            query_terms("  OAK, desk! oak  "),
+            vec!["oak".to_string(), "desk".to_string()]
+        );
+    }
+
+    #[test]
+    fn bm25_empty_query_falls_back_to_local_recency() {
+        let fixture = snapshot(vec![
+            single(
+                1,
+                output(
+                    11,
+                    "Older Desk",
+                    "Writing surface",
+                    ListingCategory::HomeGarden,
+                    ListingStatus::Active,
+                    10_000,
+                    10,
+                ),
+            ),
+            single(
+                2,
+                output(
+                    12,
+                    "Newer Desk",
+                    "Writing surface",
+                    ListingCategory::HomeGarden,
+                    ListingStatus::Active,
+                    12_000,
+                    20,
+                ),
+            ),
+        ]);
+        let index = ListingBrowseIndex::from_snapshot(&fixture).unwrap();
+        let result = index.query(&ListingBrowseQuery::default());
+
+        assert_eq!(result.active[0].listing.listing.title, "Newer Desk");
+    }
+
+    #[test]
     fn prebuilt_index_can_be_reused_across_different_queries() {
         let index = ListingBrowseIndex::from_snapshot(&sample_snapshot()).unwrap();
         let oak = index.query(&ListingBrowseQuery {
