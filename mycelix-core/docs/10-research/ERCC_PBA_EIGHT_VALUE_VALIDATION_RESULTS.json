@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "value_lenses": 8,
+  "obligations": 16,
+  "source_scenarios_bound": 27,
+  "evaluation_findings": 8,
+  "subject_kind": "programme",
+  "score_fields_present": false,
+  "synthetic_only": true
+}
