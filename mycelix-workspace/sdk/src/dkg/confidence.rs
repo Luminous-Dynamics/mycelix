@@ -3,7 +3,11 @@
 // Commercial licensing: see COMMERCIAL_LICENSE.md at repository root
 //! DKG Confidence Score Calculation
 //!
-//! Computes confidence scores for verifiable triples based on 5 factors:
+//! Computes a legacy heuristic ranking score for verifiable triples based on 5 factors.
+//!
+//! This score is not a calibrated probability, proof of truth, or measure of
+//! independent source corroboration. See `super::independence` for the separate
+//! provenance-aware origin threshold assessment.
 //!
 //! 1. **Attestation count** (25%): More attesters = higher confidence, with diminishing returns
 //! 2. **Reputation weighting** (30%): High-reputation attesters contribute more (reputation² voting)
@@ -11,12 +15,12 @@
 //! 4. **Time decay** (10%): Older claims decay exponentially
 //! 5. **Consistency** (15%): Contradicting claims reduce confidence
 //!
-//! # Genesis Simulation Results
+//! # Genesis Scoring Illustration (not a truth validation)
 //!
-//! In the "Sky Color" scenario:
-//! - Alice's "blue" claim with Bob's endorsement achieved confidence 0.6175
-//! - This elevated it above the 0.5 baseline, defeating Mallory's "green" lie
-//! - Social consensus (endorsement) elevated truth above unattested claims
+//! In the "Sky Color" scenario, an endorsement changes a claim's heuristic
+//! score. This demonstrates score arithmetic only. It does not establish that
+//! the claim is true, that the attester is independent of the source, or that
+//! social consensus reliably distinguishes true from false claims.
 
 use super::phi_integration::{ConsciousnessMetrics, PhiConfidenceFactors};
 use super::{EpistemicType, VerifiableTriple, URI};
