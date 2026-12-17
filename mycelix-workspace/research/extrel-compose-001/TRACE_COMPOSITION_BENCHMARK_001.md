@@ -119,15 +119,15 @@ The zero result is conditional on the declared graph. It does not prove that eve
 
 ### Structural scale microbenchmark
 
-Five-run medians on Python 3.13.5 / Linux x86-64, 10 synthetic owner streams:
+Five-run medians on Python 3.13.5 / Linux 6.18.64 x86-64, 10 synthetic owner streams (rerun 17 December 2026):
 
 | Events | Validation | Topological ordering | Peak traced allocation |
 |---:|---:|---:|---:|
-| 10 | 0.027 ms | 0.019 ms | 4.4 KB |
-| 100 | 0.190 ms | 0.179 ms | 35.4 KB |
-| 1,000 | 2.054 ms | 1.846 ms | 317 KB |
-| 10,000 | 24.265 ms | 23.391 ms | 3.52 MB |
-| 100,000 | 550.234 ms | 849.969 ms | 41.60 MB |
+| 10 | 0.041 ms | 0.028 ms | 4.4 KB |
+| 100 | 0.309 ms | 0.255 ms | 35.4 KB |
+| 1,000 | 3.040 ms | 2.582 ms | 317 KB |
+| 10,000 | 32.711 ms | 65.741 ms | 3.52 MB |
+| 100,000 | 601.680 ms | 770.337 ms | 41.60 MB |
 
 These are host/interpreter/generator-specific structural microbenchmarks. They exclude network retrieval, signatures, DHT validation, storage, cryptographic proofs, OCEL conversion and human review. They are not vendor or SOTA comparisons.
 
