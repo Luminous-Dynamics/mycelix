@@ -47,3 +47,5 @@ H057 and H058 are deliberate rollback counterexamples: provider-owned fencing or
 The provider-fencing model is synthetic. It assumes the resource-owned monotonic generation register and provider idempotency history are durable and outside the local snapshot/restore failure domain. It does not implement consensus, authenticate provider receipts, prove route completeness, or establish real provider enforcement.
 
 An exact retry of an outstanding generation-activation request is idempotent. A new generation request is held with `ACTIVATION_ACK_PENDING` if the resource is already ahead of the authority's last acknowledged generation; the prior activation must be reconciled before another handoff can begin.
+
+An outstanding activation request must be resolved before a different generation may be requested, whether or not the provider has applied the request yet. Exact retries remain `ALREADY_REQUESTED`; a different generation is held with `ACTIVATION_ACK_PENDING` until the original request is reconciled.
