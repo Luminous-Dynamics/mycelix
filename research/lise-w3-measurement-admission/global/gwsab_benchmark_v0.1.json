@@ -57,13 +57,25 @@
         "on_premises_share",
         "collection_time_distribution",
         "available_when_needed_coverage",
-        "quality_coverage"
+        "quality_coverage",
+        "w5_household_response_distribution",
+        "w5_population_weight_denominator",
+        "w5_known_response_coverage",
+        "w5_conservative_sufficient_share_lower_upper_bounds",
+        "survey_weight_basis_and_household_size_mapping",
+        "kish_effective_sample_size_descriptive_only"
       ],
       "hard_negatives": [
         "improved_source_claimed_safely_managed_without_availability",
         "off_premises_shared_source_claimed_on_premises",
         "unweighted_household_survey_aggregation",
-        "household_to_population_conversion_without_weights"
+        "household_to_population_conversion_without_weights",
+        "household_weight_multiplied_by_household_size_twice",
+        "direct_population_weight_multiplied_by_household_size",
+        "dont_know_not_asked_refused_or_missing_response_dropped_from_denominator",
+        "w5_yes_at_least_once_converted_to_unavailable_day_fraction",
+        "kish_effective_sample_size_presented_as_design_based_variance",
+        "w5_household_metric_promoted_to_complete_safely_managed_sdg_6_1_1"
       ],
       "target_gates": [
         {
@@ -71,6 +83,18 @@
           "metric": "independent_estimate_agreement",
           "target": "pre-registered margin based on survey design",
           "status": "to_be_preregistered"
+        },
+        {
+          "id": "G1-T2",
+          "metric": "weight_and_denominator_mutation_rejection",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G1-T3",
+          "metric": "false_always_sufficient_on_unknown_or_missing",
+          "target": 0,
+          "status": "proposed_test_gate"
         }
       ],
       "holdouts": [
@@ -83,11 +107,16 @@
       "measurement_methods": [
         "JMP-aligned_household_survey_or_census_of_sufficient_quantities_when_needed",
         "improved_source_on_premises_assessment",
-        "water_quality_source_and_sampling_evidence"
+        "water_quality_source_and_sampling_evidence",
+        "JMP_W5_household_reported_sufficiency_using_population_weights"
       ],
       "non_equivalence_rules": [
         "JMP household-reported availability is not an interval uptime percentage.",
-        "JMP household/population weighting and estimation methods must be preserved; provider network hours cannot substitute."
+        "JMP household/population weighting and estimation methods must be preserved; provider network hours cannot substitute.",
+        "W5 Yes/No/Don't know responses must not be converted into a continuous uptime percentage.",
+        "Survey-weighted W5 sufficiency is not equivalent to scheduled telemetry availability or network supply hours.",
+        "Kish effective sample size is not a design-based variance or confidence interval.",
+        "W5 alone is not the complete SDG 6.1.1 safely-managed drinking-water estimate."
       ]
     },
     {
