@@ -46,6 +46,14 @@ export type PQCAlgorithm =
 export type SignatureStrength = 'standard' | 'high' | 'maximum';
 export type ProviderAssuranceLevel = 'production' | 'test-only';
 
+export interface PQCProviderOptions {
+  /**
+   * Explicitly permit a provider labeled test-only. This must be enabled only
+   * by isolated test harnesses; default application construction rejects it.
+   */
+  allowTestOnlyProvider?: boolean;
+}
+
 export interface PQCKeyMaterial {
   publicKey: Uint8Array;
   privateKey: Uint8Array;
@@ -176,7 +184,8 @@ export function canonicalAlgorithm(algorithm: PQCAlgorithm): PQCAlgorithm {
 
 function requireProvider(
   provider: PQCPrimitiveProvider | undefined,
-  algorithm: PQCAlgorithm
+  algorithm: PQCAlgorithm,
+  allowTestOnlyProvider = false
 ): PQCPrimitiveProvider {
   if (!provider) {
     throw new SecurityError(
@@ -193,6 +202,12 @@ function requireProvider(
   if (provider.assuranceLevel !== 'production' && provider.assuranceLevel !== 'test-only') {
     throw new SecurityError(
       'Cryptographic provider has an invalid assurance level.',
+      SecurityErrorCode.INVALID_SIGNATURE
+    );
+  }
+  if (provider.assuranceLevel === 'test-only' && !allowTestOnlyProvider) {
+    throw new SecurityError(
+      'Test-only cryptographic providers are disabled by default; explicitly enable them only in isolated tests.',
       SecurityErrorCode.INVALID_SIGNATURE
     );
   }
@@ -304,7 +319,10 @@ export class PQCKeyManager {
   private didToKeys = new Map<string, Set<string>>();
   private happToKeys = new Map<HappId, Set<string>>();
 
-  constructor(readonly primitiveProvider?: PQCPrimitiveProvider) {}
+  constructor(
+    readonly primitiveProvider?: PQCPrimitiveProvider,
+    readonly providerOptions: PQCProviderOptions = {}
+  ) {}
 
   generateKeyPair(
     algorithm: PQCAlgorithm = 'ML-DSA-65',
@@ -312,7 +330,11 @@ export class PQCKeyManager {
     ttlMs?: number
   ): PQCKeyPair {
     const canonical = assertSignatureAlgorithm(algorithm);
-    const provider = requireProvider(this.primitiveProvider, canonical);
+    const provider = requireProvider(
+      this.primitiveProvider,
+      canonical,
+      this.providerOptions.allowTestOnlyProvider === true
+    );
     if (ttlMs !== undefined && (!Number.isFinite(ttlMs) || ttlMs <= 0)) {
       throw new TypeError('ttlMs must be a positive finite number.');
     }
@@ -426,14 +448,18 @@ export class PQCKeyManager {
 
 export class PQCSignatureService {
   private readonly provider?: PQCPrimitiveProvider;
+  private readonly allowTestOnlyProvider: boolean;
   private readonly usedNonces = new Map<string, number>();
   private nonceWindowMs = NONCE_WINDOW_MS;
 
   constructor(
     private readonly keyManager: PQCKeyManager = new PQCKeyManager(),
-    provider?: PQCPrimitiveProvider
+    provider?: PQCPrimitiveProvider,
+    options: PQCProviderOptions = {}
   ) {
     this.provider = provider ?? keyManager.primitiveProvider;
+    this.allowTestOnlyProvider =
+      options.allowTestOnlyProvider ?? keyManager.providerOptions.allowTestOnlyProvider ?? false;
   }
 
   getKeyManager(): PQCKeyManager {
@@ -446,7 +472,7 @@ export class PQCSignatureService {
     signerDid: string
   ): Promise<PQCSignature> {
     const algorithm = assertSignatureAlgorithm(keyPair.algorithm);
-    const provider = requireProvider(this.provider, algorithm);
+    const provider = requireProvider(this.provider, algorithm, this.allowTestOnlyProvider);
     if (keyPair.ownerDid && keyPair.ownerDid !== signerDid) {
       throw new SecurityError('Signer DID does not match key-pair owner.', SecurityErrorCode.INVALID_SIGNATURE);
     }
@@ -490,7 +516,7 @@ export class PQCSignatureService {
 
     let provider: PQCPrimitiveProvider;
     try {
-      provider = requireProvider(this.provider, algorithm);
+      provider = requireProvider(this.provider, algorithm, this.allowTestOnlyProvider);
     } catch (error) {
       return failedVerification(
         signature,
@@ -653,29 +679,44 @@ export class SignedMessageBridge {
 }
 
 let configuredProvider: PQCPrimitiveProvider | undefined;
+let configuredProviderOptions: PQCProviderOptions = {};
 let sharedKeyManager: PQCKeyManager | null = null;
 let sharedSignatureService: PQCSignatureService | null = null;
 let sharedMessageBridge: SignedMessageBridge | null = null;
 
 /** Configure the provider before first use of the singleton factories. */
-export function configurePQCProvider(provider: PQCPrimitiveProvider): void {
+export function configurePQCProvider(
+  provider: PQCPrimitiveProvider,
+  options: PQCProviderOptions = {}
+): void {
   if (sharedKeyManager || sharedSignatureService || sharedMessageBridge) {
     throw new Error('Reset PQC singletons before changing the configured provider.');
   }
   if (!provider.providerId || !['production', 'test-only'].includes(provider.assuranceLevel)) {
     throw new TypeError('Invalid PQC provider descriptor.');
   }
+  if (provider.assuranceLevel === 'test-only' && options.allowTestOnlyProvider !== true) {
+    throw new SecurityError(
+      'Configuring a test-only provider requires allowTestOnlyProvider: true.',
+      SecurityErrorCode.INVALID_SIGNATURE
+    );
+  }
   configuredProvider = provider;
+  configuredProviderOptions = options;
 }
 
 export function getPQCKeyManager(): PQCKeyManager {
-  if (!sharedKeyManager) sharedKeyManager = new PQCKeyManager(configuredProvider);
+  if (!sharedKeyManager) sharedKeyManager = new PQCKeyManager(configuredProvider, configuredProviderOptions);
   return sharedKeyManager;
 }
 
 export function getPQCSignatureService(): PQCSignatureService {
   if (!sharedSignatureService) {
-    sharedSignatureService = new PQCSignatureService(getPQCKeyManager(), configuredProvider);
+    sharedSignatureService = new PQCSignatureService(
+      getPQCKeyManager(),
+      configuredProvider,
+      configuredProviderOptions
+    );
   }
   return sharedSignatureService;
 }
@@ -690,6 +731,7 @@ export function resetPQCSingletons(): void {
   sharedSignatureService = null;
   sharedMessageBridge = null;
   configuredProvider = undefined;
+  configuredProviderOptions = {};
 }
 
 export function getRecommendedAlgorithm(strength: SignatureStrength): PQCAlgorithm {
