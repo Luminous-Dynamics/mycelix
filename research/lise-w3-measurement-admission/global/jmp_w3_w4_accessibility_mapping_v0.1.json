@@ -41,13 +41,14 @@
       },
       "numeric_minutes": {
         "minimum": 1,
-        "maximum": 997,
+        "maximum": 999,
         "unit": "MINUTES_PER_SINGLE_ROUND_TRIP"
       },
       "dont_know": {
         "code": "998",
         "normalized": "DONT_KNOW"
-      }
+      },
+      "numeric_bounds_policy": "1..999 are represented as numeric minutes; 000 is the categorical members-do-not-collect response and 998 is don't know. Do not coerce either sentinel to a numeric duration."
     },
     "numeric_field_width_digits": 3,
     "numeric_bounds_policy": "1..997 are accepted in this profile; 000 and 998 are reserved categories; any other reserved/undefined code is rejected."
@@ -200,5 +201,5 @@
     "DONT_KNOW and NO_RESPONSE remain separate unknown states.",
     "W3/W4 are not a complete assessment of safety, affordability, quantity sufficiency, gender of collector or legal compliance."
   ],
-  "w4_max_minutes": 997
+  "w4_max_minutes": 999
 }
