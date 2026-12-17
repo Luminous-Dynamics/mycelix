@@ -50,6 +50,7 @@ def context(pair_id="p1", household_id="h1", treatment="YES",
         "sample_pair_id": pair_id,
         "household_id": household_id,
         "interviewed_at": interviewed_at,
+        "survey_round_id": ROUND,
         "xw13_household_treatment": treatment,
         "xw14_treatment_methods": ["BOIL", "WATER_FILTER"] if methods is None else methods,
     }
@@ -295,6 +296,23 @@ class GlobalJMPHouseholdWaterQualityTests(unittest.TestCase):
         ])
         self.assertEqual(result["status"], "BLOCKED")
         self.assertTrue(any("denominator is non-finite" in x for x in result["input_errors"]))
+
+    def test_context_survey_round_mismatch_blocks(self):
+        row = context()
+        row["survey_round_id"] = "OTHER-ROUND"
+        result = evaluate(contexts=[row])
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_non_string_point_or_quality_state_blocks_without_exception(self):
+        result = evaluate(tests=[
+            test_record("w6", point="W6_SOURCE", count=0),
+            test_record("xw12", point="XW12_HOUSEHOLD", count=0),
+            {
+                **test_record("bad", point="W6_SOURCE", count=0),
+                "sample_pair_id": ["not", "hashable"],
+            },
+        ])
+        self.assertEqual(result["status"], "BLOCKED")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
