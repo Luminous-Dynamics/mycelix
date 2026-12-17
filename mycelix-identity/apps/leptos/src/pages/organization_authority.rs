@@ -307,6 +307,8 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                         <dt>"Grant validity"</dt><dd>{grant.valid_from} → {grant.valid_until}</dd>
                                         <dt>"Issuer proof"</dt><dd>{format!("{:?}", grant.issuer_control_proof.status)} · {grant.issuer_control_proof.proof_ref}</dd>
                                         <dt>"Grant key / signature"</dt><dd>{format!("{:?}", grant.key_status)} · {format!("{:?}", grant.signature_status)}</dd>
+                                        <dt>"Reported grant signer key"</dt><dd>{grant.signature_signer_key_id}</dd>
+                                        <dt>"Authorized organization issuer key"</dt><dd>{grant.issuer_control_proof.issuer_key_id}</dd>
                                         <dt>"Reported signature signer"</dt><dd>{grant.signature_signer_key_id}</dd>
                                         <dt>"Authorized issuer key"</dt><dd>{grant.issuer_control_proof.issuer_key_id}</dd>
                                         <dt>"Organization sequence"</dt><dd>{grant.sequence}</dd>
@@ -329,6 +331,8 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                                     <dt>"Delegator key"</dt><dd>{delegation.delegator_key_id}</dd>
                                                     <dt>"Delegatee"</dt><dd>{delegation.delegatee_did}</dd>
                                                     <dt>"Status / signature"</dt><dd>{format!("{:?}", delegation.status)} · {format!("{:?}", delegation.signature_status)}</dd>
+                                                    <dt>"Reported delegation signer key"</dt><dd>{delegation.signature_signer_key_id}</dd>
+                                                    <dt>"Required delegator key"</dt><dd>{delegation.delegator_key_id}</dd>
                                                     <dt>"Actions"</dt><dd>{delegation.actions.join(" · ")}</dd>
                                                     <dt>"Validity"</dt><dd>{delegation.valid_from} → {delegation.valid_until}</dd>
                                                     <dt>"Scope"</dt><dd>{display_scope(&delegation.scope)}</dd>
