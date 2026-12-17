@@ -116,6 +116,7 @@ def evaluate_jmp_w3_w4_household_accessibility(
         "w3": {},
         "w4": {},
         "claim_ceiling": "JMP_W3_SOURCE_LOCATION_AND_W4_ONE_TRIP_COLLECTION_TIME_ONLY",
+        "scope_note": "W1 results concern the main drinking-water source; W2 results concern the secondary water source used for other household purposes and are never substituted for W1."
         "notes": [
             "W3 measures where the household reports collecting water, not source design/construction.",
             "W4 measures one total round trip including queueing, not one-way time or minutes/day.",
@@ -273,6 +274,10 @@ def evaluate_jmp_w3_w4_household_accessibility(
         result["input_errors"].append("one evaluation run must contain either W1 main-source rows or W2 secondary-source rows, not a mixture")
     elif frame_source_questions:
         result["source_question_scope"] = next(iter(frame_source_questions))
+        result["source_question_scope_label"] = (
+            "MAIN_DRINKING_WATER_SOURCE" if result["source_question_scope"] == "W1"
+            else "SECONDARY_WATER_SOURCE_OTHER_DOMESTIC_USES"
+        )
 
     response_by_id: dict[str, dict[str, Any]] = {}
     response_ids: set[str] = set()
@@ -366,12 +371,13 @@ def evaluate_jmp_w3_w4_household_accessibility(
 
         if flow == "ROUTE_TO_W2_SECONDARY_SOURCE":
             result["w2_secondary_source_required_weight"] += weight
-            result["w3_skipped_by_instrument_path_weight"] += weight
             w3_not_asked_weight += weight
             w4_not_asked_by_instrument_weight += weight
             if path_definition.get("premises_claim") == "ON_PREMISES_BY_SOURCE_CATEGORY":
                 result["source_category_on_premises_weight"] += weight
+                result["w3_skipped_by_source_category_weight"] += weight
             else:
+                result["w3_skipped_by_instrument_path_weight"] += weight
                 not_established_by_skip_weight += weight
             if w3 is not None or w4_state not in (None, "NOT_ASKED", "NOT_APPLICABLE") or w4_minutes is not None:
                 result["invalid_record_refs"].append(f"response:{household_id}:W3_W4_answer_before_W2_secondary_source")
