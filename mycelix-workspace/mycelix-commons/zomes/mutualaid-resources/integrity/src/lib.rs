@@ -26,6 +26,37 @@ pub enum EntryTypes {
     /// Maintenance record
     #[entry_type(visibility = "public")]
     Maintenance(Maintenance),
+    /// Resource-scoped delegation for owner availability permits
+    #[entry_type(visibility = "public")]
+    ServiceabilityPermitDelegate(ServiceabilityPermitDelegate),
+    /// Owner-signed short-lived permit for one service-case purpose
+    #[entry_type(visibility = "public")]
+    OwnerAvailabilityPermit(OwnerAvailabilityPermit),
+}
+
+/// A narrow, resource-scoped permission for one requester to ask the owner
+/// to issue an availability permit. The secret itself is never stored here.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct ServiceabilityPermitDelegate {
+    pub resource_hash: ActionHash,
+    pub requester: AgentPubKey,
+    pub cap_grant_hash: ActionHash,
+    pub created_at: Timestamp,
+}
+
+/// Owner-authored, short-lived availability permit. This is not consent,
+/// clinical fit, task eligibility, or a product-safety certification.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct OwnerAvailabilityPermit {
+    pub resource_hash: ActionHash,
+    pub requester: AgentPubKey,
+    pub request_id: String,
+    pub purpose: String,
+    pub service_case_ref: String,
+    pub resource_revision_hash: ActionHash,
+    pub issued_at: Timestamp,
+    pub expires_at: Timestamp,
+    pub policy_version: String,
 }
 
 /// Link types for the resources zome
@@ -47,6 +78,10 @@ pub enum LinkTypes {
     AllResources,
     /// Link for available resources
     AvailableResources,
+    /// Resource to scoped availability-permit delegates
+    ResourceToPermitDelegates,
+    /// Resource to owner-signed availability permits
+    ResourceToOwnerAvailabilityPermits,
 }
 
 /// Genesis self-check
@@ -148,6 +183,12 @@ fn validate_create_entry(
             }
             validate_maintenance(maintenance)
         }
+        EntryTypes::ServiceabilityPermitDelegate(delegate) => {
+            validate_serviceability_permit_delegate(action.author, delegate)
+        }
+        EntryTypes::OwnerAvailabilityPermit(permit) => {
+            validate_owner_availability_permit(action.author, permit)
+        }
     }
 }
 
@@ -167,8 +208,10 @@ fn validate_update_entry_type(
             validate_update_booking(action, original_action_hash, booking)
         }
         EntryTypes::Usage(usage) => validate_update_usage(action, original_action_hash, usage),
-        EntryTypes::Maintenance(_) => Ok(ValidateCallbackResult::Invalid(
-            "Maintenance records are immutable".into(),
+        EntryTypes::Maintenance(_)
+        | EntryTypes::ServiceabilityPermitDelegate(_)
+        | EntryTypes::OwnerAvailabilityPermit(_) => Ok(ValidateCallbackResult::Invalid(
+            "Maintenance, delegation and owner availability permit records are immutable".into(),
         )),
     }
 }
@@ -334,6 +377,95 @@ fn validate_update_usage(
         ));
     }
 
+    Ok(ValidateCallbackResult::Valid)
+}
+
+/// Validate that a delegation is authored by the owner of the referenced resource.
+fn validate_serviceability_permit_delegate(
+    author: AgentPubKey,
+    delegate: ServiceabilityPermitDelegate,
+) -> ExternResult<ValidateCallbackResult> {
+    if delegate.requester == author {
+        return Ok(ValidateCallbackResult::Invalid(
+            "A resource owner does not need to delegate its own availability permit access".into(),
+        ));
+    }
+    if delegate.created_at.as_micros() < 0 {
+        return Ok(ValidateCallbackResult::Invalid(
+            "Delegation timestamp must be non-negative".into(),
+        ));
+    }
+
+    let resource_record = must_get_valid_record(delegate.resource_hash)?;
+    let resource: SharedResource = resource_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(e))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Delegated resource not found".into()
+        )))?;
+
+    if resource.owner != author {
+        return Ok(ValidateCallbackResult::Invalid(
+            "Only the resource owner may delegate availability permit access".into(),
+        ));
+    }
+    Ok(ValidateCallbackResult::Valid)
+}
+
+/// Validate an owner-signed permit and bind it to the resource owner.
+/// This proves who issued the permit, not whether its external clinical or
+/// consent prerequisites are true.
+fn validate_owner_availability_permit(
+    author: AgentPubKey,
+    permit: OwnerAvailabilityPermit,
+) -> ExternResult<ValidateCallbackResult> {
+    if permit.request_id.trim().is_empty()
+        || permit.request_id.len() > 128
+        || permit.purpose.trim().is_empty()
+        || permit.purpose.len() > 256
+        || permit.service_case_ref.trim().is_empty()
+        || permit.service_case_ref.len() > 256
+        || permit.policy_version != "owner-availability-v0.1"
+    {
+        return Ok(ValidateCallbackResult::Invalid(
+            "Owner availability permit has invalid identifiers or policy version".into(),
+        ));
+    }
+    let ttl = permit.expires_at.as_micros() - permit.issued_at.as_micros();
+    if ttl <= 0 || ttl > 60_000_000 {
+        return Ok(ValidateCallbackResult::Invalid(
+            "Owner availability permit TTL must be within 1..=60 seconds".into(),
+        ));
+    }
+
+    let resource_record = must_get_valid_record(permit.resource_hash)?;
+    let resource: SharedResource = resource_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(e))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Permit resource not found".into()
+        )))?;
+    if resource.owner != author {
+        return Ok(ValidateCallbackResult::Invalid(
+            "Only the resource owner may issue an availability permit".into(),
+        ));
+    }
+
+    let revision_record = must_get_valid_record(permit.resource_revision_hash)?;
+    let revision: SharedResource = revision_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(e))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Permit resource revision not found".into()
+        )))?;
+    if revision.owner != author || revision.id != resource.id {
+        return Ok(ValidateCallbackResult::Invalid(
+            "Permit revision does not belong to the owner and resource".into(),
+        ));
+    }
     Ok(ValidateCallbackResult::Valid)
 }
 
@@ -656,6 +788,14 @@ fn validate_create_link(
             if tag.0.len() > 256 {
                 return Ok(ValidateCallbackResult::Invalid(
                     "AvailableResources link tag too long (max 256 bytes)".into(),
+                ));
+            }
+            Ok(ValidateCallbackResult::Valid)
+        }
+        LinkTypes::ResourceToPermitDelegates | LinkTypes::ResourceToOwnerAvailabilityPermits => {
+            if tag.0.len() > 256 {
+                return Ok(ValidateCallbackResult::Invalid(
+                    "Resource availability-permit link tag too long (max 256 bytes)".into(),
                 ));
             }
             Ok(ValidateCallbackResult::Valid)
