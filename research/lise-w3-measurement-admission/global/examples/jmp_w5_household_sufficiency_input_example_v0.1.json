@@ -1,0 +1,61 @@
+{
+  "expected_households": [
+    {
+      "household_id": "hh-001",
+      "source_classification": "IMPROVED",
+      "household_weight": 2,
+      "de_jure_household_size": 4
+    },
+    {
+      "household_id": "hh-002",
+      "source_classification": "IMPROVED",
+      "household_weight": 1,
+      "de_jure_household_size": 3
+    },
+    {
+      "household_id": "hh-003",
+      "source_classification": "UNIMPROVED",
+      "household_weight": 5,
+      "de_jure_household_size": 2
+    }
+  ],
+  "responses": [
+    {
+      "response_id": "resp-001",
+      "household_id": "hh-001",
+      "survey_round_id": "DEMO-ROUND-A",
+      "interviewed_at": "2026-12-16T12:00:00Z",
+      "w5_response": "NO_ALWAYS_SUFFICIENT"
+    },
+    {
+      "response_id": "resp-002",
+      "household_id": "hh-002",
+      "survey_round_id": "DEMO-ROUND-A",
+      "interviewed_at": "2026-12-16T12:30:00Z",
+      "w5_response": "YES_AT_LEAST_ONCE"
+    },
+    {
+      "response_id": "resp-003",
+      "household_id": "hh-003",
+      "survey_round_id": "DEMO-ROUND-A",
+      "interviewed_at": "2026-12-16T13:00:00Z",
+      "w5_response": "NO_ALWAYS_SUFFICIENT"
+    }
+  ],
+  "survey_round_id": "DEMO-ROUND-A",
+  "weight_basis": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
+  "survey_design_binding": {
+    "profile_id": "DEMO-SURVEY-DESIGN-v1",
+    "profile_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "source_classification_binding": {
+    "profile_id": "JMP-SOURCE-CROSSWALK-DEMO-v1",
+    "profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "response_mapping_binding": {
+    "profile_id": "JMP-W5-MAPPING-v1",
+    "profile_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "assessment_cutoff": "2026-12-17T00:00:00Z",
+  "roster_complete": true
+}
