@@ -485,7 +485,7 @@
         {
           "offer_id": "offer-07-copy",
           "revision": "r1",
-          "lineage_id": "lineage-offer-07-copy",
+          "lineage_id": "lineage-offer-07",
           "issuer": {
             "issuer_id": "issuer-offer-07-copy",
             "organization_id": "org-syn-01",
