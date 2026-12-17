@@ -363,12 +363,30 @@ main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 72px 0 12
   overflow: hidden;
   background: radial-gradient(circle at 68% 28%, #263846, #111922 70%);
 }
-.listing-image img {
-  display: block;
+.listing-image-placeholder {
+  display: grid;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: var(--md-bg, #0d1117);
+  min-height: 180px;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  color: var(--md-fg-muted, #8b949e);
+  font: 700 9px/1.4 var(--md-mono, ui-monospace, monospace);
+  letter-spacing: .12em;
+}
+.listing-image-placeholder code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--md-signal, #00d4ff);
+  font: 10px/1.5 var(--md-mono, ui-monospace, monospace);
+  letter-spacing: 0;
+}
+.listing-image-placeholder small {
+  color: var(--md-fg-muted, #8b949e);
+  font: 10px/1.5 var(--md-sans, system-ui, sans-serif);
+  letter-spacing: 0;
 }
 .listing-image-placeholder {
   display: grid;
@@ -395,4 +413,41 @@ main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 72px 0 12
 }
 @media (max-width: 760px) {
   .listing-image { height: 210px; }
+}
+
+
+/* Listing media is a CID reference panel until verified subresource retrieval
+   is connected; never hotlink unverified public-gateway bytes as product media. */
+.detail-media-panel {
+  display: flex;
+  min-height: 320px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+}
+.detail-media-panel .eyebrow { margin: 0; }
+.media-status {
+  margin: 0;
+  color: var(--md-fg-muted, #8b949e);
+  font: 10px/1.6 var(--md-mono, ui-monospace, monospace);
+}
+.media-cid-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.media-cid-list li {
+  padding: 10px 12px;
+  border: 1px solid var(--md-border, #30363d);
+  background: var(--md-bg, #0d1117);
+}
+.media-cid-list code {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--md-signal, #00d4ff);
+  font: 10px/1.5 var(--md-mono, ui-monospace, monospace);
 }
