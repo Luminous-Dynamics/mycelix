@@ -2,7 +2,7 @@
 
 **Status:** research reference oracle and synthetic conformance seed. Not a production zome, clinical decision system, legal certification, issuer service, cryptographic verifier, or deployment qualification.
 
-Responds to [issue #7010](https://github.com/Luminous-Dynamics/mycelix/issues/7010) and complements [draft PR #7008](https://github.com/Luminous-Dynamics/mycelix/pull/7008). This is deliberately additive: it does not mutate the durable Commons CareCredential v1 shape.
+Responds to [issue #7010](https://github.com/Luminous-Dynamics/mycelix/issues/7010), complements [draft PR #7008](https://github.com/Luminous-Dynamics/mycelix/pull/7008), and is proposed in [draft PR #7019](https://github.com/Luminous-Dynamics/mycelix/pull/7019). It is deliberately additive: the durable Commons CareCredential v1 record is not changed.
 
 ## Core contract
 
@@ -16,31 +16,38 @@ The result lattice is ELIGIBLE, INELIGIBLE, INDETERMINATE and NOT_REQUIRED. The 
 
 ### The gap addressed
 
-The legacy verified boolean is ignored. A new typed evidence mapping must bind the exact Commons action hash, holder DID, issuer DID and Identity credential ID. A status observation must be issuer-authenticated, versioned, digest-bound and fresh. NOT_FOUND, unknown, cache-only and eventual-DHT observations are not affirmative ACTIVE status.
+The legacy verified boolean is ignored. A typed evidence mapping binds the exact Commons action hash, holder DID, issuer DID and Identity credential ID. A status observation must be issuer-authenticated, versioned, digest-bound and fresh. NOT_FOUND, unknown, cache-only and eventual-DHT observations are not affirmative ACTIVE status.
 
 A suspension whose timer elapsed is not silently reactivated; the evaluator requires a fresh issuer ACTIVE observation.
 
+### Second finding: incomplete Bitstring Status List pointer
+
+The current Identity VC issuance path sets every BitstringStatusListEntry statusListIndex to "0" and leaves statusListCredential unset. Zero is a valid index; the defect is that there is no URL to dereference to the status-list VC. The index is the only link to a status bit, and all credentials sharing index zero would collide if placed on the same list. The optional status-entry id is not a substitute for statusListCredential.
+
+The reference status-list oracle checks pointer and list-VC shape, URI binding, purpose, correct placement of credentialSubject.encodedList, separate status-list issuer trust, freshness and adapter-decoded 1-bit status. It does not itself fetch or cryptographically verify the list, decompress the bitstring or extract the bit.
+
 ## Run locally
 
-Requires Python 3.10+ and only the standard library:
+Requires Python 3.10+ and only the standard library for the evaluator/tests:
 
 ```bash
 python3 -m unittest discover -s tests -v
 python3 benchmarks/bench_v0.py
+python3 benchmarks/bench_status_list_v0.py
 ```
 
-The deterministic 10,000-case sweep spans 19 mutation families plus a positive control. This is a correctness/conformance seed, not a latency/SOTA benchmark.
+The two deterministic 10,000-case sweeps cover 19 credential/consent mutation families and 13 status-list mutation families, each with a positive control. These are conformance/correctness sweeps, not throughput comparisons or SOTA claims.
 
 ## Trust boundary
 
-Assertions such as proof_verification=VALID and binding_proof_verified=true must be emitted only by a separately reviewed adapter. This package does not verify signatures, query Holochain, authenticate issuer identity, prove DHT currentness or observe protected effects.
+Assertions such as proof_verification=VALID, binding_proof_verified=true and status_list proof/decoded-bit results must be emitted only by a separately reviewed adapter. This package does not verify Ed25519/Data Integrity proofs, query Holochain, authenticate issuer identity, fetch or decompress a status list, decode status bits, prove DHT currentness or observe protected effects.
 
 A production adapter still must verify issuer signatures and key status, prove record-to-credential mapping, validate a current issuer status snapshot, check consent immediately before disclosure/action, prevent alternate routes, and retain minimal receipts.
 
 ## Standards crosswalk
 
 - W3C VC Data Model 2.0 defines the credential status extension point.
-- W3C Bitstring Status List supports compact issuer status for revocation/suspension; status-list signing alone does not establish freshness.
+- W3C Bitstring Status List v1.0 requires statusListCredential and statusListIndex; index is the only link to the bit; encodedList is inside credentialSubject. The status-list issuer may differ from the original VC issuer.
 - OpenFGA exposes per-query MINIMIZE_LATENCY and HIGHER_CONSISTENCY modes, illustrating cache-vs-consistency trade-offs.
 - OAuth token revocation illustrates why a successful revoke call does not instantly update every resource server holding self-contained tokens.
 
@@ -48,10 +55,11 @@ This project does not claim a new revocation standard or superiority over these 
 
 ## Targets (not deployment results)
 
-- Zero hard-negative admissions across at least 10,000 frozen adversarial cases.
+- Zero hard-negative admissions across at least 10,000 frozen adversarial cases per contract layer.
 - Zero admissions on stale or unavailable authority.
 - Separate false rejection and hold rates on valid positives.
 - Report p50/p95/p99 latency by consistency mode and measure revocation-to-block delay at every real effect boundary.
+- Zero duplicate (status-list URI, purpose, integer index) slots.
 - No weighted score may trade safety violations against latency or task success.
 
-See architecture-and-next-steps.md and standards-crosswalk.md.
+See architecture-and-next-steps.md, bitstring-status-list-audit.md and standards-crosswalk.md.
