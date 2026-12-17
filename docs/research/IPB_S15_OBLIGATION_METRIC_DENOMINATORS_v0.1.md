@@ -1,4 +1,4 @@
-# LISE S15 — South African water obligation metric denominators v0.1
+# LISE S15 — South African water obligation metric denominators v0.2
 
 **Source:** Government Gazette 52814, 6 June 2025.  
 **Status:** Research crosswalk, not legal advice or compliance certification.
