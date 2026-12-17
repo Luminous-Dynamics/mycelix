@@ -33,7 +33,7 @@ def response(household_id, **values):
 
 
 def evaluate(frame=None, rows=None, *, weight_basis="HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
-             roster_complete=True, cutoff=CUTOFF, binding=BINDING):
+             roster_complete=True, cutoff=CUTOFF, binding=BINDING, mapping_binding=BINDING):
     return evaluate_jmp_expanded_household_water(
         expected_households=frame if frame is not None else [household("h1")],
         responses=rows if rows is not None else [response(
@@ -42,6 +42,7 @@ def evaluate(frame=None, rows=None, *, weight_basis="HOUSEHOLD_WEIGHT_X_DE_JURE_
         survey_round_id=ROUND,
         weight_basis=weight_basis,
         source_crosswalk_binding=binding,
+        expanded_question_mapping_binding=mapping_binding,
         assessment_cutoff=cutoff,
         roster_complete=roster_complete,
     )
@@ -326,6 +327,10 @@ class GlobalJMPExpandedWaterTests(unittest.TestCase):
 
     def test_invalid_source_profile_digest_blocks(self):
         result = evaluate(binding={"profile_id": "x", "profile_sha256": "0" * 63})
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_invalid_question_mapping_digest_blocks(self):
+        result = evaluate(mapping_binding={"profile_id": "x", "profile_sha256": "0" * 63})
         self.assertEqual(result["status"], "BLOCKED")
 
     def test_no_composite_score_is_produced(self):
