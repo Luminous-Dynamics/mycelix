@@ -386,6 +386,9 @@ class GlobalJMPExpandedWaterTests(unittest.TestCase):
         result = evaluate(frame, rows)
         summary = result["question_summaries"]["xw9_fill_count"]
         self.assertNotIn("weighted_mean_among_observed", summary)
+        self.assertNotIn("weighted_sum", summary)
+        self.assertNotIn("observed_min", summary)
+        self.assertNotIn("observed_max", summary)
         self.assertEqual(summary["weighted_means_by_reference_period"]["LAST_WEEK"]["weighted_mean"], 2.0)
         self.assertEqual(summary["weighted_means_by_reference_period"]["LAST_MONTH"]["weighted_mean"], 4.0)
 
