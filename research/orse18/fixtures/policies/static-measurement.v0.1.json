@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "claim_profile_id": "urn:claim-profile:static-pump-temperature",
+  "claim_class": "static_scalar_measurement",
+  "required_failure_modes": [
+    "measurement_value"
+  ],
+  "minimum_independent_origins": 2,
+  "evaluation_time": 100
+}
