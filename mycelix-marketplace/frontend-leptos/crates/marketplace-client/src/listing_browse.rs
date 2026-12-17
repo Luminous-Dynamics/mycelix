@@ -90,7 +90,7 @@ pub fn browse_listing_snapshot(
     let mut conflicts = Vec::new();
 
     for resolution in &snapshot.listings {
-        match resolution.state {
+        match &resolution.state {
             ListingResolutionState::SingleObservedHead => {
                 let listing = resolution.sole_observed_head.as_ref().ok_or_else(|| {
                     ClientError::Decode(
@@ -107,7 +107,7 @@ pub fn browse_listing_snapshot(
                     listing: listing.clone(),
                 };
 
-                if matches!(listing.listing.status, ListingStatus::Active) {
+                if matches!(&listing.listing.status, ListingStatus::Active) {
                     active.push(item);
                 } else {
                     inactive.push(item);
@@ -383,7 +383,7 @@ mod tests {
         assert!(result
             .inactive
             .iter()
-            .all(|item| !matches!(item.listing.listing.status, ListingStatus::Active)));
+            .all(|item| !matches!(&item.listing.listing.status, ListingStatus::Active)));
     }
 
     #[test]
