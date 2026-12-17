@@ -132,7 +132,7 @@ For shared points, collection time, queueing, distance, opening hours, throughpu
 
 ## 6. Frozen synthetic test plan
 
-The accompanying unittest module defines 21 cases covering:
+The accompanying unittest module defines 25 cases covering:
 - positive full-window availability;
 - local threshold failure;
 - unknown gaps and conservative bounds;
@@ -146,7 +146,8 @@ The accompanying unittest module defines 21 cases covering:
 - modality/boundary mutation and expected-window overlap;
 - malformed expected IDs and boolean thresholds;
 - worst-unit threshold detection;
-- differences between time-weighted and equal-unit aggregation.
+- differences between time-weighted and equal-unit aggregation;
+- metamorphic controls for adjacent interval splitting, observation-order permutation and unknown-to-available monotonicity.
 
 The JSON input contract and a worked example are in `research/lise-w3-measurement-admission/global/schemas/scheduled_window_availability_input_v0.1.schema.json` and `global/examples/scheduled_window_availability_input_example_v0.1.json`. The repository bundle validator is wired to validate both.
 
