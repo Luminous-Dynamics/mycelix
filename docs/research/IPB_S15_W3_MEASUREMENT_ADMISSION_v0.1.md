@@ -87,6 +87,25 @@ A 2026 systematic review of 90 studies found substantial inconsistency in datase
 
 The practical opportunity is therefore to outperform the field's *evaluation discipline and transfer reliability*, not merely to claim a higher simulated accuracy number.
 
+## 3A. Legally grounded service-obligation profiles
+
+The revised Compulsory National Water and Sanitation Services Standards were published in Government Gazette 52814 on 6 June 2025. The following clauses provide concrete service-obligation profiles for the first South African S15 vertical. This is a benchmark crosswalk, not a legal opinion or evidence that any specific utility complies.
+
+| Profile | Requirement | Measurement/record needed |
+|---|---|---|
+| SA-WATER-BASIC-2025 / cl.2(2) | At least 6 kL/household/month; minimum flow 10 L/min; service available at least 358 days/year; no interruption longer than 48 consecutive hours; drinking water meets SANS 241 | Connection/household-scoped quantity and flow; time-bounded availability and interruption events; separate qualified drinking-water sample/lab results |
+| SA-WATER-LEAK-REPAIR-2025 / cl.16(1) | Record leaks and repair within 48 hours of awareness | Awareness time, incident denominator, asset/location, work order, repair time and independently measured restoration |
+| SA-WATER-BURST-ISOLATION-2025 / cl.16(2) | Isolate 95% of detected/reported pipe bursts within four hours of awareness | Complete event cohort, awareness and isolation timestamps, verified affected segment; unknown/unclosed incidents stay in denominator |
+| SA-WATER-PRESSURE-2025 / cl.16(6)-(7) | Pressure-management programme for 20–90 m; control domestic connection pressure above 90 m where it could occur | Time-aligned pressure-head observations, site/zone, sensor calibration, operating/controller state and coverage |
+| SA-WATER-MEASUREMENT-2025 / cl.17(1)-(8) | Measure relevant abstraction/treatment/consumption, maintain and verify/calibrate meters, monthly water balance with daily volumes and supply-zone quantities, IWA basis for water losses/NRW | Instrument/source, units, time, zone, expected coverage, calibration and water-balance components |
+| SA-WATER-REPORTING-2025 / cl.17(9) | Report water-balance results and quantity records quarterly to the Department's regulatory information system | Submission record, reporting period, exact source artifact and receipt/reference |
+
+A supply zone is a WSA-defined area whose connections are served from the same pressure zone linked to a reservoir or direct bulk supply point. The benchmark must bind to the exact WSA zone definition/version rather than a friendly name.
+
+These obligations must remain separate. Monthly volume does not prove the 48-hour interruption limit; a pressure sensor does not prove flow or water quality; a zone average must not hide household failures; work-order closure is not independent confirmation of repair; and a modelled pressure trajectory is not a field measurement. Quality sampling must be evaluated separately against the applicable SANS 241 method/parameter and sample-point/time scope.
+
+The detailed profile crosswalk is maintained in `docs/SA_SERVICE_OBLIGATION_PROFILES.md`.
+
 ## 4. W3 measurement-package disposition
 
 The local reference harness implements a structural check with three outcomes:
