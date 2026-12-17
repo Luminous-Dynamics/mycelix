@@ -57,7 +57,7 @@ def _binding_valid(value: Any, label: str) -> str | None:
 def _result_class(value: Any) -> tuple[str, int | None]:
     if value is None or value == "NO_RESPONSE":
         return "UNKNOWN_NO_RESPONSE", None
-    if value in {"UNREADABLE_OR_LOST", 998}:
+    if value == "UNREADABLE_OR_LOST" or (type(value) is int and value == 998):
         return "UNKNOWN_UNREADABLE_OR_LOST", None
     if type(value) is not int or value < 0 or value > 101:
         raise ValueError("E. coli result must be integer 0..101 or UNREADABLE_OR_LOST")
@@ -304,7 +304,7 @@ def evaluate_jmp_household_water_quality(
             result["invalid_record_refs"].append(f"{ref}:household_or_cluster_join_mismatch")
             continue
         point = row.get("point")
-        if point not in POINTS:
+        if not isinstance(point, str) or point not in POINTS:
             result["invalid_record_refs"].append(f"{ref}:invalid_sampling_point")
             continue
         key = (pair_id, point)
@@ -340,7 +340,7 @@ def evaluate_jmp_household_water_quality(
             continue
         expired = tested_at.date() > expiry
         qc_status = row.get("quality_control_status")
-        if qc_status not in {"PASS", "FAIL", "NOT_ASSESSED"}:
+        if not isinstance(qc_status, str) or qc_status not in {"PASS", "FAIL", "NOT_ASSESSED"}:
             result["invalid_record_refs"].append(f"{ref}:invalid_quality_control_status")
             continue
         try:
@@ -420,6 +420,9 @@ def evaluate_jmp_household_water_quality(
             result["invalid_record_refs"].append(f"{ref}:not_object")
             continue
         pair_id = row.get("sample_pair_id")
+        if not isinstance(pair_id, str) or not pair_id:
+            result["invalid_record_refs"].append(f"{ref}:missing_or_invalid_sample_pair_id")
+            continue
         if pair_id not in pair_by_id:
             result["invalid_record_refs"].append(f"{ref}:unknown_sample_pair")
             continue
@@ -438,7 +441,7 @@ def evaluate_jmp_household_water_quality(
         if context_interviewed_at > cutoff:
             continue
         treatment = row.get("xw13_household_treatment", "NO_RESPONSE")
-        if treatment not in QUALITY_CONTEXT_TREATMENT | {"NOT_ASKED", "NOT_APPLICABLE"}:
+        if not isinstance(treatment, str) or treatment not in QUALITY_CONTEXT_TREATMENT | {"NOT_ASKED", "NOT_APPLICABLE"}:
             result["invalid_record_refs"].append(f"{ref}:invalid_xw13_treatment")
             continue
         methods = row.get("xw14_treatment_methods", "NO_RESPONSE")
@@ -448,11 +451,11 @@ def evaluate_jmp_household_water_quality(
             elif not isinstance(methods, list) or any(m not in XW14_METHODS for m in methods) or len(methods) != len(set(methods)):
                 result["invalid_record_refs"].append(f"{ref}:invalid_xw14_treatment_method_list")
                 continue
-        elif methods not in {"NOT_ASKED", "NOT_APPLICABLE", "NO_RESPONSE"}:
+        elif not isinstance(methods, str) or methods not in {"NOT_ASKED", "NOT_APPLICABLE", "NO_RESPONSE"}:
             result["invalid_record_refs"].append(f"{ref}:xw14_inapplicable_without_xw13_yes")
             continue
         acceptability = row.get("xw15_acceptability", "NO_RESPONSE")
-        if acceptability not in XW15_ACCEPTABILITY:
+        if not isinstance(acceptability, str) or acceptability not in XW15_ACCEPTABILITY:
             result["invalid_record_refs"].append(f"{ref}:invalid_xw15_acceptability")
             continue
         context_by_pair[pair_id] = {
