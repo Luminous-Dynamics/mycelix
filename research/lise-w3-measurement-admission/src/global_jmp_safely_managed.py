@@ -96,6 +96,10 @@ def aggregate_jmp_2025_safely_managed_components(
         for criterion in CRITERIA:
             if criterion in criterion_share_among_improved and not _fraction(criterion_share_among_improved[criterion]):
                 result["input_errors"].append(f"{criterion} criterion share must be a finite fraction in [0,1]")
+    if scope == "COUNTRY" and regional_criterion_data_coverage_fraction is not None:
+        result["input_errors"].append("regional criterion coverage must be null for country scope")
+    if scope == "REGIONAL_GLOBAL" and country_relevant_population_coverage_fraction is not None:
+        result["input_errors"].append("country population coverage must be null for regional/global scope")
     if result["input_errors"]:
         return result
 
