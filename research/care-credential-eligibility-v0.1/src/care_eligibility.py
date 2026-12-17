@@ -1,8 +1,8 @@
-"""Pure reference oracle for issuer-scoped care credential eligibility.
+""""Pure reference oracle for issuer-scoped care credential eligibility.
 
 This does NOT authenticate the evidence flags, verify signatures, query Holochain,
 or enforce a real side effect. Integrators must provide verified evidence.
-"""
+""" 
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
@@ -42,6 +42,8 @@ def _strings(value):
 
 
 def evaluate_credential(policy, care, credential, mapping, revocation, now):
+    if not isinstance(policy, dict) or not isinstance(now, datetime) or now.tzinfo is None:
+        return Decision("INDETERMINATE", ("policy_or_evaluation_time_invalid",))
     if policy.get("requires_credential") is False:
         return Decision("NOT_REQUIRED", ("credential_not_required_by_policy",))
     if policy.get("requires_credential") is not True:
@@ -115,7 +117,9 @@ def evaluate_credential(policy, care, credential, mapping, revocation, now):
         unknown.append("revocation_proof_unverified")
     if revocation.get("authority_mode") != "issuer_signed_snapshot":
         unknown.append("revocation_source_not_authoritative")
-    if not revocation.get("snapshot_digest") or not isinstance(revocation.get("revision"), int) or revocation.get("revision", 0) < 1:
+    revision = revocation.get("revision")
+    if (not revocation.get("snapshot_digest") or not isinstance(revision, int)
+            or isinstance(revision, bool) or revision < 1):
         unknown.append("revocation_snapshot_incomplete")
     problem = _fresh(revocation.get("checked_at"), now,
                      int(policy.get("max_revocation_age_seconds", 300)), skew)
@@ -144,7 +148,9 @@ def evaluate_credential(policy, care, credential, mapping, revocation, now):
 
 
 def evaluate_consent(policy, request, consent, now):
-    if policy.get("consent_required", True) is False:
+    if not isinstance(policy, dict) or not isinstance(request, dict) or not isinstance(now, datetime) or now.tzinfo is None:
+        return Decision("INDETERMINATE", ("policy_request_or_evaluation_time_invalid",))
+    if policy.get("consent_required") is False:
         return Decision("NOT_REQUIRED", ("consent_not_required_by_policy",))
     if not isinstance(consent, dict):
         return Decision("INDETERMINATE", ("consent_evidence_missing",))
