@@ -22,6 +22,12 @@ def materialize(descriptor):
     if "claim_valid_until" in m: claim["valid_until"] = m["claim_valid_until"]
     if "claim_state" in m: claim["evidence_state"] = m["claim_state"]
     if "claim_scope_digest" in m: claim["scope_digest"] = m["claim_scope_digest"]
+    if "qualification_state" in m: claim["qualification_state"] = m["qualification_state"]
+    if "claim_issuer_role" in m: claim["issuer_role"] = m["claim_issuer_role"]
+    if "claim_type" in m: claim["claim_type"] = m["claim_type"]
+    if "claim_authorized_for_type" in m: claim["issuer_authorized_for_claim_type"] = m["claim_authorized_for_type"]
+    if "booking_capacity_revision" in m: booking["capacity_revision"] = m["booking_capacity_revision"]
+    if "pool_issuer_role" in m: pool["issuer_role"] = m["pool_issuer_role"]
     if m.get("remove_reservation"): case["evidence"]["reservations"].clear()
     if "reservation_state" in m: booking["state"] = m["reservation_state"]
     if "capacity" in m: pool["segments"][0]["capacity"] = m["capacity"]
@@ -30,7 +36,8 @@ def materialize(descriptor):
             "reservation_id":"res-competing", "order_id":"order-b", "site_id":"coega-site-01",
             "resource_id":"hv-test-bay-01", "scope_digest":"sha256:scope-a", "unit":"test_bay_slots",
             "start":100, "end":200, "quantity":1, "state":"COMMITTED", "owner_authorized":True,
-            "authorization_ref":"owner-receipt-02", "valid_from":0, "valid_until":500, "revoked":False})
+            "authorization_ref":"owner-receipt-02", "booking_authority_role":"resource_owner",
+            "capacity_revision":"cap-rev-3", "valid_from":0, "valid_until":500, "revoked":False})
     if "capacity_semantics" in m: req["capacity_semantics"] = m["capacity_semantics"]
     if "pool_unit" in m: pool["unit"] = m["pool_unit"]
     if "pool_capacity_kind" in m: pool["capacity_kind"] = m["pool_capacity_kind"]
@@ -108,6 +115,10 @@ class CompositionConformanceTests(unittest.TestCase):
     def test_multiple_requirements_are_and_composed(self): self.assert_case("CC-018", "UNKNOWN")
     def test_pool_cannot_label_throughput_as_concurrent_slots(self): self.assert_case("CC-019", "UNSUPPORTED")
     def test_duplicate_reservation_outside_window_is_still_ambiguous(self): self.assert_case("CC-020", "UNKNOWN")
+    def test_independent_verification_without_qualification_does_not_pass(self): self.assert_case("CC-021", "UNKNOWN")
+    def test_qualification_issuer_role_must_match(self): self.assert_case("CC-022", "INFEASIBLE")
+    def test_stale_capacity_revision_invalidates_booking(self): self.assert_case("CC-023", "UNKNOWN")
+    def test_wrong_capacity_issuer_role_remains_unknown(self): self.assert_case("CC-024", "UNKNOWN")
 
     def test_route_and_evidence_input_order_invariance(self):
         descriptor = next(c for c in CASES if c["case_id"] == "CC-001")
