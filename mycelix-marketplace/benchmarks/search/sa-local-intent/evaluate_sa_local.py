@@ -141,7 +141,8 @@ def evaluate(
         relation_confusion: Counter[str] = Counter()
         relation_compared = relation_mismatches = 0
         eligible_assessed = eligible_violations = eligible_unassessed = 0
-        unknown_as_pass = 0
+        unknown_claimed_eligible = 0
+        hard_status_compared = hard_status_mismatches = 0
         per_query_report: dict[str, Any] = {}
 
         for qid in query_ids:
@@ -172,15 +173,23 @@ def evaluate(
                     relation_mismatches += int(mismatch)
                     relation_confusion[f"{expected_relation}->{observed_relation}"] += 1
 
+                if judgment is not None:
+                    adjudicated_hard = judgment["hard_status"]
+                    if adjudicated_hard not in {"not_applicable", "unassessed"}:
+                        hard_status_compared += 1
+                        if row["hard_status"] != adjudicated_hard:
+                            hard_status_mismatches += 1
+
                 if row["claimed_lane"] == "eligible":
-                    if row["hard_status"] == "unassessed":
+                    if judgment is None or judgment["hard_status"] in {"unassessed", "not_applicable"}:
                         eligible_unassessed += 1
                     else:
+                        adjudicated_hard = judgment["hard_status"]
                         eligible_assessed += 1
-                        if row["hard_status"] != "pass":
+                        if adjudicated_hard in {"fail", "unknown"}:
                             eligible_violations += 1
-                        if row["hard_status"] == "unknown":
-                            unknown_as_pass += 1
+                        if adjudicated_hard == "unknown":
+                            unknown_claimed_eligible += 1
 
             ideal_grades = sorted(
                 (item["grade"] for item in all_qrels.values()), reverse=True
@@ -222,8 +231,11 @@ def evaluate(
             "eligible_assessed": eligible_assessed,
             "eligible_hard_constraint_violations": eligible_violations,
             "eligible_hard_constraint_violation_rate": round(eligible_violations / eligible_assessed, 6) if eligible_assessed else None,
-            "unknown_as_pass": unknown_as_pass,
+            "unknown_claimed_eligible": unknown_claimed_eligible,
             "eligible_unassessed": eligible_unassessed,
+            "hard_status_compared": hard_status_compared,
+            "hard_status_mismatches": hard_status_mismatches,
+            "hard_status_mismatch_rate": round(hard_status_mismatches / hard_status_compared, 6) if hard_status_compared else None,
             "per_query": per_query_report,
         }
 
@@ -237,7 +249,7 @@ def evaluate(
         "notes": [
             "Synthetic smoke fixtures are not a relevance-quality result.",
             "Unjudged results add zero nDCG gain and are reported separately; they are not assumed relevant or irrelevant.",
-            "A candidate claimed eligible with fail or unknown hard status counts as a hard-constraint violation.",
+            "Eligibility violations are adjudicated against the human qrels hard status, not the system-reported status. A candidate claimed eligible with adjudicated fail or unknown counts as a violation.",
             "Eligible results with unassessed hard status are reported separately and excluded from the assessed violation denominator.",
             "Relation type and usefulness grade are independent labels.",
             "Macro ranking metrics are per-query averages; no aggregate score replaces per-relation/per-query analysis.",
