@@ -1,0 +1,92 @@
+name: FSRE trajectory floor binding conformance
+
+on:
+  pull_request:
+    paths:
+      - "research/fsre/TRAJECTORY_FLOOR_BINDING_V0_1.md"
+      - "research/fsre/trajectory-floor-binding.schema-v0.1.json"
+      - "research/fsre/trajectory-floor-binding-fixtures-v0.1.json.gz.b64"
+      - "research/fsre/validate_trajectory_floor_binding.py"
+      - "research/fsre/test_trajectory_floor_binding.py"
+      - "research/fsre/go-oracle/**"
+      - ".github/workflows/fsre-trajectory-floor-binding.yml"
+  push:
+    branches:
+      - main
+      - research/fsre-trajectory-floor-binding-v0-1
+    paths:
+      - "research/fsre/TRAJECTORY_FLOOR_BINDING_V0_1.md"
+      - "research/fsre/trajectory-floor-binding.schema-v0.1.json"
+      - "research/fsre/trajectory-floor-binding-fixtures-v0.1.json.gz.b64"
+      - "research/fsre/validate_trajectory_floor_binding.py"
+      - "research/fsre/test_trajectory_floor_binding.py"
+      - "research/fsre/go-oracle/**"
+      - ".github/workflows/fsre-trajectory-floor-binding.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Expand frozen public fixture
+        working-directory: research/fsre
+        run: |
+          set -euo pipefail
+          base64 -d trajectory-floor-binding-fixtures-v0.1.json.gz.b64 | gzip -dc > trajectory-floor-binding-fixtures-v0.1.json
+      - name: Python syntax and reference tests
+        working-directory: research/fsre
+        run: |
+          set -euo pipefail
+          python3 -m py_compile validate_trajectory_floor_binding.py test_trajectory_floor_binding.py
+          python3 -m unittest discover -s . -p 'test_trajectory_floor_binding.py' -v
+      - name: Validate JSON Schema Draft 2020-12 and frozen fixture
+        working-directory: research/fsre
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --no-input jsonschema==4.26.0
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          schema = json.loads(Path('trajectory-floor-binding.schema-v0.1.json').read_text())
+          fixture = json.loads(Path('trajectory-floor-binding-fixtures-v0.1.json').read_text())
+          Draft202012Validator.check_schema(schema)
+          errors = list(Draft202012Validator(schema).iter_errors(fixture))
+          if errors:
+              raise SystemExit('\n'.join(f'{e.json_path}: {e.message}' for e in errors))
+          print(f'PASS: {len(fixture["cases"])} fixture cases satisfy Draft 2020-12')
+          PY
+          python3 validate_trajectory_floor_binding.py trajectory-floor-binding-fixtures-v0.1.json --output /tmp/trajectory-floor-binding-python.json
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Run separately authored Go oracle
+        working-directory: research/fsre/go-oracle
+        run: |
+          set -euo pipefail
+          test -z "$(gofmt -l main.go main_test.go)"
+          go test ./...
+          go vet ./...
+          go run . ../trajectory-floor-binding-fixtures-v0.1.json > /tmp/trajectory-floor-binding-go.json
+      - name: Require Python and Go semantic equality
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          py = json.loads(Path('/tmp/trajectory-floor-binding-python.json').read_text())
+          go = json.loads(Path('/tmp/trajectory-floor-binding-go.json').read_text())
+          fixture = json.loads(Path('research/fsre/trajectory-floor-binding-fixtures-v0.1.json').read_text())
+          if py != go:
+              raise SystemExit('Python and Go trajectory-floor binding reports differ')
+          if len(py['reports']) != len(fixture['cases']) or len(fixture['cases']) != 21:
+              raise SystemExit('unexpected frozen case count')
+          if any(r['service_delivery_established'] or r['underlying_need_resolved'] for r in py['reports']):
+              raise SystemExit('claim ceiling invariant violated')
+          print('PASS: independent implementations match across all 21 cases')
+          PY
