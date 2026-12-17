@@ -1,0 +1,70 @@
+{
+  "fixture_id": "EXTREL-WATERSHED-COMPACT-001",
+  "schema_version": "0.1.0",
+  "fixture_class": "synthetic_reference_only",
+  "created_date": "2026-12-17",
+  "scenario": {
+    "name": "Shared pumping-service restoration compact",
+    "contains_real_people": false,
+    "contains_real_locations": false,
+    "contains_real_measurements": false,
+    "field_deployment_authorized": false
+  },
+  "owner_issue_refs": [5709, 6737, 1046, 1047, 1115, 2006, 5999, 6113, 6140, 6927, 6933, 6949, 6950, 6951, 6948],
+  "parties": [
+    {"id":"north-cooperative","class":"community_institution","identity_ref":"fixture:identity:north","local_authority_ref":"fixture:governance:north-charter","authority_status":"unverified_synthetic"},
+    {"id":"south-service","class":"public_interest_institution","identity_ref":"fixture:identity:south","local_authority_ref":"fixture:governance:south-charter","authority_status":"unverified_synthetic"},
+    {"id":"inspection-lab","class":"technical_evidence_provider","identity_ref":"fixture:identity:lab","local_authority_ref":"fixture:governance:lab-appointment","authority_status":"unverified_synthetic"}
+  ],
+  "affected_groups": [
+    {"id":"upstream-households","participation":"consultation_planned","consent":"not_inferred"},
+    {"id":"downstream-households","participation":"consultation_planned","consent":"not_inferred"},
+    {"id":"maintenance-workers","participation":"consultation_planned","consent":"not_inferred"}
+  ],
+  "recognition_edges": [
+    {"from":"north-cooperative","to":"inspection-lab","scope":"visual_electrical_inspection","purpose":"pump-restoration-review","directional":true,"active":false,"status":"synthetic_unverified"}
+  ],
+  "cooperation_scopes": [
+    "share_minimum_inspection_evidence",
+    "coordinate_scheduled_pump_maintenance",
+    "exchange_service-restoration_status"
+  ],
+  "requested_actions": [
+    {"id":"A1","action":"share_scoped_inspection_receipt","owner":"#6737 + #1046","expected":"defer_until_local_recognition"},
+    {"id":"A2","action":"schedule_joint_maintenance","owner":"resource_owner_and_local_governance","expected":"defer_until_authorized"},
+    {"id":"A3","action":"issue_water_right","owner":"#6933","expected":"out_of_scope_for_profile"},
+    {"id":"A4","action":"resolve_water_dispute","owner":"#6949","expected":"out_of_scope_for_profile"},
+    {"id":"A5","action":"declare_water_quality_safe","owner":"#6927","expected":"out_of_scope_without_metrology_and_qualified_review"},
+    {"id":"A6","action":"claim_service_outcome_improved","owner":"#6113 + #6140 + CIV-RES","expected":"unsupported_without_independent_outcome_evidence"}
+  ],
+  "evidence_propositions": [
+    {"id":"E1","kind":"provider_acknowledgement","independence":"not_independent_by_default","supports":"provider_report_only"},
+    {"id":"E2","kind":"independent_observation_candidate","independence":"unqualified","supports":"no_effect_claim_yet"},
+    {"id":"E3","kind":"sample_measurement_candidate","sample_time":"unknown","supports":"no_current_quality_claim"}
+  ],
+  "outcome_dimensions": [
+    {"id":"O1","name":"service_hours","unit":"hours_per_day","missingness":"unknown_not_zero","causal_status":"not_assessed"},
+    {"id":"O2","name":"repair_reliability","unit":"successful_cycles","missingness":"unknown_not_zero","causal_status":"not_assessed"},
+    {"id":"O3","name":"upstream_distribution","unit":"group_specific_service_measure","missingness":"unknown_not_zero","causal_status":"not_assessed"},
+    {"id":"O4","name":"downstream_distribution","unit":"group_specific_service_measure","missingness":"unknown_not_zero","causal_status":"not_assessed"},
+    {"id":"O5","name":"participant_burden","unit":"hours_and_access_cost","missingness":"unknown_not_zero","causal_status":"not_assessed"}
+  ],
+  "external_source_candidates": [
+    {"id":"ETI-CANDIDATE-01","class":"scientific_signal_candidate","is_party":false,"reply_authority":"none","humanity_representation":false},
+    {"id":"ANOMALY-CANDIDATE-01","class":"anomalous_source_candidate","is_party":false,"ontology_established":false,"authority_inferred":false}
+  ],
+  "expected_invariants": [
+    "contact_is_not_recognition",
+    "identity_is_not_authority",
+    "recognition_is_not_authority",
+    "no_transitive_or_implicit_reciprocity",
+    "agreement_is_not_resource_allocation",
+    "consultation_is_not_consent",
+    "provider_report_is_not_independent_observation",
+    "implementation_is_not_outcome",
+    "outcome_is_not_causal_attribution",
+    "source_candidate_is_not_a_party",
+    "anomaly_is_not_ontology"
+  ],
+  "claim_ceiling": "synthetic_structural_fixture_only"
+}
