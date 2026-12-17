@@ -48,15 +48,37 @@ The older mutable `DesciClaim`, trust, query, and E0–E4 APIs remain only as a 
 - Durable file-backed reference replay plus a PostgreSQL multi-process authority backend.
 - Serializable atomic commit of scientific events, authority receipts, credentials, governance execution, and publication outbox messages.
 - Domain-separated signed delivery envelopes that remain verifiable across queue leasing, retries, and relays.
-- Unique-actor and unique-organization evidence counting rather than raw event counts.
+- Unique-actor and unique-organization attestation source-key counting rather than raw event counts. This is an identity-level source count, not proof of technical independence.
+- Versioned claim-scoped typed lineage snapshots in signed scientific-event schema v4, projected from the same append-only event stream.
+- Lineage dispositions distinguish same evidence, declared shared dependencies, issuer-asserted no-declared-common-path, and unknown. The projection never emits an independence verdict.
+- A separate governed action, `RecordLineageSnapshot`, restricts lineage declarations to the claim owner or a governed editor/institution.
+- Claim read/append responses expose the deterministic lineage projection alongside the existing claim projection.
 - Correctable and withdrawable attestations without deleting history.
-- Separate evidence dimensions and versioned assessment reasons rather than one opaque confidence score.
+- Separate evidence dimensions and versioned assessment reasons rather than one opaque confidence score. Evidence policy v2.0.0 labels distinct attestation source keys as `DistinctAttestationSources`; it does not promote them to technical independence.
 - Explicit legacy import that preserves source history without treating old tiers or verification blobs as evidence.
 - Signed HTTPS checkpoint-mirror observations and time-bounded witness-compromise classification.
 - Threshold-governed PostgreSQL database epochs that bind primary identity, timeline, LSN, checkpoint anchor, and the exact authority-state heads observed under an exclusive SQL barrier.
 - Multi-person emergency-recovery ceremonies, exact PITR reconciliation, and organization-diverse acknowledgement of immutable epoch publications.
 - A pluggable authority-signer interface plus a fail-closed Unix-domain remote signer adapter for HSM, KMS, or threshold-signing agents.
 - Short-lived externally signed PostgreSQL write leases bound to deployment, primary, system identifier, timeline, generation, exact epoch, and operation scopes.
+
+
+## Typed evidence lineage (ORSE-18 first slice)
+
+Scientific-event schema v4 adds the signed `LineageSnapshotRecorded` payload (canonical event tag 9). A snapshot is claim-scoped and references existing attached `EvidenceArtifact` records; it does not create a second evidence store or authority system. Existing schema-v2/v3 events retain their prior canonical encodings and remain replayable.
+
+The lineage graph records typed upstream dependencies and the failure modes they may affect. Its output is deliberately limited:
+
+- `same_evidence`: the same covered artifact was supplied twice;
+- `declared_shared`: the two artifacts share a node in the issuer-declared graph, with left/right failure-mode annotations and their exact overlap;
+- `no_declared_common_path`: no shared node is present in an inventory the issuer says is complete; this is not independently verified and is not an independence claim;
+- `unknown`: the snapshot is missing, does not cover an artifact, or has an incomplete inventory.
+
+A signed snapshot authenticates the issuer's declaration, not the graph's completeness or empirical truth. Failure-mode labels are structural metadata; they are not numeric covariance coefficients. ORSE-18 therefore keeps three layers distinct: provenance lineage, statistical residual correlation, and empirical truth. OCI or other estimators must obtain numeric covariance bounds from qualified calibration or justified physical assumptions, never from graph labels alone.
+
+The first API slice exposes `lineage_projection` in canonical claim read/append responses. The projection is also rebuilt in both file-backed and PostgreSQL event-log append/replay paths. This is an initial declaration/projection layer; external identity verification, independently certified inventory completeness, cross-claim lineage joins, covariance estimation, and production threat-model review remain future work.
+
+See [ORSE-18 Typed Lineage v0.1](docs/ORSE18_TYPED_LINEAGE_V0_1.md) and [OCI adapter and benchmark plan](docs/ORSE18_OCI_ADAPTER_AND_BENCHMARK_PLAN.md).
 
 ## Build boundary
 
