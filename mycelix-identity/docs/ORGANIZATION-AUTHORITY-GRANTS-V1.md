@@ -205,19 +205,8 @@ Do not benchmark only signature verification throughput. Measure authorization c
 
 ## 9. Reference evaluator and verification
 
-A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 26-case fixture is included in its unit tests. A dedicated GitHub Actions workflow also runs Draft 2020-12 schema validation and frozen tests. These tests have been authored but not executed in this environment.
+A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 26-case fixture is included in its unit tests. A separate standard-library-only Python oracle independently reimplements the decision relation and cross-checks all 26 expected dispositions plus eight metamorphic controls; it does not import the Rust evaluator and uses the fixture's expected field only for comparison after computing each decision. The dedicated GitHub Actions workflow runs Draft 2020-12 schema validation, the Python differential oracle, Rust formatting and frozen Rust tests. The new Python oracle has not yet been run on the GitHub runner at the time of this update.
 
 ## 10. Claim ceiling
 
 This is a proposed reference contract and synthetic corpus. It does not establish that an organization registry or employer-authority service already exists, that legal business status has been validated, or that any WIL offer is real. Production authorization requires a reviewed bootstrap policy, cryptographic proof verification, revocation/currentness semantics, exact-head zome tests, adversarial replay tests and privacy review.
-
-
-## 11. Leptos reference workbench
-
-The Identity Leptos app exposes `/organization-authority`, a read-only inspector of the same frozen 26-case fixture and `mycelix-org-authority-core::evaluate_case` evaluator.
-
-The page surfaces organization control, membership and member-key state, grant and resource scope, delegation and delegator-key binding, request envelope, source status, evaluation instant, and full prior-receipt actor/key/action/scope/sequence bindings. It compares expected and actual reference disposition.
-
-The UI is deliberately not an enforcement point: no browser-side grant, membership, organization or WIL mutation is added; signatures are not verified by the page; and no live legal-entity verification is claimed. The destination coordinator and integrity boundary must independently validate caller provenance and the complete authorization context before consequential writes.
-
-See `ORGANIZATION-AUTHORITY-WORKBENCH.md` for PDP/PEP architecture, AuthZEN/Cedar/OPA/Zanzibar comparison and the differential benchmark plan.
