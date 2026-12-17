@@ -32,14 +32,14 @@ The legacy confidence calculation remains unchanged. The Knowledge README and SD
 Symthaea should consume a typed evidence assessment and store it beside (not inside) the proposition itself:
 
 - proposition / claim ID;
-- evidence references and canonical-origin IDs;
+- evidence references, canonical-origin IDs and evidence relations (`supports`, `refutes`, `mixed`, `contextual`, `unclear`);
 - lineage coverage;
 - lower/upper independent-origin bounds;
 - decision and policy version;
 - uncertainty and counterevidence;
 - state-transition and revalidation dependencies.
 
-A claim's epistemic status must not be inferred from a cognitive/coherence/attention metric. Those metrics may describe the system's processing state; they are not evidence for an external proposition.
+A claim's epistemic status must not be inferred from a cognitive/coherence/attention metric. Only independently verified supporting evidence contributes to a support threshold; counterevidence must remain separately addressable and cannot be averaged away. Those metrics may describe the system's processing state; they are not evidence for an external proposition.
 
 When an origin is revoked or corrected, Symthaea should traverse the causal dependency graph and propose affected-state revalidation. Preserve independently supported claims and history.
 
