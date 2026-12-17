@@ -6,12 +6,12 @@
 
 ## Results
 
-- Python unit tests: **17 passed / 0 failed**.
+- Python unit tests: **19 passed / 0 failed**.
 - Frozen JSONL cases: **13 / 13 expected projections reproduced**.
 - Case JSON Schema: **13 / 13 valid** using JSON Schema Draft 2020-12.
 - Report JSON Schema: **PASS**.
 - Python bytecode compilation: **PASS** (`run_tck.py`, `test_tck.py`).
-- Fixture intake bounds: **PASS** (oversize, malformed ID and duplicate-ID negatives).
+- Fixture intake bounds: **PASS** (oversize, malformed ID, duplicate-ID, malformed extension and malformed test-context negatives).
 - Effects enabled: **false**.
 - Authority created: **false**.
 - Identity established by this TCK: **false**.
