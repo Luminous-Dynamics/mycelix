@@ -2,8 +2,8 @@
   "schema_version": "lise.provider-fencing-oracle.v1",
   "suite_id": "LISE-PROVIDER-FENCING-001",
   "status": "separate-reference-oracle-pending-independent-review",
-  "history_count": 8,
-  "fixture_sha256": "6c51238d1e9a9c58c44957a3a14f614c81667e0f83c0a37ec36b057fb52a1177",
+  "history_count": 10,
+  "fixture_sha256": "f15e459cbe301e4a1e6582f1e470c88464f0107df4ad68cfb71c5b19df42ee1d",
   "rows": [
     {
       "history_id": "H049-split-brain-provider-generation-wins",
@@ -111,6 +111,37 @@
       ],
       "expected_violations": [],
       "expected_effect_count": 0
+    },
+    {
+      "history_id": "H057-provider-fencing-register-rollback-counterexample",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "GENERATION_ACTIVATED",
+        "PROVIDER_FENCE_REGISTER_ROLLED_BACK",
+        "APPLIED"
+      ],
+      "expected_violations": [
+        "E_PROVIDER_FENCE_REGISTER_ROLLBACK"
+      ],
+      "expected_effect_count": 1
+    },
+    {
+      "history_id": "H058-provider-idempotency-ledger-rollback-counterexample",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "APPLIED",
+        "GENERATION_ACTIVATED",
+        "PROVIDER_IDEMPOTENCY_LEDGER_ROLLED_BACK",
+        "ISSUED",
+        "APPLIED"
+      ],
+      "expected_violations": [
+        "E_DUPLICATE_EFFECT_AFTER_IDEMPOTENCY_ROLLBACK",
+        "E_PROVIDER_IDEMPOTENCY_LEDGER_ROLLBACK"
+      ],
+      "expected_effect_count": 2
     }
   ]
 }
