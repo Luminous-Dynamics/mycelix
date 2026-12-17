@@ -451,3 +451,10 @@ main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 72px 0 12
   color: var(--md-signal, #00d4ff);
   font: 10px/1.5 var(--md-mono, ui-monospace, monospace);
 }
+
+
+.price-context {
+  margin: 7px 0 0;
+  color: var(--md-consensus, #f0b72f);
+  font: 9px/1.5 var(--md-mono, ui-monospace, monospace);
+}
