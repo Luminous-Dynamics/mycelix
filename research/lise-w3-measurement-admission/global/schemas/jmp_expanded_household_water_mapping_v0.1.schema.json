@@ -61,7 +61,10 @@
         "XW8",
         "XW9",
         "XW10",
-        "XW11"
+        "XW11",
+        "XW13",
+        "XW14",
+        "XW15"
       ],
       "additionalProperties": false,
       "properties": {
@@ -361,6 +364,74 @@
               }
             },
             "codes": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW13": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "eligibility"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw13_household_treatment"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "eligibility": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW14": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "type",
+            "eligibility"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw14_treatment_methods"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "type": {
+              "const": "multi_select"
+            },
+            "eligibility": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "XW15": {
+          "type": "object",
+          "required": [
+            "field",
+            "codes",
+            "eligibility",
+            "note"
+          ],
+          "properties": {
+            "field": {
+              "const": "xw15_acceptability"
+            },
+            "codes": {
+              "type": "object"
+            },
+            "eligibility": {
               "type": "string"
             },
             "note": {
