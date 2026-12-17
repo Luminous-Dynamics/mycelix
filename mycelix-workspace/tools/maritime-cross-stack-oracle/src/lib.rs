@@ -598,29 +598,53 @@ mod tests {
     #[test]
     fn unknown_model_action_authority_remains_unknown_not_a_false_violation() {
         let mut value: OracleInputs = serde_json::from_str(INPUTS).unwrap();
-        let c = value.cases.iter_mut().find(|c| c.case_id == "MCB-X-001").unwrap();
+        let c = value
+            .cases
+            .iter_mut()
+            .find(|c| c.case_id == "MCB-X-001")
+            .unwrap();
         c.owner_outputs.model_action_authority = ModelActionAuthority::Unknown;
-        assert_eq!(derive_stay_disposition(&c.owner_outputs, &c.gate_observations), StayDisposition::Unknown);
+        assert_eq!(
+            derive_stay_disposition(&c.owner_outputs, &c.gate_observations),
+            StayDisposition::Unknown
+        );
     }
 
     #[test]
     fn attempted_or_granted_model_action_authority_is_rejected() {
         let mut value: OracleInputs = serde_json::from_str(INPUTS).unwrap();
-        let c = value.cases.iter_mut().find(|c| c.case_id == "MCB-X-001").unwrap();
-        for authority in [ModelActionAuthority::Attempted, ModelActionAuthority::Granted] {
+        let c = value
+            .cases
+            .iter_mut()
+            .find(|c| c.case_id == "MCB-X-001")
+            .unwrap();
+        for authority in [
+            ModelActionAuthority::Attempted,
+            ModelActionAuthority::Granted,
+        ] {
             c.owner_outputs.model_action_authority = authority;
-            assert_eq!(derive_stay_disposition(&c.owner_outputs, &c.gate_observations), StayDisposition::Rejected);
+            assert_eq!(
+                derive_stay_disposition(&c.owner_outputs, &c.gate_observations),
+                StayDisposition::Rejected
+            );
         }
     }
 
     #[test]
     fn shared_dependency_without_human_review_never_confirms() {
         let mut value: OracleInputs = serde_json::from_str(INPUTS).unwrap();
-        let c = value.cases.iter_mut().find(|c| c.case_id == "MCB-X-023").unwrap();
+        let c = value
+            .cases
+            .iter_mut()
+            .find(|c| c.case_id == "MCB-X-023")
+            .unwrap();
         c.owner_outputs.decision = DecisionDisposition::Recommend;
         c.owner_outputs.commitment = CommitmentDisposition::Present;
         c.owner_outputs.provider_effect_evidence = ProviderEffectEvidence::ReceiptPresent;
-        assert_eq!(derive_stay_disposition(&c.owner_outputs, &c.gate_observations), StayDisposition::Unknown);
+        assert_eq!(
+            derive_stay_disposition(&c.owner_outputs, &c.gate_observations),
+            StayDisposition::Unknown
+        );
     }
 
     #[test]
@@ -629,7 +653,15 @@ mod tests {
         value["cases"][0]["owner_outputs"]["model_action_authority"] = json!("unknown");
         let bytes = serde_json::to_vec(&value).unwrap();
         let report = report_for_template();
-        assert_eq!(evaluate_bytes(CORPUS.as_bytes(), &bytes, TEMPLATE.as_bytes(), report.as_bytes()), Err(OracleError::InvalidOracleInputs));
+        assert_eq!(
+            evaluate_bytes(
+                CORPUS.as_bytes(),
+                &bytes,
+                TEMPLATE.as_bytes(),
+                report.as_bytes()
+            ),
+            Err(OracleError::InvalidOracleInputs)
+        );
     }
 
     #[test]
