@@ -1,0 +1,184 @@
+{
+  "profile_id": "JMP-2018-DRINKING-WATER-SOURCE-CROSSWALK-v0.1",
+  "status": "research_mapping_based_on_JMP_2018_core_questions_not_official_jmp_software",
+  "source": {
+    "title": "WHO/UNICEF JMP Core Questions on Drinking Water, Sanitation and Hygiene for Household Surveys: 2018 update",
+    "url": "https://data.unicef.org/wp-content/uploads/2020/04/JMP-2018-core-questions-for-household-surveys-1.pdf",
+    "question": "W1 main drinking-water source",
+    "source_classification_note": "Improved describes source design/construction potential to deliver safe water; it does not establish on-premises accessibility, availability, sufficiency or water quality."
+  },
+  "classes": {
+    "IMPROVED": {
+      "codes": [
+        "11",
+        "12",
+        "13",
+        "14",
+        "21",
+        "31",
+        "41",
+        "51",
+        "61",
+        "62",
+        "72",
+        "81",
+        "82"
+      ],
+      "label": "Improved drinking-water source",
+      "definition": "Source type with potential by design/construction to deliver safe water, according to the JMP source classification.",
+      "caveat": "Does not establish service availability, sufficiency, affordability, on-premises access or water quality."
+    },
+    "UNIMPROVED": {
+      "codes": [
+        "32",
+        "42"
+      ],
+      "label": "Unimproved drinking-water source",
+      "definition": "Unprotected dug well or unprotected spring in the JMP source classification.",
+      "caveat": "This class excludes surface water, which has its own category."
+    },
+    "SURFACE_WATER": {
+      "codes": [
+        "91"
+      ],
+      "label": "Surface water",
+      "definition": "Water taken directly from a river, stream, dam, lake, pond, canal or irrigation channel."
+    },
+    "REVIEW_REQUIRED": {
+      "codes": [
+        "96"
+      ],
+      "label": "Other / specify",
+      "definition": "Other source requires documented review against the JMP classification; do not infer improved or unimproved from free text without a reviewed mapping.",
+      "caveat": "Excluded from automatic W5 improved-source denominator until resolved."
+    }
+  },
+  "source_codes": [
+    {
+      "code": "11",
+      "name": "Piped into dwelling",
+      "classification": "IMPROVED",
+      "premises_rule": "ON_PREMISES",
+      "skip_path": "W5"
+    },
+    {
+      "code": "12",
+      "name": "Piped into compound, yard or plot",
+      "classification": "IMPROVED",
+      "premises_rule": "ON_PREMISES",
+      "skip_path": "W5"
+    },
+    {
+      "code": "13",
+      "name": "Piped to neighbour",
+      "classification": "IMPROVED",
+      "premises_rule": "OFF_PREMISES",
+      "skip_path": "W4_THEN_W5"
+    },
+    {
+      "code": "14",
+      "name": "Public tap / standpipe",
+      "classification": "IMPROVED",
+      "premises_rule": "OFF_PREMISES",
+      "skip_path": "W4_THEN_W5"
+    },
+    {
+      "code": "21",
+      "name": "Borehole or tubewell",
+      "classification": "IMPROVED",
+      "premises_rule": "REQUIRES_W3_LOCATION",
+      "skip_path": "W3_THEN_W4_IF_OFF_PREMISES_THEN_W5"
+    },
+    {
+      "code": "31",
+      "name": "Protected dug well",
+      "classification": "IMPROVED",
+      "premises_rule": "REQUIRES_W3_LOCATION",
+      "skip_path": "W3_THEN_W4_IF_OFF_PREMISES_THEN_W5"
+    },
+    {
+      "code": "32",
+      "name": "Unprotected dug well",
+      "classification": "UNIMPROVED",
+      "premises_rule": "REQUIRES_W3_LOCATION",
+      "skip_path": "W3_THEN_W4_IF_OFF_PREMISES_THEN_W5"
+    },
+    {
+      "code": "41",
+      "name": "Protected spring",
+      "classification": "IMPROVED",
+      "premises_rule": "REQUIRES_W3_LOCATION",
+      "skip_path": "W3_THEN_W4_IF_OFF_PREMISES_THEN_W5"
+    },
+    {
+      "code": "42",
+      "name": "Unprotected spring",
+      "classification": "UNIMPROVED",
+      "premises_rule": "REQUIRES_W3_LOCATION",
+      "skip_path": "W3_THEN_W4_IF_OFF_PREMISES_THEN_W5"
+    },
+    {
+      "code": "51",
+      "name": "Rainwater collection",
+      "classification": "IMPROVED",
+      "premises_rule": "REQUIRES_W3_LOCATION",
+      "skip_path": "W3_THEN_W4_IF_OFF_PREMISES_THEN_W5"
+    },
+    {
+      "code": "61",
+      "name": "Tanker-truck",
+      "classification": "IMPROVED",
+      "premises_rule": "DELIVERY_LOCATION_REQUIRES_SEPARATE_EVIDENCE",
+      "skip_path": "W4_THEN_W5"
+    },
+    {
+      "code": "62",
+      "name": "Cart with small tank / drum",
+      "classification": "IMPROVED",
+      "premises_rule": "DELIVERY_LOCATION_REQUIRES_SEPARATE_EVIDENCE",
+      "skip_path": "W4_THEN_W5"
+    },
+    {
+      "code": "72",
+      "name": "Water kiosk",
+      "classification": "IMPROVED",
+      "premises_rule": "OFF_PREMISES_UNLESS_SEPARATELY_DELIVERED",
+      "skip_path": "W4_THEN_W5"
+    },
+    {
+      "code": "81",
+      "name": "Bottled water",
+      "classification": "IMPROVED",
+      "premises_rule": "LOCATION_REQUIRES_SEPARATE_EVIDENCE",
+      "skip_path": "W2_SECONDARY_SOURCE_THEN_W5"
+    },
+    {
+      "code": "82",
+      "name": "Sachet water",
+      "classification": "IMPROVED",
+      "premises_rule": "LOCATION_REQUIRES_SEPARATE_EVIDENCE",
+      "skip_path": "W2_SECONDARY_SOURCE_THEN_W5"
+    },
+    {
+      "code": "91",
+      "name": "Surface water",
+      "classification": "SURFACE_WATER",
+      "premises_rule": "OFF_PREMISES_OR_SOURCE_SPECIFIC_EVIDENCE",
+      "skip_path": "W4_THEN_W5"
+    },
+    {
+      "code": "96",
+      "name": "Other (specify)",
+      "classification": "REVIEW_REQUIRED",
+      "premises_rule": "REQUIRES_MANUAL_REVIEW",
+      "skip_path": "W3_THEN_W4_IF_OFF_PREMISES_THEN_W5"
+    }
+  ],
+  "separation_rules": [
+    "Source classification is not the same as on-premises accessibility.",
+    "Improved source classification is not proof of safely managed service.",
+    "Delivered water counts as an improved source in the JMP source list, but whether it is delivered to the household is a separate premises/accessibility proposition.",
+    "A shared tap or standpipe is an improved source but is not an on-premises household connection.",
+    "Never infer a legal tariff, service obligation or national standard from the JMP source code."
+  ]
+}
