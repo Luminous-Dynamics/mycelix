@@ -1,0 +1,13 @@
+[package]
+name = "craft-wil-contract-core"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Deterministic reference evaluator for Mycelix Craft WIL offer and placement contracts"
+
+[dependencies]
+serde = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
