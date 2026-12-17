@@ -228,6 +228,18 @@ async fn owner_availability_permits_are_resource_scoped_revocable_and_hold_race_
         },
     ).await;
 
+    let non_owner_grant: Result<OwnerAvailabilityPermitAccessGrant, _> = conductor
+        .call_fallible(
+            &requester.zome("mutualaid_resources"),
+            "grant_owner_availability_permit_access",
+            GrantOwnerAvailabilityPermitAccessInput {
+                resource_hash: hash_c.clone(),
+                requester: requester_agent.clone(),
+            },
+        )
+        .await;
+    assert!(non_owner_grant.is_err(), "only the resource owner may delegate permit access");
+
     // A valid function-level grant for B must not authorize a product
     // instance for which the owner has not delegated the requester.
     let unshared_result: Result<Record, _> = conductor.call_fallible(
@@ -258,6 +270,9 @@ async fn owner_availability_permits_are_resource_scoped_revocable_and_hold_race_
     assert_eq!(permit_b.action().author(), &owner_agent);
     assert_eq!(permit_b_entry.requester, requester_agent);
     assert_eq!(permit_b_entry.resource_hash, hash_b);
+    assert_eq!(permit_b_entry.request_id, "permit-b-001");
+    assert_eq!(permit_b_entry.purpose, "mobility-support-session");
+    assert_eq!(permit_b_entry.service_case_ref, "case:synthetic-001");
     assert_eq!(permit_b_entry.policy_version, "owner-availability-v0.1");
     assert!(permit_b_entry.expires_at.as_micros() > permit_b_entry.issued_at.as_micros());
     assert_eq!(
@@ -291,6 +306,12 @@ async fn owner_availability_permits_are_resource_scoped_revocable_and_hold_race_
         "revoke_owner_availability_permit_access",
         grant_a.delegate_hash.clone(),
     ).await;
+    let _: () = conductor.call(
+        &owner.zome("mutualaid_resources"),
+        "revoke_owner_availability_permit_access",
+        grant_a.delegate_hash.clone(),
+    ).await;
+
     let cross_resource_result: Result<Record, _> = conductor.call_fallible(
         &requester.zome("mutualaid_resources"),
         "request_owner_availability_permit",
