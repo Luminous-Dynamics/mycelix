@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.org/schemas/capability-composition-input-v0.1.json",
+  "title": "Industrial Capability Composition Evaluation Input",
+  "type": "object",
+  "required": ["case_id", "routes", "evidence"],
+  "properties": {
+    "case_id": {"type": "string", "minLength": 1},
+    "routes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["route_id", "requirements"],
+        "properties": {
+          "route_id": {"type": "string", "minLength": 1},
+          "requirements": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["requirement_id", "legal_entity_id", "site_id", "resource_id", "process_id", "product_revision", "scope_digest", "method_id", "unit", "capacity_semantics", "start", "end", "quantity", "capability_claim_id", "capacity_pool_id", "reservation_id", "order_id"],
+              "properties": {
+                "requirement_id": {"type": "string"}, "legal_entity_id": {"type": "string"},
+                "site_id": {"type": "string"}, "resource_id": {"type": "string"},
+                "process_id": {"type": "string"}, "product_revision": {"type": "string"},
+                "scope_digest": {"type": "string"}, "method_id": {"type": "string"},
+                "unit": {"type": "string"}, "capacity_semantics": {"enum": ["CONCURRENT_OCCUPANCY", "THROUGHPUT_RATE"]},
+                "start": {"type": "integer"}, "end": {"type": "integer"}, "quantity": {"type": "integer", "minimum": 1},
+                "capability_claim_id": {"type": "string"}, "capacity_pool_id": {"type": "string"},
+                "reservation_id": {"type": "string"}, "order_id": {"type": "string"}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "evidence": {
+      "type": "object", "required": ["capability_claims", "capacity_pools", "reservations"],
+      "properties": {
+        "capability_claims": {"type": "array", "items": {"type": "object"}},
+        "capacity_pools": {"type": "array", "items": {"type": "object"}},
+        "reservations": {"type": "array", "items": {"type": "object"}}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
