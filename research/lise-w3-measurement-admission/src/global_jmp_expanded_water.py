@@ -108,7 +108,7 @@ def _state_or_value(field: str, value: Any) -> Any:
             raise ValueError("xw1_other_source_codes: duplicate source code")
         return value
     if field == "w5_response":
-        if value not in {"YES_AT_LEAST_ONCE", "NO_ALWAYS_SUFFICIENT", "DONT_KNOW"}:
+        if not isinstance(value, str) or value not in {"YES_AT_LEAST_ONCE", "NO_ALWAYS_SUFFICIENT", "DONT_KNOW"}:
             raise ValueError("w5_response: invalid normalized W5 answer")
         return value
     raise ValueError(f"unknown field: {field}")
@@ -176,6 +176,8 @@ def _normalise_skip_patterns(values: dict[str, Any]) -> None:
         if values["xw6_reason_unavailable"] not in SPECIAL:
             raise ValueError("XW6 reason is only applicable after W5 Yes")
         values["xw6_reason_unavailable"] = "NOT_APPLICABLE"
+    elif values["w5_response"] == "NO_RESPONSE" and values["xw6_reason_unavailable"] not in SPECIAL:
+        raise ValueError("XW6 cannot be interpreted when the W5 follow-up trigger is missing")
 
     if values["w4_collection_minutes"] in {"NO_COLLECTION", "NOT_ASKED", "NOT_APPLICABLE"}:
         for field in ("xw2_collector_role", "xw3_trips_last_week"):
@@ -291,11 +293,16 @@ def evaluate_jmp_expanded_household_water(
     }
     if not isinstance(survey_round_id, str) or not survey_round_id:
         result["input_errors"].append("survey_round_id must be non-empty text")
-    if weight_basis not in {"HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE", "DIRECT_POPULATION_WEIGHT"}:
+    if not isinstance(weight_basis, str) or weight_basis not in {"HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE", "DIRECT_POPULATION_WEIGHT"}:
         result["input_errors"].append("unsupported weight_basis")
     if type(roster_complete) is not bool:
         result["input_errors"].append("roster_complete must be boolean")
-    if not isinstance(source_crosswalk_binding, dict) or not isinstance(source_crosswalk_binding.get("profile_id"), str) or not isinstance(source_crosswalk_binding.get("profile_sha256"), str):
+    if (
+        not isinstance(source_crosswalk_binding, dict)
+        or not isinstance(source_crosswalk_binding.get("profile_id"), str)
+        or not source_crosswalk_binding.get("profile_id")
+        or not isinstance(source_crosswalk_binding.get("profile_sha256"), str)
+    ):
         result["input_errors"].append("source_crosswalk_binding requires profile_id and profile_sha256")
     elif len(source_crosswalk_binding["profile_sha256"]) != 64 or any(c not in "0123456789abcdef" for c in source_crosswalk_binding["profile_sha256"]):
         result["input_errors"].append("source_crosswalk_binding.profile_sha256 must be lowercase SHA-256 hex")
