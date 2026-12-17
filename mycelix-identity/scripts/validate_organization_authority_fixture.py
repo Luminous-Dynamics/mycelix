@@ -69,6 +69,14 @@ def main() -> None:
         if case["delegation"] is not None and case["case_id"] != "OA-20":
             if case["delegation"]["delegator_key_id"] != case["grant"]["actor_key_id"]:
                 fail(f"{case['case_id']}: delegation signer key must match the parent grant actor key")
+        proof = case["grant"]["issuer_control_proof"]
+        if case["case_id"] not in ("OA-22", "OA-23"):
+            if proof["issuer_key_id"] != case["organization"]["control_key_id"]:
+                fail(f"{case['case_id']}: issuer key must match organization control key")
+            if proof["control_policy_id"] != case["organization"]["control_policy_id"]:
+                fail(f"{case['case_id']}: issuer policy ID must match organization policy")
+            if proof["control_policy_revision"] != case["organization"]["control_policy_revision"]:
+                fail(f"{case['case_id']}: issuer policy revision must match organization revision")
         if case["replay"]["idempotency_key"] != case["request"]["idempotency_key"]:
             fail(f"{case['case_id']}: replay envelope idempotency key must match request")
         if case["replay"]["payload_digest"] != case["request"]["payload_digest"]:
@@ -139,6 +147,13 @@ def main() -> None:
         fail("OA-16 must contain conflicting grant contents")
     if conflict["expected"]["disposition"] != "indeterminate":
         fail("OA-16 conflicting grant ID must remain indeterminate")
+
+    if by_id["OA-22"]["grant"]["issuer_control_proof"]["issuer_key_id"] == by_id["OA-22"]["organization"]["control_key_id"]:
+        fail("OA-22 must use a mismatched organization issuer key")
+    if by_id["OA-23"]["grant"]["issuer_control_proof"]["control_policy_revision"] == by_id["OA-23"]["organization"]["control_policy_revision"]:
+        fail("OA-23 must use a stale organization policy revision")
+    if by_id["OA-24"]["grant"]["issuer_key_status"] != "unknown":
+        fail("OA-24 must exercise unknown issuer-key status")
 
     print(f"PASS: Draft 2020-12 schema + {len(cases)} synthetic authority cases")
 
