@@ -413,6 +413,52 @@ mod stake_lifecycle {
         );
         println!("Test 1.4 PASSED: MYCEL score update re-fetches from recognition");
     }
+
+    /// A different cell/agent cannot refresh another staker's MYCEL score.
+    #[tokio::test(flavor = "multi_thread")]
+    #[ignore]
+    async fn test_update_mycel_rejects_non_staker() {
+        let dna_path = std::path::PathBuf::from("../dna/mycelix_finance.dna");
+        let dna = SweetDnaFile::from_bundle(&dna_path).await.expect("Load DNA");
+        let mut conductor = SweetConductor::from_standard_config().await;
+        let agents = SweetAgents::get(conductor.keystore(), 2).await;
+        let apps = conductor
+            .setup_app_for_agents("mycelix-finance", &agents, &[dna])
+            .await
+            .expect("Failed to install app");
+        let alice_cell = &apps[0].cells()[0];
+        let bob_cell = &apps[1].cells()[0];
+        let alice_did = format!("did:mycelix:{}", agents[0]);
+
+        #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+        struct CreateStakeInput {
+            staker_did: String,
+            sap_amount: u64,
+        }
+        let stake_record: Record = conductor
+            .call(
+                &alice_cell.zome("staking"),
+                "create_stake",
+                CreateStakeInput { staker_did: alice_did, sap_amount: 12_000 },
+            )
+            .await;
+        let stake: CollateralStake = stake_record
+            .entry()
+            .to_app_option()
+            .expect("Deserialize failed")
+            .expect("No entry");
+
+        #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+        struct UpdateMycelInput { stake_id: String }
+        let result: Result<Record, _> = conductor
+            .call_fallible(
+                &bob_cell.zome("staking"),
+                "update_stake_mycel",
+                UpdateMycelInput { stake_id: stake.id },
+            )
+            .await;
+        assert!(result.is_err(), "non-owner must not refresh another agent's stake");
+    }
 }
 
 // ============================================================================
