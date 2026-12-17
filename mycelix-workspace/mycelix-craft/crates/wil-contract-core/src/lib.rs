@@ -344,7 +344,7 @@ pub struct Evaluation {
 
 impl Evaluation {
     fn blocked(disposition: Disposition) -> Self {
-        let (qualified_slots, committed_slots) = match disposition {
+        let (qualified_slots, committed_slots) = match &disposition {
             Disposition::Indeterminate | Disposition::RequiresPortfolioAllocation => (None, None),
             _ => (Some(0), Some(0)),
         };
@@ -735,13 +735,13 @@ pub fn validate_agreement(
 }
 
 fn validate_event_order(events: &[PlacementEventState]) -> Result<(), ContractError> {
-    let accepted = events.iter().position(|event| *event == PlacementEventState::Accepted);
-    let started = events.iter().position(|event| *event == PlacementEventState::Started);
-    let interrupted = events.iter().position(|event| *event == PlacementEventState::Interrupted);
-    let completed = events.iter().position(|event| *event == PlacementEventState::Completed);
-    let assessed = events.iter().position(|event| *event == PlacementEventState::Assessed);
-    let qualified = events.iter().position(|event| *event == PlacementEventState::Qualified);
-    let paid = events.iter().position(|event| *event == PlacementEventState::PaidWorkStarted);
+    let accepted = events.iter().position(|event| event == &PlacementEventState::Accepted);
+    let started = events.iter().position(|event| event == &PlacementEventState::Started);
+    let interrupted = events.iter().position(|event| event == &PlacementEventState::Interrupted);
+    let completed = events.iter().position(|event| event == &PlacementEventState::Completed);
+    let assessed = events.iter().position(|event| event == &PlacementEventState::Assessed);
+    let qualified = events.iter().position(|event| event == &PlacementEventState::Qualified);
+    let paid = events.iter().position(|event| event == &PlacementEventState::PaidWorkStarted);
 
     if started.is_some() && accepted.is_none() {
         return Err(ContractError::StartWithoutAcceptance);
