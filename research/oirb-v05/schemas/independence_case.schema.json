@@ -4,7 +4,7 @@
   "title": "OIRB v0.5 Evidence Independence Case",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "claim_digest", "minimum_independent_origins", "lineage_coverage", "assertions", "verifier", "maximum_possible_independent_origins", "upper_bound_evidence_ref", "expected", "expected_lower"],
+  "required": ["id", "claim_digest", "minimum_independent_origins", "lineage_coverage", "assertions", "verifier", "maximum_possible_independent_origins", "upper_bound_evidence_ref", "upper_bound_verification", "expected", "expected_lower"],
   "properties": {
     "id": {"type": "string", "minLength": 1},
     "claim_digest": {"type": "string", "minLength": 1},
@@ -28,6 +28,7 @@
       }
     },
     "verifier": {"type": "object"},
+    "upper_bound_verification": {"enum": ["NotProvided", "Verified", "Unverified", "Invalid"]},
     "expected": {"enum": ["Sufficient", "Insufficient", "Indeterminate"]},
     "expected_lower": {"type": "integer", "minimum": 0}
   }
