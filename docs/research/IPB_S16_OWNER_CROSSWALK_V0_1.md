@@ -32,6 +32,9 @@ A missing owner artifact remains missing/unknown; S16 must not synthesize it. A 
 
 ## Composition invariants
 
+- Confidentiality of investigative paths before a declared window closes is distinct from hiding evidence, reasons or outcomes from authorized independent review and affected-party recourse.
+- Disclosure granularity is tested only over evidence already authorized for each recipient and purpose; rights-based withholding is not automatically a participant failure.
+
 - A proposal, policy decision, credential, simulation result or execution receipt is not itself execution authority.
 - Provider acknowledgement/status is not independent physical-effect observation.
 - Different observer names are not independent when they share a failure domain or upstream source.
