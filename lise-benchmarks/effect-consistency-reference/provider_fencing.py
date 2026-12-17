@@ -115,6 +115,8 @@ class Model:
             if capability["generation"] > current:
                 return "GENERATION_NOT_ACTIVATED"
 
+            if (owner, resource, operation_id) in self.effects:
+                self.violations.append("E_DUPLICATE_EFFECT_AFTER_IDEMPOTENCY_ROLLBACK")
             self.effects.append((owner, resource, operation_id))
             self.idempotency[idem_key] = fingerprint
             return "APPLIED"
@@ -125,6 +127,26 @@ class Model:
         if kind == "restore_local_snapshot":
             # Provider-owned monotonic state is outside this local snapshot.
             return "LOCAL_SNAPSHOT_RESTORED_PROVIDER_STATE_UNCHANGED"
+
+        if kind == "restore_provider_fence_snapshot":
+            # Deliberately unsafe negative control: provider-owned monotonic state rolls back.
+            key = (event["owner"], event["resource"])
+            restored = int(event["restore_generation"])
+            current = self.generations.get(key, 0)
+            if restored < current:
+                self.generations[key] = restored
+                self.violations.append("E_PROVIDER_FENCE_REGISTER_ROLLBACK")
+                return "PROVIDER_FENCE_REGISTER_ROLLED_BACK"
+            return "NO_PROVIDER_FENCE_ROLLBACK"
+
+        if kind == "restore_provider_idempotency_snapshot":
+            # Deliberately unsafe negative control: a provider loses a record after effect.
+            key = (event["owner"], event["resource"], event["operation_id"])
+            if key in self.idempotency:
+                del self.idempotency[key]
+                self.violations.append("E_PROVIDER_IDEMPOTENCY_LEDGER_ROLLBACK")
+                return "PROVIDER_IDEMPOTENCY_LEDGER_ROLLED_BACK"
+            return "NO_IDEMPOTENCY_RECORD_TO_ROLL_BACK"
 
         raise ValueError(f"unsupported event kind: {kind}")
 
