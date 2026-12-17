@@ -556,6 +556,17 @@ impl MissionGuard {
         step_up: Option<&SignedStepUpReceipt>,
         now_ms: u64,
     ) -> Result<AdmissionReceipt, GuardError> {
+        // Serialize the clock check and admission reservation. Advance the
+        // observed time even for rejected attempts so a later clock rollback
+        // cannot revive an expired mission after an earlier denial.
+        let mut ledger = self.ledger.lock().map_err(|_| GuardError::LedgerPoisoned)?;
+        if let Some(last_seen) = ledger.last_seen_time_ms {
+            if now_ms < last_seen {
+                return Err(GuardError::ClockRollback);
+            }
+        }
+        ledger.last_seen_time_ms = Some(now_ms);
+
         let mission = &signed_mission.contract;
         mission.validate(now_ms, self.policy.max_future_skew_ms)?;
         if execution.principal_id != mission.principal_id || execution.agent_id != mission.agent_id {
@@ -660,12 +671,6 @@ impl MissionGuard {
             None => None,
         };
 
-        let mut ledger = self.ledger.lock().map_err(|_| GuardError::LedgerPoisoned)?;
-        if let Some(last_seen) = ledger.last_seen_time_ms {
-            if now_ms < last_seen {
-                return Err(GuardError::ClockRollback);
-            }
-        }
         let existing = ledger.missions.get(&mission.mission_id);
         if let Some(usage) = existing {
             if usage.contract_digest_hex != mission_digest {
@@ -703,7 +708,6 @@ impl MissionGuard {
         if let Some((_, nonce)) = &verified_step_up {
             ledger.used_step_up_nonces.insert(nonce.clone());
         }
-        ledger.last_seen_time_ms = Some(now_ms);
 
         Ok(AdmissionReceipt {
             mission_id: mission.mission_id.clone(),
