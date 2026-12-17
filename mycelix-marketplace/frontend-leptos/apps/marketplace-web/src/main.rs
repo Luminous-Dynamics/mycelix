@@ -5,6 +5,7 @@ use leptos_router::{
     path,
 };
 use marketplace_client::{
+    browse_listing_snapshot, ListingBrowseQuery, ListingBrowseSort, ListingBrowseResult,
     MarketplaceClient, validate_listing_catalog_snapshot_v1, validate_listing_resolution_v1,
 };
 use marketplace_domain::{
@@ -362,6 +363,10 @@ fn ConnectionAvailability(connection: RwSignal<ConnectionState>) -> impl IntoVie
 
 #[component]
 fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl IntoView {
+    let search_text = RwSignal::new(String::new());
+    let category = RwSignal::new("all".to_string());
+    let sort = RwSignal::new("recent".to_string());
+
     let coverage = format!(
         "{} locally observed links · {} unique listing roots · {} single heads · {} conflicts",
         snapshot.observed_link_count,
@@ -369,36 +374,22 @@ fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl Int
         snapshot.single_observed_head_count,
         snapshot.concurrent_head_listing_count,
     );
-    let entries = snapshot
-        .listings
-        .into_iter()
-        .map(|resolution| match resolution.state.clone() {
-            ListingResolutionState::SingleObservedHead => {
-                match resolution.sole_observed_head {
-                    Some(listing) if listing.listing.status == ListingStatus::Active => {
-                        view! {
-                            <ListingCard
-                                root_listing_hash=resolution.root_listing_hash
-                                listing
-                            />
-                        }.into_any()
-                    }
-                    Some(listing) => view! {
-                        <ListingUnavailableCard listing />
-                    }.into_any(),
-                    None => view! {
-                        <article class="availability unavailable" role="alert">
-                            <h3>"Invalid listing resolution"</h3>
-                            <p>"The supposedly single observed head was missing after validation."</p>
-                        </article>
-                    }.into_any(),
-                }
-            }
-            ListingResolutionState::ConcurrentHeads => {
-                view! { <ListingConflictCard resolution /> }.into_any()
-            }
-        })
-        .collect_view();
+
+    let current_results = move || {
+        let category_filter = listing_category_filter(&category.get());
+        let sort_order = match sort.get().as_str() {
+            "title" => ListingBrowseSort::TitleAscending,
+            _ => ListingBrowseSort::RecentlyUpdated,
+        };
+        browse_listing_snapshot(
+            &snapshot,
+            &ListingBrowseQuery {
+                text: search_text.get(),
+                category: category_filter,
+                sort: sort_order,
+            },
+        )
+    };
 
     view! {
         <section aria-labelledby="listings-heading">
@@ -420,11 +411,130 @@ fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl Int
                 "Coverage is limited to links and update histories observed by this conductor. "
                 "A single observed head is not a global-currentness or inventory-reservation guarantee."
             </p>
-            <div class="listing-grid">
-                {entries}
+            <div class="discovery-controls" aria-label="Local listing discovery controls">
+                <label>
+                    <span>"Search local listing text"</span>
+                    <input
+                        type="search"
+                        autocomplete="off"
+                        placeholder="Search titles, descriptions or categories…"
+                        prop:value=move || search_text.get()
+                        on:input=move |ev| search_text.set(event_target_value(&ev))
+                    />
+                </label>
+                <label>
+                    <span>"Category"</span>
+                    <select
+                        aria-label="Filter listings by category"
+                        prop:value=move || category.get()
+                        on:change=move |ev| category.set(event_target_value(&ev))
+                    >
+                        <option value="all">"All categories"</option>
+                        <option value="electronics">"Electronics"</option>
+                        <option value="fashion">"Fashion"</option>
+                        <option value="home-garden">"Home & Garden"</option>
+                        <option value="sports-outdoors">"Sports & Outdoors"</option>
+                        <option value="books-media">"Books & Media"</option>
+                        <option value="toys-games">"Toys & Games"</option>
+                        <option value="health-beauty">"Health & Beauty"</option>
+                        <option value="automotive">"Automotive"</option>
+                        <option value="art-collectibles">"Art & Collectibles"</option>
+                        <option value="other">"Other"</option>
+                    </select>
+                </label>
+                <label>
+                    <span>"Order"</span>
+                    <select
+                        aria-label="Sort local listing results"
+                        prop:value=move || sort.get()
+                        on:change=move |ev| sort.set(event_target_value(&ev))
+                    >
+                        <option value="recent">"Recently updated (local)"</option>
+                        <option value="title">"Title A–Z"</option>
+                    </select>
+                </label>
             </div>
+            <p class="discovery-scope-note">
+                "Search and sorting run in this browser over the validated local snapshot. "
+                "No remote search call is made. Price sorting is withheld until the listing contract supplies an explicit currency."
+            </p>
+            {move || match current_results() {
+                Ok(result) => render_listing_browse_result(result),
+                Err(error) => view! {
+                    <section class="availability unavailable" role="alert">
+                        <h3>"Local discovery could not validate the snapshot"</h3>
+                        <p>{error.to_string()}</p>
+                    </section>
+                }.into_any(),
+            }}
         </section>
     }
+}
+
+fn listing_category_filter(value: &str) -> Option<marketplace_domain::ListingCategory> {
+    use marketplace_domain::ListingCategory;
+    match value {
+        "electronics" => Some(ListingCategory::Electronics),
+        "fashion" => Some(ListingCategory::Fashion),
+        "home-garden" => Some(ListingCategory::HomeGarden),
+        "sports-outdoors" => Some(ListingCategory::SportsOutdoors),
+        "books-media" => Some(ListingCategory::BooksMedia),
+        "toys-games" => Some(ListingCategory::ToysGames),
+        "health-beauty" => Some(ListingCategory::HealthBeauty),
+        "automotive" => Some(ListingCategory::Automotive),
+        "art-collectibles" => Some(ListingCategory::ArtCollectibles),
+        "other" => Some(ListingCategory::Other),
+        _ => None,
+    }
+}
+
+fn render_listing_browse_result(result: ListingBrowseResult) -> AnyView {
+    let active_count = result.active.len();
+    let inactive_count = result.inactive.len();
+    let conflict_count = result.conflicts.len();
+
+    let active = result.active.into_iter().map(|item| {
+        view! {
+            <ListingCard root_listing_hash=item.root_listing_hash listing=item.listing />
+        }
+        .into_any()
+    });
+    let inactive = result.inactive.into_iter().map(|item| {
+        view! { <ListingUnavailableCard listing=item.listing /> }.into_any()
+    });
+    let conflicts = result.conflicts.into_iter().map(|group| {
+        view! {
+            <ListingConflictCard
+                root_listing_hash=group.root_listing_hash
+                heads=group.heads
+                revision_count=group.revision_count
+            />
+        }
+        .into_any()
+    });
+
+    let entries = active.chain(inactive).chain(conflicts).collect_view();
+
+    view! {
+        <>
+            <div class="browse-result-counts" aria-live="polite">
+                <span>{format!("{active_count} active local candidate(s)")}</span>
+                <span>{format!("{inactive_count} inactive record(s)")}</span>
+                <span>{format!("{conflict_count} unresolved conflict group(s)")}</span>
+            </div>
+            {if active_count + inactive_count + conflict_count == 0 {
+                view! {
+                    <section class="availability compact">
+                        <h3>"No matching local records"</h3>
+                        <p>"This is an empty result in the observed local snapshot, not proof that the wider Marketplace has no matching listings."</p>
+                    </section>
+                }.into_any()
+            } else {
+                view! { <div class="listing-grid">{entries}</div> }.into_any()
+            }}
+        </>
+    }
+    .into_any()
 }
 
 #[component]
@@ -480,10 +590,14 @@ fn ListingUnavailableCard(listing: ListingOutput) -> impl IntoView {
 }
 
 #[component]
-fn ListingConflictCard(resolution: ListingResolution) -> impl IntoView {
-    let root = resolution.root_listing_hash.to_string();
-    let count = resolution.heads.len();
-    let heads = resolution.heads.into_iter().map(|head| {
+fn ListingConflictCard(
+    root_listing_hash: ActionHash,
+    heads: Vec<ListingOutput>,
+    revision_count: u32,
+) -> impl IntoView {
+    let root = root_listing_hash.to_string();
+    let count = heads.len();
+    let head_cards = heads.into_iter().map(|head| {
         let title = head.listing.title.clone();
         let price = head.listing.formatted_price();
         let quantity = head.listing.quantity_available;
@@ -504,10 +618,10 @@ fn ListingConflictCard(resolution: ListingResolution) -> impl IntoView {
             <p class="eyebrow conflict-copy">"CONCURRENT LISTING REVISIONS"</p>
             <h3>"Seller resolution required"</h3>
             <p>
-                {format!("{count} locally observed heads exist for this listing. No head is selected, ranked as current, or made purchasable.")}
+                {format!("{count} locally observed heads across {revision_count} known revisions. No head is selected, ranked as current, or made purchasable.")}
             </p>
             <p class="muted">{format!("Stable listing root: {root}")}</p>
-            <div class="conflict-heads">{heads}</div>
+            <div class="conflict-heads">{head_cards}</div>
         </article>
     }
 }
