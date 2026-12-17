@@ -55,6 +55,27 @@ pub struct OriginAssertion {
     pub lineage_proof_ref: Option<String>,
 }
 
+/// Verification state for a claim-bound evidence assertion.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AssertionVerificationStatus {
+    Verified,
+    Unverified,
+    Invalid,
+}
+
+/// Metadata-only receipt for one evidence assertion. Raw source payloads are
+/// never embedded; use stable opaque references instead.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EvidenceAssertionReceipt {
+    pub assertion_id: String,
+    pub asserted_origin_id: String,
+    pub evidence_ref: String,
+    pub lineage_proof_ref: Option<String>,
+    pub verification_status: AssertionVerificationStatus,
+    pub canonical_origin_id: Option<String>,
+    pub relation: Option<EvidenceRelation>,
+}
+
 /// How an authenticated source relates to the exact proposition under test.
 /// Only `Supports` contributes to the independent-support lower bound.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -178,6 +199,9 @@ pub struct IndependenceAssessment {
     /// Contextual material is recorded but is not counted as support.
     pub canonical_contextual_origin_ids: Vec<String>,
     pub canonical_unclear_origin_ids: Vec<String>,
+    /// One metadata-only receipt per unique assertion ID, including
+    /// unresolved/invalid assertions, for audit and selective revalidation.
+    pub evidence_assertions: Vec<EvidenceAssertionReceipt>,
     pub unverified_assertion_count: usize,
     pub invalid_assertion_count: usize,
     pub unclear_relation_assertion_count: usize,
@@ -285,6 +309,7 @@ pub fn assess_independence<V: OriginVerifier>(
     let mut mixed_origins = BTreeSet::new();
     let mut contextual_origins = BTreeSet::new();
     let mut unclear_origins = BTreeSet::new();
+    let mut evidence_assertions = Vec::new();
     let mut unverified_assertion_count = 0usize;
     let mut invalid_assertion_count = 0usize;
     let mut unclear_relation_assertion_count = 0usize;
@@ -328,6 +353,15 @@ pub fn assess_independence<V: OriginVerifier>(
                 if !all_canonical_origins.insert(canonical_origin_id.clone()) {
                     duplicate_assertion_count += 1;
                 }
+                evidence_assertions.push(EvidenceAssertionReceipt {
+                    assertion_id: assertion.assertion_id.clone(),
+                    asserted_origin_id: assertion.asserted_origin_id.clone(),
+                    evidence_ref: assertion.evidence_ref.clone(),
+                    lineage_proof_ref: assertion.lineage_proof_ref.clone(),
+                    verification_status: AssertionVerificationStatus::Verified,
+                    canonical_origin_id: Some(canonical_origin_id.clone()),
+                    relation: Some(relation),
+                });
                 match relation {
                     EvidenceRelation::Supports => { supporting_origins.insert(canonical_origin_id); }
                     EvidenceRelation::Refutes => { refuting_origins.insert(canonical_origin_id); }
@@ -341,13 +375,32 @@ pub fn assess_independence<V: OriginVerifier>(
             }
             OriginVerification::Unverified => {
                 unverified_assertion_count += 1;
+                evidence_assertions.push(EvidenceAssertionReceipt {
+                    assertion_id: assertion.assertion_id.clone(),
+                    asserted_origin_id: assertion.asserted_origin_id.clone(),
+                    evidence_ref: assertion.evidence_ref.clone(),
+                    lineage_proof_ref: assertion.lineage_proof_ref.clone(),
+                    verification_status: AssertionVerificationStatus::Unverified,
+                    canonical_origin_id: None,
+                    relation: None,
+                });
             }
             OriginVerification::Invalid => {
                 invalid_assertion_count += 1;
+                evidence_assertions.push(EvidenceAssertionReceipt {
+                    assertion_id: assertion.assertion_id.clone(),
+                    asserted_origin_id: assertion.asserted_origin_id.clone(),
+                    evidence_ref: assertion.evidence_ref.clone(),
+                    lineage_proof_ref: assertion.lineage_proof_ref.clone(),
+                    verification_status: AssertionVerificationStatus::Invalid,
+                    canonical_origin_id: None,
+                    relation: None,
+                });
             }
         }
     }
 
+    evidence_assertions.sort_by(|a, b| a.assertion_id.cmp(&b.assertion_id));
     let lower_bound = supporting_origins.len();
 
     if let Some(upper) = upper_bound {
@@ -379,6 +432,7 @@ pub fn assess_independence<V: OriginVerifier>(
         canonical_mixed_origin_ids: mixed_origins.into_iter().collect(),
         canonical_contextual_origin_ids: contextual_origins.into_iter().collect(),
         canonical_unclear_origin_ids: unclear_origins.into_iter().collect(),
+        evidence_assertions,
         unverified_assertion_count,
         invalid_assertion_count,
         unclear_relation_assertion_count,
@@ -411,6 +465,7 @@ pub struct EvidenceIndependenceProfile {
     pub canonical_mixed_origin_ids: Vec<String>,
     pub canonical_contextual_origin_ids: Vec<String>,
     pub canonical_unclear_origin_ids: Vec<String>,
+    pub evidence_assertions: Vec<EvidenceAssertionReceipt>,
     pub verifier_profile_ref: Option<String>,
     pub policy_profile_ref: Option<String>,
     pub unverified_assertion_count: u32,
@@ -545,6 +600,7 @@ impl EvidenceIndependenceProfile {
             canonical_mixed_origin_ids: assessment.canonical_mixed_origin_ids.clone(),
             canonical_contextual_origin_ids: assessment.canonical_contextual_origin_ids.clone(),
             canonical_unclear_origin_ids: assessment.canonical_unclear_origin_ids.clone(),
+            evidence_assertions: assessment.evidence_assertions.clone(),
             verifier_profile_ref,
             policy_profile_ref,
             unverified_assertion_count: to_u32(
@@ -712,6 +768,36 @@ mod tests {
 
 
 
+
+    #[test]
+    fn evidence_assertion_receipts_preserve_refs_and_verification_status() {
+        let data = input(
+            vec![
+                assertion("support", "origin-a"),
+                assertion("counter", "origin-b"),
+                assertion("unknown", "origin-c"),
+                assertion("invalid", "origin-d"),
+            ],
+            1,
+        );
+        let verifier = MockVerifier::default()
+            .with("support", verified("canonical-a"))
+            .with("counter", verified_relation("canonical-b", EvidenceRelation::Refutes))
+            .with("unknown", OriginVerification::Unverified)
+            .with("invalid", OriginVerification::Invalid);
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.evidence_assertions.len(), 4);
+        let receipts: BTreeMap<_, _> = result.evidence_assertions.iter()
+            .map(|receipt| (receipt.assertion_id.as_str(), receipt))
+            .collect();
+        assert_eq!(receipts["support"].evidence_ref, "sha256:support");
+        assert_eq!(receipts["support"].canonical_origin_id.as_deref(), Some("canonical-a"));
+        assert_eq!(receipts["support"].relation, Some(EvidenceRelation::Supports));
+        assert_eq!(receipts["counter"].relation, Some(EvidenceRelation::Refutes));
+        assert_eq!(receipts["unknown"].verification_status, AssertionVerificationStatus::Unverified);
+        assert_eq!(receipts["invalid"].verification_status, AssertionVerificationStatus::Invalid);
+    }
+
     #[test]
     fn assessment_exports_symthaea_v1_wire_field_names_and_counterevidence() {
         let data = input(
@@ -735,6 +821,7 @@ mod tests {
         assert_eq!(wire["verified_independent_origins_lower_bound"], 2);
         assert_eq!(wire["canonical_supporting_origin_ids"].as_array().unwrap().len(), 2);
         assert_eq!(wire["canonical_refuting_origin_ids"][0], "root-c");
+        assert_eq!(wire["evidence_assertions"].as_array().unwrap().len(), 3);
         assert!(wire.get("supporting_origin_ids").is_none());
         assert_eq!(wire["verifier_profile_ref"], "mycelix-origin-verifier:v1");
     }
