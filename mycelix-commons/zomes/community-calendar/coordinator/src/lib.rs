@@ -153,10 +153,22 @@ pub fn get_events_by_category(category: String) -> ExternResult<Vec<Record>> {
     records_from_links(links)
 }
 
-/// Get upcoming events (most recent first, up to `limit`).
+/// Return future events in chronological order (soonest first).
 ///
-/// NOTE: Returns all events and truncates to `limit`. For production
-/// use, a time-bucketed index would be more efficient.
+/// This query scans the all-events index and filters against the conductor's
+/// current time. It is correct for the current index size, but a time-bucketed
+/// index should replace the full scan before large-scale deployment.
+fn is_upcoming_event(start_time: Timestamp, now: Timestamp) -> bool {
+    start_time >= now
+}
+
+fn compare_event_start_times(
+    a: &Timestamp,
+    b: &Timestamp,
+) -> std::cmp::Ordering {
+    a.cmp(b)
+}
+
 #[hdk_extern]
 pub fn get_upcoming_events(limit: u32) -> ExternResult<Vec<Record>> {
     mycelix_zome_helpers::require_civic(
@@ -164,32 +176,37 @@ pub fn get_upcoming_events(limit: u32) -> ExternResult<Vec<Record>> {
         &civic_requirement_basic(),
         "get_upcoming_events",
     )?;
+    let now = sys_time()?;
     let anchor = anchor_hash("all_events")?;
     let links = get_links(
         LinkQuery::try_new(anchor, LinkTypes::AllEvents)?,
         GetStrategy::default(),
     )?;
-    let mut records = records_from_links(links)?;
-    // Sort by start_time descending (newest first)
-    records.sort_by(|a, b| {
-        let ts_a = a
-            .entry()
-            .to_app_option::<CalendarEvent>()
-            .ok()
-            .flatten()
-            .map(|e| e.start_time)
-            .unwrap_or(Timestamp::from_micros(0));
-        let ts_b = b
-            .entry()
-            .to_app_option::<CalendarEvent>()
-            .ok()
-            .flatten()
-            .map(|e| e.start_time)
-            .unwrap_or(Timestamp::from_micros(0));
-        ts_b.cmp(&ts_a)
-    });
-    records.truncate(limit as usize);
-    Ok(records)
+
+    let records = records_from_links(links)?;
+    let mut upcoming: Vec<(Timestamp, Record)> = records
+        .into_iter()
+        .filter_map(|record| {
+            let event = record
+                .entry()
+                .to_app_option::<CalendarEvent>()
+                .ok()
+                .flatten()?;
+            let start_time = event.start_time;
+            if is_upcoming_event(start_time, now) {
+                Some((start_time, record))
+            } else {
+                None
+            }
+        })
+        .collect();
+
+    upcoming.sort_by(|(a, _), (b, _)| compare_event_start_times(a, b));
+    Ok(upcoming
+        .into_iter()
+        .take(limit as usize)
+        .map(|(_, record)| record)
+        .collect())
 }
 
 // ============================================================================
@@ -375,6 +392,36 @@ mod tests {
         assert_eq!(date.len(), 10);
         assert_eq!(&date[4..5], "-");
         assert_eq!(&date[7..8], "-");
+    }
+
+    #[test]
+    fn upcoming_event_includes_start_exactly_at_now() {
+        let now = Timestamp::from_micros(10_000_000);
+        assert!(is_upcoming_event(now.clone(), now));
+    }
+
+    #[test]
+    fn upcoming_event_excludes_past_events() {
+        let now = Timestamp::from_micros(10_000_000);
+        let past = Timestamp::from_micros(9_999_999);
+        assert!(!is_upcoming_event(past, now));
+    }
+
+    #[test]
+    fn upcoming_event_includes_future_events() {
+        let now = Timestamp::from_micros(10_000_000);
+        let future = Timestamp::from_micros(10_000_001);
+        assert!(is_upcoming_event(future, now));
+    }
+
+    #[test]
+    fn upcoming_events_sort_soonest_first() {
+        let earliest = Timestamp::from_micros(20);
+        let middle = Timestamp::from_micros(30);
+        let latest = Timestamp::from_micros(40);
+        let mut starts = vec![latest.clone(), earliest.clone(), middle.clone()];
+        starts.sort_by(compare_event_start_times);
+        assert_eq!(starts, vec![earliest, middle, latest]);
     }
 
     #[test]
