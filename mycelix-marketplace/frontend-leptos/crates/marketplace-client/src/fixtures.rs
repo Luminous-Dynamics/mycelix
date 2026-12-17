@@ -566,6 +566,11 @@ impl FixtureTransport {
                 )
             })?;
         if let Some(result) = state.disputes[dispute_index].result.clone() {
+            drop(state);
+            // Match the coordinator's retry behavior: a durable result can exist
+            // even when the prior reputation projection failed. Projection is
+            // idempotent by its result-derived event keys.
+            self.project_arbitration_events(result.result_hash.clone())?;
             return Ok(result);
         }
         let current = state.disputes[dispute_index].current.clone();
@@ -645,6 +650,10 @@ impl FixtureTransport {
             dispute: resolved,
         };
         revision.result = Some(result.clone());
+        drop(state);
+        // The live arbitration coordinator projects winner/loser reputation
+        // evidence as part of finalization. Keep fixture semantics aligned.
+        self.project_arbitration_events(result.result_hash.clone())?;
         Ok(result)
     }
 
