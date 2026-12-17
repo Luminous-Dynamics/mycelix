@@ -745,8 +745,10 @@ fn select_current_listing_revision(
             }
             if current.listing_hash != *requested_hash {
                 return Err(
-                    "Listing revision is stale; refresh the listing before creating a transaction"
-                        .into(),
+                    format!(
+                        "Listing revision is stale for root {}; refresh the listing before creating a transaction",
+                        resolution.root_listing_hash
+                    ),
                 );
             }
             Ok(current)
