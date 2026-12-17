@@ -139,6 +139,23 @@ Every run should publish:
 - known exclusions;
 - whether the result is synthetic, historical, simulated or physical.
 
+## 10. Current reference implementation status (2026-12-17)
+
+The Rust module now contains 20 authored unit tests, including a discrete-tick oracle comparison over:
+- 81 capacity profiles (four time ticks, each with capacity 0, 1, or 2);
+- all 1,024 subsets of the ten possible non-empty reservation intervals;
+- 82,944 total small-domain combinations.
+
+Additional metamorphic tests cover:
+- equal-capacity segment splitting;
+- splitting one reservation into adjacent intervals;
+- reservation input-order invariance;
+- zero-capacity shutdown windows.
+
+The event-sweep output coalesces adjacent conflict intervals when load, capacity and overage are identical, so harmless event/segment splitting does not change the normalized result.
+
+**Status:** test code is authored but has not yet run under the repository's pinned Rust toolchain. Do not report oracle agreement or test passage until CI or an exact local toolchain produces a receipt for the relevant commit. The CI path-filter issue is tracked separately; PR #7005 proposes a dedicated manufacturing-common test job and D6S workflow isolation.
+
 ## 9. Promotion gates
 
 - **Gate A — Correctness:** 100% match to the independent oracle on exhaustive bounded cases and frozen property corpus.
