@@ -74,7 +74,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -178,7 +177,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -281,7 +279,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -385,7 +382,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -489,7 +485,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "revoked"
       },
       "duplicate_grants": [],
@@ -593,7 +588,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -697,7 +691,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -801,7 +794,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -905,7 +897,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1057,7 +1048,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1178,7 +1168,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1299,7 +1288,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1403,7 +1391,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1507,7 +1494,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1611,7 +1597,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -1714,7 +1699,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [
@@ -1761,7 +1745,6 @@
           },
           "signature_status": "verified",
           "sequence": 1,
-          "actor_key_status": "active",
           "issuer_key_status": "active"
         }
       ],
@@ -1865,7 +1848,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2014,7 +1996,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2164,7 +2145,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2314,7 +2294,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2464,7 +2443,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2569,7 +2547,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2674,7 +2651,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -2779,7 +2755,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "unknown"
       },
       "duplicate_grants": [],
@@ -2884,7 +2859,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
@@ -3006,7 +2980,6 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "actor_key_status": "active",
         "issuer_key_status": "active"
       },
       "duplicate_grants": [],
