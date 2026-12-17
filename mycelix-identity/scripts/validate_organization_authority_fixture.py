@@ -87,7 +87,7 @@ def main() -> None:
         if case["replay"]["payload_digest"] != case["request"]["payload_digest"]:
             fail(f"{case['case_id']}: replay envelope digest must match request")
         for receipt in case["replay"]["prior_receipts"]:
-            if case["case_id"] not in ("OA-25", "OA-26"):
+            if case["case_id"] not in ("OA-25", "OA-26", "OA-29"):
                 if receipt["actor_key_id"] != case["request"]["actor_key_id"]:
                     fail(f"{case['case_id']}: prior receipt actor key must match request")
                 if receipt["scope"] != case["request"]["scope"]:
@@ -173,6 +173,12 @@ def main() -> None:
         fail("OA-27 must use a grant signature signer outside the authorized issuer key")
     if by_id["OA-28"]["delegation"]["signature_signer_key_id"] == by_id["OA-28"]["delegation"]["delegator_key_id"]:
         fail("OA-28 must use a delegation signature signer outside the delegator key")
+    if len(by_id["OA-29"]["replay"]["prior_receipts"]) != 2:
+        fail("OA-29 must contain two prior receipts")
+    if by_id["OA-29"]["replay"]["prior_receipts"][0]["idempotency_key"] != by_id["OA-29"]["replay"]["prior_receipts"][1]["idempotency_key"]:
+        fail("OA-29 receipts must collide on the idempotency key")
+    if by_id["OA-29"]["replay"]["prior_receipts"][0]["scope"] == by_id["OA-29"]["replay"]["prior_receipts"][1]["scope"]:
+        fail("OA-29 receipts must differ in effective scope")
 
     print(f"PASS: Draft 2020-12 schema + {len(cases)} synthetic authority cases")
 
