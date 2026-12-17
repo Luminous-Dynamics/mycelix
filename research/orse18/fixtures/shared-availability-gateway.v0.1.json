@@ -24,6 +24,10 @@
     {
       "node_id": "shared-gateway",
       "kind": "gateway"
+    },
+    {
+      "node_id": "shared-protocol",
+      "kind": "configuration"
     }
   ],
   "edges": [
@@ -101,6 +105,42 @@
         "evidence_ref": "urn:example:b-gateway",
         "issuer_ref": "urn:example:issuer-b",
         "signature_ref": "urn:example:sig-b2",
+        "verification_status": "verified",
+        "uncertainty": "resolved",
+        "validity": {
+          "valid_from": null,
+          "valid_until": null
+        }
+      }
+    },
+    {
+      "edge_id": "a-independent-protocol",
+      "from_node_id": "origin-a",
+      "to_node_id": "shared-protocol",
+      "relation": "independently_replicated_under",
+      "failure_modes": [],
+      "attestation": {
+        "evidence_ref": "urn:example:a-independent-protocol",
+        "issuer_ref": "urn:example:issuer-a",
+        "signature_ref": "urn:example:sig-a3",
+        "verification_status": "verified",
+        "uncertainty": "resolved",
+        "validity": {
+          "valid_from": null,
+          "valid_until": null
+        }
+      }
+    },
+    {
+      "edge_id": "b-independent-protocol",
+      "from_node_id": "origin-b",
+      "to_node_id": "shared-protocol",
+      "relation": "independently_replicated_under",
+      "failure_modes": [],
+      "attestation": {
+        "evidence_ref": "urn:example:b-independent-protocol",
+        "issuer_ref": "urn:example:issuer-b",
+        "signature_ref": "urn:example:sig-b3",
         "verification_status": "verified",
         "uncertainty": "resolved",
         "validity": {
