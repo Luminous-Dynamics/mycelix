@@ -301,12 +301,16 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
 
     // A receipt replay is checked before current grants: revocation prevents
     // new mutations but does not make a prior accepted receipt non-idempotent.
-    if let Some(receipt) = case
+    let matching_receipts: Vec<_> = case
         .replay
         .prior_receipts
         .iter()
-        .find(|receipt| receipt.idempotency_key == request.idempotency_key)
-    {
+        .filter(|receipt| receipt.idempotency_key == request.idempotency_key)
+        .collect();
+    if matching_receipts.len() > 1 {
+        return decision(Disposition::ReplayConflict);
+    }
+    if let Some(receipt) = matching_receipts.first() {
         if receipt.sequence <= case.replay.last_accepted_sequence
             && receipt.payload_digest == request.payload_digest
             && receipt.organization_id == request.organization_id
@@ -641,7 +645,7 @@ mod tests {
         assert_eq!(fixture.schema_version, "1.0.0");
         assert_eq!(fixture.fixture_id, "organization-authority-grants-v1");
         assert_eq!(fixture.evidence_class, "SYNTHETIC_TEST_ONLY");
-        assert_eq!(fixture.cases.len(), 28);
+        assert_eq!(fixture.cases.len(), 29);
         for item in &fixture.cases {
             assert_eq!(
                 evaluate_case(item).disposition,
@@ -784,6 +788,15 @@ mod tests {
         assert_eq!(
             evaluate_case(find_case(&fixture, "OA-28")).disposition,
             Disposition::InvalidDelegation
+        );
+    }
+
+    #[test]
+    fn duplicate_idempotency_receipts_are_a_replay_conflict() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-29")).disposition,
+            Disposition::ReplayConflict
         );
     }
 
