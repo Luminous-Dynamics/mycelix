@@ -246,6 +246,9 @@ pub struct TypedDependencyPolicy {
     pub required_failure_modes: BTreeSet<FailureMode>,
     pub minimum_independent_origins: usize,
     pub evaluation_time: u64,
+    /// Authenticated, time-valid attestation over the exact serialized policy
+    /// (claim class, required dimensions, threshold and evaluation instant).
+    pub policy_attestation: DependencyAttestation,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -347,6 +350,8 @@ pub enum TypedDependencyError {
     InvalidBaseProfile,
     #[error("policy and graph evaluation instants differ")]
     EvaluationTimeMismatch,
+    #[error("claim-specific dependency policy is not authenticated and time-valid")]
+    UnverifiedPolicy,
     #[error("verified independent-set lower bound exceeds authenticated upper bound")]
     UpperBoundBelowLowerBound,
 }
@@ -584,6 +589,12 @@ pub fn assess_typed_dependencies(
     }
     if graph.evaluated_at != policy.evaluation_time {
         return Err(TypedDependencyError::EvaluationTimeMismatch);
+    }
+    if !policy
+        .policy_attestation
+        .is_usable_at(policy.evaluation_time)
+    {
+        return Err(TypedDependencyError::UnverifiedPolicy);
     }
 
     let node_map = validate_nodes(&graph.nodes)?;
@@ -1330,6 +1341,7 @@ mod tests {
             required_failure_modes: modes.iter().copied().collect(),
             minimum_independent_origins: minimum,
             evaluation_time: 100,
+            policy_attestation: verified_attestation("claim-policy"),
         }
     }
 
@@ -1558,6 +1570,17 @@ mod tests {
                 &policy(&[FailureMode::MeasurementValue], 1),
             ),
             Err(TypedDependencyError::VerifiedAttestationMissingReferences)
+        );
+    }
+
+    #[test]
+    fn unverified_claim_policy_is_rejected() {
+        let graph = graph(&["a"], Vec::new());
+        let mut policy = policy(&[FailureMode::MeasurementValue], 1);
+        policy.policy_attestation.verification_status = DependencyVerificationStatus::Unverified;
+        assert_eq!(
+            assess_typed_dependencies(&base_profile(&["a"]), &graph, &policy),
+            Err(TypedDependencyError::UnverifiedPolicy)
         );
     }
 
