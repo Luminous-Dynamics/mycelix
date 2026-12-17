@@ -205,7 +205,7 @@ Do not benchmark only signature verification throughput. Measure authorization c
 
 ## 9. Reference evaluator and verification
 
-A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 26-case fixture is included in its unit tests. A dedicated GitHub Actions workflow also runs Draft 2020-12 schema validation and frozen tests. These tests have been authored but not executed in this environment.
+A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 26-case fixture is included in its unit tests. A separate standard-library-only Python oracle independently reimplements the decision relation and cross-checks all 26 expected dispositions plus eight metamorphic controls; it does not import the Rust evaluator and uses the fixture's expected field only for comparison after computing each decision. The dedicated GitHub Actions workflow runs Draft 2020-12 schema validation, the Python differential oracle, Rust formatting and frozen Rust tests. The new Python oracle has not yet been run on the GitHub runner at the time of this update.
 
 ## 10. Claim ceiling
 
