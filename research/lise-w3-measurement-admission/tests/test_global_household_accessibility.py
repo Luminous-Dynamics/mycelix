@@ -9,9 +9,23 @@ ROUND = "DEMO-ROUND-A"
 CUTOFF = "2026-12-17T00:00:00Z"
 DESIGN_BINDING = {"profile_id": "DESIGN-v1", "profile_sha256": "a" * 64}
 SOURCE_BINDING = {"profile_id": "SOURCE-v1", "profile_sha256": "b" * 64}
-FLOW = {
-    "11": "SKIP_W3_W4_ON_PREMISES",
-    "12": "SKIP_W3_W4_ON_PREMISES",
+FLOW_W1 = {
+    "11": "SKIP_W3_W4_TO_W5", "12": "SKIP_W3_W4_TO_W5",
+    "13": "ASK_W4_ONLY", "14": "ASK_W4_ONLY",
+    "21": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+    "31": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+    "32": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+    "41": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+    "42": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+    "51": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+    "61": "ASK_W4_ONLY", "62": "ASK_W4_ONLY",
+    "72": "ASK_W4_ONLY",
+    "81": "ROUTE_TO_W2_SECONDARY_SOURCE", "82": "ROUTE_TO_W2_SECONDARY_SOURCE",
+    "91": "ASK_W4_ONLY",
+    "96": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+}
+FLOW_W2 = {
+    "11": "SKIP_W3_W4_TO_W5", "12": "SKIP_W3_W4_TO_W5",
     "13": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
     "14": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
     "21": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
@@ -20,29 +34,27 @@ FLOW = {
     "41": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
     "42": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
     "51": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
+    "61": "ASK_W4_ONLY", "62": "ASK_W4_ONLY",
+    "72": "ASK_W4_ONLY", "81": "SKIP_W3_W4_TO_W5",
+    "82": "SKIP_W3_W4_TO_W5", "91": "ASK_W4_ONLY",
     "96": "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
-    "61": "ASK_W4_ONLY",
-    "62": "ASK_W4_ONLY",
-    "72": "ASK_W4_ONLY",
-    "91": "ASK_W4_ONLY",
-    "81": "SKIP_W3_W4_TO_W5",
-    "82": "SKIP_W3_W4_TO_W5",
 }
 SKIP_BINDING = {
     "profile_id": "JMP-W3-W4-MAP-v1",
     "profile_sha256": "c" * 64,
     "w4_max_minutes": 999,
-    "source_code_paths": [
-        {"code": code, "flow": flow} for code, flow in FLOW.items()
-    ],
+    "source_code_paths": (
+        [{"source_question": "W1", "code": code, "flow": flow} for code, flow in FLOW_W1.items()]
+        + [{"source_question": "W2", "code": code, "flow": flow} for code, flow in FLOW_W2.items()]
+    ),
 }
 
 
 def household(household_id, code="14", source="IMPROVED", weight=1, size=1,
-              population_weight=None):
+              population_weight=None, question="W2"):
     row = {
         "household_id": household_id,
-        "availability_source_question": "W1",
+        "availability_source_question": question,
         "availability_source_code": code,
         "source_classification": source,
         "household_weight": weight,
