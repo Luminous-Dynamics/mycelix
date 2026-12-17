@@ -5,6 +5,7 @@ are not legal compliance certification, instrument validation, or W3 admission.
 """
 from __future__ import annotations
 from datetime import datetime, timezone
+import math
 from typing import Any, Iterable
 
 
@@ -94,6 +95,14 @@ def evaluate_elapsed_target(*, metric_id: str, expected_incident_ids: Iterable[s
     """Evaluate an elapsed-time cohort target with conservative denominator bounds."""
     ids = list(expected_incident_ids)
     result = _base(metric_id, ids, roster_complete)
+    if (not math.isfinite(maximum_hours) or maximum_hours <= 0
+            or not math.isfinite(minimum_on_time_fraction)
+            or not 0.0 <= minimum_on_time_fraction <= 1.0):
+        result["notes"].append("invalid elapsed-time target parameters")
+        return result
+    if any(not isinstance(item, str) or not item for item in ids):
+        result["notes"].append("expected incident IDs must be non-empty strings")
+        return result
     try:
         cutoff = _dt(observation_cutoff)
     except Exception:
@@ -122,10 +131,14 @@ def evaluate_elapsed_target(*, metric_id: str, expected_incident_ids: Iterable[s
         except Exception:
             unknown += 1
             continue
+        if start > cutoff:
+            unknown += 1
+            result["notes"].append(f"incident {incident_id} starts after the evaluation cutoff")
+            continue
         completion_raw = item.get(completion_field)
         if completion_raw in (None, ""):
-            elapsed = (cutoff - start).total_seconds() / 3600
-            if elapsed >= maximum_hours:
+            elapsed_at_cutoff = (cutoff - start).total_seconds() / 3600
+            if elapsed_at_cutoff >= maximum_hours:
                 failure += 1
             else:
                 pending += 1
@@ -138,6 +151,15 @@ def evaluate_elapsed_target(*, metric_id: str, expected_incident_ids: Iterable[s
             continue
         if elapsed < 0:
             unknown += 1
+        elif completion > cutoff:
+            # The later completion is outside the evaluation's knowledge cut.
+            # Do not let future information leak into a historical score.
+            elapsed_at_cutoff = (cutoff - start).total_seconds() / 3600
+            if elapsed_at_cutoff >= maximum_hours:
+                failure += 1
+            else:
+                pending += 1
+            result["notes"].append(f"incident {incident_id} completion occurs after the evaluation cutoff")
         elif elapsed <= maximum_hours:
             success += 1
         else:
