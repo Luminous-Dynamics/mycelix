@@ -83,3 +83,5 @@ Include positive controls, hard negatives, stale/unknown cases, an allow-all bas
 ## Claim ceiling
 
 The local oracle pass proves only that the deterministic evaluator responds as expected to its supplied synthetic evidence. It does not prove cryptographic authenticity, Holochain DHT freshness, source completeness, field competence, clinical suitability, production enforcement, legal compliance or absence of alternate effect paths.
+
+The status-list publisher must also implement the W3C generation profile: random index assignment; default 131,072-entry minimum unless an ecosystem profile sets a different bound; at least 16 KB uncompressed bitstring; GZIP + Multibase base64url encoding without padding; and the specified bit ordering. Privacy matters: prefer holder-stapled status or cacheable privacy-preserving retrieval (e.g. OHTTP / a CDN not operated by the issuer) over per-credential issuer lookup. A verifier may still reject an older stapled list and retrieve a fresher list. v0.1 does not implement these wire-level operations.
