@@ -126,3 +126,15 @@ assert len(survey_design_example["stages"]) >= 1
 assert survey_design_example.get("taylor_options") is None
 assert survey_design_example.get("replicate_weight_spec") is None
 print("COMPLEX_SURVEY_DESIGN_PROFILE_SCHEMA_PASS")
+
+survey_design_digest = sha256_bytes(root / "global/examples/complex_survey_design_profile_example_v0.1.json")
+expected_design = {
+    "profile_id": survey_design_example["profile_id"],
+    "profile_sha256": survey_design_digest,
+}
+assert w5_example["survey_design_binding"] == expected_design
+assert expanded_example["survey_design_binding"] == expected_design
+assert w5_example["survey_round_id"] == survey_design_example["survey_round_id"]
+assert expanded_example["survey_round_id"] == survey_design_example["survey_round_id"]
+print("W5_AND_EXPANDED_EXACT_SURVEY_DESIGN_BINDING_PASS")
+
