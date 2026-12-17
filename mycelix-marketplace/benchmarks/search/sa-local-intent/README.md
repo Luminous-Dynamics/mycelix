@@ -7,7 +7,10 @@
 
 - `queries-en-ZA-v0.1.jsonl`: 48 synthetic buyer/provider need descriptions.
 - `qrels-template.csv`: adjudication schema for query-candidate judgments.
-- `validate_seed_corpus.py`: structural checks only.
+- `validate_seed_corpus.py`: structural checks for synthetic seed records.
+- `evaluate_sa_local.py`: generic evaluator for a frozen human-judged corpus and ranked result run.
+- `test_evaluate_sa_local.py`: evaluator contract/negative-control tests.
+- `toy-qrels-smoke.csv` / `toy-run-smoke.csv`: synthetic fixtures that exercise safety and unjudged-result accounting only.
 
 ## Task coverage
 
@@ -17,7 +20,7 @@ The seeds intentionally include South African context such as Rand-denominated b
 
 ## Important limitations
 
-- These are synthetic test prompts, not user logs and not human relevance judgments.
+- These are synthetic test prompts, not user logs and not human relevance judgments. The toy qrels/run fixture is also synthetic and cannot support a search-quality claim.
 - No products, offers, sellers, prices, availability, credentials or material claims are attached.
 - Expected relations are annotation hypotheses, not ground truth.
 - There are no Afrikaans, isiZulu, isiXhosa, Sesotho, Setswana or code-switched translations yet. Do not auto-translate and label them as native queries. Engage native speakers, preserve their wording and obtain consent.
@@ -42,4 +45,10 @@ Use these 48 prompts as seed coverage only. Build a minimum 300–500-query huma
 
 ```bash
 python3 validate_seed_corpus.py queries-en-ZA-v0.1.jsonl
+python3 -m unittest -v test_evaluate_sa_local.py
+python3 evaluate_sa_local.py \\
+  --queries queries-en-ZA-v0.1.jsonl \\
+  --qrels toy-qrels-smoke.csv \\
+  --run toy-run-smoke.csv \\
+  --k 3 --recall-k 5
 ```
