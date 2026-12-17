@@ -71,8 +71,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -172,8 +171,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -272,8 +270,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -373,8 +370,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -474,8 +470,7 @@
         },
         "key_status": "revoked",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -575,8 +570,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -676,8 +670,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -777,8 +770,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -878,8 +870,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": {
@@ -1027,8 +1018,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1137,8 +1127,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1247,8 +1236,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1348,8 +1336,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1449,8 +1436,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1550,8 +1536,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1650,8 +1635,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [
         {
@@ -1694,8 +1678,7 @@
           },
           "key_status": "active",
           "signature_status": "verified",
-          "sequence": 1,
-          "actor_key_status": "active"
+          "sequence": 1
         }
       ],
       "delegation": null,
@@ -1795,8 +1778,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": {
@@ -1941,8 +1923,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": {
@@ -2088,8 +2069,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": {
@@ -2235,8 +2215,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": {
@@ -2382,8 +2361,7 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1,
-        "actor_key_status": "active"
+        "sequence": 1
       },
       "duplicate_grants": [],
       "delegation": null,
