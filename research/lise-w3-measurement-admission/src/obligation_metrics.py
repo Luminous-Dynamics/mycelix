@@ -81,10 +81,13 @@ def evaluate_minimum_threshold(
 
     by_id: dict[str, dict[str, Any]] = {}
     duplicate_ids: set[str] = set()
-    for record in records:
+    for index, record in enumerate(records):
+        if not isinstance(record, dict):
+            result["invalid_record_ids"].append(f"record_index:{index}:not_object")
+            continue
         subject = record.get("subject_id")
         if not isinstance(subject, str) or not subject:
-            result["invalid_record_ids"].append(str(subject))
+            result["invalid_record_ids"].append(f"record_index:{index}:missing_subject_id")
             continue
         if subject in by_id:
             duplicate_ids.add(subject)
@@ -125,8 +128,10 @@ def evaluate_minimum_threshold(
         result["notes"].append("expected roster contains duplicate IDs")
     if result["unexpected_record_ids"]:
         result["notes"].append("unexpected records are excluded from the declared denominator")
-    if invalid:
+    if invalid or result["invalid_record_ids"]:
         result["disposition"] = "BLOCKED"
+        if result["invalid_record_ids"]:
+            result["input_errors"].append("one or more measurement records cannot be joined to an expected subject ID")
     elif (not roster_complete or result["expected_roster_has_duplicate_ids"]
           or result["duplicate_record_ids"] or result["unexpected_record_ids"]):
         result["disposition"] = "INDETERMINATE"
@@ -182,10 +187,13 @@ def evaluate_elapsed_target(
 
     by_id: dict[str, dict[str, Any]] = {}
     duplicate_ids: set[str] = set()
-    for item in incidents:
+    for index, item in enumerate(incidents):
+        if not isinstance(item, dict):
+            result["invalid_record_ids"].append(f"record_index:{index}:not_object")
+            continue
         incident_id = item.get("incident_id")
         if not isinstance(incident_id, str) or not incident_id:
-            result["invalid_record_ids"].append(str(incident_id))
+            result["invalid_record_ids"].append(f"record_index:{index}:missing_incident_id")
             continue
         if incident_id in by_id:
             duplicate_ids.add(incident_id)
@@ -268,7 +276,11 @@ def evaluate_elapsed_target(
         "minimum_required_fraction": minimum_on_time_fraction,
         "maximum_elapsed_hours": maximum_hours,
     })
-    if result["expected_roster_has_duplicate_ids"] or not roster_complete or result["duplicate_record_ids"] or result["unexpected_record_ids"]:
+    result["invalid_record_ids"] = sorted(set(result["invalid_record_ids"]))
+    if result["invalid_record_ids"]:
+        result["disposition"] = "BLOCKED"
+        result["input_errors"].append("one or more incident records cannot be joined to an expected incident ID")
+    elif result["expected_roster_has_duplicate_ids"] or not roster_complete or result["duplicate_record_ids"] or result["unexpected_record_ids"]:
         result["disposition"] = "INDETERMINATE"
     elif lower is not None and lower >= minimum_on_time_fraction:
         result["disposition"] = "PASS_LOWER_BOUND"
