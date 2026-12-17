@@ -35,7 +35,8 @@ This is useful for a first listing vertical slice. It is not yet a normalized pr
 | Valid time and recorded/known time | Late or revoked evidence can alter historical interpretation | Do not render an unversioned claim as timeless |
 | Offer revision and terms revision | Price, delivery and terms can change independently of product identity | Bind any future action to exact offer revision/terms digest |
 | Locality-scoped availability | A quantity in a listing is not a current stock observation for a specific delivery zone | Label quantity as seller-reported; never call it reserved or confirmed stock |
-| Image rights / media metadata | IPFS CID alone does not express copyright, consent, derivative rights or alt text | Treat media rights and accessible presentation as separate metadata |
+| Image rights / media metadata | IPFS CID alone does not express copyright, consent, derivative rights or alt text | Render only safe CID path segments through fixed gateways; label gateway failure; treat rights/alt metadata as separate claims |
+| Trust/reputation evidence | Legacy Svelte browse code assigns placeholder seller trust scores (85/80) and uses them for sorting/badges | Do not port these placeholders into canonical Leptos; show actual sourced claim/proof state or explicitly unknown |
 | Product type / attributes | Broad categories like Home & Garden are insufficient for furniture/geometry filtering | Keep item identity review-required; don't claim dimensions or compatibility |
 | Delivery/fulfilment commitment | Locality, route, lead time and fulfilment terms aren't represented | Don't claim local delivery or delivery dates based only on seller location |
 
@@ -64,7 +65,13 @@ Represents a predicate/value asserted about a product, variant, batch, offer or 
 ### Reservation / transaction
 A reservation is a capacity-affecting commitment bound to an exact Offer revision, seller authority, quantity, terms and idempotency intent. A purchase/transaction is a separate durable agreement. A pure reducer over an ordered event stream does not itself establish distributed admission or global exclusivity.
 
-## 4. Migration plan
+## 4. Media and legacy UX audit
+
+The old Svelte `PhotoGallery.svelte` constructs IPFS gateway URLs from listing CIDs and the browse page retries a second gateway. The canonical Leptos card previously showed `PROVENANCE / IMAGE PENDING` despite the DTO carrying `photos_ipfs_cids`; the current local discovery branch now displays the first path-safe CID lazily through two fixed gateways and falls back to an explicit unavailable state. The CID guard prevents a seller-provided value from adding path/query/fragment syntax; it is not a cryptographic CID parser. The legacy image alt text uses listing title as a temporary fallback; production media metadata should carry author-supplied alt text and rights/consent provenance.
+
+The legacy Svelte browse page assigns hard-coded placeholder seller trust scores (85 for live-loaded rows and 80 for mock rows). Its “Highest Trust Score” sort and trust badges are not evidence-backed. Do not port these into Leptos. A future reputation/proof surface should display source, claim scope, proof state, validity and dispute/revocation rather than one synthetic score.
+
+## 5. Migration plan
 
 1. Preserve existing Listing wire DTO and legacy endpoints for compatibility.
 2. Add new versioned read models and explicit entry types only after coordinator/integrity source review.
@@ -78,7 +85,7 @@ A reservation is a capacity-affecting commitment bound to an exact Offer revisio
 
 No synthetic DTO should be wired to a non-existent zome function. Every frontend field must map to a verified source field or be labelled as a proposed future contract.
 
-## 5. Benchmark consequences
+## 6. Benchmark consequences
 
 Measure independently:
 
@@ -92,7 +99,7 @@ Measure independently:
 
 For search, use WANDS, ESCI and MIPR as distinct external tasks, not interchangeable SOTA scores. MIPR is Chinese multimodal intent-to-product retrieval; WANDS is English home-furnishing relevance; ESCI supplies exact/substitute/complement/irrelevant distinctions. Build a separately judged South African multilingual/code-switching and service/repair/capability corpus.
 
-## 6. Exit criteria before production use
+## 7. Exit criteria before production use
 
 - Every data field is source-backed by an integrity/coordinator schema and validation rule.
 - Currency is explicit, not inferred.
