@@ -165,3 +165,10 @@ The conversion deliberately uses identical field names across repositories:
 - verifier/policy profile references and diagnostic counts.
 
 The converter rejects an empty claim digest, threshold mismatch, integer overflow, a lower-bound count inconsistent with the canonical-support list, and an upper-bound number/status mismatch. It copies the verifier-approved result; it does **not** authenticate the verifier's key, sign the profile, or replace the receiver's envelope verification. The receiving Symthaea adapter must authenticate the receipt and verifier/policy references before using the data.
+
+
+## Per-assertion audit receipts
+
+The exported assessment now retains one metadata-only `EvidenceAssertionReceipt` per unique assertion ID. Each receipt carries the assertion ID, asserted origin ID, opaque evidence reference, optional lineage-proof reference, verification status, canonical origin (when verified), and evidence relation (when verified). Invalid and unresolved assertions remain visible with no canonical origin/relation.
+
+The receipt never embeds raw private source payloads. This provides the references needed for provenance review and future selective revalidation without losing the distinction between unverified evidence and verified evidence. Symthaea's schema-v1 consumer validates that verified receipts have both origin and relation, that origins occur in the matching polarity set, that unverified/invalid receipts carry neither, and that per-status diagnostic counts reconcile.
