@@ -8,7 +8,7 @@
 - `queries-en-ZA-v0.1.jsonl`: 48 synthetic buyer/provider need descriptions.
 - `qrels-template.csv`: adjudication schema for query-candidate judgments.
 - `validate_seed_corpus.py`: structural checks for synthetic seed records.
-- `evaluate_sa_local.py`: generic evaluator for a frozen human-judged corpus and ranked result run.
+- `evaluate_sa_local.py`: generic evaluator for a frozen human-judged corpus and ranked result run. Hard eligibility is adjudicated against qrels; a system-reported `pass` cannot override human `fail`/`unknown`.
 - `test_evaluate_sa_local.py`: evaluator contract/negative-control tests.
 - `toy-qrels-smoke.csv` / `toy-run-smoke.csv`: synthetic fixtures that exercise safety and unjudged-result accounting only.
 
