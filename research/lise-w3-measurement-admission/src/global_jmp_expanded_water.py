@@ -140,40 +140,43 @@ def _normalise_skip_patterns(values: dict[str, Any]) -> None:
             raise ValueError("W2 cannot be joined without a packaged W1 main source")
         effective_source = None
 
-    if effective_source in W1_CODES and values["xw1_other_source_codes"] not in SPECIAL:
+    if main in W1_CODES and isinstance(values["xw1_other_source_codes"], list):
+        if main in values["xw1_other_source_codes"]:
+            raise ValueError("XW1 alternative sources must not duplicate the W1 main source")
+    if effective_source in W1_CODES and isinstance(values["xw1_other_source_codes"], list):
         if effective_source in values["xw1_other_source_codes"]:
-            raise ValueError("XW1 alternative sources must not duplicate the main/secondary source")
+            raise ValueError("XW1 alternative sources must not duplicate the W2/effective source")
 
     # JMP W3/W4 skip path. Missing source identity must not imply a structural skip.
     if effective_source in {"11", "12"}:
-        if values["w3_source_location"] not in SPECIAL:
+        if values["w3_source_location"] not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"}:
             raise ValueError("W3 is structurally skipped for on-premises piped sources")
-        if values["w4_collection_minutes"] not in SPECIAL and values["w4_collection_minutes"] != "NO_COLLECTION":
+        if values["w4_collection_minutes"] not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"} and values["w4_collection_minutes"] != "NO_COLLECTION":
             raise ValueError("W4 is structurally skipped for on-premises piped sources")
         values["w3_source_location"] = "NOT_APPLICABLE"
         values["w4_collection_minutes"] = "NOT_APPLICABLE"
     elif effective_source in {"13", "14", "61", "62", "72", "91"}:
-        if values["w3_source_location"] not in SPECIAL:
+        if values["w3_source_location"] not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"}:
             raise ValueError("W3 is structurally skipped for this source code")
         values["w3_source_location"] = "NOT_APPLICABLE"
     elif effective_source in W1_CODES:
         if values["w3_source_location"] in {"IN_DWELLING", "IN_YARD_OR_PLOT"}:
-            if values["w4_collection_minutes"] not in SPECIAL and values["w4_collection_minutes"] != "NO_COLLECTION":
+            if values["w4_collection_minutes"] not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"} and values["w4_collection_minutes"] != "NO_COLLECTION":
                 raise ValueError("W4 is skipped when source is in the dwelling or yard/plot")
             values["w4_collection_minutes"] = "NOT_APPLICABLE"
 
     if effective_source is None:
-        for field in ("w3_source_location", "w4_collection_minutes", "xw4_piped_network_type"):
+        for field in ("w3_source_location", "w4_collection_minutes", "xw4_piped_network_type", "xw7_piped_hours_category"):
             if values[field] not in SPECIAL and values[field] != "NO_COLLECTION":
                 raise ValueError(f"{field} cannot be scope-checked without a known W1/W2 source")
     is_piped = effective_source in PIPED_CODES
     if effective_source in W1_CODES and not is_piped:
-        if values["xw4_piped_network_type"] not in SPECIAL:
+        if values["xw4_piped_network_type"] not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"}:
             raise ValueError("XW4 network type is only applicable to piped supplies")
         values["xw4_piped_network_type"] = "NOT_APPLICABLE"
 
     if values["w5_response"] in {"NO_ALWAYS_SUFFICIENT", "DONT_KNOW"}:
-        if values["xw6_reason_unavailable"] not in SPECIAL:
+        if values["xw6_reason_unavailable"] not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"}:
             raise ValueError("XW6 reason is only applicable after W5 Yes")
         values["xw6_reason_unavailable"] = "NOT_APPLICABLE"
     elif values["w5_response"] == "NO_RESPONSE" and values["xw6_reason_unavailable"] not in SPECIAL:
@@ -181,13 +184,13 @@ def _normalise_skip_patterns(values: dict[str, Any]) -> None:
 
     if values["w4_collection_minutes"] in {"NO_COLLECTION", "NOT_ASKED", "NOT_APPLICABLE"}:
         for field in ("xw2_collector_role", "xw3_trips_last_week"):
-            if values[field] not in SPECIAL:
+            if values[field] not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"}:
                 raise ValueError(f"{field} cannot be answered when collection is not applicable")
             values[field] = "NOT_APPLICABLE"
 
     if values["xw9_large_tank_present"] == "NO":
         for field in ("xw9_capacity_litres", "xw9_fill_count", "xw9_fill_period", "xw9_storage_insufficiency"):
-            if values[field] not in SPECIAL:
+            if values[field] not in {"NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"}:
                 raise ValueError(f"{field} cannot be answered when no large storage tank is reported")
             values[field] = "NOT_APPLICABLE"
 
