@@ -70,7 +70,9 @@ This is a descriptive unequal-weight diagnostic only. It is **not** a design-bas
 
 ## 4. Survey design and uncertainty
 
-Each run binds:
+Each run binds the survey-design profile ID/digest as well as the survey round, assessment cutoff, source-classification profile ID/digest, response-mapping profile ID/digest, explicit weight basis and complete expected household roster. The current synthetic examples are pinned to a declared survey-design profile with `variance_method=NOT_ESTIMATED`; this does not enable a confidence interval.
+
+The input method binds:
 - survey round ID and assessment cutoff;
 - survey-design profile ID/digest;
 - source-classification profile ID/digest, using the versioned `global/jmp_drinking_water_source_crosswalk_v0.1.json`;
