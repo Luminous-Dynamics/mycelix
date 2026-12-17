@@ -79,6 +79,15 @@
         "survey_round",
         "rural_urban",
         "subnational_region"
+      ],
+      "measurement_methods": [
+        "JMP-aligned_household_survey_or_census_of_sufficient_quantities_when_needed",
+        "improved_source_on_premises_assessment",
+        "water_quality_source_and_sampling_evidence"
+      ],
+      "non_equivalence_rules": [
+        "JMP household-reported availability is not an interval uptime percentage.",
+        "JMP household/population weighting and estimation methods must be preserved; provider network hours cannot substitute."
       ]
     },
     {
@@ -115,6 +124,24 @@
         "provider",
         "network_zone",
         "service_modality"
+      ],
+      "measurement_methods": [
+        "household_reported_sufficient_quantities_when_needed",
+        "scheduled_window_operational_interval_state",
+        "distribution_network_supply_hours"
+      ],
+      "non_equivalence_rules": [
+        "These methods describe different observation boundaries and must not be pooled as one metric.",
+        "Distribution-network supply does not prove service at a household connection, shared point or point of use.",
+        "Scheduled-window uptime does not establish quantity sufficiency, water safety, affordability or collection burden.",
+        "JMP household reported availability is not equivalent to operational interval uptime."
+      ],
+      "metamorphic_controls": [
+        "splitting_a_VALID_interval_into_adjacent_same_state_intervals_does_not_change_metric",
+        "permuting_observation_record_order_does_not_change_metric",
+        "adding_qualified_AVAILABLE_coverage_cannot_lower_the_availability_lower_bound",
+        "future_observation_time_cannot_change_an_earlier_as_of_result",
+        "removing_observation_coverage_cannot_be_treated_as_known_UNAVAILABLE"
       ]
     },
     {
