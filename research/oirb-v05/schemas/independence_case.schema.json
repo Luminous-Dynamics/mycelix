@@ -4,32 +4,158 @@
   "title": "OIRB v0.5 Evidence Independence Case",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "claim_digest", "minimum_independent_origins", "lineage_coverage", "assertions", "verifier", "maximum_possible_independent_origins", "upper_bound_evidence_ref", "upper_bound_verification", "expected", "expected_lower"],
+  "required": [
+    "id",
+    "claim_digest",
+    "minimum_independent_origins",
+    "lineage_coverage",
+    "assertions",
+    "verifier",
+    "maximum_possible_independent_origins",
+    "upper_bound_evidence_ref",
+    "upper_bound_verification",
+    "expected",
+    "expected_lower"
+  ],
   "properties": {
-    "id": {"type": "string", "minLength": 1},
-    "claim_digest": {"type": "string", "minLength": 1},
-    "minimum_independent_origins": {"type": "integer", "minimum": 1},
-    "lineage_coverage": {"enum": ["Complete", "Partial", "Unknown"]},
-    "maximum_possible_independent_origins": {"type": ["integer", "null"], "minimum": 0},
-    "upper_bound_evidence_ref": {"type": ["string", "null"]},
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_digest": {
+      "type": "string",
+      "minLength": 1
+    },
+    "minimum_independent_origins": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lineage_coverage": {
+      "enum": [
+        "Complete",
+        "Partial",
+        "Unknown"
+      ]
+    },
+    "maximum_possible_independent_origins": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "upper_bound_evidence_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "assertions": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["assertion_id", "asserted_origin_id", "evidence_ref", "claim_digest"],
+        "required": [
+          "assertion_id",
+          "asserted_origin_id",
+          "evidence_ref",
+          "claim_digest"
+        ],
         "properties": {
-          "assertion_id": {"type": "string", "minLength": 1},
-          "asserted_origin_id": {"type": "string", "minLength": 1},
-          "evidence_ref": {"type": "string", "minLength": 1},
-          "lineage_proof_ref": {"type": ["string", "null"]},
-          "claim_digest": {"type": "string", "minLength": 1}
+          "assertion_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "asserted_origin_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lineage_proof_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "claim_digest": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
-    "verifier": {"type": "object"},
-    "upper_bound_verification": {"enum": ["NotProvided", "Verified", "Unverified", "Invalid"]},
-    "expected": {"enum": ["Sufficient", "Insufficient", "Indeterminate"]},
-    "expected_lower": {"type": "integer", "minimum": 0}
+    "verifier": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "verified",
+              "unverified",
+              "invalid"
+            ]
+          },
+          "canonical_origin_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relation": {
+            "enum": [
+              "Supports",
+              "Refutes",
+              "Mixed",
+              "Contextual",
+              "Unclear"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "verified"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "canonical_origin_id",
+                "relation"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "upper_bound_verification": {
+      "enum": [
+        "NotProvided",
+        "Verified",
+        "Unverified",
+        "Invalid"
+      ]
+    },
+    "expected": {
+      "enum": [
+        "Sufficient",
+        "Insufficient",
+        "Indeterminate"
+      ]
+    },
+    "expected_lower": {
+      "type": "integer",
+      "minimum": 0
+    }
   }
 }
