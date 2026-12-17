@@ -1,10 +1,14 @@
 // Copyright (C) 2024-2026 Tristan Stoltz / Luminous Dynamics
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Commercial licensing: see COMMERCIAL_LICENSE.md at repository root
-//! DKG (Distributed Knowledge Graph) - Verifiable Claims with Confidence Scoring
+//! DKG (Distributed Knowledge Graph) - Verifiable Claims and Evidence Assessment
 //!
-//! The DKG stores verifiable claims (triples) with provenance tracking and
-//! dynamic confidence calculation. Each claim's confidence is computed from:
+//! The DKG stores verifiable claims (triples), a legacy heuristic confidence
+//! score, and an opt-in provenance-aware evidence-independence assessment.
+//! The scalar confidence score is not a calibrated probability or proof of
+//! truth. Evidence independence is assessed separately by `independence`.
+//!
+//! The legacy confidence score currently uses:
 //!
 //! 1. **Attestation count** - More attesters = higher confidence (diminishing returns)
 //! 2. **Reputation weighting** - High-rep attesters contribute more (reputation² voting)
@@ -20,12 +24,17 @@
 //! - **Identity Binding**: Attester IDs are cryptographically bound to their keys
 //! - **Randomness**: System RNG provides cryptographically secure randomness
 //!
-//! ## Threat Model
+//! ## Threat Model and Limitations
 //!
-//! - Adversary can submit false claims (detected via attestation confidence)
-//! - Adversary can attempt Sybil attacks (mitigated by reputation² voting)
-//! - Byzantine nodes may deviate from attestation protocol
-//! - Adversary cannot forge attestation signatures without private keys
+//! - Adversaries can submit false claims; signed attestations authenticate who
+//!   made an attestation, not whether the claim is true.
+//! - Attestation volume and reputation weighting are heuristic signals and do
+//!   not establish independent corroboration or defeat collusion by themselves.
+//! - The legacy score does not consume a source-lineage graph. Callers that
+//!   require independent corroboration must separately use `independence` with
+//!   a verifier that authenticates lineage and canonicalizes common origins.
+//! - Byzantine nodes may deviate from the attestation protocol.
+//! - Signature unforgeability does not establish source independence or truth.
 //!
 //! ## Limitations
 //!
@@ -50,13 +59,12 @@
 //!
 //! This classification affects how confidence is calculated and displayed.
 //!
-//! # Genesis Simulation
+//! # Genesis Scoring Illustration
 //!
-//! The "Sky Color" scenario demonstrates the Truth Engine:
-//! - Alice claims "The sky is blue" (truth)
-//! - Mallory claims "The sky is green" (lie)
-//! - Bob endorses Alice's claim
-//! - The Truth Engine favors Alice's claim due to social consensus
+//! The "Sky Color" scenario demonstrates one path through the legacy scoring
+//! heuristic: an endorsement changes a claim's score. It is not a truth
+//! validation experiment, does not test source independence, and does not show
+//! that social consensus reliably distinguishes true from false claims.
 //!
 //! # Integration with MATL
 //!
@@ -70,6 +78,7 @@ pub mod confidence;
 pub mod contradictions;
 pub mod discovery_engine;
 pub mod phi_integration;
+pub mod independence;
 pub mod phi_query_router;
 pub mod propagation_engine;
 pub mod query;
@@ -90,6 +99,11 @@ pub use contradictions::{
 pub use discovery_engine::{
     DiscoveryEngine, DiscoveryEngineConfig, DiscoveryResult, DiscoveryStats, DiscoverySuggestion,
     GapType, KnowledgeGap, PatternMatch, RegisterTripleInput, SemanticCluster, SuggestionType,
+};
+pub use independence::{
+    assess_independence, EvidenceIndependenceInput, IndependenceAssessment,
+    IndependenceDecision, IndependenceError, LineageCoverage, OriginAssertion,
+    OriginVerification, OriginVerifier,
 };
 pub use phi_integration::{
     apply_consciousness_to_confidence, apply_phi_to_confidence, coherence_allows_operation,
