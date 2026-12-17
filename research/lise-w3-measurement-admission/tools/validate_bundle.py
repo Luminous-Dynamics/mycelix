@@ -127,6 +127,34 @@ assert survey_design_example.get("taylor_options") is None
 assert survey_design_example.get("replicate_weight_spec") is None
 print("COMPLEX_SURVEY_DESIGN_PROFILE_SCHEMA_PASS")
 
+w3w4_mapping = json.loads((root / "global/jmp_w3_w4_accessibility_mapping_v0.1.json").read_text(encoding="utf-8"))
+w3w4_mapping_schema = json.loads((root / "global/schemas/jmp_w3_w4_accessibility_mapping_v0.1.schema.json").read_text(encoding="utf-8"))
+Draft202012Validator(w3w4_mapping_schema, format_checker=FormatChecker()).validate(w3w4_mapping)
+w3w4_codes = [item["code"] for item in w3w4_mapping["source_code_paths"]]
+assert len(w3w4_codes) == len(set(w3w4_codes))
+assert w3w4_mapping["w4_max_minutes"] == w3w4_mapping["w4"]["responses"]["numeric_minutes"]["maximum"]
+print("JMP_W3_W4_SKIP_MAPPING_SCHEMA_PASS", len(w3w4_codes))
+
+w3w4_input_schema = json.loads((root / "global/schemas/jmp_w3_w4_household_accessibility_input_v0.1.schema.json").read_text(encoding="utf-8"))
+w3w4_example = json.loads((root / "global/examples/jmp_w3_w4_household_accessibility_input_example_v0.1.json").read_text(encoding="utf-8"))
+Draft202012Validator(w3w4_input_schema, format_checker=FormatChecker()).validate(w3w4_example)
+w3w4_mapping_digest = sha256_bytes(root / "global/jmp_w3_w4_accessibility_mapping_v0.1.json")
+assert w3w4_example["survey_design_binding"]["profile_id"] == survey_design_example["profile_id"]
+assert w3w4_example["survey_design_binding"]["profile_sha256"] == survey_design_digest
+assert w3w4_example["source_crosswalk_binding"]["profile_id"] == source_crosswalk["profile_id"]
+assert w3w4_example["source_crosswalk_binding"]["profile_sha256"] == example_source_digest
+assert w3w4_example["source_skip_mapping_binding"]["profile_id"] == w3w4_mapping["profile_id"]
+assert w3w4_example["source_skip_mapping_binding"]["profile_sha256"] == w3w4_mapping_digest
+assert w3w4_example["source_skip_mapping_binding"]["source_code_paths"] == w3w4_mapping["source_code_paths"]
+assert w3w4_example["source_skip_mapping_binding"]["w4_max_minutes"] == w3w4_mapping["w4_max_minutes"]
+assert w3w4_example["survey_round_id"] == survey_design_example["survey_round_id"]
+for household in w3w4_example["expected_households"]:
+    assert household["availability_source_code"] in source_by_code
+    assert household["source_classification"] == source_by_code[household["availability_source_code"]]
+    assert household["availability_source_code"] in w3w4_codes
+print("JMP_W3_W4_EXACT_PROFILE_AND_SOURCE_BINDINGS_PASS", len(w3w4_example["expected_households"]))
+
+
 survey_design_digest = sha256_bytes(root / "global/examples/complex_survey_design_profile_example_v0.1.json")
 expected_design = {
     "profile_id": survey_design_example["profile_id"],
