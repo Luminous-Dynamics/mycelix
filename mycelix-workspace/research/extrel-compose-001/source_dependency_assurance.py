@@ -201,8 +201,8 @@ def assess_graph(doc: dict[str, Any]) -> dict[str, Any]:
     for edge in doc["edges"]:
         edges_by_axis[edge["axis"]][edge["from"]].add(edge["to"])
 
-    unresolved_by_axis: dict[str, list[str]] = {axis: [] for axis
-        for item in doc.get("unresolved_dependencies", []):
+    unresolved_by_axis: dict[str, list[str]] = {axis: [] for axis in AXIS_RELATIONS}
+    for item in doc.get("unresolved_dependencies", []):
         unresolved_by_axis[item["axis"]].append(item["reference"])
 
     evaluations: list[dict[str, Any]] = []
