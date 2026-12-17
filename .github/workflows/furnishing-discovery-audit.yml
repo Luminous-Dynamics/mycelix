@@ -11,6 +11,7 @@ on:
       - "mycelix-marketplace/frontend-leptos/apps/marketplace-web/src/**"
       - "mycelix-marketplace/frontend-leptos/apps/marketplace-web/style/**"
       - ".github/workflows/furnishing-discovery-audit.yml"
+      - "mycelix-marketplace/benchmarks/search/sa-local-intent/**"
   workflow_dispatch:
 
 permissions:
@@ -37,6 +38,12 @@ jobs:
           actual_head="$(git rev-parse HEAD)"
           test "$actual_head" = "$expected_head"
           echo "Qualified source SHA: $actual_head"
+      - name: Install Python for seed-corpus validation
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Validate synthetic unjudged South African intent seeds
+        run: python3 mycelix-marketplace/benchmarks/search/sa-local-intent/validate_seed_corpus.py mycelix-marketplace/benchmarks/search/sa-local-intent/queries-en-ZA-v0.1.jsonl
       - name: Check canonical Leptos app source formatting
         run: rustfmt --edition 2024 --check mycelix-marketplace/frontend-leptos/apps/marketplace-web/src/main.rs
       - name: Prepare isolated domain/client workspace
