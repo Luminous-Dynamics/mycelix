@@ -22,8 +22,8 @@
     },
     "cases": {
       "type": "array",
-      "minItems": 11,
-      "maxItems": 11,
+      "minItems": 13,
+      "maxItems": 13,
       "items": {
         "$ref": "#/$defs/case"
       }
@@ -132,7 +132,6 @@
             "draft",
             "submitted",
             "qualified",
-            "committed",
             "suspended",
             "withdrawn",
             "expired",
@@ -487,6 +486,7 @@
         "case_id",
         "source_kind",
         "offer",
+        "commitments",
         "related_offers",
         "agreement",
         "as_of",
@@ -558,7 +558,9 @@
                 "deduplicated",
                 "expired",
                 "revoked",
-                "lifecycle_separation"
+                "lifecycle_separation",
+                "expression_only",
+                "indeterminate"
               ]
             },
             "qualified_slots": {
@@ -592,6 +594,88 @@
               "minimum": 0
             }
           }
+        },
+        "commitments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/commitment"
+          }
+        }
+      }
+    },
+    "commitment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commitment_id",
+        "offer_id",
+        "offer_revision",
+        "issuer_id",
+        "authority_status",
+        "committed_slots",
+        "state",
+        "period",
+        "source_revision"
+      ],
+      "properties": {
+        "commitment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offer_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_status": {
+          "enum": [
+            "confirmed",
+            "unknown",
+            "revoked",
+            "not_authorized"
+          ]
+        },
+        "committed_slots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "state": {
+          "enum": [
+            "active",
+            "suspended",
+            "withdrawn",
+            "expired",
+            "revoked"
+          ]
+        },
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start_date",
+            "end_date"
+          ],
+          "properties": {
+            "start_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "end_date": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1
         }
       }
     }

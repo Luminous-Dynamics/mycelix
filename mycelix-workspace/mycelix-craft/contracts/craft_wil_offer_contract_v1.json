@@ -17,7 +17,7 @@
           "scope_status": "confirmed"
         },
         "organization_id": "org-syn-01",
-        "state": "committed",
+        "state": "qualified",
         "validity": {
           "valid_from": "2026-12-01",
           "valid_until": "2027-12-31",
@@ -80,7 +80,23 @@
         "completed_slots": 0,
         "qualified_outcomes": 0,
         "paid_work_starts": 0
-      }
+      },
+      "commitments": [
+        {
+          "commitment_id": "commit-01",
+          "offer_id": "offer-01",
+          "offer_revision": "r1",
+          "issuer_id": "issuer-offer-01",
+          "authority_status": "confirmed",
+          "committed_slots": 6,
+          "state": "active",
+          "period": {
+            "start_date": "2027-01-01",
+            "end_date": "2027-12-31"
+          },
+          "source_revision": "commit-r1"
+        }
+      ]
     },
     {
       "case_id": "CW-02",
@@ -96,7 +112,7 @@
           "scope_status": "confirmed"
         },
         "organization_id": "org-syn-01",
-        "state": "committed",
+        "state": "qualified",
         "validity": {
           "valid_from": "2026-12-01",
           "valid_until": "2027-12-31",
@@ -159,7 +175,23 @@
         "completed_slots": 0,
         "qualified_outcomes": 0,
         "paid_work_starts": 0
-      }
+      },
+      "commitments": [
+        {
+          "commitment_id": "commit-02",
+          "offer_id": "offer-02",
+          "offer_revision": "r1",
+          "issuer_id": "issuer-02",
+          "authority_status": "confirmed",
+          "committed_slots": 6,
+          "state": "active",
+          "period": {
+            "start_date": "2027-01-01",
+            "end_date": "2027-12-31"
+          },
+          "source_revision": "commit-r1"
+        }
+      ]
     },
     {
       "case_id": "CW-03",
@@ -176,7 +208,8 @@
         "completed_slots": 0,
         "qualified_outcomes": 0,
         "paid_work_starts": 0
-      }
+      },
+      "commitments": []
     },
     {
       "case_id": "CW-04",
@@ -192,7 +225,7 @@
           "scope_status": "confirmed"
         },
         "organization_id": "org-syn-01",
-        "state": "committed",
+        "state": "qualified",
         "validity": {
           "valid_from": "2026-12-01",
           "valid_until": "2027-12-31",
@@ -255,7 +288,23 @@
         "completed_slots": 0,
         "qualified_outcomes": 0,
         "paid_work_starts": 0
-      }
+      },
+      "commitments": [
+        {
+          "commitment_id": "commit-04",
+          "offer_id": "offer-04",
+          "offer_revision": "r1",
+          "issuer_id": "issuer-offer-04",
+          "authority_status": "confirmed",
+          "committed_slots": 8,
+          "state": "active",
+          "period": {
+            "start_date": "2027-01-01",
+            "end_date": "2027-12-31"
+          },
+          "source_revision": "commit-r1"
+        }
+      ]
     },
     {
       "case_id": "CW-05",
@@ -271,7 +320,7 @@
           "scope_status": "confirmed"
         },
         "organization_id": "org-syn-01",
-        "state": "committed",
+        "state": "qualified",
         "validity": {
           "valid_from": "2026-12-01",
           "valid_until": "2027-12-31",
@@ -334,7 +383,23 @@
         "completed_slots": 0,
         "qualified_outcomes": 0,
         "paid_work_starts": 0
-      }
+      },
+      "commitments": [
+        {
+          "commitment_id": "commit-05",
+          "offer_id": "offer-05",
+          "offer_revision": "r1",
+          "issuer_id": "issuer-offer-05",
+          "authority_status": "confirmed",
+          "committed_slots": 6,
+          "state": "active",
+          "period": {
+            "start_date": "2027-01-01",
+            "end_date": "2027-12-31"
+          },
+          "source_revision": "commit-r1"
+        }
+      ]
     },
     {
       "case_id": "CW-06",
@@ -350,7 +415,7 @@
           "scope_status": "confirmed"
         },
         "organization_id": "org-syn-01",
-        "state": "committed",
+        "state": "qualified",
         "validity": {
           "valid_from": "2026-12-01",
           "valid_until": "2027-12-31",
@@ -413,7 +478,23 @@
         "completed_slots": 0,
         "qualified_outcomes": 0,
         "paid_work_starts": 0
-      }
+      },
+      "commitments": [
+        {
+          "commitment_id": "commit-06",
+          "offer_id": "offer-06",
+          "offer_revision": "r1",
+          "issuer_id": "issuer-offer-06",
+          "authority_status": "confirmed",
+          "committed_slots": 6,
+          "state": "active",
+          "period": {
+            "start_date": "2027-01-01",
+            "end_date": "2027-12-31"
+          },
+          "source_revision": "commit-r1"
+        }
+      ]
     },
     {
       "case_id": "CW-07",
@@ -429,7 +510,7 @@
           "scope_status": "confirmed"
         },
         "organization_id": "org-syn-01",
-        "state": "committed",
+        "state": "qualified",
         "validity": {
           "valid_from": "2026-12-01",
           "valid_until": "2027-12-31",
@@ -493,7 +574,7 @@
             "scope_status": "confirmed"
           },
           "organization_id": "org-syn-01",
-          "state": "committed",
+          "state": "qualified",
           "validity": {
             "valid_from": "2026-12-01",
             "valid_until": "2027-12-31",
@@ -556,7 +637,37 @@
         "completed_slots": 0,
         "qualified_outcomes": 0,
         "paid_work_starts": 0
-      }
+      },
+      "commitments": [
+        {
+          "commitment_id": "commit-07",
+          "offer_id": "offer-07",
+          "offer_revision": "r1",
+          "issuer_id": "issuer-offer-07",
+          "authority_status": "confirmed",
+          "committed_slots": 6,
+          "state": "active",
+          "period": {
+            "start_date": "2027-01-01",
+            "end_date": "2027-12-31"
+          },
+          "source_revision": "commit-r1"
+        },
+        {
+          "commitment_id": "commit-07-dup",
+          "offer_id": "offer-07-copy",
+          "offer_revision": "r1",
+          "issuer_id": "issuer-offer-07-copy",
+          "authority_status": "confirmed",
+          "committed_slots": 6,
+          "state": "active",
+          "period": {
+            "start_date": "2027-01-01",
+            "end_date": "2027-12-31"
+          },
+          "source_revision": "commit-r1"
+        }
+      ]
     },
     {
       "case_id": "CW-08",
@@ -572,7 +683,7 @@
           "scope_status": "confirmed"
         },
         "organization_id": "org-syn-01",
-        "state": "committed",
+        "state": "qualified",
         "validity": {
           "valid_from": "2026-12-01",
           "valid_until": "2027-12-31",
@@ -643,7 +754,23 @@
         "completed_slots": 0,
         "qualified_outcomes": 0,
         "paid_work_starts": 0
-      }
+      },
+      "commitments": [
+        {
+          "commitment_id": "commit-08",
+          "offer_id": "offer-08",
+          "offer_revision": "r1",
+          "issuer_id": "issuer-offer-08",
+          "authority_status": "confirmed",
+          "committed_slots": 6,
+          "state": "active",
+          "period": {
+            "start_date": "2027-01-01",
+            "end_date": "2027-12-31"
+          },
+          "source_revision": "commit-r1"
+        }
+      ]
     },
     {
       "case_id": "CW-09",
@@ -659,7 +786,7 @@
           "scope_status": "confirmed"
         },
         "organization_id": "org-syn-01",
-        "state": "committed",
+        "state": "qualified",
         "validity": {
           "valid_from": "2026-01-01",
           "valid_until": "2026-12-31",
@@ -722,7 +849,23 @@
         "completed_slots": 0,
         "qualified_outcomes": 0,
         "paid_work_starts": 0
-      }
+      },
+      "commitments": [
+        {
+          "commitment_id": "commit-09",
+          "offer_id": "offer-09",
+          "offer_revision": "r1",
+          "issuer_id": "issuer-offer-09",
+          "authority_status": "confirmed",
+          "committed_slots": 6,
+          "state": "expired",
+          "period": {
+            "start_date": "2027-01-01",
+            "end_date": "2026-12-31"
+          },
+          "source_revision": "commit-r1"
+        }
+      ]
     },
     {
       "case_id": "CW-10",
@@ -738,7 +881,7 @@
           "scope_status": "confirmed"
         },
         "organization_id": "org-syn-01",
-        "state": "committed",
+        "state": "qualified",
         "validity": {
           "valid_from": "2026-12-01",
           "valid_until": "2027-12-31",
@@ -815,7 +958,23 @@
         "completed_slots": 0,
         "qualified_outcomes": 0,
         "paid_work_starts": 0
-      }
+      },
+      "commitments": [
+        {
+          "commitment_id": "commit-10",
+          "offer_id": "offer-10",
+          "offer_revision": "r1",
+          "issuer_id": "issuer-offer-10",
+          "authority_status": "confirmed",
+          "committed_slots": 6,
+          "state": "active",
+          "period": {
+            "start_date": "2027-01-01",
+            "end_date": "2027-12-31"
+          },
+          "source_revision": "commit-r1"
+        }
+      ]
     },
     {
       "case_id": "CW-11",
@@ -831,7 +990,7 @@
           "scope_status": "confirmed"
         },
         "organization_id": "org-syn-01",
-        "state": "committed",
+        "state": "qualified",
         "validity": {
           "valid_from": "2026-12-01",
           "valid_until": "2027-12-31",
@@ -894,7 +1053,193 @@
         "completed_slots": 0,
         "qualified_outcomes": 0,
         "paid_work_starts": 0
-      }
+      },
+      "commitments": [
+        {
+          "commitment_id": "commit-11",
+          "offer_id": "offer-11",
+          "offer_revision": "r1",
+          "issuer_id": "issuer-11",
+          "authority_status": "revoked",
+          "committed_slots": 6,
+          "state": "active",
+          "period": {
+            "start_date": "2027-01-01",
+            "end_date": "2027-12-31"
+          },
+          "source_revision": "commit-r1"
+        }
+      ]
+    },
+    {
+      "case_id": "CW-12",
+      "source_kind": "wil_offer",
+      "offer": {
+        "offer_id": "offer-12",
+        "revision": "r1",
+        "lineage_id": "lineage-offer-12",
+        "issuer": {
+          "issuer_id": "issuer-12",
+          "organization_id": "org-syn-01",
+          "authority_status": "confirmed",
+          "scope_status": "confirmed"
+        },
+        "organization_id": "org-syn-01",
+        "state": "submitted",
+        "validity": {
+          "valid_from": "2026-12-01",
+          "valid_until": "2027-12-31",
+          "start_from": "2027-01-01",
+          "start_until": "2027-06-30",
+          "duration_weeks": 40
+        },
+        "scope": {
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "taxonomy": {
+            "system": "OFO",
+            "version": "2021",
+            "code": "671301",
+            "mapping_status": "mapped_with_loss"
+          }
+        },
+        "capacity": {
+          "advertised_slots": 6,
+          "supervisor_hours_per_week": 24,
+          "required_supervisor_hours_per_learner_week": 4,
+          "equipment_slots": 6,
+          "learner_hours_per_week": 20,
+          "shared_resources": []
+        },
+        "support": {
+          "required": true,
+          "funding_status": "confirmed",
+          "support_model": "seta_stipend",
+          "payment_status": "paid",
+          "unpaid_review": "not_applicable"
+        },
+        "safety": {
+          "risk_review": "passed",
+          "induction": "passed",
+          "ppe": "passed",
+          "insurance": "passed"
+        },
+        "evidence": [
+          {
+            "ref": "offer-submitted-12",
+            "status": "current",
+            "revision": "1"
+          }
+        ]
+      },
+      "related_offers": [],
+      "agreement": null,
+      "as_of": "2027-01-15",
+      "expected": {
+        "disposition": "expression_only",
+        "qualified_slots": 0,
+        "committed_slots": 0,
+        "started_slots": 0,
+        "completed_slots": 0,
+        "qualified_outcomes": 0,
+        "paid_work_starts": 0
+      },
+      "commitments": []
+    },
+    {
+      "case_id": "CW-13",
+      "source_kind": "wil_offer",
+      "offer": {
+        "offer_id": "offer-13",
+        "revision": "r1",
+        "lineage_id": "lineage-offer-13",
+        "issuer": {
+          "issuer_id": "issuer-12",
+          "organization_id": "org-syn-01",
+          "authority_status": "confirmed",
+          "scope_status": "confirmed"
+        },
+        "organization_id": "org-syn-01",
+        "state": "qualified",
+        "validity": {
+          "valid_from": "2026-12-01",
+          "valid_until": "2027-12-31",
+          "start_from": "2027-01-01",
+          "start_until": "2027-06-30",
+          "duration_weeks": 40
+        },
+        "scope": {
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "taxonomy": {
+            "system": "OFO",
+            "version": "2021",
+            "code": "671301",
+            "mapping_status": "mapped_with_loss"
+          }
+        },
+        "capacity": {
+          "advertised_slots": 6,
+          "supervisor_hours_per_week": 24,
+          "required_supervisor_hours_per_learner_week": 4,
+          "equipment_slots": 6,
+          "learner_hours_per_week": 20,
+          "shared_resources": []
+        },
+        "support": {
+          "required": true,
+          "funding_status": "confirmed",
+          "support_model": "seta_stipend",
+          "payment_status": "paid",
+          "unpaid_review": "not_applicable"
+        },
+        "safety": {
+          "risk_review": "passed",
+          "induction": "passed",
+          "ppe": "passed",
+          "insurance": "passed"
+        },
+        "evidence": [
+          {
+            "ref": "authority-13",
+            "status": "unknown",
+            "revision": "1"
+          },
+          {
+            "ref": "worksite-13",
+            "status": "current",
+            "revision": "1"
+          }
+        ]
+      },
+      "related_offers": [],
+      "agreement": null,
+      "as_of": "2027-01-15",
+      "expected": {
+        "disposition": "indeterminate",
+        "qualified_slots": null,
+        "committed_slots": null,
+        "started_slots": 0,
+        "completed_slots": 0,
+        "qualified_outcomes": 0,
+        "paid_work_starts": 0
+      },
+      "commitments": [
+        {
+          "commitment_id": "commit-13",
+          "offer_id": "offer-13",
+          "offer_revision": "r1",
+          "issuer_id": "issuer-12",
+          "authority_status": "confirmed",
+          "committed_slots": 6,
+          "state": "active",
+          "period": {
+            "start_date": "2027-01-01",
+            "end_date": "2027-12-31"
+          },
+          "source_revision": "commit-r1"
+        }
+      ]
     }
   ]
 }

@@ -90,7 +90,12 @@ Corrections, disputes and revocations reference the affected prior revision; the
 ## 4. State and evidence semantics
 
 Offer status:
-- `draft`, `submitted`, `qualified`, `committed`, `suspended`, `withdrawn`, `expired`, `revoked`, `superseded`.
+- `draft`, `submitted`, `qualified`, `suspended`, `withdrawn`, `expired`, `revoked`, `superseded`.
+
+Capacity commitment status is a separate record, bound to one exact offer revision:
+- `active`, `suspended`, `withdrawn`, `expired`, `revoked`.
+
+An offer cannot become committed merely by changing its own status. The committed quantity, issuer authority, period and source revision live in `WILCapacityCommitmentV1`.
 
 Agreement status:
 - `proposed`, `accepted`, `declined`, `started`, `interrupted`, `completed`, `terminated`, `disputed`.
@@ -169,7 +174,7 @@ Report p50/p95 validation, projection and query latency only after a named-hardw
 
 ## 9. Synthetic contract fixture
 
-`contracts/craft_wil_offer_contract_v1.json` contains synthetic cases for authorized offer, invalid authority, generic job posting, supervisor bottleneck, safety hold, funding unknown, duplicate lineage, shared-resource conflict, expired offer, revoked issuer and separate agreement/outcome states. Synthetic identities and values are not South African employer data.
+`contracts/craft_wil_offer_contract_v1.json` contains 13 synthetic cases for qualified offer plus a separate commitment, invalid authority, generic job posting, supervisor bottleneck, safety hold, funding unknown, duplicate lineage, shared-resource conflict, expired commitment, revoked issuer, separate agreement/outcome states, expression-only offer without commitment and unknown evidence/currentness. Synthetic identities and values are not South African employer data.
 
 ## 10. References
 
