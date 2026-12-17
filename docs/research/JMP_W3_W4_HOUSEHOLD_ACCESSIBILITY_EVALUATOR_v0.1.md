@@ -110,6 +110,8 @@ The repository validator checks the committed synthetic example against the exac
 - W4 denominator includes W4-only paths and W3=ELSEWHERE paths. W3=DWELLING/YARD skips W4; missing W3 leaves W4 eligibility unknown.
 - Missing W3 when eligible becomes NO_RESPONSE, not a guessed location.
 - Missing W4 when eligible becomes NO_RESPONSE, not zero minutes.
+- A valid source/question skip is not a missing response and is excluded from the W3/W4 missing-response list. It remains separately counted in the instrument-skip and scope outputs.
+- W1 packaged-water codes route to W2. The W1 W3/W4 result reports that a secondary W2 source record is required; any later W2 result is a separate secondary-use scope, never a substitute for the W1 drinking-water source.
 - W4 members-do-not-collect, don't-know and no-response remain distinct.
 - W3/W4 responses for a source path where the instrument skips the question block the package.
 - Duplicate/out-of-frame households, duplicate response IDs, mismatched survey round, malformed times, invalid source codes and invalid profile bindings block.
