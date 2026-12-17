@@ -279,6 +279,10 @@ def evaluate_jmp_w5_household_sufficiency(
             result["unknown_response_population_weight"] += population_weight
 
     denominator = result["improved_population_weight_denominator"]
+    if not math.isfinite(denominator):
+        result["status"] = "BLOCKED"
+        result["input_errors"].append("improved-source population-weight denominator is non-finite")
+        return result
     if denominator > 0:
         known = (
             result["sufficient_population_weight"]
@@ -296,10 +300,6 @@ def evaluate_jmp_w5_household_sufficiency(
         result["kish_effective_sample_size"] = (
             sum(scaled_weights) ** 2 / sum(weight * weight for weight in scaled_weights)
         )
-    if not math.isfinite(result["improved_population_weight_denominator"]):
-        result["status"] = "BLOCKED"
-        result["input_errors"].append("improved-source population-weight denominator is non-finite")
-        return result
 
     if not roster_complete or denominator <= 0:
         result["status"] = "INDETERMINATE"
