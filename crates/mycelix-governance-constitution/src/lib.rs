@@ -1113,6 +1113,118 @@ mod tests {
     }
 
     #[test]
+    fn rights_floor_reference_is_committed_into_genesis_and_statement_digests() {
+        let a = manifest();
+        let mut b = a.clone();
+        b.rights_floor.verifier_policy_digest = digest(88);
+        assert_ne!(a.digest().unwrap(), b.digest().unwrap());
+        assert_ne!(
+            a.genesis_statement().unwrap().digest().unwrap(),
+            b.genesis_statement().unwrap().digest().unwrap()
+        );
+    }
+
+    #[test]
+    fn implementation_refinement_requires_exact_independent_evidence() {
+        let parent = manifest().genesis_statement().unwrap();
+        let mut child = child(&parent, 12);
+        child.rights_floor.implementation_profile = "mycelix-hak-floor-reference-v2".into();
+        child.rights_floor.implementation_digest = digest(77);
+
+        let mut transition = transition(&parent, &child, 22);
+        assert_eq!(
+            transition.validate_from(&parent).unwrap_err(),
+            ConstitutionError::RightsFloorRefinementMissing
+        );
+
+        transition.authorization.rights_floor_refinement = Some(refinement(
+            &parent.rights_floor,
+            &child.rights_floor,
+            transition.authorization.authorized_at_ms - 1,
+        ));
+        transition.verification.authorization_digest =
+            transition.authorization.digest().unwrap();
+        transition.validate_from(&parent).unwrap();
+    }
+
+    #[test]
+    fn semantic_rights_floor_change_is_never_authorized_by_implementation_refinement() {
+        let parent = manifest().genesis_statement().unwrap();
+        let mut child = child(&parent, 13);
+        child.rights_floor.semantic_digest = digest(78);
+        let mut transition = transition(&parent, &child, 23);
+        transition.authorization.rights_floor_refinement = Some(refinement(
+            &parent.rights_floor,
+            &child.rights_floor,
+            transition.authorization.authorized_at_ms - 1,
+        ));
+        transition.verification.authorization_digest =
+            transition.authorization.digest().unwrap();
+        assert_eq!(
+            transition.validate_from(&parent).unwrap_err(),
+            ConstitutionError::RightsFloorSemanticMismatch
+        );
+    }
+
+    #[test]
+    fn incomplete_rights_floor_refinement_is_rejected() {
+        let parent = manifest().genesis_statement().unwrap();
+        let mut child = child(&parent, 14);
+        child.rights_floor.verifier_policy_digest = digest(79);
+        let mut transition = transition(&parent, &child, 24);
+        let mut evidence = refinement(
+            &parent.rights_floor,
+            &child.rights_floor,
+            transition.authorization.authorized_at_ms - 1,
+        );
+        evidence.passed_case_count -= 1;
+        transition.authorization.rights_floor_refinement = Some(evidence);
+        transition.verification.authorization_digest =
+            transition.authorization.digest().unwrap();
+        assert_eq!(
+            transition.validate_from(&parent).unwrap_err(),
+            ConstitutionError::RightsFloorRefinementIncomplete
+        );
+    }
+
+    #[test]
+    fn refinement_review_must_precede_authorization() {
+        let parent = manifest().genesis_statement().unwrap();
+        let mut child = child(&parent, 15);
+        child.rights_floor.verifier_policy_digest = digest(80);
+        let mut transition = transition(&parent, &child, 25);
+        transition.authorization.rights_floor_refinement = Some(refinement(
+            &parent.rights_floor,
+            &child.rights_floor,
+            transition.authorization.authorized_at_ms + 1,
+        ));
+        transition.verification.authorization_digest =
+            transition.authorization.digest().unwrap();
+        assert_eq!(
+            transition.validate_from(&parent).unwrap_err(),
+            ConstitutionError::RightsFloorRefinementAfterAuthorization
+        );
+    }
+
+    #[test]
+    fn refinement_evidence_cannot_be_added_when_floor_reference_is_unchanged() {
+        let parent = manifest().genesis_statement().unwrap();
+        let child = child(&parent, 16);
+        let mut transition = transition(&parent, &child, 26);
+        transition.authorization.rights_floor_refinement = Some(refinement(
+            &parent.rights_floor,
+            &child.rights_floor,
+            transition.authorization.authorized_at_ms - 1,
+        ));
+        transition.verification.authorization_digest =
+            transition.authorization.digest().unwrap();
+        assert_eq!(
+            transition.validate_from(&parent).unwrap_err(),
+            ConstitutionError::RightsFloorRefinementUnexpected
+        );
+    }
+
+    #[test]
     fn skipped_version_is_rejected() {
         let parent = manifest().genesis_statement().unwrap();
         let mut child = child(&parent, 9);
