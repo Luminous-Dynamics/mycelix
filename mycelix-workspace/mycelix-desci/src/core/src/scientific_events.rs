@@ -15,6 +15,7 @@
 //! - query state is a deterministic, disposable projection;
 //! - scientific maturity counts qualified independent sources, not event volume.
 
+use crate::evidence_lineage::{LineageCanonicalEncoder, LineageSnapshotV1};
 use crate::transactional_file::persist_json_vec_transaction;
 use crate::{Error, Result};
 use async_trait::async_trait;
@@ -37,7 +38,7 @@ pub const SCIENTIFIC_EVENT_PROTOCOL_VERSION: u16 = 1;
 /// Rust serializer's enum layout.
 pub const SCIENTIFIC_EVENT_CODEC: &str = "mycelix-canonical-binary-v1";
 /// Schema version for the authoritative event envelope.
-pub const SCIENTIFIC_EVENT_SCHEMA_VERSION: u16 = 3;
+pub const SCIENTIFIC_EVENT_SCHEMA_VERSION: u16 = 4;
 /// Oldest schema version still accepted for replay. Schema v2 is the first
 /// explicit canonical-codec envelope and remains verifiable after the v3
 /// migration additions.
@@ -423,6 +424,13 @@ pub enum ScientificEventPayload {
     AttestationRecorded {
         attestation: Attestation,
     },
+    /// Issuer-declared, claim-scoped dependency lineage. This records a graph
+    /// assertion but does not certify its completeness or empirical truth.
+    /// Technical independence is never inferred from absence of a path.
+    LineageSnapshotRecorded {
+        claim_id: ClaimId,
+        snapshot: LineageSnapshotV1,
+    },
     AttestationCorrected {
         claim_id: ClaimId,
         attestation_id: AttestationId,
@@ -450,6 +458,7 @@ impl ScientificEventPayload {
         match self {
             Self::ClaimProposed { claim, .. } | Self::LegacyClaimImported { claim, .. } => claim.id,
             Self::EvidenceAttached { claim_id, .. }
+            | Self::LineageSnapshotRecorded { claim_id, .. }
             | Self::AttestationCorrected { claim_id, .. }
             | Self::AttestationWithdrawn { claim_id, .. }
             | Self::ClaimSuperseded { claim_id, .. }
@@ -483,6 +492,7 @@ impl ScientificEventPayload {
             }
             Self::EvidenceAttached { artifact, .. } => artifact.validate()?,
             Self::AttestationRecorded { attestation } => attestation.validate()?,
+            Self::LineageSnapshotRecorded { snapshot, .. } => snapshot.validate()?,
             Self::AttestationCorrected {
                 claim_id,
                 attestation_id,
@@ -687,6 +697,16 @@ impl ScientificEventEnvelope {
         {
             return Err(Error::Validation(
                 "legacy_claim_imported requires scientific event schema v3".to_string(),
+            ));
+        }
+        if self.schema_version < 4
+            && matches!(
+                &self.payload,
+                ScientificEventPayload::LineageSnapshotRecorded { .. }
+            )
+        {
+            return Err(Error::Validation(
+                "lineage_snapshot_recorded requires scientific event schema v4".to_string(),
             ));
         }
         self.actor.validate()?;
@@ -916,6 +936,7 @@ impl EventLogState {
         let mut candidate = stream.clone();
         candidate.push(event.clone());
         ClaimProjection::rebuild(&candidate)?;
+        crate::evidence_lineage::LineageProjection::rebuild(&candidate)?;
 
         let event_hash = event.event_hash()?;
         let receipt = AppendReceipt {
@@ -945,6 +966,7 @@ impl EventLogState {
         self.idempotency_keys.clear();
         for (claim_id, stream) in &self.streams {
             ClaimProjection::rebuild(stream)?;
+            crate::evidence_lineage::LineageProjection::rebuild(stream)?;
             for event in stream {
                 if self
                     .event_ids
@@ -1503,6 +1525,11 @@ impl ClaimProjection {
                         "claim genesis events can appear only once".to_string(),
                     ));
                 }
+                ScientificEventPayload::LineageSnapshotRecorded { .. } => {
+                    // Lineage has a dedicated deterministic projection. It is
+                    // validated by the append/replay path and does not alter
+                    // the legacy identity-level evidence profile.
+                }
                 ScientificEventPayload::EvidenceAttached { artifact, .. } => {
                     if !evidence_ids.insert(artifact.id) {
                         return Err(Error::Validation(
@@ -2038,6 +2065,11 @@ impl CanonicalEncoder {
             ScientificEventPayload::AttestationRecorded { attestation } => {
                 self.u16(3);
                 self.attestation(attestation)?;
+            }
+            ScientificEventPayload::LineageSnapshotRecorded { claim_id, snapshot } => {
+                self.u16(9);
+                self.uuid(claim_id.0);
+                snapshot.encode_canonical(self)?;
             }
             ScientificEventPayload::AttestationCorrected {
                 claim_id,
