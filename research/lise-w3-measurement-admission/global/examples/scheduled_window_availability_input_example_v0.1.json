@@ -1,0 +1,47 @@
+{
+  "expected_service_unit_ids": [
+    "household-001"
+  ],
+  "expected_windows": [
+    {
+      "service_unit_id": "household-001",
+      "window_id": "2026-01-01-day-window",
+      "starts_at": "2026-01-01T06:00:00Z",
+      "ends_at": "2026-01-01T18:00:00Z",
+      "service_modality": "intermittent_piped_household",
+      "service_boundary": "HOUSEHOLD_CONNECTION"
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "obs-001",
+      "service_unit_id": "household-001",
+      "window_id": "2026-01-01-day-window",
+      "starts_at": "2026-01-01T06:00:00Z",
+      "ends_at": "2026-01-01T12:00:00Z",
+      "observed_at": "2026-01-01T12:05:00Z",
+      "state": "AVAILABLE",
+      "quality": "VALID",
+      "service_modality": "intermittent_piped_household",
+      "service_boundary": "HOUSEHOLD_CONNECTION"
+    },
+    {
+      "observation_id": "obs-002",
+      "service_unit_id": "household-001",
+      "window_id": "2026-01-01-day-window",
+      "starts_at": "2026-01-01T12:00:00Z",
+      "ends_at": "2026-01-01T13:00:00Z",
+      "observed_at": "2026-01-01T13:05:00Z",
+      "state": "UNAVAILABLE",
+      "quality": "VALID",
+      "service_modality": "intermittent_piped_household",
+      "service_boundary": "HOUSEHOLD_CONNECTION"
+    }
+  ],
+  "service_modality": "intermittent_piped_household",
+  "service_boundary": "HOUSEHOLD_CONNECTION",
+  "service_unit_kind": "HOUSEHOLD_CONNECTION",
+  "observation_cutoff": "2026-01-02T00:00:00Z",
+  "roster_complete": true,
+  "threshold_binding": null
+}

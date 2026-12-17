@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/scheduled-window-availability-input-v0.1.schema.json",
+  "title": "Global scheduled-window service availability evaluator input",
+  "description": "A measurement contract for observed availability inside declared expected service windows. It defines no universal availability threshold.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "expected_service_unit_ids",
+    "expected_windows",
+    "observations",
+    "service_modality",
+    "service_boundary",
+    "service_unit_kind",
+    "observation_cutoff",
+    "roster_complete"
+  ],
+  "properties": {
+    "expected_service_unit_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "expected_windows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/expectedWindow"
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/observation"
+      }
+    },
+    "service_modality": {
+      "type": "string",
+      "minLength": 1
+    },
+    "service_boundary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "service_unit_kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observation_cutoff": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "roster_complete": {
+      "type": "boolean"
+    },
+    "threshold_binding": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/thresholdBinding"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expectedWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service_unit_id",
+        "window_id",
+        "starts_at",
+        "ends_at",
+        "service_modality",
+        "service_boundary"
+      ],
+      "properties": {
+        "service_unit_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "window_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "starts_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "ends_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "service_modality": {
+          "type": "string",
+          "minLength": 1
+        },
+        "service_boundary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observation_id",
+        "service_unit_id",
+        "window_id",
+        "starts_at",
+        "ends_at",
+        "observed_at",
+        "state",
+        "quality",
+        "service_modality",
+        "service_boundary"
+      ],
+      "properties": {
+        "observation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "service_unit_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "window_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "starts_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "ends_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "AVAILABLE",
+            "UNAVAILABLE",
+            "UNKNOWN"
+          ]
+        },
+        "quality": {
+          "type": "string",
+          "minLength": 1
+        },
+        "service_modality": {
+          "type": "string",
+          "minLength": 1
+        },
+        "service_boundary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "thresholdBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_sha256",
+        "rule_id",
+        "minimum_fraction",
+        "aggregation_mode"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rule_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minimum_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "aggregation_mode": {
+          "type": "string",
+          "enum": [
+            "COHORT_TIME_WEIGHTED",
+            "EQUAL_SERVICE_UNIT_MEAN",
+            "EACH_SERVICE_UNIT"
+          ]
+        }
+      }
+    }
+  }
+}

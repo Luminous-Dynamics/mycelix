@@ -14,7 +14,17 @@ Install `jsonschema` using `python3 -m pip install -r requirements-dev.txt`, the
 ./run_all.sh
 ```
 
-The 27-case development panel is synthetic with a public author-generated oracle. The combined GitHub test modules contain 57 uniquely named tests (16 structural admission, 22 metric, 10 exact-binding and 9 strictness tests), including digest tampering, unsupported evaluator dispositions, oversized integers, strict numeric values and as-of incident-state semantics.
+The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability evaluator tests. All are synthetic development controls, not field validation.
+
+## Global service-availability evaluator
+
+`src/global_service_availability.py` measures qualified AVAILABLE/UNAVAILABLE time only inside predeclared expected-service windows at one declared modality and service boundary. Missing time and unqualified observations remain UNKNOWN; future-observed evidence is excluded from historical as-of results. It reports time-weighted, equal-service-unit and worst-unit bounds.
+
+The evaluator has **no global pass threshold**. It returns MEASURED_NOT_EVALUATED unless a local threshold binding supplies a profile ID, profile digest, rule ID, threshold fraction and explicit aggregation mode. The digest is syntax-checked by this module; upstream registry resolution must verify it against authoritative profile bytes and local applicability.
+
+This operational interval measure is not the JMP household-reported "available when needed" criterion, which concerns whether households can access sufficient quantities when needed. It also does not establish water quality, sufficiency, collection burden, affordability, legal compliance or physical truth.
+
+The input contract is `global/schemas/scheduled_window_availability_input_v0.1.schema.json`; a sample is at `global/examples/scheduled_window_availability_input_example_v0.1.json`. The bundle validator checks this schema and example. The evaluator's unittest module is automatically discovered by `run_all.sh`.
 
 ## Obligation registry v0.3
 

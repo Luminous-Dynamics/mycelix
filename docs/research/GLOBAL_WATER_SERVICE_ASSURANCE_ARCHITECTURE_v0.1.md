@@ -129,6 +129,14 @@ E4 is not automatically “true”; assurance itself can be scoped, wrong or con
 
 Publish separate fields for source reliability, population coverage, time coverage, measurement uncertainty, and independence. Do not hide them in one confidence score.
 
+### Executable G2 slice — scheduled-window service availability
+
+A first global operational evaluator is now specified and implemented in `src/global_service_availability.py`, with an input schema, example payload and 25 synthetic regression/metamorphic tests. It measures qualified AVAILABLE/UNAVAILABLE time only within declared expected-service windows, at one declared modality and service boundary. It reports coverage, conservative lower/upper availability bounds, time-weighted and equal-service-unit views, and the worst service-unit result.
+
+This is deliberately **not** the full JMP "available when needed" criterion. JMP's household availability criterion asks whether households can access sufficient quantities when needed, commonly measured through household surveys/censuses with administrative evidence as a complement. A scheduled operational interval ratio cannot establish quantity sufficiency, nor should network supply hours be substituted for the household response. A separate JMP-aligned household evidence method is required.
+
+The evaluator has no global threshold. A pass/fail comparison requires a jurisdictional, contractual or community rule bound to an explicit profile ID/digest, rule ID, numeric value and aggregation mode. Missing intervals remain unknown; future-observed records and future-valid-time forecasts cannot rewrite historical as-of results; overlapping or unjoinable rows block. See [Global service-availability evaluator v0.1](GLOBAL_SERVICE_AVAILABILITY_EVALUATOR_v0.1.md).
+
 ## 6. Core benchmark suite: GWSA-Bench v0.1
 
 The Global Water Service Assurance Benchmark is proposed as a modular suite. It does not rank all countries or utilities in one table.
