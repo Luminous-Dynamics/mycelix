@@ -1,22 +1,193 @@
 [
-  {"case_id":"CC-001","description":"Qualified capability, exact site/scope, verified capacity and owner-committed booking","expected":"FEASIBLE","mutations":{}},
-  {"case_id":"CC-002","description":"Capability passport names another site","expected":"INFEASIBLE","mutations":{"claim_site":"other-site"}},
-  {"case_id":"CC-003","description":"Capability passport expired before requested manufacturing interval","expected":"UNKNOWN","mutations":{"claim_valid_until":150}},
-  {"case_id":"CC-004","description":"Self-declared capability is not an independent qualification","expected":"UNKNOWN","mutations":{"claim_state":"self_declared"}},
-  {"case_id":"CC-005","description":"Structured process scope digest differs from requirement","expected":"INFEASIBLE","mutations":{"claim_scope_digest":"sha256:other-scope"}},
-  {"case_id":"CC-006","description":"No owner-authorized reservation receipt exists","expected":"UNKNOWN","mutations":{"remove_reservation":true}},
-  {"case_id":"CC-007","description":"A pending capacity hold is not a committed owner booking","expected":"UNKNOWN","mutations":{"reservation_state":"HELD"}},
-  {"case_id":"CC-008","description":"Concurrent bookings exceed the verified pool capacity","expected":"INFEASIBLE","mutations":{"capacity":1,"add_competing_reservation":true}},
-  {"case_id":"CC-009","description":"Production throughput rate is presented as concurrency capacity","expected":"UNSUPPORTED","mutations":{"capacity_semantics":"THROUGHPUT_RATE"}},
-  {"case_id":"CC-010","description":"Required unit does not match capacity-pool unit","expected":"INFEASIBLE","mutations":{"pool_unit":"pieces_per_hour"}},
-  {"case_id":"CC-011","description":"Capacity evidence expired before the booking window","expected":"UNKNOWN","mutations":{"pool_valid_until":150}},
-  {"case_id":"CC-012","description":"First OR route is blocked, second exact qualified route passes","expected":"FEASIBLE","mutations":{"add_valid_alternative_route":true}},
-  {"case_id":"CC-013","description":"Both OR routes are blocked by known scope mismatches","expected":"INFEASIBLE","mutations":{"add_mismatched_alternative_route":true}},
-  {"case_id":"CC-014","description":"A preceding booking ending at the same instant is non-overlapping under [start,end)","expected":"FEASIBLE","mutations":{"add_adjacent_reservation":true}},
-  {"case_id":"CC-015","description":"Duplicate reservation identifier makes the evidence join ambiguous","expected":"UNKNOWN","mutations":{"duplicate_reservation":true}},
-  {"case_id":"CC-016","description":"Capacity segments do not cover the declared assessment horizon","expected":"UNKNOWN","mutations":{"truncate_capacity_segments":true}},
-  {"case_id":"CC-017","description":"Owner reservation was revoked after the capacity snapshot","expected":"UNKNOWN","mutations":{"reservation_revoked":true}},
-  {"case_id":"CC-018","description":"Route has a second AND prerequisite with missing capability evidence","expected":"UNKNOWN","mutations":{"add_missing_and_requirement":true}},
-  {"case_id":"CC-019","description":"Pool explicitly declares throughput-rate capacity rather than concurrent occupancy","expected":"UNSUPPORTED","mutations":{"pool_capacity_kind":"throughput_rate"}},
-  {"case_id":"CC-020","description":"Duplicate reservation identifier exists outside requested interval and remains ambiguous","expected":"UNKNOWN","mutations":{"duplicate_reservation_outside_window":true}}
+  {
+    "case_id": "CC-001",
+    "description": "Qualified capability, exact site/scope, verified capacity and owner-committed booking",
+    "expected": "FEASIBLE",
+    "mutations": {}
+  },
+  {
+    "case_id": "CC-002",
+    "description": "Capability passport names another site",
+    "expected": "INFEASIBLE",
+    "mutations": {
+      "claim_site": "other-site"
+    }
+  },
+  {
+    "case_id": "CC-003",
+    "description": "Capability passport expired before requested manufacturing interval",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "claim_valid_until": 150
+    }
+  },
+  {
+    "case_id": "CC-004",
+    "description": "Self-declared capability is not an independent qualification",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "claim_state": "self_declared"
+    }
+  },
+  {
+    "case_id": "CC-005",
+    "description": "Structured process scope digest differs from requirement",
+    "expected": "INFEASIBLE",
+    "mutations": {
+      "claim_scope_digest": "sha256:other-scope"
+    }
+  },
+  {
+    "case_id": "CC-006",
+    "description": "No owner-authorized reservation receipt exists",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "remove_reservation": true
+    }
+  },
+  {
+    "case_id": "CC-007",
+    "description": "A pending capacity hold is not a committed owner booking",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "reservation_state": "HELD"
+    }
+  },
+  {
+    "case_id": "CC-008",
+    "description": "Concurrent bookings exceed the verified pool capacity",
+    "expected": "INFEASIBLE",
+    "mutations": {
+      "capacity": 1,
+      "add_competing_reservation": true
+    }
+  },
+  {
+    "case_id": "CC-009",
+    "description": "Production throughput rate is presented as concurrency capacity",
+    "expected": "UNSUPPORTED",
+    "mutations": {
+      "capacity_semantics": "THROUGHPUT_RATE"
+    }
+  },
+  {
+    "case_id": "CC-010",
+    "description": "Required unit does not match capacity-pool unit",
+    "expected": "INFEASIBLE",
+    "mutations": {
+      "pool_unit": "pieces_per_hour"
+    }
+  },
+  {
+    "case_id": "CC-011",
+    "description": "Capacity evidence expired before the booking window",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "pool_valid_until": 150
+    }
+  },
+  {
+    "case_id": "CC-012",
+    "description": "First OR route is blocked, second exact qualified route passes",
+    "expected": "FEASIBLE",
+    "mutations": {
+      "add_valid_alternative_route": true
+    }
+  },
+  {
+    "case_id": "CC-013",
+    "description": "Both OR routes are blocked by known scope mismatches",
+    "expected": "INFEASIBLE",
+    "mutations": {
+      "add_mismatched_alternative_route": true
+    }
+  },
+  {
+    "case_id": "CC-014",
+    "description": "A preceding booking ending at the same instant is non-overlapping under [start,end)",
+    "expected": "FEASIBLE",
+    "mutations": {
+      "add_adjacent_reservation": true
+    }
+  },
+  {
+    "case_id": "CC-015",
+    "description": "Duplicate reservation identifier makes the evidence join ambiguous",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "duplicate_reservation": true
+    }
+  },
+  {
+    "case_id": "CC-016",
+    "description": "Capacity segments do not cover the declared assessment horizon",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "truncate_capacity_segments": true
+    }
+  },
+  {
+    "case_id": "CC-017",
+    "description": "Owner reservation was revoked after the capacity snapshot",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "reservation_revoked": true
+    }
+  },
+  {
+    "case_id": "CC-018",
+    "description": "Route has a second AND prerequisite with missing capability evidence",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "add_missing_and_requirement": true
+    }
+  },
+  {
+    "case_id": "CC-019",
+    "description": "Pool explicitly declares throughput-rate capacity rather than concurrent occupancy",
+    "expected": "UNSUPPORTED",
+    "mutations": {
+      "pool_capacity_kind": "throughput_rate"
+    }
+  },
+  {
+    "case_id": "CC-020",
+    "description": "Duplicate reservation identifier exists outside requested interval and remains ambiguous",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "duplicate_reservation_outside_window": true
+    }
+  },
+  {
+    "case_id": "CC-021",
+    "description": "Independently verified capability has not been separately qualified",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "qualification_state": "attested"
+    }
+  },
+  {
+    "case_id": "CC-022",
+    "description": "Qualification issuer role does not match the required scope",
+    "expected": "INFEASIBLE",
+    "mutations": {
+      "claim_issuer_role": "manufacturer_self_declaration"
+    }
+  },
+  {
+    "case_id": "CC-023",
+    "description": "Owner booking is bound to a stale capacity revision",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "booking_capacity_revision": "cap-rev-2"
+    }
+  },
+  {
+    "case_id": "CC-024",
+    "description": "Capacity evidence is not issued by the resource owner",
+    "expected": "UNKNOWN",
+    "mutations": {
+      "pool_issuer_role": "supplier_brochure"
+    }
+  }
 ]
