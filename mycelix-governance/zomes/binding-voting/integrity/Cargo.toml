@@ -12,5 +12,6 @@ crate-type = ["cdylib", "rlib"]
 hdi = { workspace = true }
 serde = { workspace = true }
 mycelix-governance-rights = { path = "../../../../crates/mycelix-governance-rights" }
+mycelix-governance-constitution = { path = "../../../../crates/mycelix-governance-constitution" }
 mycelix-governance-electorate = { path = "../../../../crates/mycelix-governance-electorate" }
 mycelix-institutional-core = { path = "../../../../crates/mycelix-institutional-core" }
