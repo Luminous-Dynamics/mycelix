@@ -56,6 +56,7 @@ Membership is a relation, not a global role attribute:
 - membership ID;
 - exact organization ID;
 - actor DID and authorized signing-key ID;
+- current actor signing-key status (active / expired / revoked / unknown), independently resolved from Identity key state;
 - role ID within that organization;
 - active / suspended / revoked / unknown status;
 - validity interval;
@@ -80,7 +81,7 @@ An empty scope must not silently mean “all”. Use an explicit `all_in_organiz
 
 ### 3.4 DelegatedAuthorityGrantV1
 
-A delegation binds parent grant, delegator, delegatee, same organization, actions, resource scope, validity interval, status and proof.
+A delegation binds parent grant, delegator DID **and key ID**, delegatee, same organization, actions, resource scope, validity interval, status and proof. A verified delegation signature must be bound to the delegator key authorized by the parent grant; a generic `signature_status: verified` is insufficient without signer identity/key binding.
 
 A delegation must not:
 - add actions absent from the parent;
@@ -146,7 +147,7 @@ References:
 
 ## 6. Frozen synthetic adversarial corpus
 
-`contracts/organization_authority_grants_v1.json` contains 17 cases:
+`contracts/organization_authority_grants_v1.json` contains 21 cases:
 1. active controller/member with exact scoped offer-create authority;
 2. actor belongs to Organization A but submits for Organization B;
 3. offer-create role attempts capacity-commit action;
@@ -162,7 +163,12 @@ References:
 13. Organization issuer label without control proof (indeterminate);
 14. authority/revocation source unavailable (indeterminate);
 15. revoked membership while old grant remains present;
-16. duplicate grant ID with conflicting contents (indeterminate).
+16. duplicate grant ID with conflicting contents (indeterminate);
+17. narrower, membership-backed delegation that stays within its parent (authorized);
+18. revoked delegatee signing key despite active membership and grant (revoked);
+19. unknown delegatee signing-key state (indeterminate);
+20. delegation signature under a key not bound to the parent grant (invalid delegation);
+21. unknown direct-member key state despite an active grant-key snapshot (indeterminate).
 
 All identities and values are synthetic.
 
