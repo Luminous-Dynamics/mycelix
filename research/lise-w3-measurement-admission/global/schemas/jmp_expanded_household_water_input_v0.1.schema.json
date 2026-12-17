@@ -169,7 +169,10 @@
         "xw9_storage_insufficiency",
         "xw10_small_container_status",
         "xw11_wet_source_code",
-        "xw11_dry_source_code"
+        "xw11_dry_source_code",
+        "xw13_household_treatment",
+        "xw14_treatment_methods",
+        "xw15_acceptability"
       ],
       "properties": {
         "response_id": {
@@ -550,6 +553,62 @@
             "82",
             "91",
             "96",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw13_household_treatment": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "NO_RESPONSE",
+            "DONT_KNOW"
+          ]
+        },
+        "xw14_treatment_methods": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "BOIL",
+                  "BLEACH_CHLORINE",
+                  "CLOTH_FILTER",
+                  "WATER_FILTER",
+                  "SOLAR_DISINFECTION",
+                  "SETTLE",
+                  "OTHER"
+                ]
+              }
+            },
+            {
+              "type": "string",
+              "enum": [
+                "DONT_KNOW",
+                "NOT_ASKED",
+                "NOT_APPLICABLE",
+                "NO_RESPONSE"
+              ]
+            }
+          ]
+        },
+        "xw15_acceptability": {
+          "type": "string",
+          "enum": [
+            "ACCEPTABLE",
+            "UNACCEPTABLE_TASTE",
+            "UNACCEPTABLE_COLOUR",
+            "UNACCEPTABLE_SMELL",
+            "UNACCEPTABLE_MATERIALS",
+            "UNACCEPTABLE_OTHER",
             "NOT_ASKED",
             "NOT_APPLICABLE",
             "NO_RESPONSE",
