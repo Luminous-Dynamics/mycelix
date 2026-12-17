@@ -23,11 +23,11 @@ class ProviderFencingCorpusTests(unittest.TestCase):
         actual = hashlib.sha256(FIXTURE_PATH.read_bytes()).hexdigest()
         self.assertEqual(actual, expected)
 
-    def test_exactly_eight_provider_fencing_histories(self) -> None:
-        self.assertEqual(FIXTURE["count"], 8)
-        self.assertEqual(len(FIXTURE["histories"]), 8)
-        self.assertEqual(len({h["id"] for h in FIXTURE["histories"]}), 8)
-        self.assertEqual(ORACLE["history_count"], 8)
+    def test_exactly_ten_provider_fencing_histories(self) -> None:
+        self.assertEqual(FIXTURE["count"], 10)
+        self.assertEqual(len(FIXTURE["histories"]), 10)
+        self.assertEqual(len({h["id"] for h in FIXTURE["histories"]}), 10)
+        self.assertEqual(ORACLE["history_count"], 10)
 
     def test_independent_oracle_matches_all_histories(self) -> None:
         expected = {row["history_id"]: row for row in ORACLE["rows"]}
@@ -120,6 +120,21 @@ class ProviderFencingCorpusTests(unittest.TestCase):
             history = next(h for h in FIXTURE["histories"] if h["id"].startswith(prefix))
             result = check_history(history)
             self.assertNotIn("E_STALE_GENERATION_EFFECT", result["violations"])
+
+
+    def test_provider_fence_register_rollback_is_an_explicit_negative_control(self) -> None:
+        history = next(h for h in FIXTURE["histories"] if h["id"].startswith("H057"))
+        result = check_history(history)
+        self.assertIn("E_PROVIDER_FENCE_REGISTER_ROLLBACK", result["violations"])
+        self.assertEqual(result["results"][-1], "APPLIED")
+        self.assertEqual(result["effect_count"], 1)
+
+    def test_provider_idempotency_ledger_rollback_is_an_explicit_negative_control(self) -> None:
+        history = next(h for h in FIXTURE["histories"] if h["id"].startswith("H058"))
+        result = check_history(history)
+        self.assertIn("E_PROVIDER_IDEMPOTENCY_LEDGER_ROLLBACK", result["violations"])
+        self.assertIn("E_DUPLICATE_EFFECT_AFTER_IDEMPOTENCY_ROLLBACK", result["violations"])
+        self.assertEqual(result["effect_count"], 2)
 
 
 if __name__ == "__main__":
