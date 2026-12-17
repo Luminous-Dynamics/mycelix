@@ -433,7 +433,25 @@ pub fn revoke_owner_availability_permit_access(delegate_hash: ActionHash) -> Ext
             "Only the resource owner can revoke availability-permit access".into()
         )));
     }
-    delete_cap_grant(delegate.cap_grant_hash)?;
+    delete_cap_grant(delegate.cap_grant_hash.clone())?;
+
+    // Keep a DHT-visible, resource-scoped revocation tombstone. Native cap
+    // deletion blocks this grant, while this event blocks use via any other
+    // function-scoped grant that the requester may hold.
+    let revocation_hash = create_entry(EntryTypes::ServiceabilityPermitDelegateRevocation(
+        ServiceabilityPermitDelegateRevocation {
+            resource_hash: delegate.resource_hash,
+            delegate_hash: record.action_address().clone(),
+            revoked_at: sys_time()?,
+            reason: "owner_revoked".into(),
+        },
+    ))?;
+    create_link(
+        record.action_address().clone(),
+        revocation_hash,
+        LinkTypes::DelegateToRevocations,
+        (),
+    )?;
     Ok(())
 }
 
@@ -517,8 +535,17 @@ pub fn issue_owner_availability_permit(
                     .flatten()
                 {
                     if delegate.requester == requester {
-                        delegated = true;
-                        break;
+                        let revocations = get_links(
+                            LinkQuery::try_new(
+                                hash.clone(),
+                                LinkTypes::DelegateToRevocations,
+                            )?,
+                            GetStrategy::default(),
+                        )?;
+                        if revocations.is_empty() {
+                            delegated = true;
+                            break;
+                        }
                     }
                 }
             }
