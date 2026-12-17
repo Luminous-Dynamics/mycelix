@@ -70,6 +70,10 @@ Keep benchmark families distinct:
 
 Report nDCG@10, MRR and Recall@50 alongside per-relation confusion, conflict visibility, judged coverage, p50/p95 latency, and memory/index cost. Do not collapse them into one score.
 
+## South African intent seed coverage
+
+A starter set of 48 synthetic, unjudged English (South Africa) queries is maintained at `mycelix-marketplace/benchmarks/search/sa-local-intent/queries-en-ZA-v0.1.jsonl`. It spans product, repair, rental, service, capability, group purchasing and multi-path needs. The workflow checks only its structural integrity. These rows are not user logs, relevance labels or evidence of search quality. The annotation protocol requires independent judgments and native-speaker review before adding Afrikaans, isiZulu, isiXhosa, Sesotho, Setswana or code-switched variants.
+
 ## Next work
 
 See `MARKETPLACE_CATALOGUE_DATA_MODEL_GAPS_V0_1.md` for the source-backed gap between the current Listing DTO and the target product-family / variant / seller-offer / cost / evidence / availability model.
