@@ -45,10 +45,12 @@ def test_record(test_id, pair_id="p1", household_id="h1", cluster="c1",
 
 
 def context(pair_id="p1", household_id="h1", treatment="YES",
-            methods=None, acceptability="ACCEPTABLE"):
+            methods=None, acceptability="ACCEPTABLE",
+            interviewed_at="2026-12-16T12:00:00Z"):
     return {
         "sample_pair_id": pair_id,
         "household_id": household_id,
+        "interviewed_at": interviewed_at,
         "xw13_household_treatment": treatment,
         "xw14_treatment_methods": ["BOIL", "WATER_FILTER"] if methods is None else methods,
         "xw15_acceptability": acceptability,
@@ -111,11 +113,15 @@ class GlobalJMPHouseholdWaterQualityTests(unittest.TestCase):
         self.assertEqual(source["no_ecoli_detected_weight"], 0.0)
         self.assertEqual(source["unreadable_or_lost_pair_count"], 1)
 
-    def test_raw_998_code_is_rejected_not_treated_as_zero(self):
+    def test_raw_998_code_is_unreadable_unknown_not_zero(self):
         result = evaluate(tests=[
             test_record("w6", point="W6_SOURCE", count=998),
         ])
-        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(result["status"], "MEASURED_WITH_UNKNOWN")
+        source = result["point_summaries"]["W6_SOURCE"]
+        self.assertEqual(source["unreadable_or_lost_pair_count"], 1)
+        self.assertEqual(source["unknown_weight"], 2.0)
+        self.assertEqual(source["no_ecoli_detected_weight"], 0.0)
 
     def test_test_over_30_minutes_is_unknown_and_flagged(self):
         result = evaluate(tests=[
@@ -268,6 +274,35 @@ class GlobalJMPHouseholdWaterQualityTests(unittest.TestCase):
         result = evaluate(roster_complete=False)
         self.assertEqual(result["status"], "INDETERMINATE")
 
+
+    def test_xw14_dont_know_after_household_treatment_yes_is_preserved(self):
+        result = evaluate(contexts=[context(treatment="YES", methods="DONT_KNOW")])
+        self.assertEqual(
+            result["quality_context_summaries"]["xw14_treatment_method_selection_weights"]["DONT_KNOW"],
+            2.0,
+        )
+
+    def test_future_household_context_is_not_used_in_historical_result(self):
+        result = evaluate(
+            tests=[
+                test_record("w6", point="W6_SOURCE", count=0),
+                test_record("xw12", point="XW12_HOUSEHOLD", count=0),
+            ],
+            contexts=[context(interviewed_at="2026-12-18T00:00:00Z")],
+            cutoff="2026-12-17T00:00:00Z",
+        )
+        self.assertEqual(result["status"], "MEASURED_WITH_UNKNOWN")
+        self.assertEqual(
+            result["quality_context_summaries"]["xw13_household_treatment"]["NO_RESPONSE"], 2.0
+        )
+
+    def test_aggregate_sample_weight_overflow_blocks(self):
+        result = evaluate(pairs=[
+            pair("p1", "h1", "c1", 1e308),
+            pair("p2", "h2", "c1", 1e308),
+        ])
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertTrue(any("denominator is non-finite" in x for x in result["input_errors"]))
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
