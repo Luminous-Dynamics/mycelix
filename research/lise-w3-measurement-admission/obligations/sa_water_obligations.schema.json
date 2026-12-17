@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:luminous-dynamics:ipb-s15-sa-water-obligations-v0.2",
-  "title": "SA Water Service Obligations Benchmark Profile v0.2",
+  "$id": "urn:luminous-dynamics:ipb-s15-sa-water-obligations-v0.3",
+  "title": "SA Water Service Obligations Benchmark Profile v0.3",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,7 +14,7 @@
   ],
   "properties": {
     "profile_id": {
-      "const": "SA-WATER-SERVICE-OBLIGATIONS-2025-v0.2"
+      "const": "SA-WATER-SERVICE-OBLIGATIONS-2025-v0.3"
     },
     "status": {
       "const": "research_crosswalk_not_legal_opinion"
@@ -111,6 +111,35 @@
           },
           "time_limit": {
             "type": "object"
+          },
+          "measurement_contract": {
+            "type": "object",
+            "required": [
+              "metric_code",
+              "unit",
+              "allowed_scope_levels"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "metric_code": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "allowed_scope_levels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evaluator_key": {
+                "enum": [
+                  "minimum_threshold",
+                  "elapsed_target"
+                ]
+              }
+            }
           }
         }
       }
