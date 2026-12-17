@@ -31,3 +31,5 @@ jobs:
         run: python3 checker.py
       - name: Independent and metamorphic tests
         run: python3 -m unittest discover -s tests -v
+      - name: Explore bounded provider fencing interleavings
+        run: python3 interleaving_explorer.py
