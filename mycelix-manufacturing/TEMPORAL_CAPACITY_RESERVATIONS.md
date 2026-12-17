@@ -18,7 +18,7 @@ This utility adds deterministic arithmetic for a resource with piecewise-constan
 - Reservations for other resource IDs are ignored. Same-resource reservations are validated, even if outside the horizon; intersecting intervals are clipped to the horizon.
 - Duplicate reservation IDs for the same resource in one assessment are rejected.
 - Arithmetic uses checked addition/subtraction. Overflow is an error, never saturation.
-- The result lists every interval in which committed reservation load exceeds the segment's declared capacity.
+- The result lists every interval in which committed reservation load exceeds the segment's declared capacity. Adjacent conflict intervals with identical load, capacity and overage are coalesced, so irrelevant event points or equal-capacity segment splits do not alter the normalized result.
 
 ## Important unit boundary
 
