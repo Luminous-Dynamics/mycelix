@@ -45,3 +45,5 @@ H054 must detect `E_UNFENCED_DIRECT_ROUTE_EFFECT`. This is a deliberate countere
 H057 and H058 are deliberate rollback counterexamples: provider-owned fencing or idempotency state restored from stale snapshots can invalidate the safety premise. H059 demonstrates that a provider activation with a lost acknowledgement fences stale capabilities immediately, but does not make a new capability spendable until read-only reconciliation confirms the provider's active generation.
 
 The provider-fencing model is synthetic. It assumes the resource-owned monotonic generation register and provider idempotency history are durable and outside the local snapshot/restore failure domain. It does not implement consensus, authenticate provider receipts, prove route completeness, or establish real provider enforcement.
+
+An exact retry of an outstanding generation-activation request is idempotent. A new generation request is held with `ACTIVATION_ACK_PENDING` if the resource is already ahead of the authority's last acknowledged generation; the prior activation must be reconciled before another handoff can begin.
