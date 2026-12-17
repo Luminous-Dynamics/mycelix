@@ -120,7 +120,7 @@ At receipt time:
 5. Verify the role/action relation and every requested scope dimension.
 6. Verify delegation parentage, action/scope/time non-broadening, and parent status.
 7. Verify grant/key/credential expiry, revocation, suspension and source currentness.
-8. Enforce idempotency: a repeat is idempotent only when key, digest, organization, actor DID, actor key, action and complete resource scope match; any mismatch is a conflict.
+8. Enforce idempotency: a repeat is idempotent only when exactly one prior receipt matches the key and the digest, organization, actor DID, actor key, action and complete resource scope all match; duplicate records for one key are a replay conflict. An `idempotent_replay` returns the durable prior result and must never execute the side effect again.
 9. Enforce a monotonic organization sequence and append the authorization receipt.
 
 Keep distinct outcomes:
@@ -150,7 +150,7 @@ References:
 
 ## 6. Frozen synthetic adversarial corpus
 
-`contracts/organization_authority_grants_v1.json` contains 28 cases:
+`contracts/organization_authority_grants_v1.json` contains 29 cases:
 1. active controller/member with exact scoped offer-create authority;
 2. actor belongs to Organization A but submits for Organization B;
 3. offer-create role attempts capacity-commit action;
@@ -178,7 +178,8 @@ References:
 25. prior receipt has the same idempotency key and digest but a different actor signing key (replay conflict);
 26. prior receipt has the same idempotency key and digest but a different effective resource scope (replay conflict);
 27. grant signature is marked verified but names a signer key different from the organization-authorized issuer key (denied);
-28. delegation signature is marked verified but names a signer key different from the parent-authorized delegator key (invalid delegation).
+28. delegation signature is marked verified but names a signer key different from the parent-authorized delegator key (invalid delegation);
+29. two prior receipts share an idempotency key but conflict in effective scope (replay conflict).
 
 All identities and values are synthetic.
 
@@ -209,7 +210,7 @@ Do not benchmark only signature verification throughput. Measure authorization c
 
 ## 9. Reference evaluator and verification
 
-A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 28-case fixture is included in its unit tests. A separate standard-library-only Python oracle independently reimplements the decision relation and cross-checks all 28 expected dispositions plus ten metamorphic controls; it does not import the Rust evaluator and uses the fixture's expected field only for comparison after computing each decision. The dedicated GitHub Actions workflow runs Draft 2020-12 schema validation, the Python differential oracle, Rust formatting and frozen Rust tests. The new Python oracle has not yet been run on the GitHub runner at the time of this update.
+A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 29-case fixture is included in its unit tests. A separate standard-library-only Python oracle independently reimplements the decision relation and cross-checks all 29 expected dispositions plus eleven metamorphic controls; it does not import the Rust evaluator and uses the fixture's expected field only for comparison after computing each decision. The dedicated GitHub Actions workflow runs Draft 2020-12 schema validation, the Python differential oracle, Rust formatting and frozen Rust tests. The new Python oracle has not yet been run on the GitHub runner at the time of this update.
 
 ## 10. Claim ceiling
 
