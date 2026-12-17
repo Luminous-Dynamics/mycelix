@@ -46,8 +46,13 @@ def validate_status_entry_pointer(entry: Mapping[str, Any] | None) -> StatusList
     invalid, unknown = [], []
     if entry.get("type") != "BitstringStatusListEntry":
         invalid.append("status_entry_type_invalid")
-    if entry.get("statusPurpose") not in {"revocation", "suspension", "refresh", "message"}:
-        invalid.append("status_purpose_invalid")
+    purpose = entry.get("statusPurpose")
+    if not isinstance(purpose, str) or not purpose.strip():
+        invalid.append("status_purpose_not_nonempty_string")
+    elif purpose not in {"revocation", "suspension", "refresh", "message"}:
+        # W3C permits ecosystem-defined purpose strings. This care profile does
+        # not interpret them, so hold rather than misclassify them as malformed.
+        unknown.append("status_purpose_not_supported_by_care_profile")
     index = entry.get("statusListIndex")
     if not isinstance(index, str) or not index.isascii() or not index.isdecimal():
         invalid.append("status_list_index_not_decimal_string")
