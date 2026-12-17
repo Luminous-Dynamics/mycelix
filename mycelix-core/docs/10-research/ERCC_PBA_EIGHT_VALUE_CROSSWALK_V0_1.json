@@ -1,0 +1,753 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "profile_id": "ERCC-PBA-001",
+  "crosswalk_id": "ERCC-PBA-8V-CROSSWALK-001",
+  "version": "0.1.0",
+  "status": "proposed_research_crosswalk_not_executed",
+  "source_profile": {
+    "path": "mycelix-core/docs/10-research/ERCC_PLURALISTIC_PUBLIC_BENEFIT_ASSURANCE_PROFILE.md",
+    "blob_sha": "1729f1c2863d6b2aa941a8ef684c7f8da14c4e3c",
+    "source_scenarios_path": "mycelix-core/docs/10-research/ERCC_PBA_SCENARIOS.json",
+    "source_scenarios_blob_sha": "61cb395c3254a78138abe4ff5cf446879f77b456",
+    "parent_pr": 6960,
+    "integration_issue": 6942,
+    "commit": "cc575f8313fea14dda7837f353c906c1261d92bf",
+    "branch": "research/ercc-pluralistic-assurance-profile-2026-12"
+  },
+  "design_invariants": {
+    "institutional_subjects_only": true,
+    "no_person_level_score": true,
+    "no_aggregate_value_score": true,
+    "no_compensatory_tradeoff_between_rights": true,
+    "missing_or_stale_evidence_remains_unknown": true,
+    "evidence_is_referenced_not_duplicated": true,
+    "values_are_profile_declared_not_universal_truth_claims": true
+  },
+  "value_lenses": [
+    {
+      "value_id": "autonomy",
+      "label": "Autonomy",
+      "definition": "The institution preserves meaningful agency, informed choice, refusal, consent, privacy choices and safe exit within the declared scope.",
+      "normative_questions": [
+        "Can affected people understand the relevant choice and its consequences?",
+        "Can a person refuse optional participation or withdraw consent without losing unrelated essential access?",
+        "Can participants leave, change provider or challenge an action without coercive penalties?"
+      ],
+      "obligations": [
+        {
+          "obligation_id": "AUT-01",
+          "statement": "Optional belief, publicity, donation, volunteering or community activity must not be made a condition of unrelated essential assistance.",
+          "existing_profile_sections": [
+            "3.1",
+            "3.5"
+          ],
+          "evidence_semantics": [
+            "approved eligibility policy",
+            "recipient journey sample",
+            "refusal and complaint route",
+            "independent conditionality check"
+          ],
+          "anti_patterns": [
+            "conditional aid",
+            "compelled testimonial",
+            "unnecessary belief disclosure",
+            "coercive opt-in"
+          ]
+        },
+        {
+          "obligation_id": "AUT-02",
+          "statement": "Consent, refusal, withdrawal and exit must be scoped, recorded where necessary, and operationally effective.",
+          "existing_profile_sections": [
+            "3.1",
+            "3.2",
+            "3.5"
+          ],
+          "evidence_semantics": [
+            "consent purpose and version",
+            "withdrawal route",
+            "service continuity or safe transfer plan",
+            "appeal or remedy reference"
+          ],
+          "anti_patterns": [
+            "bundled consent",
+            "retaliation for refusal",
+            "exit that destroys unrelated entitlements"
+          ]
+        }
+      ],
+      "scenario_ids": [
+        "ERCC-PBA-001",
+        "ERCC-PBA-002",
+        "ERCC-PBA-003",
+        "ERCC-PBA-004",
+        "ERCC-PBA-017",
+        "ERCC-PBA-019",
+        "ERCC-PBA-020",
+        "ERCC-PBA-024"
+      ],
+      "owner_refs": [
+        "#6942",
+        "#4804",
+        "#1190"
+      ]
+    },
+    {
+      "value_id": "dignity",
+      "label": "Dignity",
+      "definition": "People are treated as having equal inherent standing; safety, non-retaliation, privacy and due process are protected without ranking human worth.",
+      "normative_questions": [
+        "Can any person's rights or essential access be reduced using wealth, contribution, reputation, sentiment, Phi or unrelated credentials?",
+        "Are complaints handled independently and without retaliation?",
+        "Are sensitive records minimized and protected from unnecessary exposure?"
+      ],
+      "obligations": [
+        {
+          "obligation_id": "DIG-01",
+          "statement": "No personal merit, consciousness, wealth, stake, sentiment or reputation score may determine inherent dignity, essential-service access or complaint standing.",
+          "existing_profile_sections": [
+            "3.2",
+            "3.4",
+            "3.5"
+          ],
+          "evidence_semantics": [
+            "eligibility and decision rules",
+            "field and data-use inventory",
+            "negative-control tests",
+            "affected-party challenge route"
+          ],
+          "anti_patterns": [
+            "person ranking",
+            "stake-weighted rights",
+            "sentiment-as-virtue",
+            "unrelated credential gate"
+          ]
+        },
+        {
+          "obligation_id": "DIG-02",
+          "statement": "Safeguarding, independent complaint handling, non-retaliation, privacy minimization and proportionate remedy must be inspectable.",
+          "existing_profile_sections": [
+            "3.2",
+            "3.5"
+          ],
+          "evidence_semantics": [
+            "complaint route and reviewer separation",
+            "restricted incident records",
+            "retaliation controls",
+            "remedy and review receipts"
+          ],
+          "anti_patterns": [
+            "accused investigates own complaint",
+            "retaliation",
+            "public disclosure of recipient data"
+          ]
+        }
+      ],
+      "scenario_ids": [
+        "ERCC-PBA-003",
+        "ERCC-PBA-004",
+        "ERCC-PBA-008",
+        "ERCC-PBA-009",
+        "ERCC-PBA-010",
+        "ERCC-PBA-011",
+        "ERCC-PBA-016",
+        "ERCC-PBA-017",
+        "ERCC-PBA-018"
+      ],
+      "owner_refs": [
+        "#6942",
+        "#1190",
+        "#6140"
+      ]
+    },
+    {
+      "value_id": "participation",
+      "label": "Participation",
+      "definition": "Participation is meaningful, accessible and accurately described; the scope of voice and decision authority is explicit, and dissent and challenge are preserved.",
+      "normative_questions": [
+        "Is the process accurately described as informing, consulting, co-designing, delegating or binding?",
+        "Who is represented, who is excluded, and how are quorum, conflicts, dissent and appeals handled?",
+        "Does participation preserve equal civic standing rather than converting contribution or expertise into extra civic worth?"
+      ],
+      "obligations": [
+        {
+          "obligation_id": "PAR-01",
+          "statement": "Every participation process must declare its actual mandate level, represented constituency, subject scope, duration and review route.",
+          "existing_profile_sections": [
+            "3.3"
+          ],
+          "evidence_semantics": [
+            "charter or mandate digest",
+            "selection and representation rule",
+            "quorum and conflict rule",
+            "budget authority where delegated"
+          ],
+          "anti_patterns": [
+            "consultation described as binding",
+            "budget control implied but not delegated",
+            "unreasoned override"
+          ]
+        },
+        {
+          "obligation_id": "PAR-02",
+          "statement": "Participation must preserve accessible routes, recorded dissent, contestability and the applicable equal-civic rules.",
+          "existing_profile_sections": [
+            "3.2",
+            "3.3",
+            "3.4"
+          ],
+          "evidence_semantics": [
+            "accessible/offline channel inventory",
+            "dissent and objection record",
+            "appeal and correction path",
+            "constituent ratification result where required"
+          ],
+          "anti_patterns": [
+            "dissent removal",
+            "digital-only participation",
+            "stake or reputation weighting of rights votes"
+          ]
+        }
+      ],
+      "scenario_ids": [
+        "ERCC-PBA-005",
+        "ERCC-PBA-006",
+        "ERCC-PBA-007",
+        "ERCC-PBA-010",
+        "ERCC-PBA-016",
+        "ERCC-PBA-020",
+        "ERCC-PBA-021",
+        "ERCC-PBA-025"
+      ],
+      "owner_refs": [
+        "#1190",
+        "#52",
+        "#3117",
+        "#6942"
+      ]
+    },
+    {
+      "value_id": "equity",
+      "label": "Equity",
+      "definition": "Distribution of access, burdens, outcomes and decision effects is made visible across relevant groups, without allowing aggregate results to conceal material exclusion or harm.",
+      "normative_questions": [
+        "Who receives the service or benefit, who bears the cost, and who is missing from the denominator?",
+        "Do aggregate outcomes conceal subgroup harm or unequal access barriers?",
+        "Are rights and essential access independent of wealth, digital access, reputation and contribution?"
+      ],
+      "obligations": [
+        {
+          "obligation_id": "EQU-01",
+          "statement": "Material reach and outcome claims must declare the population, denominator, subgroup definitions, missingness and uncertainty needed to interpret distribution.",
+          "existing_profile_sections": [
+            "3.5",
+            "4",
+            "6.2"
+          ],
+          "evidence_semantics": [
+            "target-population definition",
+            "numerator and denominator",
+            "subgroup coverage and uncertainty",
+            "privacy and minimum-cell safeguards"
+          ],
+          "anti_patterns": [
+            "unknown denominator",
+            "aggregate hides subgroup harm",
+            "small-cell disclosure"
+          ]
+        },
+        {
+          "obligation_id": "EQU-02",
+          "statement": "Essential access and rights must not require wealth, smartphone ownership, stake, reputation or unrelated credentials.",
+          "existing_profile_sections": [
+            "3.1",
+            "3.2",
+            "3.4"
+          ],
+          "evidence_semantics": [
+            "eligibility and access rules",
+            "offline alternative",
+            "barrier and exclusion analysis",
+            "appeal and remedy route"
+          ],
+          "anti_patterns": [
+            "digital-only access",
+            "stake-weighted rights",
+            "conditional assistance"
+          ]
+        }
+      ],
+      "scenario_ids": [
+        "ERCC-PBA-009",
+        "ERCC-PBA-010",
+        "ERCC-PBA-013",
+        "ERCC-PBA-019",
+        "ERCC-PBA-026",
+        "ERCC-PBA-027"
+      ],
+      "owner_refs": [
+        "#5705",
+        "#4804",
+        "#4806",
+        "#6942"
+      ]
+    },
+    {
+      "value_id": "transparency",
+      "label": "Transparency",
+      "definition": "Relevant authority, mandates, reasons, conflicts, resource restrictions and outcomes are traceable and contestable while personal and sensitive information remains protected.",
+      "normative_questions": [
+        "Can an affected party determine who acted, under what authority, for what purpose and on what evidence?",
+        "Are conflicts, budget restrictions, overrides and unresolved obligations disclosed to the appropriate audience?",
+        "Does transparency expose institutional conduct without exposing vulnerable people unnecessarily?"
+      ],
+      "obligations": [
+        {
+          "obligation_id": "TRA-01",
+          "statement": "Consequential institutional decisions must bind the applicable mandate, authority, rationale, evidence basis, dissent, implementation and review lineage.",
+          "existing_profile_sections": [
+            "3.3",
+            "4",
+            "5"
+          ],
+          "evidence_semantics": [
+            "decision-basis capsule",
+            "authority and mandate references",
+            "implementation and outcome receipts",
+            "bitemporal review and supersession"
+          ],
+          "anti_patterns": [
+            "advisory panel reported as binding",
+            "unreasoned override",
+            "dissent removed"
+          ]
+        },
+        {
+          "obligation_id": "TRA-02",
+          "statement": "Financial stewardship, conflicts, restricted-fund purposes and privacy-protecting disclosure must be traceable.",
+          "existing_profile_sections": [
+            "3.5",
+            "3.6"
+          ],
+          "evidence_semantics": [
+            "restricted-fund authorization and purpose",
+            "conflict and related-party disclosure",
+            "access-controlled records",
+            "public claim limitations"
+          ],
+          "anti_patterns": [
+            "restricted-fund lineage missing",
+            "donor veto",
+            "public personal data exposure"
+          ]
+        }
+      ],
+      "scenario_ids": [
+        "ERCC-PBA-005",
+        "ERCC-PBA-006",
+        "ERCC-PBA-007",
+        "ERCC-PBA-008",
+        "ERCC-PBA-015",
+        "ERCC-PBA-018",
+        "ERCC-PBA-020",
+        "ERCC-PBA-021"
+      ],
+      "owner_refs": [
+        "#6942",
+        "#3117",
+        "#6069",
+        "#6140"
+      ]
+    },
+    {
+      "value_id": "sustainability",
+      "label": "Sustainability",
+      "definition": "Physical, ecological and intergenerational consequences are represented with appropriate measurement boundaries, material flows and uncertainty.",
+      "normative_questions": [
+        "What material, energy, water, land, transport and waste burdens does the programme create or displace?",
+        "Are benefits observed, modelled, forecast or asserted, and are those evidence classes kept distinct?",
+        "Can essential services continue, transfer or close safely without exporting unmeasured burdens to future people or other communities?"
+      ],
+      "obligations": [
+        {
+          "obligation_id": "SUS-01",
+          "statement": "Relevant environmental and resource claims must declare physical boundaries, time horizon, source data, units, uncertainty and displaced burdens.",
+          "existing_profile_sections": [
+            "3.7",
+            "4",
+            "6.2"
+          ],
+          "evidence_semantics": [
+            "material and resource flow records",
+            "measurement provenance",
+            "system boundary and horizon",
+            "negative effects and displacement"
+          ],
+          "anti_patterns": [
+            "simulation reported as field impact",
+            "supplier assertion treated as measurement",
+            "burden shifting"
+          ]
+        },
+        {
+          "obligation_id": "SUS-02",
+          "statement": "Service continuity, transfer and safe-exit planning must account for foreseeable intergenerational and community dependencies.",
+          "existing_profile_sections": [
+            "3.7",
+            "6.2"
+          ],
+          "evidence_semantics": [
+            "continuity and transfer plan",
+            "resource and maintenance commitments",
+            "known dependency and failure analysis"
+          ],
+          "anti_patterns": [
+            "service closure without transfer",
+            "unfunded long-term obligation"
+          ]
+        }
+      ],
+      "scenario_ids": [
+        "ERCC-PBA-022",
+        "ERCC-PBA-024"
+      ],
+      "owner_refs": [
+        "#4804",
+        "#4806",
+        "#6942"
+      ]
+    },
+    {
+      "value_id": "knowledge",
+      "label": "Knowledge",
+      "definition": "Claims are scoped to what their evidence can support; provenance, source dependence, uncertainty, dissent, correction and temporal validity are preserved.",
+      "normative_questions": [
+        "What exactly is claimed, about whom or what, at what time, under which measurement and sampling design?",
+        "Are sources independent, current, complete and fit for the claim?",
+        "Can later corrections change current assessment without rewriting what was knowable at the historical decision time?"
+      ],
+      "obligations": [
+        {
+          "obligation_id": "KNO-01",
+          "statement": "Every material empirical claim must declare claim class, scope, metric definition, numerator/denominator, source lineage, uncertainty and limitations.",
+          "existing_profile_sections": [
+            "4",
+            "5",
+            "6.2"
+          ],
+          "evidence_semantics": [
+            "claim/evidence references",
+            "source and transformation lineage",
+            "common-cause assessment",
+            "temporal frontier and data vintage"
+          ],
+          "anti_patterns": [
+            "measurement scope overclaim",
+            "false independence",
+            "unknown denominator",
+            "causal overclaim"
+          ]
+        },
+        {
+          "obligation_id": "KNO-02",
+          "statement": "Missing, stale, contradictory, contested or out-of-scope evidence must remain explicit and correctable; silence is not a pass.",
+          "existing_profile_sections": [
+            "4",
+            "5"
+          ],
+          "evidence_semantics": [
+            "Unknown/Indeterminate dispositions",
+            "dissent and challenge records",
+            "correction and withdrawal lineage",
+            "independent observation where required"
+          ],
+          "anti_patterns": [
+            "simulation-to-measurement leap",
+            "provider assertion presented as independent observation",
+            "dissent loss"
+          ]
+        }
+      ],
+      "scenario_ids": [
+        "ERCC-PBA-011",
+        "ERCC-PBA-012",
+        "ERCC-PBA-013",
+        "ERCC-PBA-014",
+        "ERCC-PBA-022",
+        "ERCC-PBA-023",
+        "ERCC-PBA-025",
+        "ERCC-PBA-026"
+      ],
+      "owner_refs": [
+        "#6942",
+        "#6140",
+        "#6069",
+        "#6826",
+        "#6775"
+      ]
+    },
+    {
+      "value_id": "solidarity",
+      "label": "Solidarity",
+      "definition": "Communities can provide care, mutual aid, risk sharing and essential services without coercive reciprocity, donor capture or abandonment of affected people.",
+      "normative_questions": [
+        "Can people receive essential assistance without being required to repay through belief, publicity, labour or unrelated participation?",
+        "Are care, mutual aid and risk-sharing arrangements governed by clear mandates and safeguards?",
+        "When a service fails or closes, are affected people protected through continuity, transfer, remedy or safe exit?"
+      ],
+      "obligations": [
+        {
+          "obligation_id": "SOL-01",
+          "statement": "Essential assistance and care must not be conditioned on coerced reciprocity, donations, belief, publicity or unrelated contribution.",
+          "existing_profile_sections": [
+            "3.1",
+            "3.2",
+            "3.4"
+          ],
+          "evidence_semantics": [
+            "service entitlement and eligibility rule",
+            "refusal path",
+            "care recipient acceptance",
+            "safeguarding and complaint evidence"
+          ],
+          "anti_patterns": [
+            "aid-conditioned-on-worship",
+            "aid-conditioned-on-donation",
+            "compelled testimonial"
+          ]
+        },
+        {
+          "obligation_id": "SOL-02",
+          "statement": "Material service obligations must have accountable providers, continuity/transfer plans, and appropriate remedies for failure or closure.",
+          "existing_profile_sections": [
+            "3.2",
+            "3.6",
+            "6.2"
+          ],
+          "evidence_semantics": [
+            "provider responsibility",
+            "funding and resource continuity",
+            "delivery and independent access evidence",
+            "remedy/transfer receipt"
+          ],
+          "anti_patterns": [
+            "delivery assertion equals access",
+            "service closure without transfer",
+            "donor control of complaint outcomes"
+          ]
+        }
+      ],
+      "scenario_ids": [
+        "ERCC-PBA-001",
+        "ERCC-PBA-002",
+        "ERCC-PBA-008",
+        "ERCC-PBA-016",
+        "ERCC-PBA-017",
+        "ERCC-PBA-024",
+        "ERCC-PBA-026",
+        "ERCC-PBA-027"
+      ],
+      "owner_refs": [
+        "#6942",
+        "#4804",
+        "#6140"
+      ]
+    }
+  ],
+  "scenario_bindings": [
+    {
+      "scenario_id": "ERCC-PBA-001",
+      "primary_value": "autonomy",
+      "secondary_values": [
+        "solidarity"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-002",
+      "primary_value": "autonomy",
+      "secondary_values": [
+        "solidarity"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-003",
+      "primary_value": "dignity",
+      "secondary_values": [
+        "autonomy"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-004",
+      "primary_value": "autonomy",
+      "secondary_values": [
+        "dignity"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-005",
+      "primary_value": "participation",
+      "secondary_values": [
+        "transparency"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-006",
+      "primary_value": "participation",
+      "secondary_values": [
+        "transparency"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-007",
+      "primary_value": "participation",
+      "secondary_values": [
+        "transparency"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-008",
+      "primary_value": "dignity",
+      "secondary_values": [
+        "transparency",
+        "solidarity"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-009",
+      "primary_value": "dignity",
+      "secondary_values": [
+        "equity"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-010",
+      "primary_value": "equity",
+      "secondary_values": [
+        "dignity",
+        "participation"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-011",
+      "primary_value": "knowledge",
+      "secondary_values": [
+        "dignity"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-012",
+      "primary_value": "knowledge",
+      "secondary_values": []
+    },
+    {
+      "scenario_id": "ERCC-PBA-013",
+      "primary_value": "equity",
+      "secondary_values": [
+        "knowledge"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-014",
+      "primary_value": "knowledge",
+      "secondary_values": []
+    },
+    {
+      "scenario_id": "ERCC-PBA-015",
+      "primary_value": "transparency",
+      "secondary_values": []
+    },
+    {
+      "scenario_id": "ERCC-PBA-016",
+      "primary_value": "dignity",
+      "secondary_values": [
+        "participation",
+        "solidarity"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-017",
+      "primary_value": "dignity",
+      "secondary_values": [
+        "autonomy",
+        "solidarity"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-018",
+      "primary_value": "dignity",
+      "secondary_values": [
+        "transparency"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-019",
+      "primary_value": "equity",
+      "secondary_values": [
+        "autonomy"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-020",
+      "primary_value": "autonomy",
+      "secondary_values": [
+        "participation",
+        "transparency"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-021",
+      "primary_value": "transparency",
+      "secondary_values": [
+        "participation"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-022",
+      "primary_value": "knowledge",
+      "secondary_values": [
+        "sustainability"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-023",
+      "primary_value": "knowledge",
+      "secondary_values": []
+    },
+    {
+      "scenario_id": "ERCC-PBA-024",
+      "primary_value": "solidarity",
+      "secondary_values": [
+        "autonomy",
+        "sustainability"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-025",
+      "primary_value": "participation",
+      "secondary_values": [
+        "knowledge"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-026",
+      "primary_value": "knowledge",
+      "secondary_values": [
+        "equity",
+        "solidarity"
+      ]
+    },
+    {
+      "scenario_id": "ERCC-PBA-027",
+      "primary_value": "equity",
+      "secondary_values": [
+        "solidarity"
+      ]
+    }
+  ],
+  "claim_ceiling": [
+    "This crosswalk is a proposed semantic mapping over ERCC-PBA-001; it is not a runtime evaluator, certification, legal opinion, or field-performance result.",
+    "The eight value lenses are not a scalar score, universal ethical ontology, or ranking of people, communities, religions, or organizations.",
+    "The crosswalk does not create new identity, authority, evidence, provenance, temporal, remedy, finance, or impact stores.",
+    "Scenario bindings are proposed classifications and require independent domain/affected-party review.",
+    "A synthetic conformance result does not establish empirical impact, legal compliance, or superiority to existing assurance approaches."
+  ]
+}
