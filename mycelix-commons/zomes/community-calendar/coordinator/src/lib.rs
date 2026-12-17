@@ -169,6 +169,15 @@ fn compare_event_start_times(
     a.cmp(b)
 }
 
+fn order_and_limit_events<T>(mut events: Vec<(Timestamp, T)>, limit: u32) -> Vec<T> {
+    events.sort_by(|(a, _), (b, _)| compare_event_start_times(a, b));
+    events
+        .into_iter()
+        .take(limit as usize)
+        .map(|(_, event)| event)
+        .collect()
+}
+
 #[hdk_extern]
 pub fn get_upcoming_events(limit: u32) -> ExternResult<Vec<Record>> {
     mycelix_zome_helpers::require_civic(
@@ -201,12 +210,7 @@ pub fn get_upcoming_events(limit: u32) -> ExternResult<Vec<Record>> {
         })
         .collect();
 
-    upcoming.sort_by(|(a, _), (b, _)| compare_event_start_times(a, b));
-    Ok(upcoming
-        .into_iter()
-        .take(limit as usize)
-        .map(|(_, record)| record)
-        .collect())
+    Ok(order_and_limit_events(upcoming, limit))
 }
 
 // ============================================================================
@@ -419,9 +423,37 @@ mod tests {
         let earliest = Timestamp::from_micros(20);
         let middle = Timestamp::from_micros(30);
         let latest = Timestamp::from_micros(40);
-        let mut starts = vec![latest.clone(), earliest.clone(), middle.clone()];
-        starts.sort_by(compare_event_start_times);
-        assert_eq!(starts, vec![earliest, middle, latest]);
+        let starts = vec![latest.clone(), earliest.clone(), middle.clone()];
+        let ordered = order_and_limit_events(
+            starts.into_iter().map(|ts| (ts.clone(), ts)).collect(),
+            10,
+        );
+        assert_eq!(ordered, vec![earliest, middle, latest]);
+    }
+
+    #[test]
+    fn upcoming_events_apply_limit_after_chronological_sort() {
+        let latest = Timestamp::from_micros(40);
+        let earliest = Timestamp::from_micros(20);
+        let middle = Timestamp::from_micros(30);
+        let events = vec![
+            (latest, "latest"),
+            (earliest, "earliest"),
+            (middle, "middle"),
+        ];
+        assert_eq!(
+            order_and_limit_events(events, 2),
+            vec!["earliest", "middle"],
+        );
+    }
+
+    #[test]
+    fn upcoming_events_zero_limit_returns_empty() {
+        let events = vec![
+            (Timestamp::from_micros(20), "first"),
+            (Timestamp::from_micros(30), "second"),
+        ];
+        assert!(order_and_limit_events(events, 0).is_empty());
     }
 
     #[test]
