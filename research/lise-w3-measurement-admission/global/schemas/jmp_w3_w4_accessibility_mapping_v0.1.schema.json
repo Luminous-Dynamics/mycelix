@@ -51,7 +51,7 @@
     "w4_max_minutes": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 997
+      "maximum": 999
     },
     "w3": {
       "type": "object",
@@ -159,7 +159,7 @@
                 "maximum": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 997
+                  "maximum": 999
                 },
                 "unit": {
                   "const": "MINUTES_PER_SINGLE_ROUND_TRIP"
