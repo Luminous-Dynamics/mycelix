@@ -28,3 +28,6 @@ Only three metric codes currently have generic executable evaluators:
 Every other obligation resolves to `UNSUPPORTED`, not a pass. The W3 validator always keeps admission false. The profile is a benchmark crosswalk, not a legal compliance certificate.
 
 See [v0.3 full obligation crosswalk](../../docs/SA_SERVICE_OBLIGATION_PROFILES_v0.3.md), [registry binding design](../../docs/OBLIGATION_REGISTRY_BINDING.md), [dataset crosswalk](../../docs/CIVBENCH_WATER_DATASET_CROSSWALK_v0.1.md) and [operational benchmark protocol](../../docs/OPERATIONAL_BENCHMARK_PROTOCOL.md).
+
+
+Each W3 package now binds exact obligation ID, profile ID and registry SHA-256, plus metric, unit and spatial scope. Unsupported evaluator status is explicit and never becomes PASS.
