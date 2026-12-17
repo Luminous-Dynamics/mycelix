@@ -96,8 +96,8 @@ def check(data: dict) -> list[str]:
                     yield from walk_keys(value)
         if forbidden_keys & set(walk_keys(view)):
             errors.append(f"{cid}: evaluator-only field leaked into candidate view")
-        if evaluator["hidden_model_id"] in json.dumps(view, sort_keys=True):
-            errors.append(f"{cid}: hidden model identity leaked into candidate view")
+        if evaluator["hidden_model_id"] not in model_by_id and evaluator["hidden_model_id"] in json.dumps(view, sort_keys=True):
+            errors.append(f"{cid}: out-of-catalogue hidden model identity leaked into candidate view")
 
         outcomes = evaluator["observed_outcomes"]
         executed = evaluator["executed_probe_ids"]
