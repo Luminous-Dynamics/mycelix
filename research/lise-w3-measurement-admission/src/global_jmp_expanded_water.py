@@ -136,6 +136,8 @@ def _normalise_skip_patterns(values: dict[str, Any]) -> None:
         values["w2_secondary_source_code"] = "NOT_APPLICABLE"
         effective_source = main
     else:
+        if secondary not in SPECIAL:
+            raise ValueError("W2 cannot be joined without a packaged W1 main source")
         effective_source = None
 
     if effective_source in W1_CODES and values["xw1_other_source_codes"] not in SPECIAL:
@@ -160,6 +162,10 @@ def _normalise_skip_patterns(values: dict[str, Any]) -> None:
                 raise ValueError("W4 is skipped when source is in the dwelling or yard/plot")
             values["w4_collection_minutes"] = "NOT_APPLICABLE"
 
+    if effective_source is None:
+        for field in ("w3_source_location", "w4_collection_minutes", "xw4_piped_network_type"):
+            if values[field] not in SPECIAL and values[field] != "NO_COLLECTION":
+                raise ValueError(f"{field} cannot be scope-checked without a known W1/W2 source")
     is_piped = effective_source in PIPED_CODES
     if effective_source in W1_CODES and not is_piped:
         if values["xw4_piped_network_type"] not in SPECIAL:
@@ -398,7 +404,15 @@ def evaluate_jmp_expanded_household_water(
     if not roster_complete or not frame_by_id:
         result["status"] = "INDETERMINATE"
         result["input_errors"].append("incomplete expected household roster")
-    elif result["missing_response_household_ids"] or result["future_interviews_ignored"]:
+    elif (
+        result["missing_response_household_ids"]
+        or result["future_interviews_ignored"]
+        or any(
+            summary["no_response_population_weight"] > 0
+            or summary["dont_know_population_weight"] > 0
+            for summary in result["question_summaries"].values()
+        )
+    ):
         result["status"] = "MEASURED_WITH_UNKNOWN"
     else:
         result["status"] = "MEASURED"
