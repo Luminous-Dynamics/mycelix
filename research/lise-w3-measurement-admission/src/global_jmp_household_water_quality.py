@@ -428,6 +428,9 @@ def evaluate_jmp_household_water_quality(
         if row.get("household_id") != pair_by_id[pair_id]["household_id"]:
             result["invalid_record_refs"].append(f"{ref}:context_household_mismatch")
             continue
+        if row.get("survey_round_id") != survey_round_id:
+            result["invalid_record_refs"].append(f"{ref}:context_survey_round_mismatch")
+            continue
         try:
             context_interviewed_at = _parse_aware(row.get("interviewed_at"))
         except Exception:
@@ -485,9 +488,12 @@ def evaluate_jmp_household_water_quality(
     result["quality_context_summaries"]["xw14_unknown_or_not_applicable_weight"] = math.fsum(
         context_weights[pair_id] for pair_id in context_weights
         if pair_id not in context_by_pair
-        or context_by_pair[pair_id]["xw14_treatment_methods"] in {
-            "NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE", "DONT_KNOW"
-        }
+        or (
+            isinstance(context_by_pair[pair_id]["xw14_treatment_methods"], str)
+            and context_by_pair[pair_id]["xw14_treatment_methods"] in {
+                "NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE", "DONT_KNOW"
+            }
+        )
     )
 
     if not roster_complete:
