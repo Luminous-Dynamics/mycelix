@@ -70,6 +70,16 @@ The design profile schema is `global/schemas/complex_survey_design_profile_v0.1.
 
 See [survey design variance adapter specification](../../docs/research/SURVEY_DESIGN_VARIANCE_ADAPTER_v0.1.md) and [issue #7044](https://github.com/Luminous-Dynamics/mycelix/issues/7044). A future variance adapter must be compared against an independent survey-statistics oracle (e.g. R `survey` or official agency output) on frozen design fixtures before any standard error or confidence interval is emitted.
 
+## Global multi-source household water-use graph
+
+`global/schemas/source_use_graph_v0.1.schema.json` defines household-to-source-use relationships as separate, time-scoped edges. A household may have W1 primary drinking water, W2 secondary domestic-use water, an emergency source, seasonal rainwater and stored water without creating extra household denominators.
+
+The frozen role/purpose mapping is `global/source_use_role_purpose_mapping_v0.1.json`; the synthetic example is `global/examples/multi_source_household_water_use_graph_example_v0.1.json`. The bundle validator checks mapping/profile digests, household/source/relation references and unique identifiers.
+
+The graph preserves MAIN/SECONDARY/ALTERNATIVE/EMERGENCY/SEASONAL/STORED roles; DRINKING/COOKING/HYGIENE/OTHER_DOMESTIC/LIVESTOCK/AGRICULTURE purposes; valid-time and recorded-time; and separate use, availability, collection/delivery, premises and evidence states. W2 secondary sources never substitute for W1 drinking-water claims. Multiple edges do not multiply households or people in the population denominator.
+
+See [Global multi-source household water-use graph](../../docs/research/GLOBAL_MULTI_SOURCE_HOUSEHOLD_WATER_USE_GRAPH_v0.1.md) and issue #7052.
+
 ## Obligation registry v0.3
 
 `obligations/sa_water_obligations_v0.3.json` contains 50 separate obligation records spanning Regulations 2–5, 16–17 and 27. The exact profile version and SHA-256 digest, stable obligation ID, metric code, unit and scope level are bound in each measurement package. Stale profile IDs, digest mutations, unknown obligations, mismatched metric/unit and invalid spatial aggregation are blocked.
