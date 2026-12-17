@@ -91,7 +91,7 @@ pub struct GrantOwnerAvailabilityPermitAccessInput {
 
 /// Returned to the resource owner. Deliver cap_secret to the named requester
 /// over an authenticated private channel; never publish it in a resource listing.
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize)]
 pub struct OwnerAvailabilityPermitAccessGrant {
     pub delegate_hash: ActionHash,
     pub cap_grant_hash: ActionHash,
@@ -100,7 +100,7 @@ pub struct OwnerAvailabilityPermitAccessGrant {
 
 /// Requester-side wrapper input. cap_secret must be the secret issued to this
 /// agent by the resource owner, bound to this one resource.
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize)]
 pub struct RequestOwnerAvailabilityPermitInput {
     pub owner_agent: AgentPubKey,
     pub resource_hash: ActionHash,
@@ -579,6 +579,7 @@ pub fn issue_owner_availability_permit(
         )));
     }
 
+    let now = sys_time()?;
     let permit_links = get_links(
         LinkQuery::try_new(
             input.resource_hash.clone(),
@@ -596,22 +597,25 @@ pub fn issue_owner_availability_permit(
                     .flatten()
                 {
                     if existing.request_id == input.request_id {
-                        if existing.requester == requester
-                            && existing.purpose == input.purpose
-                            && existing.service_case_ref == input.service_case_ref
+                        if existing.requester != requester
+                            || existing.purpose != input.purpose
+                            || existing.service_case_ref != input.service_case_ref
                         {
+                            return Err(wasm_error!(WasmErrorInner::Guest(
+                                "Availability permit request_id collision".into()
+                            )));
+                        }
+                        // Exact retries are idempotent while the permit is live.
+                        // Once expired, the same request ID may obtain a fresh permit.
+                        if existing.expires_at.as_micros() > now.as_micros() {
                             return Ok(existing_record);
                         }
-                        return Err(wasm_error!(WasmErrorInner::Guest(
-                            "Availability permit request_id collision".into()
-                        )));
                     }
                 }
             }
         }
     }
 
-    let now = sys_time()?;
     let permit = OwnerAvailabilityPermit {
         resource_hash: input.resource_hash.clone(),
         requester,
