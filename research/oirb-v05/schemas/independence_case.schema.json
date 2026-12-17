@@ -7,7 +7,7 @@
   "required": [
     "id",
     "claim_digest",
-    "minimum_independent_origins",
+    "minimum_supporting_origins",
     "lineage_coverage",
     "assertions",
     "verifier",
@@ -26,7 +26,7 @@
       "type": "string",
       "minLength": 1
     },
-    "minimum_independent_origins": {
+    "minimum_supporting_origins": {
       "type": "integer",
       "minimum": 1
     },
