@@ -107,6 +107,42 @@ describe('PQC provider boundary (test-only primitive)', () => {
     expect(result.assuranceLevel).toBe('test-only');
   });
 
+  it('rejects truthy non-boolean provider verification results', async () => {
+    const malformedProvider = new TestOnlyHmacProvider();
+    (malformedProvider as any).verify = async () => 'true';
+    const malformedManager = new PQCKeyManager(malformedProvider, { allowTestOnlyProvider: true });
+    const malformedService = new PQCSignatureService(
+      malformedManager,
+      malformedProvider,
+      { allowTestOnlyProvider: true }
+    );
+    const pair = malformedManager.generateKeyPair('ML-DSA-65', 'did:test:alice');
+    malformedManager.registerKey(pair.keyId, pair.publicKey, pair.algorithm, 'did:test:alice', 'governance');
+    const signed = await malformedService.sign('payload', pair, 'did:test:alice');
+    const result = await malformedService.verify('payload', signed);
+    expect(result.valid).toBe(false);
+    expect(result.failureReason).toMatch(/verification failed/);
+  });
+
+  it('requires provider.supports to return literal true', () => {
+    const malformedProvider = new TestOnlyHmacProvider();
+    (malformedProvider as any).supports = () => 'true';
+    const malformedManager = new PQCKeyManager(
+      malformedProvider,
+      { allowTestOnlyProvider: true }
+    );
+    expect(() => malformedManager.generateKeyPair('ML-DSA-65', 'did:test:alice'))
+      .toThrow(/does not support/);
+  });
+
+  it('freezes the explicit test-only opt-in configuration', () => {
+    const options = { allowTestOnlyProvider: true };
+    const configured = new PQCKeyManager(provider, options);
+    options.allowTestOnlyProvider = false;
+    expect(configured.providerOptions.allowTestOnlyProvider).toBe(true);
+    expect(Object.isFrozen(configured.providerOptions)).toBe(true);
+  });
+
   it('rejects a modified signature rather than reporting valid', async () => {
     const pair = manager.generateKeyPair('ML-DSA-65', 'did:test:alice');
     manager.registerKey(pair.keyId, pair.publicKey, pair.algorithm, 'did:test:alice', 'governance');
