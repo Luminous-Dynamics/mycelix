@@ -311,7 +311,7 @@ fn request_listings(
     });
 }
 
-fn connection_message(fn connection_message(connection: ConnectionState) -> String {
+fn connection_message(connection: ConnectionState) -> String {
     match connection {
         ConnectionState::Connecting => "Opening authenticated app interface…".into(),
         ConnectionState::Ready {
@@ -513,7 +513,6 @@ fn ListingConflictCard(resolution: ListingResolution) -> impl IntoView {
 }
 
 #[component]
-fn ListingRoute(#[component]
 fn ListingRoute() -> impl IntoView {
     let connection = expect_context::<RwSignal<ConnectionState>>();
     let transport = expect_context::<RuntimeTransport>();
@@ -589,7 +588,6 @@ fn ListingRoute() -> impl IntoView {
 }
 
 #[component]
-fn ListingDetail(#[component]
 fn ListingDetail(listing: ListingOutput) -> impl IntoView {
     let connection = expect_context::<RwSignal<ConnectionState>>();
     let transport = expect_context::<RuntimeTransport>();
