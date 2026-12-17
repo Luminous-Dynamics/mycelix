@@ -84,7 +84,6 @@ pub enum CapacityError {
     MissingCapacitySegments,
     InvalidSegmentWindow { index: usize },
     NonContiguousSegments { index: usize },
-    ZeroCapacity { index: usize },
     MissingReservationId,
     DuplicateReservationId(String),
     InvalidReservationWindow(String),
@@ -121,9 +120,7 @@ impl CapacityPool {
             if segment.start_micros != expected_start {
                 return Err(CapacityError::NonContiguousSegments { index });
             }
-            if segment.capacity_units == 0 {
-                return Err(CapacityError::ZeroCapacity { index });
-            }
+}
             expected_start = segment.end_micros;
         }
 
@@ -426,11 +423,25 @@ mod tests {
     }
 
     #[test]
-    fn zero_capacity_is_rejected() {
-        assert_eq!(
-            pool(vec![segment(0, 20, 0)]).validate(),
-            Err(CapacityError::ZeroCapacity { index: 0 })
-        );
+    fn zero_capacity_segment_represents_shutdown() {
+        let p = pool(vec![segment(0, 10, 0), segment(10, 20, 1)]);
+        assert!(p.validate().is_ok());
+
+        let result = assess_capacity(&p, &[]).unwrap();
+        assert!(result.feasible);
+        assert_eq!(result.peak_capacity_units, 0);
+    }
+
+    #[test]
+    fn reservation_during_zero_capacity_shutdown_conflicts() {
+        let p = pool(vec![segment(0, 10, 0), segment(10, 20, 1)]);
+        let result = assess_capacity(&p, &[reservation("during-shutdown", 3, 7, 1)]).unwrap();
+
+        assert!(!result.feasible);
+        assert_eq!(result.peak_overage_units, 1);
+        assert_eq!(result.conflicts[0].capacity_units, 0);
+        assert_eq!(result.conflicts[0].start_micros, 3);
+        assert_eq!(result.conflicts[0].end_micros, 7);
     }
 
     #[test]
