@@ -22,4 +22,4 @@ The new API is opt-in and orthogonal to the existing weighted heuristic. It requ
 
 ## Qualification
 
-The module contains 23 Rust unit tests and exports a schema-v1 profile converter matching Symthaea's shared DTO, but Rust formatting/compilation/tests must run in the pinned Nix development environment before merge. The production verifier adapter and Knowledge hApp `get_truth` integration are not included. No claim-level truth proof or SOTA superiority is asserted.
+The module contains 25 Rust unit tests, retains metadata-only per-assertion evidence receipts (including unverified and invalid assertions), and exports a schema-v1 profile converter matching Symthaea's shared DTO, but Rust formatting/compilation/tests must run in the pinned Nix development environment before merge. The production verifier adapter and Knowledge hApp `get_truth` integration are not included. No claim-level truth proof or SOTA superiority is asserted.
