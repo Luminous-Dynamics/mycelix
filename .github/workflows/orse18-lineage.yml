@@ -1,0 +1,71 @@
+name: ORSE-18 typed evidence lineage
+
+on:
+  pull_request:
+    paths:
+      - "mycelix-workspace/mycelix-desci/src/core/src/evidence_lineage.rs"
+      - "mycelix-workspace/mycelix-desci/src/core/src/scientific_events.rs"
+      - "mycelix-workspace/mycelix-desci/src/core/src/scientific_governance.rs"
+      - "mycelix-workspace/mycelix-desci/src/core/src/postgres_authority.rs"
+      - "mycelix-workspace/mycelix-desci/src/core/src/lib.rs"
+      - "mycelix-workspace/mycelix-desci/src/api/src/handlers/scientific.rs"
+      - "mycelix-workspace/mycelix-desci/Cargo.toml"
+      - "mycelix-workspace/mycelix-desci/Cargo.lock"
+      - "mycelix-workspace/mycelix-desci/rust-toolchain.toml"
+      - ".github/workflows/orse18-lineage.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orse18-lineage-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-and-api:
+    name: DeSci core + API
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            mycelix-workspace/mycelix-desci -> target
+
+      - name: Check formatting for changed packages
+        run: |
+          cargo fmt \
+            --manifest-path mycelix-workspace/mycelix-desci/Cargo.toml \
+            -p mycelix-desci-core \
+            -p mycelix-desci-api \
+            -- --check
+
+      - name: Test canonical event and lineage core
+        run: |
+          cargo test --locked \
+            --manifest-path mycelix-workspace/mycelix-desci/Cargo.toml \
+            -p mycelix-desci-core --lib
+
+      - name: Check API handler compilation and tests
+        run: |
+          cargo check --locked \
+            --manifest-path mycelix-workspace/mycelix-desci/Cargo.toml \
+            -p mycelix-desci-api --all-targets
+
+      - name: Run Clippy on core and API
+        run: |
+          cargo clippy --locked \
+            --manifest-path mycelix-workspace/mycelix-desci/Cargo.toml \
+            -p mycelix-desci-core \
+            -p mycelix-desci-api \
+            --all-targets -- -D warnings
