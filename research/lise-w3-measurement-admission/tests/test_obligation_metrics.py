@@ -74,7 +74,7 @@ class ObligationMetricTests(unittest.TestCase):
     def test_completion_after_cutoff_does_not_leak_into_historical_score(self):
         r = evaluate_elapsed_target(
             metric_id="leak", expected_incident_ids=["l1"],
-            incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":"2026-12-17T00:00:00Z"}],
+            incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":"2026-12-17T00:00:00Z","state_as_of_cutoff":"OPEN"}],
             start_field="aware_at", completion_field="repaired_at", maximum_hours=48,
             minimum_on_time_fraction=1.0, observation_cutoff="2026-12-16T12:00:00Z",
             roster_complete=True)
@@ -129,7 +129,7 @@ class ObligationMetricTests(unittest.TestCase):
     def test_unresolved_incident_strictly_after_deadline_is_a_miss(self):
         r = evaluate_elapsed_target(
             metric_id="leak", expected_incident_ids=["l1"],
-            incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":None}],
+            incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":None,"state_as_of_cutoff":"OPEN"}],
             start_field="aware_at", completion_field="repaired_at", maximum_hours=48,
             minimum_on_time_fraction=1.0, observation_cutoff="2026-12-18T00:00:01Z",
             roster_complete=True)
