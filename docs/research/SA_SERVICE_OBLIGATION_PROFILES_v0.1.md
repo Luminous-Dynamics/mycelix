@@ -24,6 +24,19 @@ These requirements are separate propositions. Monthly quantity does not prove co
 | High-pressure control — cl.16(7) | Where pressure could exceed 90 m, install control to prevent domestic-connection pressure above 90 m | Connection or validated network pressure observations and controller state | Installation is not proof of effective control |
 | Consumer care — cl.16(4) | 24-hour consumer-care facility for leaks, spillages and enquiries with feedback | Service-channel uptime, receipt/acknowledgement and feedback timestamps | A published telephone number is not proof of a functioning response process |
 
+## 2A. Water-conservation / water-demand-management KPI bands — clause 16(8)
+
+The Gazette further requires water-services institutions to measure and progressively reduce losses and maintain water-use-efficiency KPIs to the referenced international accepted standards:
+
+| KPI | Gazette band | Metric contract |
+|---|---:|---|
+| Non-revenue water | 20–30% | Preserve full IWA water balance and system-input denominator |
+| Water losses | 10–20% | Preserve the Gazette/IWA loss definition and separate real/physical from apparent/commercial losses |
+| Infrastructure Leakage Index | 2–4 | Calculate only from the applicable ILI method and the required system-specific inputs |
+| Per-capita usage | 120–180 L/capita/day | Bind the population estimate, period and authorized-use definition |
+
+These four indicators are separate target bands. They are not additive and should not be averaged into a single score. The target wording includes progressive reduction/maintenance; the benchmark must preserve each KPI's source definition, reporting period, data grade, denominator, uncertainty and trend. It must not claim that a single annual value proves compliance or that an NRW reduction necessarily means a physical-leakage reduction.
+
 ## 3. Measurement and accounting — clause 17
 
 - Appropriate measuring/volume-control devices for abstraction, treatment and consumption as technically applicable (cl.17(1)).
