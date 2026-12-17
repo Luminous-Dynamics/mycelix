@@ -253,5 +253,55 @@ class GlobalServiceAvailabilityTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
         self.assertTrue(any("overlapping_expected_windows" in x for x in result["invalid_record_refs"]))
 
+    def test_missing_interval_is_unknown_not_a_known_outage(self):
+        result = evaluate(threshold=PROFILE)
+        self.assertEqual(result["status"], "INDETERMINATE")
+        self.assertEqual(result["available_seconds"], 0)
+        self.assertEqual(result["unavailable_seconds"], 0)
+        self.assertEqual(result["unknown_seconds"], 10 * 3600)
+        self.assertEqual(result["time_weighted_lower_bound_fraction"], 0.0)
+        self.assertEqual(result["time_weighted_upper_bound_fraction"], 1.0)
+
+    def test_splitting_adjacent_same_state_interval_is_invariant(self):
+        whole = evaluate(rows=[
+            observation("whole", "2026-01-01T00:00:00Z", "2026-01-01T10:00:00Z", "AVAILABLE")
+        ])
+        split = evaluate(rows=[
+            observation("left", "2026-01-01T00:00:00Z", "2026-01-01T04:00:00Z", "AVAILABLE"),
+            observation("right", "2026-01-01T04:00:00Z", "2026-01-01T10:00:00Z", "AVAILABLE"),
+        ])
+        for key in ("denominator_seconds", "available_seconds", "unavailable_seconds",
+                    "unknown_seconds", "qualified_coverage_fraction",
+                    "time_weighted_lower_bound_fraction", "time_weighted_upper_bound_fraction"):
+            self.assertEqual(whole[key], split[key])
+
+    def test_observation_order_is_permutation_invariant(self):
+        rows = [
+            observation("a", "2026-01-01T00:00:00Z", "2026-01-01T03:00:00Z", "AVAILABLE"),
+            observation("b", "2026-01-01T03:00:00Z", "2026-01-01T07:00:00Z", "UNAVAILABLE"),
+            observation("c", "2026-01-01T07:00:00Z", "2026-01-01T10:00:00Z", "AVAILABLE"),
+        ]
+        forward = evaluate(rows=rows)
+        reverse = evaluate(rows=list(reversed(rows)))
+        for key in ("status", "denominator_seconds", "available_seconds",
+                    "unavailable_seconds", "unknown_seconds",
+                    "time_weighted_lower_bound_fraction", "time_weighted_upper_bound_fraction"):
+            self.assertEqual(forward[key], reverse[key])
+
+    def test_qualifying_unknown_time_as_available_is_monotonic(self):
+        partial = evaluate(rows=[
+            observation("known", "2026-01-01T00:00:00Z", "2026-01-01T05:00:00Z", "AVAILABLE")
+        ], threshold=PROFILE)
+        complete = evaluate(rows=[
+            observation("known", "2026-01-01T00:00:00Z", "2026-01-01T05:00:00Z", "AVAILABLE"),
+            observation("new", "2026-01-01T05:00:00Z", "2026-01-01T10:00:00Z", "AVAILABLE"),
+        ], threshold=PROFILE)
+        self.assertGreaterEqual(complete["time_weighted_lower_bound_fraction"],
+                                partial["time_weighted_lower_bound_fraction"])
+        self.assertEqual(complete["time_weighted_lower_bound_fraction"], 1.0)
+        self.assertEqual(complete["time_weighted_upper_bound_fraction"], 1.0)
+        self.assertGreater(complete["qualified_coverage_fraction"],
+                           partial["qualified_coverage_fraction"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
