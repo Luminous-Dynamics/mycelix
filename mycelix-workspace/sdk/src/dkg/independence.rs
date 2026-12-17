@@ -54,12 +54,26 @@ pub struct OriginAssertion {
     pub lineage_proof_ref: Option<String>,
 }
 
+/// How an authenticated source relates to the exact proposition under test.
+/// Only `Supports` contributes to the independent-support lower bound.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EvidenceRelation {
+    Supports,
+    Refutes,
+    Mixed,
+    Contextual,
+    Unclear,
+}
+
 /// Result returned by the configured provenance verifier.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OriginVerification {
-    /// The assertion is valid; the verifier has canonicalized aliases and
-    /// common-origin reposts to this stable origin identifier.
-    Verified { canonical_origin_id: String },
+    /// The assertion is claim-bound and valid; the verifier has canonicalized
+    /// aliases/reposts and assessed its evidential relation to the proposition.
+    Verified {
+        canonical_origin_id: String,
+        relation: EvidenceRelation,
+    },
     /// The assertion cannot currently be verified. It is not counted.
     Unverified,
     /// The assertion failed verification. It is not counted.
@@ -146,16 +160,24 @@ pub enum IndependenceDecision {
 pub struct IndependenceAssessment {
     pub decision: IndependenceDecision,
     pub minimum_independent_origins: usize,
-    /// Number of distinct canonical origins positively verified.
+    /// Number of distinct canonical origins whose evidence supports the claim.
     pub verified_independent_origins_lower_bound: usize,
     /// None means no defensible finite upper bound is currently available.
     /// A caller-supplied bound is exposed here only after verifier approval.
     pub possible_independent_origins_upper_bound: Option<usize>,
     pub upper_bound_status: UpperBoundStatus,
     pub lineage_coverage: LineageCoverage,
-    pub canonical_origin_ids: Vec<String>,
+    /// Canonical origins with evidence assessed as supporting the proposition.
+    pub canonical_supporting_origin_ids: Vec<String>,
+    /// Counterevidence is preserved and does not inflate the support lower bound.
+    pub canonical_refuting_origin_ids: Vec<String>,
+    /// Sources with mixed support/refutation require separate review.
+    pub canonical_mixed_origin_ids: Vec<String>,
+    /// Contextual material is recorded but is not counted as support.
+    pub canonical_contextual_origin_ids: Vec<String>,
     pub unverified_assertion_count: usize,
     pub invalid_assertion_count: usize,
+    pub unclear_relation_assertion_count: usize,
     /// Repeated assertion IDs or distinct assertions resolving to an already
     /// counted canonical origin. These never increase the lower bound.
     pub duplicate_assertion_count: usize,
@@ -254,9 +276,14 @@ pub fn assess_independence<V: OriginVerifier>(
     };
 
     let mut seen_assertions: BTreeMap<&str, &OriginAssertion> = BTreeMap::new();
-    let mut canonical_origins = BTreeSet::new();
+    let mut all_canonical_origins = BTreeSet::new();
+    let mut supporting_origins = BTreeSet::new();
+    let mut refuting_origins = BTreeSet::new();
+    let mut mixed_origins = BTreeSet::new();
+    let mut contextual_origins = BTreeSet::new();
     let mut unverified_assertion_count = 0usize;
     let mut invalid_assertion_count = 0usize;
+    let mut unclear_relation_assertion_count = 0usize;
     let mut duplicate_assertion_count = 0usize;
 
     for assertion in &input.assertions {
@@ -289,12 +316,20 @@ pub fn assess_independence<V: OriginVerifier>(
         match verifier.verify_origin(assertion, &input.claim_digest) {
             OriginVerification::Verified {
                 canonical_origin_id,
+                relation,
             } => {
                 if canonical_origin_id.trim().is_empty() {
                     return Err(IndependenceError::EmptyCanonicalOriginId);
                 }
-                if !canonical_origins.insert(canonical_origin_id) {
+                if !all_canonical_origins.insert(canonical_origin_id.clone()) {
                     duplicate_assertion_count += 1;
+                }
+                match relation {
+                    EvidenceRelation::Supports => { supporting_origins.insert(canonical_origin_id); }
+                    EvidenceRelation::Refutes => { refuting_origins.insert(canonical_origin_id); }
+                    EvidenceRelation::Mixed => { mixed_origins.insert(canonical_origin_id); }
+                    EvidenceRelation::Contextual => { contextual_origins.insert(canonical_origin_id); }
+                    EvidenceRelation::Unclear => { unclear_relation_assertion_count += 1; }
                 }
             }
             OriginVerification::Unverified => {
@@ -306,7 +341,7 @@ pub fn assess_independence<V: OriginVerifier>(
         }
     }
 
-    let lower_bound = canonical_origins.len();
+    let lower_bound = supporting_origins.len();
 
     if let Some(upper) = upper_bound {
         if upper < lower_bound {
@@ -332,9 +367,13 @@ pub fn assess_independence<V: OriginVerifier>(
         possible_independent_origins_upper_bound: upper_bound,
         upper_bound_status,
         lineage_coverage: input.lineage_coverage,
-        canonical_origin_ids: canonical_origins.into_iter().collect(),
+        canonical_supporting_origin_ids: supporting_origins.into_iter().collect(),
+        canonical_refuting_origin_ids: refuting_origins.into_iter().collect(),
+        canonical_mixed_origin_ids: mixed_origins.into_iter().collect(),
+        canonical_contextual_origin_ids: contextual_origins.into_iter().collect(),
         unverified_assertion_count,
         invalid_assertion_count,
+        unclear_relation_assertion_count,
         duplicate_assertion_count,
     })
 }
@@ -411,6 +450,14 @@ mod tests {
     fn verified(id: &str) -> OriginVerification {
         OriginVerification::Verified {
             canonical_origin_id: id.to_string(),
+            relation: EvidenceRelation::Supports,
+        }
+    }
+
+    fn verified_relation(id: &str, relation: EvidenceRelation) -> OriginVerification {
+        OriginVerification::Verified {
+            canonical_origin_id: id.to_string(),
+            relation,
         }
     }
 
@@ -472,6 +519,46 @@ mod tests {
             assert_eq!(lineage_coverage, self.expected_coverage);
             UpperBoundVerification::Verified
         }
+    }
+
+
+    #[test]
+    fn refuting_evidence_is_preserved_but_not_counted_as_support() {
+        let data = input(vec![assertion("refutes", "source-r")], 1);
+        let verifier = MockVerifier::default()
+            .with("refutes", verified_relation("root-r", EvidenceRelation::Refutes));
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.decision, IndependenceDecision::Indeterminate);
+        assert_eq!(result.verified_independent_origins_lower_bound, 0);
+        assert_eq!(result.canonical_refuting_origin_ids, vec!["root-r"]);
+        assert!(result.canonical_supporting_origin_ids.is_empty());
+    }
+
+    #[test]
+    fn contextual_and_unclear_evidence_do_not_count_as_support() {
+        let data = input(
+            vec![assertion("context", "context"), assertion("unclear", "unclear")],
+            1,
+        );
+        let verifier = MockVerifier::default()
+            .with("context", verified_relation("root-context", EvidenceRelation::Contextual))
+            .with("unclear", verified_relation("root-unclear", EvidenceRelation::Unclear));
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.verified_independent_origins_lower_bound, 0);
+        assert_eq!(result.canonical_contextual_origin_ids, vec!["root-context"]);
+        assert_eq!(result.unclear_relation_assertion_count, 1);
+        assert_eq!(result.decision, IndependenceDecision::Indeterminate);
+    }
+
+    #[test]
+    fn mixed_evidence_is_not_silently_treated_as_support() {
+        let data = input(vec![assertion("mixed", "mixed")], 1);
+        let verifier = MockVerifier::default()
+            .with("mixed", verified_relation("root-mixed", EvidenceRelation::Mixed));
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.verified_independent_origins_lower_bound, 0);
+        assert_eq!(result.canonical_mixed_origin_ids, vec!["root-mixed"]);
+        assert_eq!(result.decision, IndependenceDecision::Indeterminate);
     }
 
     #[test]
