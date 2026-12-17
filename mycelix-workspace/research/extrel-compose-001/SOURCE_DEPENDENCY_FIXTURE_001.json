@@ -1,53 +1,204 @@
 {
   "profile_id": "EXTREL-SOURCE-DEPENDENCY-001",
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "fixture_class": "synthetic_reference_only",
   "nodes": [
-    {"id": "report-a", "kind": "evidence_artifact"},
-    {"id": "report-b", "kind": "evidence_artifact"},
-    {"id": "report-c", "kind": "evidence_artifact"},
-    {"id": "report-d", "kind": "evidence_artifact"},
-    {"id": "transform-a", "kind": "analysis_artifact"},
-    {"id": "transform-b", "kind": "analysis_artifact"},
-    {"id": "raw-water-sample-17", "kind": "raw_observation"},
-    {"id": "sensor-4", "kind": "instrument"},
-    {"id": "calibration-2026-11", "kind": "calibration_record"},
-    {"id": "operator-9", "kind": "operator"},
-    {"id": "sensor-8", "kind": "instrument"},
-    {"id": "calibration-2026-12", "kind": "calibration_record"},
-    {"id": "operator-12", "kind": "operator"},
-    {"id": "governance-reviewer-pool", "kind": "governance_dependency"}
+    {
+      "id": "report-a",
+      "kind": "evidence_artifact"
+    },
+    {
+      "id": "report-b",
+      "kind": "evidence_artifact"
+    },
+    {
+      "id": "report-c",
+      "kind": "evidence_artifact"
+    },
+    {
+      "id": "report-d",
+      "kind": "evidence_artifact"
+    },
+    {
+      "id": "transform-a",
+      "kind": "analysis_artifact"
+    },
+    {
+      "id": "transform-b",
+      "kind": "analysis_artifact"
+    },
+    {
+      "id": "raw-water-sample-17",
+      "kind": "raw_observation"
+    },
+    {
+      "id": "sensor-4",
+      "kind": "instrument"
+    },
+    {
+      "id": "calibration-2026-11",
+      "kind": "calibration_record"
+    },
+    {
+      "id": "operator-9",
+      "kind": "operator"
+    },
+    {
+      "id": "sensor-8",
+      "kind": "instrument"
+    },
+    {
+      "id": "calibration-2026-12",
+      "kind": "calibration_record"
+    },
+    {
+      "id": "operator-12",
+      "kind": "operator"
+    },
+    {
+      "id": "governance-reviewer-pool",
+      "kind": "governance_dependency"
+    }
   ],
   "edges": [
-    {"from": "report-a", "to": "transform-a", "axis": "observation_lineage", "relation": "derived_from"},
-    {"from": "transform-a", "to": "raw-water-sample-17", "axis": "observation_lineage", "relation": "uses_raw_observation"},
-    {"from": "report-b", "to": "transform-b", "axis": "observation_lineage", "relation": "derived_from"},
-    {"from": "transform-b", "to": "raw-water-sample-17", "axis": "observation_lineage", "relation": "uses_raw_observation"},
-    {"from": "report-a", "to": "sensor-4", "axis": "measurement_process", "relation": "same_instrument"},
-    {"from": "report-b", "to": "sensor-4", "axis": "measurement_process", "relation": "same_instrument"},
-    {"from": "report-a", "to": "calibration-2026-11", "axis": "measurement_process", "relation": "same_calibration"},
-    {"from": "report-b", "to": "calibration-2026-11", "axis": "measurement_process", "relation": "same_calibration"},
-    {"from": "report-a", "to": "operator-9", "axis": "measurement_process", "relation": "same_operator"},
-    {"from": "report-b", "to": "operator-9", "axis": "measurement_process", "relation": "same_operator"},
-    {"from": "report-c", "to": "sensor-8", "axis": "measurement_process", "relation": "same_instrument"},
-    {"from": "report-d", "to": "sensor-8", "axis": "measurement_process", "relation": "same_instrument"},
-    {"from": "report-c", "to": "calibration-2026-12", "axis": "measurement_process", "relation": "same_calibration"},
-    {"from": "report-d", "to": "calibration-2026-12", "axis": "measurement_process", "relation": "same_calibration"}
+    {
+      "from": "report-a",
+      "to": "transform-a",
+      "axis": "observation_lineage",
+      "relation": "derived_from"
+    },
+    {
+      "from": "transform-a",
+      "to": "raw-water-sample-17",
+      "axis": "observation_lineage",
+      "relation": "uses_raw_observation"
+    },
+    {
+      "from": "report-b",
+      "to": "transform-b",
+      "axis": "observation_lineage",
+      "relation": "derived_from"
+    },
+    {
+      "from": "transform-b",
+      "to": "raw-water-sample-17",
+      "axis": "observation_lineage",
+      "relation": "uses_raw_observation"
+    },
+    {
+      "from": "report-a",
+      "to": "sensor-4",
+      "axis": "measurement_process",
+      "relation": "same_instrument"
+    },
+    {
+      "from": "report-b",
+      "to": "sensor-4",
+      "axis": "measurement_process",
+      "relation": "same_instrument"
+    },
+    {
+      "from": "report-a",
+      "to": "calibration-2026-11",
+      "axis": "measurement_process",
+      "relation": "same_calibration"
+    },
+    {
+      "from": "report-b",
+      "to": "calibration-2026-11",
+      "axis": "measurement_process",
+      "relation": "same_calibration"
+    },
+    {
+      "from": "report-a",
+      "to": "operator-9",
+      "axis": "measurement_process",
+      "relation": "same_operator"
+    },
+    {
+      "from": "report-b",
+      "to": "operator-9",
+      "axis": "measurement_process",
+      "relation": "same_operator"
+    },
+    {
+      "from": "report-c",
+      "to": "sensor-8",
+      "axis": "measurement_process",
+      "relation": "same_instrument"
+    },
+    {
+      "from": "report-d",
+      "to": "sensor-8",
+      "axis": "measurement_process",
+      "relation": "same_instrument"
+    },
+    {
+      "from": "report-c",
+      "to": "calibration-2026-12",
+      "axis": "measurement_process",
+      "relation": "same_calibration"
+    },
+    {
+      "from": "report-d",
+      "to": "calibration-2026-12",
+      "axis": "measurement_process",
+      "relation": "same_calibration"
+    }
   ],
   "coverage": {
-    "observation_lineage": {"state": "complete", "review_ref": "fixture:lineage-review-1", "reviewer_ref": "fixture:reviewer-1", "checked_at": "2026-12-17T12:00:00Z"},
-    "measurement_process": {"state": "complete", "review_ref": "fixture:measurement-review-1", "reviewer_ref": "fixture:reviewer-1", "checked_at": "2026-12-17T12:00:00Z"},
-    "chain_of_custody": {"state": "incomplete"},
-    "analysis_process": {"state": "unknown"},
-    "governance_influence": {"state": "disputed"}
+    "observation_lineage": {
+      "state": "complete",
+      "review_ref": "fixture:lineage-review-1",
+      "reviewer_ref": "fixture:reviewer-1",
+      "checked_at": "2026-12-17T12:00:00Z",
+      "scope_manifest_ref": "fixture:scope-manifest:observation_lineage",
+      "scope_manifest_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "review_method_ref": "method:fixture-dependency-inventory-v1"
+    },
+    "measurement_process": {
+      "state": "complete",
+      "review_ref": "fixture:measurement-review-1",
+      "reviewer_ref": "fixture:reviewer-1",
+      "checked_at": "2026-12-17T12:00:00Z",
+      "scope_manifest_ref": "fixture:scope-manifest:measurement_process",
+      "scope_manifest_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "review_method_ref": "method:fixture-dependency-inventory-v1"
+    },
+    "chain_of_custody": {
+      "state": "incomplete"
+    },
+    "analysis_process": {
+      "state": "unknown"
+    },
+    "governance_influence": {
+      "state": "disputed"
+    }
   },
   "unresolved_dependencies": [
-    {"axis": "chain_of_custody", "reference": "fixture:missing-chain-of-custody-records"},
-    {"axis": "analysis_process", "reference": "fixture:analyst-and-model-lineage-not-reviewed"},
-    {"axis": "governance_influence", "reference": "fixture:conflicting-funder-disclosures"}
+    {
+      "axis": "chain_of_custody",
+      "reference": "fixture:missing-chain-of-custody-records"
+    },
+    {
+      "axis": "analysis_process",
+      "reference": "fixture:analyst-and-model-lineage-not-reviewed"
+    },
+    {
+      "axis": "governance_influence",
+      "reference": "fixture:conflicting-funder-disclosures"
+    }
   ],
   "comparisons": [
-    {"id": "comparison-ab", "left": "report-a", "right": "report-b"},
-    {"id": "comparison-cd", "left": "report-c", "right": "report-d"}
+    {
+      "id": "comparison-ab",
+      "left": "report-a",
+      "right": "report-b"
+    },
+    {
+      "id": "comparison-cd",
+      "left": "report-c",
+      "right": "report-d"
+    }
   ]
 }

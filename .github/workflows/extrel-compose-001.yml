@@ -35,8 +35,23 @@ jobs:
         run: |
           python trace_replay_reference.py
           python source_dependency_assurance.py
+          python benchmark_dependency_blind_001.py
+          python benchmark_source_dependency.py
           python -m jsonschema --instance SOURCE_DEPENDENCY_FIXTURE_001.json source_dependency_schema.json
           python -m unittest -v
       - name: Compile Python reference sources
         working-directory: mycelix-workspace/research/extrel-compose-001
         run: python -m py_compile *.py
+
+      - name: Upload reproducible EXTREL benchmark outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extrel-dependency-benchmark
+          path: |
+            mycelix-workspace/research/extrel-compose-001/BLIND_DEPENDENCY_RESULTS_001.json
+            mycelix-workspace/research/extrel-compose-001/BLIND_DEPENDENCY_CASEBOOK_001.csv
+            mycelix-workspace/research/extrel-compose-001/BLIND_DEPENDENCY_INPUTS_001.json
+            mycelix-workspace/research/extrel-compose-001/BLIND_DEPENDENCY_ORACLE_LABELS_001.json
+            mycelix-workspace/research/extrel-compose-001/SOURCE_DEPENDENCY_SCALE_RESULTS_001.json
+          if-no-files-found: warn

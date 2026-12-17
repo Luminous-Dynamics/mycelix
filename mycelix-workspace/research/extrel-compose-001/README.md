@@ -48,3 +48,10 @@ See issue #6978 and draft PR #6979.
 ## Long-chain regression
 
 The suite contains 30 tests, including 1,500-edge acyclic and cyclic dependency-chain regressions. Additional local stress checks validate and reject cycles in 10,000-edge chains without recursion-depth failure. Structural scale results are recorded in `SOURCE_DEPENDENCY_SCALE_RESULTS_001.json`; these are single-host Python measurements, not vendor/SOTA comparisons.
+
+
+## Hidden-common-cause benchmark
+
+`benchmark_dependency_blind_001.py` generates 800 deterministic adversarial cases and two pairs of observationally equivalent worlds (804 cases / 4,020 axis checks). The evaluator receives only each case's observed graph; the scorer reads latent labels from a separate oracle object after prediction. The generator and labels are public, deterministic and synthetic, so this is an oracle-separated benchmark—not an independent blind trial.
+
+The generator writes separate input, oracle-label, result and axis-casebook files. Do not commit the generated input/oracle corpus by default; CI attaches it as a reproducible artifact. Tests cover visible overlap, hidden common causes, false identifier merges, incomplete coverage and identical-input/opposite-truth twin cases.

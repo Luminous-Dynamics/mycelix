@@ -1,6 +1,6 @@
 # EXTREL-SOURCE-DEPENDENCY-001 — provenance overlap without false independence
 
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Class:** synthetic research/reference evaluator  
 **Claim ceiling:** declared dependency overlap only; not truth, statistical independence, authority, legal status or field validation.
 
@@ -58,3 +58,17 @@ The benchmark is a single-host Python structural microbenchmark. It excludes net
 A dependency graph is not a causal model, likelihood ratio or evidential weight. Statistical evidence assessment requires explicit competing propositions, source-level hypotheses and an appropriate background population. The graph only assists provenance review.
 
 The vocabulary is an application profile over general provenance concepts, not a claim that W3C PROV-O defines evidential independence. No live or protected data is included; all fixture content is synthetic.
+
+
+## Oracle-separated hidden-common-cause results
+
+The companion benchmark has 804 cases and 4,020 axis checks: 800 seeded adversarial cases plus two identical-input/opposite-truth twin pairs. On this generated corpus:
+
+- Explicitly visible shared dependencies: **802/802 detected (100%)**.
+- Hidden common causes absent from the graph: **0/378 detected**; **378/378 abstained (100%)** because no externally verified scope binding is provided.
+- Deliberately false complete-review claims: **105**; **0** were cleared by the default evaluator.
+- False declared overlap from injected entity-identity collisions: **48/2,840 true negatives (1.69%)**.
+- Known overlap detected despite incomplete/disputed inventory: **346/346 (100%)**.
+- Median / p95 evaluator time across the 804 generated cases: **0.142 ms / 0.475 ms** on one local Python 3.13.5 host; not a production or comparative performance claim.
+
+The two twin pairs have byte-equivalent observed graph inputs and opposite oracle truth. The evaluator returns identical predictions in each pair. This establishes an identifiability limit: hidden common causes cannot be recovered from a graph that does not encode them. Entity-resolution evidence, independent audits or new observations must be added upstream. The public generator and oracle are synthetic and known-seed, not an external blinded validation set.

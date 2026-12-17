@@ -6,9 +6,44 @@
   "timing_method": "perf_counter_ns; five-run medians",
   "memory_method": "tracemalloc peak during assessment; five-run median",
   "results": [
-    {"shared_dependency_nodes":100,"events_or_artifacts":2,"dependency_edges":200,"graph_nodes":102,"validation_median_ms":0.275,"assessment_median_ms":6.717,"peak_traced_allocation_median_bytes":45792,"repeats":5},
-    {"shared_dependency_nodes":1000,"events_or_artifacts":2,"dependency_edges":2000,"graph_nodes":1002,"validation_median_ms":3.794,"assessment_median_ms":55.375,"peak_traced_allocation_median_bytes":273148,"repeats":5},
-    {"shared_dependency_nodes":10000,"events_or_artifacts":2,"dependency_edges":20000,"graph_nodes":10002,"validation_median_ms":63.906,"assessment_median_ms":758.781,"peak_traced_allocation_median_bytes":5624188,"repeats":5}
+    {
+      "shared_dependency_nodes": 100,
+      "events_or_artifacts": 2,
+      "dependency_edges": 200,
+      "graph_nodes": 102,
+      "validation_median_ms": 0.329,
+      "assessment_median_ms": 5.444,
+      "peak_traced_allocation_median_bytes": 45792,
+      "repeats": 5
+    },
+    {
+      "shared_dependency_nodes": 1000,
+      "events_or_artifacts": 2,
+      "dependency_edges": 2000,
+      "graph_nodes": 1002,
+      "validation_median_ms": 2.859,
+      "assessment_median_ms": 50.294,
+      "peak_traced_allocation_median_bytes": 273148,
+      "repeats": 5
+    },
+    {
+      "shared_dependency_nodes": 10000,
+      "events_or_artifacts": 2,
+      "dependency_edges": 20000,
+      "graph_nodes": 10002,
+      "validation_median_ms": 42.498,
+      "assessment_median_ms": 580.416,
+      "peak_traced_allocation_median_bytes": 5624188,
+      "repeats": 5
+    }
   ],
-  "excluded": ["network","storage","signature_validation","DHT_validation","human_review","dependency_discovery","statistical_inference"]
+  "excluded": [
+    "network",
+    "storage",
+    "signature_validation",
+    "DHT_validation",
+    "human_review",
+    "dependency_discovery",
+    "statistical_inference"
+  ]
 }

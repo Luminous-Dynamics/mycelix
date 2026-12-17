@@ -6,7 +6,9 @@ It never establishes statistical independence, truth, authority, or legal status
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -84,8 +86,8 @@ def validate_graph(doc: dict[str, Any]) -> None:
     if not isinstance(doc, dict):
         raise GraphValidationError("document must be an object")
     _nonempty(doc.get("profile_id"), "profile_id")
-    if doc.get("schema_version") != "0.1.0":
-        raise GraphValidationError("schema_version must be 0.1.0")
+    if doc.get("schema_version") != "0.2.0":
+        raise GraphValidationError("schema_version must be 0.2.0")
     if doc.get("fixture_class") != "synthetic_reference_only":
         raise GraphValidationError("fixture_class must be synthetic_reference_only")
 
@@ -165,6 +167,11 @@ def validate_graph(doc: dict[str, Any]) -> None:
         if state == "complete":
             _nonempty(record.get("review_ref"), f"coverage.{axis}.review_ref")
             _nonempty(record.get("reviewer_ref"), f"coverage.{axis}.reviewer_ref")
+            _nonempty(record.get("scope_manifest_ref"), f"coverage.{axis}.scope_manifest_ref")
+            manifest_digest = _nonempty(record.get("scope_manifest_digest"), f"coverage.{axis}.scope_manifest_digest")
+            if not re.fullmatch(r"sha256:[0-9a-f]{64}", manifest_digest):
+                raise GraphValidationError(f"coverage.{axis}.scope_manifest_digest must be sha256:<64 lowercase hex>")
+            _nonempty(record.get("review_method_ref"), f"coverage.{axis}.review_method_ref")
             _parse_datetime(record.get("checked_at"), f"coverage.{axis}.checked_at")
             if unresolved_by_axis[axis]:
                 raise GraphValidationError(
@@ -187,6 +194,36 @@ def validate_graph(doc: dict[str, Any]) -> None:
             raise GraphValidationError(f"comparison {cid} must compare two distinct nodes")
 
 
+def review_scope_digest(doc: dict[str, Any], axis: str) -> str:
+    """Canonical digest of one axis scope and its review-manifest binding."""
+    if axis not in AXIS_RELATIONS:
+        raise GraphValidationError(f"unknown dependency axis: {axis}")
+    axis_edges = [edge for edge in doc.get("edges", []) if edge.get("axis") == axis]
+    adjacency: dict[str, set[str]] = defaultdict(set)
+    for edge in axis_edges:
+        adjacency[edge.get("from", "")].add(edge.get("to", ""))
+    relevant: set[str] = set()
+    stack = [endpoint for cmp in doc.get('comparisons', []) for endpoint in (cmp.get('left', ''), cmp.get('right', ''))]
+    while stack:
+        node = stack.pop()
+        if node in relevant:
+            continue
+        relevant.add(node)
+        stack.extend(adjacency.get(node, set()) - relevant)
+    record = doc.get("coverage", {}).get(axis, {})
+    payload = {
+        "profile_id": doc.get("profile_id"),
+        "schema_version": doc.get("schema_version"),
+        "axis": axis,
+        "nodes": sorted((n for n in doc.get("nodes", []) if n.get("id") in relevant), key=lambda x: x.get("id", "")),
+        "edges": sorted((e for e in axis_edges if e.get("from") in relevant and e.get("to") in relevant), key=lambda x: (x.get("from", ""), x.get("to", ""), x.get("relation", ""))),
+        "comparisons": sorted(doc.get("comparisons", []), key=lambda x: x.get("id", "")),
+        "unresolved": sorted((u for u in doc.get("unresolved_dependencies", []) if u.get("axis") == axis), key=lambda x: x.get("reference", "")),
+        "manifest": {k: record.get(k) for k in ("scope_manifest_ref", "scope_manifest_digest", "review_method_ref", "reviewer_ref", "checked_at")},
+    }
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return "sha256:" + hashlib.sha256(encoded).hexdigest()
+
 def _dependency_closure(start: str, adjacency: dict[str, set[str]]) -> set[str]:
     reached: set[str] = set()
     stack = list(adjacency.get(start, set()))
@@ -199,9 +236,16 @@ def _dependency_closure(start: str, adjacency: dict[str, set[str]]) -> set[str]:
     return reached
 
 
-def assess_graph(doc: dict[str, Any]) -> dict[str, Any]:
-    """Assess declared shared dependencies while preserving open-world uncertainty."""
+def assess_graph(doc: dict[str, Any], verified_review_attestations: dict[str, str] | None = None) -> dict[str, Any]:
+    """Assess overlap; clear-scope output requires a trusted external digest binding."""
     validate_graph(doc)
+    if verified_review_attestations is None:
+        verified_review_attestations = {}
+    if not isinstance(verified_review_attestations, dict) or any(
+        not isinstance(k, str) or not isinstance(v, str)
+        for k, v in verified_review_attestations.items()
+    ):
+        raise GraphValidationError("verified_review_attestations must map review_ref strings to digest strings")
     edges_by_axis: dict[str, dict[str, set[str]]] = {
         axis: defaultdict(set) for axis in AXIS_RELATIONS
     }
@@ -231,13 +275,25 @@ def assess_graph(doc: dict[str, Any]) -> dict[str, Any]:
             right_deps = cached_closure(axis, right)
             shared = sorted(left_deps & right_deps)
             inventory = doc["coverage"][axis]
+            review_verification = "not_applicable"
+            scope_digest = None
             if shared:
                 state = "declared_shared_dependency"
                 shared_axes.append(axis)
             elif inventory["state"] == "complete" and not unresolved_by_axis[axis]:
-                state = "no_declared_shared_dependency_in_reviewed_scope"
+                review_ref = inventory.get("review_ref")
+                scope_digest = review_scope_digest(doc, axis)
+                supplied = verified_review_attestations.get(review_ref)
+                if supplied == scope_digest:
+                    state = "no_declared_shared_dependency_in_reviewed_scope"
+                    review_verification = "verified_scope_binding_from_external_context"
+                else:
+                    state = "unverified_complete_claim"
+                    review_verification = "scope_digest_mismatch" if supplied is not None else "external_verification_not_supplied"
+                    unknown_axes.append(axis)
             else:
                 state = "unknown_or_incomplete"
+                review_verification = "coverage_not_complete"
                 unknown_axes.append(axis)
             axis_results[axis] = {
                 "state": state,
@@ -245,6 +301,8 @@ def assess_graph(doc: dict[str, Any]) -> dict[str, Any]:
                 "coverage_state": inventory["state"],
                 "unresolved_references": sorted(unresolved_by_axis[axis]),
                 "review_ref": inventory.get("review_ref"),
+                "review_verification": review_verification,
+                "review_scope_digest": scope_digest,
             }
 
         if shared_axes and unknown_axes:

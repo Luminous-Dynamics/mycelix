@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import random
 import unittest
@@ -11,6 +12,7 @@ from source_dependency_assurance import (
     GraphValidationError,
     assess_graph,
     load_fixture,
+    review_scope_digest,
     validate_graph,
 )
 
@@ -25,12 +27,15 @@ def minimal_doc() -> dict:
             "review_ref": f"review:{axis}",
             "reviewer_ref": "reviewer:test",
             "checked_at": "2026-12-17T12:00:00Z",
+            "scope_manifest_ref": f"manifest:{axis}",
+            "scope_manifest_digest": "sha256:" + hashlib.sha256(f"manifest:{axis}".encode()).hexdigest(),
+            "review_method_ref": "method:dependency-inventory-v1",
         }
         for axis in axes
     }
     return {
         "profile_id": "test-profile",
-        "schema_version": "0.1.0",
+        "schema_version": "0.2.0",
         "fixture_class": "synthetic_reference_only",
         "nodes": [
             {"id": "left", "kind": "evidence_artifact"},
@@ -86,15 +91,48 @@ class SourceDependencyAssuranceTests(unittest.TestCase):
         self.assertIn("governance_influence", comp["unknown_axes"])
         self.assertEqual(comp["overall"], "shared_dependencies_detected_other_axes_unknown")
 
-    def test_no_common_dependency_with_complete_coverage_is_scoped_only(self):
+    def _trusted_review_context(self, doc):
+        return {record["review_ref"]: review_scope_digest(doc, axis)
+                for axis, record in doc["coverage"].items() if record.get("state") == "complete"}
+
+    def test_complete_review_metadata_without_external_verification_abstains(self):
         doc = minimal_doc()
-        result = assess_graph(doc)["comparisons"][0]
+        result = assess_graph(doc)["comparisons"][0]["axes"]["observation_lineage"]
+        self.assertEqual(result["state"], "unverified_complete_claim")
+        self.assertEqual(result["review_verification"], "external_verification_not_supplied")
+
+    def test_verified_scope_binding_allows_scoped_no_declared_overlap(self):
+        doc = minimal_doc()
+        result = assess_graph(doc, self._trusted_review_context(doc))["comparisons"][0]
         self.assertEqual(result["overall"], "no_declared_shared_dependency_in_reviewed_scope")
-        self.assertEqual(
-            result["axes"]["observation_lineage"]["state"],
-            "no_declared_shared_dependency_in_reviewed_scope",
-        )
-        self.assertNotIn("independent", result["overall"])
+        self.assertEqual(result["axes"]["observation_lineage"]["review_verification"], "verified_scope_binding_from_external_context")
+
+    def test_review_attestation_does_not_replay_after_scope_mutation(self):
+        doc = minimal_doc()
+        trusted = self._trusted_review_context(doc)
+        doc["nodes"][0]["owner"] = "tampered-owner"
+        axis = assess_graph(doc, trusted)["comparisons"][0]["axes"]["observation_lineage"]
+        self.assertEqual(axis["state"], "unverified_complete_claim")
+        self.assertEqual(axis["review_verification"], "scope_digest_mismatch")
+
+    def test_review_digest_changes_when_manifest_digest_changes(self):
+        doc = minimal_doc()
+        before = review_scope_digest(doc, "observation_lineage")
+        doc["coverage"]["observation_lineage"]["scope_manifest_digest"] = "sha256:" + "b" * 64
+        self.assertNotEqual(before, review_scope_digest(doc, "observation_lineage"))
+
+    def test_review_scope_digest_is_input_order_invariant(self):
+        doc = minimal_doc()
+        before = review_scope_digest(doc, "observation_lineage")
+        doc["nodes"].reverse()
+        doc["comparisons"].reverse()
+        self.assertEqual(before, review_scope_digest(doc, "observation_lineage"))
+
+    def test_complete_coverage_requires_scope_manifest_and_method(self):
+        doc = minimal_doc()
+        del doc["coverage"]["analysis_process"]["review_method_ref"]
+        with self.assertRaisesRegex(GraphValidationError, "review_method_ref"):
+            validate_graph(doc)
 
     def test_incomplete_inventory_produces_unknown_not_independence(self):
         doc = minimal_doc()
@@ -155,7 +193,7 @@ class SourceDependencyAssuranceTests(unittest.TestCase):
             {"from": "left", "to": "shared", "axis": "observation_lineage", "relation": "derived_from"},
             {"from": "right", "to": "shared", "axis": "measurement_process", "relation": "same_instrument"},
         ]
-        result = assess_graph(doc)["comparisons"][0]
+        result = assess_graph(doc, self._trusted_review_context(doc))["comparisons"][0]
         self.assertEqual(result["axes"]["observation_lineage"]["state"], "no_declared_shared_dependency_in_reviewed_scope")
         self.assertEqual(result["axes"]["measurement_process"]["state"], "no_declared_shared_dependency_in_reviewed_scope")
 
