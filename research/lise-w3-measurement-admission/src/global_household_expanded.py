@@ -425,7 +425,6 @@ def evaluate_jmp_expanded_household_water(
                 row.get("xw9_capacity_litres") if row else None,
                 row.get("xw9_fill_count") if row else None,
                 row.get("xw9_storage_insufficient") if row else None,
-                row.get("storage_reference_period") if row else None,
             )):
                 result["invalid_record_refs"].append(f"response:{household_id}:xw9_answer_for_not_applicable_household")
                 continue
@@ -455,11 +454,7 @@ def evaluate_jmp_expanded_household_water(
         capacity = row.get("xw9_capacity_litres") if row is not None else None
         fills = row.get("xw9_fill_count") if row is not None else None
         storage_suff = row.get("xw9_storage_insufficient") if row is not None else None
-        period = row.get("storage_reference_period") if row is not None else None
         if tank == "YES":
-            if period != storage_reference_period:
-                result["invalid_record_refs"].append(f"response:{household_id}:xw9_storage_reference_period_mismatch")
-                continue
             if capacity is None or capacity == 9998 or capacity == "DONT_KNOW":
                 capacity_value: int | str = "DONT_KNOW"
             elif type(capacity) is int and 1 <= capacity <= 9997:
@@ -487,12 +482,12 @@ def evaluate_jmp_expanded_household_water(
                 continue
             xw9_sufficiency_rows.append((household_id, weight, storage_value))
         elif tank == "NO":
-            if any(value is not None for value in (capacity, fills, storage_suff, period)):
+            if any(value not in (None, "NOT_APPLICABLE") for value in (capacity, fills, storage_suff)):
                 result["invalid_record_refs"].append(f"response:{household_id}:xw9_detail_given_without_large_tank")
                 continue
             xw9_not_applicable_weight += weight
         else:
-            if any(value is not None for value in (capacity, fills, storage_suff, period)):
+            if any(value not in (None, "NOT_APPLICABLE") for value in (capacity, fills, storage_suff)):
                 result["invalid_record_refs"].append(f"response:{household_id}:xw9_detail_given_with_unknown_tank_presence")
                 continue
             xw9_unknown_eligibility_weight += weight
