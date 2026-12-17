@@ -1,0 +1,18 @@
+{
+  "benchmark": "bitstring-status-list-conformance-sweep-v0.1",
+  "date": "2026-12-17",
+  "runtime": "Python 3.13.5",
+  "cases": 10000,
+  "mutation_families": 13,
+  "negative_control_accepted": 0,
+  "negative_control_failures": [],
+  "negative_disposition_histogram": {"INDETERMINATE": 5384, "INELIGIBLE": 4616},
+  "positive_control_disposition": "ELIGIBLE",
+  "positive_control_passed": true,
+  "integer_equivalent_duplicate_slots_detected": true,
+  "oracle_only": true,
+  "cryptographic_verification_performed": false,
+  "status_list_fetch_or_decompression_performed": false,
+  "bitstring_decoding_performed": false,
+  "production_effect_enforcement_performed": false
+}
