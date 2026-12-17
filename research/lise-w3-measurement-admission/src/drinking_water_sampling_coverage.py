@@ -250,10 +250,6 @@ def evaluate_drinking_water_sampling_coverage(
         if not isinstance(sample_id, str) or not sample_id:
             result["invalid_record_refs"].append(f"{ref}:missing_sample_id")
             continue
-        if sample_id in sample_ids:
-            result["duplicate_sample_ids"].append(sample_id)
-            continue
-        sample_ids.add(sample_id)
         try:
             recorded_at = _parse_time(sample.get("recorded_at"))
         except Exception:
@@ -262,6 +258,10 @@ def evaluate_drinking_water_sampling_coverage(
         if cutoff is not None and recorded_at > cutoff:
             result["future_samples_ignored"] += 1
             continue
+        if sample_id in sample_ids:
+            result["duplicate_sample_ids"].append(sample_id)
+            continue
+        sample_ids.add(sample_id)
         slot_id = sample.get("slot_id")
         if not isinstance(slot_id, str) or slot_id not in slot_by_id:
             result["out_of_plan_sample_count"] += 1
