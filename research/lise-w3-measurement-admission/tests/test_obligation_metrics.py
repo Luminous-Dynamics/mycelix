@@ -37,8 +37,8 @@ class ObligationMetricTests(unittest.TestCase):
         r = evaluate_elapsed_target(metric_id="burst", expected_incident_ids=[f"b{i}" for i in range(20)], incidents=incidents, start_field="aware_at", completion_field="isolated_at", maximum_hours=4, minimum_on_time_fraction=.95, observation_cutoff="2026-12-16T04:00:00Z", roster_complete=True)
         self.assertEqual(r["disposition"], "PASS_LOWER_BOUND")
         self.assertEqual(r["lower_bound_rate"], .95)
-        self.assertEqual(r["known_failures"], 1)
-        self.assertEqual(r["pending"], 0)
+        self.assertEqual(r["known_failures"], 0)
+        self.assertEqual(r["pending"], 1)
 
     def test_burst_uncertainty_not_promoted(self):
         incidents=[{"incident_id":f"b{i}","aware_at":"2026-12-16T00:00:00Z","isolated_at":"2026-12-16T04:00:00Z"} for i in range(18)]
@@ -134,6 +134,29 @@ class ObligationMetricTests(unittest.TestCase):
         r = evaluate_elapsed_target(metric_id="burst", expected_incident_ids=["b1"], incidents=[{"incident_id":"b1","aware_at":"2026-12-16T00:00:00Z","isolated_at":"2026-12-16T01:00:00Z"}], start_field="aware_at", completion_field="isolated_at", maximum_hours=-1, minimum_on_time_fraction=1.2, observation_cutoff="2026-12-17T00:00:00Z", roster_complete=True)
         self.assertEqual(r["disposition"], "INDETERMINATE")
         self.assertIn("invalid elapsed-time target parameters", r["notes"])
+
+
+    def test_unresolved_incident_at_exact_deadline_remains_pending(self):
+        r = evaluate_elapsed_target(
+            metric_id="leak", expected_incident_ids=["l1"],
+            incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":None}],
+            start_field="aware_at", completion_field="repaired_at", maximum_hours=48,
+            minimum_on_time_fraction=1.0, observation_cutoff="2026-12-18T00:00:00Z",
+            roster_complete=True)
+        self.assertEqual(r["disposition"], "INDETERMINATE")
+        self.assertEqual(r["pending"], 1)
+        self.assertEqual(r["known_failures"], 0)
+
+    def test_unresolved_incident_strictly_after_deadline_is_a_miss(self):
+        r = evaluate_elapsed_target(
+            metric_id="leak", expected_incident_ids=["l1"],
+            incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":None}],
+            start_field="aware_at", completion_field="repaired_at", maximum_hours=48,
+            minimum_on_time_fraction=1.0, observation_cutoff="2026-12-18T00:00:01Z",
+            roster_complete=True)
+        self.assertEqual(r["disposition"], "FAIL")
+        self.assertEqual(r["known_failures"], 1)
+        self.assertEqual(r["pending"], 0)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
