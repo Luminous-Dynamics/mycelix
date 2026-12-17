@@ -406,15 +406,33 @@
       "status": "open_draft_exact_head_ci_in_progress",
       "branch": "research/sym-fin-minsky-cashflow-kernel-2026-12-17",
       "base": "main",
-      "head_sha": "d1af59e75ef9950585292cacc5ea9260e19d6afa",
+      "head_sha": "0d8b952699c86ae3faf11beb56ff49de77ff0c89",
       "exact_head_workflows": [],
       "workflow_observation": {
-        "run_id": 50025978325,
+        "run_id": 50026438936,
         "event": "pull_request",
-        "status": "in_progress",
+        "status": "queued",
         "conclusion": null,
         "observed_at": "2026-12-17"
-      }
+      },
+      "workflow_history": [
+        {
+          "run_id": 50025356706,
+          "head_sha": "56ca408e7b0620dce71da309e41c9443f0f107ff",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "observed_at": "2026-12-17"
+        },
+        {
+          "run_id": 50026438936,
+          "head_sha": "0d8b952699c86ae3faf11beb56ff49de77ff0c89",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "observed_at": "2026-12-17"
+        }
+      ]
     }
   ],
   "state_ownership": [
