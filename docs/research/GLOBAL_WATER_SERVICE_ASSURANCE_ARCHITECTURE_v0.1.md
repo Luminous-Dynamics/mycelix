@@ -92,6 +92,25 @@ Each observation or derived claim binds:
 
 Never silently convert: household to connection; people to households; service point to provider coverage; network pressure to delivered quantity; one laboratory sample to year-round area safety; work-order closure to physical repair; physical repair to household service restoration.
 
+### 3.4 Household survey evidence: sufficiency, collection burden and seasonality
+
+The global household layer should include both the W5 core question and the expanded JMP questions, while retaining their distinct reference periods, response codes, eligibility and skip logic.
+
+The W5 question asks whether the household ever lacked sufficient drinking-water quantities when needed during the preceding month. The expanded W3/W4 and XW1–XW11 questions add source location, round-trip collection time including queues, multiple sources, primary collector role, trips, piped-network type, reported availability frequency, the main reason for insufficiency, piped-supply-hour bands, unavailable days, storage capacity/refills/storage sufficiency, small-container observations and wet/dry-season source changes. XW12 point-of-consumption water-quality testing is a separate module.
+
+The LISE implementation keeps these in separate weighted summaries:
+- W5 household sufficiency is not an interval uptime percentage.
+- W4 "members do not collect" is a valid answer, not zero minutes.
+- XW5 is a categorical frequency; XW7 is a categorical hour band, not exact telemetry; XW8 is a reported day count.
+- XW6 "too expensive" is one reported reason, not a full affordability or household expenditure estimate.
+- XW9 storage is adaptation to intermittency; refill counts for last week and last month cannot be pooled.
+- XW11 wet- and dry-season sources remain distinct.
+- XW2 collector roles must not be published alongside household member names or line identifiers.
+
+Versioned questionnaire maps preserve W1/W2 routing and structural skips. A national questionnaire adaptation needs its own profile; LISE must not assume every survey uses identical question text, response codes or skip patterns. Survey weights, household-size multipliers, question-specific eligible denominators, missingness and uncertainty remain explicit.
+
+See [JMP W5 household method](JMP_W5_HOUSEHOLD_SUFFICIENCY_EVALUATOR_v0.1.md) and [expanded household water method](JMP_EXPANDED_HOUSEHOLD_WATER_EVALUATOR_v0.1.md).
+
 ## 4. Jurisdictional profiles: local rules are first-class
 
 A jurisdiction profile is an independently versioned adapter, never a global default. At minimum it includes:
