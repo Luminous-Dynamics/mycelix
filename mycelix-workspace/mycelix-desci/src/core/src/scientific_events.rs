@@ -964,7 +964,6 @@ impl EventLogState {
         self.event_hashes.clear();
         self.idempotency_keys.clear();
         for (claim_id, stream) in &self.streams {
-            ClaimProjection::rebuild(stream)?;
             crate::evidence_lineage::LineageProjection::rebuild(stream)?;
             for event in stream {
                 if self
