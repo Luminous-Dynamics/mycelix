@@ -339,5 +339,56 @@ class GlobalJMPExpandedWaterTests(unittest.TestCase):
         self.assertNotIn("global_sufficiency_pass", result)
 
 
+    def test_packaged_secondary_source_may_also_be_an_additional_drinking_source(self):
+        result = evaluate(rows=[response(
+            "h1", w1_main_source_code="81", w2_secondary_source_code="14",
+            xw1_other_source_codes=["14", "61"]
+        )])
+        self.assertNotEqual(result["status"], "BLOCKED")
+        self.assertEqual(
+            result["question_summaries"]["xw1_other_source_codes"]["weighted_source_selections"],
+            {"14": 1.0, "61": 1.0},
+        )
+
+    def test_xw7_is_not_applicable_for_known_non_piped_source(self):
+        result = evaluate(rows=[response(
+            "h1", w1_main_source_code="21", w3_source_location="ELSEWHERE",
+            w4_collection_minutes=30
+        )])
+        self.assertEqual(
+            result["question_summaries"]["xw7_piped_hours_category"]["not_applicable_population_weight"],
+            1.0,
+        )
+
+    def test_xw7_substantive_response_for_non_piped_source_blocks(self):
+        result = evaluate(rows=[response(
+            "h1", w1_main_source_code="21", w3_source_location="ELSEWHERE",
+            w4_collection_minutes=30, xw7_piped_hours_category="HOURS_24"
+        )])
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_dont_know_is_not_accepted_for_structurally_skipped_w3(self):
+        result = evaluate(rows=[response(
+            "h1", w1_main_source_code="11", w3_source_location="DONT_KNOW"
+        )])
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_xw9_refill_counts_are_never_pooled_across_periods(self):
+        frame = [household("h1", 2, 2), household("h2", 1, 1)]
+        rows = [
+            response("h1", w1_main_source_code="11", xw9_large_tank_present="YES",
+                     xw9_capacity_litres=5000, xw9_fill_count=2,
+                     xw9_fill_period="LAST_WEEK"),
+            response("h2", w1_main_source_code="11", xw9_large_tank_present="YES",
+                     xw9_capacity_litres=1000, xw9_fill_count=4,
+                     xw9_fill_period="LAST_MONTH"),
+        ]
+        result = evaluate(frame, rows)
+        summary = result["question_summaries"]["xw9_fill_count"]
+        self.assertNotIn("weighted_mean_among_observed", summary)
+        self.assertEqual(summary["weighted_means_by_reference_period"]["LAST_WEEK"]["weighted_mean"], 2.0)
+        self.assertEqual(summary["weighted_means_by_reference_period"]["LAST_MONTH"]["weighted_mean"], 4.0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
