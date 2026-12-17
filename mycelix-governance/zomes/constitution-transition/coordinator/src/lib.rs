@@ -170,6 +170,7 @@ fn manifest_from_genesis(
         charter: statement.charter.clone(),
         parameters: statement.parameters.clone(),
         amendment_policy: statement.amendment_policy.clone(),
+        rights_floor: statement.rights_floor.clone(),
         binding_vote_profile: statement.binding_vote_profile.clone(),
         threshold_authority_profile: statement.threshold_authority_profile.clone(),
         effective_from_ms: statement.effective_from_ms,
