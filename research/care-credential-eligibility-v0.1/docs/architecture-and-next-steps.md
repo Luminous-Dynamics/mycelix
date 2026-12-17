@@ -10,7 +10,7 @@ The Identity revocation zome uses a string credential ID. Its current check resp
 
 Move from boolean verification to claim-specific, time-bounded eligibility:
 
-`record hash + holder + issuer + VC ID -> signed credential -> task scope -> jurisdiction -> verifier -> current issuer status -> resident consent -> exact effect gate`
+record hash + holder + issuer + VC ID -> signed credential -> task scope -> jurisdiction -> verifier -> current issuer status -> resident consent -> exact effect gate
 
 Do not combine these into one reputation/trust number. Authenticity, expiry, scope, jurisdiction, revocation and consent are different claims.
 
@@ -38,11 +38,11 @@ Do not make local robot/home-device interlocks dependent on a remote Holochain q
 
 ## Bitstring Status List interoperability finding
 
-The current Identity VC issuance code constructs a BitstringStatusListEntry with statusListIndex "0" and statusListCredential set to None. The CredentialStatus model permits optional values, so this shape serializes, but it is not a usable W3C status-list pointer: statusListCredential MUST be a URL to a VC whose type includes BitstringStatusListCredential. The statusListIndex MUST be a non-negative base-10 integer string. Zero is valid; the problem is that no list URL is supplied. The optional entry id is not a substitute, and statusListIndex is the only link to the status bit.
+The current Identity VC issuance code constructs a BitstringStatusListEntry with statusListIndex "0" and statusListCredential set to None. The CredentialStatus model permits optional values, so this shape serializes, but it is not a usable W3C status-list pointer: statusListCredential MUST be a URL to a VC whose type includes BitstringStatusListCredential. The statusListIndex MUST be a non-negative base-10 integer string. Zero is valid; the problem is that no list URL is supplied. The optional status-entry id is not a substitute, and statusListIndex is the only link to the status bit.
 
-The issuance path gives every credential index zero. If these were later attached to the same status-list URI and purpose, they would collide on one bit. The source path also does not establish a status-list VC publisher/index allocator. A separate status-list credential issuer is permitted by W3C and should have its own trust policy.
+The issuance path gives every credential index zero. If these were later attached to the same status-list URI and purpose, they would collide on one bit. The source path does not establish a status-list VC publisher/index allocator. A separate status-list credential issuer is permitted by W3C and should have its own trust policy.
 
-The status-list VC stores encodedList inside credentialSubject, whose type is BitstringStatusList. The adapter must check that the fetched list ID matches the entry URL, that the requested purpose is present, and that validFrom/validUntil and a local freshness policy are satisfied. Do not assume a signed but old holder-stapled list is current.
+The status-list VC stores encodedList inside credentialSubject, whose type is BitstringStatusList. The adapter must check that the requested pointer URL is the exact URL actually dereferenced, that the requested purpose is present, and that validFrom/validUntil and a local freshness policy are satisfied. The status-list VC's own id is OPTIONAL in W3C v1.0: do not require it to be present merely to bind the fetched response. Do not assume a signed but old holder-stapled list is current.
 
 Recommended integration:
 1. Add a status-list VC publisher and serialized unique randomized index allocator.
