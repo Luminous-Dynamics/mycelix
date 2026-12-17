@@ -1,0 +1,72 @@
+name: Identity Organization Authority Workbench
+
+on:
+  pull_request:
+    branches:
+      - main
+      - research/identity-organization-authority-grants-v1
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    paths:
+      - 'mycelix-identity/apps/leptos/**'
+      - 'mycelix-identity/crates/org-authority-core/**'
+      - 'mycelix-identity/contracts/organization_authority_grants_v1.*'
+      - 'mycelix-identity/scripts/validate_organization_authority_fixture.py'
+      - 'mycelix-identity/scripts/check_org_authority_reference_oracle.py'
+      - 'mycelix-identity/scripts/check_org_authority_reference_oracle.py'
+      - 'mycelix-identity/scripts/check_org_authority_reference_oracle.py'
+      - 'mycelix-identity/Cargo.toml'
+      - 'mycelix-identity/Cargo.lock'
+      - '.github/workflows/identity-org-authority-workbench.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mycelix-identity/apps/leptos/**'
+      - 'mycelix-identity/crates/org-authority-core/**'
+      - 'mycelix-identity/contracts/organization_authority_grants_v1.*'
+      - 'mycelix-identity/scripts/validate_organization_authority_fixture.py'
+      - 'mycelix-identity/scripts/check_org_authority_reference_oracle.py'
+      - 'mycelix-identity/scripts/check_org_authority_reference_oracle.py'
+      - 'mycelix-identity/scripts/check_org_authority_reference_oracle.py'
+      - 'mycelix-identity/Cargo.toml'
+      - 'mycelix-identity/Cargo.lock'
+      - '.github/workflows/identity-org-authority-workbench.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  identity-organization-authority-ui:
+    name: Identity organization authority UI (fixture + WASM)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            mycelix-identity
+            mycelix-identity/apps/leptos
+      - name: Install JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Validate organization authority schema and adversarial vectors
+        run: python mycelix-identity/scripts/validate_organization_authority_fixture.py
+      - name: Run independent reference oracle and metamorphic controls
+        run: python mycelix-identity/scripts/check_org_authority_reference_oracle.py
+      - name: Run independent reference oracle and metamorphic controls
+        run: python mycelix-identity/scripts/check_org_authority_reference_oracle.py
+      - name: Check reference core formatting
+        run: cargo fmt --manifest-path mycelix-identity/Cargo.toml --package mycelix-org-authority-core -- --check
+      - name: Test reference core
+        run: cargo test --manifest-path mycelix-identity/Cargo.toml --package mycelix-org-authority-core --locked
+      - name: Check Leptos UI formatting
+        run: cargo fmt --manifest-path mycelix-identity/apps/leptos/Cargo.toml -- --check
+      - name: Compile Identity Leptos UI for WASM
+        run: cargo check --manifest-path mycelix-identity/apps/leptos/Cargo.toml --target wasm32-unknown-unknown
