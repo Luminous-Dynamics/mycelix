@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/source-use-role-purpose-mapping-v0.1.schema.json",
+  "title": "Global household source-use role and purpose mapping",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "status",
+    "roles",
+    "purposes",
+    "questionnaire_scope",
+    "temporal_rules",
+    "non_substitution_rules",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "const": "research_semantic_mapping_not_normative"
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "definition"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "MAIN",
+              "SECONDARY",
+              "ALTERNATIVE",
+              "EMERGENCY",
+              "SEASONAL",
+              "STORED",
+              "VENDED",
+              "COMMUNITY_SHARED",
+              "OTHER"
+            ]
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "purposes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "definition"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "DRINKING",
+              "COOKING",
+              "HYGIENE",
+              "OTHER_DOMESTIC",
+              "LIVESTOCK",
+              "AGRICULTURE",
+              "OTHER"
+            ]
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "questionnaire_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "W1",
+        "W2",
+        "XW1",
+        "XW10",
+        "XW11",
+        "OTHER",
+        "NONE"
+      ],
+      "properties": {
+        "W1": {
+          "$ref": "#/$defs/scope"
+        },
+        "W2": {
+          "$ref": "#/$defs/scope"
+        },
+        "XW1": {
+          "$ref": "#/$defs/scope"
+        },
+        "XW10": {
+          "$ref": "#/$defs/scope"
+        },
+        "XW11": {
+          "$ref": "#/$defs/scope"
+        },
+        "OTHER": {
+          "$ref": "#/$defs/scope"
+        },
+        "NONE": {
+          "$ref": "#/$defs/scope"
+        }
+      }
+    },
+    "temporal_rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "non_substitution_rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "claim_ceiling": {
+      "const": "SOURCE_USE_RELATIONSHIP_SEMANTICS_ONLY_NOT_SERVICE_COMPLIANCE"
+    }
+  },
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "default_role",
+        "default_purposes"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "default_role": {
+          "enum": [
+            "MAIN",
+            "SECONDARY",
+            "ALTERNATIVE",
+            "EMERGENCY",
+            "SEASONAL",
+            "STORED",
+            "VENDED",
+            "COMMUNITY_SHARED",
+            "OTHER"
+          ]
+        },
+        "default_purposes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "DRINKING",
+              "COOKING",
+              "HYGIENE",
+              "OTHER_DOMESTIC",
+              "LIVESTOCK",
+              "AGRICULTURE",
+              "OTHER"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

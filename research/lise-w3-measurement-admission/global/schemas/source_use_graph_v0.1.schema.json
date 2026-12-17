@@ -1,0 +1,520 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/source-use-graph-v0.1.schema.json",
+  "title": "Global household multi-source water-use graph package",
+  "description": "A modality-neutral, time-scoped set of household-to-source use relationships. Multiple source edges do not multiply household denominators.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "package_id",
+    "survey_round_id",
+    "assessment_cutoff",
+    "target_population",
+    "weight_basis",
+    "survey_design_binding",
+    "source_classification_binding",
+    "source_use_mapping_binding",
+    "expected_households",
+    "sources",
+    "source_use_relations",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "package_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "survey_round_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assessment_cutoff": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "target_population": {
+      "type": "string",
+      "minLength": 1
+    },
+    "weight_basis": {
+      "enum": [
+        "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
+        "DIRECT_POPULATION_WEIGHT"
+      ]
+    },
+    "survey_design_binding": {
+      "$ref": "#/$defs/profileBinding"
+    },
+    "source_classification_binding": {
+      "$ref": "#/$defs/profileBinding"
+    },
+    "source_use_mapping_binding": {
+      "$ref": "#/$defs/profileBinding"
+    },
+    "expected_households": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/household"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "source_use_relations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/sourceUseRelation"
+      }
+    },
+    "claim_ceiling": {
+      "const": "MULTI_SOURCE_RELATIONSHIP_STRUCTURE_ONLY_NOT_SERVICE_COMPLIANCE"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "weight_basis": {
+            "const": "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_households": {
+            "items": {
+              "required": [
+                "household_weight",
+                "de_jure_household_size"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "weight_basis": {
+            "const": "DIRECT_POPULATION_WEIGHT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_households": {
+            "items": {
+              "required": [
+                "population_weight"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "profileBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "household": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "household_id"
+      ],
+      "properties": {
+        "household_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "household_weight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "de_jure_household_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "population_weight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "domain_labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "geography_ref": {
+          "type": "string"
+        },
+        "privacy_class": {
+          "enum": [
+            "PUBLIC_AGGREGATE",
+            "CONTROLLED",
+            "LOCAL_ONLY",
+            "RESTRICTED"
+          ]
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_modality",
+        "source_classification",
+        "source_identity_status"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_modality": {
+          "enum": [
+            "CONTINUOUS_PIPED",
+            "INTERMITTENT_PIPED",
+            "SHARED_TAP_STANDPIPE",
+            "BOREHOLE_TUBEWELL",
+            "PROTECTED_WELL",
+            "UNPROTECTED_WELL",
+            "PROTECTED_SPRING",
+            "UNPROTECTED_SPRING",
+            "RAINWATER",
+            "TANKER_TRUCK",
+            "CART_SMALL_TANK",
+            "WATER_KIOSK",
+            "BOTTLED",
+            "SACHET",
+            "SURFACE_WATER",
+            "OTHER",
+            "UNKNOWN"
+          ]
+        },
+        "source_classification": {
+          "enum": [
+            "IMPROVED",
+            "UNIMPROVED",
+            "SURFACE_WATER",
+            "REVIEW_REQUIRED",
+            "UNKNOWN"
+          ]
+        },
+        "source_identity_status": {
+          "enum": [
+            "IDENTIFIED",
+            "PARTIALLY_IDENTIFIED",
+            "UNKNOWN",
+            "CONTESTED"
+          ]
+        },
+        "operator_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "service_point_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location_precision": {
+          "enum": [
+            "POINT",
+            "PARCEL",
+            "ADMIN_AREA",
+            "COARSE",
+            "HIDDEN",
+            "UNKNOWN"
+          ]
+        },
+        "source_profile_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "sourceUseRelation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relation_id",
+        "household_id",
+        "source_id",
+        "role",
+        "purposes",
+        "questionnaire_context",
+        "use_status",
+        "service_status",
+        "valid_from",
+        "recorded_at",
+        "collection_mode",
+        "premises_status",
+        "evidence_class"
+      ],
+      "properties": {
+        "relation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "household_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "MAIN",
+            "SECONDARY",
+            "ALTERNATIVE",
+            "EMERGENCY",
+            "SEASONAL",
+            "STORED",
+            "VENDED",
+            "COMMUNITY_SHARED",
+            "OTHER"
+          ]
+        },
+        "purposes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "DRINKING",
+              "COOKING",
+              "HYGIENE",
+              "OTHER_DOMESTIC",
+              "LIVESTOCK",
+              "AGRICULTURE",
+              "OTHER"
+            ]
+          }
+        },
+        "questionnaire_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "instrument_id",
+            "instrument_version",
+            "question_id",
+            "source_question"
+          ],
+          "properties": {
+            "instrument_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "instrument_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "question_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_question": {
+              "enum": [
+                "W1",
+                "W2",
+                "XW1",
+                "XW10",
+                "XW11",
+                "OTHER",
+                "NONE"
+              ]
+            },
+            "source_response_code": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "skip_mapping_profile_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "skip_mapping_profile_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "use_status": {
+          "enum": [
+            "USED",
+            "AVAILABLE_NOT_REPORTED_USED",
+            "NOT_USED",
+            "UNKNOWN",
+            "CONTESTED"
+          ]
+        },
+        "service_status": {
+          "enum": [
+            "AVAILABLE",
+            "UNAVAILABLE",
+            "INTERMITTENT",
+            "SEASONAL",
+            "EMERGENCY_ONLY",
+            "UNKNOWN"
+          ]
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "collection_mode": {
+          "enum": [
+            "SELF_COLLECTED",
+            "DELIVERED_TO_PREMISES",
+            "VENDOR_PICKUP",
+            "NETWORK_CONNECTION",
+            "COMMUNITY_POINT",
+            "STORED_FROM_PRIOR_SOURCE",
+            "UNKNOWN"
+          ]
+        },
+        "premises_status": {
+          "enum": [
+            "ON_PREMISES",
+            "OFF_PREMISES",
+            "NOT_ESTABLISHED",
+            "NOT_ASKED",
+            "UNKNOWN",
+            "CONTESTED"
+          ]
+        },
+        "collection_trip_minutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 999
+        },
+        "collection_time_reference": {
+          "enum": [
+            "SINGLE_ROUND_TRIP_INCLUDING_QUEUE",
+            "OTHER",
+            "NOT_REPORTED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "season_or_context": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "supersedes_relation_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_class": {
+          "enum": [
+            "HOUSEHOLD_SURVEY",
+            "PROVIDER_ADMIN_RECORD",
+            "MANUAL_LOG",
+            "TELEMETRY",
+            "FIELD_INSPECTION",
+            "COMMUNITY_REPORT",
+            "INDEPENDENT_AUDIT",
+            "OTHER"
+          ]
+        },
+        "evidence_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_digest_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "quality_state": {
+          "enum": [
+            "VALID",
+            "UNQUALIFIED",
+            "UNKNOWN",
+            "CONTESTED"
+          ]
+        },
+        "uncertainty_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
