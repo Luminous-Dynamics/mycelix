@@ -66,7 +66,7 @@ class PartialOrderTraceTests(unittest.TestCase):
     def test_unknown_object_invalid(self):
         self.assertTrue(any("unknown_object" in e for e in validate(self.changed(lambda x:x["events"][0]["objects"].append("ghost")))))
     def test_agreement_structural_approvals_present(self):
-        self.assertEqual(replay(self.base)["agreement_state"],"active_exact_terms_structurally_supported")
+        self.assertEqual(replay(self.base)["agreement_state"],"activation_event_and_exact_terms_approvals_structurally_present")
     def test_claim_ceiling_is_synthetic(self): self.assertEqual(replay(self.base)["claim_ceiling"],"synthetic_partial_order_replay_not_authorization_or_truth")
 
 if __name__=="__main__": unittest.main()
