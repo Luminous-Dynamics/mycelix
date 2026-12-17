@@ -141,5 +141,14 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(result["structural_disposition"], "BLOCKED")
         self.assertIn("CALIBRATION_UNIT_MISMATCH_WITH_MEASUREMENT", result["blockers"])
 
+
+    def test_non_finite_calibration_uncertainty_is_blocked(self):
+        panel = json.loads((ROOT / "fixtures" / "panel.json").read_text())
+        package = deepcopy(next(x for x in panel["cases"] if x["case_id"] == "W3-POS-01"))
+        package["instruments"][0]["calibration"]["expanded_uncertainty"] = float("nan")
+        result = evaluate_package(package, ROOT)
+        self.assertEqual(result["structural_disposition"], "BLOCKED")
+        self.assertIn("NON_FINITE_MEASUREMENT_UNCERTAINTY", result["blockers"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
