@@ -74,7 +74,7 @@ A grant binds:
 - explicit action set (e.g. `wil.offer.create`, `wil.offer.amend`, `wil.capacity.commit`, `wil.offer.suspend`, `wil.offer.revoke`);
 - explicit resource scope: programme IDs, task/occupation scopes, qualification routes, site IDs and regions;
 - validity interval and active / suspended / revoked / superseded state;
-- organization-control proof, signature status and key validity/revocation;
+- organization-control proof, explicit issuer signing-key ID, control-policy ID/revision, signature status and issuer-key validity/revocation;
 - monotonic organization sequence, policy revision and source digest.
 
 An empty scope must not silently mean “all”. Use an explicit `all_in_organization` mode or enumerate the allowed scope. Default to least privilege.
@@ -147,7 +147,7 @@ References:
 
 ## 6. Frozen synthetic adversarial corpus
 
-`contracts/organization_authority_grants_v1.json` contains 21 cases:
+`contracts/organization_authority_grants_v1.json` contains 24 cases:
 1. active controller/member with exact scoped offer-create authority;
 2. actor belongs to Organization A but submits for Organization B;
 3. offer-create role attempts capacity-commit action;
@@ -168,7 +168,10 @@ References:
 18. revoked delegatee signing key despite active membership and grant (revoked);
 19. unknown delegatee signing-key state (indeterminate);
 20. delegation signature under a key not bound to the parent grant (invalid delegation);
-21. unknown direct-member key state despite an active grant-key snapshot (indeterminate).
+21. unknown direct-member key state despite an active grant-key snapshot (indeterminate);
+22. grant issuer key differs from current organization control key (denied);
+23. grant issuer proof cites a superseded control-policy revision (denied);
+24. grant issuer-key status is unknown (indeterminate).
 
 All identities and values are synthetic.
 
@@ -199,7 +202,7 @@ Do not benchmark only signature verification throughput. Measure authorization c
 
 ## 9. Reference evaluator and verification
 
-A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 17-case fixture is included in its unit tests. A dedicated GitHub Actions workflow also runs Draft 2020-12 schema validation and frozen tests. These tests have been authored but not executed in this environment.
+A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 24-case fixture is included in its unit tests. A dedicated GitHub Actions workflow also runs Draft 2020-12 schema validation and frozen tests. These tests have been authored but not executed in this environment.
 
 ## 10. Claim ceiling
 
