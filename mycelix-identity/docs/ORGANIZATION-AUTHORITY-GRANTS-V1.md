@@ -110,6 +110,8 @@ The receipt proves which policy and authority snapshot evaluated the submitted b
 
 ## 4. Verification and conservative outcomes
 
+Cryptographic verification and canonicalization are adapter responsibilities, not behaviors of this host-independent policy crate. Identity must verify the exact canonical grant/delegation bytes and return the actual `signature_signer_key_id`, current key status and signature result. These are trusted verifier outputs, not request fields or self-attested booleans. The policy evaluator checks the signer-to-authority binding and current policy snapshot. The adapter must compute the payload digest using a pinned canonicalization profile and bind it to the exact action and resource payload; this crate does not hash arbitrary caller-provided payload bytes.
+
 At receipt time:
 1. Validate canonical payload, schema, digest and action/resource binding.
 2. Resolve organization principal and its current control-policy revision.
@@ -212,7 +214,6 @@ A standalone Rust reference core is under `crates/org-authority-core`. It consum
 ## 10. Claim ceiling
 
 This is a proposed reference contract and synthetic corpus. It does not establish that an organization registry or employer-authority service already exists, that legal business status has been validated, or that any WIL offer is real. Production authorization requires a reviewed bootstrap policy, cryptographic proof verification, revocation/currentness semantics, exact-head zome tests, adversarial replay tests and privacy review.
-
 
 ## Leptos organization authority workbench
 
