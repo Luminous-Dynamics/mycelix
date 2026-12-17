@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:luminous-dynamics:ipb-s15-w3-measurement-package-v0.1",
+  "title": "S15 W3 Measurement Package Structural Admission Candidate",
+  "description": "Structural schema only. A valid package is not W3-admitted and does not prove physical truth or source independence.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "case_id",
+    "evidence_kind",
+    "measurement",
+    "source",
+    "instruments",
+    "coverage",
+    "dependencies",
+    "owner_review_status"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_kind": {
+      "enum": [
+        "INSTRUMENT_READING_EXPORT",
+        "PROVIDER_TELEMETRY_EXPORT",
+        "PROVIDER_ACKNOWLEDGEMENT",
+        "UTILITY_REPORTED_AGGREGATE",
+        "MODELLED_OUTPUT"
+      ]
+    },
+    "clock_quality": {
+      "type": "string"
+    },
+    "owner_review_status": {
+      "type": "string"
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "metric_code",
+        "unit",
+        "site_id",
+        "service_obligation_ref",
+        "interval_start_utc",
+        "interval_end_exclusive_utc",
+        "sample_period_seconds",
+        "aggregation"
+      ],
+      "properties": {
+        "metric_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "site_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "service_obligation_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interval_start_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "interval_end_exclusive_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sample_period_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "aggregation": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "owner_id",
+        "system_id",
+        "artifact_ref",
+        "raw_artifact_path",
+        "raw_artifact_sha256",
+        "exported_at_utc",
+        "normalization_profile",
+        "contract_status"
+      ],
+      "properties": {
+        "owner_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_artifact_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_artifact_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "exported_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "normalization_profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_status": {
+          "type": "string"
+        }
+      }
+    },
+    "instruments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "instrument_id",
+          "instrument_type",
+          "calibration"
+        ],
+        "properties": {
+          "instrument_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "instrument_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calibration": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "status",
+              "certificate_ref",
+              "certificate_sha256",
+              "certificate_path",
+              "calibrated_at_utc",
+              "valid_until_utc",
+              "expanded_uncertainty",
+              "coverage_factor",
+              "unit",
+              "traceability_ref"
+            ],
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "certificate_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "certificate_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "certificate_path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "calibrated_at_utc": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "valid_until_utc": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "expanded_uncertainty": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "coverage_factor": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "traceability_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "expected_manifest_path",
+        "expected_manifest_sha256",
+        "expected_manifest_owner_ref",
+        "expected_count",
+        "observed_count",
+        "missing_count"
+      ],
+      "properties": {
+        "expected_manifest_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "expected_manifest_owner_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "status",
+        "assessment_ref",
+        "inventory_complete",
+        "nodes"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "PENDING_OWNER_REVIEW",
+            "OWNER_QUALIFIED_DEPENDENCY_REVIEW",
+            "KNOWN_SHARED_DEPENDENCY",
+            "UNKNOWN"
+          ]
+        },
+        "assessment_ref": {
+          "type": "string"
+        },
+        "inventory_complete": {
+          "type": "boolean"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
