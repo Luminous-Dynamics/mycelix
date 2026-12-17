@@ -521,9 +521,6 @@ impl LineageProjection {
         left: ArtifactId,
         right: ArtifactId,
     ) -> LineageDisposition {
-        if left == right {
-            return LineageDisposition::SameEvidence { artifact_id: left };
-        }
         let record = match self.snapshot(snapshot_id) {
             Some(record) => record,
             None => {
@@ -539,6 +536,9 @@ impl LineageProjection {
             return LineageDisposition::Unknown {
                 reason: LineageUnknownReason::ArtifactNotCovered,
             };
+        }
+        if left == right {
+            return LineageDisposition::SameEvidence { artifact_id: left };
         }
 
         let left_dependencies = reachable_dependencies(snapshot, left);
@@ -848,12 +848,21 @@ mod tests {
     }
 
     #[test]
-    fn same_artifact_is_detected_as_duplicate_evidence() {
-        let (_, stream, left, _) = base_stream();
-        let projection = LineageProjection::rebuild(&stream).unwrap();
+    fn same_artifact_is_detected_as_duplicate_evidence_only_when_snapshot_covers_it() {
+        let (claim_id, stream, left, right) = base_stream();
+        let snapshot = snapshot(left, right, true, true);
+        let snapshot_id = snapshot.id;
+        let events = with_snapshot(stream, claim_id, snapshot);
+        let projection = LineageProjection::rebuild(&events).unwrap();
+        assert_eq!(
+            projection.compare(snapshot_id, left, left),
+            LineageDisposition::SameEvidence { artifact_id: left }
+        );
         assert_eq!(
             projection.compare(LineageSnapshotId::new(), left, left),
-            LineageDisposition::SameEvidence { artifact_id: left }
+            LineageDisposition::Unknown {
+                reason: LineageUnknownReason::SnapshotNotFound
+            }
         );
     }
 
