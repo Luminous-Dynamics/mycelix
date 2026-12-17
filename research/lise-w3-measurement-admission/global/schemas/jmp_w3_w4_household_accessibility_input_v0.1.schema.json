@@ -147,6 +147,7 @@
           "items": {
             "type": "object",
             "required": [
+              "source_question",
               "code",
               "flow"
             ],
@@ -160,7 +161,14 @@
                   "SKIP_W3_W4_ON_PREMISES",
                   "ASK_W3_THEN_W4_IF_W3_ELSEWHERE",
                   "ASK_W4_ONLY",
-                  "SKIP_W3_W4_TO_W5"
+                  "SKIP_W3_W4_TO_W5",
+                  "USE_W2_SECONDARY_SOURCE"
+                ]
+              },
+              "source_question": {
+                "enum": [
+                  "W1",
+                  "W2"
                 ]
               }
             }
@@ -211,6 +219,18 @@
         "population_weight": {
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "secondary_source_code": {
+          "type": "string",
+          "pattern": "^[0-9]{2}$"
+        },
+        "secondary_source_classification": {
+          "enum": [
+            "IMPROVED",
+            "UNIMPROVED",
+            "SURFACE_WATER",
+            "REVIEW_REQUIRED"
+          ]
         }
       }
     },
