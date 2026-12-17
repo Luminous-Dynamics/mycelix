@@ -251,7 +251,8 @@
         "issuer_control_proof",
         "issuer_key_status",
         "signature_status",
-        "sequence"
+        "sequence",
+        "signature_signer_key_id"
       ],
       "properties": {
         "grant_id": {
@@ -376,6 +377,10 @@
         "sequence": {
           "type": "integer",
           "minimum": 1
+        },
+        "signature_signer_key_id": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
