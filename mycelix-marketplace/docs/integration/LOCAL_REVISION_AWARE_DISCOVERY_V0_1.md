@@ -6,7 +6,7 @@
 
 ## Why this exists
 
-The canonical Leptos client already reads a versioned listing snapshot and validates its local update-graph states. The remaining browse experience should make that read useful without promoting it into authority it does not contain.
+The canonical Leptos client already reads a versioned listing snapshot and validates its local update-graph states. The browse experience builds a reusable `ListingBrowseIndex` once per immutable snapshot, then applies text/category/sort queries without revalidating or normalizing the whole catalogue on every keystroke. This makes the UI more efficient without promoting local observation into authority it does not contain.
 
 This module is deliberately a local read-model operation. It does not call the Search zome, remote embedding service, reservation coordinator, seller messaging, payments or transaction mutations.
 
@@ -22,7 +22,8 @@ A search query may cause a conflict group to appear when one head matches, but t
 
 ## Query behavior
 
-- Multi-term, case-insensitive AND matching over listing title, description and category label.
+- Multi-term, case-insensitive AND matching over pre-normalized listing title, description and category label.
+- The immutable index precomputes normalized text and title once when the snapshot changes; each query filters/sorts indexed references and clones only the returned view models.
 - Optional category filter using the actual Marketplace `ListingCategory` enum.
 - Deterministic sort by locally observed update timestamp or title A–Z; action hashes are stable tie-breakers.
 - Search and sort run in the browser over the validated snapshot.
@@ -43,6 +44,10 @@ The current canonical Listing wire type has `price_cents` but no explicit curren
 ### Global freshness/completeness
 
 A `single_observed_head` is one update-tree leaf visible to this conductor. It is not proof of global DHT convergence, catalogue completeness, or a current seller offer. Coverage counters remain visible.
+
+## Performance measurement
+
+The local query benchmark separates two costs: `ListingBrowseIndex::from_snapshot` build time and repeated query-only latency at 25, 100, 1,000 and 10,000 listing roots. The benchmark uses synthetic records, fixed term/category queries and local in-memory data; it is not an end-to-end browser latency or SOTA comparison. Report build time and query p50/p95 separately.
 
 ## Qualification
 
