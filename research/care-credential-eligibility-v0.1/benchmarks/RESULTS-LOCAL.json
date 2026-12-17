@@ -1,16 +1,35 @@
 {
-  "benchmark":"care-credential-eligibility-adversarial-sweep-v0.1",
-  "date":"2026-12-17",
-  "runtime":"Python 3.13.5",
-  "cases":10000,
-  "mutation_families":19,
-  "negative_control_accepted":0,
-  "negative_control_failures":[],
-  "negative_disposition_histogram":{"INDETERMINATE":5790,"INELIGIBLE":4210},
-  "positive_control_disposition":"ELIGIBLE",
-  "positive_control_passed":true,
-  "oracle_only":true,
-  "cryptographic_verification_performed":false,
-  "holochain_dht_currentness_performed":false,
-  "production_effect_enforcement_performed":false
+  "date": "2026-12-17",
+  "runtime": "Python 3.13.5",
+  "independent_local_package_tests": 52,
+  "unit_test_status": "passed",
+  "json_schemas_draft_2020_12_meta_validation": {"validated": 3, "status": "passed"},
+  "eligibility_sweep": {
+    "cases": 10000,
+    "mutation_families": 19,
+    "negative_control_accepted": 0,
+    "negative_disposition_histogram": {"INDETERMINATE": 5790, "INELIGIBLE": 4210},
+    "positive_control_disposition": "ELIGIBLE",
+    "positive_control_passed": true,
+    "oracle_only": true
+  },
+  "bitstring_status_sweep": {
+    "cases": 10000,
+    "mutation_families": 13,
+    "negative_control_accepted": 0,
+    "negative_disposition_histogram": {"INDETERMINATE": 5384, "INELIGIBLE": 4616},
+    "positive_control_disposition": "ELIGIBLE",
+    "positive_control_passed": true,
+    "integer_equivalent_duplicate_slots_detected": true,
+    "oracle_only": true
+  },
+  "not_performed": [
+    "Ed25519/Data Integrity cryptographic verification",
+    "W3C status-list HTTP retrieval",
+    "GZIP decompression or bitstring expansion/decoding",
+    "Holochain conductor/DHT tests",
+    "Multi-agent propagation or currentness qualification",
+    "Protected-effect enforcement and alternate-path testing",
+    "Independent replication"
+  ]
 }
