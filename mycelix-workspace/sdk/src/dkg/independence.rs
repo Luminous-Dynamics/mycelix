@@ -1,0 +1,491 @@
+// Copyright (C) 2024-2026 Tristan Stoltz / Luminous Dynamics
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Commercial licensing: see COMMERCIAL_LICENSE.md at repository root
+//! Evidence-independence assessment for DKG claims.
+//!
+//! This module is deliberately orthogonal to the legacy weighted confidence
+//! score. Attestation volume, reputation, source-domain heuristics and a
+//! consciousness/coherence multiplier are not substitutes for evidence
+//! lineage or independent-origin verification.
+//!
+//! A verifier adapter must authenticate each assertion, resolve aliases and
+//! reposts to a canonical origin, and return that canonical origin only when
+//! the assertion is valid. This module does not itself perform cryptographic
+//! verification or establish that a source's content is true.
+//!
+//! Unknown lineage is represented as an open interval. We never infer a
+//! finite upper bound from the number of visible records. An explicit upper
+//! bound must carry an evidence reference and be supplied by a trusted
+//! lineage verifier.
+//!
+//! The independence threshold is a policy parameter, not a universal truth
+//! criterion. Even a sufficient result means only that the requested number
+//! of distinct origins has been verified under the supplied verifier's
+//! contract; it does not prove proposition truth.
+
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// How much of the source ancestry has been resolved.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LineageCoverage {
+    /// Source inventory and ancestry closure have been reviewed.
+    Complete,
+    /// Some ancestry is known, but unresolved paths remain.
+    Partial,
+    /// The ancestry graph is unavailable or has not been inspected.
+    Unknown,
+}
+
+/// A reference to an asserted source origin.
+///
+/// `evidence_ref` and `lineage_proof_ref` should be immutable content
+/// references, hashes, or stable identifiers—not raw private payloads.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OriginAssertion {
+    /// Stable identifier for this assertion record.
+    pub assertion_id: String,
+    /// Origin claimed by the assertion (may be an alias or repost).
+    pub asserted_origin_id: String,
+    /// Reference to the evidence supporting this origin assertion.
+    pub evidence_ref: String,
+    /// Optional reference to a lineage proof or source-family record.
+    pub lineage_proof_ref: Option<String>,
+}
+
+/// Result returned by the configured provenance verifier.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OriginVerification {
+    /// The assertion is valid; the verifier has canonicalized aliases and
+    /// common-origin reposts to this stable origin identifier.
+    Verified { canonical_origin_id: String },
+    /// The assertion cannot currently be verified. It is not counted.
+    Unverified,
+    /// The assertion failed verification. It is not counted.
+    Invalid,
+}
+
+/// Adapter boundary for provenance verification.
+///
+/// Implementations are responsible for checking the issuer, integrity,
+/// lineage proof, revocation state, and canonical-origin mapping. In
+/// particular, distinct strings supplied by callers must not be treated as
+/// independent merely because they differ.
+pub trait OriginVerifier {
+    /// Verify an origin assertion and return its canonical origin if valid.
+    fn verify_origin(&self, assertion: &OriginAssertion) -> OriginVerification;
+}
+
+/// Input to an evidence-independence assessment.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EvidenceIndependenceInput {
+    /// Origin assertions to verify.
+    pub assertions: Vec<OriginAssertion>,
+    /// Coverage of the source-lineage inventory.
+    pub lineage_coverage: LineageCoverage,
+    /// Defensible upper bound on possible independent origins, if known.
+    ///
+    /// This must come from lineage evidence, not from the number of records.
+    pub maximum_possible_independent_origins: Option<usize>,
+    /// Evidence supporting the supplied upper bound.
+    pub upper_bound_evidence_ref: Option<String>,
+    /// Policy threshold for this claim/domain/risk class.
+    pub minimum_independent_origins: usize,
+}
+
+/// Three-way result that preserves uncertainty.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum IndependenceDecision {
+    /// The verified lower bound meets the policy threshold.
+    Sufficient,
+    /// A defensible upper bound proves the threshold cannot be met.
+    Insufficient,
+    /// Available evidence cannot establish either sufficiency or insufficiency.
+    Indeterminate,
+}
+
+/// Assessment of source independence; this is not a truth score.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IndependenceAssessment {
+    pub decision: IndependenceDecision,
+    pub minimum_independent_origins: usize,
+    /// Number of distinct canonical origins positively verified.
+    pub verified_independent_origins_lower_bound: usize,
+    /// None means no defensible finite upper bound is currently available.
+    pub possible_independent_origins_upper_bound: Option<usize>,
+    pub lineage_coverage: LineageCoverage,
+    pub canonical_origin_ids: Vec<String>,
+    pub unverified_assertion_count: usize,
+    pub invalid_assertion_count: usize,
+    /// Repeated assertion IDs or distinct assertions resolving to an already
+    /// counted canonical origin. These never increase the lower bound.
+    pub duplicate_assertion_count: usize,
+}
+
+/// Invalid or internally inconsistent assessment input.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum IndependenceError {
+    #[error("minimum_independent_origins must be at least one")]
+    ZeroRequiredOrigins,
+    #[error("origin assertion has an empty assertion_id")]
+    EmptyAssertionId,
+    #[error("origin assertion has an empty asserted_origin_id")]
+    EmptyAssertedOriginId,
+    #[error("origin assertion has an empty evidence_ref")]
+    EmptyEvidenceRef,
+    #[error("origin assertion has an empty lineage_proof_ref")]
+    EmptyLineageProofRef,
+    #[error("the same assertion_id is reused for conflicting assertion data")]
+    ConflictingDuplicateAssertionId,
+    #[error("verified origin has an empty canonical_origin_id")]
+    EmptyCanonicalOriginId,
+    #[error("complete lineage requires an explicit upper bound")]
+    CompleteLineageMissingUpperBound,
+    #[error("an upper bound requires a non-empty evidence reference")]
+    UpperBoundMissingEvidence,
+    #[error("upper bound {upper_bound} is below verified lower bound {lower_bound}")]
+    UpperBoundBelowLowerBound {
+        lower_bound: usize,
+        upper_bound: usize,
+    },
+}
+
+/// Assess whether independently verified origins meet a policy threshold.
+///
+/// The decision rules are intentionally conservative:
+///
+/// - lower bound >= threshold => `Sufficient`;
+/// - known upper bound < threshold => `Insufficient`;
+/// - otherwise => `Indeterminate`.
+///
+/// A missing upper bound remains unbounded. It is never synthesized from the
+/// number of visible assertions. Assertions are deduplicated both by their
+/// stable assertion ID and by the canonical origin ID returned by the
+/// verifier.
+pub fn assess_independence<V: OriginVerifier>(
+    input: &EvidenceIndependenceInput,
+    verifier: &V,
+) -> Result<IndependenceAssessment, IndependenceError> {
+    if input.minimum_independent_origins == 0 {
+        return Err(IndependenceError::ZeroRequiredOrigins);
+    }
+
+    if input.lineage_coverage == LineageCoverage::Complete
+        && input.maximum_possible_independent_origins.is_none()
+    {
+        return Err(IndependenceError::CompleteLineageMissingUpperBound);
+    }
+
+    match (
+        input.maximum_possible_independent_origins,
+        input.upper_bound_evidence_ref.as_deref(),
+    ) {
+        (Some(_), Some(reference)) if !reference.trim().is_empty() => {}
+        (Some(_), _) => return Err(IndependenceError::UpperBoundMissingEvidence),
+        (None, Some(reference)) if !reference.trim().is_empty() => {
+            // A reference without a bound is not a bound; reject the mismatch
+            // rather than implying that it constrains the possible origins.
+            return Err(IndependenceError::UpperBoundMissingEvidence);
+        }
+        (None, _) => {}
+    }
+
+    let mut seen_assertions: BTreeMap<&str, &OriginAssertion> = BTreeMap::new();
+    let mut canonical_origins = BTreeSet::new();
+    let mut unverified_assertion_count = 0usize;
+    let mut invalid_assertion_count = 0usize;
+    let mut duplicate_assertion_count = 0usize;
+
+    for assertion in &input.assertions {
+        if assertion.assertion_id.trim().is_empty() {
+            return Err(IndependenceError::EmptyAssertionId);
+        }
+        if assertion.asserted_origin_id.trim().is_empty() {
+            return Err(IndependenceError::EmptyAssertedOriginId);
+        }
+        if assertion.evidence_ref.trim().is_empty() {
+            return Err(IndependenceError::EmptyEvidenceRef);
+        }
+        if assertion
+            .lineage_proof_ref
+            .as_deref()
+            .is_some_and(|reference| reference.trim().is_empty())
+        {
+            return Err(IndependenceError::EmptyLineageProofRef);
+        }
+
+        if let Some(previous) = seen_assertions.get(assertion.assertion_id.as_str()) {
+            if *previous != assertion {
+                return Err(IndependenceError::ConflictingDuplicateAssertionId);
+            }
+            duplicate_assertion_count += 1;
+            continue;
+        }
+        seen_assertions.insert(assertion.assertion_id.as_str(), assertion);
+
+        match verifier.verify_origin(assertion) {
+            OriginVerification::Verified {
+                canonical_origin_id,
+            } => {
+                if canonical_origin_id.trim().is_empty() {
+                    return Err(IndependenceError::EmptyCanonicalOriginId);
+                }
+                if !canonical_origins.insert(canonical_origin_id) {
+                    duplicate_assertion_count += 1;
+                }
+            }
+            OriginVerification::Unverified => {
+                unverified_assertion_count += 1;
+            }
+            OriginVerification::Invalid => {
+                invalid_assertion_count += 1;
+            }
+        }
+    }
+
+    let lower_bound = canonical_origins.len();
+    let upper_bound = input.maximum_possible_independent_origins;
+
+    if let Some(upper) = upper_bound {
+        if upper < lower_bound {
+            return Err(IndependenceError::UpperBoundBelowLowerBound {
+                lower_bound,
+                upper_bound: upper,
+            });
+        }
+    }
+
+    let decision = if lower_bound >= input.minimum_independent_origins {
+        IndependenceDecision::Sufficient
+    } else if upper_bound.is_some_and(|upper| upper < input.minimum_independent_origins) {
+        IndependenceDecision::Insufficient
+    } else {
+        IndependenceDecision::Indeterminate
+    };
+
+    Ok(IndependenceAssessment {
+        decision,
+        minimum_independent_origins: input.minimum_independent_origins,
+        verified_independent_origins_lower_bound: lower_bound,
+        possible_independent_origins_upper_bound: upper_bound,
+        lineage_coverage: input.lineage_coverage,
+        canonical_origin_ids: canonical_origins.into_iter().collect(),
+        unverified_assertion_count,
+        invalid_assertion_count,
+        duplicate_assertion_count,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    #[derive(Default)]
+    struct MockVerifier {
+        results: BTreeMap<String, OriginVerification>,
+    }
+
+    impl MockVerifier {
+        fn with(mut self, assertion_id: &str, result: OriginVerification) -> Self {
+            self.results.insert(assertion_id.to_string(), result);
+            self
+        }
+    }
+
+    impl OriginVerifier for MockVerifier {
+        fn verify_origin(&self, assertion: &OriginAssertion) -> OriginVerification {
+            self.results
+                .get(&assertion.assertion_id)
+                .cloned()
+                .unwrap_or(OriginVerification::Unverified)
+        }
+    }
+
+    fn assertion(id: &str, origin: &str) -> OriginAssertion {
+        OriginAssertion {
+            assertion_id: id.to_string(),
+            asserted_origin_id: origin.to_string(),
+            evidence_ref: format!("sha256:{id}"),
+            lineage_proof_ref: Some(format!("lineage:{id}")),
+        }
+    }
+
+    fn input(assertions: Vec<OriginAssertion>, minimum: usize) -> EvidenceIndependenceInput {
+        EvidenceIndependenceInput {
+            assertions,
+            lineage_coverage: LineageCoverage::Partial,
+            maximum_possible_independent_origins: None,
+            upper_bound_evidence_ref: None,
+            minimum_independent_origins: minimum,
+        }
+    }
+
+    fn verified(id: &str) -> OriginVerification {
+        OriginVerification::Verified {
+            canonical_origin_id: id.to_string(),
+        }
+    }
+
+    #[test]
+    fn two_verified_origins_are_sufficient_even_without_upper_bound() {
+        let data = input(vec![assertion("a", "a"), assertion("b", "b")], 2);
+        let verifier = MockVerifier::default()
+            .with("a", verified("root-a"))
+            .with("b", verified("root-b"));
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.decision, IndependenceDecision::Sufficient);
+        assert_eq!(result.verified_independent_origins_lower_bound, 2);
+        assert_eq!(result.possible_independent_origins_upper_bound, None);
+    }
+
+    #[test]
+    fn aliases_and_reposts_resolve_to_one_canonical_origin() {
+        let data = input(
+            vec![
+                assertion("original", "wire-story"),
+                assertion("repost", "reposted-copy"),
+                assertion("summary", "summary-of-repost"),
+            ],
+            2,
+        );
+        let verifier = MockVerifier::default()
+            .with("original", verified("root-wire"))
+            .with("repost", verified("root-wire"))
+            .with("summary", verified("root-wire"));
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.decision, IndependenceDecision::Indeterminate);
+        assert_eq!(result.verified_independent_origins_lower_bound, 1);
+        assert_eq!(result.duplicate_assertion_count, 2);
+    }
+
+    #[test]
+    fn unknown_lineage_does_not_receive_an_invented_upper_bound() {
+        let mut data = input(vec![assertion("a", "a")], 2);
+        data.lineage_coverage = LineageCoverage::Unknown;
+        let verifier = MockVerifier::default().with("a", verified("root-a"));
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.decision, IndependenceDecision::Indeterminate);
+        assert_eq!(result.possible_independent_origins_upper_bound, None);
+    }
+
+    #[test]
+    fn evidence_backed_upper_bound_can_prove_insufficiency() {
+        let mut data = input(vec![assertion("a", "a")], 2);
+        data.maximum_possible_independent_origins = Some(1);
+        data.upper_bound_evidence_ref = Some("inventory-proof:one-origin".into());
+        let verifier = MockVerifier::default().with("a", verified("root-a"));
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.decision, IndependenceDecision::Insufficient);
+        assert_eq!(result.possible_independent_origins_upper_bound, Some(1));
+    }
+
+    #[test]
+    fn unverified_and_invalid_assertions_never_increase_lower_bound() {
+        let data = input(
+            vec![
+                assertion("valid", "valid"),
+                assertion("unknown", "unknown"),
+                assertion("forged", "forged"),
+            ],
+            2,
+        );
+        let verifier = MockVerifier::default()
+            .with("valid", verified("root-a"))
+            .with("unknown", OriginVerification::Unverified)
+            .with("forged", OriginVerification::Invalid);
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.verified_independent_origins_lower_bound, 1);
+        assert_eq!(result.unverified_assertion_count, 1);
+        assert_eq!(result.invalid_assertion_count, 1);
+        assert_eq!(result.decision, IndependenceDecision::Indeterminate);
+    }
+
+    #[test]
+    fn complete_lineage_requires_an_upper_bound_with_evidence() {
+        let mut data = input(vec![], 1);
+        data.lineage_coverage = LineageCoverage::Complete;
+        assert_eq!(
+            assess_independence(&data, &MockVerifier::default()).unwrap_err(),
+            IndependenceError::CompleteLineageMissingUpperBound
+        );
+
+        data.maximum_possible_independent_origins = Some(0);
+        assert_eq!(
+            assess_independence(&data, &MockVerifier::default()).unwrap_err(),
+            IndependenceError::UpperBoundMissingEvidence
+        );
+    }
+
+    #[test]
+    fn inconsistent_upper_bound_is_rejected() {
+        let mut data = input(vec![assertion("a", "a"), assertion("b", "b")], 2);
+        data.maximum_possible_independent_origins = Some(1);
+        data.upper_bound_evidence_ref = Some("inventory-proof:one".into());
+        let verifier = MockVerifier::default()
+            .with("a", verified("root-a"))
+            .with("b", verified("root-b"));
+        assert_eq!(
+            assess_independence(&data, &verifier).unwrap_err(),
+            IndependenceError::UpperBoundBelowLowerBound {
+                lower_bound: 2,
+                upper_bound: 1
+            }
+        );
+    }
+
+    #[test]
+    fn zero_threshold_is_rejected() {
+        let data = input(vec![], 0);
+        assert_eq!(
+            assess_independence(&data, &MockVerifier::default()).unwrap_err(),
+            IndependenceError::ZeroRequiredOrigins
+        );
+    }
+
+    #[test]
+    fn duplicate_assertion_id_with_conflicting_data_is_rejected() {
+        let data = input(
+            vec![assertion("same-id", "root-a"), assertion("same-id", "root-b")],
+            1,
+        );
+        assert_eq!(
+            assess_independence(&data, &MockVerifier::default()).unwrap_err(),
+            IndependenceError::ConflictingDuplicateAssertionId
+        );
+    }
+
+    #[test]
+    fn complete_verified_inventory_produces_bounded_result() {
+        let mut data = input(vec![assertion("a", "a"), assertion("b", "b")], 2);
+        data.lineage_coverage = LineageCoverage::Complete;
+        data.maximum_possible_independent_origins = Some(2);
+        data.upper_bound_evidence_ref = Some("lineage-closure:complete".into());
+        let verifier = MockVerifier::default()
+            .with("a", verified("root-a"))
+            .with("b", verified("root-b"));
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.decision, IndependenceDecision::Sufficient);
+        assert_eq!(result.verified_independent_origins_lower_bound, 2);
+        assert_eq!(result.possible_independent_origins_upper_bound, Some(2));
+    }
+
+    #[test]
+    fn attestation_volume_is_not_an_input_to_independence() {
+        // There is deliberately no attestation_count or reputation score in
+        // EvidenceIndependenceInput: popularity cannot create origin evidence.
+        let data = input(
+            (0..100)
+                .map(|index| assertion(&format!("echo-{index}"), "same-origin"))
+                .collect(),
+            2,
+        );
+        let mut verifier = MockVerifier::default();
+        for index in 0..100 {
+            verifier = verifier.with(&format!("echo-{index}"), verified("root-original"));
+        }
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.verified_independent_origins_lower_bound, 1);
+        assert_eq!(result.decision, IndependenceDecision::Indeterminate);
+    }
+}
