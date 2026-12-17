@@ -9,7 +9,7 @@ pub use furnishing_discovery::{
     validate_listing_resolution_v1,
 };
 pub use listing_browse::{
-    browse_listing_snapshot, ListingBrowseCoverage, ListingBrowseItem, ListingBrowseQuery,
+    browse_listing_snapshot, ListingBrowseCoverage, ListingBrowseIndex, ListingBrowseItem, ListingBrowseQuery,
     ListingBrowseResult, ListingBrowseSort, ListingConflictGroup,
 };
 
