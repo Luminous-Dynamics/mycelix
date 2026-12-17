@@ -3,15 +3,15 @@
   "profile_id": "org.mycelix.agent-interop.a2a-candidate-evidence.v0.1",
   "parent_issue": "Luminous-Dynamics/mycelix#889",
   "files": {
-    "README.md": "835b02643de90f44a28dab60596d545a8387d4c43e67529393f7d7c38aed9c29",
+    "README.md": "b48594e4a9f29818d0be5b4813d2ac6486a1941c3924128a88d5e111ceb4385e",
     "SOURCES.md": "a042fcf60fb7afd5aed2e48c261a396ec24dfce6f0b35da3583d69d0cbdf67bf",
-    "VALIDATION_RECEIPT.md": "978d8b6077fb36e3d3de972d10148732cda23e44d70a3a83762b644d4ab12789",
+    "VALIDATION_RECEIPT.md": "803b24edddcf25ec6085e68f45962f25fa95333feb64f54d54ad34f947a37c57",
     "adapter_matrix.csv": "ccf870cd37ea9b432edc2ea93764e10e0d98e206a7f3528021a5daee04146024",
-    "fixtures/cases.jsonl": "92e3a4194b4f22babb339ec75a4742f408da63095149efb7f949b0b626ea641e",
+    "fixtures/cases.jsonl": "4a7a289f20b554637693cc19f2534321970f726ace492bcf36ff12b2fb04e2da",
     "profile.json": "1d9e2becc045a7b8ebcabb6e8ca4a3ec714fb639b6738c58e8d10120eb058bd6",
-    "run_tck.py": "75132d0868d0f8d0c7c535669169852cb70fa6f7da66a69a9ca377e4ee3c7e87",
+    "run_tck.py": "8e21587dc849caf1062a34f9f52a0487a7330e3fc178c4f6d974c904f72ef691",
     "schemas/case.schema.json": "2308696a0eba932debf02bf5a8637a44f528b872ed698ecc76f5d107d91822fd",
     "schemas/report.schema.json": "c21e33415b26078268fb7bdc68c0fba565dba0836a483e8db22e5f9ae6938e5b",
-    "test_tck.py": "c7ec09e205298502adc52c054688e84411bbdcacc9fc9f1a3001d9c71851df14"
+    "test_tck.py": "7fa547a4882053e5da72ef11901c996c9b9018caff364a7befb2a7a48f57cae8"
   }
 }
