@@ -87,7 +87,7 @@
   },
   "expanded_question_mapping_binding": {
     "profile_id": "JMP-2018-EXPANDED-HOUSEHOLD-WATER-MAPPING-v0.1",
-    "profile_sha256": "e72354ea5d7e56e5eeb7479a3469a68f688784d6bb40ddd0b41f214711198316"
+    "profile_sha256": "c82c62bd349c62a46a87bf6257c958097bc6c07f4e5cfcea46acad763ffa2267"
   },
   "assessment_cutoff": "2026-12-17T00:00:00Z",
   "roster_complete": true
