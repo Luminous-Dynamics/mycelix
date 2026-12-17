@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "claim_profile_id": "urn:claim-profile:pump-observability",
+  "claim_class": "availability_resilience",
+  "required_failure_modes": [
+    "measurement_value",
+    "availability"
+  ],
+  "minimum_independent_origins": 2,
+  "evaluation_time": 100,
+  "policy_attestation": {
+    "evidence_ref": "urn:example:policy-attestation:pump-observability",
+    "issuer_ref": "urn:example:claim-policy-authority",
+    "signature_ref": "urn:example:policy-signature:pump-observability",
+    "verification_status": "verified",
+    "uncertainty": "resolved",
+    "validity": {
+      "valid_from": null,
+      "valid_until": null
+    }
+  }
+}

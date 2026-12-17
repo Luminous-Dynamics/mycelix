@@ -1,0 +1,699 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/orse18/schemas/typed-dependency-graph-v0.1.schema.json",
+  "title": "ORSE-18 Typed Evidence Dependency Graph v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "claim_digest",
+    "graph_ref",
+    "verifier_profile_ref",
+    "evaluated_at",
+    "nodes",
+    "edges",
+    "origins"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "claim_digest": {
+      "type": "string",
+      "minLength": 1
+    },
+    "graph_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verifier_profile_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evaluated_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "origins": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/origin"
+      }
+    }
+  },
+  "$defs": {
+    "failureMode": {
+      "enum": [
+        "measurement_value",
+        "calibration",
+        "transformation",
+        "common_cause",
+        "timebase",
+        "integrity",
+        "availability",
+        "custody"
+      ]
+    },
+    "nodeKind": {
+      "enum": [
+        "evidence_origin",
+        "observer",
+        "instrument",
+        "calibration_artifact",
+        "reference_standard",
+        "collection_session",
+        "environment",
+        "operator",
+        "organization",
+        "dataset",
+        "pipeline",
+        "software_build",
+        "configuration",
+        "model",
+        "checkpoint",
+        "training_corpus",
+        "transformation",
+        "aggregation",
+        "gateway",
+        "clock",
+        "power_supply",
+        "storage",
+        "custody_process",
+        "integrity_authority"
+      ]
+    },
+    "relation": {
+      "enum": [
+        "measured_by",
+        "calibrated_with",
+        "collected_by",
+        "derived_from",
+        "copied_from",
+        "transformed_by",
+        "trained_on",
+        "shares_upstream_source",
+        "replayed_from",
+        "independently_replicated_under",
+        "powered_by",
+        "clocked_by",
+        "transported_by",
+        "stored_by",
+        "authenticated_by",
+        "operated_by",
+        "observed_under"
+      ]
+    },
+    "coverage": {
+      "enum": [
+        "Complete",
+        "Partial",
+        "Unknown"
+      ]
+    },
+    "validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valid_from",
+        "valid_until"
+      ],
+      "properties": {
+        "valid_from": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "valid_until": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_ref",
+        "issuer_ref",
+        "signature_ref",
+        "verification_status",
+        "uncertainty",
+        "validity"
+      ],
+      "properties": {
+        "evidence_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issuer_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signature_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verification_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "invalid"
+          ]
+        },
+        "uncertainty": {
+          "enum": [
+            "resolved",
+            "partial",
+            "unknown"
+          ]
+        },
+        "validity": {
+          "$ref": "#/$defs/validity"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verification_status": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "verification_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "evidence_ref",
+              "issuer_ref",
+              "signature_ref"
+            ],
+            "properties": {
+              "evidence_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issuer_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "signature_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "kind"
+      ],
+      "properties": {
+        "node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "$ref": "#/$defs/nodeKind"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "edge_id",
+        "from_node_id",
+        "to_node_id",
+        "relation",
+        "failure_modes",
+        "attestation"
+      ],
+      "properties": {
+        "edge_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relation": {
+          "$ref": "#/$defs/relation"
+        },
+        "failure_modes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/failureMode"
+          }
+        },
+        "attestation": {
+          "$ref": "#/$defs/attestation"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "independently_replicated_under"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "failure_modes": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "measured_by"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "measurement_value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "collected_by"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "measurement_value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "derived_from"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "measurement_value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "copied_from"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "measurement_value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "shares_upstream_source"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "measurement_value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "replayed_from"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "measurement_value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "operated_by"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "measurement_value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "calibrated_with"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "calibration"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "transformed_by"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "transformation"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "trained_on"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "transformation"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "powered_by"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "common_cause"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "observed_under"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "common_cause"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "clocked_by"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "timebase"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "transported_by"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "availability"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "stored_by"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "custody"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "authenticated_by"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "failure_modes": {
+                "contains": {
+                  "const": "integrity"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "coverageRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "failure_mode",
+        "coverage",
+        "attestation"
+      ],
+      "properties": {
+        "failure_mode": {
+          "$ref": "#/$defs/failureMode"
+        },
+        "coverage": {
+          "$ref": "#/$defs/coverage"
+        },
+        "attestation": {
+          "$ref": "#/$defs/attestation"
+        }
+      }
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_origin_id",
+        "evidence_node_id",
+        "coverage_by_mode"
+      ],
+      "properties": {
+        "canonical_origin_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coverage_by_mode": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverageRow"
+          }
+        }
+      }
+    }
+  }
+}

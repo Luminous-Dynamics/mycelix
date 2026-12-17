@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/orse18/schemas/typed-dependency-policy-v0.1.schema.json",
+  "title": "ORSE-18 Claim-Specific Dependency Policy v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "claim_profile_id",
+    "claim_class",
+    "required_failure_modes",
+    "minimum_independent_origins",
+    "evaluation_time",
+    "policy_attestation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "claim_profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_class": {
+      "type": "string",
+      "minLength": 1
+    },
+    "required_failure_modes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "measurement_value",
+          "calibration",
+          "transformation",
+          "common_cause",
+          "timebase",
+          "integrity",
+          "availability",
+          "custody"
+        ]
+      }
+    },
+    "minimum_independent_origins": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "evaluation_time": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "policy_attestation": {
+      "$ref": "#/$defs/attestation"
+    }
+  },
+  "$defs": {
+    "attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_ref",
+        "issuer_ref",
+        "signature_ref",
+        "verification_status",
+        "uncertainty",
+        "validity"
+      ],
+      "properties": {
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issuer_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "invalid"
+          ]
+        },
+        "uncertainty": {
+          "enum": [
+            "resolved",
+            "partial",
+            "unknown"
+          ]
+        },
+        "validity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "valid_from",
+            "valid_until"
+          ],
+          "properties": {
+            "valid_from": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "valid_until": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verification_status": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "verification_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "evidence_ref",
+              "issuer_ref",
+              "signature_ref"
+            ],
+            "properties": {
+              "evidence_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issuer_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "signature_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

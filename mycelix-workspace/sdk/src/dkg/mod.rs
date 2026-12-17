@@ -79,6 +79,7 @@ pub mod contradictions;
 pub mod discovery_engine;
 pub mod phi_integration;
 pub mod independence;
+pub mod dependency_graph;
 pub mod phi_query_router;
 pub mod propagation_engine;
 pub mod query;
@@ -99,6 +100,14 @@ pub use contradictions::{
 pub use discovery_engine::{
     DiscoveryEngine, DiscoveryEngineConfig, DiscoveryResult, DiscoveryStats, DiscoverySuggestion,
     GapType, KnowledgeGap, PatternMatch, RegisterTripleInput, SemanticCluster, SuggestionType,
+};
+pub use dependency_graph::{
+    assess_typed_dependencies, ConflictPair, DependencyAttestation, DependencyEdge,
+    DependencyNode, DependencyNodeKind, DependencyRelation, DependencyUncertainty,
+    DependencyValidity, DependencyVerificationStatus, FailureMode, FailureModeCoverage,
+    IndependentSetSearch, OriginDependencyRecord, SharedDependency, TypedDependencyAssessment,
+    TypedDependencyDecision, TypedDependencyError, TypedDependencyGraph, TypedDependencyPolicy,
+    TYPED_DEPENDENCY_SCHEMA_VERSION,
 };
 pub use independence::{
     assess_independence, AssertionVerificationStatus, EvidenceAssertionReceipt,

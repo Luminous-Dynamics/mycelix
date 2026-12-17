@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "fixture_id": "orse18-shared-availability-gateway-001",
+  "graph_ref": "urn:example:orse18:graph:001",
+  "evaluated_at": 100,
+  "cases": [
+    {
+      "policy_ref": "urn:example:policy:static-measurement",
+      "policy_file": "static-measurement.v0.1.json",
+      "required_failure_modes": [
+        "measurement_value"
+      ],
+      "expected_decision": "sufficient",
+      "expected_independent_origin_count_lower_bound": 2,
+      "expected_possible_independent_origin_count_upper_bound": 2,
+      "explanation": "The two origins use different sensors; their shared gateway is an availability dependency outside this claim profile."
+    },
+    {
+      "policy_ref": "urn:example:policy:availability-resilience",
+      "policy_file": "availability-resilience.v0.1.json",
+      "required_failure_modes": [
+        "measurement_value",
+        "availability"
+      ],
+      "expected_decision": "insufficient",
+      "expected_independent_origin_count_lower_bound": 1,
+      "expected_possible_independent_origin_count_upper_bound": 1,
+      "explanation": "Both origins share the gateway for a required availability dimension; the exact conflict graph contains one pairwise conflict."
+    }
+  ],
+  "note": "Expected semantic outcomes for synthetic graph fixture only; not executed Rust output.",
+  "supporting_origin_ids": [
+    "origin-a",
+    "origin-b"
+  ],
+  "authenticated_support_upper_bound": 2,
+  "oirb_minimum_supporting_origins": 2,
+  "oirb_verifier_profile_ref": "urn:verifier:unit"
+}
