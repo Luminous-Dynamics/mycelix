@@ -4,7 +4,7 @@ import hashlib
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 root = Path(__file__).resolve().parents[1]
-schema_paths = ["schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json", "global/schemas/scheduled_window_availability_input_v0.1.schema.json", "global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json", "global/schemas/jmp_source_crosswalk_v0.1.schema.json", "global/schemas/jmp_w5_response_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_response_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_household_water_input_v0.1.schema.json", "global/schemas/complex_survey_design_profile_v0.1.schema.json"]
+schema_paths = ["global/schemas/drinking_water_sampling_plan_v0.1.schema.json", "global/schemas/drinking_water_sampling_plan_profile_v0.1.schema.json", "schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json", "global/schemas/scheduled_window_availability_input_v0.1.schema.json", "global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json", "global/schemas/jmp_source_crosswalk_v0.1.schema.json", "global/schemas/jmp_w5_response_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_response_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_household_water_input_v0.1.schema.json", "global/schemas/complex_survey_design_profile_v0.1.schema.json"]
 for rel in schema_paths:
     schema = json.loads((root / rel).read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
@@ -220,3 +220,45 @@ assert w5_example["survey_round_id"] == survey_design_example["survey_round_id"]
 assert expanded_example["survey_round_id"] == survey_design_example["survey_round_id"]
 print("W5_AND_EXPANDED_EXACT_SURVEY_DESIGN_BINDING_PASS")
 
+
+
+sampling_plan_schema = json.loads((root / "global/schemas/drinking_water_sampling_plan_v0.1.schema.json").read_text(encoding="utf-8"))
+sampling_plan_example = json.loads((root / "global/examples/drinking_water_sampling_coverage_example_v0.1.json").read_text(encoding="utf-8"))
+Draft202012Validator(sampling_plan_schema, format_checker=FormatChecker()).validate(sampling_plan_example)
+
+sampling_plan_profile = json.loads((root / "global/drinking_water_sampling_plan_profile_v0.1.json").read_text(encoding="utf-8"))
+sampling_plan_profile_schema = json.loads((root / "global/schemas/drinking_water_sampling_plan_profile_v0.1.schema.json").read_text(encoding="utf-8"))
+Draft202012Validator(sampling_plan_profile_schema, format_checker=FormatChecker()).validate(sampling_plan_profile)
+
+sampling_plan_profile_digest = sha256_bytes(root / "global/drinking_water_sampling_plan_profile_v0.1.json")
+assert sampling_plan_example["sampling_plan_binding"]["profile_id"] == sampling_plan_profile["profile_id"]
+assert sampling_plan_example["sampling_plan_binding"]["profile_sha256"] == sampling_plan_profile_digest
+assert sampling_plan_profile["global_numeric_limits_defined"] is False
+assert sampling_plan_profile["universal_sampling_frequency_defined"] is False
+
+system_ids = [item["system_id"] for item in sampling_plan_example["water_systems"]]
+point_ids = [item["point_id"] for item in sampling_plan_example["sampling_points"]]
+slot_ids = [item["slot_id"] for item in sampling_plan_example["expected_sample_slots"]]
+sample_ids = [item["sample_id"] for item in sampling_plan_example["samples"]]
+assert len(system_ids) == len(set(system_ids))
+assert len(point_ids) == len(set(point_ids))
+assert len(slot_ids) == len(set(slot_ids))
+assert len(sample_ids) == len(set(sample_ids))
+system_by_id = {item["system_id"]: item for item in sampling_plan_example["water_systems"]}
+point_by_id = {item["point_id"]: item for item in sampling_plan_example["sampling_points"]}
+slot_by_id = {item["slot_id"]: item for item in sampling_plan_example["expected_sample_slots"]}
+sample_by_id = {item["sample_id"]: item for item in sampling_plan_example["samples"]}
+assert all(item["system_id"] in system_by_id for item in sampling_plan_example["sampling_points"])
+assert all(item["system_id"] in system_by_id and item["point_id"] in point_by_id for item in sampling_plan_example["expected_sample_slots"])
+assert all(point_by_id[item["point_id"]]["system_id"] == item["system_id"] for item in sampling_plan_example["expected_sample_slots"])
+assert all(item["slot_id"] in slot_by_id for item in sampling_plan_example["samples"])
+for sample in sampling_plan_example["samples"]:
+    slot = slot_by_id[sample["slot_id"]]
+    assert sample["system_id"] == slot["system_id"]
+    assert sample["point_id"] == slot["point_id"]
+    assert sample["parameter_id"] == slot["parameter_id"]
+    assert sample["unit"] == slot["required_unit"]
+    assert sample["analytical_method_id"] == slot["required_method_profile_id"]
+assert all(item["associated_sample_id"] in sample_by_id for item in sampling_plan_example["quality_control_records"])
+assert sampling_plan_example["claim_ceiling"] == "SAMPLING_PLAN_COVERAGE_AND_EVIDENCE_INTEGRITY_ONLY_NOT_WATER_SAFETY_CERTIFICATION"
+print("GLOBAL_DRINKING_WATER_SAMPLING_PLAN_SCHEMA_AND_BINDINGS_PASS", len(slot_ids), len(sample_ids))
