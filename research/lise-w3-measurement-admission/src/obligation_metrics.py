@@ -128,10 +128,11 @@ def evaluate_minimum_threshold(
         result["notes"].append("expected roster contains duplicate IDs")
     if result["unexpected_record_ids"]:
         result["notes"].append("unexpected records are excluded from the declared denominator")
-    if invalid or result["invalid_record_ids"]:
+    if invalid:
         result["disposition"] = "BLOCKED"
-        if result["invalid_record_ids"]:
-            result["input_errors"].append("one or more measurement records cannot be joined to an expected subject ID")
+    elif result["invalid_record_ids"]:
+        result["disposition"] = "BLOCKED"
+        result["input_errors"].append("one or more measurement records cannot be joined to an expected subject ID")
     elif (not roster_complete or result["expected_roster_has_duplicate_ids"]
           or result["duplicate_record_ids"] or result["unexpected_record_ids"]):
         result["disposition"] = "INDETERMINATE"
