@@ -172,6 +172,9 @@ def evaluate_jmp_w5_household_sufficiency(
                 result["invalid_record_refs"].append(f"{ref}:invalid_de_jure_household_size")
                 continue
             population_weight = float(weight) * size
+            if not math.isfinite(population_weight) or population_weight <= 0.0:
+                result["invalid_record_refs"].append(f"{ref}:non_finite_population_weight")
+                continue
         elif weight_basis == "DIRECT_POPULATION_WEIGHT":
             weight = household.get("population_weight")
             if not _finite_positive(weight):
@@ -241,9 +244,12 @@ def evaluate_jmp_w5_household_sufficiency(
         set(result["duplicate_response_household_ids"])
     )
 
-    if result["invalid_record_refs"] or result["unexpected_response_household_ids"] or result["duplicate_response_household_ids"]:
+    if result["input_errors"] or result["invalid_record_refs"] or result["unexpected_response_household_ids"] or result["duplicate_response_household_ids"]:
         result["status"] = "BLOCKED"
-        result["input_errors"].append("one or more frame/response records are invalid, duplicated or unjoinable")
+        if result["invalid_record_refs"] or result["unexpected_response_household_ids"] or result["duplicate_response_household_ids"]:
+            result["input_errors"].append("one or more frame/response records are invalid, duplicated or unjoinable")
+        result["input_errors"] = sorted(set(result["input_errors"]))
+        result["invalid_record_refs"] = sorted(set(result["invalid_record_refs"]))
         return result
 
     weights: list[float] = []
@@ -280,7 +286,16 @@ def evaluate_jmp_w5_household_sufficiency(
             result["sufficient_population_weight"] + result["unknown_response_population_weight"]
         ) / denominator
     if weights:
-        result["kish_effective_sample_size"] = (sum(weights) ** 2) / sum(w * w for w in weights)
+        # Scale before squaring so large but finite survey weights do not overflow.
+        max_weight = max(weights)
+        scaled_weights = [weight / max_weight for weight in weights]
+        result["kish_effective_sample_size"] = (
+            sum(scaled_weights) ** 2 / sum(weight * weight for weight in scaled_weights)
+        )
+    if not math.isfinite(result["improved_population_weight_denominator"]):
+        result["status"] = "BLOCKED"
+        result["input_errors"].append("improved-source population-weight denominator is non-finite")
+        return result
 
     if not roster_complete or denominator <= 0:
         result["status"] = "INDETERMINATE"
