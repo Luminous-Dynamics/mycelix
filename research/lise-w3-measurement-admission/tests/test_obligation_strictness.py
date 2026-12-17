@@ -19,6 +19,18 @@ class StrictObligationMetricTests(unittest.TestCase):
         self.assertEqual(result["disposition"], "BLOCKED")
         self.assertEqual(result["invalid"], 1)
 
+    def test_oversized_integer_measurement_and_threshold_are_rejected(self):
+        huge = 10 ** 10000
+        bad_measurement = evaluate_minimum_threshold(
+            metric_id="volume", expected_ids=["h1"],
+            records=[{"subject_id":"h1","quality":"VALID","unit":"kL","volume":huge}],
+            value_field="volume", minimum=6, roster_complete=True, expected_unit="kL")
+        bad_threshold = evaluate_minimum_threshold(
+            metric_id="volume", expected_ids=["h1"], records=[],
+            value_field="volume", minimum=huge, roster_complete=True, expected_unit="kL")
+        self.assertEqual(bad_measurement["disposition"], "BLOCKED")
+        self.assertEqual(bad_threshold["disposition"], "BLOCKED")
+
     def test_boolean_or_string_threshold_is_rejected(self):
         for threshold in (True, "6", float("nan"), float("inf")):
             result = evaluate_minimum_threshold(metric_id="volume", expected_ids=["h1"], records=[], value_field="volume", minimum=threshold, roster_complete=True, expected_unit="kL")
