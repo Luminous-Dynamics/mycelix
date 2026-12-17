@@ -102,6 +102,7 @@ def evaluate_global_service_availability(
         "worst_service_unit_lower_bound_fraction": None,
         "service_units": [],
         "future_observations_ignored": 0,
+        "future_valid_time_observations_ignored": 0,
         "future_windows_excluded": 0,
         "units_without_elapsed_windows": [],
         "invalid_record_refs": [],
@@ -277,6 +278,10 @@ def evaluate_global_service_availability(
             result["invalid_record_refs"].append(f"{ref}:invalid_observation_interval_or_time")
             continue
 
+        # Forecast/future-valid-time rows cannot contribute to an as-of observation.
+        if start >= cutoff:
+            result["future_valid_time_observations_ignored"] += 1
+            continue
         # Evidence unavailable at the historical cutoff cannot rewrite history.
         if key not in elapsed_window_map:
             continue
