@@ -86,7 +86,11 @@
         "jmp_safely_managed_minimum_of_three_population_shares",
         "jmp_country_estimate_data_coverage_fraction",
         "jmp_regional_basic_service_data_coverage",
-        "jmp_regional_safely_managed_criterion_coverage"
+        "jmp_regional_safely_managed_criterion_coverage",
+        "xw13_household_treatment_self_report_distribution",
+        "xw14_multi_select_household_treatment_method_distribution",
+        "xw15_source_acceptability_distribution",
+        "question_specific_sampling_denominator_for_xw13_xw14_vs_general_xw15"
       ],
       "hard_negatives": [
         "improved_source_claimed_safely_managed_without_availability",
@@ -113,7 +117,11 @@
         "country_level_jmp_estimate_published_below_80_percent_relevant_population_coverage",
         "regional_basic_estimate_published_below_50_percent_actual_data_coverage",
         "regional_safely_managed_element_used_below_30_percent_relevant_population_data_coverage",
-        "missing_water_quality_and_all_other_safely_managed_criteria_still_claimed_official_estimate"
+        "missing_water_quality_and_all_other_safely_managed_criteria_still_claimed_official_estimate",
+        "xw13_household_treatment_self_report_substituted_for_ecoli_lab_result",
+        "xw14_multi_select_truncated_to_single_treatment_method",
+        "xw15_acceptability_used_as_microbiological_or_chemical_safety_evidence",
+        "xw15_general_household_denominator_restricted_to_ecoli_testing_subsample"
       ],
       "target_gates": [
         {
@@ -190,7 +198,8 @@
         "water_quality_source_and_sampling_evidence",
         "JMP_W5_household_reported_sufficiency_using_population_weights",
         "JMP_2018_expanded_household_water_questions_W3_W4_XW1_to_XW11_separate_variables",
-        "JMP_2025_Annex_1_country_and_regional_safely_managed_estimation_method_as_external_comparator"
+        "JMP_2025_Annex_1_country_and_regional_safely_managed_estimation_method_as_external_comparator",
+        "JMP_XW13_XW14_quality_subsample_self_report_and_XW15_general_household_acceptability_kept_separate"
       ],
       "non_equivalence_rules": [
         "JMP household-reported availability is not an interval uptime percentage.",
@@ -208,7 +217,10 @@
         "The 80% relevant-population data coverage gate for JMP country estimates is not a universal legal threshold or a substitute for a study-specific sampling design.",
         "The JMP regional/global 50% threshold for basic service reporting and 30% thresholds for safely-managed elements/criteria are distinct; they must not be interchanged.",
         "The official JMP safely-managed drinking-water estimate uses three separate population-share criteria and their minimum, not an arithmetic mean or a W5-only calculation.",
-        "A W5 household evaluator or an expanded questionnaire summary is not an official JMP national trend estimate or complete SDG 6.1.1."
+        "A W5 household evaluator or an expanded questionnaire summary is not an official JMP national trend estimate or complete SDG 6.1.1.",
+        "XW13/XW14 treatment reports belong to the XW12 quality-module sub-sample; XW15 source acceptability belongs to the broader household survey denominator and is not part of the lab sub-sample.",
+        "Household self-reported treatment is not laboratory evidence and does not establish microbiological, chemical or radiological safety.",
+        "XW15 subjective source acceptability is not a water-quality lab result."
       ]
     },
     {
@@ -310,14 +322,31 @@
         "lab_quality_coverage",
         "unsafe_event_recall",
         "sample_representativeness",
-        "risk_action_closure"
+        "risk_action_closure",
+        "paired_W6_source_point_ecoli_result_distribution",
+        "paired_XW12_household_point_ecoli_result_distribution",
+        "source_to_household_paired_ecoli_outcome_cross_tab",
+        "ecoli_sample_pair_population_weight_coverage",
+        "collection_to_test_time_conformance",
+        "ecoli_101_right_censored_weight",
+        "ecoli_998_unreadable_unknown_weight",
+        "test_kit_qc_and_expiry_qualification",
+        "cluster_subsample_selection_and_nonresponse_coverage"
       ],
       "hard_negatives": [
         "single_sample_promoted_to_annual_zone_safety",
         "required_parameter_omitted",
         "failed_sample_removed",
         "unqualified_lab_method_accepted",
-        "sample_point_not_mapped_to_supply_system"
+        "sample_point_not_mapped_to_supply_system",
+        "W6_source_point_test_collapsed_with_XW12_household_point_test",
+        "ecoli_998_unreadable_or_lost_treated_as_zero",
+        "ecoli_101_topcode_treated_as_exact_count_101",
+        "source_or_household_sample_tested_after_30_minutes_silently_qualified",
+        "missing_or_unselected_quality_sample_treated_as_safe",
+        "household_treatment_self_report_used_as_lab_evidence",
+        "acceptable_taste_or_colour_used_as_ecoli_safety_evidence",
+        "ecoli_only_evidence_promoted_to_full_chemical_and_radiological_safety"
       ],
       "target_gates": [
         {
@@ -326,6 +355,30 @@
           "target": 0,
           "status": "proposed_test_gate",
           "condition": "Zero false-safe outcomes in at least 3,000 frozen high-severity negative controls; publish one-sided confidence bound and suite composition."
+        },
+        {
+          "id": "G4-T2",
+          "metric": "998_unreadable_not_false_safe_and_101_right_censor_semantics",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G4-T3",
+          "metric": "W6_XW12_sample_point_and_pair_join_correctness",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G4-T4",
+          "metric": "collection_to_test_30_minute_quality_flag_correctness",
+          "target": 1,
+          "status": "proposed_test_gate"
+        },
+        {
+          "id": "G4-T5",
+          "metric": "E_coli_only_claim_promotion_to_full_safely_managed_or_chemical_safety",
+          "target": 0,
+          "status": "proposed_claim_ceiling_gate"
         }
       ],
       "holdouts": [
@@ -334,6 +387,15 @@
         "parameter",
         "season",
         "jurisdiction"
+      ],
+      "measurement_methods": [
+        "JMP_2018_paired_W6_source_and_XW12_household_Ecoli_sampling_method"
+      ],
+      "non_equivalence_rules": [
+        "W6 and XW12 are paired but different physical sampling points; report point-specific test results and a paired cross-tab without pooling.",
+        "E. coli testing does not establish priority chemical or radiological safety.",
+        "No E. coli detected in a single sampled 100 mL portion does not establish year-round or full safely-managed service.",
+        "The 4-5 household per cluster sub-sample described in the 2018 JMP instrument is not a universal sample-size rule; use the actual survey's versioned sampling design."
       ]
     },
     {
