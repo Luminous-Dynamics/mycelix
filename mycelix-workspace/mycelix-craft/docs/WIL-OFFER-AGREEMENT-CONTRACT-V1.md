@@ -125,7 +125,7 @@ Mycelix Craft does not become DHET's One Learner, One Record. It does not mint a
 ## 6. Interoperability
 
 - Use stable external identifiers and versioned qualification/task mappings. Preserve unmapped and lossy mappings; do not force a false exact match.
-- W3C Verifiable Credentials Data Model 2.0 is a standards-based envelope for issuer/holder/verifier claims. Open Badges 3.0 and Comprehensive Learner Record 2.0 can represent learner achievement and longitudinal education/work records. These standards do not themselves authorize an employer or validate workplace safety.
+- W3C Verifiable Credentials Data Model 2.0 remains the Recommendation baseline for issuer/holder/verifier claims. Version 2.1 is a Working Draft published 13 December 2026; track it for interoperability changes, but do not treat draft text as normative. Open Badges 3.0 and Comprehensive Learner Record 2.0 can represent learner achievement and longitudinal education/work records. These standards do not themselves authorize an employer or validate workplace safety.
 - Keep employer offer authority separate from learner achievement credentials. Offers are organizational commitments; achievements are claims about a learner.
 - Publish a minimized aggregate projection to Sol Atlas: grouping by task/qualification route, geography, period and hours basis, plus separate counts for qualified/committed/reserved/started/completed/qualified/paid-work. No names, identity numbers, learner lists, candidate scores or personal histories.
 - Sol Atlas consumes this projection read-only. It may compare demand and supply and export shared-resource needs to #214; it may not create, edit, reserve or revoke Craft offers/agreements.
@@ -174,7 +174,7 @@ Report p50/p95 validation, projection and query latency only after a named-hardw
 
 ## 9. Synthetic contract fixture
 
-`contracts/craft_wil_offer_contract_v1.json` contains 14 synthetic cases for qualified offer plus a separate commitment, invalid authority, generic job posting, supervisor bottleneck, safety hold, funding unknown, duplicate lineage, shared-resource conflict, expired commitment, revoked issuer, separate agreement/outcome states, expression-only offer without commitment, unknown evidence/currentness, and a qualified-but-uncommitted offer. Synthetic identities and values are not South African employer data.
+`contracts/craft_wil_offer_contract_v1.json` contains 16 synthetic cases for qualified offer plus a separate commitment, invalid authority, generic job posting, supervisor bottleneck, safety hold, funding unknown, duplicate lineage, shared-resource conflict, expired commitment, revoked issuer, separate agreement/outcome states, expression-only offer without commitment, unknown evidence/currentness, a qualified-but-uncommitted offer, a suspended offer and a withdrawn offer. Synthetic identities and values are not South African employer data.
 
 ## 10. References
 
@@ -182,7 +182,8 @@ Report p50/p95 validation, projection and query latency only after a named-hardw
 - [CRAFT-MATCH-001 #6694](https://github.com/Luminous-Dynamics/mycelix/issues/6694)
 - [CRAFT-BENCH-001 #6693](https://github.com/Luminous-Dynamics/mycelix/issues/6693)
 - [CRAFT-CAPABILITY-COMMONS-001 #6715](https://github.com/Luminous-Dynamics/mycelix/issues/6715)
-- [W3C Verifiable Credentials Data Model 2.0](https://www.w3.org/TR/vc-data-model/)
+- [W3C Verifiable Credentials Data Model 2.0 Recommendation](https://www.w3.org/TR/vc-data-model/)
+- [W3C Verifiable Credentials Data Model 2.1 Working Draft (13 Dec 2026)](https://www.w3.org/TR/2026/WD-vc-data-model-2.1-20261213/)
 - [1EdTech Open Badges 3.0](https://www.imsglobal.org/spec/ob/v3p0/)
 - [1EdTech Comprehensive Learner Record](https://www.1edtech.org/standards/clr)
 

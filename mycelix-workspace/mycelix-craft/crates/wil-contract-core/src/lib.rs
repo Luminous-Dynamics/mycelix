@@ -54,6 +54,8 @@ pub enum OfferState {
     Suspended,
     Withdrawn,
     Expired,
+    Suspended,
+    Withdrawn,
     Revoked,
     Superseded,
 }
@@ -532,11 +534,14 @@ fn evaluate_offer(
         OfferState::Revoked => {
             return OfferEvaluation::Blocked(Disposition::Revoked);
         }
-        OfferState::Expired | OfferState::Withdrawn | OfferState::Superseded => {
+        OfferState::Expired | OfferState::Superseded => {
             return OfferEvaluation::Blocked(Disposition::Expired);
         }
         OfferState::Suspended => {
-            return OfferEvaluation::Blocked(Disposition::Expired);
+            return OfferEvaluation::Blocked(Disposition::Suspended);
+        }
+        OfferState::Withdrawn => {
+            return OfferEvaluation::Blocked(Disposition::Withdrawn);
         }
         OfferState::Qualified => {}
     }
@@ -644,7 +649,7 @@ fn evaluate_offer(
                 return OfferEvaluation::Blocked(Disposition::Expired);
             }
             CommitmentState::Suspended => {
-                return OfferEvaluation::Blocked(Disposition::Expired);
+                return OfferEvaluation::Blocked(Disposition::Suspended);
             }
             CommitmentState::Withdrawn => {}
             CommitmentState::Active => {
@@ -754,6 +759,14 @@ fn validate_event_order(events: &[PlacementEventState]) -> Result<(), ContractEr
     if completed.is_some() && started.is_none() {
         return Err(ContractError::CompletionWithoutStart);
     }
+    if let Some(interrupted_at) = interrupted {
+        let Some(started_at) = started else {
+            return Err(ContractError::CompletionWithoutStart);
+        };
+        if started_at >= interrupted_at {
+            return Err(ContractError::EventOrderInvalid);
+        }
+    }
     if let (Some(started_at), Some(completed_at)) = (started, completed) {
         if started_at >= completed_at {
             return Err(ContractError::EventOrderInvalid);
@@ -843,7 +856,7 @@ mod tests {
         let fixture = fixture();
         assert_eq!(fixture.schema_version, "1.0.0");
         assert_eq!(fixture.evidence_class, "SYNTHETIC_TEST_ONLY");
-        assert_eq!(fixture.cases.len(), 14);
+        assert_eq!(fixture.cases.len(), 16);
 
         for case in &fixture.cases {
             let actual = evaluate_case(case);
