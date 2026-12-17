@@ -74,7 +74,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -177,7 +178,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-02#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -279,7 +281,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -382,7 +385,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -485,7 +489,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "revoked"
+        "issuer_key_status": "revoked",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -588,7 +593,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -691,7 +697,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -794,7 +801,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -897,7 +905,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": {
@@ -1048,7 +1057,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1168,7 +1178,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1288,7 +1299,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1391,7 +1403,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1494,7 +1507,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1597,7 +1611,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1699,7 +1714,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [
         {
@@ -1745,7 +1761,8 @@
           },
           "signature_status": "verified",
           "sequence": 1,
-          "issuer_key_status": "active"
+          "issuer_key_status": "active",
+          "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
         }
       ],
       "delegation": null,
@@ -1848,7 +1865,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": {
@@ -1996,7 +2014,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": {
@@ -2145,7 +2164,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": {
@@ -2294,7 +2314,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": {
@@ -2443,7 +2464,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -2547,7 +2569,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:key:wrong-org-control-key"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -2651,7 +2674,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -2755,7 +2779,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "unknown"
+        "issuer_key_status": "unknown",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -2859,7 +2884,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -2980,7 +3006,8 @@
         },
         "signature_status": "verified",
         "sequence": 1,
-        "issuer_key_status": "active"
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -3029,6 +3056,111 @@
       },
       "delegated_membership": null,
       "description": "A repeated idempotency key and digest is not the same operation if the effective resource scope changes."
+    },
+    {
+      "case_id": "OA-27",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1"
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:key:unbound-grant-signer"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "denied",
+        "reason": "grant_signature_signer_key_not_bound_to_issuer_key"
+      },
+      "delegated_membership": null,
+      "description": "Grant signature is reported verified, but the signer key ID is not the organization-authorized issuer key."
     }
   ]
 }
