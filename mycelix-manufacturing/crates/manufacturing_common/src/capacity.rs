@@ -530,7 +530,7 @@ mod tests {
             // Exhaust every subset of the ten possible unit reservations.
             for mask in 0_u64..(1_u64 << intervals.len()) {
                 let reservations: Vec<_> = intervals.iter().enumerate()
-                    .filter(|(index, _)| (mask & (1 << index)) != 0)
+                    .filter(|(index, _)| (mask & (1_u64 << *index)) != 0)
                     .map(|(index, (start, end))| reservation(
                         &format!("r-{index}"), *start, *end, 1
                     ))
