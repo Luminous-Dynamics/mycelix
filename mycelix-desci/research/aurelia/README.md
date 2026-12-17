@@ -24,7 +24,7 @@ Run the synthetic example:
 
     python3 tools/compare_snapshots.py fixtures/before.synthetic.json fixtures/after.synthetic.json --as-of 2026-03-01T00:00:00Z
 
-Only Python's standard library is required. Fixtures are synthetic and must never be presented as clinical observations.
+Only Python's standard library is required for local use. The dedicated GitHub Actions workflow additionally validates the JSON Schema using a pinned jsonschema release. Fixtures are synthetic and must never be presented as clinical observations.
 
 ## Mycelix-DeSci integration
 
