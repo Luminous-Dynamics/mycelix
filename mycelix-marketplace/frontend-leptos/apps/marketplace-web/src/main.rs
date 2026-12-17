@@ -681,7 +681,11 @@ fn ListingRoute() -> impl IntoView {
                     }.into_any(),
                 },
                 ListingResolutionState::ConcurrentHeads => view! {
-                    <ListingConflictCard resolution />
+                    <ListingConflictCard
+                        root_listing_hash=resolution.root_listing_hash.clone()
+                        heads=resolution.heads.clone()
+                        revision_count=resolution.revision_count
+                    />
                 }.into_any(),
             },
             Some(Ok(None)) => view! {
