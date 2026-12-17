@@ -101,7 +101,8 @@ pub use discovery_engine::{
     GapType, KnowledgeGap, PatternMatch, RegisterTripleInput, SemanticCluster, SuggestionType,
 };
 pub use independence::{
-    assess_independence, EvidenceIndependenceInput, EvidenceIndependenceProfile, EvidenceRelation,
+    assess_independence, AssertionVerificationStatus, EvidenceAssertionReceipt,
+    EvidenceIndependenceInput, EvidenceIndependenceProfile, EvidenceRelation,
     IndependenceAssessment, IndependenceDecision, IndependenceError, LineageCoverage, OriginAssertion,
     ProfileExportError, EVIDENCE_INDEPENDENCE_PROFILE_SCHEMA_VERSION,
     OriginVerification, OriginVerifier, UpperBoundStatus, UpperBoundVerification,
