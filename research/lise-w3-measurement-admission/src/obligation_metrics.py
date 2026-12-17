@@ -9,6 +9,12 @@ import math
 from typing import Any, Iterable
 
 
+def _finite_real(value: Any) -> bool:
+    """Accept finite JSON-like numbers, never bools or numeric strings."""
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(value))
+
+
 def _dt(value: str) -> datetime:
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if parsed.tzinfo is None or parsed.utcoffset() is None:
@@ -35,6 +41,10 @@ def evaluate_minimum_threshold(*, metric_id: str, expected_ids: Iterable[str],
     """Evaluate a per-subject minimum threshold, retaining unknown subjects."""
     ids = list(expected_ids)
     result = _base(metric_id, ids, roster_complete)
+    if not _finite_real(minimum):
+        result["indeterminate"] = len(ids)
+        result["notes"].append("invalid minimum threshold: finite numeric value required")
+        return result
     by_id: dict[str, dict[str, Any]] = {}
     duplicate_ids: set[str] = set()
     for record in records:
@@ -53,14 +63,12 @@ def evaluate_minimum_threshold(*, metric_id: str, expected_ids: Iterable[str],
         if row is None or row.get("quality") != "VALID" or row.get("unit") != expected_unit:
             unknown += 1
             continue
-        try:
-            value = float(row[value_field])
-        except (KeyError, TypeError, ValueError):
+        raw_value = row.get(value_field)
+        if not _finite_real(raw_value):
             unknown += 1
+            result["notes"].append(f"subject {subject} has a non-numeric or non-finite measurement")
             continue
-        if not (value == value and abs(value) != float("inf")):
-            unknown += 1
-        elif value >= minimum:
+        if raw_value >= minimum:
             success += 1
         else:
             failures += 1
@@ -91,12 +99,13 @@ def evaluate_elapsed_target(*, metric_id: str, expected_incident_ids: Iterable[s
                             incidents: Iterable[dict[str, Any]], start_field: str,
                             completion_field: str, maximum_hours: float,
                             minimum_on_time_fraction: float, observation_cutoff: str,
-                            roster_complete: bool) -> dict[str, Any]:
+                            roster_complete: bool,
+                            event_state_field: str = "state_as_of_cutoff") -> dict[str, Any]:
     """Evaluate an elapsed-time cohort target with conservative denominator bounds."""
     ids = list(expected_incident_ids)
     result = _base(metric_id, ids, roster_complete)
-    if (not math.isfinite(maximum_hours) or maximum_hours <= 0
-            or not math.isfinite(minimum_on_time_fraction)
+    if (not _finite_real(maximum_hours) or maximum_hours <= 0
+            or not _finite_real(minimum_on_time_fraction)
             or not 0.0 <= minimum_on_time_fraction <= 1.0):
         result["notes"].append("invalid elapsed-time target parameters")
         return result
@@ -137,6 +146,13 @@ def evaluate_elapsed_target(*, metric_id: str, expected_incident_ids: Iterable[s
             continue
         completion_raw = item.get(completion_field)
         if completion_raw in (None, ""):
+            # Missing telemetry is not proof that the incident remained open.
+            # Only an explicit state recorded as of the cutoff can establish that.
+            if item.get(event_state_field) != "OPEN":
+                unknown += 1
+                result["notes"].append(
+                    f"incident {incident_id} has no completion time and no explicit OPEN state at cutoff")
+                continue
             elapsed_at_cutoff = (cutoff - start).total_seconds() / 3600
             if elapsed_at_cutoff > maximum_hours:
                 failure += 1
@@ -152,8 +168,13 @@ def evaluate_elapsed_target(*, metric_id: str, expected_incident_ids: Iterable[s
         if elapsed < 0:
             unknown += 1
         elif completion > cutoff:
-            # The later completion is outside the evaluation's knowledge cut.
-            # Do not let future information leak into a historical score.
+            # Ignore the future completion. Use only an explicit as-of state to
+            # determine whether the incident was known to remain OPEN at cutoff.
+            if item.get(event_state_field) != "OPEN":
+                unknown += 1
+                result["notes"].append(
+                    f"incident {incident_id} completion is after cutoff without an explicit OPEN state")
+                continue
             elapsed_at_cutoff = (cutoff - start).total_seconds() / 3600
             if elapsed_at_cutoff > maximum_hours:
                 failure += 1
