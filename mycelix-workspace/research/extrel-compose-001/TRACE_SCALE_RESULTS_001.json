@@ -1,15 +1,45 @@
 {
   "benchmark": "EXTREL partial-order structural graph microbenchmark",
   "python": "3.13.5",
-  "platform": "Linux x86-64",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
   "repeats": 5,
   "owner_streams": 10,
   "claim_ceiling": "single-host structural microbenchmark; no vendor/SOTA comparison",
   "results": [
-    {"events":10,"validate_seconds_median":0.000027,"topological_seconds_median":0.000019,"peak_tracemalloc_bytes_max":4368,"status":"pass"},
-    {"events":100,"validate_seconds_median":0.000190,"topological_seconds_median":0.000179,"peak_tracemalloc_bytes_max":35400,"status":"pass"},
-    {"events":1000,"validate_seconds_median":0.002054,"topological_seconds_median":0.001846,"peak_tracemalloc_bytes_max":317480,"status":"pass"},
-    {"events":10000,"validate_seconds_median":0.024265,"topological_seconds_median":0.023391,"peak_tracemalloc_bytes_max":3522376,"status":"pass"},
-    {"events":100000,"validate_seconds_median":0.550234,"topological_seconds_median":0.849969,"peak_tracemalloc_bytes_max":41595128,"status":"pass"}
+    {
+      "events": 10,
+      "validate_seconds_median": 0.000041,
+      "topological_seconds_median": 0.000028,
+      "peak_tracemalloc_bytes_max": 4368,
+      "status": "pass"
+    },
+    {
+      "events": 100,
+      "validate_seconds_median": 0.000309,
+      "topological_seconds_median": 0.000255,
+      "peak_tracemalloc_bytes_max": 35400,
+      "status": "pass"
+    },
+    {
+      "events": 1000,
+      "validate_seconds_median": 0.00304,
+      "topological_seconds_median": 0.002582,
+      "peak_tracemalloc_bytes_max": 317480,
+      "status": "pass"
+    },
+    {
+      "events": 10000,
+      "validate_seconds_median": 0.032711,
+      "topological_seconds_median": 0.065741,
+      "peak_tracemalloc_bytes_max": 3522376,
+      "status": "pass"
+    },
+    {
+      "events": 100000,
+      "validate_seconds_median": 0.60168,
+      "topological_seconds_median": 0.770337,
+      "peak_tracemalloc_bytes_max": 41595128,
+      "status": "pass"
+    }
   ]
 }
