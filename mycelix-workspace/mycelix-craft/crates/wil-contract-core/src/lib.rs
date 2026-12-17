@@ -751,6 +751,8 @@ pub fn validate_agreement(
         return Err(ContractError::MissingConsent);
     }
 
+    let unpaid_review_ok = offer.support.support_model != "unpaid_authorized"
+        || offer.support.unpaid_review == UnpaidReview::Approved;
     let offer_is_start_ready = offer.state == OfferState::Qualified
         && offer.issuer.authority_status == AuthorityStatus::Confirmed
         && offer.issuer.scope_status == ScopeStatus::Confirmed
@@ -758,10 +760,14 @@ pub fn validate_agreement(
         && offer.validity.valid_from.as_str() <= as_of
         && offer.validity.valid_until.as_str() >= as_of
         && all_safety_passed(&offer.safety)
+        && unpaid_review_ok
         && (!offer.support.required
             || (offer.support.funding_status == FundingStatus::Confirmed
                 && offer.support.payment_status == PaymentStatus::Paid))
-        && offer.evidence.iter().all(|evidence| evidence.status == EvidenceStatus::Current);
+        && offer
+            .evidence
+            .iter()
+            .all(|evidence| evidence.status == EvidenceStatus::Current);
 
     if !offer_is_start_ready {
         return Err(ContractError::OfferNotStartReady);
@@ -787,26 +793,42 @@ pub fn validate_agreement(
     let has_started = agreement.event_states.contains(&PlacementEventState::Started);
     let has_interrupted = agreement.event_states.contains(&PlacementEventState::Interrupted);
     let has_completed = agreement.event_states.contains(&PlacementEventState::Completed);
-    let latest_event = agreement.event_states.last();
+    let latest_lifecycle_event = agreement.event_states.iter().rev().find(|event| {
+        matches!(
+            event,
+            PlacementEventState::Reserved
+                | PlacementEventState::Accepted
+                | PlacementEventState::Started
+                | PlacementEventState::Interrupted
+                | PlacementEventState::Completed
+        )
+    });
 
     match &agreement.status {
         AgreementStatus::Proposed
-            if !has_accepted && !has_started && !has_interrupted && !has_completed => {}
-        AgreementStatus::Accepted if has_accepted && !has_started => {}
-        AgreementStatus::Started if latest_event == Some(&PlacementEventState::Started) => {}
+            if !has_accepted
+                && !has_started
+                && !has_interrupted
+                && !has_completed
+                && matches!(
+                    latest_lifecycle_event,
+                    None | Some(PlacementEventState::Reserved)
+                ) => {}
+        AgreementStatus::Accepted
+            if has_accepted
+                && !has_started
+                && latest_lifecycle_event == Some(&PlacementEventState::Accepted) => {}
+        AgreementStatus::Started
+            if has_accepted
+                && has_started
+                && latest_lifecycle_event == Some(&PlacementEventState::Started) => {}
         AgreementStatus::Interrupted
-            if latest_event == Some(&PlacementEventState::Interrupted) => {}
+            if has_started
+                && has_interrupted
+                && latest_lifecycle_event == Some(&PlacementEventState::Interrupted) => {}
         AgreementStatus::Completed
             if has_completed
-                && matches!(
-                    latest_event,
-                    Some(
-                        PlacementEventState::Completed
-                            | PlacementEventState::Assessed
-                            | PlacementEventState::Qualified
-                            | PlacementEventState::PaidWorkStarted
-                    )
-                ) => {}
+                && latest_lifecycle_event == Some(&PlacementEventState::Completed) => {}
         AgreementStatus::Terminated | AgreementStatus::Disputed => {}
         _ => return Err(ContractError::EventOrderInvalid),
     }
@@ -815,35 +837,77 @@ pub fn validate_agreement(
 }
 
 fn validate_event_order(events: &[PlacementEventState]) -> Result<(), ContractError> {
-    // Event order is a finite-state protocol. Repeated Started events are
-    // permitted only as a restart after an interruption.
-    let mut state = 0_u8;
+    let mut reserved = false;
+    let mut accepted = false;
+    let mut active = false;
+    let mut completed = false;
+    let mut assessed = false;
+    let mut qualified = false;
+    let mut paid_work_started = false;
+
     for event in events {
-        state = match event {
-            PlacementEventState::Reserved if state == 0 => 1,
-            PlacementEventState::Accepted if state <= 1 => 2,
-            PlacementEventState::Started if state == 2 || state == 4 => 3,
-            PlacementEventState::Interrupted if state == 3 => 4,
-            PlacementEventState::Completed if state == 3 => 5,
-            PlacementEventState::Assessed if state == 5 => 6,
-            PlacementEventState::Qualified if state == 6 => 7,
-            PlacementEventState::Qualified if state == 8 => 9,
-            PlacementEventState::PaidWorkStarted if (5..=7).contains(&state) => 8,
-            PlacementEventState::Started if state < 2 => {
-                return Err(ContractError::StartWithoutAcceptance);
+        match event {
+            PlacementEventState::Reserved => {
+                if reserved || accepted || active || completed {
+                    return Err(ContractError::EventOrderInvalid);
+                }
+                reserved = true;
             }
-            PlacementEventState::Completed if state < 3 => {
-                return Err(ContractError::CompletionWithoutStart);
+            PlacementEventState::Accepted => {
+                if accepted || active || completed {
+                    return Err(ContractError::EventOrderInvalid);
+                }
+                accepted = true;
             }
-            PlacementEventState::Assessed if state < 5 => {
-                return Err(ContractError::AssessmentWithoutCompletion);
+            PlacementEventState::Started => {
+                if !accepted {
+                    return Err(ContractError::StartWithoutAcceptance);
+                }
+                if active || completed {
+                    return Err(ContractError::EventOrderInvalid);
+                }
+                active = true;
             }
-            PlacementEventState::Qualified if state < 6 => {
-                return Err(ContractError::QualificationWithoutAuthorityEvidence);
+            PlacementEventState::Interrupted => {
+                if !active {
+                    return Err(ContractError::EventOrderInvalid);
+                }
+                active = false;
             }
-            _ => return Err(ContractError::EventOrderInvalid),
-        };
+            PlacementEventState::Completed => {
+                if !active {
+                    return Err(ContractError::CompletionWithoutStart);
+                }
+                active = false;
+                completed = true;
+            }
+            PlacementEventState::Assessed => {
+                if !completed {
+                    return Err(ContractError::AssessmentWithoutCompletion);
+                }
+                if assessed {
+                    return Err(ContractError::EventOrderInvalid);
+                }
+                assessed = true;
+            }
+            PlacementEventState::Qualified => {
+                if !assessed {
+                    return Err(ContractError::QualificationWithoutAuthorityEvidence);
+                }
+                if qualified {
+                    return Err(ContractError::EventOrderInvalid);
+                }
+                qualified = true;
+            }
+            PlacementEventState::PaidWorkStarted => {
+                if !completed || paid_work_started {
+                    return Err(ContractError::EventOrderInvalid);
+                }
+                paid_work_started = true;
+            }
+        }
     }
+
     Ok(())
 }
 
@@ -917,7 +981,12 @@ mod tests {
             assert_eq!(actual.committed_slots, case.expected.committed_slots, "{}", case.case_id);
             assert_eq!(actual.started_slots, case.expected.started_slots, "{}", case.case_id);
             assert_eq!(actual.completed_slots, case.expected.completed_slots, "{}", case.case_id);
-            assert_eq!(actual.qualified_outcomes, case.expected.qualified_outcomes, "{}", case.case_id);
+            assert_eq!(
+                actual.qualified_outcomes,
+                case.expected.qualified_outcomes,
+                "{}",
+                case.case_id
+            );
             assert_eq!(actual.paid_work_starts, case.expected.paid_work_starts, "{}", case.case_id);
         }
     }
@@ -1007,7 +1076,8 @@ mod tests {
         let case = find_case(&fixture, "CW-10");
         let offer = case.offer.as_ref().expect("offer exists");
         let agreement = case.agreement.as_ref().expect("agreement exists");
-        validate_agreement(agreement, offer, &case.commitments, &case.as_of).expect("agreement is valid");
+        validate_agreement(agreement, offer, &case.commitments, &case.as_of)
+            .expect("agreement is valid");
 
         let mut forged = agreement.clone();
         forged.employer_id = "different-organization".to_string();
@@ -1022,6 +1092,51 @@ mod tests {
             validate_agreement(&stale_revision, offer, &case.commitments, &case.as_of),
             Err(ContractError::OfferRevisionMismatch)
         );
+    }
+
+    #[test]
+    fn agreement_start_requires_current_offer_and_commitment() {
+        let fixture = fixture();
+        let case = find_case(&fixture, "CW-10");
+        let offer = case.offer.as_ref().expect("offer exists");
+        let agreement = case.agreement.as_ref().expect("agreement exists");
+
+        let mut no_payment = offer.clone();
+        no_payment.support.payment_status = PaymentStatus::Pending;
+        assert_eq!(
+            validate_agreement(
+                agreement,
+                &no_payment,
+                &case.commitments,
+                &case.as_of
+            ),
+            Err(ContractError::OfferNotStartReady)
+        );
+
+        let mut expired_commitments = case.commitments.clone();
+        expired_commitments[0].period.end_date = "2026-12-31".to_string();
+        assert_eq!(
+            validate_agreement(
+                agreement,
+                offer,
+                &expired_commitments,
+                &case.as_of
+            ),
+            Err(ContractError::CommitmentUnavailable)
+        );
+    }
+
+    #[test]
+    fn interruption_can_be_restarted_without_creating_a_second_learner() {
+        let events = [
+            PlacementEventState::Reserved,
+            PlacementEventState::Accepted,
+            PlacementEventState::Started,
+            PlacementEventState::Interrupted,
+            PlacementEventState::Started,
+            PlacementEventState::Completed,
+        ];
+        assert_eq!(validate_event_order(&events), Ok(()));
     }
 
     #[test]
