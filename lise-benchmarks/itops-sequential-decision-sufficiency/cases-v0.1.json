@@ -16,9 +16,9 @@
     "repository": "Luminous-Dynamics/symthaea",
     "pull_request": 13571,
     "branch": "research/sequential-policy-oracle-implementation-v1",
-    "commit_sha": "7ed8f823ef1c5bcf4a3e2d7e01d5f95320f3cda7",
+    "commit_sha": "e60d4599c5a197a35e2f045af04395a128f343c0",
     "path": "research/decision-predictability-benchmark/src/sequential.rs",
-    "blob_sha": "43e168769ad4a80b19dacc9efe170c5083bcec1f",
+    "blob_sha": "1f1191abfa5392aa4fe8fff54e8c745be164473b",
     "api_mode": "PRIOR_FREE_FINITE_HORIZON_ROBUST"
   },
   "semantic_boundary": {
