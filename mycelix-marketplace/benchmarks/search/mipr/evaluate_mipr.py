@@ -174,8 +174,8 @@ def evaluate(
     hit_l1_at_k: list[float] = []
     solution_category_recall: list[float] = []
     multi_solution_category_recall: list[float] = []
-    n1_fraction: list[float] = []
-    judged_coverage: list[float] = []
+    n1_result_count = 0
+    judged_result_count = 0
     eligible_result_count = 0
     unjudged_result_count = 0
     returned_result_count = 0
@@ -210,8 +210,8 @@ def evaluate(
 
         judged = [item for item in results if item in qrel]
         n1_count = sum(1 for item in judged if qrel[item] == "N1")
-        n1_fraction.append(n1_count / len(judged) if judged else 0.0)
-        judged_coverage.append(len(judged) / len(results) if results else 0.0)
+        n1_result_count += n1_count
+        judged_result_count += len(judged)
         eligible_result_count += len(judged)
         unjudged_result_count += len(results) - len(judged)
 
@@ -228,8 +228,12 @@ def evaluate(
         "Hit-L1@k": _percent(_mean(hit_l1_at_k)),
         "SC-R-L1@k": _percent(_mean(solution_category_recall)),
         "SC-R-L1@k_multi_solution": _percent(_mean(multi_solution_category_recall)),
-        "N1_fraction_of_judged_results@k": _percent(_mean(n1_fraction)),
-        "judged_coverage@k": _percent(_mean(judged_coverage)),
+        "N1_fraction_of_judged_results@k": _percent(
+            n1_result_count / judged_result_count if judged_result_count else 0.0
+        ),
+        "judged_coverage@k": _percent(
+            judged_result_count / returned_result_count if returned_result_count else 0.0
+        ),
         "returned_results@k": returned_result_count,
         "judged_returned_results@k": eligible_result_count,
         "unjudged_returned_results@k": unjudged_result_count,
