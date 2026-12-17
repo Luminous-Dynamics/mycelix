@@ -408,7 +408,7 @@ pub fn grant_owner_availability_permit_access(
 /// Revoke a previously issued, resource-scoped permit capability.
 #[hdk_extern]
 pub fn revoke_owner_availability_permit_access(delegate_hash: ActionHash) -> ExternResult<()> {
-    let record = get_latest_record(delegate_hash)?.ok_or(wasm_error!(
+    let record = get_latest_record(delegate_hash.clone())?.ok_or(wasm_error!(
         WasmErrorInner::Guest("Availability permit delegation not found".into())
     ))?;
     let delegate: ServiceabilityPermitDelegate = record
@@ -433,6 +433,17 @@ pub fn revoke_owner_availability_permit_access(delegate_hash: ActionHash) -> Ext
             "Only the resource owner can revoke availability-permit access".into()
         )));
     }
+    let existing_revocations = get_links(
+        LinkQuery::try_new(
+            record.action_address().clone(),
+            LinkTypes::DelegateToRevocations,
+        )?,
+        GetStrategy::default(),
+    )?;
+    if !existing_revocations.is_empty() {
+        return Ok(());
+    }
+
     delete_cap_grant(delegate.cap_grant_hash.clone())?;
 
     // Keep a DHT-visible, resource-scoped revocation tombstone. Native cap
@@ -534,7 +545,9 @@ pub fn issue_owner_availability_permit(
                     .ok()
                     .flatten()
                 {
-                    if delegate.requester == requester {
+                    if delegate.requester == requester
+                        && delegate.resource_hash == input.resource_hash
+                    {
                         let revocations = get_links(
                             LinkQuery::try_new(
                                 hash.clone(),
