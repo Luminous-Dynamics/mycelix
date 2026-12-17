@@ -135,5 +135,27 @@ class JmpSafelyManagedAggregationTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
 
 
+    def test_country_scope_rejects_regional_coverage_metadata(self):
+        result = aggregate(
+            regional_criterion_data_coverage_fraction={
+                "on_premises": 0.9,
+                "available_when_needed": 0.9,
+                "free_from_contamination": 0.9,
+            }
+        )
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_regional_scope_rejects_country_coverage_metadata(self):
+        result = aggregate(
+            scope="REGIONAL_GLOBAL",
+            country_relevant_population_coverage_fraction=0.9,
+            regional_criterion_data_coverage_fraction={
+                "on_premises": 0.9,
+                "available_when_needed": 0.9,
+                "free_from_contamination": 0.9,
+            }
+        )
+        self.assertEqual(result["status"], "BLOCKED")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
