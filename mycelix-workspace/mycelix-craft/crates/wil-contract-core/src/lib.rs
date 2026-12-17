@@ -82,6 +82,16 @@ pub enum FundingStatus {
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
+pub enum PaymentStatus {
+    Paid,
+    Pending,
+    Unpaid,
+    Unknown,
+    NotApplicable,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
 pub enum UnpaidReview {
     Approved,
     Pending,
@@ -209,7 +219,7 @@ pub struct OfferSupport {
     pub required: bool,
     pub funding_status: FundingStatus,
     pub support_model: String,
-    pub payment_status: String,
+    pub payment_status: PaymentStatus,
     pub unpaid_review: UnpaidReview,
 }
 
@@ -419,6 +429,10 @@ pub fn evaluate_case(case: &ContractCase) -> Evaluation {
         return Evaluation::numeric(Disposition::NotWilOffer, 0, 0);
     };
 
+    if !commitment_ids_are_consistent(&case.commitments) {
+        return Evaluation::blocked(Disposition::Indeterminate);
+    }
+
     let mut offers: Vec<&EmployerWILOfferV1> = vec![primary_offer];
     offers.extend(case.related_offers.iter());
 
@@ -579,7 +593,8 @@ fn evaluate_offer(
         return OfferEvaluation::Blocked(Disposition::HoldSafety);
     }
     if offer.support.required
-        && offer.support.funding_status != FundingStatus::Confirmed
+        && (offer.support.funding_status != FundingStatus::Confirmed
+            || offer.support.payment_status != PaymentStatus::Paid)
     {
         return OfferEvaluation::Blocked(Disposition::HoldSupport);
     }
@@ -672,6 +687,22 @@ fn evaluate_offer(
         qualified_slots,
         committed_slots,
     }
+}
+
+fn commitment_ids_are_consistent(commitments: &[WILCapacityCommitmentV1]) -> bool {
+    let mut seen: std::collections::BTreeMap<&str, &WILCapacityCommitmentV1> =
+        std::collections::BTreeMap::new();
+
+    for commitment in commitments {
+        if let Some(previous) = seen.get(commitment.commitment_id.as_str()) {
+            if *previous != commitment {
+                return false;
+            }
+        } else {
+            seen.insert(commitment.commitment_id.as_str(), commitment);
+        }
+    }
+    true
 }
 
 fn all_safety_passed(safety: &OfferSafety) -> bool {
@@ -856,7 +887,7 @@ mod tests {
         let fixture = fixture();
         assert_eq!(fixture.schema_version, "1.0.0");
         assert_eq!(fixture.evidence_class, "SYNTHETIC_TEST_ONLY");
-        assert_eq!(fixture.cases.len(), 16);
+        assert_eq!(fixture.cases.len(), 20);
 
         for case in &fixture.cases {
             let actual = evaluate_case(case);
@@ -918,6 +949,35 @@ mod tests {
         let actual = evaluate_case(find_case(&fixture(), "CW-12"));
         assert_eq!(actual.disposition, Disposition::ExpressionOnly);
         assert_eq!(actual.committed_slots, Some(0));
+    }
+
+    #[test]
+    fn pending_required_support_payment_blocks_capacity() {
+        let actual = evaluate_case(find_case(&fixture(), "CW-17"));
+        assert_eq!(actual.disposition, Disposition::HoldSupport);
+        assert_eq!(actual.committed_slots, Some(0));
+    }
+
+    #[test]
+    fn stale_commitment_revision_does_not_authorize_capacity() {
+        let actual = evaluate_case(find_case(&fixture(), "CW-18"));
+        assert_eq!(actual.disposition, Disposition::QualifiedUncommitted);
+        assert_eq!(actual.qualified_slots, Some(6));
+        assert_eq!(actual.committed_slots, Some(0));
+    }
+
+    #[test]
+    fn identical_commitment_replay_is_idempotent() {
+        let actual = evaluate_case(find_case(&fixture(), "CW-19"));
+        assert_eq!(actual.disposition, Disposition::Qualified);
+        assert_eq!(actual.committed_slots, Some(6));
+    }
+
+    #[test]
+    fn conflicting_reuse_of_commitment_id_is_indeterminate() {
+        let actual = evaluate_case(find_case(&fixture(), "CW-20"));
+        assert_eq!(actual.disposition, Disposition::Indeterminate);
+        assert_eq!(actual.committed_slots, None);
     }
 
     #[test]
