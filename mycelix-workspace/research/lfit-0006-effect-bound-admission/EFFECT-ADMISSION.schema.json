@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lfit:schema:effect-admission:v0.6",
+  "title": "LFIT-0006 Effect Admission Envelope",
+  "description": "Structural envelope for one reserved provider effect and one exact tool invocation. Structural validation is not signature or authorization verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "protocol_version", "schema_version", "effect_id", "principal", "agent", "instance", "runtime", "target", "action", "provider_effect", "reservation", "policy", "authority", "nonce", "issued_at", "expires_at", "issuer_key_id", "signature"],
+  "properties": {
+    "protocol": {"const": "lfit-effect-admission"},
+    "protocol_version": {"const": 1},
+    "schema_version": {"const": 6},
+    "effect_id": {"$ref": "#/$defs/id"},
+    "principal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["principal_id", "grant_id"],
+      "properties": {"principal_id": {"$ref": "#/$defs/id"}, "grant_id": {"$ref": "#/$defs/id"}}
+    },
+    "agent": {
+      "type": "object", "additionalProperties": false,
+      "required": ["agent_id"],
+      "properties": {"agent_id": {"$ref": "#/$defs/id"}}
+    },
+    "instance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["instance_id", "parent_instance_id", "root_instance_id", "depth", "fencing_epoch"],
+      "properties": {
+        "instance_id": {"$ref": "#/$defs/id"},
+        "parent_instance_id": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+        "root_instance_id": {"$ref": "#/$defs/id"},
+        "depth": {"type": "integer", "minimum": 0, "maximum": 64},
+        "fencing_epoch": {"type": "integer", "minimum": 1}
+      }
+    },
+    "runtime": {
+      "type": "object", "additionalProperties": false,
+      "required": ["runtime_id", "key_thumbprint", "adapter_id", "workload_identity"],
+      "properties": {
+        "runtime_id": {"$ref": "#/$defs/id"},
+        "key_thumbprint": {"$ref": "#/$defs/digest"},
+        "adapter_id": {"$ref": "#/$defs/id"},
+        "workload_identity": {"$ref": "#/$defs/id"}
+      }
+    },
+    "target": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tool_server_id", "audience"],
+      "properties": {"tool_server_id": {"$ref": "#/$defs/id"}, "audience": {"$ref": "#/$defs/id"}}
+    },
+    "action": {
+      "type": "object", "additionalProperties": false,
+      "required": ["method", "tool_name", "canonicalization", "action_digest"],
+      "properties": {
+        "method": {"type": "string", "minLength": 1, "maxLength": 128},
+        "tool_name": {"type": "string", "minLength": 1, "maxLength": 256},
+        "canonicalization": {"const": "RFC8785-JCS+SHA-256"},
+        "action_digest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "provider_effect": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "api_version", "tenant_id", "account_id", "region", "resource_scope", "operation", "request_digest", "idempotency"],
+      "properties": {
+        "provider": {"$ref": "#/$defs/id"},
+        "api_version": {"type": "string", "minLength": 1},
+        "tenant_id": {"$ref": "#/$defs/id"},
+        "account_id": {"$ref": "#/$defs/id"},
+        "region": {"$ref": "#/$defs/id"},
+        "resource_scope": {"type": "string", "minLength": 1},
+        "operation": {"type": "string", "minLength": 1},
+        "request_digest": {"$ref": "#/$defs/digest"},
+        "idempotency": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status", "scope", "token", "valid_until"],
+          "properties": {
+            "status": {"enum": ["documented", "unknown", "unsupported"]},
+            "scope": {"type": "string", "minLength": 1},
+            "token": {"type": "string", "minLength": 1},
+            "valid_until": {"oneOf": [{"type": "null"}, {"type": "string", "format": "date-time"}]}
+          }
+        }
+      }
+    },
+    "reservation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reservation_id", "maximum_cost_minor", "currency", "ledger_sequence", "ledger_commitment"],
+      "properties": {
+        "reservation_id": {"$ref": "#/$defs/id"},
+        "maximum_cost_minor": {"type": "integer", "minimum": 1},
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+        "ledger_sequence": {"type": "integer", "minimum": 1},
+        "ledger_commitment": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policy_id", "policy_version", "policy_digest"],
+      "properties": {
+        "policy_id": {"$ref": "#/$defs/id"},
+        "policy_version": {"type": "integer", "minimum": 1},
+        "policy_digest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["deployment_id", "epoch_number", "epoch_hash", "lease_generation"],
+      "properties": {
+        "deployment_id": {"$ref": "#/$defs/id"},
+        "epoch_number": {"type": "integer", "minimum": 1},
+        "epoch_hash": {"$ref": "#/$defs/digest"},
+        "lease_generation": {"type": "integer", "minimum": 1}
+      }
+    },
+    "nonce": {"$ref": "#/$defs/id"},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "issuer_key_id": {"$ref": "#/$defs/id"},
+    "signature": {"type": "string", "pattern": "^[A-Za-z0-9_-]{80,100}$"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[^\\u0000-\\u001F\\u007F]+$"},
+    "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+  }
+}
