@@ -14,15 +14,15 @@ This is a stacked implementation for Mycelix issue [#6917](https://github.com/Lu
 
 The claim profile selects which failure modes matter. A shared gateway can reduce independence for an availability/resilience claim without automatically merging otherwise separate measurement-value sources. Shared calibration merges sources when the claim requires calibration independence.
 
-The relationship itself has a minimum failure-mode implication: measured_by cannot omit measurement_value; calibrated_with cannot omit calibration; transformed_by cannot omit transformation; and analogous rules apply to collection, derivation, copying, training, common power, timebase, transport, custody, integrity and operating context. A policy may require additional dimensions but cannot omit a relationship's minimum implication.
+The relationship itself has a minimum failure-mode implication enforced by both the Rust evaluator and JSON Schema: measured_by cannot omit measurement_value; calibrated_with cannot omit calibration; transformed_by cannot omit transformation; and analogous rules apply to collection, derivation, copying, training, common power, timebase, transport, custody, integrity and operating context. A policy may require additional dimensions but cannot omit a relationship's minimum implication.
 
 independently_replicated_under is a recorded replication-context relation, not itself a shared failure dependency. It is permitted with an empty failure-mode set and does not create a conflict edge. It also does not independently prove that two origins are independent.
 
-Unknown or incomplete coverage never counts as independence. Coverage-completeness assertions and the claim-specific policy both require verified, time-valid attestations. Invalid attestations reject; unverified, expired or incomplete attestations defer. The policy attestation must bind the exact claim class, required dimensions, threshold and evaluation instant.
+Unknown or incomplete coverage never counts as independence. Coverage-completeness assertions and the claim-specific policy both require verified, time-valid attestations. Invalid attestations reject; unverified, expired or incomplete attestations defer. The policy attestation must bind the exact claim class, required dimensions, threshold and evaluation instant. The typed threshold cannot be weaker than the upstream OIRB minimum, and the graph's verifier-profile identifier must match the OIRB profile.
 
 Pairwise dependency conflicts are represented as a conflict graph, not collapsed into connected components. This matters for non-transitive conflicts: A-B can share one dependency and B-C another while A and C remain independently countable. The implementation computes a bounded exact maximum independent set for small graphs (up to 24 origins and 500,000 search nodes) and a deterministic greedy independent set for larger graphs. The selected set is always a valid lower bound; the greedy result is never represented as a maximum.
 
-A finite upper bound is emitted only from an authenticated OIRB upper bound, or from an exact graph search when the authenticated OIRB cap proves no additional supporting origins are possible. An exact maximum over the visible graph must not shrink a wider authenticated upper bound that permits unseen origins.
+A finite upper bound is emitted only from an authenticated OIRB upper bound, or from an exact graph search when the authenticated OIRB cap equals the fully enumerated supporting-origin set. An exact maximum over the visible graph must not shrink a wider authenticated upper bound that permits unseen origins.
 
 ## Conformance and local oracle
 
