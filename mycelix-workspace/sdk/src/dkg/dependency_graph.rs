@@ -12,7 +12,11 @@
 //! Provenance dependencies and measured residual correlation are separate
 //! evidence dimensions and must not be collapsed into one score.
 
-use super::independence::{EvidenceIndependenceProfile, LineageCoverage, UpperBoundStatus};
+use super::independence::{
+    AssertionVerificationStatus, EvidenceAssertionReceipt, EvidenceIndependenceProfile,
+    EvidenceRelation, IndependenceDecision, LineageCoverage, UpperBoundStatus,
+    EVIDENCE_INDEPENDENCE_PROFILE_SCHEMA_VERSION,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -398,6 +402,156 @@ fn assess_attestation(
     }
 }
 
+fn validate_base_profile(
+    profile: &EvidenceIndependenceProfile,
+) -> Result<(), TypedDependencyError> {
+    if profile.schema_version != EVIDENCE_INDEPENDENCE_PROFILE_SCHEMA_VERSION
+        || profile.claim_digest.trim().is_empty()
+        || profile.minimum_supporting_origins == 0
+    {
+        return Err(TypedDependencyError::InvalidBaseProfile);
+    }
+
+    fn collect_unique(values: &[String]) -> Result<BTreeSet<String>, TypedDependencyError> {
+        let mut result = BTreeSet::new();
+        for value in values {
+            if value.trim().is_empty() || !result.insert(value.clone()) {
+                return Err(TypedDependencyError::InvalidBaseProfile);
+            }
+        }
+        Ok(result)
+    }
+
+    let supporting = collect_unique(&profile.canonical_supporting_origin_ids)?;
+    let refuting = collect_unique(&profile.canonical_refuting_origin_ids)?;
+    let mixed = collect_unique(&profile.canonical_mixed_origin_ids)?;
+    let contextual = collect_unique(&profile.canonical_contextual_origin_ids)?;
+    let unclear = collect_unique(&profile.canonical_unclear_origin_ids)?;
+
+    if profile.verified_independent_origins_lower_bound as usize != supporting.len() {
+        return Err(TypedDependencyError::InvalidBaseProfile);
+    }
+
+    let mut assertion_ids = BTreeSet::new();
+    let mut receipt_supporting = BTreeSet::new();
+    let mut receipt_refuting = BTreeSet::new();
+    let mut receipt_mixed = BTreeSet::new();
+    let mut receipt_contextual = BTreeSet::new();
+    let mut receipt_unclear = BTreeSet::new();
+    let mut unverified_count = 0u32;
+    let mut invalid_count = 0u32;
+    let mut unclear_count = 0u32;
+
+    for receipt in &profile.evidence_assertions {
+        if receipt.assertion_id.trim().is_empty()
+            || receipt.asserted_origin_id.trim().is_empty()
+            || receipt.evidence_ref.trim().is_empty()
+            || receipt
+                .lineage_proof_ref
+                .as_deref()
+                .is_some_and(|value| value.trim().is_empty())
+            || !assertion_ids.insert(receipt.assertion_id.as_str())
+        {
+            return Err(TypedDependencyError::InvalidBaseProfile);
+        }
+
+        match receipt.verification_status {
+            AssertionVerificationStatus::Verified => {
+                let Some(origin) = receipt
+                    .canonical_origin_id
+                    .as_deref()
+                    .filter(|value| !value.trim().is_empty())
+                else {
+                    return Err(TypedDependencyError::InvalidBaseProfile);
+                };
+                let Some(relation) = receipt.relation else {
+                    return Err(TypedDependencyError::InvalidBaseProfile);
+                };
+                match relation {
+                    EvidenceRelation::Supports => { receipt_supporting.insert(origin.to_string()); }
+                    EvidenceRelation::Refutes => { receipt_refuting.insert(origin.to_string()); }
+                    EvidenceRelation::Mixed => { receipt_mixed.insert(origin.to_string()); }
+                    EvidenceRelation::Contextual => { receipt_contextual.insert(origin.to_string()); }
+                    EvidenceRelation::Unclear => {
+                        unclear_count = unclear_count.saturating_add(1);
+                        receipt_unclear.insert(origin.to_string());
+                    }
+                }
+            }
+            AssertionVerificationStatus::Unverified => {
+                if receipt.canonical_origin_id.is_some() || receipt.relation.is_some() {
+                    return Err(TypedDependencyError::InvalidBaseProfile);
+                }
+                unverified_count = unverified_count.saturating_add(1);
+            }
+            AssertionVerificationStatus::Invalid => {
+                if receipt.canonical_origin_id.is_some() || receipt.relation.is_some() {
+                    return Err(TypedDependencyError::InvalidBaseProfile);
+                }
+                invalid_count = invalid_count.saturating_add(1);
+            }
+        }
+    }
+
+    if supporting != receipt_supporting
+        || refuting != receipt_refuting
+        || mixed != receipt_mixed
+        || contextual != receipt_contextual
+        || unclear != receipt_unclear
+        || unverified_count != profile.unverified_assertion_count
+        || invalid_count != profile.invalid_assertion_count
+        || unclear_count != profile.unclear_relation_assertion_count
+    {
+        return Err(TypedDependencyError::InvalidBaseProfile);
+    }
+
+    match (
+        profile.upper_bound_status,
+        profile.possible_supporting_origins_upper_bound,
+    ) {
+        (UpperBoundStatus::Verified, Some(upper))
+            if upper >= profile.verified_independent_origins_lower_bound => {}
+        (UpperBoundStatus::NotProvided, None)
+        | (UpperBoundStatus::Unverified, None)
+        | (UpperBoundStatus::Invalid, None) => {}
+        _ => return Err(TypedDependencyError::InvalidBaseProfile),
+    }
+
+    let lower = profile.verified_independent_origins_lower_bound;
+    let threshold = profile.minimum_supporting_origins;
+    match profile.decision {
+        IndependenceDecision::Sufficient if lower >= threshold => {}
+        IndependenceDecision::Insufficient
+            if profile.upper_bound_status == UpperBoundStatus::Verified
+                && profile
+                    .possible_supporting_origins_upper_bound
+                    .is_some_and(|upper| upper < threshold) => {}
+        IndependenceDecision::Indeterminate
+            if lower < threshold
+                && !profile
+                    .possible_supporting_origins_upper_bound
+                    .is_some_and(|upper| {
+                        profile.upper_bound_status == UpperBoundStatus::Verified
+                            && upper < threshold
+                    }) => {}
+        _ => return Err(TypedDependencyError::InvalidBaseProfile),
+    }
+
+    for reference in [
+        profile.verifier_profile_ref.as_deref(),
+        profile.policy_profile_ref.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        if reference.trim().is_empty() {
+            return Err(TypedDependencyError::InvalidBaseProfile);
+        }
+    }
+
+    Ok(())
+}
+
 /// Compose a previously authenticated OIRB profile with a typed dependency
 /// graph. This function validates declarations and graph consistency only;
 /// the caller remains responsible for cryptographic authentication.
@@ -406,7 +560,7 @@ pub fn assess_typed_dependencies(
     graph: &TypedDependencyGraph,
     policy: &TypedDependencyPolicy,
 ) -> Result<TypedDependencyAssessment, TypedDependencyError> {
-    base.validate().map_err(|_| TypedDependencyError::InvalidBaseProfile)?;
+    validate_base_profile(base)?;
 
     if graph.schema_version != TYPED_DEPENDENCY_SCHEMA_VERSION
         || policy.schema_version != TYPED_DEPENDENCY_SCHEMA_VERSION
