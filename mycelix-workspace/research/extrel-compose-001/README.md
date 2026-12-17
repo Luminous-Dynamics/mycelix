@@ -16,3 +16,5 @@ python3 -m unittest -v
 \`\`\`
 
 The validator is structural only. It does not authenticate owner references, identity, signatures, authority, law, consent, evidence truth, independence, runtime or field outcomes. See [tracking issue #6978](https://github.com/Luminous-Dynamics/mycelix/issues/6978).
+
+- `INDUSTRY_AND_RESEARCH_CROSSWALK.md` — standards, institutional and industry comparison boundaries.
