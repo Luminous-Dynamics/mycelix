@@ -1,7 +1,7 @@
 from __future__ import annotations
 import json
 from pathlib import Path
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 root = Path(__file__).resolve().parents[1]
 schema_paths = ["schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json", "global/schemas/scheduled_window_availability_input_v0.1.schema.json"]
 for rel in schema_paths:
@@ -52,6 +52,6 @@ print("OBLIGATION_EVALUATOR_SUPPORT_CLASSIFICATION_PASS", len(support))
 
 availability_schema = json.loads((root / "global/schemas/scheduled_window_availability_input_v0.1.schema.json").read_text(encoding="utf-8"))
 availability_example = json.loads((root / "global/examples/scheduled_window_availability_input_example_v0.1.json").read_text(encoding="utf-8"))
-Draft202012Validator(availability_schema).validate(availability_example)
+Draft202012Validator(availability_schema, format_checker=FormatChecker()).validate(availability_example)
 print("GLOBAL_AVAILABILITY_INPUT_SCHEMA_PASS")
 
