@@ -120,7 +120,7 @@ Rust compilation and test execution are still required in the repository's pinne
 - [NIST AI Agent Standards Initiative](https://www.nist.gov/itl/ai-agent-standards-initiative) — interoperability, agent identity and security.
 - [OpenID AuthZEN](https://openid.net/wg/authzen/) — authorization API profiles.
 - [PermProbe / permission control evaluation](https://arxiv.org/abs/2612.08592) — granted, authorized, needed and exercised permission sets.
-- [MemoryDojo](https://arxiv.org/abs/2611.XXXX) — memory-poisoning lifecycle evaluation; verify canonical publication identifier before formal citation.
-- [Agentic AI needs a science of interaction](https://www.nature.com/) — network topology and collective-agent interaction; add exact article DOI in publication bibliography after verification.
+- [MemoryDojo](https://arxiv.org/abs/2611.09721) — 155 multi-session memory-poisoning trajectories across four domains and five memory systems.
+- [Agentic AI needs a science of interaction](https://doi.org/10.1038/s41467-026-78879-x) — Nature Communications (6 Nov 2026), making interaction topology a central variable in collective-agent evaluation.
 
 This RFC is a research and implementation record, not a claim of production readiness, independent audit, or superiority to current benchmarks.
