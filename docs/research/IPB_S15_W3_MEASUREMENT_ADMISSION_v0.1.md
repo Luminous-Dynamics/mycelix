@@ -130,7 +130,7 @@ The structural checks include:
 - explicit known-shared and unknown dependency handling;
 - claim ceiling fixed to `STRUCTURAL_PACKAGE_COMPLETENESS_ONLY`.
 
-Current local validation covers 27 fully synthetic controls: 2 structurally ready for owner review, 21 blocked, and 4 indeterminate. All 27 output records retain `w3_admitted=false`. The combined W3-admission and obligation-metric suite now passes 32 focused tests; the four Draft 2020-12 schemas and the 14-obligation profile validate. The development oracle is public and author-generated, not blinded. These numbers prove deterministic local regression only—not owner approval, hidden-oracle correctness, field validity or an observed service outcome.
+Current local validation covers 27 fully synthetic controls: 2 structurally ready for owner review, 21 blocked, and 4 indeterminate. All 27 output records retain `w3_admitted=false`. The combined W3-admission and obligation-metric suite now passes 32 focused tests; the four Draft 2020-12 schemas and the 33-obligation profile v0.2 validate. The development oracle is public and author-generated, not blinded. These numbers prove deterministic local regression only—not owner approval, hidden-oracle correctness, field validity or an observed service outcome.
 
 ## 5. Benchmark programme and proposed ambition
 
@@ -202,7 +202,7 @@ The 23 local unit tests include exact boundary conditions, missing household met
 
 The helper does **not** compute the 358-day availability requirement, reconstruct connection-level 48-hour outage limits, evaluate SANS 241 parameters, determine pressure-programme compliance, compute the clause 16(8) KPI bands, certify an IWA monthly water balance, or verify quarterly submission. Those require additional source-owner methods, applicable standard editions, full denominators and qualified artifacts. The schema/profile is a research crosswalk, not legal advice, compliance certification or evidence that any utility meets a requirement.
 
-## Operational benchmark extension
+The authoritative profile crosswalk is [South African Water-Service Obligation Profiles v0.2](SA_SERVICE_OBLIGATION_PROFILES_v0.2.md). It supersedes the earlier selective v0.1 crosswalk and corrects the basic-service clause references.\n\n## Operational benchmark extension
 
 The companion [CivBench Water Operations Benchmark v0.1](CIVBENCH_WATER_OPERATIONAL_BENCHMARK_v0.1.md) defines held-out topology/time evaluation, multi-modal sensing, sensor-placement co-optimization, operational economics, localization and service-level outcome metrics. It is a proposed protocol, not a measured performance result.
 
