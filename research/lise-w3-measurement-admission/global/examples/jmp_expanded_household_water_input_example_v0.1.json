@@ -40,7 +40,13 @@
       "xw9_storage_insufficiency": "YES_AT_LEAST_ONCE",
       "xw10_small_container_status": "STORED_COVERED",
       "xw11_wet_source_code": "51",
-      "xw11_dry_source_code": "61"
+      "xw11_dry_source_code": "61",
+      "xw13_household_treatment": "YES",
+      "xw14_treatment_methods": [
+        "BLEACH_CHLORINE",
+        "WATER_FILTER"
+      ],
+      "xw15_acceptability": "UNACCEPTABLE_TASTE"
     },
     {
       "response_id": "resp-002",
@@ -67,7 +73,10 @@
       "xw9_storage_insufficiency": "NOT_APPLICABLE",
       "xw10_small_container_status": "NOT_STORED",
       "xw11_wet_source_code": "11",
-      "xw11_dry_source_code": "11"
+      "xw11_dry_source_code": "11",
+      "xw13_household_treatment": "NOT_ASKED",
+      "xw14_treatment_methods": "NOT_ASKED",
+      "xw15_acceptability": "ACCEPTABLE"
     }
   ],
   "survey_round_id": "DEMO-EXPANDED-ROUND",
