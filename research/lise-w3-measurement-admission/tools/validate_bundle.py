@@ -90,7 +90,7 @@ print("JMP_W5_EXACT_PROFILE_DIGEST_BINDINGS_PASS")
 expanded_mapping = json.loads((root / "global/jmp_expanded_household_water_mapping_v0.1.json").read_text(encoding="utf-8"))
 expanded_mapping_schema = json.loads((root / "global/schemas/jmp_expanded_household_water_mapping_v0.1.schema.json").read_text(encoding="utf-8"))
 Draft202012Validator(expanded_mapping_schema, format_checker=FormatChecker()).validate(expanded_mapping)
-expected_expanded_questions = {"W3", "W4", "XW1", "XW2", "XW3", "XW4", "XW5", "XW6", "XW7", "XW8", "XW9", "XW10", "XW11"}
+expected_expanded_questions = {"W3", "W4", "XW1", "XW2", "XW3", "XW4", "XW5", "XW6", "XW7", "XW8", "XW9", "XW10", "XW11", "XW13", "XW14", "XW15"}
 assert set(expanded_mapping["questions"]) == expected_expanded_questions
 print("JMP_EXPANDED_QUESTION_MAPPING_SCHEMA_PASS", len(expected_expanded_questions))
 
