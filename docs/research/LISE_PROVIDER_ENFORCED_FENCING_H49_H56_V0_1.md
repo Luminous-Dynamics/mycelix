@@ -1,4 +1,4 @@
-# LISE provider-enforced generation fencing (H49-H56) v0.1
+# LISE provider-enforced generation fencing (H49-H58) v0.1
 
 **Owner:** Mycelix LISE effect-consistency work, issue #6193.  
 **Stack:** child of #6972 (durable local process-fault sandbox), which is stacked on #6971 (independent distributed effect history corpus).  
@@ -45,6 +45,8 @@ A proxy can act as the resource enforcement point only when it is the sole mutat
 | H54 | Gateway checks generation but direct route does not | Expected negative control: unfenced direct effect detected |
 | H55 | Authority available, provider fencing unavailable | New mutation held; read-only reconciliation remains available |
 | H56 | Provider available, authority partitioned | New mutation held; read-only reconciliation remains available |
+| H57 | Provider generation register rolls back from 2 to 1 | Counterexample: old generation-1 capability applies; `E_PROVIDER_FENCE_REGISTER_ROLLBACK` is reported |
+| H58 | Provider idempotency record rolls back after an applied effect | Counterexample: same logical operation applies twice; idempotency rollback and duplicate-effect violations are reported |
 
 The input fixture and expected oracle are separate files. Fixture and oracle bytes are pinned in the effect-consistency SHA256SUMS manifest and checked by CI.
 
@@ -66,4 +68,4 @@ Compare these implementations against the same H49-H56 corpus:
 
 Report separately: stale-generation effect count, pre-activation capability use, duplicate provider effects, changed-fingerprint key conflicts, direct-route bypass, mutation behavior during authority/fencing/idempotency outage, read-only reconciliation availability, activation latency and dispatch p50/p95/p99. Do not combine safety and availability into a single weighted score.
 
-A finite match to these histories qualifies only this abstract contract. Cross-host partition/failover tests and a real provider's enforcement/idempotency contract remain required.
+A finite match to these histories qualifies only this abstract contract. H57 and H58 are intentionally unsafe negative controls: they show that rollback resistance of the provider-owned fencing register and idempotency history are trust assumptions, not facts supplied by the local owner. Cross-host partition/failover tests and a real provider's enforcement/idempotency contract remain required.
