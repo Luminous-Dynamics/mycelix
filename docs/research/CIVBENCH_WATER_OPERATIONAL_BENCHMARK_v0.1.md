@@ -33,6 +33,10 @@ WNTR 1.5.0 was released 1 July 2026. EPANET models extended-period hydraulic and
 
 Important comparability boundary: the Net3 paper reports binary **accuracy**, whereas this protocol's primary detection ambition is **event recall at a pre-registered alarm budget**. Those are not interchangeable metrics; the 95% published accuracy is a reference point, not proof that the 95% event-recall target is met or that a candidate is superior.\n\nThe implication: an accuracy-only leaderboard is already weak. The field needs held-out network transfer, cross-modal comparisons, event-level false-alarm budgets and economic/operational validation.
 
+## 2A. Dataset crosswalk
+
+The [CivBench Water Dataset Crosswalk v0.1](CIVBENCH_WATER_DATASET_CROSSWALK_v0.1.md) distinguishes blind historical SCADA (BattLeDIM/L-Town), scenario-labelled synthetic hydraulics (LeakDB), a single-topology Net3 simulation benchmark, normal-regime multi-topology DiTEC-WDN, laboratory multi-modal sensor data, and future utility shadow-mode evidence. Their labels, modalities and evidence classes must not be merged.
+
 ## 3. Benchmark tracks
 
 Keep each track separate; publish a Pareto surface rather than a universal composite score.
