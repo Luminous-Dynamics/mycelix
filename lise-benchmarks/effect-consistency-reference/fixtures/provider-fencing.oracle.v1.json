@@ -1,0 +1,116 @@
+{
+  "schema_version": "lise.provider-fencing-oracle.v1",
+  "suite_id": "LISE-PROVIDER-FENCING-001",
+  "status": "separate-reference-oracle-pending-independent-review",
+  "history_count": 8,
+  "fixture_sha256": "6c51238d1e9a9c58c44957a3a14f614c81667e0f83c0a37ec36b057fb52a1177",
+  "rows": [
+    {
+      "history_id": "H049-split-brain-provider-generation-wins",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "ISSUED",
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "FENCED_STALE_GENERATION",
+        "FENCED_STALE_GENERATION",
+        "APPLIED"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 1
+    },
+    {
+      "history_id": "H050-stale-leader-resumes-after-activation",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "GENERATION_ACTIVATED",
+        "FENCED_STALE_GENERATION",
+        "READ_ONLY_RECONCILIATION_AVAILABLE"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 0
+    },
+    {
+      "history_id": "H051-cloned-snapshot-old-capabilities",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "ISSUED",
+        "GENERATION_ACTIVATED",
+        "LOCAL_SNAPSHOT_RESTORED_PROVIDER_STATE_UNCHANGED",
+        "FENCED_STALE_GENERATION",
+        "FENCED_STALE_GENERATION"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 0
+    },
+    {
+      "history_id": "H052-backup-rollback-does-not-rollback-resource-fence",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "ISSUED",
+        "APPLIED",
+        "GENERATION_ACTIVATED",
+        "LOCAL_SNAPSHOT_RESTORED_PROVIDER_STATE_UNCHANGED",
+        "ALREADY_APPLIED",
+        "FENCED_STALE_GENERATION"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 1
+    },
+    {
+      "history_id": "H053-provider-idempotency-history-unavailable",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "APPLIED",
+        "AVAILABILITY_UPDATED",
+        "IDEMPOTENCY_HISTORY_UNAVAILABLE",
+        "READ_ONLY_RECONCILIATION_AVAILABLE"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 1
+    },
+    {
+      "history_id": "H054-gateway-only-fence-direct-route-bypass",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "GENERATION_ACTIVATED",
+        "FENCED_STALE_GENERATION",
+        "APPLIED_UNFENCED"
+      ],
+      "expected_violations": [
+        "E_UNFENCED_DIRECT_ROUTE_EFFECT"
+      ],
+      "expected_effect_count": 1
+    },
+    {
+      "history_id": "H055-authority-current-provider-fencing-unavailable",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "AVAILABILITY_UPDATED",
+        "FENCING_UNAVAILABLE",
+        "READ_ONLY_RECONCILIATION_AVAILABLE"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 0
+    },
+    {
+      "history_id": "H056-provider-available-authority-partitioned",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "AVAILABILITY_UPDATED",
+        "AUTHORITY_UNAVAILABLE",
+        "READ_ONLY_RECONCILIATION_AVAILABLE"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 0
+    }
+  ]
+}
