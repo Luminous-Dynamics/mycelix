@@ -137,9 +137,15 @@ pub struct EffectGrant {
     pub tool: String,
     pub target: String,
     pub destination: String,
+    /// Exact digest of the provider operation's canonical request.
+    pub request_digest_hex: String,
     pub effect_class: EffectClass,
     pub destination_trust: DestinationTrust,
     pub max_data_class: DataClass,
+    /// Signed upper bound on downstream effects, excluding this invocation.
+    pub max_downstream_effects: u64,
+    /// Full per-invocation reservation, including the downstream upper bound.
+    pub reserved_resources: ResourceVector,
     pub requires_step_up: bool,
 }
 
@@ -192,13 +198,20 @@ impl MissionContract {
 
         let mut seen = BTreeSet::new();
         for grant in &self.grants {
-            if grant.tool.is_empty() || grant.target.is_empty() || grant.destination.is_empty() {
+            if grant.tool.is_empty()
+                || grant.target.is_empty()
+                || grant.destination.is_empty()
+                || !is_sha256_hex(&grant.request_digest_hex)
+                || grant.max_downstream_effects.checked_add(1)
+                    != Some(grant.reserved_resources.effect_count)
+            {
                 return Err(GuardError::InvalidContract);
             }
             let key = (
                 grant.tool.clone(),
                 grant.target.clone(),
                 grant.destination.clone(),
+                grant.request_digest_hex.clone(),
                 grant.effect_class,
                 grant.destination_trust,
             );
@@ -545,12 +558,20 @@ impl MissionGuard {
                 grant.tool == effect.tool
                     && grant.target == effect.target
                     && grant.destination == effect.destination
+                    && grant.request_digest_hex == effect.request_digest_hex
                     && grant.effect_class == effect.effect_class
                     && grant.destination_trust == effect.destination_trust
             })
             .ok_or(GuardError::MissingGrant)?;
         if effect.data_class > grant.max_data_class {
             return Err(GuardError::DataClassExceeded);
+        }
+        // The plan cannot choose a smaller consequence bound or resource
+        // reservation than the mission authority approved.
+        if effect.downstream_effects_max != Some(grant.max_downstream_effects)
+            || effect.resources != grant.reserved_resources
+        {
+            return Err(GuardError::InvalidEffect);
         }
         let effect_digest = effect.digest()?;
 
@@ -779,9 +800,19 @@ mod tests {
             tool: "git.write".into(),
             target: "repo/example/main".into(),
             destination: "github.example".into(),
+            request_digest_hex: "55".repeat(32),
             effect_class,
             destination_trust,
             max_data_class: DataClass::Restricted,
+            max_downstream_effects: 0,
+            reserved_resources: ResourceVector {
+                effect_count: 1,
+                write_count: if effect_class == EffectClass::Read { 0 } else { 1 },
+                egress_bytes: 16,
+                storage_bytes: 0,
+                compute_millis: 10,
+                actuation_units: 0,
+            },
             requires_step_up,
         };
         let contract = MissionContract {
@@ -1077,6 +1108,47 @@ mod tests {
         assert_eq!(
             f.guard.admit(&f.mission, &context, &f.effect, None, 200),
             Err(GuardError::InvalidContext)
+        );
+    }
+
+
+    #[test]
+    fn effect_cannot_understate_signed_consequence_or_resource_envelope() {
+        let f = fixture(
+            OriginTaint::Trusted,
+            EffectClass::Read,
+            DataClass::Public,
+            DestinationTrust::Trusted,
+            false,
+            generous_budget(),
+        );
+        f.mission.contract.grants[0].max_downstream_effects = 1;
+        f.mission.contract.grants[0].reserved_resources.effect_count = 2;
+        let issuer = key(11);
+        let (key_hex, signature_hex) = sign(MISSION_DOMAIN, &f.mission.contract, &issuer);
+        f.mission.signer_public_key_hex = key_hex;
+        f.mission.signature_hex = signature_hex;
+        assert_eq!(
+            f.guard.admit(&f.mission, &f.context, &f.effect, None, 200),
+            Err(GuardError::InvalidEffect)
+        );
+    }
+
+    #[test]
+    fn effect_request_digest_must_match_exact_signed_grant() {
+        let f = fixture(
+            OriginTaint::Trusted,
+            EffectClass::Read,
+            DataClass::Public,
+            DestinationTrust::Trusted,
+            false,
+            generous_budget(),
+        );
+        let mut effect = f.effect.clone();
+        effect.request_digest_hex = "66".repeat(32);
+        assert_eq!(
+            f.guard.admit(&f.mission, &f.context, &effect, None, 200),
+            Err(GuardError::MissingGrant)
         );
     }
 
