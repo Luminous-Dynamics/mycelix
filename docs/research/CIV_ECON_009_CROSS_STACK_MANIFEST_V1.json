@@ -370,8 +370,8 @@
       "workflow_observation": {
         "run_id": 50024902412,
         "event": "pull_request",
-        "status": "queued",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "observed_at": "2026-12-17"
       },
       "workflow_history": [
@@ -388,11 +388,37 @@
           "run_id": 50024902412,
           "head_sha": "312543a49a64d623ae3f7e85f22c1db729e735df",
           "event": "pull_request",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "observed_at": "2026-12-17"
         }
-      ]
+      ],
+      "qualification_receipt": {
+        "source_commit": "312543a49a64d623ae3f7e85f22c1db729e735df",
+        "workflow_run_id": 50024902412,
+        "artifact_id": 17102866436,
+        "artifact_url": "https://github.com/Luminous-Dynamics/symtropy/actions/runs/50024902412/artifacts/17102866436",
+        "snapshot_sha256": "f7210c8fb4cfde2779547becab5b875298deb78bb9a9c77cbd763ead1b098f84",
+        "snapshot_field_count": 34,
+        "output_csv_sha256": "bccf009d83b25d33d532813822c43eb2d8962b624c290d880b69baa2e441bc23",
+        "output_csv_bytes": 5271,
+        "record_count": 11,
+        "column_count": 63,
+        "record_types": {
+          "arm_outcome": 4,
+          "path_edge": 4,
+          "paired_effect": 1,
+          "negative_control": 1,
+          "mechanism_ablation": 1
+        },
+        "local_artifact_recheck": "matched",
+        "claim_ceiling": "synthetic_model_path_conformance_only",
+        "limitations": [
+          "SHA-256 establishes byte identity, not publisher identity, authorization or truth.",
+          "Synthetic one-tick fixture; not hydrological calibration or regional water forecast.",
+          "No real-world causal identification or policy impact."
+        ]
+      }
     },
     {
       "id": "SYM-FIN-MINSKY-UNIT-CASHFLOW",
