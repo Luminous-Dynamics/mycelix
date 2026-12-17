@@ -144,7 +144,7 @@ def evaluate_jmp_expanded_household_water(
         "HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE", "DIRECT_POPULATION_WEIGHT"
     }:
         result["input_errors"].append("weight_basis is unsupported")
-    if storage_reference_period not in {"WEEK", "MONTH"}:
+    if not isinstance(storage_reference_period, str) or storage_reference_period not in {"WEEK", "MONTH"}:
         result["input_errors"].append("storage_reference_period must be WEEK or MONTH")
     if type(roster_complete) is not bool:
         result["input_errors"].append("roster_complete must be boolean")
@@ -156,7 +156,7 @@ def evaluate_jmp_expanded_household_water(
         if error:
             result["input_errors"].append(error)
 
-    if not isinstance(response_mapping_binding, dict) or response_mapping_binding.get("xw5_scale") not in {"FREQUENCY_5_LEVEL", "BINARY"}:
+    if not isinstance(response_mapping_binding, dict) or not isinstance(response_mapping_binding.get("xw5_scale"), str) or response_mapping_binding.get("xw5_scale") not in {"FREQUENCY_5_LEVEL", "BINARY"}:
         result["input_errors"].append("response_mapping_binding.xw5_scale must be FREQUENCY_5_LEVEL or BINARY")
     if not isinstance(response_mapping_binding, dict) or response_mapping_binding.get("storage_reference_period") != storage_reference_period:
         result["input_errors"].append("response mapping storage_reference_period must match the declared WEEK/MONTH period")
@@ -205,15 +205,15 @@ def evaluate_jmp_expanded_household_water(
             continue
         source_question = household.get("availability_source_question")
         source_code = household.get("availability_source_code")
-        if source_question not in {"W1", "W2"} or not isinstance(source_code, str) or not re.fullmatch(r"[0-9]{2}", source_code):
+        if not isinstance(source_question, str) or source_question not in {"W1", "W2"} or not isinstance(source_code, str) or not re.fullmatch(r"[0-9]{2}", source_code):
             result["invalid_record_refs"].append(f"{ref}:invalid_availability_source_binding")
             continue
         xw7_applicability = household.get("xw7_applicability")
-        if xw7_applicability not in {"APPLICABLE", "NOT_APPLICABLE", "REVIEW_REQUIRED"}:
+        if not isinstance(xw7_applicability, str) or xw7_applicability not in {"APPLICABLE", "NOT_APPLICABLE", "REVIEW_REQUIRED"}:
             result["invalid_record_refs"].append(f"{ref}:invalid_xw7_applicability")
             continue
         xw9_applicability = household.get("xw9_applicability")
-        if xw9_applicability not in {"APPLICABLE", "NOT_APPLICABLE", "REVIEW_REQUIRED"}:
+        if not isinstance(xw9_applicability, str) or xw9_applicability not in {"APPLICABLE", "NOT_APPLICABLE", "REVIEW_REQUIRED"}:
             result["invalid_record_refs"].append(f"{ref}:invalid_xw9_applicability")
             continue
 
@@ -245,6 +245,7 @@ def evaluate_jmp_expanded_household_water(
 
     response_by_id: dict[str, dict[str, Any]] = {}
     response_ids: set[str] = set()
+    future_interviews_ignored = 0
     for index, row in enumerate(rows):
         ref = f"response_index:{index}"
         if not isinstance(row, dict):
@@ -330,7 +331,6 @@ def evaluate_jmp_expanded_household_water(
     xw9_review_required_weight = 0.0
     xw6_unknown_eligibility_weight = 0.0
     xw8_not_asked_weight = 0.0
-    future_interviews_ignored = 0
 
     for household_id, household in frame_by_id.items():
         weight = weights[household_id]
@@ -346,6 +346,8 @@ def evaluate_jmp_expanded_household_water(
         xw5 = row.get("xw5_availability") if row is not None else None
         if xw5 is None or xw5 == "DONT_KNOW":
             xw5_value = "DONT_KNOW" if xw5 == "DONT_KNOW" else "NO_RESPONSE"
+        elif not isinstance(xw5, str):
+            xw5_value = "INVALID"
         else:
             xw5_value = xw5_value_map.get(xw5, "INVALID")
         if xw5_value == "INVALID":
@@ -361,7 +363,7 @@ def evaluate_jmp_expanded_household_water(
         if w5 == "YES_AT_LEAST_ONCE":
             if xw6 is None:
                 xw6_value = "NO_RESPONSE"
-            elif xw6 in XW6_REASONS:
+            elif isinstance(xw6, str) and xw6 in XW6_REASONS:
                 xw6_value = xw6
             else:
                 result["invalid_record_refs"].append(f"response:{household_id}:invalid_xw6_reason_or_skip")
@@ -384,7 +386,7 @@ def evaluate_jmp_expanded_household_water(
         if applicability == "APPLICABLE":
             if xw7 is None:
                 xw7_value = "NO_RESPONSE"
-            elif xw7 in XW7_BANDS:
+            elif isinstance(xw7, str) and xw7 in XW7_BANDS:
                 xw7_value = xw7
             else:
                 result["invalid_record_refs"].append(f"response:{household_id}:invalid_xw7_hours_or_skip")
@@ -444,7 +446,7 @@ def evaluate_jmp_expanded_household_water(
             continue
         if tank is None:
             tank_value = "NO_RESPONSE"
-        elif tank in XW9_TANK_PRESENCE:
+        elif isinstance(tank, str) and tank in XW9_TANK_PRESENCE:
             tank_value = tank
         else:
             result["invalid_record_refs"].append(f"response:{household_id}:invalid_xw9_tank_presence")
@@ -475,7 +477,7 @@ def evaluate_jmp_expanded_household_water(
 
             if storage_suff is None:
                 storage_value = "NO_RESPONSE"
-            elif storage_suff in XW9_STORAGE_SUFFICIENCY:
+            elif isinstance(storage_suff, str) and storage_suff in XW9_STORAGE_SUFFICIENCY:
                 storage_value = storage_suff
             else:
                 result["invalid_record_refs"].append(f"response:{household_id}:invalid_xw9_storage_sufficiency")
