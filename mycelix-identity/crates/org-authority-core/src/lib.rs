@@ -135,6 +135,9 @@ pub struct OrganizationMembershipV1 {
 #[serde(deny_unknown_fields)]
 pub struct IssuerControlProof {
     pub organization_id: String,
+    pub issuer_key_id: String,
+    pub control_policy_id: String,
+    pub control_policy_revision: String,
     pub proof_ref: String,
     pub status: ProofStatus,
 }
@@ -155,7 +158,7 @@ pub struct OrganizationAuthorityGrantV1 {
     pub valid_until: String,
     pub status: GrantStatus,
     pub issuer_control_proof: IssuerControlProof,
-    pub key_status: KeyStatus,
+    pub issuer_key_status: KeyStatus,
     pub signature_status: SignatureStatus,
     pub sequence: u64,
 }
@@ -406,7 +409,7 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
     if is_expired(&grant.valid_from, &grant.valid_until, &case.as_of) {
         return decision(Disposition::Expired);
     }
-    match grant.key_status {
+    match grant.issuer_key_status {
         KeyStatus::Revoked => return decision(Disposition::Revoked),
         KeyStatus::Expired => return decision(Disposition::Expired),
         KeyStatus::Unknown => return decision(Disposition::Indeterminate),
@@ -427,6 +430,10 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
 
     if grant.organization_id != request.organization_id
         || grant.issuer_control_proof.organization_id != request.organization_id
+        || grant.issuer_control_proof.issuer_key_id != case.organization.control_key_id
+        || grant.issuer_control_proof.control_policy_id != case.organization.control_policy_id
+        || grant.issuer_control_proof.control_policy_revision
+            != case.organization.control_policy_revision
         || grant.membership_id != case.membership.membership_id
         || grant.actor_did != case.membership.actor_did
         || grant.actor_key_id != case.membership.actor_key_id
@@ -620,7 +627,7 @@ mod tests {
         assert_eq!(fixture.schema_version, "1.0.0");
         assert_eq!(fixture.fixture_id, "organization-authority-grants-v1");
         assert_eq!(fixture.evidence_class, "SYNTHETIC_TEST_ONLY");
-        assert_eq!(fixture.cases.len(), 21);
+        assert_eq!(fixture.cases.len(), 24);
         for item in &fixture.cases {
             assert_eq!(
                 evaluate_case(item).disposition,
@@ -699,6 +706,33 @@ mod tests {
         let fixture = fixture();
         assert_eq!(
             evaluate_case(find_case(&fixture, "OA-21")).disposition,
+            Disposition::Indeterminate
+        );
+    }
+
+    #[test]
+    fn organization_issuer_key_must_match_current_control_key() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-22")).disposition,
+            Disposition::Denied
+        );
+    }
+
+    #[test]
+    fn organization_issuer_policy_revision_must_match() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-23")).disposition,
+            Disposition::Denied
+        );
+    }
+
+    #[test]
+    fn unknown_organization_issuer_key_status_is_indeterminate() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-24")).disposition,
             Disposition::Indeterminate
         );
     }
