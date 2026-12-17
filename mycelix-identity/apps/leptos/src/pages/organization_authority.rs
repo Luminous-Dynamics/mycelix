@@ -153,7 +153,7 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                 <span class="eyebrow">FROZEN TEST VECTORS</span>
                                 <h2>"Select an authority case"</h2>
                             </div>
-                            <span class="org-auth-fixture-id">{fixture.fixture_id.clone()} · v{fixture.schema_version.clone()}</span>
+                            <span class="org-auth-fixture-id">{format!("{} · v{} · {}", fixture.fixture_id, fixture.schema_version, fixture.evidence_class)}</span>
                         </div>
                         <label class="org-auth-label" for="org-auth-case">"Case identifier"</label>
                         <select
