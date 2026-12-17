@@ -1,0 +1,43 @@
+name: ERCC PBA Eight-Value Crosswalk
+
+on:
+  pull_request:
+    paths:
+      - "mycelix-core/docs/10-research/ERCC_PBA_EIGHT_VALUE_*"
+      - "mycelix-core/docs/10-research/validate_ercc_pba_eight_value_crosswalk.py"
+      - "mycelix-core/docs/10-research/test_ercc_pba_eight_value_crosswalk.py"
+      - ".github/workflows/ercc-pba-eight-value-crosswalk.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "mycelix-core/docs/10-research/ERCC_PBA_EIGHT_VALUE_*"
+      - "mycelix-core/docs/10-research/validate_ercc_pba_eight_value_crosswalk.py"
+      - "mycelix-core/docs/10-research/test_ercc_pba_eight_value_crosswalk.py"
+      - ".github/workflows/ercc-pba-eight-value-crosswalk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-crosswalk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned validation dependency
+        run: python3 -m pip install --disable-pip-version-check -r mycelix-core/docs/10-research/ERCC_PBA_EIGHT_VALUE_REQUIREMENTS.txt
+      - name: Verify frozen source checksums
+        working-directory: mycelix-core/docs/10-research
+        run: sha256sum --check ERCC_PBA_EIGHT_VALUE_SHA256SUMS
+      - name: Validate schemas and semantic manifest
+        working-directory: mycelix-core/docs/10-research
+        run: python3 validate_ercc_pba_eight_value_crosswalk.py
+      - name: Run adversarial tests
+        working-directory: mycelix-core/docs/10-research
+        run: python3 -m unittest -v test_ercc_pba_eight_value_crosswalk
