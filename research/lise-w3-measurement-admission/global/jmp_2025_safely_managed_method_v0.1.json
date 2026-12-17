@@ -1,0 +1,82 @@
+{
+  "profile_id": "JMP-2025-HOUSEHOLD-SAFELY-MANAGED-DRINKING-WATER-METHOD-v0.1",
+  "status": "crosswalk_to_published_jmp_2025_annex1_not_official_estimation_software",
+  "source": {
+    "title": "WHO/UNICEF JMP Progress on household drinking water, sanitation and hygiene 2000-2024: special focus on inequalities",
+    "year": 2025,
+    "annex": "Annex 1 - Methods",
+    "pages": "105-110",
+    "url": "https://data.unicef.org/wp-content/uploads/2025/08/jmp-2025-wash-households-launch.pdf"
+  },
+  "country_estimation": {
+    "data_period_start_year": 2000,
+    "one_or_two_points_less_than_five_years_apart": "Simple average extended up to four years beyond most recent data point.",
+    "two_or_more_points_at_least_five_years_apart": "Ordinary least squares linear regression; extrapolation up to two years forwards/backwards from last data point; estimates extended up to four more years.",
+    "country_level_coverage_gate": {
+      "minimum_relevant_population_fraction": 0.8,
+      "comparison": ">=",
+      "description": "JMP only makes country-level estimates when data are available for at least 80 percent of the relevant population."
+    }
+  },
+  "safely_managed_drinking_water": {
+    "improved_source_population_share": "Trend estimate of population using improved drinking-water sources.",
+    "criteria": [
+      {
+        "id": "on_premises",
+        "description": "Share of improved drinking-water-source users whose source is accessible on premises."
+      },
+      {
+        "id": "available_when_needed",
+        "description": "Share of improved drinking-water-source users whose drinking-water service is available when needed."
+      },
+      {
+        "id": "free_from_contamination",
+        "description": "Share of improved drinking-water-source users whose drinking water is free from contamination."
+      }
+    ],
+    "transform": "Multiply each criterion proportion among improved-source users by the improved-source population share to obtain three total-population shares.",
+    "aggregation": "Take the minimum of the three resulting population shares; do not average or compensate one criterion with another.",
+    "minimum_data_availability": {
+      "water_quality_required": true,
+      "at_least_one_of": [
+        "on_premises",
+        "available_when_needed"
+      ],
+      "note": "Published JMP condition for producing a country-level safely-managed drinking-water estimate."
+    },
+    "missing_component_policy": "Not reimplemented by this helper. Do not impute, set to zero, set to one or publish an official value from an absent component; consult the full JMP country data and estimation workflow."
+  },
+  "regional_global": {
+    "basic_services": {
+      "minimum_actual_data_coverage_fraction": 0.5,
+      "description": "Regional/global estimates for basic water, sanitation and hygiene services are reported when data are available for at least 50 percent of the relevant regional or global population."
+    },
+    "safely_managed_elements": {
+      "minimum_actual_data_coverage_fraction": 0.3,
+      "coverage_basis": "relevant_population_using_improved_drinking_water_for_each_criterion",
+      "description": "Regional/global individual safely-managed elements require actual data for at least 30 percent of the relevant population; safely-managed drinking-water criteria are calculated as weighted averages where data coverage is at least 30 percent of the regional population using improved drinking water."
+    },
+    "aggregation": "Multiply the regional improved-source population share by each regional criterion ratio, then take the minimum of the three criteria.",
+    "warning": "The 50 percent basic-service gate and 30 percent safely-managed criterion gate are different and cannot be interchanged."
+  },
+  "crosswalk_helper": {
+    "code_path": "src/global_jmp_safely_managed.py",
+    "role": "A deterministic arithmetic component that consumes three already-estimated conditional criterion proportions and an improved-source population share, checks simplified published coverage gates and applies the minimum rule.",
+    "exclusions": [
+      "Does not select or clean source data.",
+      "Does not fit OLS regressions or implement JMP extrapolation/extension.",
+      "Does not perform rural/urban estimation and combination.",
+      "Does not perform country consultation, microdata weighting or official survey estimation.",
+      "Does not implement the official missing-criterion/data imputation workflow.",
+      "Does not produce official JMP or SDG 6.1.1 estimates."
+    ]
+  },
+  "integrity_rules": [
+    "All component proportions are finite fractions in [0,1], not percentages on a 0-100 scale.",
+    "All three criterion estimates and improved-source share must refer to the same population, geography and reference year.",
+    "Population share for each criterion equals improved-source population share multiplied by that criterion's conditional proportion.",
+    "The limiting criterion must be the minimum population share, not the minimum unweighted input or average of criteria.",
+    "Country, regional and global data coverage metadata must remain separately scoped.",
+    "The helper result claim ceiling is arithmetic cross-check only."
+  ]
+}
