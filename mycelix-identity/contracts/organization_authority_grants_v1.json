@@ -28,7 +28,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -70,7 +71,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -127,7 +129,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -169,7 +172,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -226,7 +230,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -267,7 +272,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -324,7 +330,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -366,7 +373,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -423,7 +431,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -465,7 +474,8 @@
         },
         "key_status": "revoked",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -522,7 +532,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -564,7 +575,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -621,7 +633,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -663,7 +676,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -720,7 +734,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -762,7 +777,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -819,7 +835,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -861,7 +878,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": {
@@ -899,7 +917,8 @@
         "status": "active",
         "signature_status": "verified",
         "delegatee_membership_id": "member-syn-02",
-        "delegatee_role_id": "delegated-wil-officer"
+        "delegatee_role_id": "delegated-wil-officer",
+        "delegator_key_id": "did:mycelix:agent-syn-01#key-1"
       },
       "request": {
         "organization_id": "org-syn-01",
@@ -936,7 +955,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       }
     },
     {
@@ -964,7 +984,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -1006,7 +1027,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1072,7 +1094,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -1114,7 +1137,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1180,7 +1204,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -1222,7 +1247,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1279,7 +1305,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -1321,7 +1348,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1378,7 +1406,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -1420,7 +1449,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1477,7 +1507,8 @@
         "status": "revoked",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -1519,7 +1550,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": null,
@@ -1576,7 +1608,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-conflict",
@@ -1617,7 +1650,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [
         {
@@ -1660,7 +1694,8 @@
           },
           "key_status": "active",
           "signature_status": "verified",
-          "sequence": 1
+          "sequence": 1,
+          "actor_key_status": "active"
         }
       ],
       "delegation": null,
@@ -1717,7 +1752,8 @@
         "status": "active",
         "valid_from": "2026-01-01",
         "valid_until": "2027-12-31",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       },
       "grant": {
         "grant_id": "grant-syn-01",
@@ -1759,7 +1795,8 @@
         },
         "key_status": "active",
         "signature_status": "verified",
-        "sequence": 1
+        "sequence": 1,
+        "actor_key_status": "active"
       },
       "duplicate_grants": [],
       "delegation": {
@@ -1794,7 +1831,8 @@
         "valid_from": "2026-06-01",
         "valid_until": "2027-07-01",
         "status": "active",
-        "signature_status": "verified"
+        "signature_status": "verified",
+        "delegator_key_id": "did:mycelix:agent-syn-01#key-1"
       },
       "request": {
         "organization_id": "org-syn-01",
@@ -1831,8 +1869,552 @@
         "status": "active",
         "valid_from": "2026-06-01",
         "valid_until": "2027-07-01",
-        "evidence_status": "current"
+        "evidence_status": "current",
+        "actor_key_status": "active"
       }
+    },
+    {
+      "case_id": "OA-18",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified"
+        },
+        "key_status": "active",
+        "signature_status": "verified",
+        "sequence": 1,
+        "actor_key_status": "active"
+      },
+      "duplicate_grants": [],
+      "delegation": {
+        "delegation_id": "delegation-17",
+        "parent_grant_id": "grant-syn-01",
+        "organization_id": "org-syn-01",
+        "delegator_did": "did:mycelix:agent-syn-01",
+        "delegatee_did": "did:mycelix:agent-syn-02",
+        "delegatee_membership_id": "member-syn-02",
+        "delegatee_role_id": "delegated-wil-officer",
+        "actions": [
+          "wil.offer.create"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "status": "active",
+        "signature_status": "verified",
+        "delegator_key_id": "did:mycelix:agent-syn-01#key-1"
+      },
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-17"
+      },
+      "replay": {
+        "idempotency_key": "idem-17",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "revoked",
+        "reason": "delegatee_signing_key_revoked"
+      },
+      "delegated_membership": {
+        "membership_id": "member-syn-02",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "role_id": "delegated-wil-officer",
+        "status": "active",
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "evidence_status": "current",
+        "actor_key_status": "revoked"
+      },
+      "description": "Delegated actor signing key is revoked while membership and delegation are otherwise current."
+    },
+    {
+      "case_id": "OA-19",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified"
+        },
+        "key_status": "active",
+        "signature_status": "verified",
+        "sequence": 1,
+        "actor_key_status": "active"
+      },
+      "duplicate_grants": [],
+      "delegation": {
+        "delegation_id": "delegation-17",
+        "parent_grant_id": "grant-syn-01",
+        "organization_id": "org-syn-01",
+        "delegator_did": "did:mycelix:agent-syn-01",
+        "delegatee_did": "did:mycelix:agent-syn-02",
+        "delegatee_membership_id": "member-syn-02",
+        "delegatee_role_id": "delegated-wil-officer",
+        "actions": [
+          "wil.offer.create"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "status": "active",
+        "signature_status": "verified",
+        "delegator_key_id": "did:mycelix:agent-syn-01#key-1"
+      },
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-17"
+      },
+      "replay": {
+        "idempotency_key": "idem-17",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "indeterminate",
+        "reason": "delegatee_signing_key_unknown"
+      },
+      "delegated_membership": {
+        "membership_id": "member-syn-02",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "role_id": "delegated-wil-officer",
+        "status": "active",
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "evidence_status": "current",
+        "actor_key_status": "unknown"
+      },
+      "description": "Delegated actor signing key status is unknown; active membership cannot substitute for key verification."
+    },
+    {
+      "case_id": "OA-20",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified"
+        },
+        "key_status": "active",
+        "signature_status": "verified",
+        "sequence": 1,
+        "actor_key_status": "active"
+      },
+      "duplicate_grants": [],
+      "delegation": {
+        "delegation_id": "delegation-17",
+        "parent_grant_id": "grant-syn-01",
+        "organization_id": "org-syn-01",
+        "delegator_did": "did:mycelix:agent-syn-01",
+        "delegatee_did": "did:mycelix:agent-syn-02",
+        "delegatee_membership_id": "member-syn-02",
+        "delegatee_role_id": "delegated-wil-officer",
+        "actions": [
+          "wil.offer.create"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "status": "active",
+        "signature_status": "verified",
+        "delegator_key_id": "did:key:unbound-signer"
+      },
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-17"
+      },
+      "replay": {
+        "idempotency_key": "idem-17",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "invalid_delegation",
+        "reason": "delegation_signer_key_not_bound_to_parent"
+      },
+      "delegated_membership": {
+        "membership_id": "member-syn-02",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "role_id": "delegated-wil-officer",
+        "status": "active",
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "description": "Delegation signature verifies under a key that is not bound to the parent grant actor."
+    },
+    {
+      "case_id": "OA-21",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "unknown"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified"
+        },
+        "key_status": "active",
+        "signature_status": "verified",
+        "sequence": 1,
+        "actor_key_status": "active"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "indeterminate",
+        "reason": "member_signing_key_unknown"
+      },
+      "delegated_membership": null,
+      "description": "Direct member key status is unknown even though the grant key snapshot is active."
     }
   ]
 }
