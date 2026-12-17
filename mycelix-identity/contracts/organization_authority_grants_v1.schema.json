@@ -22,8 +22,8 @@
     },
     "cases": {
       "type": "array",
-      "minItems": 17,
-      "maxItems": 17,
+      "minItems": 28,
+      "maxItems": 28,
       "items": {
         "$ref": "#/$defs/case"
       }
