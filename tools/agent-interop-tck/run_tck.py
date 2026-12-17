@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -29,10 +30,17 @@ FORBIDDEN_SECRET_KEYS = {
 }
 
 
+def _normalized_key(key: Any) -> str:
+    """Normalize JSON property spellings such as clientSecret/client-secret."""
+    text = str(key)
+    text = re.sub(r"([a-z0-9])([A-Z])", r"\\1_\\2", text)
+    return text.lower().replace("-", "_")
+
+
 def _contains_secret_key(value: Any) -> bool:
     if isinstance(value, dict):
         for key, child in value.items():
-            if str(key).lower().replace("-", "_") in FORBIDDEN_SECRET_KEYS:
+            if _normalized_key(key) in FORBIDDEN_SECRET_KEYS:
                 return True
             if _contains_secret_key(child):
                 return True
