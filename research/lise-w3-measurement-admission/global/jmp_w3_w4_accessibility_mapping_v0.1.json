@@ -199,5 +199,6 @@
     "MEMBERS_DO_NOT_COLLECT is categorical and is never recoded to zero minutes.",
     "DONT_KNOW and NO_RESPONSE remain separate unknown states.",
     "W3/W4 are not a complete assessment of safety, affordability, quantity sufficiency, gender of collector or legal compliance."
-  ]
+  ],
+  "w4_max_minutes": 997
 }
