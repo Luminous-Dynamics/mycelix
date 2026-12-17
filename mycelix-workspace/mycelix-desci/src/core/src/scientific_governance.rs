@@ -766,9 +766,15 @@ where
 mod tests {
     use super::*;
     use crate::scientific_authority_audit::MemoryScientificAuthorityAuditStore;
+    use crate::evidence_lineage::{
+        LineageEdgeId, LineageEdgeV1, LineageFailureModeV1, LineageNodeId,
+        LineageNodeKindV1, LineageNodeV1, LineageRelationV1, LineageSnapshotId,
+        LineageSnapshotV1, LineageProjection,
+    };
     use crate::scientific_events::{
-        AtomicClaim, ClaimId, MemoryScientificEventLog, ResearchObject, ResearchObjectId,
-        ResearchObjectType, ScientificEventEnvelope,
+        ArtifactAvailability, ArtifactId, AtomicClaim, Attestation, ClaimId, ContentHash,
+        EvidenceArtifact, MemoryScientificEventLog, ResearchObject, ResearchObjectId,
+        ResearchObjectType, ScientificEventEnvelope, ScientificEventPayload,
     };
     use chrono::{Duration, TimeZone};
     use ed25519_dalek::SigningKey;
@@ -1005,6 +1011,149 @@ mod tests {
             AuthorityAttestationStatus::ReceiptAttested
         );
         assert!(audit.receipt(event_id).await.unwrap().is_some());
+    }
+
+    #[tokio::test]
+    async fn lineage_snapshot_requires_claim_owner_or_editor_and_receipts_bind_action() {
+        let now = Utc.timestamp_opt(1_700_000_000, 0).unwrap();
+        let alice = actor("did:key:lineage-owner");
+        let bob = actor("did:key:lineage-contributor");
+        let alice_key = key(31);
+        let bob_key = key(32);
+        let resolver = MemoryScientificIdentityResolver::new();
+        resolver
+            .register(profile(
+                alice.clone(),
+                &alice_key,
+                ScientificRole::Contributor,
+                &now,
+            ))
+            .await
+            .unwrap();
+        resolver
+            .register(profile(
+                bob.clone(),
+                &bob_key,
+                ScientificRole::Contributor,
+                &now,
+            ))
+            .await
+            .unwrap();
+        let log = governed(resolver);
+        let claim_id = ClaimId::new();
+        let genesis = SignedScientificEvent::sign(
+            ScientificEventEnvelope::genesis(
+                alice.clone(),
+                now,
+                proposed(claim_id),
+            )
+            .unwrap(),
+            &alice_key,
+        )
+        .unwrap();
+        log.append_at(0, genesis.clone(), now).await.unwrap();
+
+        let artifact_id = ArtifactId::new();
+        let evidence = SignedScientificEvent::sign(
+            ScientificEventEnvelope::next(
+                &genesis,
+                alice.clone(),
+                now + Duration::seconds(1),
+                ScientificEventPayload::EvidenceAttached {
+                    claim_id,
+                    artifact: EvidenceArtifact {
+                        id: artifact_id,
+                        content_hash: ContentHash::digest(b"lineage measurement"),
+                        media_type: "application/json".to_string(),
+                        locator: format!("artifact:{artifact_id}"),
+                        license: Some("CC0-1.0".to_string()),
+                        availability: ArtifactAvailability::Controlled,
+                    },
+                },
+            )
+            .unwrap(),
+            &alice_key,
+        )
+        .unwrap();
+        log.append_at(1, evidence.clone(), now + Duration::seconds(1))
+            .await
+            .unwrap();
+
+        let observation_node_id = LineageNodeId::new();
+        let instrument_node_id = LineageNodeId::new();
+        let mut nodes = vec![
+            LineageNodeV1 {
+                id: observation_node_id,
+                kind: LineageNodeKindV1::EvidenceArtifact,
+                owner_ref: None,
+                artifact_id: Some(artifact_id),
+                supporting_evidence_ids: Vec::new(),
+            },
+            LineageNodeV1 {
+                id: instrument_node_id,
+                kind: LineageNodeKindV1::Instrument,
+                owner_ref: Some("sensor:lineage-test-1".to_string()),
+                artifact_id: None,
+                supporting_evidence_ids: Vec::new(),
+            },
+        ];
+        nodes.sort_by_key(|node| node.id);
+        let mut snapshot = LineageSnapshotV1 {
+            id: LineageSnapshotId::new(),
+            profile_id: "static-measurement".to_string(),
+            profile_version: "1.0.0".to_string(),
+            required_failure_modes: vec![LineageFailureModeV1::MeasurementBias],
+            inventory_declared_complete_for: Vec::new(),
+            observation_artifact_ids: vec![artifact_id],
+            nodes,
+            edges: vec![LineageEdgeV1 {
+                id: LineageEdgeId::new(),
+                dependent_node: observation_node_id,
+                dependency_node: instrument_node_id,
+                relation: LineageRelationV1::MeasuredBy,
+                failure_modes: vec![LineageFailureModeV1::MeasurementBias],
+                supporting_evidence_ids: Vec::new(),
+            }],
+        };
+        snapshot.edges.sort_by_key(|edge| edge.id);
+
+        let unauthorized = SignedScientificEvent::sign(
+            ScientificEventEnvelope::next(
+                &evidence,
+                bob,
+                now + Duration::seconds(2),
+                ScientificEventPayload::LineageSnapshotRecorded {
+                    claim_id,
+                    snapshot: snapshot.clone(),
+                },
+            )
+            .unwrap(),
+            &bob_key,
+        )
+        .unwrap();
+        assert!(log.append_at(2, unauthorized, now + Duration::seconds(2)).await.is_err());
+
+        let authorized = SignedScientificEvent::sign(
+            ScientificEventEnvelope::next(
+                &evidence,
+                alice,
+                now + Duration::seconds(2),
+                ScientificEventPayload::LineageSnapshotRecorded { claim_id, snapshot },
+            )
+            .unwrap(),
+            &alice_key,
+        )
+        .unwrap();
+        let event_id = authorized.envelope.event_id;
+        log.append_at(2, authorized, now + Duration::seconds(2))
+            .await
+            .unwrap();
+
+        let authority_receipt = log.audit.receipt(event_id).await.unwrap().unwrap();
+        assert_eq!(authority_receipt.action, ScientificAction::RecordLineageSnapshot);
+        let projection = LineageProjection::rebuild(&log.stream(claim_id).await.unwrap()).unwrap();
+        assert_eq!(projection.snapshots.len(), 1);
+        assert_eq!(ScientificAction::RecordLineageSnapshot.code(), 9);
     }
 
     #[tokio::test]
