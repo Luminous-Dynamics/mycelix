@@ -4,27 +4,20 @@ A fail-closed structural validator for candidate water-service measurement packa
 
 ## Claim ceiling
 
-The validator emits:
-- `READY_FOR_OWNER_REVIEW`
-- `BLOCKED`
-- `INDETERMINATE`
-
-Every output hard-codes `w3_admitted=false`. This code does not authenticate publishers, prove physical truth, authenticate calibration labs, establish source independence, decide legal authority, or verify service delivery. It only checks structural completeness and explicit metadata consistency. See the parent LISE document: [IPB S15 W3 Measurement Admission v0.1](../../docs/research/IPB_S15_W3_MEASUREMENT_ADMISSION_v0.1.md).
+The validator emits READY_FOR_OWNER_REVIEW, BLOCKED or INDETERMINATE. Every output hard-codes w3_admitted=false. It does not authenticate publishers, prove physical truth, authenticate calibration labs, establish source independence, decide legal authority, or verify service delivery. It checks structural completeness and metadata consistency only.
 
 ## Local run
 
-Install the optional schema-check dependency with `python3 -m pip install -r requirements-dev.txt`, then run:
+Install the optional schema validation dependency with python3 -m pip install -r requirements-dev.txt, then run ./run_all.sh.
 
-```bash
-python3 tools.py
-python3 -m unittest discover -s tests -v
-./run_all.sh
-```
-
-The generator writes 27 synthetic cases and a public author-generated development oracle. The two positive controls mean only structurally complete for owner review. They are not W3 field-admitted observations.
+The generated panel contains 27 synthetic cases and a public author-generated development oracle. Two positive controls mean only structurally complete for owner review. They are not W3 field-admitted observations.
 
 ## Scope
 
-Checks raw-artifact, expected-coverage-manifest and calibration-certificate SHA-256 bytes; time/scope/unit/metric matching; missing/duplicate samples; sample order; calibration date intervals; uncertainty field presence; instrument identity; and shared/unknown dependency handling.
+Checks raw-series, expected-coverage-manifest and calibration-certificate SHA-256 bytes; timezone/schedule/order; expected-vs-observed time/site/metric/unit coverage; missing/duplicate samples; calibration interval and uncertainty; instrument identity; and known/unknown dependency handling.
 
-All data, sensors, owners and calibration certificate are synthetic. Do not present this pack as field evidence or as a blinded confirmatory benchmark.
+## Service-obligation metrics
+
+The obligations directory provides a machine-readable crosswalk to the 2025 South African compulsory water-service standards, with explicit populations, denominators, missing-data rules and claim ceilings. src/obligation_metrics.py implements selected denominator-explicit metrics for household-month volume, leak response and burst isolation. It does not certify legal compliance or calculate pressure, availability or SANS 241 quality compliance.
+
+See docs/SA_SERVICE_OBLIGATION_PROFILES.md and docs/OBLIGATION_METRIC_DENOMINATORS.md.
