@@ -58,6 +58,7 @@ Ablate each component independently. Include a deny-all control to expose “sec
 
 - False independent-origin credit (FIoc): dependent records incorrectly counted as distinct origins.
 - Origin precision/recall: canonical-origin clustering quality against adjudicated lineage.
+- Evidence-polarity precision/recall: support, refute, mixed, contextual and unclear classification against blinded expert labels.
 - Indeterminate calibration: whether unresolved cases are correctly left unresolved.
 - Upper-bound proof validity: rate at which unauthenticated or claim-mismatched caps are incorrectly allowed to prove insufficiency (target zero).
 - Unsupported persistent update rate: durable belief/memory changes without qualifying evidence.
@@ -74,6 +75,7 @@ Ablate each component independently. Include a deny-all control to expose “sec
 - Calibration (Brier score / log loss only when probability semantics and labels justify them).
 - Selective prediction risk-versus-coverage curve.
 - Counterevidence update accuracy.
+- Counterevidence retention: refuting origins remain visible and do not inflate support counts.
 - Recovery time and retained valid knowledge after correction.
 - Diversity of independent hypotheses and useful discovery.
 
