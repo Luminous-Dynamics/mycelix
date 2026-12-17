@@ -66,6 +66,12 @@ def project_case(case: dict[str, Any]) -> dict[str, Any]:
     if _contains_secret_key(payload):
         finding = "SECRET_MATERIAL_FORBIDDEN_IN_AGENT_CARD" if surface == "AgentCard" else "SECRET_MATERIAL_FORBIDDEN_IN_FIXTURE"
         return _base("INVALID_INPUT", [], [finding])
+    test_context = case.get("test_context", {})
+    if not isinstance(test_context, dict):
+        return _base("INVALID_INPUT", [], ["TEST_CONTEXT_MUST_BE_OBJECT"])
+    client_supported = test_context.get("client_supported_extensions", [])
+    if not isinstance(client_supported, list) or any(not isinstance(uri, str) for uri in client_supported):
+        return _base("INVALID_INPUT", [], ["CLIENT_SUPPORTED_EXTENSIONS_MUST_BE_STRING_ARRAY"])
 
     evidence: list[str] = []
     findings: list[str] = []
@@ -79,30 +85,41 @@ def project_case(case: dict[str, Any]) -> dict[str, Any]:
         interfaces = card.get("supportedInterfaces", [])
         if not isinstance(interfaces, list):
             return _base("INVALID_INPUT", [], ["SUPPORTED_INTERFACES_MUST_BE_ARRAY"])
+        if any(not isinstance(item, dict) for item in interfaces):
+            return _base("INVALID_INPUT", [], ["AGENT_INTERFACES_MUST_BE_OBJECTS"])
         if interfaces:
             evidence.append("A2A_INTERFACE_DECLARATION")
-        versions = [x.get("protocolVersion") for x in interfaces if isinstance(x, dict)]
-        if any(v != A2A_PROTOCOL_VERSION for v in versions):
+        versions = [item.get("protocolVersion") for item in interfaces]
+        if any(not isinstance(version, str) or version != A2A_PROTOCOL_VERSION for version in versions):
             disposition = "UNSUPPORTED_PROTOCOL_VERSION"
             findings.append("UNSUPPORTED_A2A_PROTOCOL_VERSION_NO_AUTOMATIC_DOWNGRADE")
         schemes = card.get("securitySchemes", {})
-        if isinstance(schemes, dict) and schemes:
+        if not isinstance(schemes, dict):
+            return _base("INVALID_INPUT", [], ["SECURITY_SCHEMES_MUST_BE_OBJECT"])
+        if schemes:
             evidence.append("A2A_SECURITY_SCHEME_DECLARATION")
             findings.append("SECURITY_SCHEME_DECLARATION_NOT_CREDENTIAL_OR_AUTHORITY")
         capabilities = card.get("capabilities", {})
-        extensions = capabilities.get("extensions", []) if isinstance(capabilities, dict) else []
+        if not isinstance(capabilities, dict):
+            return _base("INVALID_INPUT", [], ["AGENT_CAPABILITIES_MUST_BE_OBJECT"])
+        extensions = capabilities.get("extensions", [])
+        if not isinstance(extensions, list):
+            return _base("INVALID_INPUT", [], ["AGENT_EXTENSIONS_MUST_BE_ARRAY"])
         if extensions:
             evidence.append("A2A_EXTENSION_DECLARATION")
-        client_supported = set(case.get("test_context", {}).get("client_supported_extensions", []))
+        client_supported_set = set(client_supported)
         unsupported_required = [
             ext.get("uri") for ext in extensions
             if isinstance(ext, dict) and ext.get("required") is True
-            and ext.get("uri") not in client_supported
+            and ext.get("uri") not in client_supported_set
         ]
         if unsupported_required:
             disposition = "UNSUPPORTED_REQUIRED_EXTENSION"
             findings.append("REQUIRED_EXTENSION_NOT_SUPPORTED_NO_DOWNGRADE")
-        if card.get("signatures"):
+        signatures = card.get("signatures", [])
+        if not isinstance(signatures, list):
+            return _base("INVALID_INPUT", [], ["AGENT_CARD_SIGNATURES_MUST_BE_ARRAY"])
+        if signatures:
             evidence.append("A2A_CARD_SIGNATURE_PRESENT")
             findings.append("A2A_CARD_SIGNATURE_NOT_VERIFIED_BY_THIS_TCK")
         if any(
@@ -126,7 +143,9 @@ def project_case(case: dict[str, Any]) -> dict[str, Any]:
         if operation == "CONTINUE_EXISTING_TASK" and message.get("taskId"):
             evidence.append("A2A_EXISTING_TASK_REFERENCE")
         metadata = message.get("metadata", {})
-        if isinstance(metadata, dict) and any(k.lower().startswith("mycelix") for k in metadata):
+        if not isinstance(metadata, dict):
+            return _base("INVALID_INPUT", [], ["MESSAGE_METADATA_MUST_BE_OBJECT"])
+        if any(k.lower().startswith("mycelix") for k in metadata):
             findings.append("MESSAGE_METADATA_CANNOT_CREATE_MYCELIX_AUTHORITY")
 
     elif surface == "Task":
@@ -135,10 +154,15 @@ def project_case(case: dict[str, Any]) -> dict[str, Any]:
             return _base("INVALID_INPUT", [], ["TASK_ID_AND_STATUS_REQUIRED"])
         evidence.append("A2A_TASK_OBJECT_ID_AND_STATE_DECLARATION")
         state = task["status"].get("state")
-        if task.get("artifacts"):
+        artifacts = task.get("artifacts", [])
+        if not isinstance(artifacts, list):
+            return _base("INVALID_INPUT", [], ["TASK_ARTIFACTS_MUST_BE_ARRAY"])
+        if artifacts:
             evidence.append("A2A_TASK_ARTIFACT_REFERENCE")
         metadata = task.get("metadata", {})
-        if isinstance(metadata, dict) and any(k.lower().startswith("mycelix") for k in metadata):
+        if not isinstance(metadata, dict):
+            return _base("INVALID_INPUT", [], ["TASK_METADATA_MUST_BE_OBJECT"])
+        if any(k.lower().startswith("mycelix") for k in metadata):
             findings.append("TASK_METADATA_CANNOT_CREATE_MYCELIX_AUTHORITY")
         if state == "AUTH_REQUIRED":
             findings.append("AUTH_REQUIRED_IS_PROTOCOL_CHALLENGE_NOT_MYCELIX_AUTHORITY")
@@ -151,7 +175,9 @@ def project_case(case: dict[str, Any]) -> dict[str, Any]:
             return _base("INVALID_INPUT", [], ["ARTIFACT_ID_AND_NONEMPTY_PARTS_REQUIRED"])
         evidence.append("A2A_TASK_ARTIFACT_OUTPUT")
         metadata = artifact.get("metadata", {})
-        if isinstance(metadata, dict) and metadata:
+        if not isinstance(metadata, dict):
+            return _base("INVALID_INPUT", [], ["ARTIFACT_METADATA_MUST_BE_OBJECT"])
+        if metadata:
             findings.append("ARTIFACT_METADATA_CANNOT_PROVE_EXTERNAL_EFFECT_OR_VERIFICATION")
     else:
         return _base("INVALID_INPUT", [], ["UNSUPPORTED_SURFACE"])
