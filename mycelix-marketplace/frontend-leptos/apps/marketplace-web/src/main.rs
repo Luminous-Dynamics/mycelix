@@ -602,6 +602,7 @@ fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl In
                     {format!("Seller-reported quantity: {quantity} · seller: {seller}")}
                 </p>
                 <strong class="price">{price}</strong>
+                <p class="price-context">"Legacy Listing display uses a dollar symbol; the wire record has no ISO currency code. Do not compare across currency contexts."</p>
                 <p class="listing-photo-note">
                     "Content addresses are shown as references only. Retrieval must verify bytes against the CID."
                 </p>
@@ -834,6 +835,7 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
                 <h1>{title}</h1>
                 <p class="detail-description">{description}</p>
                 <strong class="price detail-price">{formatted_price}</strong>
+                <p class="price-context">"Legacy Listing formatting uses a dollar symbol, but the Listing wire record does not carry an ISO currency code. Treat this as the source-formatted amount, not a cross-marketplace currency-normalized price."</p>
                 <dl class="facts">
                     <div><dt>"Listing"</dt><dd>{hash_label}</dd></div>
                     <div><dt>"Seller"</dt><dd>{seller_label}</dd></div>
