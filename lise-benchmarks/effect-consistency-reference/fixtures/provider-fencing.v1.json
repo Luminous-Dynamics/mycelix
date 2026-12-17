@@ -3,7 +3,7 @@
   "suite_id": "LISE-PROVIDER-FENCING-001",
   "status": "synthetic-development-seed",
   "claim_ceiling": "abstract provider/resource model only; no real provider, consensus, cryptographic authority, or cross-host implementation",
-  "count": 8,
+  "count": 10,
   "histories": [
     {
       "id": "H049-split-brain-provider-generation-wins",
@@ -341,6 +341,96 @@
         },
         {
           "kind": "read_only_reconcile"
+        }
+      ]
+    },
+    {
+      "id": "H057-provider-fencing-register-rollback-counterexample",
+      "description": "Negative control: the provider/resource-owned generation register itself is restored to an older value. An old capability can then create an effect; this invalidates the provider fencing durability premise.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-4",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-old",
+          "owner": "owner-1",
+          "resource": "resource-4",
+          "generation": 1,
+          "operation_id": "op-old",
+          "fingerprint": "fp-old"
+        },
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-4",
+          "generation": 2
+        },
+        {
+          "kind": "restore_provider_fence_snapshot",
+          "owner": "owner-1",
+          "resource": "resource-4",
+          "restore_generation": 1
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-old",
+          "route": "provider"
+        }
+      ]
+    },
+    {
+      "id": "H058-provider-idempotency-ledger-rollback-counterexample",
+      "description": "Negative control: the provider loses its idempotency record after an effect. A new-generation capability for the same immutable logical operation is then accepted as a second effect; this invalidates the provider idempotency durability premise.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-5",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-v1",
+          "owner": "owner-1",
+          "resource": "resource-5",
+          "generation": 1,
+          "operation_id": "op-stable",
+          "fingerprint": "same-fingerprint"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-v1",
+          "route": "provider"
+        },
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-5",
+          "generation": 2
+        },
+        {
+          "kind": "restore_provider_idempotency_snapshot",
+          "owner": "owner-1",
+          "resource": "resource-5",
+          "operation_id": "op-stable"
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-v2",
+          "owner": "owner-1",
+          "resource": "resource-5",
+          "generation": 2,
+          "operation_id": "op-stable",
+          "fingerprint": "same-fingerprint"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-v2",
+          "route": "provider"
         }
       ]
     }
