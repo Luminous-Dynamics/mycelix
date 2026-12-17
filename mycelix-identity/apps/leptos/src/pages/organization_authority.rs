@@ -209,6 +209,8 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                         let grant = case.grant.clone();
                         let request = case.request.clone();
                         let replay = case.replay.clone();
+                        let source_status = case.source_status;
+                        let as_of = case.as_of.clone();
                         let delegation = case.delegation.clone();
                         let delegated_membership = case.delegated_membership.clone();
                         let duplicate_count = case.duplicate_grants.len();
@@ -319,8 +321,10 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                             Some(member) => view! {
                                                 <div class="org-auth-subrecord">
                                                     <strong>"Delegatee membership"</strong>
-                                                    <span>{member.actor_did} · {member.organization_id} · {member.role_id}</span>
+                                                    <span>{member.membership_id} · {member.actor_did}</span>
+                                                    <span>{member.organization_id} · {member.role_id} · {member.actor_key_id}</span>
                                                     <span>{format!("{:?}", member.status)} / {format!("{:?}", member.evidence_status)}</span>
+                                                    <span>{member.valid_from} → {member.valid_until}</span>
                                                 </div>
                                             }.into_view(),
                                         }}
@@ -339,6 +343,10 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                             <dt>"Payload digest"</dt><dd>{request.payload_digest}</dd>
                                             <dt>"Idempotency key"</dt><dd>{request.idempotency_key}</dd>
                                             <dt>"Request sequence"</dt><dd>{request.sequence}</dd>
+                                            <dt>"Source status"</dt><dd>{format!("{:?}", source_status)}</dd>
+                                            <dt>"Evaluation instant"</dt><dd>{as_of}</dd>
+                                            <dt>"Replay envelope key"</dt><dd>{replay.idempotency_key}</dd>
+                                            <dt>"Replay envelope digest"</dt><dd>{replay.payload_digest}</dd>
                                             <dt>"Last accepted sequence"</dt><dd>{replay.last_accepted_sequence}</dd>
                                             <dt>"Prior receipts"</dt><dd>{replay.prior_receipts.len()}</dd>
                                         </dl>
