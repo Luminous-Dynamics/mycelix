@@ -412,13 +412,20 @@ def evaluate_drinking_water_sampling_coverage(
         required=slot["required_sample_count"]
         if observed > required:
             result["excess_sample_count"] += observed - required
-        qualified=min(required, sum(1 for item in items if item["evidence_ok"]))
-        unqualified=min(required, observed-qualified)
-        effective_observed=min(observed, required)
+        # Deterministic as-of slot assignment: retain all records, but only the
+        # earliest required number of collection events can fill planned replicates.
+        ordered_items=sorted(
+            items,
+            key=lambda item: (_parse_time(item["sample"]["collected_at"]), item["sample"]["sample_id"])
+        )
+        counted_items=ordered_items[:required]
+        effective_observed=len(counted_items)
+        qualified=sum(1 for item in counted_items if item["evidence_ok"])
+        unqualified=effective_observed-qualified
         required_qc=set(slot.get("required_qc_types",[]))
         qc_missing=0
         qc_fail=0
-        for item in items:
+        for item in counted_items:
             sample_id=item["sample"]["sample_id"]
             present=qc_by_sample.get(sample_id,[])
             by_type={row["control_type"]:row["qc_state"] for row in present}
@@ -461,6 +468,8 @@ def evaluate_drinking_water_sampling_coverage(
             "counted_sample_count":effective_observed,"excess_sample_count":max(0,observed-required),
             "qualified_sample_count":qualified,"unqualified_sample_count":unqualified,
             "missing_sample_count":missing,"required_qc_types":sorted(required_qc),
+            "counted_sample_ids":[item["sample"]["sample_id"] for item in counted_items],
+            "excess_sample_ids":[item["sample"]["sample_id"] for item in ordered_items[required:]],
             "qc_missing_count":qc_missing,"qc_fail_count":qc_fail,"slot_status":state,
             "results":[item["sample"] for item in items]
         }
