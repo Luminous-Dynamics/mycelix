@@ -384,10 +384,14 @@ def evaluate_jmp_w3_w4_household_accessibility(
             continue
 
         if flow == "SKIP_W3_W4_TO_W5":
-            result["w3_skipped_by_instrument_path_weight"] += weight
             w3_not_asked_weight += weight
             w4_not_asked_by_instrument_weight += weight
-            not_established_by_skip_weight += weight
+            if path_definition.get("premises_claim") == "ON_PREMISES_BY_SOURCE_CATEGORY":
+                result["source_category_on_premises_weight"] += weight
+                result["w3_skipped_by_source_category_weight"] += weight
+            else:
+                result["w3_skipped_by_instrument_path_weight"] += weight
+                not_established_by_skip_weight += weight
             if w3 is not None or w4_state not in (None, "NOT_ASKED", "NOT_APPLICABLE") or w4_minutes is not None:
                 result["invalid_record_refs"].append(f"response:{household_id}:W3_W4_answer_when_instrument_skips")
             continue
