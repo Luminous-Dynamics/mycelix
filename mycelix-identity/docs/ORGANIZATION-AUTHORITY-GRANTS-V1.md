@@ -74,7 +74,7 @@ A grant binds:
 - explicit action set (e.g. `wil.offer.create`, `wil.offer.amend`, `wil.capacity.commit`, `wil.offer.suspend`, `wil.offer.revoke`);
 - explicit resource scope: programme IDs, task/occupation scopes, qualification routes, site IDs and regions;
 - validity interval and active / suspended / revoked / superseded state;
-- organization-control proof, explicit issuer signing-key ID, control-policy ID/revision, signature status and issuer-key validity/revocation;
+- organization-control proof, explicit issuer signing-key ID, explicit grant-signature signer key ID, control-policy ID/revision, signature status and issuer-key validity/revocation; the verified grant signer key must equal the issuer key authorized by the current organization control snapshot;
 - monotonic organization sequence, policy revision and source digest.
 
 An empty scope must not silently mean “all”. Use an explicit `all_in_organization` mode or enumerate the allowed scope. Default to least privilege.
@@ -148,7 +148,7 @@ References:
 
 ## 6. Frozen synthetic adversarial corpus
 
-`contracts/organization_authority_grants_v1.json` contains 26 cases:
+`contracts/organization_authority_grants_v1.json` contains 27 cases:
 1. active controller/member with exact scoped offer-create authority;
 2. actor belongs to Organization A but submits for Organization B;
 3. offer-create role attempts capacity-commit action;
@@ -174,7 +174,8 @@ References:
 23. grant issuer proof cites a superseded control-policy revision (denied);
 24. grant issuer-key status is unknown (indeterminate);
 25. prior receipt has the same idempotency key and digest but a different actor signing key (replay conflict);
-26. prior receipt has the same idempotency key and digest but a different effective resource scope (replay conflict).
+26. prior receipt has the same idempotency key and digest but a different effective resource scope (replay conflict);
+27. grant signature is marked verified but names a signer key different from the organization-authorized issuer key (denied).
 
 All identities and values are synthetic.
 
@@ -205,7 +206,7 @@ Do not benchmark only signature verification throughput. Measure authorization c
 
 ## 9. Reference evaluator and verification
 
-A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 26-case fixture is included in its unit tests. A separate standard-library-only Python oracle independently reimplements the decision relation and cross-checks all 26 expected dispositions plus eight metamorphic controls; it does not import the Rust evaluator and uses the fixture's expected field only for comparison after computing each decision. The dedicated GitHub Actions workflow runs Draft 2020-12 schema validation, the Python differential oracle, Rust formatting and frozen Rust tests. The new Python oracle has not yet been run on the GitHub runner at the time of this update.
+A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 27-case fixture is included in its unit tests. A separate standard-library-only Python oracle independently reimplements the decision relation and cross-checks all 27 expected dispositions plus nine metamorphic controls; it does not import the Rust evaluator and uses the fixture's expected field only for comparison after computing each decision. The dedicated GitHub Actions workflow runs Draft 2020-12 schema validation, the Python differential oracle, Rust formatting and frozen Rust tests. The new Python oracle has not yet been run on the GitHub runner at the time of this update.
 
 ## 10. Claim ceiling
 
