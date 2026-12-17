@@ -7,6 +7,7 @@ This crate implements the W3C Verifiable Credentials Bitstring Status List v1.0 
 - GZIP then Multibase base64url-no-padding encoding with the `u` prefix;
 - separate `revocation` and `suspension` lists, with revocation irreversible and suspension reversible;
 - W3C credential-status pointers and an unsigned `BitstringStatusListCredential` JSON shape;
+- restoration from persisted uncompressed or W3C-encoded list bytes for restart/republication;
 - randomly sampled index selection behind an atomic durable reservation-store contract.
 
 ## Important integration boundary
