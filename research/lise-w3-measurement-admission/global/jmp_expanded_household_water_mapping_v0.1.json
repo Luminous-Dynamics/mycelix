@@ -150,6 +150,44 @@
       ],
       "codes": "SAME_AS_W1",
       "note": "Keep wet and dry source answers separate; code 96 requires reviewed classification."
+    },
+    "XW13": {
+      "field": "xw13_household_treatment",
+      "codes": {
+        "1": "YES",
+        "2": "NO",
+        "8": "DONT_KNOW"
+      },
+      "eligibility": "Follow-up to XW12; the quality-testing sub-sample only. NOT_ASKED remains distinct for households outside the sub-sample."
+    },
+    "XW14": {
+      "field": "xw14_treatment_methods",
+      "codes": {
+        "1": "BOIL",
+        "2": "BLEACH_CHLORINE",
+        "3": "CLOTH_FILTER",
+        "4": "WATER_FILTER",
+        "5": "SOLAR_DISINFECTION",
+        "6": "SETTLE",
+        "96": "OTHER",
+        "98": "DONT_KNOW"
+      },
+      "type": "multi_select",
+      "eligibility": "Follow-up to XW13 Yes; record all methods used."
+    },
+    "XW15": {
+      "field": "xw15_acceptability",
+      "codes": {
+        "1": "ACCEPTABLE",
+        "2": "UNACCEPTABLE_TASTE",
+        "3": "UNACCEPTABLE_COLOUR",
+        "4": "UNACCEPTABLE_SMELL",
+        "5": "UNACCEPTABLE_MATERIALS",
+        "6": "UNACCEPTABLE_OTHER",
+        "8": "DONT_KNOW"
+      },
+      "eligibility": "Follow-up to W1 main source; distinct from W6/XW12 laboratory results.",
+      "note": "Subjective and context-specific."
     }
   },
   "statuses": {
@@ -164,6 +202,9 @@
     "XW3 responsible collector role and trip burden must not be published with personally identifying household member data.",
     "XW9 storage capacity/refill/sufficiency is an adaptation measure and not proof of continuous source availability.",
     "XW11 wet/dry season source values are separate observations and must not be collapsed into a single annual source.",
-    "JMP source type and source location are distinct; an improved source can be off premises."
+    "JMP source type and source location are distinct; an improved source can be off premises.",
+    "XW13/XW14 household treatment self-report is not a laboratory result; XW13 follows XW12 in the selected quality-testing sub-sample.",
+    "XW15 acceptability follows W1 and belongs to the broader household survey denominator, not the paired W6/XW12 laboratory sub-sample.",
+    "XW15 taste/colour/smell/material acceptability does not establish microbiological or chemical safety."
   ]
 }
