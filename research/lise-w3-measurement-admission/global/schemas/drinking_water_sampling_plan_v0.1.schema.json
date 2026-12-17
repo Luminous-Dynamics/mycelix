@@ -1,0 +1,551 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/drinking-water-sampling-plan-v0.1.schema.json",
+  "title": "Global drinking-water sampling plan and evidence coverage package",
+  "description": "A coverage and evidence-integrity contract. It does not define global health limits or establish that water is safe.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "package_id",
+    "assessment_cutoff",
+    "survey_or_assessment_period",
+    "sampling_plan_binding",
+    "jurisdiction_rule_binding",
+    "target_population",
+    "water_systems",
+    "sampling_points",
+    "expected_sample_slots",
+    "samples",
+    "quality_control_records",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "package_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assessment_cutoff": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "survey_or_assessment_period": {
+      "$ref": "#/$defs/timePeriod"
+    },
+    "sampling_plan_binding": {
+      "$ref": "#/$defs/profileBinding"
+    },
+    "jurisdiction_rule_binding": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/profileBinding"
+        }
+      ]
+    },
+    "target_population": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "population_id",
+        "description",
+        "geography_ref",
+        "population_basis"
+      ],
+      "properties": {
+        "population_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geography_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "population_basis": {
+          "enum": [
+            "HOUSEHOLD",
+            "PERSON",
+            "SERVICE_CONNECTION",
+            "SERVICE_POINT",
+            "WATER_SYSTEM",
+            "OTHER"
+          ]
+        },
+        "expected_population_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "representativeness_method_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "water_systems": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/waterSystem"
+      }
+    },
+    "sampling_points": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/samplingPoint"
+      }
+    },
+    "expected_sample_slots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/sampleSlot"
+      }
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sample"
+      }
+    },
+    "quality_control_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/qcRecord"
+      }
+    },
+    "claim_ceiling": {
+      "const": "SAMPLING_PLAN_COVERAGE_AND_EVIDENCE_INTEGRITY_ONLY_NOT_WATER_SAFETY_CERTIFICATION"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "profileBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "timePeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "starts_at",
+        "ends_at"
+      ],
+      "properties": {
+        "starts_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ends_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "waterSystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_id",
+        "system_type",
+        "boundary_ref"
+      ],
+      "properties": {
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_type": {
+          "enum": [
+            "PIPED_NETWORK",
+            "SMALL_COMMUNITY_SUPPLY",
+            "BOREHOLE_OR_WELL",
+            "SPRING",
+            "RAINWATER",
+            "TANKER_OR_DELIVERY",
+            "PACKAGED_WATER",
+            "HOUSEHOLD_ON_SITE",
+            "MIXED",
+            "OTHER"
+          ]
+        },
+        "boundary_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operator_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "jurisdiction_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "samplingPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "point_id",
+        "system_id",
+        "point_role",
+        "location_ref",
+        "population_scope_ref"
+      ],
+      "properties": {
+        "point_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "point_role": {
+          "enum": [
+            "SOURCE",
+            "RAW_WATER_INTAKE",
+            "TREATMENT_INLET",
+            "TREATMENT_OUTLET",
+            "DISTRIBUTION_ZONE",
+            "NETWORK_NODE",
+            "HOUSEHOLD_TAP",
+            "POINT_OF_USE",
+            "SHARED_POINT",
+            "TANKER_DELIVERY",
+            "STORAGE_TANK",
+            "OTHER"
+          ]
+        },
+        "location_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "population_scope_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "representativeness_method_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "risk_tier": {
+          "enum": [
+            "HIGH",
+            "MEDIUM",
+            "LOW",
+            "NOT_ASSESSED"
+          ]
+        }
+      }
+    },
+    "sampleSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot_id",
+        "system_id",
+        "point_id",
+        "parameter_id",
+        "parameter_name",
+        "required_unit",
+        "planned_window",
+        "required_method_profile_id",
+        "required_sample_count",
+        "population_scope_ref"
+      ],
+      "properties": {
+        "slot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "point_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameter_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameter_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planned_window": {
+          "$ref": "#/$defs/timePeriod"
+        },
+        "required_method_profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_sample_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "population_scope_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "risk_trigger_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_id",
+        "slot_id",
+        "system_id",
+        "point_id",
+        "parameter_id",
+        "unit",
+        "collected_at",
+        "received_at",
+        "analyzed_at",
+        "recorded_at",
+        "result_state",
+        "result_value",
+        "analytical_method_id",
+        "analytical_method_sha256",
+        "laboratory_id",
+        "laboratory_claim_status",
+        "chain_of_custody_status",
+        "sample_quality_state",
+        "evidence_digest_sha256"
+      ],
+      "properties": {
+        "sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "point_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameter_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collected_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "analyzed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "result_state": {
+          "enum": [
+            "NUMERIC_RESULT",
+            "DETECTED",
+            "NOT_DETECTED",
+            "BELOW_REPORTING_LIMIT",
+            "ABOVE_REPORTING_LIMIT",
+            "INVALID",
+            "CANCELLED",
+            "UNKNOWN"
+          ]
+        },
+        "result_value": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "detection_limit": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reporting_limit": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "measurement_uncertainty": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "analytical_method_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "analytical_method_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "laboratory_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "laboratory_claim_status": {
+          "enum": [
+            "UNVERIFIED",
+            "OWNER_DECLARED",
+            "INDEPENDENTLY_VERIFIED",
+            "CONTESTED",
+            "UNKNOWN"
+          ]
+        },
+        "chain_of_custody_status": {
+          "enum": [
+            "COMPLETE",
+            "INCOMPLETE",
+            "CONTESTED",
+            "NOT_PROVIDED"
+          ]
+        },
+        "sample_quality_state": {
+          "enum": [
+            "VALID",
+            "INVALID",
+            "UNQUALIFIED",
+            "CONTESTED",
+            "UNKNOWN"
+          ]
+        },
+        "evidence_digest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_artifact_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "qcRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "qc_id",
+        "associated_sample_id",
+        "control_type",
+        "performed_at",
+        "qc_state",
+        "evidence_digest_sha256"
+      ],
+      "properties": {
+        "qc_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "associated_sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "control_type": {
+          "enum": [
+            "FIELD_BLANK",
+            "TRIP_BLANK",
+            "DUPLICATE",
+            "MATRIX_SPIKE",
+            "LAB_CONTROL",
+            "REFERENCE_MATERIAL",
+            "OTHER"
+          ]
+        },
+        "performed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "qc_state": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INDETERMINATE",
+            "NOT_REVIEWED"
+          ]
+        },
+        "evidence_digest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
