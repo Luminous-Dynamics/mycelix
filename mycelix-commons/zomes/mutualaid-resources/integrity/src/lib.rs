@@ -32,6 +32,9 @@ pub enum EntryTypes {
     /// Owner-signed short-lived permit for one service-case purpose
     #[entry_type(visibility = "public")]
     OwnerAvailabilityPermit(OwnerAvailabilityPermit),
+    /// Immutable revocation for a resource-scoped permit delegate
+    #[entry_type(visibility = "public")]
+    ServiceabilityPermitDelegateRevocation(ServiceabilityPermitDelegateRevocation),
 }
 
 /// A narrow, resource-scoped permission for one requester to ask the owner
@@ -59,6 +62,15 @@ pub struct OwnerAvailabilityPermit {
     pub policy_version: String,
 }
 
+/// Immutable owner-authored revocation for one delegation record.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct ServiceabilityPermitDelegateRevocation {
+    pub resource_hash: ActionHash,
+    pub delegate_hash: ActionHash,
+    pub revoked_at: Timestamp,
+    pub reason: String,
+}
+
 /// Link types for the resources zome
 #[hdk_link_types]
 pub enum LinkTypes {
@@ -82,6 +94,8 @@ pub enum LinkTypes {
     ResourceToPermitDelegates,
     /// Resource to owner-signed availability permits
     ResourceToOwnerAvailabilityPermits,
+    /// A delegation to its immutable revocation records
+    DelegateToRevocations,
 }
 
 /// Genesis self-check
@@ -189,6 +203,9 @@ fn validate_create_entry(
         EntryTypes::OwnerAvailabilityPermit(permit) => {
             validate_owner_availability_permit(action.author, permit)
         }
+        EntryTypes::ServiceabilityPermitDelegateRevocation(revocation) => {
+            validate_serviceability_permit_delegate_revocation(action.author, revocation)
+        }
     }
 }
 
@@ -210,8 +227,9 @@ fn validate_update_entry_type(
         EntryTypes::Usage(usage) => validate_update_usage(action, original_action_hash, usage),
         EntryTypes::Maintenance(_)
         | EntryTypes::ServiceabilityPermitDelegate(_)
-        | EntryTypes::OwnerAvailabilityPermit(_) => Ok(ValidateCallbackResult::Invalid(
-            "Maintenance, delegation and owner availability permit records are immutable".into(),
+        | EntryTypes::OwnerAvailabilityPermit(_)
+        | EntryTypes::ServiceabilityPermitDelegateRevocation(_) => Ok(ValidateCallbackResult::Invalid(
+            "Maintenance, delegation, permit and delegation-revocation records are immutable".into(),
         )),
     }
 }
@@ -464,6 +482,45 @@ fn validate_owner_availability_permit(
     if revision.owner != author || revision.id != resource.id {
         return Ok(ValidateCallbackResult::Invalid(
             "Permit revision does not belong to the owner and resource".into(),
+        ));
+    }
+    Ok(ValidateCallbackResult::Valid)
+}
+
+/// Validate an owner-authored revocation against its original delegation and resource.
+fn validate_serviceability_permit_delegate_revocation(
+    author: AgentPubKey,
+    revocation: ServiceabilityPermitDelegateRevocation,
+) -> ExternResult<ValidateCallbackResult> {
+    if revocation.reason.trim().is_empty() || revocation.reason.len() > 256 {
+        return Ok(ValidateCallbackResult::Invalid(
+            "Delegation revocation reason must be non-empty and at most 256 bytes".into(),
+        ));
+    }
+    let delegate_record = must_get_valid_record(revocation.delegate_hash)?;
+    let delegate: ServiceabilityPermitDelegate = delegate_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(e))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Revoked permit delegation not found".into()
+        )))?;
+    if delegate.resource_hash != revocation.resource_hash {
+        return Ok(ValidateCallbackResult::Invalid(
+            "Revocation resource does not match its delegation".into(),
+        ));
+    }
+    let resource_record = must_get_valid_record(revocation.resource_hash)?;
+    let resource: SharedResource = resource_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(e))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Revoked resource not found".into()
+        )))?;
+    if resource.owner != author {
+        return Ok(ValidateCallbackResult::Invalid(
+            "Only the resource owner may revoke permit delegation".into(),
         ));
     }
     Ok(ValidateCallbackResult::Valid)
@@ -792,7 +849,9 @@ fn validate_create_link(
             }
             Ok(ValidateCallbackResult::Valid)
         }
-        LinkTypes::ResourceToPermitDelegates | LinkTypes::ResourceToOwnerAvailabilityPermits => {
+        LinkTypes::ResourceToPermitDelegates
+        | LinkTypes::ResourceToOwnerAvailabilityPermits
+        | LinkTypes::DelegateToRevocations => {
             if tag.0.len() > 256 {
                 return Ok(ValidateCallbackResult::Invalid(
                     "Resource availability-permit link tag too long (max 256 bytes)".into(),
