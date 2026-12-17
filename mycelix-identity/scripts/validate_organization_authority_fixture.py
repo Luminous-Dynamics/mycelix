@@ -66,9 +66,11 @@ def main() -> None:
 
     by_id = {case["case_id"]: case for case in cases}
     for case in cases:
-        if case["delegation"] is not None and case["case_id"] != "OA-20":
-            if case["delegation"]["delegator_key_id"] != case["grant"]["actor_key_id"]:
-                fail(f"{case['case_id']}: delegation signer key must match the parent grant actor key")
+        if case["delegation"] is not None:
+            if case["case_id"] != "OA-20" and case["delegation"]["delegator_key_id"] != case["grant"]["actor_key_id"]:
+                fail(f"{case['case_id']}: delegation key must match the parent grant actor key")
+            if case["case_id"] != "OA-28" and case["delegation"]["signature_signer_key_id"] != case["delegation"]["delegator_key_id"]:
+                fail(f"{case['case_id']}: delegation signature signer must match the delegator key")
         proof = case["grant"]["issuer_control_proof"]
         if case["case_id"] != "OA-27":
             if case["grant"]["signature_signer_key_id"] != proof["issuer_key_id"]:
@@ -169,6 +171,8 @@ def main() -> None:
         fail("OA-26 must change the request scope without changing the prior receipt")
     if by_id["OA-27"]["grant"]["signature_signer_key_id"] == by_id["OA-27"]["grant"]["issuer_control_proof"]["issuer_key_id"]:
         fail("OA-27 must use a grant signature signer outside the authorized issuer key")
+    if by_id["OA-28"]["delegation"]["signature_signer_key_id"] == by_id["OA-28"]["delegation"]["delegator_key_id"]:
+        fail("OA-28 must use a delegation signature signer outside the delegator key")
 
     print(f"PASS: Draft 2020-12 schema + {len(cases)} synthetic authority cases")
 
