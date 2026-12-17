@@ -5,7 +5,7 @@ use leptos_router::{
     path,
 };
 use marketplace_client::{
-    browse_listing_snapshot, ListingBrowseQuery, ListingBrowseResult, ListingBrowseSort,
+    ListingBrowseIndex, ListingBrowseQuery, ListingBrowseResult, ListingBrowseSort,
     MarketplaceClient, validate_listing_catalog_snapshot_v1, validate_listing_resolution_v1,
 };
 use marketplace_domain::{
@@ -375,20 +375,25 @@ fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl Int
         snapshot.concurrent_head_listing_count,
     );
 
+    // Validate once and precompute normalized text when this snapshot changes.
+    // Keystroke/category/sort updates reuse the immutable local index.
+    let browse_index = ListingBrowseIndex::from_snapshot(&snapshot).map_err(|error| error.to_string());
+
     let current_results = move || {
         let category_filter = listing_category_filter(&category.get());
         let sort_order = match sort.get().as_str() {
             "title" => ListingBrowseSort::TitleAscending,
             _ => ListingBrowseSort::RecentlyUpdated,
         };
-        browse_listing_snapshot(
-            &snapshot,
-            &ListingBrowseQuery {
-                text: search_text.get(),
-                category: category_filter,
-                sort: sort_order,
-            },
-        )
+        let query = ListingBrowseQuery {
+            text: search_text.get(),
+            category: category_filter,
+            sort: sort_order,
+        };
+        match &browse_index {
+            Ok(index) => Ok(index.query(&query)),
+            Err(message) => Err(message.clone()),
+        }
     };
 
     view! {
