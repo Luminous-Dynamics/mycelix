@@ -605,7 +605,6 @@ mod tests {
         let mut r=base(); r.instruments[0].valid_until=Some(Utc::now()-chrono::Duration::days(1));
         assert!(r.audit().design_ineligible_capabilities.contains(&DabCapability::Association));
     }
-}
     #[test] fn bootstrap_interval_may_exclude_point_estimate() {
         let mut r=base();
         r.primary_outcome.effect_estimate=0.25;
