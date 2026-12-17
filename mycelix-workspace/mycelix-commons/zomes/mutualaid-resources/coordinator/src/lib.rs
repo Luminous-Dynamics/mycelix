@@ -217,6 +217,12 @@ pub fn search_resources(input: SearchResourcesInput) -> ExternResult<Vec<Record>
                     .ok()
                     .flatten()
                 {
+                    // The AvailableResources link is a candidate index, not current state.
+                    // Updates leave historical links in place, so re-check the latest entry.
+                    if !passes_availability_filter(input.available_only, resource.currently_available) {
+                        continue;
+                    }
+
                     let mut matches = true;
 
                     if let Some(ref rt) = input.resource_type {
@@ -307,7 +313,7 @@ pub fn create_booking(input: CreateBookingInput) -> ExternResult<Record> {
     let now = sys_time()?;
 
     // Verify resource exists
-    let resource_record = get(input.resource_hash.clone(), GetOptions::default())?.ok_or(
+    let resource_record = get_latest_record(input.resource_hash.clone())?.ok_or(
         wasm_error!(WasmErrorInner::Guest("Resource not found".to_string())),
     )?;
 
@@ -465,7 +471,7 @@ pub fn confirm_booking(booking_hash: ActionHash) -> ExternResult<Record> {
         )))?;
 
     // Verify owner
-    let resource_record = get(booking.resource_hash.clone(), GetOptions::default())?.ok_or(
+    let resource_record = get_latest_record(booking.resource_hash.clone())?.ok_or(
         wasm_error!(WasmErrorInner::Guest("Resource not found".to_string())),
     )?;
 
@@ -476,6 +482,12 @@ pub fn confirm_booking(booking_hash: ActionHash) -> ExternResult<Record> {
         .ok_or(wasm_error!(WasmErrorInner::Guest(
             "Could not parse resource".to_string()
         )))?;
+
+    if !resource.currently_available {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Resource is not currently available for confirmation".to_string()
+        )));
+    }
 
     let agent = agent_info()?.agent_initial_pubkey;
     if resource.owner != agent {
@@ -556,8 +568,40 @@ pub fn start_usage(input: RecordUsageInput) -> ExternResult<Record> {
         &civic_requirement_basic(),
         "start_usage",
     )?;
-    let now = sys_time()?;
 
+    // A booking may point at an older resource action. Resolve its latest revision
+    // before permitting physical use, so an owner availability hold is respected.
+    let booking_record = get_latest_record(input.booking_hash.clone())?.ok_or(
+        wasm_error!(WasmErrorInner::Guest("Booking not found".to_string())),
+    )?;
+
+    let mut booking: Booking = booking_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Could not parse booking".to_string()
+        )))?;
+
+    let resource_record = get_latest_record(booking.resource_hash.clone())?.ok_or(
+        wasm_error!(WasmErrorInner::Guest("Resource not found".to_string())),
+    )?;
+    let resource: SharedResource = resource_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest(
+            "Could not parse resource".to_string()
+        )))?;
+
+    if !resource.currently_available {
+        return Err(wasm_error!(WasmErrorInner::Guest(
+            "Resource is not currently available for use".to_string()
+        )));
+    }
+
+    let resource_hash = booking.resource_hash.clone();
+    let now = sys_time()?;
     let usage = Usage {
         booking_hash: input.booking_hash.clone(),
         actual_start: Timestamp::from_micros(now.as_micros() as i64),
@@ -571,36 +615,12 @@ pub fn start_usage(input: RecordUsageInput) -> ExternResult<Record> {
     let action_hash = create_entry(EntryTypes::Usage(usage))?;
 
     // Update booking status
-    let booking_record = get(input.booking_hash.clone(), GetOptions::default())?.ok_or(
-        wasm_error!(WasmErrorInner::Guest("Booking not found".to_string())),
-    )?;
-
-    let mut booking: Booking = booking_record
-        .entry()
-        .to_app_option()
-        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
-        .ok_or(wasm_error!(WasmErrorInner::Guest(
-            "Could not parse booking".to_string()
-        )))?;
-
     booking.status = BookingStatus::Active;
     update_entry(input.booking_hash.clone(), EntryTypes::Booking(booking))?;
 
-    // Link usage to booking's resource
-    let booking_record = get(input.booking_hash, GetOptions::default())?.ok_or(wasm_error!(
-        WasmErrorInner::Guest("Booking not found".to_string())
-    ))?;
-
-    let booking: Booking = booking_record
-        .entry()
-        .to_app_option()
-        .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
-        .ok_or(wasm_error!(WasmErrorInner::Guest(
-            "Could not parse booking".to_string()
-        )))?;
-
+    // Link usage to the resource
     create_link(
-        booking.resource_hash,
+        resource_hash,
         action_hash.clone(),
         LinkTypes::ResourceToUsage,
         (),
@@ -622,7 +642,7 @@ pub fn complete_usage(input: CompleteUsageInput) -> ExternResult<Record> {
     let now = sys_time()?;
 
     // Find the usage record for this booking
-    let booking_record = get(input.booking_hash.clone(), GetOptions::default())?.ok_or(
+    let booking_record = get_latest_record(input.booking_hash.clone())?.ok_or(
         wasm_error!(WasmErrorInner::Guest("Booking not found".to_string())),
     )?;
 
@@ -919,9 +939,30 @@ fn available_resources_anchor() -> ExternResult<EntryHash> {
     make_anchor("available_resources")
 }
 
+/// Apply current availability to an indexed search candidate.
+/// A false availability flag always excludes a resource from `available_only` results.
+fn passes_availability_filter(available_only: bool, currently_available: bool) -> bool {
+    !available_only || currently_available
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn available_only_filter_excludes_unavailable_resource() {
+        assert!(!passes_availability_filter(true, false));
+    }
+
+    #[test]
+    fn available_only_filter_includes_available_resource() {
+        assert!(passes_availability_filter(true, true));
+    }
+
+    #[test]
+    fn unfiltered_search_keeps_unavailable_resource_visible() {
+        assert!(passes_availability_filter(false, false));
+    }
 
     #[test]
     fn timebank_credit_result_credited_serde() {
