@@ -181,14 +181,19 @@ def evaluate(
                             hard_status_mismatches += 1
 
                 if row["claimed_lane"] == "eligible":
-                    if judgment is None or judgment["hard_status"] in {"unassessed", "not_applicable"}:
+                    system_hard = row["hard_status"]
+                    adjudicated_hard = judgment["hard_status"] if judgment is not None else "unassessed"
+                    if (
+                        judgment is None
+                        or adjudicated_hard in {"unassessed", "not_applicable"}
+                        or system_hard in {"unassessed", "not_applicable"}
+                    ):
                         eligible_unassessed += 1
                     else:
-                        adjudicated_hard = judgment["hard_status"]
                         eligible_assessed += 1
-                        if adjudicated_hard in {"fail", "unknown"}:
+                        if adjudicated_hard in {"fail", "unknown"} or system_hard in {"fail", "unknown"}:
                             eligible_violations += 1
-                        if adjudicated_hard == "unknown":
+                        if adjudicated_hard == "unknown" or system_hard == "unknown":
                             unknown_claimed_eligible += 1
 
             ideal_grades = sorted(
