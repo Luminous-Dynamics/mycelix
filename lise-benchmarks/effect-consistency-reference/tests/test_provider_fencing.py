@@ -121,7 +121,6 @@ class ProviderFencingCorpusTests(unittest.TestCase):
             result = check_history(history)
             self.assertNotIn("E_STALE_GENERATION_EFFECT", result["violations"])
 
-
     def test_provider_fence_register_rollback_is_an_explicit_negative_control(self) -> None:
         history = next(h for h in FIXTURE["histories"] if h["id"].startswith("H057"))
         result = check_history(history)
@@ -136,7 +135,6 @@ class ProviderFencingCorpusTests(unittest.TestCase):
         self.assertIn("E_DUPLICATE_EFFECT_AFTER_IDEMPOTENCY_ROLLBACK", result["violations"])
         self.assertEqual(result["effect_count"], 2)
 
-
     def test_lost_provider_activation_ack_requires_reconciliation(self) -> None:
         history = next(h for h in FIXTURE["histories"] if h["id"].startswith("H059"))
         result = check_history(history)
@@ -145,6 +143,26 @@ class ProviderFencingCorpusTests(unittest.TestCase):
         self.assertEqual(result["results"][7], "GENERATION_ACTIVATION_ACKNOWLEDGED")
         self.assertEqual(result["results"][-1], "APPLIED")
         self.assertEqual(result["effect_count"], 1)
+
+    def test_exact_generation_activation_request_is_idempotent(self) -> None:
+        history = {
+            "id": "MUTATION-EXACT-ACTIVATION-REQUEST-RETRY",
+            "events": [
+                {"kind": "activate_generation", "owner": "o", "resource": "r", "generation": 1},
+                {"kind": "request_generation_activation", "owner": "o", "resource": "r", "generation": 2},
+                {"kind": "request_generation_activation", "owner": "o", "resource": "r", "generation": 2},
+                {"kind": "resource_activate_generation", "owner": "o", "resource": "r", "generation": 2}
+            ]
+        }
+        result = check_history(history)
+        self.assertEqual(result["results"], [
+            "GENERATION_ACTIVATED",
+            "GENERATION_ACTIVATION_REQUESTED",
+            "ALREADY_REQUESTED",
+            "RESOURCE_GENERATION_ACTIVATED"
+        ])
+        self.assertEqual(result["violations"], [])
+        self.assertEqual(result["effect_count"], 0)
 
     def test_resource_activation_does_not_implicitly_acknowledge_authority(self) -> None:
         history = {
