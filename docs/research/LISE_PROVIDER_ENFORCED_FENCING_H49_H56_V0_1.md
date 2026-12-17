@@ -93,3 +93,8 @@ Provider-side activation and the authority's receipt/verification of that activa
 ## Idempotent activation request retry
 
 The activation protocol distinguishes the request, resource-side mutation and authority acknowledgement. If the request acknowledgement is lost and the authority repeats the exact same generation request, the resource/authority protocol returns `ALREADY_REQUESTED` rather than treating the exact retry as a rollback or conflict. A request for the generation already active returns `ALREADY_ACTIVE`; a lower generation remains rejected. This is a read-only/idempotent control-plane retry and does not issue a capability or create a financial effect.
+
+
+## No overlapping handoffs while an activation acknowledgement is pending
+
+An exact retry of the currently outstanding generation request returns `ALREADY_REQUESTED`. If the resource has advanced beyond the authority's last acknowledged generation, a request for a *new* generation returns `ACTIVATION_ACK_PENDING`. The authority must first reconcile the provider's active generation; only then may it begin another generation handoff. This prevents a later request from overwriting the recovery context for a provider activation whose acknowledgement was lost.
