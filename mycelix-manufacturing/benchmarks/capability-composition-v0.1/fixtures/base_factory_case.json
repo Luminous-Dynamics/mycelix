@@ -21,7 +21,9 @@
           "capability_claim_id": "cap-a",
           "capacity_pool_id": "pool-a",
           "reservation_id": "res-a",
-          "order_id": "order-a"
+          "order_id": "order-a",
+          "claim_type": "process_qualification",
+          "issuer_role": "customer_approved_qualification_body"
         }
       ]
     }
@@ -42,7 +44,11 @@
         "issuer_authorized": true,
         "document_digest": "sha256:doc-a",
         "valid_from": 0,
-        "valid_until": 500
+        "valid_until": 500,
+        "claim_type": "process_qualification",
+        "issuer_role": "customer_approved_qualification_body",
+        "qualification_state": "qualified",
+        "issuer_authorized_for_claim_type": true
       }
     ],
     "capacity_pools": [
@@ -59,7 +65,17 @@
         "valid_until": 500,
         "window_start": 0,
         "window_end": 500,
-        "segments": [{"start": 0, "end": 500, "capacity": 2}]
+        "segments": [
+          {
+            "start": 0,
+            "end": 500,
+            "capacity": 2
+          }
+        ],
+        "capacity_claim_type": "resource_capacity_window",
+        "issuer_role": "resource_owner",
+        "issuer_authorized_for_claim_type": true,
+        "capacity_revision": "cap-rev-3"
       }
     ],
     "reservations": [
@@ -78,7 +94,9 @@
         "authorization_ref": "owner-receipt-01",
         "valid_from": 0,
         "valid_until": 500,
-        "revoked": false
+        "revoked": false,
+        "booking_authority_role": "resource_owner",
+        "capacity_revision": "cap-rev-3"
       }
     ]
   }
