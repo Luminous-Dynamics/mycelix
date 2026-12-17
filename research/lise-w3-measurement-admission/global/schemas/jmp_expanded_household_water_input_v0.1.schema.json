@@ -124,32 +124,36 @@
       }
     },
     "expandedBinding": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/binding"
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_sha256",
+        "xw5_scale",
+        "storage_reference_period"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
         },
-        {
-          "type": "object",
-          "required": [
-            "xw5_scale",
-            "storage_reference_period"
-          ],
-          "properties": {
-            "xw5_scale": {
-              "enum": [
-                "FREQUENCY_5_LEVEL",
-                "BINARY"
-              ]
-            },
-            "storage_reference_period": {
-              "enum": [
-                "WEEK",
-                "MONTH"
-              ]
-            }
-          }
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "xw5_scale": {
+          "enum": [
+            "FREQUENCY_5_LEVEL",
+            "BINARY"
+          ]
+        },
+        "storage_reference_period": {
+          "enum": [
+            "WEEK",
+            "MONTH"
+          ]
         }
-      ]
+      }
     },
     "household": {
       "type": "object",
@@ -342,12 +346,6 @@
             "NO",
             "DONT_KNOW",
             "NOT_APPLICABLE"
-          ]
-        },
-        "storage_reference_period": {
-          "enum": [
-            "WEEK",
-            "MONTH"
           ]
         }
       }
