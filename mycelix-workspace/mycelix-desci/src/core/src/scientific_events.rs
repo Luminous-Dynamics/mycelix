@@ -13,7 +13,7 @@
 //! - signed bytes use an explicit, versioned canonical codec;
 //! - event streams use optimistic concurrency, idempotency, and hash chaining;
 //! - query state is a deterministic, disposable projection;
-//! - scientific maturity counts qualified independent sources, not event volume.
+//! - evidence maturity distinguishes unique attestation source keys from technical lineage independence.
 
 use crate::evidence_lineage::{LineageCanonicalEncoder, LineageSnapshotV1};
 use crate::transactional_file::persist_json_vec_transaction;
@@ -45,7 +45,7 @@ pub const SCIENTIFIC_EVENT_SCHEMA_VERSION: u16 = 4;
 pub const MIN_SUPPORTED_SCIENTIFIC_EVENT_SCHEMA_VERSION: u16 = 2;
 /// Default explanatory assessment policy.
 pub const DEFAULT_EVIDENCE_POLICY_ID: &str = "mycelix-evidence-policy";
-pub const DEFAULT_EVIDENCE_POLICY_VERSION: &str = "1.0.0";
+pub const DEFAULT_EVIDENCE_POLICY_VERSION: &str = "2.0.0";
 /// Client clocks may be slightly ahead, but cannot place authoritative events
 /// arbitrarily into the future.
 pub const MAX_EVENT_FUTURE_SKEW_SECONDS: i64 = 300;
@@ -1296,6 +1296,14 @@ pub enum EvidenceMaturity {
     ArtifactBacked,
     Reviewed,
     ComputationallyReproduced,
+    /// Current policy classification: distinct non-creator actor/organization
+    /// source keys submitted supportive IndependentReplication attestations.
+    /// This does NOT establish technical independence of instruments,
+    /// calibration, data, operators, processing, models, or training corpora.
+    DistinctAttestationSources,
+    /// Retained for historical serialized assessments from evidence policy v1.
+    /// Policy v2 does not emit this without a separate technically qualified
+    /// lineage disposition and scoped independence assumptions.
     IndependentlyReplicated,
     Contested,
     Superseded,
@@ -1310,6 +1318,8 @@ pub struct EvidenceProfile {
     pub controlled_artifact_count: usize,
     pub review_count: usize,
     pub supportive_reproduction_count: usize,
+    /// Backward-compatible field name. This is a count of distinct
+    /// actor/organization source keys, not proof of technical independence.
     pub supportive_independent_replication_count: usize,
     pub non_supporting_result_count: usize,
     pub inconclusive_result_count: usize,
@@ -1343,10 +1353,10 @@ impl EvidenceAssessment {
             }
             ClaimLifecycle::Active if profile.supportive_independent_replication_count > 0 => {
                 reasons.push(format!(
-                    "{} qualified independent replication source(s)",
+                    "{} distinct non-creator attestation source key(s) submitted supportive replication attestations; technical lineage independence has not been established",
                     profile.supportive_independent_replication_count
                 ));
-                EvidenceMaturity::IndependentlyReplicated
+                EvidenceMaturity::DistinctAttestationSources
             }
             ClaimLifecycle::Active if profile.supportive_reproduction_count > 0 => {
                 reasons.push(format!(
