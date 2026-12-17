@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/jmp-2025-safely-managed-method-v0.1.schema.json",
+  "title": "JMP 2025 safely-managed drinking-water method crosswalk",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "status",
+    "source",
+    "country_estimation",
+    "safely_managed_drinking_water",
+    "regional_global",
+    "crosswalk_helper",
+    "integrity_rules"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "const": "crosswalk_to_published_jmp_2025_annex1_not_official_estimation_software"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "title",
+        "year",
+        "annex",
+        "pages",
+        "url"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "year": {
+          "const": 2025
+        },
+        "annex": {
+          "type": "string"
+        },
+        "pages": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "additionalProperties": false
+    },
+    "country_estimation": {
+      "type": "object",
+      "required": [
+        "data_period_start_year",
+        "one_or_two_points_less_than_five_years_apart",
+        "two_or_more_points_at_least_five_years_apart",
+        "country_level_coverage_gate"
+      ],
+      "properties": {
+        "data_period_start_year": {
+          "type": "integer"
+        },
+        "one_or_two_points_less_than_five_years_apart": {
+          "type": "string"
+        },
+        "two_or_more_points_at_least_five_years_apart": {
+          "type": "string"
+        },
+        "country_level_coverage_gate": {
+          "type": "object",
+          "required": [
+            "minimum_relevant_population_fraction",
+            "comparison",
+            "description"
+          ],
+          "properties": {
+            "minimum_relevant_population_fraction": {
+              "const": 0.8
+            },
+            "comparison": {
+              "const": ">="
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "safely_managed_drinking_water": {
+      "type": "object",
+      "required": [
+        "improved_source_population_share",
+        "criteria",
+        "transform",
+        "aggregation",
+        "minimum_data_availability",
+        "missing_component_policy"
+      ],
+      "properties": {
+        "improved_source_population_share": {
+          "type": "string"
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "description"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "on_premises",
+                  "available_when_needed",
+                  "free_from_contamination"
+                ]
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "transform": {
+          "type": "string"
+        },
+        "aggregation": {
+          "type": "string"
+        },
+        "minimum_data_availability": {
+          "type": "object",
+          "required": [
+            "water_quality_required",
+            "at_least_one_of",
+            "note"
+          ],
+          "properties": {
+            "water_quality_required": {
+              "const": true
+            },
+            "at_least_one_of": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "on_premises",
+                  "available_when_needed"
+                ]
+              },
+              "minItems": 1
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "missing_component_policy": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "regional_global": {
+      "type": "object",
+      "required": [
+        "basic_services",
+        "safely_managed_elements",
+        "aggregation",
+        "warning"
+      ],
+      "properties": {
+        "basic_services": {
+          "type": "object",
+          "required": [
+            "minimum_actual_data_coverage_fraction",
+            "description"
+          ],
+          "properties": {
+            "minimum_actual_data_coverage_fraction": {
+              "const": 0.5
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "safely_managed_elements": {
+          "type": "object",
+          "required": [
+            "minimum_actual_data_coverage_fraction",
+            "coverage_basis",
+            "description"
+          ],
+          "properties": {
+            "minimum_actual_data_coverage_fraction": {
+              "const": 0.3
+            },
+            "coverage_basis": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "aggregation": {
+          "type": "string"
+        },
+        "warning": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "crosswalk_helper": {
+      "type": "object",
+      "required": [
+        "code_path",
+        "role",
+        "exclusions"
+      ],
+      "properties": {
+        "code_path": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "integrity_rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
