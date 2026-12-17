@@ -17,7 +17,7 @@
   },
   "local_tests": {
     "repository_validator_tests": 15,
-    "full_local_work_package_tests": 30,
+    "full_local_work_package_tests": 32,
     "failed": 0,
     "toolchain": "Python 3 + jsonschema 4.x"
   },
