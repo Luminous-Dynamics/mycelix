@@ -1,0 +1,397 @@
+{
+  "benchmark_id": "GWSA-BENCH",
+  "version": "0.1.0",
+  "status": "proposed_research_benchmark_not_validated",
+  "scope": "Global service-assurance comparability and improvement for drinking-water systems and service modalities.",
+  "non_goals": [
+    "A universal legal compliance certificate",
+    "A global utility league table",
+    "A universal numeric household water entitlement threshold",
+    "A replacement for WHO/UNICEF JMP, WHO GDWQ, ISO, IBNET, IWA, national regulators or diagnostic benchmarks"
+  ],
+  "normative_boundary": {
+    "global_semantics": "This benchmark defines dimensions, evidence and comparison contracts only.",
+    "numeric_service_thresholds": "Must be imported from an applicable jurisdiction or clearly labelled context-specific profile; never inferred from a South African profile.",
+    "claims": "A benchmark result applies only to the declared population, service modality, geography, period, denominator, evidence tier and evaluation protocol."
+  },
+  "lanes": [
+    {
+      "id": "G0",
+      "name": "semantic_interoperability",
+      "question": "Does the representation preserve meaning across jurisdictions, versions, units, scopes and evidence systems?",
+      "metrics": [
+        "profile_digest_binding_rate",
+        "unit_scope_time_semantic_mutation_rejection",
+        "unknown_profile_block_rate",
+        "unsupported_claim_block_rate"
+      ],
+      "hard_negatives": [
+        "stale_profile_digest",
+        "unknown_obligation_id",
+        "metric_unit_mismatch",
+        "household_to_connection_denominator_substitution",
+        "stale_geographic_boundary",
+        "future_evidence_used_in_past"
+      ],
+      "target_gates": [
+        {
+          "id": "G0-T1",
+          "metric": "semantic_mutation_rejection_rate",
+          "target": 1,
+          "status": "proposed"
+        }
+      ],
+      "holdouts": [
+        "profile_version",
+        "jurisdiction"
+      ]
+    },
+    {
+      "id": "G1",
+      "name": "global_household_service_comparability",
+      "question": "Can household service levels be mapped to JMP concepts without changing the underlying definition or statistical basis?",
+      "metrics": [
+        "safely_managed_share",
+        "at_least_basic_share",
+        "source_type_distribution",
+        "on_premises_share",
+        "collection_time_distribution",
+        "available_when_needed_coverage",
+        "quality_coverage"
+      ],
+      "hard_negatives": [
+        "improved_source_claimed_safely_managed_without_availability",
+        "off_premises_shared_source_claimed_on_premises",
+        "unweighted_household_survey_aggregation",
+        "household_to_population_conversion_without_weights"
+      ],
+      "target_gates": [
+        {
+          "id": "G1-T1",
+          "metric": "independent_estimate_agreement",
+          "target": "pre-registered margin based on survey design",
+          "status": "to_be_preregistered"
+        }
+      ],
+      "holdouts": [
+        "country",
+        "provider",
+        "survey_round",
+        "rural_urban",
+        "subnational_region"
+      ]
+    },
+    {
+      "id": "G2",
+      "name": "lived_availability_and_continuity",
+      "question": "Does the service reach people when needed, not just enter the distribution network?",
+      "metrics": [
+        "household_or_point_available_fraction",
+        "scheduled_supply_hours",
+        "unscheduled_outage_count",
+        "outage_duration_p50_p95_p99",
+        "restoration_time_p50_p95_p99",
+        "event_coverage",
+        "network_to_household_divergence"
+      ],
+      "hard_negatives": [
+        "network_supply_hours_substituted_for_household_availability",
+        "missing_days_imputed_available",
+        "scheduled_rationing_hidden",
+        "unplanned_failure_excluded_from_user_continuity",
+        "future_repair_time_leaks_into_historical_score"
+      ],
+      "target_gates": [
+        {
+          "id": "G2-T1",
+          "metric": "critical_service_failure_recall",
+          "target": 0.95,
+          "status": "proposed_stretch",
+          "condition": "At a preregistered false-alert budget, separately by modality."
+        }
+      ],
+      "holdouts": [
+        "time_forward",
+        "provider",
+        "network_zone",
+        "service_modality"
+      ]
+    },
+    {
+      "id": "G3",
+      "name": "quantity_and_sufficiency",
+      "question": "How much water reaches each person or household at the relevant service boundary and period?",
+      "metrics": [
+        "litres_per_person_day",
+        "household_period_volume",
+        "flow_rate",
+        "delivery_volume",
+        "quantity_evidence_coverage",
+        "quantity_uncertainty"
+      ],
+      "hard_negatives": [
+        "household_count_used_as_person_count",
+        "delivered_to_network_used_as_delivered_to_household",
+        "unmetered_households_dropped",
+        "mixed_purpose_volume_unlabelled"
+      ],
+      "target_gates": [
+        {
+          "id": "G3-T1",
+          "metric": "measurement_interval_coverage",
+          "target": 0.99,
+          "status": "proposed_pilot_goal",
+          "condition": "Report numerator, denominator and all unknown rows; no PASS if roster is incomplete."
+        }
+      ],
+      "holdouts": [
+        "household",
+        "season",
+        "service_modality",
+        "provider"
+      ]
+    },
+    {
+      "id": "G4",
+      "name": "water_safety_and_health_risk",
+      "question": "Are hazard, water-safety-plan, monitoring and laboratory claims supported for the claimed system, people and period?",
+      "metrics": [
+        "water_safety_plan_coverage",
+        "sample_plan_completion",
+        "parameter_frequency_coverage",
+        "lab_quality_coverage",
+        "unsafe_event_recall",
+        "sample_representativeness",
+        "risk_action_closure"
+      ],
+      "hard_negatives": [
+        "single_sample_promoted_to_annual_zone_safety",
+        "required_parameter_omitted",
+        "failed_sample_removed",
+        "unqualified_lab_method_accepted",
+        "sample_point_not_mapped_to_supply_system"
+      ],
+      "target_gates": [
+        {
+          "id": "G4-T1",
+          "metric": "critical_false_safe_rate",
+          "target": 0,
+          "status": "proposed_test_gate",
+          "condition": "Zero false-safe outcomes in at least 3,000 frozen high-severity negative controls; publish one-sided confidence bound and suite composition."
+        }
+      ],
+      "holdouts": [
+        "supply_system",
+        "laboratory",
+        "parameter",
+        "season",
+        "jurisdiction"
+      ]
+    },
+    {
+      "id": "G5",
+      "name": "equity_and_remedy",
+      "question": "Do averages conceal exclusion, and can affected users obtain a timely and verified remedy?",
+      "metrics": [
+        "worst_decile_service",
+        "subgroup_service_gap",
+        "collection_time_by_subgroup",
+        "complaint_access_rate",
+        "complaint_resolution_time",
+        "appeal_outcome",
+        "verified_restoration_rate"
+      ],
+      "hard_negatives": [
+        "subgroup_omitted_due_to_small_sample_without_flag",
+        "provider_average_hides_service_floor_breach",
+        "complaint_closure_substituted_for_remedy",
+        "gender_or_disability_proxy_inferred_without_evidence"
+      ],
+      "target_gates": [
+        {
+          "id": "G5-T1",
+          "metric": "subgroup_reporting_completeness",
+          "target": 1,
+          "status": "proposed_test_gate",
+          "condition": "Every eligible and lawfully collected subgroup is reported or explicitly marked unavailable/suppressed with reason."
+        }
+      ],
+      "holdouts": [
+        "subgroup",
+        "geography",
+        "provider",
+        "period"
+      ]
+    },
+    {
+      "id": "G6",
+      "name": "engineering_and_operational_efficiency",
+      "question": "Do hydraulic and operational improvements produce verified service benefit without transferring harm?",
+      "metrics": [
+        "IWA_water_balance_components",
+        "NRW",
+        "real_loss_rate",
+        "apparent_loss_rate",
+        "pressure_distribution",
+        "energy_per_volume",
+        "leak_detection_precision_recall",
+        "localization_error",
+        "repair_verification_rate",
+        "post_repair_service_restoration"
+      ],
+      "hard_negatives": [
+        "NRW_percent_without_boundary_or_denominator",
+        "leak_detection_accuracy_on_random_split_only",
+        "repair_order_closed_without_physical_check",
+        "NRW_improves_while_household_service_degrades"
+      ],
+      "target_gates": [
+        {
+          "id": "G6-T1",
+          "metric": "p95_time_to_restoration_reduction",
+          "target": 0.25,
+          "status": "proposed_stretch",
+          "condition": "Against matched baseline and independent verification; no deterioration in safety, access, quantity or equity."
+        }
+      ],
+      "holdouts": [
+        "network_topology",
+        "site",
+        "event",
+        "provider",
+        "time_forward"
+      ]
+    },
+    {
+      "id": "G7",
+      "name": "resilience_and_environmental_sustainability",
+      "question": "Can the supply sustain and recover safe service through plausible shocks without shifting environmental harm?",
+      "metrics": [
+        "shock_service_loss",
+        "safe_contingency_coverage",
+        "recovery_time",
+        "recovery_quality",
+        "source_stress",
+        "abstraction_intensity",
+        "wastewater_treatment",
+        "energy_intensity"
+      ],
+      "hard_negatives": [
+        "average_annual_service_hides_shock_failure",
+        "emergency_tanker_volume_without_quality",
+        "groundwater_yield_assumed_sustainable_without_source_evidence",
+        "service_recovery_claim_without_quality_recheck"
+      ],
+      "target_gates": [
+        {
+          "id": "G7-T1",
+          "metric": "recovery_claim_evidence_completeness",
+          "target": 1,
+          "status": "proposed_test_gate"
+        }
+      ],
+      "holdouts": [
+        "climate_zone",
+        "hazard",
+        "source_type",
+        "provider"
+      ]
+    },
+    {
+      "id": "G8",
+      "name": "evidence_integrity_and_uncertainty",
+      "question": "Can an independent reviewer reproduce the claim and understand what remains unknown?",
+      "metrics": [
+        "provenance_completeness",
+        "source_dependency_completeness",
+        "roster_reconciliation",
+        "calibration_and_lab_validity",
+        "uncertainty_interval_coverage",
+        "contested_record_rate",
+        "reproduction_success"
+      ],
+      "hard_negatives": [
+        "shared_source_misrepresented_as_independent",
+        "duplicate_observation_counted_twice",
+        "missing_roster_manifest",
+        "nonfinite_measurement_accepted",
+        "unknown_status_coerced_to_pass",
+        "transformation_lineage_missing"
+      ],
+      "target_gates": [
+        {
+          "id": "G8-T1",
+          "metric": "nominal_90_percent_interval_coverage",
+          "target": 0.9,
+          "status": "proposed_calibration_gate"
+        },
+        {
+          "id": "G8-T2",
+          "metric": "nominal_95_percent_interval_coverage",
+          "target": 0.95,
+          "status": "proposed_calibration_gate"
+        },
+        {
+          "id": "G8-T3",
+          "metric": "critical_false_green",
+          "target": 0,
+          "status": "proposed_test_gate",
+          "condition": "At least 3,000 frozen high-severity hard negatives."
+        }
+      ],
+      "holdouts": [
+        "independent_assessor",
+        "source_system",
+        "jurisdiction",
+        "time_forward"
+      ]
+    }
+  ],
+  "experimental_protocol": {
+    "preregister": [
+      "primary endpoint",
+      "event definition",
+      "population and denominator",
+      "sampling frame",
+      "exclusions",
+      "alert budget",
+      "oracle/adjudication method",
+      "confidence method",
+      "cost model",
+      "subgroup analyses"
+    ],
+    "required_comparisons": [
+      "global monitoring baseline where applicable",
+      "local legal/profile rules",
+      "existing provider/utility KPI baseline",
+      "existing diagnostic baseline"
+    ],
+    "required_reporting": [
+      "raw and context-adjusted outcomes side by side",
+      "sample sizes and uncertainty",
+      "data coverage and missingness",
+      "negative-control results",
+      "subgroup and worst-decile results",
+      "failure and abstention rates",
+      "inference and compute cost"
+    ],
+    "prohibit": [
+      "random-only split as the sole generalization test",
+      "pooled modality results without stratification",
+      "unqualified SOTA claims",
+      "global utility leaderboard from non-comparable populations"
+    ]
+  },
+  "proposed_pilot": {
+    "initial_scope": "6–10 consenting provider or community systems across at least three regions and multiple legal systems.",
+    "modality_goal": [
+      "continuous_piped_household",
+      "intermittent_piped_household",
+      "shared_tap_or_standpipe",
+      "community_managed_small_supply",
+      "delivered_vendor_or_tanker"
+    ],
+    "scale_ambition": "100+ systems across 20+ jurisdictions after evidence quality, governance, privacy and resourcing are established.",
+    "status": "aspirational_not_secured"
+  }
+}
