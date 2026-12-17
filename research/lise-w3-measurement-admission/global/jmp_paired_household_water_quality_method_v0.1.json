@@ -1,0 +1,125 @@
+{
+  "profile_id": "JMP-2018-PAIRED-HOUSEHOLD-ECOLI-TEST-METHOD-v0.1",
+  "status": "research_method_crosswalk_to_jmp_2018_w6_xw12_not_official_lab_protocol",
+  "source": {
+    "title": "WHO/UNICEF JMP Core questions on drinking water, sanitation and hygiene for household surveys: 2018 update",
+    "url": "https://data.unicef.org/wp-content/uploads/2020/04/JMP-2018-core-questions-for-household-surveys-1.pdf",
+    "pages": "10 and 18-19",
+    "instrument_version": "2018_UPDATE"
+  },
+  "samples": {
+    "W6_SOURCE": {
+      "question_id": "W6",
+      "sampling_point": "MAIN_DRINKING_WATER_SOURCE_POINT_OF_COLLECTION",
+      "analyte": "E_COLI",
+      "sample_volume_ml": 100,
+      "test_within_minutes": 30,
+      "result_encoding": {
+        "exact_count_range": [
+          0,
+          100
+        ],
+        "top_code": 101,
+        "top_code_meaning": "101_OR_MORE_COLONIES_RIGHT_CENSORED",
+        "unreadable_or_lost_code": 998,
+        "unreadable_or_lost_meaning": "UNKNOWN_NOT_ZERO"
+      },
+      "sampling_note": "Part of a water-quality testing module applied to a sub-sample of 4-5 households per cluster."
+    },
+    "XW12_HOUSEHOLD": {
+      "question_id": "XW12",
+      "sampling_point": "HOUSEHOLD_USUAL_DRINKING_WATER_POINT_OF_CONSUMPTION",
+      "analyte": "E_COLI",
+      "sample_volume_ml": 100,
+      "test_within_minutes": 30,
+      "result_encoding": {
+        "exact_count_range": [
+          0,
+          100
+        ],
+        "top_code": 101,
+        "top_code_meaning": "101_OR_MORE_COLONIES_RIGHT_CENSORED",
+        "unreadable_or_lost_code": 998,
+        "unreadable_or_lost_meaning": "UNKNOWN_NOT_ZERO"
+      },
+      "sampling_note": "Complements W6. The source and household samples are collected and tested as paired faecal-contamination evidence for a sub-sample of 4-5 households per cluster."
+    }
+  },
+  "pairing": {
+    "pair_key": [
+      "sample_pair_id",
+      "household_id",
+      "cluster_id"
+    ],
+    "required_points": [
+      "W6_SOURCE",
+      "XW12_HOUSEHOLD"
+    ],
+    "semantics": "The two points are paired but never pooled. One missing side remains unknown and cannot be dropped from the selected-sample denominator.",
+    "sample_design": "final_population_weight must come from the declared household survey and quality sub-sampling design, including selection probability and non-response adjustment where appropriate.",
+    "no_universal_sample_count": "The 4-5 households per cluster note describes the JMP 2018 module; local survey designs and national adaptations may differ."
+  },
+  "result_mapping": {
+    "0": "NO_ECOLI_DETECTED_IN_100ML",
+    "101": "ECOLI_DETECTED_AT_LEAST_101_RIGHT_CENSORED",
+    "998": "UNREADABLE_OR_RESULTS_LOST_UNKNOWN",
+    "1-100": "ECOLI_DETECTED_EXACT_COUNT"
+  },
+  "method_quality": {
+    "collection_to_test_seconds_maximum": 1800,
+    "nonconforming_policy": "Do not use as qualified negative or positive prevalence evidence; retain as UNKNOWN with a timing flag.",
+    "qc_policy": "Record test kit/method profile, manufacturer/type, kit/lot, expiry, analyst pseudonym, control/QC outcome, collection/test timestamps and sample lineage. These quality controls are LISE evidence requirements; they are not all specified as fields in the JMP household questionnaire.",
+    "expiry_policy": "Expired test kit result remains UNKNOWN until a validated method-specific rule establishes otherwise.",
+    "chain_of_custody": "Preserve sample identity, collection point, time, transport/storage, test point, operator/analyst and method version."
+  },
+  "household_context": {
+    "XW13": {
+      "question": "Household treatment",
+      "response_categories": [
+        "YES",
+        "NO",
+        "DONT_KNOW"
+      ],
+      "note": "Household self-report; follow-up to XW12, not a laboratory result."
+    },
+    "XW14": {
+      "question": "Household treatment methods",
+      "multi_select": [
+        "BOIL",
+        "BLEACH_CHLORINE",
+        "CLOTH_FILTER",
+        "WATER_FILTER",
+        "SOLAR_DISINFECTION",
+        "SETTLE",
+        "OTHER",
+        "DONT_KNOW"
+      ],
+      "note": "Record all methods used; keep distinct from observed laboratory result."
+    },
+    "XW15": {
+      "question": "Source acceptability",
+      "categories": [
+        "ACCEPTABLE",
+        "UNACCEPTABLE_TASTE",
+        "UNACCEPTABLE_COLOUR",
+        "UNACCEPTABLE_SMELL",
+        "UNACCEPTABLE_MATERIALS",
+        "UNACCEPTABLE_OTHER",
+        "DONT_KNOW"
+      ],
+      "note": "Follows W1 and is subjective/context-specific; handled in general household survey module, not the paired lab subsample."
+    }
+  },
+  "non_equivalence_rules": [
+    "Source-point W6 and household point-of-consumption XW12 are different sample points and must never be pooled.",
+    "An E. coli result in 100 mL is not a chemical or radiological water safety test.",
+    "No E. coli detected in a single sample does not prove year-round safety or safely managed service.",
+    "A 101 result is 101 or more and is right-censored, not an exact colony count.",
+    "A 998 result means unreadable/lost and is UNKNOWN, never zero.",
+    "A sample not selected for the sub-sample or a missing sample is UNKNOWN, not safe.",
+    "Household water treatment self-report is not laboratory evidence.",
+    "Acceptability is subjective and is not a microbiological safety result.",
+    "W6/XW12 do not establish the full WHO GDWQ risk-management, priority-chemical or radiological safety profile."
+  ],
+  "claim_ceiling": "PAIRED_ECOLI_SAMPLE_RESULTS_AT_DECLARED_POINTS_AND_TIMES_ONLY"
+}
