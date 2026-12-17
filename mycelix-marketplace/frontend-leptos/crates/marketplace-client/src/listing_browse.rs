@@ -5,6 +5,8 @@
 //! infer global freshness, or turn seller-reported quantity into reserved stock.
 
 use crate::{validate_listing_catalog_snapshot_v1, ClientError};
+use std::collections::{BTreeMap, BTreeSet};
+
 use marketplace_domain::{
     ActionHash, ListingCatalogSnapshotV1, ListingCategory, ListingOutput,
     ListingResolutionState, ListingStatus,
@@ -12,8 +14,10 @@ use marketplace_domain::{
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ListingBrowseSort {
-    /// Newest timestamp on the locally observed listing action first.
+    /// BM25 lexical relevance with a 2x title-field weight.
     #[default]
+    Relevance,
+    /// Newest timestamp on the locally observed listing action first.
     RecentlyUpdated,
     /// Stable alphabetical ordering by listing title.
     TitleAscending,
@@ -32,7 +36,7 @@ impl Default for ListingBrowseQuery {
         Self {
             text: String::new(),
             category: None,
-            sort: ListingBrowseSort::RecentlyUpdated,
+            sort: ListingBrowseSort::Relevance,
         }
     }
 }
@@ -76,8 +80,11 @@ impl ListingBrowseResult {
 
 #[derive(Clone, Debug)]
 struct IndexedSearchDocument {
-    normalized_text: String,
     normalized_title: String,
+    title_terms: BTreeMap<String, u32>,
+    body_terms: BTreeMap<String, u32>,
+    title_length: usize,
+    body_length: usize,
     category: ListingCategory,
 }
 
@@ -104,6 +111,10 @@ pub struct ListingBrowseIndex {
     active: Vec<IndexedListingItem>,
     inactive: Vec<IndexedListingItem>,
     conflicts: Vec<IndexedConflictGroup>,
+    document_frequency: BTreeMap<String, usize>,
+    average_title_length: f64,
+    average_body_length: f64,
+    document_count: usize,
     coverage: ListingBrowseCoverage,
 }
 
@@ -156,10 +167,52 @@ impl ListingBrowseIndex {
             }
         }
 
+        let mut document_frequency = BTreeMap::<String, usize>::new();
+        let mut total_title_length = 0_usize;
+        let mut total_body_length = 0_usize;
+        let mut document_count = 0_usize;
+
+        for document in active
+            .iter()
+            .map(|item| &item.document)
+            .chain(inactive.iter().map(|item| &item.document))
+            .chain(
+                conflicts
+                    .iter()
+                    .flat_map(|group| group.documents.iter()),
+            )
+        {
+            document_count += 1;
+            total_title_length += document.title_length;
+            total_body_length += document.body_length;
+
+            let mut unique_terms = BTreeSet::new();
+            unique_terms.extend(document.title_terms.keys().cloned());
+            unique_terms.extend(document.body_terms.keys().cloned());
+            for term in unique_terms {
+                *document_frequency.entry(term).or_default() += 1;
+            }
+        }
+
+        let average_title_length = if document_count == 0 {
+            1.0
+        } else {
+            total_title_length as f64 / document_count as f64
+        };
+        let average_body_length = if document_count == 0 {
+            1.0
+        } else {
+            total_body_length as f64 / document_count as f64
+        };
+
         Ok(Self {
             active,
             inactive,
             conflicts,
+            document_frequency,
+            average_title_length,
+            average_body_length,
+            document_count,
             coverage: ListingBrowseCoverage {
                 observed_link_count: snapshot.observed_link_count,
                 unique_listing_count: snapshot.unique_listing_count,
@@ -198,8 +251,15 @@ impl ListingBrowseIndex {
             .map(|group| group.group.clone())
             .collect::<Vec<_>>();
 
-        sort_indexed_items(&mut active, query.sort);
-        sort_indexed_items(&mut inactive, query.sort);
+        let ranking = RankingContext {
+            terms: &terms,
+            document_frequency: &self.document_frequency,
+            average_title_length: self.average_title_length,
+            average_body_length: self.average_body_length,
+            document_count: self.document_count,
+        };
+        sort_indexed_items(&mut active, query.sort, &ranking);
+        sort_indexed_items(&mut inactive, query.sort, &ranking);
         conflicts.sort_by_key(|group| group.root_listing_hash.to_holochain_b64());
 
         ListingBrowseResult {
@@ -220,25 +280,47 @@ pub fn browse_listing_snapshot(
     Ok(ListingBrowseIndex::from_snapshot(snapshot)?.query(query))
 }
 
+fn tokenize(text: &str) -> Vec<String> {
+    text.to_lowercase()
+        .split(|character: char| !character.is_alphanumeric())
+        .filter(|token| !token.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+fn token_frequencies(text: &str) -> BTreeMap<String, u32> {
+    let mut frequencies = BTreeMap::new();
+    for token in tokenize(text) {
+        *frequencies.entry(token).or_default() += 1;
+    }
+    frequencies
+}
+
+fn term_length(terms: &BTreeMap<String, u32>) -> usize {
+    terms.values().map(|frequency| *frequency as usize).sum()
+}
+
 fn search_document(listing: &marketplace_domain::Listing) -> IndexedSearchDocument {
+    let title_terms = token_frequencies(&listing.title);
+    let body_text = format!("{} {}", listing.description, listing.category.label());
+    let body_terms = token_frequencies(&body_text);
+    let title_length = term_length(&title_terms);
+    let body_length = term_length(&body_terms);
     IndexedSearchDocument {
-        normalized_text: format!(
-            "{} {} {}",
-            listing.title,
-            listing.description,
-            listing.category.label()
-        )
-        .to_lowercase(),
         normalized_title: listing.title.to_lowercase(),
+        title_terms,
+        body_terms,
+        title_length,
+        body_length,
         category: listing.category.clone(),
     }
 }
 
 fn query_terms(query: &str) -> Vec<String> {
-    query
-        .to_lowercase()
-        .split_whitespace()
-        .map(str::to_owned)
+    let mut seen = BTreeSet::new();
+    tokenize(query)
+        .into_iter()
+        .filter(|term| seen.insert(term.clone()))
         .collect()
 }
 
@@ -253,14 +335,87 @@ fn matches_document(
         }
     }
 
-    terms
-        .iter()
-        .all(|term| document.normalized_text.contains(term))
+    terms.iter().all(|term| {
+        document.title_terms.contains_key(term) || document.body_terms.contains_key(term)
+    })
 }
 
-fn sort_indexed_items(items: &mut [&IndexedListingItem], sort: ListingBrowseSort) {
+fn bm25_field_score(
+    term_frequency: u32,
+    document_length: usize,
+    average_document_length: f64,
+    document_count: usize,
+    document_frequency: usize,
+) -> f64 {
+    if term_frequency == 0 || document_count == 0 {
+        return 0.0;
+    }
+
+    let n = document_count as f64;
+    let df = document_frequency.min(document_count) as f64;
+    let inverse_document_frequency = (1.0 + (n - df + 0.5) / (df + 0.5)).ln();
+    let k1 = 1.2;
+    let b = 0.75;
+    let tf = term_frequency as f64;
+    let length = document_length as f64;
+    let average = average_document_length.max(1.0);
+    let normalization = tf + k1 * (1.0 - b + b * length / average);
+
+    inverse_document_frequency * (tf * (k1 + 1.0)) / normalization
+}
+
+struct RankingContext<'a> {
+    terms: &'a [String],
+    document_frequency: &'a BTreeMap<String, usize>,
+    average_title_length: f64,
+    average_body_length: f64,
+    document_count: usize,
+}
+
+fn bm25_score(document: &IndexedSearchDocument, context: &RankingContext<'_>) -> f64 {
+    context.terms.iter().fold(0.0, |score, term| {
+        let document_frequency = context
+            .document_frequency
+            .get(term)
+            .copied()
+            .unwrap_or_default();
+        let title_score = bm25_field_score(
+            document.title_terms.get(term).copied().unwrap_or_default(),
+            document.title_length,
+            context.average_title_length,
+            context.document_count,
+            document_frequency,
+        );
+        let body_score = bm25_field_score(
+            document.body_terms.get(term).copied().unwrap_or_default(),
+            document.body_length,
+            context.average_body_length,
+            context.document_count,
+            document_frequency,
+        );
+        score + 2.0 * title_score + body_score
+    })
+}
+
+fn sort_indexed_items(
+    items: &mut [&IndexedListingItem],
+    sort: ListingBrowseSort,
+    ranking: &RankingContext<'_>,
+) {
     items.sort_by(|left, right| {
         let primary = match sort {
+            ListingBrowseSort::Relevance => {
+                bm25_score(&right.document, ranking)
+                    .total_cmp(&bm25_score(&left.document, ranking))
+                    .then_with(|| {
+                        right
+                            .item
+                            .listing
+                            .listing
+                            .updated_at
+                            .cmp(&left.item.listing.listing.updated_at)
+                    })
+            }
             ListingBrowseSort::RecentlyUpdated => right
                 .item
                 .listing
