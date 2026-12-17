@@ -12,9 +12,7 @@
 //! Provenance dependencies and measured residual correlation are separate
 //! evidence dimensions and must not be collapsed into one score.
 
-use super::independence::{
-    EvidenceIndependenceProfile, IndependenceDecision, LineageCoverage, UpperBoundStatus,
-};
+use super::independence::{EvidenceIndependenceProfile, LineageCoverage, UpperBoundStatus};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -517,12 +515,15 @@ pub fn assess_typed_dependencies(
             &adjacency,
             required,
             policy.evaluation_time,
-            &mut counters,
             &mut state,
         )?;
 
         states.push(state);
     }
+
+    states.sort_by(|left, right| {
+        left.canonical_origin_id.cmp(&right.canonical_origin_id)
+    });
 
     let mut per_mode_independent_origin_lower_bounds = BTreeMap::new();
     let mut all_conflicts = BTreeMap::new();
@@ -556,11 +557,12 @@ pub fn assess_typed_dependencies(
     let independent_set = select_independent_set(&eligible_all, &combined_adjacency);
     let independent_origin_count_lower_bound = independent_set.selected_origin_ids.len();
 
-    let unresolved_origin_ids: Vec<String> = states
+    let mut unresolved_origin_ids: Vec<String> = states
         .iter()
         .filter(|state| !state.complete_for_all(required))
         .map(|state| state.canonical_origin_id.clone())
         .collect();
+    unresolved_origin_ids.sort();
 
     // A verified OIRB upper bound on supporting origins is also an upper bound
     // on independent groups. If every declared origin is fully resolved and
@@ -725,7 +727,6 @@ fn collect_origin_dependencies(
     adjacency: &BTreeMap<&str, Vec<&DependencyEdge>>,
     required: &BTreeSet<FailureMode>,
     evaluation_time: u64,
-    counters: &mut EdgeCounters,
     state: &mut OriginState,
 ) -> Result<(), TypedDependencyError> {
     let mut queue: VecDeque<(String, Option<BTreeSet<FailureMode>>)> = VecDeque::new();
@@ -783,7 +784,6 @@ fn collect_origin_dependencies(
             queue.push_back((edge.to_node_id.clone(), Some(path_modes)));
         }
     }
-    let _ = counters;
     Ok(())
 }
 
@@ -1448,6 +1448,36 @@ mod tests {
         assert_eq!(result.independent_origin_count_lower_bound, 2);
         assert_eq!(result.possible_independent_origin_count_upper_bound, None);
         assert_eq!(result.decision, TypedDependencyDecision::Indeterminate);
+    }
+
+    #[test]
+    fn input_order_does_not_change_assessment() {
+        let base_a = base_profile(&["a", "b"]);
+        let graph_a = graph(&["a", "b"], Vec::new());
+        let base_b = base_profile(&["b", "a"]);
+        let graph_b = graph(&["b", "a"], Vec::new());
+        let policy = policy(&[FailureMode::MeasurementValue], 2);
+        let result_a = assess_typed_dependencies(&base_a, &graph_a, &policy).unwrap();
+        let result_b = assess_typed_dependencies(&base_b, &graph_b, &policy).unwrap();
+        assert_eq!(result_a, result_b);
+    }
+
+    #[test]
+    fn large_graph_returns_a_valid_non_exact_lower_bound() {
+        let names: Vec<String> = (0..25).map(|index| format!("origin-{index:02}")).collect();
+        let origin_refs: Vec<&str> = names.iter().map(String::as_str).collect();
+        let base = base_profile(&origin_refs);
+        let graph = graph(&origin_refs, Vec::new());
+        let result = assess_typed_dependencies(
+            &base,
+            &graph,
+            &policy(&[FailureMode::MeasurementValue], 25),
+        ).unwrap();
+        assert_eq!(result.independent_origin_count_lower_bound, 25);
+        assert_eq!(result.possible_independent_origin_count_upper_bound, Some(25));
+        assert!(!result.independent_set.exact);
+        assert_eq!(result.independent_set.selected_origin_ids.len(), 25);
+        assert_eq!(result.decision, TypedDependencyDecision::Sufficient);
     }
 
     #[test]
