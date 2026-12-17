@@ -1,8 +1,13 @@
 from __future__ import annotations
+import csv
+import hashlib
 import json
+import shutil
+import tempfile
 import unittest
+from copy import deepcopy
 from pathlib import Path
-from src.admission import evaluate_panel
+from src.admission import evaluate_package, evaluate_panel
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,6 +56,50 @@ class AdmissionTests(unittest.TestCase):
 
     def test_duplicate_sample_is_blocked(self):
         self.assertIn("DUPLICATE_OBSERVATION_KEYS", self.by_id["W3-NEG-06"]["blockers"])
+
+    def test_manifest_must_span_entire_declared_interval(self):
+        panel = json.loads((ROOT / "fixtures" / "panel.json").read_text())
+        package = deepcopy(next(x for x in panel["cases"] if x["case_id"] == "W3-POS-01"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            expected_rows = list(csv.DictReader((ROOT / "fixtures" / "expected-pressure-samples.csv").open()))
+            observed_rows = list(csv.DictReader((ROOT / "fixtures" / "synthetic-pressure-series.csv").open()))
+            # Remove the final hourly sample from BOTH the expected manifest and
+            # the actual series. Equality alone would pass without interval-span validation.
+            expected_rows = expected_rows[:-1]
+            observed_rows = observed_rows[:-1]
+            for name, rows in [
+                ("expected.csv", expected_rows),
+                ("observed.csv", observed_rows),
+            ]:
+                with (root / name).open("w", newline="", encoding="utf-8") as handle:
+                    writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\\n")
+                    writer.writeheader()
+                    writer.writerows(rows)
+            shutil.copy(ROOT / "fixtures" / "synthetic-calibration-certificate.txt", root / "certificate.txt")
+            package["coverage"].update({
+                "expected_manifest_path": "expected.csv",
+                "expected_manifest_sha256": hashlib.sha256((root / "expected.csv").read_bytes()).hexdigest(),
+                "expected_count": len(expected_rows),
+                "observed_count": len(observed_rows),
+                "missing_count": 0,
+            })
+            package["source"].update({
+                "raw_artifact_path": "observed.csv",
+                "raw_artifact_sha256": hashlib.sha256((root / "observed.csv").read_bytes()).hexdigest(),
+            })
+            package["instruments"][0]["calibration"]["certificate_path"] = "certificate.txt"
+            result = evaluate_package(package, root)
+        self.assertEqual(result["structural_disposition"], "BLOCKED")
+        self.assertIn("EXPECTED_COVERAGE_COUNT_DOES_NOT_SPAN_DECLARED_INTERVAL", result["blockers"])
+
+    def test_calibration_unit_must_match_measurement_unit(self):
+        panel = json.loads((ROOT / "fixtures" / "panel.json").read_text())
+        package = deepcopy(next(x for x in panel["cases"] if x["case_id"] == "W3-POS-01"))
+        package["instruments"][0]["calibration"]["unit"] = "bar"
+        result = evaluate_package(package, ROOT)
+        self.assertEqual(result["structural_disposition"], "BLOCKED")
+        self.assertIn("CALIBRATION_UNIT_MISMATCH_WITH_MEASUREMENT", result["blockers"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
