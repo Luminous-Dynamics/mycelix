@@ -27,35 +27,50 @@ LIST = {"id": "https://issuer.example/status/list/2026-12",
 
 def mutate(name, entry, listing):
     bit = 0
-    if name == "missing_entry_url": entry["statusListCredential"] = None
-    elif name == "malformed_index": entry["statusListIndex"] = "not-an-index"
-    elif name == "wrong_list_uri": listing["id"] = "https://other.example/status/list"
-    elif name == "missing_list_type": listing["type"] = ["VerifiableCredential"]
-    elif name == "wrong_purpose": listing["credentialSubject"]["statusPurpose"] = ["suspension"]
-    elif name == "missing_encoded_list": listing["credentialSubject"].pop("encodedList")
-    elif name == "unverified_list": listing["proof_verification"] = "UNKNOWN"
-    elif name == "untrusted_list_issuer": listing["issuer"] = "did:evil"
-    elif name == "stale_list": listing["validFrom"] = "2026-12-17T11:00:00Z"
-    elif name == "expired_list": listing["validUntil"] = "2026-12-17T11:59:00Z"
-    elif name == "revoked_bit": bit = 1
-    elif name == "missing_snapshot_digest": listing.pop("snapshot_digest")
-    elif name == "unsupported_multibit": entry["statusSize"] = 2
-    return entry, listing, bit
+    retrieved_from = entry.get("statusListCredential")
+    if name == "missing_entry_url":
+        entry["statusListCredential"] = None
+        retrieved_from = None
+    elif name == "malformed_index":
+        entry["statusListIndex"] = "not-an-index"
+    elif name == "wrong_dereference_url":
+        retrieved_from = "https://wrong.example/status/list"
+    elif name == "missing_list_type":
+        listing["type"] = ["VerifiableCredential"]
+    elif name == "wrong_purpose":
+        listing["credentialSubject"]["statusPurpose"] = ["suspension"]
+    elif name == "missing_encoded_list":
+        listing["credentialSubject"].pop("encodedList")
+    elif name == "unverified_list":
+        listing["proof_verification"] = "UNKNOWN"
+    elif name == "untrusted_list_issuer":
+        listing["issuer"] = "did:evil"
+    elif name == "stale_list":
+        listing["validFrom"] = "2026-12-17T11:00:00Z"
+    elif name == "expired_list":
+        listing["validUntil"] = "2026-12-17T11:59:00Z"
+    elif name == "revoked_bit":
+        bit = 1
+    elif name == "missing_snapshot_digest":
+        listing.pop("snapshot_digest")
+    elif name == "unsupported_multibit":
+        entry["statusSize"] = 2
+    return entry, listing, bit, retrieved_from
 
 
 def main(count: int = 10_000) -> int:
-    families = ["missing_entry_url", "malformed_index", "wrong_list_uri", "missing_list_type",
-        "wrong_purpose", "missing_encoded_list", "unverified_list", "untrusted_list_issuer",
-        "stale_list", "expired_list", "revoked_bit", "missing_snapshot_digest",
-        "unsupported_multibit"]
+    families = ["missing_entry_url", "malformed_index", "wrong_dereference_url",
+        "missing_list_type", "wrong_purpose", "missing_encoded_list", "unverified_list",
+        "untrusted_list_issuer", "stale_list", "expired_list", "revoked_bit",
+        "missing_snapshot_digest", "unsupported_multibit"]
     histogram, failures = {}, []
     for i in range(count):
         family = families[i % len(families)]
-        entry, listing, bit = mutate(family, copy.deepcopy(ENTRY), copy.deepcopy(LIST))
+        entry, listing, bit, retrieved_from = mutate(
+            family, copy.deepcopy(ENTRY), copy.deepcopy(LIST))
         result = evaluate_bitstring_status(entry=entry, status_list=listing,
-            retrieved_from=entry.get("statusListCredential"),
-            trusted_status_list_issuers={ISSUER}, decoded_status_bit=bit, now=NOW,
-            max_status_list_age_seconds=300)
+            retrieved_from=retrieved_from, trusted_status_list_issuers={ISSUER},
+            decoded_status_bit=bit, now=NOW, max_status_list_age_seconds=300)
         histogram[result.disposition] = histogram.get(result.disposition, 0) + 1
         if result.disposition == "ELIGIBLE":
             failures.append({"case": i, "mutation": family, "result": result.disposition})
