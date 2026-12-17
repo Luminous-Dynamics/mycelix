@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/ercc-pba-eight-value-evaluation-v0.1.schema.json",
+  "title": "ERCC PBA Eight-Value Institutional Evaluation Record v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "crosswalk_id",
+    "record_id",
+    "subject",
+    "scope",
+    "as_of",
+    "findings",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "profile_id": {
+      "const": "ERCC-PBA-001"
+    },
+    "crosswalk_id": {
+      "const": "ERCC-PBA-8V-CROSSWALK-001"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "subject_ref"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "institution",
+            "programme",
+            "policy",
+            "decision",
+            "service",
+            "resource_allocation"
+          ]
+        },
+        "subject_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose",
+        "jurisdiction",
+        "geography",
+        "valid_time_start",
+        "valid_time_end"
+      ],
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jurisdiction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geography": {
+          "type": "string",
+          "minLength": 1
+        },
+        "population_or_target": {
+          "type": "string"
+        },
+        "valid_time_start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_time_end": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "findings": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value_id",
+          "obligation_id",
+          "disposition",
+          "evidence_refs",
+          "known_at",
+          "valid_time",
+          "limitations"
+        ],
+        "properties": {
+          "value_id": {
+            "enum": [
+              "autonomy",
+              "dignity",
+              "participation",
+              "equity",
+              "transparency",
+              "sustainability",
+              "knowledge",
+              "solidarity"
+            ]
+          },
+          "obligation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "disposition": {
+            "enum": [
+              "SATISFIED",
+              "VIOLATED",
+              "UNKNOWN",
+              "CONTESTED",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "known_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "valid_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unknown_reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "challenge_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "not_applicable": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rationale",
+              "review_ref"
+            ],
+            "properties": {
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              },
+              "review_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "appeal_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "remedy_ref": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "SATISFIED",
+                    "VIOLATED"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence_refs": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "const": "UNKNOWN"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "unknown_reason"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "const": "CONTESTED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "challenge_ref"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "const": "NOT_APPLICABLE"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "not_applicable"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "claim_ceiling": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
