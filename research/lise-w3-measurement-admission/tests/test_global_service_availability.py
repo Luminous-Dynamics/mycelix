@@ -81,7 +81,7 @@ class GlobalServiceAvailabilityTests(unittest.TestCase):
             observation("o1", "2026-01-01T00:00:00Z", "2026-01-01T08:00:00Z", "AVAILABLE"),
             observation("o2", "2026-01-01T08:00:00Z", "2026-01-01T10:00:00Z", "UNAVAILABLE"),
         ]
-        result = evaluate(rows=rows, threshold=PROFILE)
+        result = evaluate(rows=rows, threshold=dict(PROFILE, minimum_fraction=0.85))
         self.assertEqual(result["status"], "FAIL")
         self.assertAlmostEqual(result["time_weighted_lower_bound_fraction"], 0.8)
         self.assertAlmostEqual(result["time_weighted_upper_bound_fraction"], 0.8)
