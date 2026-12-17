@@ -142,24 +142,29 @@ def _normalise_skip_patterns(values: dict[str, Any]) -> None:
         if effective_source in values["xw1_other_source_codes"]:
             raise ValueError("XW1 alternative sources must not duplicate the main/secondary source")
 
-    # Reproduce the JMP W1/W2 skip path for source location and collection time.
-    if effective_source in {"11", "12", "13", "14", "61", "62", "72", "91"}:
+    # JMP W3/W4 skip path. Missing source identity must not imply a structural skip.
+    if effective_source in {"11", "12"}:
         if values["w3_source_location"] not in SPECIAL:
-            raise ValueError("W3 is structurally skipped for this W1/W2 source code")
+            raise ValueError("W3 is structurally skipped for on-premises piped sources")
+        if values["w4_collection_minutes"] not in SPECIAL and values["w4_collection_minutes"] != "NO_COLLECTION":
+            raise ValueError("W4 is structurally skipped for on-premises piped sources")
+        values["w3_source_location"] = "NOT_APPLICABLE"
+        values["w4_collection_minutes"] = "NOT_APPLICABLE"
+    elif effective_source in {"13", "14", "61", "62", "72", "91"}:
+        if values["w3_source_location"] not in SPECIAL:
+            raise ValueError("W3 is structurally skipped for this source code")
         values["w3_source_location"] = "NOT_APPLICABLE"
     elif effective_source in W1_CODES:
         if values["w3_source_location"] in {"IN_DWELLING", "IN_YARD_OR_PLOT"}:
             if values["w4_collection_minutes"] not in SPECIAL and values["w4_collection_minutes"] != "NO_COLLECTION":
-                raise ValueError("W4 is skipped when the source is in the dwelling or yard/plot")
+                raise ValueError("W4 is skipped when source is in the dwelling or yard/plot")
             values["w4_collection_minutes"] = "NOT_APPLICABLE"
 
     is_piped = effective_source in PIPED_CODES
-
-    for field in ("xw4_piped_network_type", "xw7_piped_hours_category"):
-        if not is_piped and values[field] not in {"NOT_ASKED", "NOT_APPLICABLE", "NO_RESPONSE"}:
-            raise ValueError(f"{field} is only applicable to piped supplies")
-        if effective_source in W1_CODES and not is_piped and values[field] in {"NO_RESPONSE", "DONT_KNOW"}:
-            values[field] = "NOT_APPLICABLE"
+    if effective_source in W1_CODES and not is_piped:
+        if values["xw4_piped_network_type"] not in SPECIAL:
+            raise ValueError("XW4 network type is only applicable to piped supplies")
+        values["xw4_piped_network_type"] = "NOT_APPLICABLE"
 
     if values["w5_response"] in {"NO_ALWAYS_SUFFICIENT", "DONT_KNOW"}:
         if values["xw6_reason_unavailable"] not in SPECIAL:
@@ -177,6 +182,9 @@ def _normalise_skip_patterns(values: dict[str, Any]) -> None:
             if values[field] not in SPECIAL:
                 raise ValueError(f"{field} cannot be answered when no large storage tank is reported")
             values[field] = "NOT_APPLICABLE"
+
+    if type(values["xw9_fill_count"]) is int and values["xw9_fill_period"] not in {"LAST_WEEK", "LAST_MONTH"}:
+        raise ValueError("XW9 fill count must bind its last-week or last-month reference period")
 
 
 def _summarize_field(field: str, values: list[tuple[Any, float]]) -> dict[str, Any]:
@@ -211,13 +219,18 @@ def _summarize_field(field: str, values: list[tuple[Any, float]]) -> dict[str, A
         result["no_other_source_population_weight"] = no_other_source_weight
     elif field in NUMERIC:
         numeric = [(v, w) for v, w in eligible if type(v) is int]
-        known_weight = sum(w for _, w in numeric)
+        no_collection_weight = sum(w for v, w in eligible if v == "NO_COLLECTION")
+        numeric_weight = sum(w for _, w in numeric)
+        known_weight = numeric_weight + no_collection_weight
         result["weighted_sum"] = sum(v * w for v, w in numeric)
         result["weighted_mean_among_observed"] = (
-            result["weighted_sum"] / known_weight if known_weight else None
+            result["weighted_sum"] / numeric_weight if numeric_weight else None
         )
         result["observed_min"] = min((v for v, _ in numeric), default=None)
         result["observed_max"] = max((v for v, _ in numeric), default=None)
+        result["weighted_distribution"] = (
+            {"NO_COLLECTION": no_collection_weight} if no_collection_weight else {}
+        )
     else:
         distribution: dict[str, float] = {}
         known_weight = 0.0
