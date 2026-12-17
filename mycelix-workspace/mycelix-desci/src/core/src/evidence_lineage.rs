@@ -820,6 +820,89 @@ mod tests {
     }
 
     #[test]
+    fn common_node_is_reported_even_when_path_failure_mode_labels_disagree() {
+        let (claim_id, stream, left, right) = base_stream();
+        let mut value = snapshot(left, right, true, true);
+        value.edges[1].failure_modes = vec![LineageFailureModeV1::CalibrationBias];
+        let id = value.id;
+        let events = with_snapshot(stream, claim_id, value);
+        let projection = LineageProjection::rebuild(&events).unwrap();
+        match projection.compare(id, left, right) {
+            LineageDisposition::DeclaredShared { shared_dependencies, .. } => {
+                assert_eq!(shared_dependencies.len(), 1);
+                assert_eq!(
+                    shared_dependencies[0].left_failure_modes,
+                    vec![LineageFailureModeV1::MeasurementBias]
+                );
+                assert_eq!(
+                    shared_dependencies[0].right_failure_modes,
+                    vec![LineageFailureModeV1::CalibrationBias]
+                );
+                assert!(shared_dependencies[0].overlapping_failure_modes.is_empty());
+            }
+            other => panic!("unexpected disposition: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn duplicate_typed_owner_reference_is_rejected() {
+        let (_, _, left, right) = base_stream();
+        let mut value = snapshot(left, right, false, true);
+        value.nodes[3].owner_ref = Some("sensor:shared-or-left".to_string());
+        assert!(value.validate().is_err());
+    }
+
+    #[test]
+    fn every_artifact_node_must_reference_an_already_attached_artifact() {
+        let (claim_id, stream, left, right) = base_stream();
+        let mut value = snapshot(left, right, true, true);
+        let unattached = ArtifactId::new();
+        value.nodes.push(node(
+            5,
+            LineageNodeKindV1::EvidenceArtifact,
+            None,
+            Some(unattached),
+        ));
+        value.nodes.sort_by_key(|entry| entry.id);
+        let events = with_snapshot(stream, claim_id, value);
+        assert!(LineageProjection::rebuild(&events).is_err());
+    }
+
+    #[test]
+    fn lineage_snapshot_requires_schema_v4_and_is_signature_bound() {
+        let (claim_id, stream, left, right) = base_stream();
+        let value = snapshot(left, right, true, true);
+        let previous = stream.last().unwrap().clone();
+        let mut legacy_envelope = ScientificEventEnvelope::next(
+            &previous,
+            actor("did:key:issuer"),
+            previous.envelope.occurred_at + chrono::Duration::seconds(1),
+            ScientificEventPayload::LineageSnapshotRecorded {
+                claim_id,
+                snapshot: value.clone(),
+            },
+        )
+        .unwrap();
+        legacy_envelope.schema_version = 3;
+        assert!(SignedScientificEvent::sign(legacy_envelope, &key(1)).is_err());
+
+        let events = with_snapshot(stream, claim_id, value);
+        let signed = events.last().unwrap();
+        assert_eq!(signed.envelope.schema_version, 4);
+        signed.verify().unwrap();
+
+        let mut tampered = signed.clone();
+        if let ScientificEventPayload::LineageSnapshotRecorded { snapshot, .. } =
+            &mut tampered.envelope.payload
+        {
+            snapshot.profile_version = "1.0.1".to_string();
+        } else {
+            panic!("expected lineage snapshot event");
+        }
+        assert!(tampered.verify().is_err());
+    }
+
+    #[test]
     fn declared_complete_no_path_is_not_reported_as_independent() {
         let (claim_id, stream, left, right) = base_stream();
         let snapshot = snapshot(left, right, false, true);
