@@ -33,7 +33,7 @@ FORBIDDEN_SECRET_KEYS = {
 def _normalized_key(key: Any) -> str:
     """Normalize JSON property spellings such as clientSecret/client-secret."""
     text = str(key)
-    text = re.sub(r"([a-z0-9])([A-Z])", r"\\1_\\2", text)
+    text = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", text)
     return text.lower().replace("-", "_")
 
 
