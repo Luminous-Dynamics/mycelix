@@ -30,6 +30,8 @@ They may be analysed together, but must never be substituted for one another. In
 
 ## 3. Survey input and source binding
 
+Each run also binds a survey-design profile ID/digest and matching survey-round ID. The synthetic example uses a `NOT_ESTIMATED` variance profile, not an active variance estimator.
+
 Each expected household binds:
 - exact household ID;
 - main availability source question (W1 or W2) and two-digit source code;
