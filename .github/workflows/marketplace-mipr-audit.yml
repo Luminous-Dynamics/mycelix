@@ -1,0 +1,40 @@
+name: Marketplace MIPR evaluator tests
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "mycelix-marketplace/benchmarks/search/mipr/**"
+      - ".github/workflows/marketplace-mipr-audit.yml"
+  push:
+    branches:
+      - feat/marketplace-mipr-benchmark-20261217
+
+permissions:
+  contents: read
+
+jobs:
+  mipr-evaluator:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout exact PR head or pushed commit
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Install Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Assert tested revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected_head="${{ github.event.pull_request.head.sha || github.sha }}"
+          actual_head="$(git rev-parse HEAD)"
+          test "$actual_head" = "$expected_head"
+          echo "Qualified source SHA: $actual_head"
+      - name: Run MIPR evaluator unit tests
+        working-directory: mycelix-marketplace/benchmarks/search/mipr
+        run: python -m unittest -v
