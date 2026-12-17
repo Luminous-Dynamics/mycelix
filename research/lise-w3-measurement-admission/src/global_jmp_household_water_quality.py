@@ -18,11 +18,6 @@ XW14_METHODS = {
     "BOIL", "BLEACH_CHLORINE", "CLOTH_FILTER", "WATER_FILTER",
     "SOLAR_DISINFECTION", "SETTLE", "OTHER",
 }
-XW15_ACCEPTABILITY = {
-    "ACCEPTABLE", "UNACCEPTABLE_TASTE", "UNACCEPTABLE_COLOUR",
-    "UNACCEPTABLE_SMELL", "UNACCEPTABLE_MATERIALS",
-    "UNACCEPTABLE_OTHER", "DONT_KNOW", "NO_RESPONSE",
-}
 
 
 def _parse_aware(value: Any) -> datetime:
@@ -446,22 +441,21 @@ def evaluate_jmp_household_water_quality(
             continue
         methods = row.get("xw14_treatment_methods", "NO_RESPONSE")
         if treatment == "YES":
-            if methods == "DONT_KNOW":
+            if methods in {"DONT_KNOW", "NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE"}:
                 pass
-            elif not isinstance(methods, list) or any(m not in XW14_METHODS for m in methods) or len(methods) != len(set(methods)):
+            elif (
+                not isinstance(methods, list)
+                or any(not isinstance(method, str) or method not in XW14_METHODS for method in methods)
+                or len(methods) != len(set(methods))
+            ):
                 result["invalid_record_refs"].append(f"{ref}:invalid_xw14_treatment_method_list")
                 continue
         elif not isinstance(methods, str) or methods not in {"NOT_ASKED", "NOT_APPLICABLE", "NO_RESPONSE"}:
             result["invalid_record_refs"].append(f"{ref}:xw14_inapplicable_without_xw13_yes")
             continue
-        acceptability = row.get("xw15_acceptability", "NO_RESPONSE")
-        if not isinstance(acceptability, str) or acceptability not in XW15_ACCEPTABILITY:
-            result["invalid_record_refs"].append(f"{ref}:invalid_xw15_acceptability")
-            continue
         context_by_pair[pair_id] = {
             "xw13_household_treatment": treatment,
             "xw14_treatment_methods": methods,
-            "xw15_acceptability": acceptability,
         }
     if result["invalid_record_refs"]:
         result["status"] = "BLOCKED"
@@ -471,7 +465,6 @@ def evaluate_jmp_household_water_quality(
     context_weights = {pair["sample_pair_id"]: pair["final_population_weight"] for pair in ordered_pairs}
     context_fields = {
         "xw13_household_treatment": {},
-        "xw15_acceptability": {},
     }
     xw14_selection_weights: dict[str, float] = {}
     for pair_id, weight in context_weights.items():
