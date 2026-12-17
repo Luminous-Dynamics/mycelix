@@ -5,12 +5,14 @@ use leptos_router::{
     path,
 };
 use marketplace_client::{
+    ListingBrowseIndex, ListingBrowseQuery, ListingBrowseResult, ListingBrowseSort,
     MarketplaceClient, validate_listing_catalog_snapshot_v1, validate_listing_resolution_v1,
 };
 use marketplace_domain::{
     ActionHash, AgentPubKey, ApproveTransactionConflictInput, CreateTransactionInput,
     DerivedReputation, FileDisputeInput, FinalizeBilateralTransactionConflictInput,
-    ListingCatalogSnapshotV1, ListingOutput, ListingResolution, ListingResolutionState,
+    safe_ipfs_cid_path_segment, ListingCatalogSnapshotV1, ListingOutput, ListingResolution,
+    ListingResolutionState,
     ListingStatus, MarkShippedInput, TransactionConflictApprovalOutput, TransactionOutput,
     TransactionResolution, TransactionResolutionReason, TransactionResolutionState,
     TransactionSettlementResult, TransactionStatus,
@@ -362,6 +364,10 @@ fn ConnectionAvailability(connection: RwSignal<ConnectionState>) -> impl IntoVie
 
 #[component]
 fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl IntoView {
+    let search_text = RwSignal::new(String::new());
+    let category = RwSignal::new("all".to_string());
+    let sort = RwSignal::new("relevance".to_string());
+
     let coverage = format!(
         "{} locally observed links · {} unique listing roots · {} single heads · {} conflicts",
         snapshot.observed_link_count,
@@ -369,36 +375,28 @@ fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl Int
         snapshot.single_observed_head_count,
         snapshot.concurrent_head_listing_count,
     );
-    let entries = snapshot
-        .listings
-        .into_iter()
-        .map(|resolution| match resolution.state.clone() {
-            ListingResolutionState::SingleObservedHead => {
-                match resolution.sole_observed_head {
-                    Some(listing) if listing.listing.status == ListingStatus::Active => {
-                        view! {
-                            <ListingCard
-                                root_listing_hash=resolution.root_listing_hash
-                                listing
-                            />
-                        }.into_any()
-                    }
-                    Some(listing) => view! {
-                        <ListingUnavailableCard listing />
-                    }.into_any(),
-                    None => view! {
-                        <article class="availability unavailable" role="alert">
-                            <h3>"Invalid listing resolution"</h3>
-                            <p>"The supposedly single observed head was missing after validation."</p>
-                        </article>
-                    }.into_any(),
-                }
-            }
-            ListingResolutionState::ConcurrentHeads => {
-                view! { <ListingConflictCard resolution /> }.into_any()
-            }
-        })
-        .collect_view();
+
+    // Validate once and precompute normalized text when this snapshot changes.
+    // Keystroke/category/sort updates reuse the immutable local index.
+    let browse_index = ListingBrowseIndex::from_snapshot(&snapshot).map_err(|error| error.to_string());
+
+    let current_results = move || {
+        let category_filter = listing_category_filter(&category.get());
+        let sort_order = match sort.get().as_str() {
+            "recent" => ListingBrowseSort::RecentlyUpdated,
+            "title" => ListingBrowseSort::TitleAscending,
+            _ => ListingBrowseSort::Relevance,
+        };
+        let query = ListingBrowseQuery {
+            text: search_text.get(),
+            category: category_filter,
+            sort: sort_order,
+        };
+        match &browse_index {
+            Ok(index) => Ok(index.query(&query)),
+            Err(message) => Err(message.clone()),
+        }
+    };
 
     view! {
         <section aria-labelledby="listings-heading">
@@ -420,10 +418,129 @@ fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl Int
                 "Coverage is limited to links and update histories observed by this conductor. "
                 "A single observed head is not a global-currentness or inventory-reservation guarantee."
             </p>
-            <div class="listing-grid">
-                {entries}
+            <div class="discovery-controls" aria-label="Local listing discovery controls">
+                <label>
+                    <span>"Search local listing text"</span>
+                    <input
+                        type="search"
+                        autocomplete="off"
+                        placeholder="Search titles, descriptions or categories…"
+                        prop:value=move || search_text.get()
+                        on:input=move |ev| search_text.set(event_target_value(&ev))
+                    />
+                </label>
+                <label>
+                    <span>"Category"</span>
+                    <select
+                        aria-label="Filter listings by category"
+                        prop:value=move || category.get()
+                        on:change=move |ev| category.set(event_target_value(&ev))
+                    >
+                        <option value="all">"All categories"</option>
+                        <option value="electronics">"Electronics"</option>
+                        <option value="fashion">"Fashion"</option>
+                        <option value="home-garden">"Home & Garden"</option>
+                        <option value="sports-outdoors">"Sports & Outdoors"</option>
+                        <option value="books-media">"Books & Media"</option>
+                        <option value="toys-games">"Toys & Games"</option>
+                        <option value="health-beauty">"Health & Beauty"</option>
+                        <option value="automotive">"Automotive"</option>
+                        <option value="art-collectibles">"Art & Collectibles"</option>
+                        <option value="other">"Other"</option>
+                    </select>
+                </label>
+                <label>
+                    <span>"Order"</span>
+                    <select
+                        aria-label="Sort local listing results"
+                        prop:value=move || sort.get()
+                        on:change=move |ev| sort.set(event_target_value(&ev))
+                    >
+                        <option value="relevance">"Best local text match (BM25)"</option>
+                        <option value="recent">"Recently updated (local)"</option>
+                        <option value="title">"Title A–Z"</option>
+                    </select>
+                </label>
             </div>
+            <p class="discovery-scope-note">
+                "Search uses a local BM25 lexical baseline with a 2× title-field weight; all query terms must match. "
+                "No stemming, remote model or Search-zome call is made. Price sorting is withheld until the listing contract supplies an explicit currency."
+            </p>
+            {move || match current_results() {
+                Ok(result) => render_listing_browse_result(result).into_any(),
+                Err(error) => view! {
+                    <section class="availability unavailable" role="alert">
+                        <h3>"Local discovery could not validate the snapshot"</h3>
+                        <p>{error.to_string()}</p>
+                    </section>
+                }.into_any(),
+            }}
         </section>
+    }
+}
+
+fn listing_category_filter(value: &str) -> Option<marketplace_domain::ListingCategory> {
+    use marketplace_domain::ListingCategory;
+    match value {
+        "electronics" => Some(ListingCategory::Electronics),
+        "fashion" => Some(ListingCategory::Fashion),
+        "home-garden" => Some(ListingCategory::HomeGarden),
+        "sports-outdoors" => Some(ListingCategory::SportsOutdoors),
+        "books-media" => Some(ListingCategory::BooksMedia),
+        "toys-games" => Some(ListingCategory::ToysGames),
+        "health-beauty" => Some(ListingCategory::HealthBeauty),
+        "automotive" => Some(ListingCategory::Automotive),
+        "art-collectibles" => Some(ListingCategory::ArtCollectibles),
+        "other" => Some(ListingCategory::Other),
+        _ => None,
+    }
+}
+
+fn render_listing_browse_result(result: ListingBrowseResult) -> impl IntoView {
+    let active_count = result.active.len();
+    let inactive_count = result.inactive.len();
+    let conflict_count = result.conflicts.len();
+
+    let active = result.active.into_iter().map(|item| {
+        view! {
+            <ListingCard root_listing_hash=item.root_listing_hash listing=item.listing />
+        }
+        .into_any()
+    });
+    let inactive = result.inactive.into_iter().map(|item| {
+        view! { <ListingUnavailableCard listing=item.listing /> }.into_any()
+    });
+    let conflicts = result.conflicts.into_iter().map(|group| {
+        view! {
+            <ListingConflictCard
+                root_listing_hash=group.root_listing_hash
+                heads=group.heads
+                revision_count=group.revision_count
+            />
+        }
+        .into_any()
+    });
+
+    let entries = active.chain(inactive).chain(conflicts).collect_view();
+
+    view! {
+        <>
+            <div class="browse-result-counts" aria-live="polite">
+                <span>{format!("{active_count} active local candidate(s)")}</span>
+                <span>{format!("{inactive_count} inactive record(s)")}</span>
+                <span>{format!("{conflict_count} unresolved conflict group(s)")}</span>
+            </div>
+            {if active_count + inactive_count + conflict_count == 0 {
+                view! {
+                    <section class="availability compact">
+                        <h3>"No matching local records"</h3>
+                        <p>"This is an empty result in the observed local snapshot, not proof that the wider Marketplace has no matching listings."</p>
+                    </section>
+                }.into_any()
+            } else {
+                view! { <div class="listing-grid">{entries}</div> }.into_any()
+            }}
+        </>
     }
 }
 
@@ -431,6 +548,16 @@ fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl Int
 fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl IntoView {
     let href = format!("/listing/{}", root_listing_hash);
     let title = listing.listing.title.clone();
+    let safe_photo_cids = listing
+        .listing
+        .photos_ipfs_cids
+        .iter()
+        .filter_map(|value| safe_ipfs_cid_path_segment(value).map(str::to_owned))
+        .collect::<Vec<_>>();
+    let photo_count = listing.listing.photos_ipfs_cids.len();
+    let valid_photo_count = safe_photo_cids.len();
+    let first_cid = safe_photo_cids.first().cloned();
+
     let description = listing.listing.description.clone();
     let price = listing.listing.formatted_price();
     let category = listing.listing.category.label();
@@ -443,9 +570,28 @@ fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl In
     let seller = listing.seller_agent_id.to_string();
     let quantity = listing.listing.quantity_available;
 
+    let media_panel = match first_cid {
+        Some(cid) => view! {
+            <div class="listing-image-placeholder" role="group" aria-label="Content-addressed listing media">
+                <span>"CONTENT-ADDRESSED MEDIA"</span>
+                <code>{cid}</code>
+                <small>"CID reference present. Verified browser image retrieval is not connected in this build."</small>
+                <small>{format!("{valid_photo_count} valid CID reference(s) · {photo_count} raw reference(s)")}</small>
+            </div>
+        }.into_any(),
+        None => view! {
+            <div class="listing-image-placeholder" role="img" aria-label="No usable listing image reference">
+                <span>"NO USABLE IMAGE REFERENCE"</span>
+                <small>{format!("{photo_count} raw photo reference(s); none passed the path-syntax guard")}</small>
+            </div>
+        }.into_any(),
+    };
+
     view! {
         <article class="listing-card">
-            <div class="listing-image" aria-hidden="true">"PROVENANCE / IMAGE PENDING"</div>
+            <div class="listing-image">
+                {media_panel}
+            </div>
             <div class="listing-body">
                 <div class="listing-meta">
                     <span>{category}</span>
@@ -458,10 +604,15 @@ fn ListingCard(root_listing_hash: ActionHash, listing: ListingOutput) -> impl In
                     {format!("Seller-reported quantity: {quantity} · seller: {seller}")}
                 </p>
                 <strong class="price">{price}</strong>
+                <p class="price-context">"Legacy Listing display uses a dollar symbol; the wire record has no ISO currency code. Do not compare across currency contexts."</p>
+                <p class="listing-photo-note">
+                    "Content addresses are shown as references only. Retrieval must verify bytes against the CID."
+                </p>
             </div>
         </article>
     }
 }
+
 
 #[component]
 fn ListingUnavailableCard(listing: ListingOutput) -> impl IntoView {
@@ -480,10 +631,14 @@ fn ListingUnavailableCard(listing: ListingOutput) -> impl IntoView {
 }
 
 #[component]
-fn ListingConflictCard(resolution: ListingResolution) -> impl IntoView {
-    let root = resolution.root_listing_hash.to_string();
-    let count = resolution.heads.len();
-    let heads = resolution.heads.into_iter().map(|head| {
+fn ListingConflictCard(
+    root_listing_hash: ActionHash,
+    heads: Vec<ListingOutput>,
+    revision_count: u32,
+) -> impl IntoView {
+    let root = root_listing_hash.to_string();
+    let count = heads.len();
+    let head_cards = heads.into_iter().map(|head| {
         let title = head.listing.title.clone();
         let price = head.listing.formatted_price();
         let quantity = head.listing.quantity_available;
@@ -504,10 +659,10 @@ fn ListingConflictCard(resolution: ListingResolution) -> impl IntoView {
             <p class="eyebrow conflict-copy">"CONCURRENT LISTING REVISIONS"</p>
             <h3>"Seller resolution required"</h3>
             <p>
-                {format!("{count} locally observed heads exist for this listing. No head is selected, ranked as current, or made purchasable.")}
+                {format!("{count} locally observed heads across {revision_count} known revisions. No head is selected, ranked as current, or made purchasable.")}
             </p>
             <p class="muted">{format!("Stable listing root: {root}")}</p>
-            <div class="conflict-heads">{heads}</div>
+            <div class="conflict-heads">{head_cards}</div>
         </article>
     }
 }
@@ -567,7 +722,11 @@ fn ListingRoute() -> impl IntoView {
                     }.into_any(),
                 },
                 ListingResolutionState::ConcurrentHeads => view! {
-                    <ListingConflictCard resolution />
+                    <ListingConflictCard
+                        root_listing_hash=resolution.root_listing_hash.clone()
+                        heads=resolution.heads.clone()
+                        revision_count=resolution.revision_count
+                    />
                 }.into_any(),
             },
             Some(Ok(None)) => view! {
@@ -606,6 +765,30 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
     let formatted_price = listing.listing.formatted_price();
     let seller_label = seller.to_string();
     let hash_label = listing_hash.to_string();
+    let safe_photo_cids = listing
+        .listing
+        .photos_ipfs_cids
+        .iter()
+        .filter_map(|value| safe_ipfs_cid_path_segment(value).map(str::to_owned))
+        .collect::<Vec<_>>();
+    let raw_photo_count = listing.listing.photos_ipfs_cids.len();
+    let valid_photo_count = safe_photo_cids.len();
+    let media_content = if safe_photo_cids.is_empty() {
+        view! {
+            <p class="media-status">"No usable photo CID is present in the Listing record."</p>
+        }.into_any()
+    } else {
+        let cid_rows = safe_photo_cids.iter().cloned().map(|cid| view! {
+            <li><code>{cid}</code></li>
+        }).collect_view();
+        view! {
+            <>
+                <p class="media-status">"Content identifiers are present; verified image rendering is not connected in this build."</p>
+                <ul class="media-cid-list">{cid_rows}</ul>
+            </>
+        }.into_any()
+    };
+
     let can_purchase_listing = status == ListingStatus::Active && available > 0;
 
     let seller_for_submit = seller.clone();
@@ -644,12 +827,18 @@ fn ListingDetail(listing: ListingOutput) -> impl IntoView {
 
     view! {
         <section class="detail-grid">
-            <div class="detail-visual">"EVIDENCE IMAGE / IPFS RENDERER PENDING"</div>
+            <section class="detail-visual detail-media-panel" aria-label="Content-addressed listing media">
+                <p class="eyebrow">"MEDIA REFERENCES"</p>
+                {media_content}
+                <p class="media-status">{format!("{raw_photo_count} raw reference(s) · {valid_photo_count} passed path-syntax checks")}</p>
+                <p class="media-status">"A CID identifies expected content; production browser rendering must verify retrieved bytes against that CID."</p>
+            </section>
             <article class="detail-copy">
                 <p class="eyebrow">{category}</p>
                 <h1>{title}</h1>
                 <p class="detail-description">{description}</p>
                 <strong class="price detail-price">{formatted_price}</strong>
+                <p class="price-context">"Legacy Listing formatting uses a dollar symbol, but the Listing wire record does not carry an ISO currency code. Treat this as the source-formatted amount, not a cross-marketplace currency-normalized price."</p>
                 <dl class="facts">
                     <div><dt>"Listing"</dt><dd>{hash_label}</dd></div>
                     <div><dt>"Seller"</dt><dd>{seller_label}</dd></div>
@@ -1691,3 +1880,5 @@ fn NotFound() -> impl IntoView {
         </section>
     }
 }
+
+

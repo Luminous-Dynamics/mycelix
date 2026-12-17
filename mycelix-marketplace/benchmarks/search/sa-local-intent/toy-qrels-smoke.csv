@@ -1,0 +1,6 @@
+query_id,doc_id,usefulness_grade,relation,hard_constraint_status,assessor_id,evidence_refs,reason
+sa-001,desk-exact,3,exact,pass,fixture,fixture:fit,synthetic smoke only
+sa-001,maker,2,capability_path,unknown,fixture,fixture:capacity,synthetic smoke only
+sa-001,wrong-desk,0,unrelated,fail,fixture,fixture:width,synthetic smoke only
+sa-002,repair-shop,3,repair_path,pass,fixture,fixture:repair,synthetic smoke only
+sa-002,new-lamp,1,substitute,not_applicable,fixture,fixture:replacement,synthetic smoke only

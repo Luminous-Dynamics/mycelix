@@ -1,0 +1,6 @@
+system,query_id,doc_id,rank,relation,claimed_lane,hard_status,config_hash,snapshot_hash
+bm25,sa-001,desk-exact,1,exact,eligible,pass,smoke,smoke
+bm25,sa-001,maker,2,capability_path,eligible,unknown,smoke,smoke
+bm25,sa-001,unjudged-provider,3,service_path,eligible,unassessed,smoke,smoke
+bm25,sa-002,repair-shop,1,repair_path,eligible,pass,smoke,smoke
+bm25,sa-002,new-lamp,2,substitute,adjacent,not_applicable,smoke,smoke

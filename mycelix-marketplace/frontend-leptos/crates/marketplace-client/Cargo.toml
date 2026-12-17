@@ -25,3 +25,9 @@ wasm-bindgen-futures = { workspace = true, optional = true }
 name = "furnishing_revision_projection"
 path = "benches/furnishing_revision_projection.rs"
 harness = false
+
+
+[[bench]]
+name = "listing_browse_query"
+path = "benches/listing_browse_query.rs"
+harness = false
