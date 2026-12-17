@@ -57,7 +57,7 @@ def _binding_valid(value: Any, label: str) -> str | None:
 def _result_class(value: Any) -> tuple[str, int | None]:
     if value is None or value == "NO_RESPONSE":
         return "UNKNOWN_NO_RESPONSE", None
-    if value == "UNREADABLE_OR_LOST":
+    if value in {"UNREADABLE_OR_LOST", 998}:
         return "UNKNOWN_UNREADABLE_OR_LOST", None
     if type(value) is not int or value < 0 or value > 101:
         raise ValueError("E. coli result must be integer 0..101 or UNREADABLE_OR_LOST")
@@ -72,8 +72,9 @@ def _point_summary(
     expected_pairs: list[dict[str, Any]],
     point_results: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
-    denominator = sum(row["final_population_weight"] for row in expected_pairs)
-    no_detect = detected = unknown = topcoded = exact_count_weight = exact_count_sum = 0.0
+    denominator = math.fsum(row["final_population_weight"] for row in expected_pairs)
+    no_detect = detected = unknown = topcoded = exact_count_weight = 0.0
+    exact_count_weighted_values: list[tuple[int, float]] = []
     missing = unreadable = timing_bad = qc_bad = expired = 0
     for pair in expected_pairs:
         pair_id = pair["sample_pair_id"]
@@ -92,7 +93,7 @@ def _point_summary(
                 topcoded += weight
             if row["exact_count"] is not None:
                 exact_count_weight += weight
-                exact_count_sum += row["exact_count"] * weight
+                exact_count_weighted_values.append((row["exact_count"], weight))
         else:
             unknown += weight
             if cls == "UNKNOWN_UNREADABLE_OR_LOST":
@@ -104,6 +105,15 @@ def _point_summary(
             if row.get("kit_expired"):
                 expired += 1
     known = no_detect + detected
+    if exact_count_weighted_values:
+        scale = max(weight for _, weight in exact_count_weighted_values)
+        scaled_weights = [weight / scale for _, weight in exact_count_weighted_values]
+        weighted_mean_exact = (
+            sum(count * scaled for (count, _), scaled in zip(exact_count_weighted_values, scaled_weights))
+            / sum(scaled_weights)
+        )
+    else:
+        weighted_mean_exact = None
     return {
         "expected_sample_pair_count": len(expected_pairs),
         "expected_population_weight_denominator": denominator,
@@ -117,9 +127,7 @@ def _point_summary(
         "ecoli_detected_upper_share": (detected + unknown) / denominator if denominator else None,
         "topcoded_at_least_101_weight": topcoded,
         "exact_count_weight": exact_count_weight,
-        "weighted_mean_among_exact_counts_only": (
-            exact_count_sum / exact_count_weight if exact_count_weight else None
-        ),
+        "weighted_mean_among_exact_counts_only": weighted_mean_exact,
         "missing_test_pair_count": missing,
         "unreadable_or_lost_pair_count": unreadable,
         "timing_nonconforming_pair_count": timing_bad,
@@ -249,6 +257,14 @@ def evaluate_jmp_household_water_quality(
 
     if result["input_errors"] or result["invalid_record_refs"] or cutoff is None:
         result["status"] = "BLOCKED"
+        return result
+    try:
+        total_frame_weight = math.fsum(row["final_population_weight"] for row in pair_by_id.values())
+    except OverflowError:
+        total_frame_weight = math.inf
+    if not math.isfinite(total_frame_weight) or total_frame_weight <= 0.0:
+        result["status"] = "BLOCKED"
+        result["input_errors"].append("selected-sample population-weight denominator is non-finite")
         return result
 
     records_by_point: dict[str, dict[str, dict[str, Any]]] = {
@@ -414,16 +430,25 @@ def evaluate_jmp_household_water_quality(
         if row.get("household_id") != pair_by_id[pair_id]["household_id"]:
             result["invalid_record_refs"].append(f"{ref}:context_household_mismatch")
             continue
+        try:
+            context_interviewed_at = _parse_aware(row.get("interviewed_at"))
+        except Exception:
+            result["invalid_record_refs"].append(f"{ref}:invalid_context_interviewed_at")
+            continue
+        if context_interviewed_at > cutoff:
+            continue
         treatment = row.get("xw13_household_treatment", "NO_RESPONSE")
-        if treatment not in QUALITY_CONTEXT_TREATMENT:
+        if treatment not in QUALITY_CONTEXT_TREATMENT | {"NOT_ASKED", "NOT_APPLICABLE"}:
             result["invalid_record_refs"].append(f"{ref}:invalid_xw13_treatment")
             continue
         methods = row.get("xw14_treatment_methods", "NO_RESPONSE")
         if treatment == "YES":
-            if not isinstance(methods, list) or any(m not in XW14_METHODS for m in methods) or len(methods) != len(set(methods)):
+            if methods == "DONT_KNOW":
+                pass
+            elif not isinstance(methods, list) or any(m not in XW14_METHODS for m in methods) or len(methods) != len(set(methods)):
                 result["invalid_record_refs"].append(f"{ref}:invalid_xw14_treatment_method_list")
                 continue
-        elif methods not in {"NOT_ASKED", "NOT_APPLICABLE", "NO_RESPONSE", "DONT_KNOW"}:
+        elif methods not in {"NOT_ASKED", "NOT_APPLICABLE", "NO_RESPONSE"}:
             result["invalid_record_refs"].append(f"{ref}:xw14_inapplicable_without_xw13_yes")
             continue
         acceptability = row.get("xw15_acceptability", "NO_RESPONSE")
@@ -455,12 +480,18 @@ def evaluate_jmp_household_water_quality(
         if isinstance(methods, list):
             for method in methods:
                 xw14_selection_weights[method] = xw14_selection_weights.get(method, 0.0) + weight
+        elif methods == "DONT_KNOW":
+            xw14_selection_weights["DONT_KNOW"] = xw14_selection_weights.get("DONT_KNOW", 0.0) + weight
     result["quality_context_summaries"] = {
         field: dict(sorted(values.items())) for field, values in context_fields.items()
     }
     result["quality_context_summaries"]["xw14_treatment_method_selection_weights"] = dict(sorted(xw14_selection_weights.items()))
-    result["quality_context_summaries"]["xw14_no_response_or_not_applicable_weight"] = sum(
-        context_weights[pair_id] for pair_id in context_weights if pair_id not in context_by_pair
+    result["quality_context_summaries"]["xw14_unknown_or_not_applicable_weight"] = math.fsum(
+        context_weights[pair_id] for pair_id in context_weights
+        if pair_id not in context_by_pair
+        or context_by_pair[pair_id]["xw14_treatment_methods"] in {
+            "NO_RESPONSE", "NOT_ASKED", "NOT_APPLICABLE", "DONT_KNOW"
+        }
     )
 
     if not roster_complete:
