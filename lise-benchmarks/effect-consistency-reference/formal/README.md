@@ -52,7 +52,7 @@ The finite model uses:
 - one serialized authority / handoff coordinator;
 - actors `agent-a` and `agent-b`;
 - generations 1 through 3;
-- operation IDs `op-a` and `op-b`;
+- operation ID `op-a`;
 - fingerprints `fp-a` and `fp-b`;
 - at most one unresolved generation handoff;
 - at most two modeled effects per operation, sufficient to expose a duplicate after idempotency rollback.
