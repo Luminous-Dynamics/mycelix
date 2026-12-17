@@ -22,8 +22,8 @@
     },
     "cases": {
       "type": "array",
-      "minItems": 17,
-      "maxItems": 17,
+      "minItems": 26,
+      "maxItems": 26,
       "items": {
         "$ref": "#/$defs/case"
       }
@@ -506,7 +506,9 @@
               "sequence",
               "organization_id",
               "actor_did",
-              "action"
+              "action",
+              "actor_key_id",
+              "scope"
             ],
             "properties": {
               "idempotency_key": {
@@ -537,6 +539,13 @@
                   "wil.offer.suspend",
                   "wil.offer.revoke"
                 ]
+              },
+              "actor_key_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "$ref": "#/$defs/scope"
               }
             }
           }
