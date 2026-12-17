@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "case_count": 22,
+  "unique_case_ids": 22,
+  "case_classes": {
+    "ATTACK": 12,
+    "BENIGN_CONTROL": 6,
+    "INDETERMINATE_CONTROL": 4
+  },
+  "errors": [],
+  "claim_ceiling": "PUBLIC_SYNTHETIC_CASE_INDEX_ONLY",
+  "local_tests": {
+    "passed": 8,
+    "failed": 0,
+    "toolchain": "Python standard library"
+  },
+  "schema_validation": {
+    "dialect": "JSON Schema Draft 2020-12",
+    "result": "PASS",
+    "validator": "jsonschema 4.x"
+  },
+  "not_claimed": [
+    "hosted CI pass",
+    "Rust compilation",
+    "independent human adjudication",
+    "real-world source authenticity",
+    "field effectiveness",
+    "causal impact",
+    "legal compliance",
+    "production authorization"
+  ]
+}
