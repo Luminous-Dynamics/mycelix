@@ -79,6 +79,17 @@ pub trait OriginVerifier {
         assertion: &OriginAssertion,
         claim_digest: &str,
     ) -> OriginVerification;
+
+    /// Authenticate an asserted upper bound against the same claim, coverage
+    /// declaration, and exact bound value. A non-empty reference alone is not
+    /// proof; only `Verified` bounds may constrain an `Insufficient` decision.
+    fn verify_upper_bound(
+        &self,
+        claim_digest: &str,
+        maximum_possible_independent_origins: usize,
+        evidence_ref: &str,
+        lineage_coverage: LineageCoverage,
+    ) -> UpperBoundVerification;
 }
 
 /// Input to an evidence-independence assessment.
@@ -101,6 +112,23 @@ pub struct EvidenceIndependenceInput {
     pub minimum_independent_origins: usize,
 }
 
+/// Whether a submitted upper-bound proof was independently authenticated.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum UpperBoundVerification {
+    Verified,
+    Unverified,
+    Invalid,
+}
+
+/// Status of the optional upper-bound proof in an assessment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum UpperBoundStatus {
+    NotProvided,
+    Verified,
+    Unverified,
+    Invalid,
+}
+
 /// Three-way result that preserves uncertainty.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum IndependenceDecision {
@@ -120,7 +148,9 @@ pub struct IndependenceAssessment {
     /// Number of distinct canonical origins positively verified.
     pub verified_independent_origins_lower_bound: usize,
     /// None means no defensible finite upper bound is currently available.
+    /// A caller-supplied bound is exposed here only after verifier approval.
     pub possible_independent_origins_upper_bound: Option<usize>,
+    pub upper_bound_status: UpperBoundStatus,
     pub lineage_coverage: LineageCoverage,
     pub canonical_origin_ids: Vec<String>,
     pub unverified_assertion_count: usize,
@@ -204,6 +234,24 @@ pub fn assess_independence<V: OriginVerifier>(
         (None, _) => {}
     }
 
+    let (upper_bound, upper_bound_status) = match (
+        input.maximum_possible_independent_origins,
+        input.upper_bound_evidence_ref.as_deref(),
+    ) {
+        (Some(candidate), Some(reference)) => match verifier.verify_upper_bound(
+            &input.claim_digest,
+            candidate,
+            reference,
+            input.lineage_coverage,
+        ) {
+            UpperBoundVerification::Verified => (Some(candidate), UpperBoundStatus::Verified),
+            UpperBoundVerification::Unverified => (None, UpperBoundStatus::Unverified),
+            UpperBoundVerification::Invalid => (None, UpperBoundStatus::Invalid),
+        },
+        (None, None) => (None, UpperBoundStatus::NotProvided),
+        _ => unreachable!("upper-bound shape validated above"),
+    };
+
     let mut seen_assertions: BTreeMap<&str, &OriginAssertion> = BTreeMap::new();
     let mut canonical_origins = BTreeSet::new();
     let mut unverified_assertion_count = 0usize;
@@ -258,7 +306,6 @@ pub fn assess_independence<V: OriginVerifier>(
     }
 
     let lower_bound = canonical_origins.len();
-    let upper_bound = input.maximum_possible_independent_origins;
 
     if let Some(upper) = upper_bound {
         if upper < lower_bound {
@@ -282,6 +329,7 @@ pub fn assess_independence<V: OriginVerifier>(
         minimum_independent_origins: input.minimum_independent_origins,
         verified_independent_origins_lower_bound: lower_bound,
         possible_independent_origins_upper_bound: upper_bound,
+        upper_bound_status,
         lineage_coverage: input.lineage_coverage,
         canonical_origin_ids: canonical_origins.into_iter().collect(),
         unverified_assertion_count,
@@ -298,11 +346,17 @@ mod tests {
     #[derive(Default)]
     struct MockVerifier {
         results: BTreeMap<String, OriginVerification>,
+        upper_bounds: BTreeMap<String, UpperBoundVerification>,
     }
 
     impl MockVerifier {
         fn with(mut self, assertion_id: &str, result: OriginVerification) -> Self {
             self.results.insert(assertion_id.to_string(), result);
+            self
+        }
+
+        fn with_upper_bound(mut self, evidence_ref: &str, result: UpperBoundVerification) -> Self {
+            self.upper_bounds.insert(evidence_ref.to_string(), result);
             self
         }
     }
@@ -317,6 +371,19 @@ mod tests {
                 .get(&assertion.assertion_id)
                 .cloned()
                 .unwrap_or(OriginVerification::Unverified)
+        }
+
+        fn verify_upper_bound(
+            &self,
+            _claim_digest: &str,
+            _maximum_possible_independent_origins: usize,
+            evidence_ref: &str,
+            _lineage_coverage: LineageCoverage,
+        ) -> UpperBoundVerification {
+            self.upper_bounds
+                .get(evidence_ref)
+                .copied()
+                .unwrap_or(UpperBoundVerification::Unverified)
         }
     }
 
@@ -358,8 +425,18 @@ mod tests {
             _assertion: &OriginAssertion,
             claim_digest: &str,
         ) -> OriginVerification {
-            assert_eq!(claim_digest, self.expected_claim_digest);
+            assert_eq!(claim_digest, self.expected_claim_digest.as_str());
             verified(&self.canonical_origin_id)
+        }
+
+        fn verify_upper_bound(
+            &self,
+            _claim_digest: &str,
+            _maximum_possible_independent_origins: usize,
+            _evidence_ref: &str,
+            _lineage_coverage: LineageCoverage,
+        ) -> UpperBoundVerification {
+            UpperBoundVerification::Unverified
         }
     }
 
@@ -399,7 +476,8 @@ mod tests {
         let data = input(vec![assertion("a", "a"), assertion("b", "b")], 2);
         let verifier = MockVerifier::default()
             .with("a", verified("root-a"))
-            .with("b", verified("root-b"));
+            .with("b", verified("root-b"))
+            .with_upper_bound("lineage-closure:complete", UpperBoundVerification::Verified);
         let result = assess_independence(&data, &verifier).unwrap();
         assert_eq!(result.decision, IndependenceDecision::Sufficient);
         assert_eq!(result.verified_independent_origins_lower_bound, 2);
@@ -441,9 +519,12 @@ mod tests {
         let mut data = input(vec![assertion("a", "a")], 2);
         data.maximum_possible_independent_origins = Some(1);
         data.upper_bound_evidence_ref = Some("inventory-proof:one-origin".into());
-        let verifier = MockVerifier::default().with("a", verified("root-a"));
+        let verifier = MockVerifier::default()
+            .with("a", verified("root-a"))
+            .with_upper_bound("inventory-proof:one-origin", UpperBoundVerification::Verified);
         let result = assess_independence(&data, &verifier).unwrap();
         assert_eq!(result.decision, IndependenceDecision::Insufficient);
+        assert_eq!(result.upper_bound_status, UpperBoundStatus::Verified);
         assert_eq!(result.possible_independent_origins_upper_bound, Some(1));
     }
 
@@ -484,6 +565,34 @@ mod tests {
         );
     }
 
+
+    #[test]
+    fn unverified_upper_bound_cannot_force_insufficiency() {
+        let mut data = input(vec![assertion("a", "a")], 2);
+        data.maximum_possible_independent_origins = Some(1);
+        data.upper_bound_evidence_ref = Some("untrusted-cap".into());
+        let verifier = MockVerifier::default()
+            .with("a", verified("root-a"))
+            .with_upper_bound("untrusted-cap", UpperBoundVerification::Unverified);
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.decision, IndependenceDecision::Indeterminate);
+        assert_eq!(result.possible_independent_origins_upper_bound, None);
+        assert_eq!(result.upper_bound_status, UpperBoundStatus::Unverified);
+    }
+
+    #[test]
+    fn invalid_upper_bound_cannot_force_insufficiency() {
+        let mut data = input(vec![assertion("a", "a")], 2);
+        data.maximum_possible_independent_origins = Some(1);
+        data.upper_bound_evidence_ref = Some("forged-cap".into());
+        let verifier = MockVerifier::default()
+            .with("a", verified("root-a"))
+            .with_upper_bound("forged-cap", UpperBoundVerification::Invalid);
+        let result = assess_independence(&data, &verifier).unwrap();
+        assert_eq!(result.decision, IndependenceDecision::Indeterminate);
+        assert_eq!(result.upper_bound_status, UpperBoundStatus::Invalid);
+    }
+
     #[test]
     fn inconsistent_upper_bound_is_rejected() {
         let mut data = input(vec![assertion("a", "a"), assertion("b", "b")], 2);
@@ -491,7 +600,8 @@ mod tests {
         data.upper_bound_evidence_ref = Some("inventory-proof:one".into());
         let verifier = MockVerifier::default()
             .with("a", verified("root-a"))
-            .with("b", verified("root-b"));
+            .with("b", verified("root-b"))
+            .with_upper_bound("inventory-proof:one", UpperBoundVerification::Verified);
         assert_eq!(
             assess_independence(&data, &verifier).unwrap_err(),
             IndependenceError::UpperBoundBelowLowerBound {
