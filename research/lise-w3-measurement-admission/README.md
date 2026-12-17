@@ -1,24 +1,30 @@
 # LISE S15 W3 Measurement Admission — Research Reference
 
-A fail-closed structural validator for candidate water-service measurement packages.
+A fail-closed structural validator for candidate water-service measurement packages, with exact binding to a frozen statutory-obligation registry.
 
 ## Claim ceiling
 
-The validator emits READY_FOR_OWNER_REVIEW, BLOCKED or INDETERMINATE. Every output hard-codes w3_admitted=false. It does not authenticate publishers, prove physical truth, authenticate calibration labs, establish source independence, decide legal authority, or verify service delivery. It checks structural completeness and metadata consistency only.
+The validator emits READY_FOR_OWNER_REVIEW, BLOCKED or INDETERMINATE. Every output hard-codes `w3_admitted=false`. It does not authenticate publishers, prove physical truth, authenticate calibration labs, establish source independence, decide legal applicability, or verify service delivery.
 
 ## Local run
 
-Install the optional schema validation dependency with python3 -m pip install -r requirements-dev.txt, then run ./run_all.sh.
+Install `jsonschema` using `python3 -m pip install -r requirements-dev.txt`, then run:
 
-The generated panel contains 27 synthetic cases and a public author-generated development oracle. The combined regression suite has 32 tests and includes exact-deadline censoring, post-deadline failure and non-finite calibration controls. The combined local regression suite now has 29 tests, including temporal-cutoff and full-interval coverage controls. Two positive controls mean only structurally complete for owner review. They are not W3 field-admitted observations.
+```bash
+./run_all.sh
+```
 
-## Scope
+The 27-case development panel is synthetic with a public author-generated oracle. The combined tests include exact-profile binding, digest tampering, unsupported evaluator dispositions, strict numeric values and as-of incident-state semantics.
 
-Checks raw-series, expected-coverage-manifest and calibration-certificate SHA-256 bytes; timezone/schedule/order; expected-vs-observed time/site/metric/unit coverage; missing/duplicate samples; calibration interval and uncertainty; instrument identity; and known/unknown dependency handling.
+## Obligation registry v0.3
 
-## Service-obligation metrics
+`obligations/sa_water_obligations_v0.3.json` contains 50 separate obligation records spanning Regulations 2–5, 16–17 and 27. The exact profile version and SHA-256 digest, stable obligation ID, metric code, unit and scope level are bound in each measurement package. Stale profile IDs, digest mutations, unknown obligations, mismatched metric/unit and invalid spatial aggregation are blocked.
 
-The obligations directory provides a 33-obligation machine-readable crosswalk to the 2025 South African compulsory water-service standards, with explicit populations, denominators, missing-data rules and claim ceilings. src/obligation_metrics.py implements selected denominator-explicit metrics for household-month volume, leak response burst isolation, plus the four clause 16(8) KPI target bands. It does not certify legal compliance or calculate pressure, availability, SANS 241 quality compliance or the clause 16(8) aggregate KPI bands.
+Only three metric codes currently have generic executable evaluators:
+- household-month delivered volume;
+- leak repair elapsed time;
+- burst isolation elapsed time.
 
-See the [CivBench Water Operations Benchmark](../../docs/research/CIVBENCH_WATER_OPERATIONAL_BENCHMARK_v0.1.md), the [service-obligation profiles v0.2](../../docs/research/SA_SERVICE_OBLIGATION_PROFILES_v0.2.md) and [denominator protocol](../../docs/research/IPB_S15_OBLIGATION_METRIC_DENOMINATORS_v0.1.md).
-\n\nThe original `sa_water_obligations_v0.1.json` is retained as a historical draft. The corrected clause mapping and expanded 33-record profile are in `obligations/sa_water_obligations_v0.2.json`.\n
+Every other obligation resolves to `UNSUPPORTED`, not a pass. The W3 validator always keeps admission false. The profile is a benchmark crosswalk, not a legal compliance certificate.
+
+See [v0.3 full obligation crosswalk](../../docs/SA_SERVICE_OBLIGATION_PROFILES_v0.3.md), [registry binding design](../../docs/OBLIGATION_REGISTRY_BINDING.md), [dataset crosswalk](../../docs/CIVBENCH_WATER_DATASET_CROSSWALK_v0.1.md) and [operational benchmark protocol](../../docs/OPERATIONAL_BENCHMARK_PROTOCOL.md).
