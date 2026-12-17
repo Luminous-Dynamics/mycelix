@@ -489,8 +489,17 @@ impl EvidenceIndependenceProfile {
             .map(|value| to_u32("possible_supporting_origins_upper_bound", value))
             .transpose()?;
 
-        if input.maximum_possible_supporting_origins != possible_supporting_origins_upper_bound.map(|v| v as usize) {
-            return Err(ProfileExportError::UpperBoundStatusMismatch);
+        match (
+            assessment.upper_bound_status,
+            input.maximum_possible_supporting_origins,
+            possible_supporting_origins_upper_bound,
+        ) {
+            (UpperBoundStatus::Verified, Some(input_upper), Some(profile_upper))
+                if input_upper == profile_upper as usize => {}
+            (UpperBoundStatus::NotProvided, None, None)
+            | (UpperBoundStatus::Unverified, Some(_), None)
+            | (UpperBoundStatus::Invalid, Some(_), None) => {}
+            _ => return Err(ProfileExportError::UpperBoundStatusMismatch),
         }
         match (assessment.upper_bound_status, possible_supporting_origins_upper_bound) {
             (UpperBoundStatus::Verified, Some(upper)) => {
@@ -741,6 +750,22 @@ mod tests {
             EvidenceIndependenceProfile::from_assessment(&data, &mismatched, None, None),
             Err(ProfileExportError::ThresholdMismatch { input: 1, assessment: 2 })
         );
+    }
+
+
+    #[test]
+    fn profile_export_keeps_unverified_upper_bound_non_operative() {
+        let mut data = input(vec![assertion("a", "a")], 2);
+        data.maximum_possible_supporting_origins = Some(1);
+        data.upper_bound_evidence_ref = Some("untrusted-cap".into());
+        let verifier = MockVerifier::default()
+            .with("a", verified("root-a"))
+            .with_upper_bound("untrusted-cap", UpperBoundVerification::Unverified);
+        let assessment = assess_independence(&data, &verifier).unwrap();
+        let profile = EvidenceIndependenceProfile::from_assessment(&data, &assessment, None, None).unwrap();
+        assert_eq!(profile.decision, IndependenceDecision::Indeterminate);
+        assert_eq!(profile.upper_bound_status, UpperBoundStatus::Unverified);
+        assert_eq!(profile.possible_supporting_origins_upper_bound, None);
     }
 
     #[test]
