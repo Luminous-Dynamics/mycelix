@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.org/schemas/agent-interop-tck-report-v0.1.json",
+  "title": "Non-authoritative Mycelix A2A projection TCK report",
+  "type": "object",
+  "required": [
+    "profile_id",
+    "a2a_release",
+    "a2a_protocol_version",
+    "status",
+    "identity_established",
+    "authentication_verified",
+    "authority_created",
+    "effects_enabled",
+    "results",
+    "identity_disposition",
+    "authentication_disposition",
+    "authority_disposition",
+    "effect_disposition"
+  ],
+  "properties": {
+    "profile_id": {"const": "org.mycelix.agent-interop.a2a-candidate-evidence.v0.1"},
+    "a2a_release": {"const": "v1.0.1"},
+    "a2a_protocol_version": {"const": "1.0"},
+    "identity_established": {"const": false},
+    "authentication_verified": {"const": false},
+    "authority_created": {"const": false},
+    "effects_enabled": {"const": false},
+    "status": {"enum": ["PASS", "FAIL"]},
+    "results": {"type": "array", "items": {"type": "object"}},
+    "identity_disposition": {"const": "NOT_ESTABLISHED"},
+    "authentication_disposition": {"const": "NOT_VERIFIED_BY_THIS_TCK"},
+    "authority_disposition": {"const": "NOT_CREATED"},
+    "effect_disposition": {"const": "NOT_ATTEMPTED"}
+  },
+  "additionalProperties": true
+}
