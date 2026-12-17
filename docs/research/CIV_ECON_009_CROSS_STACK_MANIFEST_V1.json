@@ -366,7 +366,14 @@
       "branch": "research/civdyn-causal-path-snapshot-integrity-2026-12-17",
       "base": "research/civdyn-causal-path-2026-11",
       "head_sha": "c5ed1ed6d5fe02ad9e7a55ad6e5870fca060e9f1",
-      "exact_head_workflows": []
+      "exact_head_workflows": [],
+      "workflow_observation": {
+        "run_id": 50022695379,
+        "event": "pull_request",
+        "status": "queued",
+        "conclusion": null,
+        "observed_at": "2026-12-17"
+      }
     }
   ],
   "state_ownership": [
