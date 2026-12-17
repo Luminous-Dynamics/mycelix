@@ -130,7 +130,7 @@ The structural checks include:
 - explicit known-shared and unknown dependency handling;
 - claim ceiling fixed to `STRUCTURAL_PACKAGE_COMPLETENESS_ONLY`.
 
-Current local validation covers 27 fully synthetic controls: 2 structurally ready for owner review, 21 blocked, and 4 indeterminate. All 27 output records retain `w3_admitted=false`. The combined W3-admission and obligation-metric suite now passes 29 focused tests; the four Draft 2020-12 schemas and the 14-obligation profile validate. The development oracle is public and author-generated, not blinded. These numbers prove deterministic local regression only—not owner approval, hidden-oracle correctness, field validity or an observed service outcome.
+Current local validation covers 27 fully synthetic controls: 2 structurally ready for owner review, 21 blocked, and 4 indeterminate. All 27 output records retain `w3_admitted=false`. The combined W3-admission and obligation-metric suite now passes 32 focused tests; the four Draft 2020-12 schemas and the 14-obligation profile validate. The development oracle is public and author-generated, not blinded. These numbers prove deterministic local regression only—not owner approval, hidden-oracle correctness, field validity or an observed service outcome.
 
 ## 5. Benchmark programme and proposed ambition
 
@@ -206,7 +206,7 @@ The helper does **not** compute the 358-day availability requirement, reconstruc
 
 The companion [CivBench Water Operations Benchmark v0.1](CIVBENCH_WATER_OPERATIONAL_BENCHMARK_v0.1.md) defines held-out topology/time evaluation, multi-modal sensing, sensor-placement co-optimization, operational economics, localization and service-level outcome metrics. It is a proposed protocol, not a measured performance result.
 
-The local evaluator was also hardened to require expected-sample manifests to span the entire declared interval and calibration units to match measurement units. Incident-response metrics now censor future completion events at the evaluation cutoff, preventing future information from leaking into historical compliance scores. New regression tests cover both controls.
+The local evaluator was also hardened to require expected-sample manifests to span the entire declared interval, calibration units to match measurement units, and expanded uncertainty/coverage factors to be finite and positive. Incident-response metrics censor future completion events at the evaluation cutoff, preventing future information from leaking into historical compliance scores. An unresolved incident at exactly the response deadline remains pending; it becomes a known miss only strictly after the deadline. Regression tests cover these boundaries.
 
 ## References
 
