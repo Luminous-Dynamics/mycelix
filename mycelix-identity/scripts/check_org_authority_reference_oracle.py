@@ -125,14 +125,14 @@ def decision(case: dict[str, Any]) -> str:
     instant = case["as_of"]
 
     # A previously accepted operation is checked before current authority.
-    prior = next(
-        (
-            item
-            for item in replay["prior_receipts"]
-            if item["idempotency_key"] == request["idempotency_key"]
-        ),
-        None,
-    )
+    matching_receipts = [
+        item
+        for item in replay["prior_receipts"]
+        if item["idempotency_key"] == request["idempotency_key"]
+    ]
+    if len(matching_receipts) > 1:
+        return "replay_conflict"
+    prior = matching_receipts[0] if matching_receipts else None
     if prior is not None:
         same_operation = (
             prior["sequence"] <= replay["last_accepted_sequence"]
@@ -342,8 +342,8 @@ def require(name: str, actual: str, expected: str) -> None:
 
 
 def run_oracle(cases: list[dict[str, Any]]) -> int:
-    if len(cases) != 28:
-        raise AssertionError(f"expected 28 frozen cases, got {len(cases)}")
+    if len(cases) != 29:
+        raise AssertionError(f"expected 29 frozen cases, got {len(cases)})
     seen: set[str] = set()
     for item in cases:
         case_id = item["case_id"]
@@ -394,6 +394,12 @@ def run_oracle(cases: list[dict[str, Any]]) -> int:
     mutated["replay"]["prior_receipts"][0]["actor_key_id"] = "did:key:rotated"
     require("replay key mismatch", decision(mutated), "replay_conflict")
 
+    mutated = deepcopy(by_id["OA-10"])
+    conflicting_receipt = deepcopy(mutated["replay"]["prior_receipts"][0])
+    conflicting_receipt["scope"]["site_id"] = "site-conflicting-receipt"
+    mutated["replay"]["prior_receipts"].append(conflicting_receipt)
+    require("duplicate idempotency receipt", decision(mutated), "replay_conflict")
+
     # The corpus includes a legitimate positive control; an all-deny
     # implementation cannot qualify by rejecting every operation.
     require("legitimate positive control", decision(by_id["OA-01"]), "authorized")
@@ -402,7 +408,7 @@ def run_oracle(cases: list[dict[str, Any]]) -> int:
         "PASS: independent Python authority oracle "
         f"{len(cases)}/{len(cases)} frozen dispositions"
     )
-    print("PASS: 10 authority/replay metamorphic controls")
+    print("PASS: 11 authority/replay metamorphic controls")
     print("PASS: legitimate positive control prevents all-deny qualification")
     return 0
 
