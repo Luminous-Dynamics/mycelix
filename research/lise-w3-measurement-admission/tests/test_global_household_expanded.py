@@ -295,5 +295,36 @@ class GlobalHouseholdExpandedWaterTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
 
 
+    def test_xw9_dont_know_tank_presence_is_not_not_asked(self):
+        result = evaluate(rows=[
+            response("h1", tank="DONT_KNOW", capacity=None, fills=None, storage=None)
+        ])
+        self.assertEqual(result["xw9"]["dont_know_tank_presence_weight"], 1.0)
+        self.assertEqual(result["xw9"]["not_asked_tank_presence_weight"], 0.0)
+        self.assertEqual(result["xw9"]["no_response_tank_presence_weight"], 0.0)
+
+    def test_xw9_not_asked_tank_presence_is_not_dont_know(self):
+        result = evaluate(rows=[
+            response("h1", tank="NOT_ASKED", capacity=None, fills=None, storage=None)
+        ])
+        self.assertEqual(result["xw9"]["not_asked_tank_presence_weight"], 1.0)
+        self.assertEqual(result["xw9"]["dont_know_tank_presence_weight"], 0.0)
+
+    def test_xw9_no_response_tank_presence_is_not_dont_know(self):
+        result = evaluate(rows=[
+            response("h1", tank=None, capacity=None, fills=None, storage=None)
+        ])
+        self.assertEqual(result["xw9"]["no_response_tank_presence_weight"], 1.0)
+        self.assertEqual(result["xw9"]["dont_know_tank_presence_weight"], 0.0)
+
+    def test_xw9_module_not_applicable_accepts_explicit_na_sentinels(self):
+        frame = [household("h1", xw9="NOT_APPLICABLE")]
+        result = evaluate(frame, [response(
+            "h1", tank="NOT_APPLICABLE", capacity="NOT_APPLICABLE",
+            fills="NOT_APPLICABLE", storage="NOT_APPLICABLE"
+        )])
+        self.assertEqual(result["status"], "MEASURED_WITH_QUESTION_LEVEL_MISSINGNESS")
+        self.assertEqual(result["xw9"]["module_not_applicable_weight"], 1.0)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
