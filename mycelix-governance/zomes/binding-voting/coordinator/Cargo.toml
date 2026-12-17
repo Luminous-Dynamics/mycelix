@@ -14,6 +14,7 @@ serde = { workspace = true }
 holochain_serialized_bytes = { workspace = true }
 binding_voting_integrity = { path = "../integrity" }
 mycelix-governance-rights = { path = "../../../../crates/mycelix-governance-rights" }
+mycelix-governance-constitution = { path = "../../../../crates/mycelix-governance-constitution" }
 mycelix-governance-electorate = { path = "../../../../crates/mycelix-governance-electorate" }
 mycelix-governance-authority = { path = "../../../../crates/mycelix-governance-authority" }
 mycelix-institutional-core = { path = "../../../../crates/mycelix-institutional-core" }
