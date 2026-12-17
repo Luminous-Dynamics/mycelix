@@ -7,7 +7,7 @@
 use crate::{validate_listing_catalog_snapshot_v1, ClientError};
 use marketplace_domain::{
     ActionHash, ListingCatalogSnapshotV1, ListingCategory, ListingOutput,
-    ListingResolution, ListingResolutionState, ListingStatus,
+    ListingResolutionState, ListingStatus,
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -214,7 +214,7 @@ mod tests {
     use super::*;
     use marketplace_domain::{
         AgentPubKey, EmpiricalLevel, EpistemicClassification, Listing, ListingObservationScope,
-        ListingResolutionReason, MaterialityLevel, NormativeLevel, TimestampMicros,
+        ListingResolution, ListingResolutionReason, MaterialityLevel, NormativeLevel, TimestampMicros,
     };
 
     fn hash(byte: u8) -> ActionHash {
