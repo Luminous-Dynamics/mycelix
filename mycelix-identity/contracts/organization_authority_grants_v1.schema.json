@@ -401,7 +401,8 @@
         "status",
         "signature_status",
         "delegatee_membership_id",
-        "delegatee_role_id"
+        "delegatee_role_id",
+        "signature_signer_key_id"
       ],
       "properties": {
         "delegation_id": {
@@ -473,6 +474,10 @@
           "minLength": 1
         },
         "delegatee_role_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_signer_key_id": {
           "type": "string",
           "minLength": 1
         }
