@@ -10,6 +10,10 @@ use mycelix_bridge_common::{civic_requirement_basic, civic_requirement_proposal}
 use mycelix_zome_helpers as _;
 use mycelix_zome_helpers::records_from_links;
 
+// Advisory shortlist threshold; not a safety or eligibility threshold.
+// The former 0.30 cutoff maps to 0.25 after removing the fixed 0.10 trust term.
+const CARE_MATCH_MIN_SUGGESTION_SCORE: f32 = 0.25;
+
 // holochain_serialized_bytes is a dependency needed by the SerializedBytes derive macro
 // on the local ServiceOffer/ServiceRequest structs below.
 
@@ -140,8 +144,8 @@ pub fn find_matches_for_request(input: FindMatchesInput) -> ExternResult<Vec<Rec
                 let factors = calculate_match_factors(&offer, &request);
                 let score = compute_overall_score(&factors);
 
-                // Only include matches above threshold
-                if score >= 0.3 {
+                // Only include advisory suggestions above the heuristic cutoff.
+                if score >= CARE_MATCH_MIN_SUGGESTION_SCORE {
                     let care_match = CareMatch {
                         offer_hash: offer_hash.clone(),
                         request_hash: input.request_hash.clone(),
@@ -361,8 +365,8 @@ fn update_match_status(match_hash: ActionHash, new_status: MatchStatus) -> Exter
 
 /// Calculate match factors between an offer and a request
 fn calculate_match_factors(offer: &ServiceOffer, request: &ServiceRequest) -> MatchFactors {
-    // Category alignment: exact match = 1.0, otherwise 0.0
-    let skill_alignment = if offer.category == request.category {
+    // Service-category alignment only; this does not establish a skill or credential.
+    let category_alignment = if offer.category == request.category {
         1.0
     } else {
         0.0
@@ -412,12 +416,14 @@ fn calculate_match_factors(offer: &ServiceOffer, request: &ServiceRequest) -> Ma
         offer.hours_available / request.hours_needed
     };
 
-    // Trust score: default baseline (would integrate with credentials zome in production)
+    // Legacy v1 wire-compatibility placeholder: 0.5 means NOT ASSESSED.
+    // It is not reputation, competence, safeguarding or credential evidence,
+    // and compute_overall_score deliberately excludes it.
     let trust_score = 0.5;
 
     MatchFactors {
         proximity_score,
-        skill_alignment: skill_alignment * hours_factor,
+        skill_alignment: category_alignment * hours_factor,
         schedule_compatibility,
         trust_score,
     }
@@ -549,13 +555,19 @@ fn map_care_to_resource_type(category: &ServiceCategory) -> Option<MutualAidReso
 // HELPERS
 // ============================================================================
 
-/// Compute overall match score from factors
+/// Compute an advisory ranking score from unverified compatibility heuristics.
+///
+/// The weights retain the former relative ratios (0.35:0.25:0.20), normalized
+/// after removing the unassessed trust placeholder. None of these inputs proves
+/// provider competence, suitability, safety, consent or authority to perform care.
 fn compute_overall_score(factors: &MatchFactors) -> f32 {
-    // Weighted average: skill alignment is most important
-    let score = factors.skill_alignment * 0.35
-        + factors.proximity_score * 0.25
-        + factors.schedule_compatibility * 0.20
-        + factors.trust_score * 0.20;
+    const CATEGORY_ALIGNMENT_WEIGHT: f32 = 0.4375;
+    const LOCATION_TEXT_WEIGHT: f32 = 0.3125;
+    const SCHEDULE_TEXT_WEIGHT: f32 = 0.25;
+
+    let score = factors.skill_alignment * CATEGORY_ALIGNMENT_WEIGHT
+        + factors.proximity_score * LOCATION_TEXT_WEIGHT
+        + factors.schedule_compatibility * SCHEDULE_TEXT_WEIGHT;
     score.clamp(0.0, 1.0)
 }
 
@@ -816,7 +828,7 @@ mod tests {
     // ========================================================================
 
     #[test]
-    fn trust_score_always_baseline() {
+    fn legacy_trust_field_is_unassessed_v1_placeholder() {
         let offer = make_offer(ServiceCategory::Childcare, "Austin", "flexible", 10.0);
         let request = make_request(ServiceCategory::Childcare, "Austin", "flexible", 5.0);
         let factors = calculate_match_factors(&offer, &request);
@@ -852,8 +864,8 @@ mod tests {
     }
 
     #[test]
-    fn weighted_score_calculation() {
-        // skill=1.0*0.35 + prox=0.0*0.25 + sched=0.0*0.20 + trust=0.0*0.20 = 0.35
+    fn category_only_score() {
+        // 1.0 * normalized former category weight (0.35 / 0.80) = 0.4375
         let factors = MatchFactors {
             skill_alignment: 1.0,
             proximity_score: 0.0,
@@ -861,12 +873,12 @@ mod tests {
             trust_score: 0.0,
         };
         let score = compute_overall_score(&factors);
-        assert!((score - 0.35).abs() < 0.001);
+        assert!((score - 0.4375).abs() < 0.001);
     }
 
     #[test]
-    fn proximity_only_score() {
-        // skill=0 + prox=1.0*0.25 + sched=0 + trust=0 = 0.25
+    fn location_text_only_score() {
+        // 1.0 * normalized former location weight (0.25 / 0.80) = 0.3125
         let factors = MatchFactors {
             skill_alignment: 0.0,
             proximity_score: 1.0,
@@ -874,12 +886,12 @@ mod tests {
             trust_score: 0.0,
         };
         let score = compute_overall_score(&factors);
-        assert!((score - 0.25).abs() < 0.001);
+        assert!((score - 0.3125).abs() < 0.001);
     }
 
     #[test]
-    fn schedule_only_score() {
-        // skill=0 + prox=0 + sched=1.0*0.20 + trust=0 = 0.20
+    fn schedule_text_only_score() {
+        // 1.0 * normalized former schedule weight (0.20 / 0.80) = 0.25
         let factors = MatchFactors {
             skill_alignment: 0.0,
             proximity_score: 0.0,
@@ -887,20 +899,36 @@ mod tests {
             trust_score: 0.0,
         };
         let score = compute_overall_score(&factors);
-        assert!((score - 0.20).abs() < 0.001);
+        assert!((score - 0.25).abs() < 0.001);
     }
 
     #[test]
-    fn trust_only_score() {
-        // skill=0 + prox=0 + sched=0 + trust=1.0*0.20 = 0.20
-        let factors = MatchFactors {
+    fn legacy_trust_field_does_not_affect_score() {
+        let mut factors = MatchFactors {
+            skill_alignment: 0.7,
+            proximity_score: 0.5,
+            schedule_compatibility: 0.8,
+            trust_score: 0.0,
+        };
+        let without_legacy_value = compute_overall_score(&factors);
+        factors.trust_score = 1.0;
+        let with_legacy_value = compute_overall_score(&factors);
+        assert!((without_legacy_value - with_legacy_value).abs() < 0.000_001);
+
+        let trust_only = MatchFactors {
             skill_alignment: 0.0,
             proximity_score: 0.0,
             schedule_compatibility: 0.0,
             trust_score: 1.0,
         };
-        let score = compute_overall_score(&factors);
-        assert!((score - 0.20).abs() < 0.001);
+        assert_eq!(compute_overall_score(&trust_only), 0.0);
+    }
+
+    #[test]
+    fn advisory_cutoff_preserves_legacy_baseline_boundary() {
+        let legacy_score_at_cutoff =
+            0.8 * CARE_MATCH_MIN_SUGGESTION_SCORE + 0.1;
+        assert!((legacy_score_at_cutoff - 0.3).abs() < 0.000_001);
     }
 
     #[test]
@@ -930,13 +958,13 @@ mod tests {
 
     #[test]
     fn realistic_good_match_score() {
-        // Exact category, exact location, flexible schedule, baseline trust
+        // Exact category, exact location and flexible schedule; trust is not scored.
         let offer = make_offer(ServiceCategory::Childcare, "Austin", "flexible", 10.0);
         let request = make_request(ServiceCategory::Childcare, "Austin", "flexible", 5.0);
         let factors = calculate_match_factors(&offer, &request);
         let score = compute_overall_score(&factors);
-        // skill=1.0*0.35 + prox=1.0*0.25 + sched=0.9*0.20 + trust=0.5*0.20 = 0.35+0.25+0.18+0.10 = 0.88
-        assert!((score - 0.88).abs() < 0.01);
+        // 0.4375 + 0.3125 + (0.9 * 0.25) = 0.975.
+        assert!((score - 0.975).abs() < 0.01);
     }
 
     #[test]
@@ -946,8 +974,8 @@ mod tests {
         let request = make_request(ServiceCategory::Cooking, "Houston", "Weekends", 10.0);
         let factors = calculate_match_factors(&offer, &request);
         let score = compute_overall_score(&factors);
-        // skill=0.0*0.35 + prox=0.2*0.25 + sched=0.3*0.20 + trust=0.5*0.20 = 0+0.05+0.06+0.10 = 0.21
-        assert!((score - 0.21).abs() < 0.01);
+        // 0.2 * 0.3125 + 0.3 * 0.25 = 0.1375.
+        assert!((score - 0.1375).abs() < 0.01);
     }
 
     #[test]
@@ -956,7 +984,10 @@ mod tests {
         let request = make_request(ServiceCategory::Tutoring, "Austin", "flexible", 5.0);
         let factors = calculate_match_factors(&offer, &request);
         let score = compute_overall_score(&factors);
-        assert!(score >= 0.3, "Good match should be above 0.3 threshold");
+        assert!(
+            score >= CARE_MATCH_MIN_SUGGESTION_SCORE,
+            "Good suggestion should be above the advisory cutoff"
+        );
     }
 
     #[test]
@@ -965,7 +996,10 @@ mod tests {
         let request = make_request(ServiceCategory::Cooking, "Houston", "Weekends", 10.0);
         let factors = calculate_match_factors(&offer, &request);
         let score = compute_overall_score(&factors);
-        assert!(score < 0.3, "Poor match should be below 0.3 threshold");
+        assert!(
+            score < CARE_MATCH_MIN_SUGGESTION_SCORE,
+            "Poor suggestion should be below the advisory cutoff"
+        );
     }
 
     // ========================================================================
