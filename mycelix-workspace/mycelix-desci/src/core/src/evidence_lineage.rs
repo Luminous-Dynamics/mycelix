@@ -650,6 +650,7 @@ mod tests {
 
     fn base_stream() -> (ClaimId, Vec<SignedScientificEvent>, ArtifactId, ArtifactId) {
         let claim_id = ClaimId::new();
+        let object_id = ResearchObjectId::new();
         let now = Utc.timestamp_opt(1_700_000_000, 0).unwrap();
         let genesis = SignedScientificEvent::sign(
             ScientificEventEnvelope::genesis(
@@ -657,14 +658,14 @@ mod tests {
                 now,
                 ScientificEventPayload::ClaimProposed {
                     research_object: ResearchObject {
-                        id: ResearchObjectId::new(),
+                        id: object_id,
                         title: "Lineage fixture".to_string(),
                         object_type: ResearchObjectType::Dataset,
                         persistent_identifier: None,
                     },
                     claim: AtomicClaim {
                         id: claim_id,
-                        research_object_id: ResearchObjectId::new(),
+                        research_object_id: object_id,
                         statement: "Two observations share or do not share a dependency".to_string(),
                         scope: Some("synthetic test".to_string()),
                     },
@@ -672,10 +673,6 @@ mod tests {
             ).unwrap(),
             &key(1),
         ).unwrap();
-        let object_id = match &genesis.envelope.payload {
-            ScientificEventPayload::ClaimProposed { research_object, .. } => research_object.id,
-            _ => unreachable!(),
-        };
         let mut stream = vec![genesis.clone()];
         let left = ArtifactId::new();
         let right = ArtifactId::new();
@@ -695,7 +692,6 @@ mod tests {
         ).unwrap();
         stream.push(left_event);
         stream.push(right_event);
-        assert_ne!(object_id, ResearchObjectId::default());
         (claim_id, stream, left, right)
     }
 
@@ -740,6 +736,8 @@ mod tests {
             ]
         };
         edges.sort_by_key(|e| e.id);
+        let mut observation_artifact_ids = vec![left, right];
+        observation_artifact_ids.sort();
         LineageSnapshotV1 {
             id: LineageSnapshotId::new(),
             profile_id: "static-temperature".to_string(),
@@ -756,7 +754,7 @@ mod tests {
             } else {
                 vec![LineageFailureModeV1::MeasurementBias]
             },
-            observation_artifact_ids: vec![left, right],
+            observation_artifact_ids,
             nodes,
             edges,
         }
