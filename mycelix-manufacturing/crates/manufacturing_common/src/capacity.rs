@@ -66,6 +66,8 @@ pub struct CapacityConflict {
 pub struct CapacityAssessment {
     pub feasible: bool,
     pub peak_reserved_units: u64,
+    /// Lowest declared capacity among intervals that attain the peak load.
+    /// For an empty reservation set, this is the lowest pool segment capacity.
     pub peak_capacity_units: u64,
     pub peak_overage_units: u64,
     pub conflicts: Vec<CapacityConflict>,
@@ -254,6 +256,10 @@ pub fn assess_capacity(
         if active_units > peak_reserved_units {
             peak_reserved_units = active_units;
             peak_capacity_units = segment.capacity_units;
+        } else if active_units == peak_reserved_units
+            && (peak_capacity_units == 0 || segment.capacity_units < peak_capacity_units)
+        {
+            peak_capacity_units = segment.capacity_units;
         }
 
         if active_units > segment.capacity_units {
@@ -321,6 +327,7 @@ mod tests {
         let result = assess_capacity(&pool(vec![segment(0, 20, 2)]), &[]).unwrap();
         assert!(result.feasible);
         assert_eq!(result.peak_reserved_units, 0);
+        assert_eq!(result.peak_capacity_units, 2);
         assert!(result.conflicts.is_empty());
     }
 
