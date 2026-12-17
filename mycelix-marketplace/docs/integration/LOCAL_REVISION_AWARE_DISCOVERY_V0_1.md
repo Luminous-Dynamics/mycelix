@@ -52,6 +52,8 @@ The module validates the snapshot before filtering. Unit tests cover:
 - inactive records excluded from active results;
 - conflicts remain separate and retain all observed heads;
 - deterministic local sort;
+- one-time index construction and repeat queries against the same immutable snapshot;
+- query-index isolation from later mutation of the source snapshot object;
 - empty result semantics and coverage retention;
 - malformed snapshot rejection.
 
