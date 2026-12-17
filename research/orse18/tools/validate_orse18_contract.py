@@ -245,9 +245,14 @@ def evaluate_reference(
     selected = _maximum_independent_set(eligible, conflict_pairs)
     lower = len(selected)
     all_resolved = not unresolved and len(eligible) == len(supporting_origin_ids)
-    if all_resolved:
+    if (
+        all_resolved
+        and authenticated_support_upper_bound == len(supporting_origin_ids)
+    ):
         upper: int | None = lower
     else:
+        # The exact graph optimum applies only to enumerated origins. Preserve
+        # a wider authenticated OIRB cap when unseen supporting origins remain possible.
         upper = authenticated_support_upper_bound
 
     threshold = policy["minimum_independent_origins"]
@@ -375,6 +380,18 @@ def main() -> int:
         pass
     else:
         raise ContractError("unverified claim policy unexpectedly influenced decision")
+
+    # An exact visible graph cannot shrink a wider authenticated OIRB cap.
+    wider_upper = evaluate_reference(
+        graph,
+        load_json(POLICY_PATHS["availability-resilience"]),
+        supporting,
+        3,
+    )
+    if wider_upper["possible_independent_origin_count_upper_bound"] != 3:
+        raise ContractError("exact visible graph incorrectly shrank wider authenticated upper bound")
+    if wider_upper["decision"] != "indeterminate":
+        raise ContractError("wider authenticated upper bound was incorrectly treated as insufficient")
 
     # An unverified required dependency must defer, not become independence.
     bad = copy.deepcopy(graph)
