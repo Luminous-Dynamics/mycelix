@@ -96,7 +96,8 @@ def evaluate_jmp_expanded_household_water(
       response_id, household_id, survey_round_id, interviewed_at, w5_response,
       xw5_availability, xw6_main_reason, xw7_hours_band, xw8_days_unavailable,
       xw9_has_large_tank, xw9_capacity_litres, xw9_fill_count,
-      xw9_storage_insufficient, storage_reference_period.
+      xw9_storage_insufficient. The storage reference period is supplied once
+      at survey-round level and bound to the response mapping profile.
 
     XW6 is eligible only when W5=YES_AT_LEAST_ONCE. XW7 eligibility is
     supplied by the versioned survey mapping. XW9 follow-up variables are
@@ -293,10 +294,6 @@ def evaluate_jmp_expanded_household_water(
         result["invalid_record_refs"] = sorted(set(result["invalid_record_refs"]))
         return result
 
-    def row_value(household_id: str, field: str) -> Any:
-        row = response_by_id.get(household_id)
-        return row.get(field) if row is not None else None
-
     # Every household in the declared frame contributes to source-class totals
     # and to XW5/XW8; per-question eligibility is handled separately.
     xw5_rows: list[tuple[str, float, str]] = []
@@ -341,6 +338,9 @@ def evaluate_jmp_expanded_household_water(
         result["source_class_population_weights"][source_class] += weight
         row = response_by_id.get(household_id)
         w5 = row.get("w5_response") if row is not None else None
+        if w5 not in (None, "YES_AT_LEAST_ONCE", "NO_ALWAYS_SUFFICIENT", "DONT_KNOW"):
+            result["invalid_record_refs"].append(f"response:{household_id}:invalid_core_w5_followup_state")
+            continue
 
         # XW5 frequency categories are not derived from core W5.
         xw5 = row.get("xw5_availability") if row is not None else None
