@@ -24,7 +24,7 @@ A suspension whose timer elapsed is not silently reactivated; the evaluator requ
 
 The current Identity VC issuance path sets every BitstringStatusListEntry statusListIndex to "0" and leaves statusListCredential unset. Zero is a valid index; the defect is that there is no URL to dereference to the status-list VC. The index is the only link to a status bit, and all credentials sharing index zero would collide if placed on the same list. The optional status-entry id is not a substitute for statusListCredential.
 
-The reference status-list oracle checks pointer and list-VC shape, URI binding, purpose, correct placement of credentialSubject.encodedList, separate status-list issuer trust, freshness and adapter-decoded 1-bit status. It does not itself fetch or cryptographically verify the list, decompress the bitstring or extract the bit.
+The reference status-list oracle checks pointer and list-VC shape, the adapter's exact dereference URL, purpose, correct placement of credentialSubject.encodedList, separate status-list issuer trust, freshness and adapter-decoded 1-bit status. The status-list VC's own id is optional under W3C v1.0. It does not itself fetch or cryptographically verify the list, decompress the bitstring or extract the bit.
 
 ## Run locally
 
