@@ -20,4 +20,4 @@ Checks raw-series, expected-coverage-manifest and calibration-certificate SHA-25
 
 The obligations directory provides a machine-readable crosswalk to the 2025 South African compulsory water-service standards, with explicit populations, denominators, missing-data rules and claim ceilings. src/obligation_metrics.py implements selected denominator-explicit metrics for household-month volume, leak response and burst isolation. It does not certify legal compliance or calculate pressure, availability or SANS 241 quality compliance.
 
-See docs/SA_SERVICE_OBLIGATION_PROFILES.md and docs/OBLIGATION_METRIC_DENOMINATORS.md.
+See the [service-obligation profiles](../../docs/research/SA_SERVICE_OBLIGATION_PROFILES_v0.1.md) and [denominator protocol](../../docs/research/IPB_S15_OBLIGATION_METRIC_DENOMINATORS_v0.1.md).
