@@ -251,10 +251,8 @@ pub fn assess_capacity(
             return Err(CapacityError::InvalidPoolWindow);
         }
 
-        peak_reserved_units = peak_reserved_units.max(active_units);
-        if active_units > peak_reserved_units.saturating_sub(0) {
-            peak_capacity_units = segment.capacity_units;
-        } else if active_units == peak_reserved_units && peak_capacity_units == 0 {
+        if active_units > peak_reserved_units {
+            peak_reserved_units = active_units;
             peak_capacity_units = segment.capacity_units;
         }
 
