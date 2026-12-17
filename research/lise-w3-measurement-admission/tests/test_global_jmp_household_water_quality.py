@@ -45,15 +45,13 @@ def test_record(test_id, pair_id="p1", household_id="h1", cluster="c1",
 
 
 def context(pair_id="p1", household_id="h1", treatment="YES",
-            methods=None, acceptability="ACCEPTABLE",
-            interviewed_at="2026-12-16T12:00:00Z"):
+            methods=None, interviewed_at="2026-12-16T12:00:00Z"):
     return {
         "sample_pair_id": pair_id,
         "household_id": household_id,
         "interviewed_at": interviewed_at,
         "xw13_household_treatment": treatment,
         "xw14_treatment_methods": ["BOIL", "WATER_FILTER"] if methods is None else methods,
-        "xw15_acceptability": acceptability,
     }
 
 
@@ -244,23 +242,17 @@ class GlobalJMPHouseholdWaterQualityTests(unittest.TestCase):
             "BLOCKED",
         )
 
-    def test_household_treatment_and_acceptability_are_separate_context_summaries(self):
+    def test_xw13_and_xw14_are_household_reported_not_laboratory_results(self):
         result = evaluate(contexts=[context(
-            treatment="YES", methods=["BOIL", "WATER_FILTER"],
-            acceptability="UNACCEPTABLE_TASTE",
+            treatment="YES", methods=["BOIL", "WATER_FILTER"]
         )])
         self.assertEqual(result["quality_context_summaries"]["xw13_household_treatment"]["YES"], 2.0)
         self.assertEqual(result["quality_context_summaries"]["xw14_treatment_method_selection_weights"]["BOIL"], 2.0)
-        self.assertEqual(result["quality_context_summaries"]["xw15_acceptability"]["UNACCEPTABLE_TASTE"], 2.0)
+        self.assertNotIn("xw15_acceptability", result["quality_context_summaries"])
 
     def test_xw14_methods_must_be_multi_select_only_after_xw13_yes(self):
         result = evaluate(contexts=[context(treatment="NO", methods=["BOIL"])])
         self.assertEqual(result["status"], "BLOCKED")
-
-    def test_xw15_acceptability_is_not_a_lab_test(self):
-        result = evaluate(contexts=[context(acceptability="ACCEPTABLE")])
-        self.assertEqual(result["quality_context_summaries"]["xw15_acceptability"]["ACCEPTABLE"], 2.0)
-        self.assertEqual(result["point_summaries"]["W6_SOURCE"]["unknown_weight"], 2.0)
 
     def test_context_missingness_does_not_create_lab_result(self):
         result = evaluate(tests=[
