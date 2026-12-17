@@ -86,7 +86,7 @@ The module does **not** establish:
 
 The independence gate is an additional, explicit requirement for applications that need corroboration. It is not automatically wired into the Knowledge hApp's `get_truth` path in this change. Until the zome path, verifier adapter, revocation semantics and multi-agent tests are integrated, consumers must treat the legacy confidence output as a ranking heuristic.
 
-## Tests included
+## Adjacent audit findings for follow-up (not changed in this PR)\n\nA source review also identified two additional issues that should be addressed in a separate, tested migration:\n\n- `time_decay_confidence` currently returns `1.0` when `created_at == 0` or `current_time <= created_at`. Missing or future timestamps are therefore treated as having no decay. A follow-up should represent timestamp validity explicitly (missing, future/clock-skewed, valid) and must not let a future timestamp gain maximum freshness. Freshness itself should remain distinct from proposition truth.\n- `calculate_confidence` can apply an optional Phi-derived multiplier to the proposition score. A processing/coherence metric is not empirical evidence for an external proposition. A follow-up should separate claim-evidence support from assessor/process-state diagnostics, deprecate the multiplier on proposition scores through a versioned migration, and calibrate any probability-like output against held-out, domain-specific labels.\n\nThese issues are documented for follow-up; this PR deliberately does not silently change existing scoring behavior.\n\n## Tests included
 
 The Rust module contains tests for:
 
