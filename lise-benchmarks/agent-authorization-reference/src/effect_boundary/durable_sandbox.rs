@@ -174,7 +174,7 @@ impl JournaledOwnerV1 {
                 }
                 DurableReserveOutcome::Reserved
             }
-            CommitOutcome::AlreadyCommitted(_) => DurableReserveOutcome::AlreadyReserved
+            CommitOutcome::AlreadyCommitted(_) => DurableReserveOutcome::AlreadyReserved,
             CommitOutcome::Denied(_) => DurableReserveOutcome::Denied,
         }
     }
