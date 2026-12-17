@@ -98,7 +98,12 @@
         "control_status",
         "control_policy_id",
         "control_policy_revision",
-        "control_proof_status"
+        "control_proof_status",
+        "control_key_id",
+        "control_key_status",
+        "control_proof_ref",
+        "control_valid_from",
+        "control_valid_until"
       ],
       "properties": {
         "organization_id": {
@@ -129,6 +134,30 @@
             "expired",
             "revoked"
           ]
+        },
+        "control_key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "control_key_status": {
+          "enum": [
+            "active",
+            "expired",
+            "revoked",
+            "unknown"
+          ]
+        },
+        "control_proof_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "control_valid_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "control_valid_until": {
+          "type": "string",
+          "format": "date"
         }
       }
     },

@@ -66,6 +66,9 @@ def main() -> None:
 
     by_id = {case["case_id"]: case for case in cases}
     for case in cases:
+        org = case["organization"]
+        if org["control_key_status"] == "unknown" and org["control_status"] == "confirmed":
+            fail(f"{case['case_id']}: confirmed control cannot rely on unknown controller key status")
         validate_scope(case["grant"]["scope"], f"{case['case_id']}/grant")
         if case["delegation"] is not None:
             validate_scope(case["delegation"]["scope"], f"{case['case_id']}/delegation")
@@ -95,6 +98,8 @@ def main() -> None:
         fail("OA-17 delegate must be a member of the same organization")
     if narrow["expected"]["disposition"] != "authorized":
         fail("OA-17 narrower delegation must be authorized")
+    if narrow["organization"]["control_key_status"] != "active":
+        fail("OA-17 must use an active organization control key")
 
     same = by_id["OA-10"]
     receipt = same["replay"]["prior_receipts"][0]

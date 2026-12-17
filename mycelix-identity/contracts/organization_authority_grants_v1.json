@@ -12,7 +12,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -106,7 +111,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-02",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-02#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-02",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -200,7 +210,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -293,7 +308,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -387,7 +407,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -481,7 +506,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -575,7 +605,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -669,7 +704,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -763,7 +803,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -903,7 +948,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -1006,7 +1056,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -1109,7 +1164,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -1203,7 +1263,12 @@
         "control_status": "unestablished",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "unknown"
+        "control_proof_status": "unknown",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "unknown",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -1297,7 +1362,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -1391,7 +1461,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -1485,7 +1560,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",
@@ -1621,7 +1701,12 @@
         "control_status": "confirmed",
         "control_policy_id": "control-org-syn-01",
         "control_policy_revision": "r1",
-        "control_proof_status": "verified"
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31"
       },
       "membership": {
         "membership_id": "member-syn-01",

@@ -108,6 +108,11 @@ pub struct OrganizationPrincipalV1 {
     pub control_status: ControlStatus,
     pub control_policy_id: String,
     pub control_policy_revision: String,
+    pub control_key_id: String,
+    pub control_key_status: KeyStatus,
+    pub control_proof_ref: String,
+    pub control_valid_from: String,
+    pub control_valid_until: String,
     pub control_proof_status: ProofStatus,
 }
 
@@ -289,7 +294,8 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
         .iter()
         .find(|receipt| receipt.idempotency_key == request.idempotency_key)
     {
-        if receipt.payload_digest == request.payload_digest
+        if receipt.sequence <= case.replay.last_accepted_sequence
+            && receipt.payload_digest == request.payload_digest
             && receipt.organization_id == request.organization_id
             && receipt.actor_did == request.actor_did
             && receipt.action == request.action
@@ -335,8 +341,27 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
         ProofStatus::Invalid => return decision(Disposition::Denied),
         ProofStatus::Verified => {}
     }
+    match case.organization.control_key_status {
+        KeyStatus::Revoked => return decision(Disposition::Revoked),
+        KeyStatus::Expired => return decision(Disposition::Expired),
+        KeyStatus::Unknown => return decision(Disposition::Indeterminate),
+        KeyStatus::Active => {}
+    }
+    if is_expired(
+        &case.organization.control_valid_from,
+        &case.organization.control_valid_until,
+        &case.as_of,
+    ) {
+        return decision(Disposition::Expired);
+    }
     if case.organization.organization_id != request.organization_id {
         return decision(Disposition::Denied);
+    }
+
+    if case.replay.idempotency_key != request.idempotency_key
+        || case.replay.payload_digest != request.payload_digest
+    {
+        return decision(Disposition::ReplayConflict);
     }
 
     match case.membership.status {

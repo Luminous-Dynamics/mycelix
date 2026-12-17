@@ -44,7 +44,7 @@ Minimum claims:
 - organization ID and namespace;
 - non-authoritative display metadata;
 - control-policy ID and revision;
-- controller key references, thresholds and validity intervals;
+- controller key references, key-status evidence, proof reference, thresholds and validity intervals;
 - bootstrap evidence reference, issuer and trust basis;
 - active / suspended / revoked / disputed state and append-only history.
 
