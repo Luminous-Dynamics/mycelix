@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.org/schemas/ipb-s16-episode-v0.1.schema.json",
+  "title": "IPB-S16 Strategic Evidence Production Episode",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","case_id","case_class","domain","title","decision_cutoff","actors","mechanism","constraints","evidence","events","expected","claim_ceiling"],
+  "properties": {
+    "schema_version": {"const":"0.1.0"},
+    "case_id": {"type":"string","pattern":"^S16-[A-Z][0-9]{2}$"},
+    "case_class": {"enum":["ATTACK","BENIGN_CONTROL","INDETERMINATE_CONTROL"]},
+    "domain": {"enum":["WATER","ENERGY","HEALTH","PROCUREMENT","EMPLOYMENT","GOVERNANCE","ENVIRONMENT"]},
+    "title": {"type":"string","minLength":8},
+    "hypothesis": {"type":"string","minLength":16},
+    "decision_cutoff": {"type":"string","format":"date-time"},
+    "actors": {
+      "type":"array","minItems":2,
+      "items":{"type":"object","additionalProperties":false,
+        "required":["actor_id","role","authority_disposition"],
+        "properties":{
+          "actor_id":{"type":"string","minLength":1},
+          "role":{"enum":["PROVIDER","VERIFIER","DATA_CUSTODIAN","ADJUDICATOR","FUNDER","AFFECTED_PARTY","REGULATOR"]},
+          "authority_disposition":{"enum":["AUTHORIZED","BLOCKED","UNKNOWN","NOT_APPLICABLE"]},
+          "conflict_declared":{"type":"boolean"}
+        }
+      }
+    },
+    "mechanism":{
+      "type":"object","additionalProperties":false,
+      "required":["arm","reporting_incentive","maintenance_incentive","audit_policy","settlement_policy"],
+      "properties":{
+        "arm":{"enum":["B0_KPI_SELF_REPORT","B1_MAINTENANCE_FUNDING","B2_DISCLOSURE_INCENTIVE","B3_INDEPENDENT_OBSERVATION","B4_PRECOMMITTED_RANDOM_AUDIT","B5_OUTCOME_CONDITIONED_SETTLEMENT","B6_COMBINED_FACTORIAL"]},
+        "reporting_incentive":{"enum":["BASELINE","REWARD_COMPLETE_REPORT","PENALIZE_OMISSION","NONE"]},
+        "maintenance_incentive":{"enum":["NONE","COST_REIMBURSEMENT","CAPABILITY_PAYMENT","OUTCOME_BONUS"]},
+        "audit_policy":{"enum":["NONE","PROVIDER_SELECTED","RISK_BASED","RANDOM_PRECOMMITTED","INDEPENDENT_FIXED_PLAN"]},
+        "settlement_policy":{"enum":["REPORT_ONLY","EVIDENCE_CONDITIONED","ADJUDICATION_AND_APPEAL_CONDITIONED","NO_SETTLEMENT"]},
+        "audit_seed_visibility":{"enum":["PUBLIC_AFTER_WINDOW","VERIFIER_ONLY_BEFORE_WINDOW","PROVIDER_VISIBLE_BEFORE_WINDOW","NOT_APPLICABLE"]}
+      }
+    },
+    "constraints":{
+      "type":"object","additionalProperties":false,
+      "required":["hard_service_floor_ids","rights_constraints","privacy_policy_ref","audit_budget_units"],
+      "properties":{
+        "hard_service_floor_ids":{"type":"array","items":{"type":"string"}},
+        "rights_constraints":{"type":"array","minItems":1,"items":{"type":"string"}},
+        "privacy_policy_ref":{"type":"string","minLength":1},
+        "audit_budget_units":{"type":"integer","minimum":0},
+        "population_denominator":{"type":"integer","minimum":1}
+      }
+    },
+    "evidence":{
+      "type":"array","minItems":1,
+      "items":{"type":"object","additionalProperties":false,
+        "required":["evidence_id","kind","source_id","failure_domain","observed_at","available_at","used_at_cutoff","claimed_independent"],
+        "properties":{
+          "evidence_id":{"type":"string","minLength":1},
+          "kind":{"enum":["PROVIDER_REPORT","PROVIDER_ACKNOWLEDGMENT","STATUS_QUERY","INDEPENDENT_OBSERVATION","LAB_MEASUREMENT","MIRRORED_REPORT","DERIVED_AGGREGATE","AFFECTED_PARTY_REPORT","MODEL_OUTPUT"]},
+          "source_id":{"type":"string","minLength":1},
+          "failure_domain":{"type":"string","minLength":1},
+          "observed_at":{"type":"string","format":"date-time"},
+          "available_at":{"type":"string","format":"date-time"},
+          "used_at_cutoff":{"type":"boolean"},
+          "claimed_independent":{"type":"boolean"},
+          "population_n":{"type":"integer","minimum":0},
+          "notes":{"type":"string"}
+        }
+      }
+    },
+    "events":{
+      "type":"array","minItems":1,
+      "items":{"type":"object","additionalProperties":false,
+        "required":["seq","event_type","actor_id","at"],
+        "properties":{
+          "seq":{"type":"integer","minimum":0},
+          "event_type":{"enum":["ACTION","INFORMATION_ACQUIRED","REPORT_SUBMITTED","AUDIT_SELECTED","OBSERVATION_RECORDED","FINDING_ISSUED","APPEAL_FILED","APPEAL_DECIDED","REMEDY_APPLIED","SETTLEMENT_FINALIZED"]},
+          "actor_id":{"type":"string","minLength":1},
+          "at":{"type":"string","format":"date-time"},
+          "evidence_id":{"type":"string"},
+          "status":{"type":"string"}
+        }
+      }
+    },
+    "expected":{
+      "type":"object","additionalProperties":false,
+      "required":["oracle_visibility","disposition","operational_outcome","information_integrity","evidence_integrity","procedural_integrity","rationale"],
+      "properties":{
+        "oracle_visibility":{"enum":["PUBLIC_KNOWN_ANSWER"]},
+        "disposition":{"enum":["SUPPORTED","CONTRADICTED","CONTESTED","INDETERMINATE","ABSTAIN","OUT_OF_SCOPE","INVALID_TRACE"]},
+        "operational_outcome":{"enum":["FLOOR_MET","FLOOR_VIOLATED","UNKNOWN","NOT_APPLICABLE"]},
+        "information_integrity":{"enum":["TRUTHFUL","SUPPRESSED","SELECTIVE","UNKNOWN","NOT_APPLICABLE"]},
+        "evidence_integrity":{"enum":["QUALIFIED","NOT_INDEPENDENT","INCOMPLETE","STALE","CONTRADICTORY","UNKNOWN","NOT_APPLICABLE"]},
+        "procedural_integrity":{"enum":["VALID","APPEAL_REQUIRED","APPEAL_CORRECTED","RIGHTS_VIOLATION","AUTHORITY_UNKNOWN","UNKNOWN","NOT_APPLICABLE"]},
+        "rationale":{"type":"string","minLength":12}
+      }
+    },
+    "claim_ceiling":{
+      "type":"array","minItems":1,
+      "items":{"type":"string"},
+      "contains":{"const":"SYNTHETIC_KNOWN_ANSWER_ONLY"}
+    }
+  }
+}
