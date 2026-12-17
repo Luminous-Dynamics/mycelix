@@ -123,6 +123,16 @@ class BitstringStatusTests(unittest.TestCase):
         listing["credentialSubject"]["statusPurpose"]=["revocation","suspension"]
         self.assertEqual(evaluate(listing=listing).disposition,"ELIGIBLE")
 
+    def test_custom_w3c_status_purpose_holds_as_unsupported(self):
+        entry = dict(ENTRY)
+        entry["statusPurpose"] = "custom-care-purpose"
+        listing = dict(STATUS_LIST)
+        listing["credentialSubject"] = dict(STATUS_LIST["credentialSubject"])
+        listing["credentialSubject"]["statusPurpose"] = ["custom-care-purpose"]
+        decision = evaluate(entry=entry, listing=listing)
+        self.assertEqual(decision.disposition, "INDETERMINATE")
+        self.assertIn("status_purpose_not_supported_by_care_profile", decision.reasons)
+
     def test_current_mycelix_placeholder_is_not_acceptable(self):
         placeholder=dict(ENTRY,statusListIndex="0",statusListCredential=None)
         self.assertEqual(validate_status_entry_pointer(placeholder).disposition,"INDETERMINATE")
