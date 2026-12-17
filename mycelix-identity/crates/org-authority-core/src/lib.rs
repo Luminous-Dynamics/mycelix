@@ -541,7 +541,10 @@ fn scope_is_subset(child: &ResourceScope, parent: &ResourceScope) -> bool {
         (ScopeMode::Enumerated, ScopeMode::Enumerated) => {
             child.programme_ids.iter().all(|item| parent.programme_ids.contains(item))
                 && child.task_scope_ids.iter().all(|item| parent.task_scope_ids.contains(item))
-                && child.qualification_route_ids.iter().all(|item| parent.qualification_route_ids.contains(item))
+                && child
+                    .qualification_route_ids
+                    .iter()
+                    .all(|item| parent.qualification_route_ids.contains(item))
                 && child.site_ids.iter().all(|item| parent.site_ids.contains(item))
                 && child.regions.iter().all(|item| parent.regions.contains(item))
         }
