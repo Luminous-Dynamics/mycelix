@@ -11,8 +11,7 @@
     "parameter_id",
     "required_unit",
     "planned_window",
-    "required_method_profile_id",
-    "replicate_index"
+    "required_method_profile_id"
   ],
   "required_slot_policy": "The full expected sample-slot roster is materialized before evaluation. Each required replicate is an explicit slot; the evaluator does not infer missing slots from observed samples.",
   "sample_to_slot_policy": "Each sample must join exactly one planned slot and match its system, point, parameter, unit and analytical method profile.",
