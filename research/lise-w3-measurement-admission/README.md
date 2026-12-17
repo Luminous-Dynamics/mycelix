@@ -14,7 +14,7 @@ Install `jsonschema` using `python3 -m pip install -r requirements-dev.txt`, the
 ./run_all.sh
 ```
 
-The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability evaluator tests, 26 JMP W5 household-sufficiency evaluator tests and 39 expanded XW5–XW9 household survey tests. All are synthetic development controls, not field validation.
+The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability evaluator tests, 26 JMP W5 household-sufficiency evaluator tests and 39 expanded XW5–XW9 household survey tests and 29 W3/W4 accessibility and collection-burden tests. All are synthetic development controls, not field validation.
 
 ## Global service-availability evaluator
 
@@ -48,6 +48,19 @@ See [JMP W5 evaluator method](../../docs/research/JMP_W5_HOUSEHOLD_SUFFICIENCY_E
 Each question has a separate eligible denominator and unknown-state treatment. W5, XW5, XW7, XW8, network uptime and interval telemetry are not interchangeable. XW6 "too expensive" alone does not establish affordability. The expanded method does not calculate design-based variance or SDG 6.1.1.
 
 The input schema/example are at `global/schemas/jmp_expanded_household_water_input_v0.1.schema.json` and `global/examples/jmp_expanded_household_water_input_example_v0.1.json`; the mapping profile is `global/jmp_expanded_response_mapping_v0.1.json`. See [XW5–XW9 method specification](../../docs/research/JMP_EXPANDED_XW5_XW9_EVALUATOR_v0.1.md).
+
+## JMP W3/W4 household accessibility and collection burden
+
+`src/global_household_accessibility.py` follows the versioned W1/W2 source-code skip paths for:
+- W3 source location (own dwelling / own yard-plot / elsewhere);
+- W4 total single round-trip collection time including queuing;
+- members-do-not-collect (000), don't-know (998), numeric minutes and no-response states.
+
+It distinguishes source-category on-premises (codes 11/12) from a household's reported W3 location, and leaves W4-only and W3/W4-skip paths as `NOT_ESTABLISHED_BY_W3`, not off-premises. It reports conservative population bounds, W3/W4 eligible denominators, and W4 round-trip minutes. “Members do not collect” is not zero minutes.
+
+The mapping/input schemas and example are `global/schemas/jmp_w3_w4_accessibility_mapping_v0.1.schema.json`, `global/schemas/jmp_w3_w4_household_accessibility_input_v0.1.schema.json`, `global/jmp_w3_w4_accessibility_mapping_v0.1.json` and `global/examples/jmp_w3_w4_household_accessibility_input_example_v0.1.json`. The bundle validator checks exact survey-design, source-crosswalk and skip-mapping profile bindings, source-code classes and survey round.
+
+See [W3/W4 accessibility method](../../docs/research/JMP_W3_W4_HOUSEHOLD_ACCESSIBILITY_EVALUATOR_v0.1.md) and [issue #7049](https://github.com/Luminous-Dynamics/mycelix/issues/7049).
 
 ## Complex household survey design and variance contract
 
