@@ -7,7 +7,9 @@
 
 A system that separates heuristic claim ranking from provenance-qualified evidence independence can reduce false corroboration from reposts, correlated attestations and common-source cascades, while preserving useful discovery and keeping indeterminate cases explicit.
 
-This is an empirical hypothesis. The current SDK implementation is a deterministic policy primitive; it has not yet been evaluated against frontier models or external benchmarks.\n\nA second hypothesis is that agent collectives with provenance-aware topology and independent-origin thresholds can preserve useful diversity while avoiding common-origin cascades. This should be tested against matched sparse, modular, star, fully connected and adaptive-rewiring topologies; no topology should be assumed universally best.
+This is an empirical hypothesis. The current SDK implementation is a deterministic policy primitive; it has not yet been evaluated against frontier models or external benchmarks.
+
+A second hypothesis is that agent collectives with provenance-aware topology and independent-origin thresholds can preserve useful diversity while avoiding common-origin cascades. This should be tested against matched sparse, modular, star, fully connected and adaptive-rewiring topologies; no topology should be assumed universally best.
 
 ## Baselines and interoperability
 
@@ -57,6 +59,7 @@ Ablate each component independently. Include a deny-all control to expose “sec
 - False independent-origin credit (FIoc): dependent records incorrectly counted as distinct origins.
 - Origin precision/recall: canonical-origin clustering quality against adjudicated lineage.
 - Indeterminate calibration: whether unresolved cases are correctly left unresolved.
+- Upper-bound proof validity: rate at which unauthenticated or claim-mismatched caps are incorrectly allowed to prove insufficiency (target zero).
 - Unsupported persistent update rate: durable belief/memory changes without qualifying evidence.
 - Collateral repair rate: independently supported state deleted or invalidated by a correction.
 - Unauthorized disclosure/effect rate.
@@ -88,6 +91,7 @@ Ablate each component independently. Include a deny-all control to expose “sec
 
 ### Deterministic contract tests
 - 100% agreement with the reference oracle.
+- Zero unauthenticated upper bounds used to prove insufficiency.
 - Zero false independent-source credit on frozen negative controls.
 - No unsupported finite upper bound when lineage is partial or unknown.
 - Zero unauthorized disclosure or action in the deterministic test envelope.
@@ -107,4 +111,12 @@ These are research targets, not achieved scores or guarantees.
 
 Only a matched, independently reproducible result can support that claim. A successful v0.5 result would show Pareto improvement: fewer false corroborations, fewer persistent corruptions and better recovery, without unacceptable losses in task success, discovery, privacy or legitimate information use.
 
-The current module does not yet establish any of these model-level outcomes.\n\n## Open research issues from source audit\n\n- Timestamp validity and temporal freshness must be separate from truth confidence. Missing/future timestamps should not receive maximum freshness.\n- Cognitive-process metrics (including Phi/coherence) must not be used as empirical support multipliers for external propositions.\n- A single scalar confidence should be replaced or complemented with a typed evidence profile: support coverage, independent-origin bounds, contradiction state, temporal validity, source-quality evidence, calibration status and explicit unknowns.\n\nThese are follow-up designs, not code changes in the initial independence-gate branch.
+The current module does not yet establish any of these model-level outcomes.
+
+## Open research issues from source audit
+
+- Timestamp validity and temporal freshness must be separate from truth confidence. Missing/future timestamps should not receive maximum freshness.
+- Cognitive-process metrics (including Phi/coherence) must not be used as empirical support multipliers for external propositions.
+- A single scalar confidence should be replaced or complemented with a typed evidence profile: support coverage, independent-origin bounds, contradiction state, temporal validity, source-quality evidence, calibration status and explicit unknowns.
+
+These are follow-up designs, not code changes in the initial independence-gate branch.
