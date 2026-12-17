@@ -503,6 +503,118 @@ mod tests {
 
     // ===== Purchase Term Binding Tests =====
 
+
+    fn single_head_resolution(listing: ListingOutputForPurchase) -> ListingResolutionForPurchase {
+        ListingResolutionForPurchase {
+            root_listing_hash: listing.listing_hash.clone(),
+            policy_version: 1,
+            observation_scope: ListingObservationScopeForPurchase::LocalDhtUpdateGraph,
+            state: ListingResolutionStateForPurchase::SingleObservedHead,
+            reason: ListingResolutionReasonForPurchase::SingleObservedHead,
+            sole_observed_head: Some(listing.clone()),
+            heads: vec![listing],
+            revision_count: 1,
+        }
+    }
+
+    #[test]
+    fn purchase_accepts_only_the_exact_single_observed_listing_head() {
+        let listing = mock_listing_output();
+        let requested = listing.listing_hash.clone();
+        let selected = select_current_listing_revision(
+            &requested,
+            Some(single_head_resolution(listing.clone())),
+        )
+        .unwrap();
+
+        assert_eq!(selected.listing_hash, requested);
+        assert_eq!(selected.seller_agent_id, listing.seller_agent_id);
+    }
+
+    #[test]
+    fn purchase_rejects_a_known_stale_listing_revision() {
+        let requested_old_revision = ActionHash::from_raw_36(vec![3u8; 36]);
+        let mut current = mock_listing_output();
+        current.listing_hash = ActionHash::from_raw_36(vec![4u8; 36]);
+        let resolution = single_head_resolution(current);
+
+        let error = select_current_listing_revision(
+            &requested_old_revision,
+            Some(resolution),
+        )
+        .unwrap_err();
+
+        assert!(error.contains("stale"));
+        assert!(error.contains("refresh"));
+    }
+
+    #[test]
+    fn purchase_rejects_concurrent_listing_heads_without_selecting_one() {
+        let first = mock_listing_output();
+        let mut second = first.clone();
+        second.listing_hash = ActionHash::from_raw_36(vec![4u8; 36]);
+        second.listing.price_cents = 2_100;
+
+        let resolution = ListingResolutionForPurchase {
+            root_listing_hash: first.listing_hash.clone(),
+            policy_version: 1,
+            observation_scope: ListingObservationScopeForPurchase::LocalDhtUpdateGraph,
+            state: ListingResolutionStateForPurchase::ConcurrentHeads,
+            reason: ListingResolutionReasonForPurchase::ConcurrentObservedHeads,
+            sole_observed_head: None,
+            heads: vec![first.clone(), second],
+            revision_count: 3,
+        };
+
+        let error = select_current_listing_revision(
+            &first.listing_hash,
+            Some(resolution),
+        )
+        .unwrap_err();
+
+        assert!(error.contains("2 concurrently observed revisions"));
+        assert!(error.contains("blocked"));
+    }
+
+    #[test]
+    fn purchase_rejects_malformed_single_head_resolution() {
+        let mut resolution = single_head_resolution(mock_listing_output());
+        resolution.sole_observed_head = None;
+
+        let requested = resolution.heads[0].listing_hash.clone();
+        let error =
+            select_current_listing_revision(&requested, Some(resolution)).unwrap_err();
+
+        assert!(error.contains("omitted its observed head"));
+    }
+
+    #[test]
+    fn purchase_rejects_unsupported_listing_resolution_policy() {
+        let listing = mock_listing_output();
+        let mut resolution = single_head_resolution(listing.clone());
+        resolution.policy_version = 2;
+
+        let error =
+            select_current_listing_revision(&listing.listing_hash, Some(resolution))
+                .unwrap_err();
+
+        assert!(error.contains("Unsupported listing revision policy"));
+    }
+
+    #[test]
+    fn purchase_revision_wire_enum_uses_backend_snake_case_values() {
+        assert_eq!(
+            serde_json::to_string(&ListingResolutionStateForPurchase::SingleObservedHead)
+                .unwrap(),
+            "\\"single_observed_head\\""
+        );
+        assert_eq!(
+            serde_json::to_string(&ListingResolutionStateForPurchase::ConcurrentHeads).unwrap(),
+            "\\"concurrent_heads\\""
+        );
+    }
+
+
     #[test]
     fn test_purchase_terms_are_derived_from_listing() {
         let input = valid_purchase_input();
