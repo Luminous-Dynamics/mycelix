@@ -49,12 +49,12 @@
     "profile_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   },
   "source_classification_binding": {
-    "profile_id": "JMP-SOURCE-CROSSWALK-DEMO-v1",
-    "profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    "profile_id": "JMP-2018-DRINKING-WATER-SOURCE-CROSSWALK-v0.1",
+    "profile_sha256": "0122b254c6a2d70384f56a8a70ee4b9b9fda71bf66a5f09a7d6ade4a77c53b23"
   },
   "response_mapping_binding": {
-    "profile_id": "JMP-W5-MAPPING-v1",
-    "profile_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    "profile_id": "JMP-W5-HOUSEHOLD-RESPONSE-MAPPING-v0.1",
+    "profile_sha256": "8a4168a00e1eef96a0b5fa0beb548b2fc0d6bf0cba658d70e74ba843f214ffa4"
   },
   "assessment_cutoff": "2026-12-17T00:00:00Z",
   "roster_complete": true
