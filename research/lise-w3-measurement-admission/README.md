@@ -14,7 +14,7 @@ Install `jsonschema` using `python3 -m pip install -r requirements-dev.txt`, the
 ./run_all.sh
 ```
 
-The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability evaluator tests, 26 JMP W5 household-sufficiency evaluator tests and 39 expanded XW5–XW9 household survey tests and 33 W3/W4 accessibility and collection-burden tests. All are synthetic development controls, not field validation.
+The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability evaluator tests, 26 JMP W5 household-sufficiency evaluator tests and 39 expanded XW5–XW9 household survey tests and 34 W3/W4 accessibility and collection-burden tests. All are synthetic development controls, not field validation.
 
 ## Global service-availability evaluator
 
@@ -56,7 +56,7 @@ The input schema/example are at `global/schemas/jmp_expanded_household_water_inp
 - W4 total single round-trip collection time including queuing;
 - members-do-not-collect (000), don't-know (998), numeric minutes and no-response states.
 
-The skip mapping is keyed by both W1/W2 and source code: W1 codes 13/14 route directly to W4, while W2 13/14 ask W3 and then W4 when W3=ELSEWHERE. W1 bottled/sachet codes 81/82 route to W2; their W2 source is a separate secondary-use measure and cannot be used to infer premises for the W1 drinking-water source. It distinguishes source-category on-premises (codes 11/12) from a household's reported W3 location, and leaves W4-only and W3/W4-skip paths as `NOT_ESTABLISHED_BY_W3`, not off-premises. It reports conservative population bounds, W3/W4 eligible denominators, and W4 round-trip minutes. “Members do not collect” is not zero minutes.
+The skip mapping is keyed by both W1/W2 and source code: W1 codes 13/14 route directly to W4, while W2 13/14 ask W3 and then W4 when W3=ELSEWHERE. W1 bottled/sachet codes 81/82 route to W2; their W2 source is a separate secondary-use measure and cannot be used to infer premises for the W1 drinking-water source. The source skip map is keyed by both W1/W2 and source code: W1 codes 13/14 route directly to W4, while W2 codes 13/14 ask W3 and then W4 when W3=ELSEWHERE. W1 packaged sources 81/82 route to W2; W2 observations are a separate secondary-use scope and cannot establish premises for the W1 drinking-water source. Valid instrument skips are excluded from the missing-response list. The evaluator distinguishes source-category on-premises (codes 11/12) from a household's reported W3 location, and leaves W4-only and W3/W4-skip paths as `NOT_ESTABLISHED_BY_W3`, not off-premises. It reports conservative population bounds, W3/W4 eligible denominators, and W4 round-trip minutes. “Members do not collect” is not zero minutes.
 
 The mapping/input schemas and example are `global/schemas/jmp_w3_w4_accessibility_mapping_v0.1.schema.json`, `global/schemas/jmp_w3_w4_household_accessibility_input_v0.1.schema.json`, `global/jmp_w3_w4_accessibility_mapping_v0.1.json` and `global/examples/jmp_w3_w4_household_accessibility_input_example_v0.1.json`. The bundle validator checks exact survey-design, source-crosswalk and skip-mapping profile bindings, source-code classes and survey round.
 
