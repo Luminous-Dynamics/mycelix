@@ -63,5 +63,45 @@ class StrictObligationMetricTests(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
 
 
+    def test_unjoinable_extra_measurement_records_block_an_otherwise_passing_result(self):
+        result = evaluate_minimum_threshold(
+            metric_id="volume",
+            expected_ids=["h1"],
+            records=[
+                {"subject_id": "h1", "quality": "VALID", "unit": "kL", "volume": 6},
+                {"quality": "VALID", "unit": "kL", "volume": 999},
+                None,
+            ],
+            value_field="volume",
+            minimum=6,
+            roster_complete=True,
+            expected_unit="kL",
+        )
+        self.assertEqual(result["disposition"], "BLOCKED")
+        self.assertIn("record_index:1:missing_subject_id", result["invalid_record_ids"])
+        self.assertIn("record_index:2:not_object", result["invalid_record_ids"])
+
+    def test_unjoinable_extra_incident_records_block_an_otherwise_passing_result(self):
+        result = evaluate_elapsed_target(
+            metric_id="leak",
+            expected_incident_ids=["l1"],
+            incidents=[
+                {"incident_id": "l1", "aware_at": "2026-12-16T00:00:00Z",
+                 "repaired_at": "2026-12-16T01:00:00Z"},
+                {"aware_at": "2026-12-16T00:00:00Z",
+                 "repaired_at": "2026-12-16T01:00:00Z"},
+                None,
+            ],
+            start_field="aware_at",
+            completion_field="repaired_at",
+            maximum_hours=48,
+            minimum_on_time_fraction=1.0,
+            observation_cutoff="2026-12-17T00:00:00Z",
+            roster_complete=True,
+        )
+        self.assertEqual(result["disposition"], "BLOCKED")
+        self.assertIn("record_index:1:missing_incident_id", result["invalid_record_ids"])
+        self.assertIn("record_index:2:not_object", result["invalid_record_ids"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
