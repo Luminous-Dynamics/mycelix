@@ -1,6 +1,6 @@
 # Mycelix Knowledge Graph
 
-> Distributed Knowledge Graph with Truth Engine - Social consensus defeats misinformation
+> Distributed Knowledge Graph with provenance-aware evidence assessment and heuristic confidence ranking
 
 ## Overview
 
