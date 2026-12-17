@@ -9,7 +9,7 @@ This directory contains the first repository-native OIRB v0.5 contribution.
 - Confidence-score documentation clarification: `mycelix-workspace/sdk/src/dkg/confidence.rs`
 - Knowledge app epistemic limitation clarification: `mycelix-knowledge/README.md`
 
-The new API is opt-in and orthogonal to the existing weighted heuristic. It requires an exact target claim digest; the configured verifier must authenticate evidence, bind it to that proposition, and canonicalize aliases/common-origin copies. It counts only verified canonical origins and preserves indeterminate results when ancestry is unresolved.
+The new API is opt-in and orthogonal to the existing weighted heuristic. It requires an exact target claim digest; the configured verifier must authenticate evidence, bind it to that proposition, and canonicalize aliases/common-origin copies. Any supplied upper bound must also be authenticated against the claim digest, numeric cap, evidence reference and lineage-coverage declaration. Only verified canonical origins count, and unverified/invalid upper bounds cannot prove insufficiency.
 
 ## Documents
 
