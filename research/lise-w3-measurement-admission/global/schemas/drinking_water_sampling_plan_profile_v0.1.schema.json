@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.org/schemas/drinking-water-sampling-plan-profile-v0.1.schema.json",
+  "title": "Global drinking-water sampling-plan semantics profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "profile_version",
+    "status",
+    "purpose",
+    "global_numeric_limits_defined",
+    "universal_sampling_frequency_defined",
+    "slot_identity_fields",
+    "required_slot_policy",
+    "sample_to_slot_policy",
+    "time_policy",
+    "sample_roles",
+    "quality_control_roles",
+    "result_states",
+    "evidence_policy",
+    "claim_ceiling",
+    "non_equivalence_rules"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "const": "research_semantic_profile_not_normative"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "global_numeric_limits_defined": {
+      "const": false
+    },
+    "universal_sampling_frequency_defined": {
+      "const": false
+    },
+    "slot_identity_fields": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_slot_policy": {
+      "type": "string"
+    },
+    "sample_to_slot_policy": {
+      "type": "string"
+    },
+    "time_policy": {
+      "type": "object",
+      "required": [
+        "valid_time",
+        "received_time",
+        "analyzed_time",
+        "recorded_time",
+        "as_of_rule",
+        "time_zone_rule"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "sample_roles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "quality_control_roles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "result_states": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_policy": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "claim_ceiling": {
+      "const": "SAMPLING_PLAN_COVERAGE_AND_EVIDENCE_INTEGRITY_ONLY_NOT_WATER_SAFETY_CERTIFICATION"
+    },
+    "non_equivalence_rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
