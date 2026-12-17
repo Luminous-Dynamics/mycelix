@@ -26,19 +26,19 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-pub const PROTOCOL_VERSION: &str = "mycelix-governance-constitution-v0.1";
+pub const PROTOCOL_VERSION: &str = "mycelix-governance-constitution-v0.2";
 pub const GENESIS_MANIFEST_PROFILE: &str =
-    "mycelix-governance-constitution-genesis-v1-blake3-framed";
+    "mycelix-governance-constitution-genesis-v2-blake3-framed";
 pub const STATEMENT_PROFILE: &str =
-    "mycelix-governance-constitution-statement-v1-blake3-framed";
+    "mycelix-governance-constitution-statement-v2-blake3-framed";
 pub const TRANSITION_PROFILE: &str =
-    "mycelix-governance-constitution-transition-v1-blake3-framed";
+    "mycelix-governance-constitution-transition-v2-blake3-framed";
 
 const MAX_ID_BYTES: usize = 512;
 const MAX_PROFILE_BYTES: usize = 128;
-const DOMAIN_GENESIS: &[u8] = b"mycelix/governance/constitution/genesis/v1";
-const DOMAIN_STATEMENT: &[u8] = b"mycelix/governance/constitution/statement/v1";
-const DOMAIN_TRANSITION: &[u8] = b"mycelix/governance/constitution/transition/v1";
+const DOMAIN_GENESIS: &[u8] = b"mycelix/governance/constitution/genesis/v2";
+const DOMAIN_STATEMENT: &[u8] = b"mycelix/governance/constitution/statement/v2";
+const DOMAIN_TRANSITION: &[u8] = b"mycelix/governance/constitution/transition/v2";
 const DOMAIN_RIGHTS_FLOOR: &[u8] = b"mycelix/governance/rights-floor/reference/v1";
 const DOMAIN_RIGHTS_FLOOR_REFINEMENT: &[u8] = b"mycelix/governance/rights-floor/refinement/v1";
 
