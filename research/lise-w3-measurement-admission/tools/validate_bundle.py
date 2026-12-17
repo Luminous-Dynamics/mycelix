@@ -4,7 +4,7 @@ import hashlib
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 root = Path(__file__).resolve().parents[1]
-schema_paths = ["schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json", "global/schemas/scheduled_window_availability_input_v0.1.schema.json", "global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json", "global/schemas/jmp_source_crosswalk_v0.1.schema.json", "global/schemas/jmp_w5_response_mapping_v0.1.schema.json"]
+schema_paths = ["schemas/measurement_package.schema.json", "schemas/adjudication.schema.json", "schemas/panel.schema.json", "obligations/sa_water_obligations.schema.json", "global/schemas/scheduled_window_availability_input_v0.1.schema.json", "global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json", "global/schemas/jmp_source_crosswalk_v0.1.schema.json", "global/schemas/jmp_w5_response_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_response_mapping_v0.1.schema.json", "global/schemas/jmp_expanded_household_water_input_v0.1.schema.json"]
 for rel in schema_paths:
     schema = json.loads((root / rel).read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
@@ -86,4 +86,32 @@ assert w5_example["source_classification_binding"]["profile_sha256"] == example_
 assert w5_example["response_mapping_binding"]["profile_id"] == w5_mapping["profile_id"]
 assert w5_example["response_mapping_binding"]["profile_sha256"] == example_response_digest
 print("JMP_W5_EXACT_PROFILE_DIGEST_BINDINGS_PASS")
+
+expanded_mapping = json.loads((root / "global/jmp_expanded_response_mapping_v0.1.json").read_text(encoding="utf-8"))
+expanded_mapping_schema = json.loads((root / "global/schemas/jmp_expanded_response_mapping_v0.1.schema.json").read_text(encoding="utf-8"))
+Draft202012Validator(expanded_mapping_schema, format_checker=FormatChecker()).validate(expanded_mapping)
+assert expanded_mapping["profile_id"] == "JMP-EXPANDED-DRINKING-WATER-RESPONSE-MAPPING-v0.1"
+assert expanded_mapping["questions"]["XW6"]["select_one"] is True
+assert expanded_mapping["questions"]["XW7"]["applicability"] == "SURVEY_INSTRUMENT_MAPPING_REQUIRED"
+assert expanded_mapping["questions"]["XW9"]["storage_reference_period"] == ["WEEK", "MONTH"]
+print("JMP_EXPANDED_RESPONSE_MAPPING_SCHEMA_PASS")
+
+expanded_input_schema = json.loads((root / "global/schemas/jmp_expanded_household_water_input_v0.1.schema.json").read_text(encoding="utf-8"))
+expanded_example = json.loads((root / "global/examples/jmp_expanded_household_water_input_example_v0.1.json").read_text(encoding="utf-8"))
+Draft202012Validator(expanded_input_schema, format_checker=FormatChecker()).validate(expanded_example)
+print("JMP_EXPANDED_HOUSEHOLD_INPUT_SCHEMA_PASS")
+
+expanded_mapping_digest = sha256_bytes(root / "global/jmp_expanded_response_mapping_v0.1.json")
+assert expanded_example["source_classification_binding"]["profile_id"] == source_crosswalk["profile_id"]
+assert expanded_example["source_classification_binding"]["profile_sha256"] == example_source_digest
+assert expanded_example["response_mapping_binding"]["profile_id"] == expanded_mapping["profile_id"]
+assert expanded_example["response_mapping_binding"]["profile_sha256"] == expanded_mapping_digest
+assert expanded_example["response_mapping_binding"]["xw5_scale"] == expanded_mapping["xw5_scale"]
+assert expanded_example["response_mapping_binding"]["storage_reference_period"] == expanded_mapping["storage_reference_period"]
+source_by_code = {item["code"]: item["classification"] for item in source_crosswalk["source_codes"]}
+for household in expanded_example["expected_households"]:
+    assert household["availability_source_code"] in source_by_code
+    assert household["source_classification"] == source_by_code[household["availability_source_code"]]
+print("JMP_EXPANDED_EXACT_PROFILE_BINDINGS_AND_SOURCE_CROSSWALK_PASS", len(expanded_example["expected_households"]))
+
 
