@@ -148,3 +148,20 @@ Rust compilation and test execution are still required in the repository's pinne
 - [Agentic AI needs a science of interaction](https://doi.org/10.1038/s41467-026-78879-x) — Nature Communications (6 Nov 2026), making interaction topology a central variable in collective-agent evaluation.
 
 This RFC is a research and implementation record, not a claim of production readiness, independent audit, or superiority to current benchmarks.
+
+
+## Symthaea v1 wire-profile export
+
+The SDK now exposes a serialization contract named `EvidenceIndependenceProfile` and `EvidenceIndependenceProfile::from_assessment`. Its schema version is `EVIDENCE_INDEPENDENCE_PROFILE_SCHEMA_VERSION = 1`, matching Symthaea's `symthaea-epistemic-types::EvidenceIndependenceProfile`.
+
+The conversion deliberately uses identical field names across repositories:
+
+- `claim_digest`
+- `minimum_supporting_origins`
+- `verified_independent_origins_lower_bound`
+- `possible_supporting_origins_upper_bound`
+- `upper_bound_status`, `decision`, `lineage_coverage`
+- `canonical_supporting_origin_ids`, `canonical_refuting_origin_ids`, `canonical_mixed_origin_ids`, `canonical_contextual_origin_ids`, `canonical_unclear_origin_ids`
+- verifier/policy profile references and diagnostic counts.
+
+The converter rejects an empty claim digest, threshold mismatch, integer overflow, a lower-bound count inconsistent with the canonical-support list, and an upper-bound number/status mismatch. It copies the verifier-approved result; it does **not** authenticate the verifier's key, sign the profile, or replace the receiver's envelope verification. The receiving Symthaea adapter must authenticate the receipt and verifier/policy references before using the data.
