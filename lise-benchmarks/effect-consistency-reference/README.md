@@ -41,3 +41,6 @@ python3 -m unittest discover -s tests -p 'test_provider_fencing.py' -v
 H054 must detect `E_UNFENCED_DIRECT_ROUTE_EFFECT`. This is a deliberate counterexample showing that a gateway check is insufficient when a direct resource mutation path bypasses the generation gate.
 
 The provider-fencing model is synthetic. It assumes the resource-owned monotonic generation register and provider idempotency history are durable and outside the local snapshot/restore failure domain. It does not implement consensus, authenticate provider receipts, prove route completeness, or establish real provider enforcement.
+
+
+The H49-H58 provider-fencing corpus includes H57-H58 negative controls: rollback of the resource-owned generation register, and rollback of provider idempotency history after an effect. Both demonstrate that provider-side monotonicity and deduplication must survive the relevant backup/restore failure domain.
