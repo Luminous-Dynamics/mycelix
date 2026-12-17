@@ -2113,6 +2113,55 @@ impl CanonicalEncoder {
     }
 }
 
+
+impl LineageCanonicalEncoder for CanonicalEncoder {
+    fn uuid(&mut self, value: Uuid) {
+        CanonicalEncoder::uuid(self, value);
+    }
+
+    fn string(&mut self, value: &str) -> Result<()> {
+        CanonicalEncoder::string(self, value)
+    }
+
+    fn u8(&mut self, value: u8) {
+        CanonicalEncoder::u8(self, value);
+    }
+
+    fn u32_len(&mut self, len: usize) -> Result<()> {
+        push_len(&mut self.bytes, len)
+    }
+
+    fn option_string(&mut self, value: Option<&str>) -> Result<()> {
+        CanonicalEncoder::option_string(self, value)
+    }
+
+    fn option_artifact_id(&mut self, value: Option<ArtifactId>) {
+        match value {
+            Some(id) => {
+                self.u8(1);
+                self.uuid(id.0);
+            }
+            None => self.u8(0),
+        }
+    }
+
+    fn artifact_ids(&mut self, values: &[ArtifactId]) -> Result<()> {
+        push_len(&mut self.bytes, values.len())?;
+        for value in values {
+            self.uuid(value.0);
+        }
+        Ok(())
+    }
+
+    fn failure_modes(&mut self, values: &[crate::evidence_lineage::LineageFailureModeV1]) -> Result<()> {
+        push_len(&mut self.bytes, values.len())?;
+        for value in values {
+            self.u8(value.code());
+        }
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
