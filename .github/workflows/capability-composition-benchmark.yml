@@ -1,0 +1,39 @@
+name: Manufacturing Capability Composition Benchmark
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mycelix-manufacturing/benchmarks/capability-composition-v0.1/**'
+      - '.github/workflows/capability-composition-benchmark.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mycelix-manufacturing/benchmarks/capability-composition-v0.1/**'
+      - '.github/workflows/capability-composition-benchmark.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capability-composition-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  composition-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.26.0
+      - name: Validate frozen case schema and outcomes
+        working-directory: mycelix-manufacturing/benchmarks/capability-composition-v0.1
+        run: python audit_fixtures.py
+      - name: Run unit and adversarial tests
+        working-directory: mycelix-manufacturing/benchmarks/capability-composition-v0.1
+        run: python -m unittest -v
