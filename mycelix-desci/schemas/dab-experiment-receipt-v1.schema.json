@@ -14,6 +14,7 @@
     "design",
     "created_at",
     "data_collection_started_at",
+    "data_collection_ended_at",
     "protocol_version",
     "preregistration",
     "outcome_first_accessed_at",
@@ -183,6 +184,10 @@
       }
     },
     "data_collection_started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data_collection_ended_at": {
       "type": "string",
       "format": "date-time"
     }

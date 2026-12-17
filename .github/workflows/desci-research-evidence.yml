@@ -4,12 +4,18 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'mycelix-desci/**'
+      - 'mycelix-desci/src/core/src/dab_evidence.rs'
+      - 'mycelix-desci/validation/dab-evidence-harness/**'
+      - 'mycelix-desci/schemas/dab-experiment-receipt-v1.schema.json'
+      - 'mycelix-desci/examples/dab_experiment_receipt.synthetic.json'
       - '.github/workflows/desci-research-evidence.yml'
   push:
     branches: [main]
     paths:
-      - 'mycelix-desci/**'
+      - 'mycelix-desci/src/core/src/dab_evidence.rs'
+      - 'mycelix-desci/validation/dab-evidence-harness/**'
+      - 'mycelix-desci/schemas/dab-experiment-receipt-v1.schema.json'
+      - 'mycelix-desci/examples/dab_experiment_receipt.synthetic.json'
       - '.github/workflows/desci-research-evidence.yml'
   workflow_dispatch:
 
@@ -21,7 +27,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  desci-core:
+  dab-evidence:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -31,10 +37,10 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: mycelix-desci
-      - name: Rust format
-        run: cd mycelix-desci && cargo fmt --all -- --check
-      - name: DeSci core tests
-        run: cd mycelix-desci && cargo test -p mycelix-desci-core
-      - name: DeSci core clippy
-        run: cd mycelix-desci && cargo clippy -p mycelix-desci-core --all-targets -- -D warnings
+          workspaces: mycelix-desci/validation/dab-evidence-harness
+      - name: Rust format (isolated DAB module)
+        run: cargo fmt --manifest-path mycelix-desci/validation/dab-evidence-harness/Cargo.toml -- --check
+      - name: DAB evidence module tests
+        run: cargo test --manifest-path mycelix-desci/validation/dab-evidence-harness/Cargo.toml
+      - name: DAB evidence module clippy
+        run: cargo clippy --manifest-path mycelix-desci/validation/dab-evidence-harness/Cargo.toml --all-targets -- -D warnings

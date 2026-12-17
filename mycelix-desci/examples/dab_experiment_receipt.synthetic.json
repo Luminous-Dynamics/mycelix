@@ -121,5 +121,6 @@
     "intervention_effect",
     "necessity"
   ],
-  "data_collection_started_at": "2026-12-11T09:00:00Z"
+  "data_collection_started_at": "2026-12-11T09:00:00Z",
+  "data_collection_ended_at": "2026-12-17T09:00:00Z"
 }

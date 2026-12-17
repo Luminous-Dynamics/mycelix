@@ -134,7 +134,7 @@ impl DabPrimaryOutcome {
             && self.interval_level.is_finite();
         if self.name.trim().is_empty() || self.estimand.trim().is_empty() || !finite
             || self.standard_error < 0.0 || !(0.0 < self.interval_level && self.interval_level < 1.0)
-            || self.interval_lower > self.effect_estimate || self.effect_estimate > self.interval_upper
+            || self.interval_lower > self.interval_upper
             || self.interval_method.trim().is_empty() {
             return Err(Error::Validation("invalid DAB primary outcome or interval metadata".into()));
         }
@@ -161,6 +161,7 @@ pub struct DabExperimentReceipt {
     pub design: DabStudyDesign,
     pub created_at: DateTime<Utc>,
     pub data_collection_started_at: DateTime<Utc>,
+    pub data_collection_ended_at: DateTime<Utc>,
     pub protocol_version: String,
     pub preregistration: Option<DabPreRegistration>,
     pub outcome_first_accessed_at: Option<DateTime<Utc>>,
@@ -222,6 +223,9 @@ impl DabExperimentReceipt {
         if self.title.trim().is_empty() || self.laboratory_id.trim().is_empty()
             || self.protocol_version.trim().is_empty() || self.independent_unit.trim().is_empty() {
             return Err(Error::Validation("DAB receipt identity fields cannot be empty".into()));
+        }
+        if self.data_collection_ended_at < self.data_collection_started_at {
+            return Err(Error::Validation("data collection end precedes its start".into()));
         }
         self.artifacts.validate()?;
         self.primary_outcome.validate()?;
@@ -293,7 +297,7 @@ impl DabExperimentReceipt {
         });
         let expired_calibration = self.instruments.iter().any(|instrument| {
             instrument.calibrated_at > self.data_collection_started_at
-                || instrument.valid_until.as_ref().is_some_and(|until| until < &self.data_collection_started_at)
+                || instrument.valid_until.as_ref().is_some_and(|until| until < &self.data_collection_ended_at)
         });
         let calibration_ok = !missing_calibration && !expired_calibration;
         if missing_calibration {
@@ -504,7 +508,7 @@ mod tests {
             study_id: Uuid::new_v4(), claim_id: ClaimId::new(),
             title: "Synthetic bioelectric fixture (not a biological study)".into(),
             laboratory_id: "synthetic-lab".into(), design: DabStudyDesign::Observational,
-            created_at: Utc::now(), data_collection_started_at: Utc::now()-chrono::Duration::days(1), protocol_version: "dab-bench/0.5.0".into(),
+            created_at: Utc::now(), data_collection_started_at: Utc::now()-chrono::Duration::days(2), data_collection_ended_at: Utc::now(), protocol_version: "dab-bench/0.5.0".into(),
             preregistration: None, outcome_first_accessed_at: None, model_frozen_at: None,
             artifacts: DabStudyArtifacts {
                 protocol: artifact("protocol"), dataset_manifest: artifact("dataset"),
@@ -546,7 +550,7 @@ mod tests {
         assert!(!r.audit().receipt_structure_valid);
     }
     #[test] fn invalid_primary_interval_fails_closed() {
-        let mut r=base(); r.primary_outcome.interval_upper=0.1;
+        let mut r=base(); r.primary_outcome.interval_lower=0.2; r.primary_outcome.interval_upper=0.1;
         assert!(r.audit().design_ineligible_capabilities.contains(&DabCapability::Association));
     }
     #[test] fn necessity_requires_target_engagement() {
@@ -598,7 +602,20 @@ mod tests {
         assert!(r.to_evidence_artifact("urn:test:negative",None,ArtifactAvailability::Public).is_ok());
     }
     #[test] fn expired_calibration_blocks_association_eligibility() {
-        let mut r=base(); r.instruments[0].valid_until=Some(Utc::now()-chrono::Duration::days(2));
+        let mut r=base(); r.instruments[0].valid_until=Some(Utc::now()-chrono::Duration::days(1));
         assert!(r.audit().design_ineligible_capabilities.contains(&DabCapability::Association));
+    }
+}
+    #[test] fn bootstrap_interval_may_exclude_point_estimate() {
+        let mut r=base();
+        r.primary_outcome.effect_estimate=0.25;
+        r.primary_outcome.interval_lower=-0.10;
+        r.primary_outcome.interval_upper=0.20;
+        assert!(r.audit().design_eligible_capabilities.contains(&DabCapability::Association));
+    }
+    #[test] fn collection_end_must_not_precede_start() {
+        let mut r=base();
+        r.data_collection_ended_at=r.data_collection_started_at-chrono::Duration::seconds(1);
+        assert!(!r.audit().receipt_structure_valid);
     }
 }
