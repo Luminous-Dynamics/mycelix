@@ -37,8 +37,8 @@ The new module defines:
 - `OriginAssertion`: stable assertion ID, asserted origin ID, evidence reference and optional lineage-proof reference.
 - `OriginVerification`: verifier result (`Verified` with canonical origin and `EvidenceRelation`, `Unverified`, or `Invalid`). `EvidenceRelation` is `Supports`, `Refutes`, `Mixed`, `Contextual` or `Unclear`.
 - `OriginVerifier`: adapter boundary that receives the exact target `claim_digest`, authenticates assertion evidence, verifies that evidence is bound to that proposition, and maps aliases, reposts and common-origin copies to canonical origins. It also separately authenticates any proposed upper bound against the same claim digest, cap value, evidence reference and coverage declaration.
-- `EvidenceIndependenceInput`: exact claim digest, assertions, coverage, optional evidence-backed maximum, and policy threshold.
-- `IndependenceAssessment`: decision, verified supporting-origin lower bound, verifier-approved possible upper bound, upper-bound proof status, separate supporting/refuting/mixed/contextual/unclear origin sets and diagnostic counts.
+- `EvidenceIndependenceInput`: exact claim digest, assertions, coverage, optional evidence-backed maximum possible *supporting* origins, and policy threshold.
+- `IndependenceAssessment`: decision, verified supporting-origin lower bound, verifier-approved possible supporting-origin upper bound, upper-bound proof status, separate supporting/refuting/mixed/contextual/unclear origin sets and diagnostic counts.
 
 No raw private payload is required in the assessment record; references should be stable content IDs, hashes or opaque handles.
 
@@ -47,7 +47,7 @@ No raw private payload is required in the assessment record; references should b
 Let:
 
 - (L) = number of distinct canonical origins whose evidence is verified as **supporting** the exact proposition by the configured verifier;
-- (U) = a defensible, evidence-backed upper bound on possible independent origins, or unknown;
+- (U) = a verifier-authenticated, evidence-backed upper bound on possible **supporting** origins, or unknown;
 - (k) = policy-required minimum.
 
 Then:
@@ -56,9 +56,9 @@ Then:
 - (U) is known and (U < k) → `Insufficient`;
 - otherwise → `Indeterminate`.
 
-Unknown lineage does not create a finite upper bound. The number of visible records is not a valid proxy for the number of possible source origins. Reposts and aliases only count once if the verifier canonicalizes them to the same origin.
+Unknown lineage does not create a finite upper bound. The number of visible records is not a valid proxy for the number of possible supporting origins. Reposts and aliases only count once if the verifier canonicalizes them to the same origin.
 
-A complete lineage inventory must provide an explicit upper bound with an evidence reference. That reference and the exact cap must be authenticated by `OriginVerifier`; a non-empty reference alone is not proof. An unverified or invalid cap is ignored and cannot produce `Insufficient`. A verified upper bound lower than the verified lower bound is rejected as inconsistent.
+A complete lineage inventory must provide an explicit upper bound with an evidence reference. That reference and the exact cap must be authenticated by `OriginVerifier`; a non-empty reference alone is not proof. An unverified or invalid cap is ignored and cannot produce `Insufficient`. The upper bound is specifically a bound on possible supporting origins—not a generic count of all publications or source records. A verified upper bound lower than the verified supporting-origin lower bound is rejected as inconsistent.
 
 A verified `Refutes`, `Mixed`, `Contextual` or `Unclear` assertion never increases (L). Refuting, mixed, contextual and unclear origins are retained in separate assessment fields. `Sufficient` means only that a support-origin count threshold was met; it is not a verdict that the proposition is true and does not cancel out counterevidence. Applications requiring conflict resolution must inspect both support and refutation sets.
 
@@ -104,7 +104,7 @@ These issues are documented for follow-up; this PR deliberately does not silentl
 
 The Rust module contains tests for:
 
-1. two independently verified canonical origins;
+1. two independently verified canonical supporting origins;
 2. reposts and aliases collapsing to one origin;
 3. unknown lineage retaining an unbounded upper range;
 4. evidence-backed upper bound proving insufficiency;
