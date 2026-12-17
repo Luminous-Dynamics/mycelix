@@ -8,7 +8,7 @@
   },
   "sampling_plan_binding": {
     "profile_id": "GLOBAL-DRINKING-WATER-SAMPLING-PLAN-SEMANTICS-v0.1",
-    "profile_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "profile_sha256": "3968aa4c95ed734989a559423d03e8ec8e02bc2a0dc9688b74be4a9c23f3f1d3"
   },
   "jurisdiction_rule_binding": null,
   "target_population": {
