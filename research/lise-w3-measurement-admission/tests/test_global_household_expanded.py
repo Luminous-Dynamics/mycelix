@@ -11,6 +11,10 @@ SOURCE_BINDING = {
     "profile_id": "JMP-SOURCE-v1",
     "profile_sha256": "a" * 64,
 }
+SURVEY_DESIGN_BINDING = {
+    "profile_id": "SYNTHETIC-SURVEY-DESIGN-v1",
+    "profile_sha256": "c" * 64,
+}
 MAPPING = {
     "profile_id": "JMP-EXPANDED-v1",
     "profile_sha256": "b" * 64,
@@ -72,12 +76,14 @@ def response(household_id, response_id=None, *,
 
 def evaluate(frame=None, rows=None, *, mapping=None, period="MONTH",
              weight_basis="HOUSEHOLD_WEIGHT_X_DE_JURE_SIZE",
-             cutoff=CUTOFF, roster_complete=True, source_binding=SOURCE_BINDING):
+             cutoff=CUTOFF, roster_complete=True, source_binding=SOURCE_BINDING,
+             design_binding=SURVEY_DESIGN_BINDING):
     return evaluate_jmp_expanded_household_water(
         expected_households=frame if frame is not None else [household("h1")],
         responses=rows if rows is not None else [response("h1")],
         survey_round_id=ROUND,
         weight_basis=weight_basis,
+        survey_design_binding=design_binding,
         source_classification_binding=source_binding,
         response_mapping_binding=MAPPING if mapping is None else mapping,
         storage_reference_period=period,
@@ -325,6 +331,10 @@ class GlobalHouseholdExpandedWaterTests(unittest.TestCase):
         )])
         self.assertEqual(result["status"], "MEASURED_WITH_QUESTION_LEVEL_MISSINGNESS")
         self.assertEqual(result["xw9"]["module_not_applicable_weight"], 1.0)
+
+    def test_missing_or_invalid_survey_design_binding_blocks(self):
+        result = evaluate(design_binding={"profile_id": "X", "profile_sha256": "0" * 63})
+        self.assertEqual(result["status"], "BLOCKED")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
