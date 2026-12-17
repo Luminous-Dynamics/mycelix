@@ -47,7 +47,7 @@
   },
   "source_skip_mapping_binding": {
     "profile_id": "JMP-2018-W3-W4-ACCESSIBILITY-SKIP-MAPPING-v0.1",
-    "profile_sha256": "dc88690925a24aed85677f3cf7825de87859db386816adde2549ce09e94744d7",
+    "profile_sha256": "52efcac3edd1707d38d90fa1e3591458b75fd5241252aba17c36ca83579918f5",
     "w4_max_minutes": 999,
     "source_code_paths": [
       {
