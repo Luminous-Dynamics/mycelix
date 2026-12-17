@@ -99,6 +99,7 @@ Every consequential mutation should produce an append-only receipt binding:
 - organization, actor DID/key and the membership/grant/delegation revisions used;
 - exact action and resource scope;
 - canonical payload digest, offer revision and/or commitment ID;
+- complete replay binding across organization, actor DID, actor key, action, all resource-scope dimensions, digest and idempotency key;
 - authorized / denied / indeterminate / idempotent replay / conflict decision and reason;
 - policy ID/version and source-currentness snapshot;
 - effective time, server-observed receipt time and monotonic organization sequence;
@@ -117,7 +118,7 @@ At receipt time:
 5. Verify the role/action relation and every requested scope dimension.
 6. Verify delegation parentage, action/scope/time non-broadening, and parent status.
 7. Verify grant/key/credential expiry, revocation, suspension and source currentness.
-8. Enforce idempotency: same key + same digest is idempotent; same key + changed digest is conflict.
+8. Enforce idempotency: a repeat is idempotent only when key, digest, organization, actor DID, actor key, action and complete resource scope match; any mismatch is a conflict.
 9. Enforce a monotonic organization sequence and append the authorization receipt.
 
 Keep distinct outcomes:
@@ -147,7 +148,7 @@ References:
 
 ## 6. Frozen synthetic adversarial corpus
 
-`contracts/organization_authority_grants_v1.json` contains 24 cases:
+`contracts/organization_authority_grants_v1.json` contains 26 cases:
 1. active controller/member with exact scoped offer-create authority;
 2. actor belongs to Organization A but submits for Organization B;
 3. offer-create role attempts capacity-commit action;
@@ -171,7 +172,9 @@ References:
 21. unknown direct-member key state despite an active grant-key snapshot (indeterminate);
 22. grant issuer key differs from current organization control key (denied);
 23. grant issuer proof cites a superseded control-policy revision (denied);
-24. grant issuer-key status is unknown (indeterminate).
+24. grant issuer-key status is unknown (indeterminate);
+25. prior receipt has the same idempotency key and digest but a different actor signing key (replay conflict);
+26. prior receipt has the same idempotency key and digest but a different effective resource scope (replay conflict).
 
 All identities and values are synthetic.
 
@@ -202,7 +205,7 @@ Do not benchmark only signature verification throughput. Measure authorization c
 
 ## 9. Reference evaluator and verification
 
-A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 24-case fixture is included in its unit tests. A dedicated GitHub Actions workflow also runs Draft 2020-12 schema validation and frozen tests. These tests have been authored but not executed in this environment.
+A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 26-case fixture is included in its unit tests. A dedicated GitHub Actions workflow also runs Draft 2020-12 schema validation and frozen tests. These tests have been authored but not executed in this environment.
 
 ## 10. Claim ceiling
 
