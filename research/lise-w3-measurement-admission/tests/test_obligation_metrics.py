@@ -113,24 +113,24 @@ class ObligationMetricTests(unittest.TestCase):
 
 
 
-    def test_completion_after_cutoff_does_not_leak_into_historical_score(self):
+    def test_completion_after_cutoff_does_not_leak_into_historical_score_boundary_regression(self):
         r = evaluate_elapsed_target(metric_id="leak", expected_incident_ids=["l1"], incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":"2026-12-17T00:00:00Z"}], start_field="aware_at", completion_field="repaired_at", maximum_hours=48, minimum_on_time_fraction=1.0, observation_cutoff="2026-12-16T12:00:00Z", roster_complete=True)
         self.assertEqual(r["disposition"], "INDETERMINATE")
         self.assertEqual(r["pending"], 1)
         self.assertEqual(r["numerator"], 0)
 
-    def test_completion_after_deadline_and_after_cutoff_is_a_miss_at_cutoff(self):
+    def test_completion_after_deadline_and_after_cutoff_is_a_miss_at_cutoff_boundary_regression(self):
         r = evaluate_elapsed_target(metric_id="leak", expected_incident_ids=["l1"], incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":"2026-12-18T02:00:00Z"}], start_field="aware_at", completion_field="repaired_at", maximum_hours=48, minimum_on_time_fraction=1.0, observation_cutoff="2026-12-18T01:00:00Z", roster_complete=True)
         self.assertEqual(r["disposition"], "FAIL")
         self.assertEqual(r["known_failures"], 1)
         self.assertEqual(r["numerator"], 0)
 
-    def test_incident_start_after_cutoff_is_indeterminate(self):
+    def test_incident_start_after_cutoff_is_indeterminate_boundary_regression(self):
         r = evaluate_elapsed_target(metric_id="burst", expected_incident_ids=["b1"], incidents=[{"incident_id":"b1","aware_at":"2026-12-17T00:00:00Z","isolated_at":"2026-12-17T01:00:00Z"}], start_field="aware_at", completion_field="isolated_at", maximum_hours=4, minimum_on_time_fraction=.95, observation_cutoff="2026-12-16T23:00:00Z", roster_complete=True)
         self.assertEqual(r["disposition"], "INDETERMINATE")
         self.assertEqual(r["indeterminate"], 1)
 
-    def test_invalid_elapsed_thresholds_do_not_pass(self):
+    def test_invalid_elapsed_thresholds_do_not_pass_boundary_regression(self):
         r = evaluate_elapsed_target(metric_id="burst", expected_incident_ids=["b1"], incidents=[{"incident_id":"b1","aware_at":"2026-12-16T00:00:00Z","isolated_at":"2026-12-16T01:00:00Z"}], start_field="aware_at", completion_field="isolated_at", maximum_hours=-1, minimum_on_time_fraction=1.2, observation_cutoff="2026-12-17T00:00:00Z", roster_complete=True)
         self.assertEqual(r["disposition"], "INDETERMINATE")
         self.assertIn("invalid elapsed-time target parameters", r["notes"])
