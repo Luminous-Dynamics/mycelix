@@ -10,7 +10,8 @@
     "claim_class",
     "required_failure_modes",
     "minimum_independent_origins",
-    "evaluation_time"
+    "evaluation_time",
+    "policy_attestation"
   ],
   "properties": {
     "schema_version": {
@@ -48,6 +49,110 @@
     "evaluation_time": {
       "type": "integer",
       "minimum": 0
+    },
+    "policy_attestation": {
+      "$ref": "#/$defs/attestation"
+    }
+  },
+  "$defs": {
+    "attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_ref",
+        "issuer_ref",
+        "signature_ref",
+        "verification_status",
+        "uncertainty",
+        "validity"
+      ],
+      "properties": {
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issuer_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "invalid"
+          ]
+        },
+        "uncertainty": {
+          "enum": [
+            "resolved",
+            "partial",
+            "unknown"
+          ]
+        },
+        "validity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "valid_from",
+            "valid_until"
+          ],
+          "properties": {
+            "valid_from": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "valid_until": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verification_status": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "verification_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "evidence_ref",
+              "issuer_ref",
+              "signature_ref"
+            ],
+            "properties": {
+              "evidence_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issuer_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "signature_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }
