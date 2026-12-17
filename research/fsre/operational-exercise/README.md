@@ -2,7 +2,7 @@
 
 Research-only evidence-conformance profile for recording and validating the completeness of a declared continuity exercise against an exact service, cohort, scenario, configuration, time interval, upstream owner evidence set, and pinned exercise profile.
 
-**Tracking:** [Issue #7002](https://github.com/Luminous-Dynamics/mycelix/issues/7002)
+**Tracking:** [Issue #7002](https://github.com/Luminous-Dynamics/mycelix/issues/7002) · [Cross-owner evidence benchmark #7015](https://github.com/Luminous-Dynamics/mycelix/issues/7015)
 
 ## Scope
 
@@ -18,7 +18,7 @@ It validates:
 
 ## Existing owner boundary
 
-OCE is not a second FSRE, dependency graph, capacity scheduler, spatial reachability engine, authority service, obligation lifecycle, custody manager, finance ledger, simulator, legal resolver or exercise orchestrator. See `MYCELIX_OWNER_INTEGRATION.md`.
+OCE is not a second FSRE, dependency graph, capacity scheduler, spatial reachability engine, authority service, obligation lifecycle, custody manager, finance ledger, simulator, legal resolver or exercise orchestrator. See `MYCELIX_OWNER_INTEGRATION.md` and `ITOPS_AND_LISE_INTEROPERABILITY.md`.
 
 ## Exercise modes are categorical
 
@@ -28,7 +28,14 @@ OCE is not a second FSRE, dependency graph, capacity scheduler, spatial reachabi
 
 A positive disposition means only that the supplied record conforms to the pinned profile within its declared exercise scope. It does not prove that sources are authentic, actors are independent, the service was effective, operations are production-ready, future continuity is assured, a legal transfer is valid, or the underlying need was resolved.
 
-See [the normative profile](OPERATIONAL_CONTINUITY_EXERCISE_PROFILE_V0_1.md) and [benchmark strategy](SOTA_AND_BENCHMARKS.md).
+## Research and benchmarks
+
+- [Normative profile](OPERATIONAL_CONTINUITY_EXERCISE_PROFILE_V0_1.md)
+- [Mycelix owner map](MYCELIX_OWNER_INTEGRATION.md)
+- [ITOPS / LISE interoperability](ITOPS_AND_LISE_INTEROPERABILITY.md)
+- [Industry standards and benchmark crosswalk](INDUSTRY_STANDARDS_AND_BENCHMARK_CROSSWALK_2026-12-17.md)
+- [Evidence continuity benchmark](EVIDENCE_CONTINUITY_BENCHMARK_V0_1.md)
+- [Initial benchmark strategy](SOTA_AND_BENCHMARKS.md)
 
 ## Companion reference package
 
@@ -36,4 +43,4 @@ A separately delivered research package contains Python and Go reference impleme
 
 `cab54efe03029fcec341d8746d3c30a285b0cfcf2caa8c1b4d867490f370bb5a`
 
-The package is a local research artifact; this documentation commit does not claim that its source has been integrated into the repository or that hosted CI has passed.
+The package is a local research artifact; this documentation tranche does not claim that its executable source has been integrated into the repository or that hosted CI has passed.
