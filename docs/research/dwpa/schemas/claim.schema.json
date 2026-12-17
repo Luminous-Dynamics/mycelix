@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.org/schemas/dwpa/claim-v0.1.schema.json",
+  "title": "DWPA research claim",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["claim_id", "statement", "claim_type", "scope", "estimand", "evidence_ids", "evaluation_status"],
+  "properties": {
+    "claim_id": {"type": "string", "minLength": 1},
+    "statement": {"type": "string", "minLength": 1},
+    "claim_type": {"enum": ["descriptive", "associational", "causal", "legal_status", "methodological"]},
+    "scope": {
+      "type": "object",
+      "required": ["geography", "population", "unit_of_analysis", "period"],
+      "properties": {
+        "geography": {"type": "string"},
+        "population": {"type": "string"},
+        "unit_of_analysis": {"type": "string"},
+        "period": {"type": "string"}
+      }
+    },
+    "estimand": {"type": "string", "minLength": 1},
+    "evidence_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+    "independent_replication_required": {"type": "integer", "minimum": 1},
+    "causal_design_id": {"type": ["string", "null"]},
+    "evaluation_status": {"enum": ["scope_compatible_descriptive_evidence", "not_comparable", "not_independently_replicated", "synthetic_or_modelled_only", "causal_design_review_required", "indeterminate"]},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "reviewed_at": {"type": ["string", "null"], "format": "date"}
+  }
+}

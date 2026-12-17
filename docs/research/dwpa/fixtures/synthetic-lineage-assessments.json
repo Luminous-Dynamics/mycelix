@@ -1,0 +1,12 @@
+{
+  "fixture_status": "synthetic_only",
+  "assessments": [{
+    "lineage_a": "SYN-LINEAGE-NIDS",
+    "lineage_b": "SYN-LINEAGE-GCWP",
+    "relationship": "independent",
+    "assessment_id": "SYN-ASSESSMENT-001",
+    "reviewer_id": "SYN-REVIEWER-001",
+    "reviewed_at": "2026-12-16",
+    "evidence_refs": ["synthetic source manifests; no real source records"]
+  }]
+}
