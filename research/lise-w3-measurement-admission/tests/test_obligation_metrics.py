@@ -1,5 +1,7 @@
 from __future__ import annotations
+import ast
 import unittest
+from pathlib import Path
 from src.obligation_metrics import evaluate_minimum_threshold, evaluate_elapsed_target
 
 
@@ -33,7 +35,7 @@ class ObligationMetricTests(unittest.TestCase):
 
     def test_burst_95pct_lower_bound(self):
         incidents=[{"incident_id":f"b{i}","aware_at":"2026-12-16T00:00:00Z","isolated_at":"2026-12-16T04:00:00Z"} for i in range(19)]
-        incidents.append({"incident_id":"b19","aware_at":"2026-12-16T00:00:00Z","isolated_at":None})
+        incidents.append({"incident_id":"b19","aware_at":"2026-12-16T00:00:00Z","isolated_at":None,"state_as_of_cutoff":"OPEN"})
         r = evaluate_elapsed_target(metric_id="burst", expected_incident_ids=[f"b{i}" for i in range(20)], incidents=incidents, start_field="aware_at", completion_field="isolated_at", maximum_hours=4, minimum_on_time_fraction=.95, observation_cutoff="2026-12-16T04:00:00Z", roster_complete=True)
         self.assertEqual(r["disposition"], "PASS_LOWER_BOUND")
         self.assertEqual(r["lower_bound_rate"], .95)
@@ -47,7 +49,7 @@ class ObligationMetricTests(unittest.TestCase):
         self.assertEqual(r["disposition"], "INDETERMINATE")
 
     def test_missing_incident_remains_in_denominator(self):
-        r = evaluate_elapsed_target(metric_id="leak", expected_incident_ids=["l1","l2"], incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":"2026-12-17T00:00:00Z"}], start_field="aware_at", completion_field="repaired_at", maximum_hours=48, minimum_on_time_fraction=1.0, observation_cutoff="2026-12-18T00:00:00Z", roster_complete=True)
+        r = evaluate_elapsed_target(metric_id="leak", expected_incident_ids=["l1","l2"], incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":"2026-12-17T00:00:00Z","state_as_of_cutoff":"OPEN"}], start_field="aware_at", completion_field="repaired_at", maximum_hours=48, minimum_on_time_fraction=1.0, observation_cutoff="2026-12-18T00:00:00Z", roster_complete=True)
         self.assertEqual(r["denominator"], 2)
         self.assertEqual(r["indeterminate"], 1)
         self.assertEqual(r["disposition"], "INDETERMINATE")
@@ -83,7 +85,7 @@ class ObligationMetricTests(unittest.TestCase):
     def test_completion_after_deadline_and_after_cutoff_is_a_miss_at_cutoff(self):
         r = evaluate_elapsed_target(
             metric_id="leak", expected_incident_ids=["l1"],
-            incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":"2026-12-18T02:00:00Z"}],
+            incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":"2026-12-18T02:00:00Z","state_as_of_cutoff":"OPEN"}],
             start_field="aware_at", completion_field="repaired_at", maximum_hours=48,
             minimum_on_time_fraction=1.0, observation_cutoff="2026-12-18T01:00:00Z",
             roster_complete=True)
@@ -113,33 +115,10 @@ class ObligationMetricTests(unittest.TestCase):
 
 
 
-    def test_completion_after_cutoff_does_not_leak_into_historical_score(self):
-        r = evaluate_elapsed_target(metric_id="leak", expected_incident_ids=["l1"], incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":"2026-12-17T00:00:00Z"}], start_field="aware_at", completion_field="repaired_at", maximum_hours=48, minimum_on_time_fraction=1.0, observation_cutoff="2026-12-16T12:00:00Z", roster_complete=True)
-        self.assertEqual(r["disposition"], "INDETERMINATE")
-        self.assertEqual(r["pending"], 1)
-        self.assertEqual(r["numerator"], 0)
-
-    def test_completion_after_deadline_and_after_cutoff_is_a_miss_at_cutoff(self):
-        r = evaluate_elapsed_target(metric_id="leak", expected_incident_ids=["l1"], incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":"2026-12-18T02:00:00Z"}], start_field="aware_at", completion_field="repaired_at", maximum_hours=48, minimum_on_time_fraction=1.0, observation_cutoff="2026-12-18T01:00:00Z", roster_complete=True)
-        self.assertEqual(r["disposition"], "FAIL")
-        self.assertEqual(r["known_failures"], 1)
-        self.assertEqual(r["numerator"], 0)
-
-    def test_incident_start_after_cutoff_is_indeterminate(self):
-        r = evaluate_elapsed_target(metric_id="burst", expected_incident_ids=["b1"], incidents=[{"incident_id":"b1","aware_at":"2026-12-17T00:00:00Z","isolated_at":"2026-12-17T01:00:00Z"}], start_field="aware_at", completion_field="isolated_at", maximum_hours=4, minimum_on_time_fraction=.95, observation_cutoff="2026-12-16T23:00:00Z", roster_complete=True)
-        self.assertEqual(r["disposition"], "INDETERMINATE")
-        self.assertEqual(r["indeterminate"], 1)
-
-    def test_invalid_elapsed_thresholds_do_not_pass(self):
-        r = evaluate_elapsed_target(metric_id="burst", expected_incident_ids=["b1"], incidents=[{"incident_id":"b1","aware_at":"2026-12-16T00:00:00Z","isolated_at":"2026-12-16T01:00:00Z"}], start_field="aware_at", completion_field="isolated_at", maximum_hours=-1, minimum_on_time_fraction=1.2, observation_cutoff="2026-12-17T00:00:00Z", roster_complete=True)
-        self.assertEqual(r["disposition"], "INDETERMINATE")
-        self.assertIn("invalid elapsed-time target parameters", r["notes"])
-
-
     def test_unresolved_incident_at_exact_deadline_remains_pending(self):
         r = evaluate_elapsed_target(
             metric_id="leak", expected_incident_ids=["l1"],
-            incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":None}],
+            incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":None,"state_as_of_cutoff":"OPEN"}],
             start_field="aware_at", completion_field="repaired_at", maximum_hours=48,
             minimum_on_time_fraction=1.0, observation_cutoff="2026-12-18T00:00:00Z",
             roster_complete=True)
@@ -157,6 +136,47 @@ class ObligationMetricTests(unittest.TestCase):
         self.assertEqual(r["disposition"], "FAIL")
         self.assertEqual(r["known_failures"], 1)
         self.assertEqual(r["pending"], 0)
+
+    def test_missing_completion_after_deadline_without_open_evidence_is_indeterminate(self):
+        r = evaluate_elapsed_target(
+            metric_id="leak", expected_incident_ids=["l1"],
+            incidents=[{"incident_id":"l1","aware_at":"2026-12-16T00:00:00Z","repaired_at":None}],
+            start_field="aware_at", completion_field="repaired_at", maximum_hours=48,
+            minimum_on_time_fraction=1.0, observation_cutoff="2026-12-18T01:00:00Z",
+            roster_complete=True)
+        self.assertEqual(r["disposition"], "INDETERMINATE")
+        self.assertEqual(r["indeterminate"], 1)
+        self.assertEqual(r["known_failures"], 0)
+
+    def test_boolean_numeric_string_and_infinite_measurements_are_unknown(self):
+        records = [
+            {"subject_id":"h1","volume":True,"unit":"kL","quality":"VALID"},
+            {"subject_id":"h2","volume":"6","unit":"kL","quality":"VALID"},
+            {"subject_id":"h3","volume":float("inf"),"unit":"kL","quality":"VALID"},
+        ]
+        r = evaluate_minimum_threshold(metric_id="volume", expected_ids=["h1","h2","h3"],
+            records=records, value_field="volume", minimum=6, roster_complete=True, expected_unit="kL")
+        self.assertEqual(r["disposition"], "INDETERMINATE")
+        self.assertEqual(r["indeterminate"], 3)
+        self.assertEqual(r["numerator"], 0)
+
+    def test_non_finite_or_boolean_minimum_threshold_is_indeterminate(self):
+        for invalid in (float("nan"), float("inf"), True, "6"):
+            r = evaluate_minimum_threshold(metric_id="volume", expected_ids=["h1"], records=[],
+                value_field="volume", minimum=invalid, roster_complete=True, expected_unit="kL")
+            self.assertEqual(r["disposition"], "INDETERMINATE")
+            self.assertIn("invalid minimum threshold: finite numeric value required", r["notes"])
+
+    def test_test_method_names_are_unique_in_source(self):
+        for path in (Path(__file__), Path(__file__).with_name("test_admission.py")):
+            module = ast.parse(path.read_text(encoding="utf-8"))
+            for node in module.body:
+                if isinstance(node, ast.ClassDef):
+                    names = [child.name for child in node.body
+                             if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                             and child.name.startswith("test_")]
+                    duplicates = sorted({name for name in names if names.count(name) > 1})
+                    self.assertEqual(duplicates, [], f"duplicate test names in {path.name}: {duplicates}")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
