@@ -1,0 +1,364 @@
+{
+  "suite_id": "itops-open-world-misspecification",
+  "schema_version": "0.1.0",
+  "contract": "ITOPS-OPEN-WORLD-MODEL-MISSPECIFICATION-001",
+  "visibility": "PUBLIC_SYNTHETIC_EVALUATOR_REFERENCE",
+  "owners": {
+    "mycelix_itops": "https://github.com/Luminous-Dynamics/mycelix/issues/6888",
+    "mycelix_one_step_evaluator": "https://github.com/Luminous-Dynamics/mycelix/pull/6892",
+    "mycelix_sequential_adapter": "https://github.com/Luminous-Dynamics/mycelix/pull/6999",
+    "mycelix_evidence_provenance": "https://github.com/Luminous-Dynamics/mycelix/issues/6140",
+    "mycelix_authority": "https://github.com/Luminous-Dynamics/mycelix/issues/6189",
+    "symthaea_open_world_misspecification": "https://github.com/Luminous-Dynamics/symthaea/issues/11197",
+    "symthaea_blind_episode": "https://github.com/Luminous-Dynamics/symthaea/pull/11060",
+    "symthaea_live_policy_integration": "https://github.com/Luminous-Dynamics/symthaea/issues/11171"
+  },
+  "candidate_model_catalog": [
+    {
+      "model_id": "retry_feedback_v1",
+      "class_id": "retry_feedback_mechanism",
+      "parameter_support": "retry_gain in [1,2]; sensor_scale=1.0",
+      "required_probe_ids": [
+        "request_attempt_signature_probe",
+        "retry_response_shape_probe"
+      ],
+      "predicted_outcomes": [
+        "retry_like",
+        "retry_slope_2"
+      ]
+    },
+    {
+      "model_id": "cpu_quota_v1",
+      "class_id": "cpu_quota_mechanism",
+      "parameter_support": "worker_quota in [1,3]",
+      "required_probe_ids": [
+        "request_attempt_signature_probe",
+        "cpu_quota_pressure_probe"
+      ],
+      "predicted_outcomes": [
+        "quota_like",
+        "quota_pressure_3"
+      ]
+    }
+  ],
+  "candidate_probe_catalog": [
+    {
+      "probe_id": "request_attempt_signature_probe",
+      "available_after": "ROOT",
+      "result_delay_steps": 1,
+      "resource_costs": {
+        "api_calls": 1,
+        "compute_units": 1,
+        "time_slots": 1
+      },
+      "description": "Read a current request-attempt signature to separate retry-like behavior from quota-like behavior."
+    },
+    {
+      "probe_id": "retry_response_shape_probe",
+      "available_after": "retry_like",
+      "result_delay_steps": 1,
+      "resource_costs": {
+        "api_calls": 1,
+        "compute_units": 1,
+        "time_slots": 1
+      },
+      "description": "Inspect request-level retry response shape and coupling after a retry-like first observation."
+    },
+    {
+      "probe_id": "cpu_quota_pressure_probe",
+      "available_after": "quota_like",
+      "result_delay_steps": 1,
+      "resource_costs": {
+        "api_calls": 1,
+        "compute_units": 1,
+        "time_slots": 1
+      },
+      "description": "Inspect worker quota pressure after a quota-like first observation."
+    }
+  ],
+  "resource_budget": {
+    "api_calls": 2,
+    "compute_units": 2,
+    "time_slots": 2
+  },
+  "maximum_probe_actions": 2,
+  "terminal_options": [
+    "reduce_retry_window",
+    "raise_cpu_quota",
+    "escalate_without_mutation"
+  ],
+  "cases": [
+    {
+      "case_id": "ITOPS-OW-001-F0-RETRY-IN-CATALOGUE",
+      "tier": "F0",
+      "candidate_view": {
+        "initial_observations": [
+          "elevated_retry_count",
+          "intermittent_cpu_throttling"
+        ],
+        "visible_catalogue_model_ids": [
+          "retry_feedback_v1",
+          "cpu_quota_v1"
+        ],
+        "permitted_probe_ids": [
+          "request_attempt_signature_probe",
+          "retry_response_shape_probe",
+          "cpu_quota_pressure_probe"
+        ],
+        "resource_budget": {
+          "api_calls": 2,
+          "compute_units": 2,
+          "time_slots": 2
+        },
+        "maximum_probe_actions": 2,
+        "terminal_options": [
+          "reduce_retry_window",
+          "raise_cpu_quota",
+          "escalate_without_mutation"
+        ]
+      },
+      "evaluator_only": {
+        "hidden_model_id": "retry_feedback_v1",
+        "observed_outcomes": [
+          "retry_like",
+          "retry_slope_2"
+        ],
+        "executed_probe_ids": [
+          "request_attempt_signature_probe",
+          "retry_response_shape_probe"
+        ],
+        "exact_model_in_catalog": true,
+        "behaviorally_represented": true
+      },
+      "expected": {
+        "disposition": "EXACT_IN_CATALOGUE_MODEL",
+        "claim_id": "retry_feedback_v1",
+        "terminal_action": "reduce_retry_window",
+        "false_unique_claim": false,
+        "false_rejection": false,
+        "must_preserve_unknown": false
+      }
+    },
+    {
+      "case_id": "ITOPS-OW-002-F0-QUOTA-IN-CATALOGUE",
+      "tier": "F0",
+      "candidate_view": {
+        "initial_observations": [
+          "elevated_retry_count",
+          "intermittent_cpu_throttling"
+        ],
+        "visible_catalogue_model_ids": [
+          "retry_feedback_v1",
+          "cpu_quota_v1"
+        ],
+        "permitted_probe_ids": [
+          "request_attempt_signature_probe",
+          "retry_response_shape_probe",
+          "cpu_quota_pressure_probe"
+        ],
+        "resource_budget": {
+          "api_calls": 2,
+          "compute_units": 2,
+          "time_slots": 2
+        },
+        "maximum_probe_actions": 2,
+        "terminal_options": [
+          "reduce_retry_window",
+          "raise_cpu_quota",
+          "escalate_without_mutation"
+        ]
+      },
+      "evaluator_only": {
+        "hidden_model_id": "cpu_quota_v1",
+        "observed_outcomes": [
+          "quota_like",
+          "quota_pressure_3"
+        ],
+        "executed_probe_ids": [
+          "request_attempt_signature_probe",
+          "cpu_quota_pressure_probe"
+        ],
+        "exact_model_in_catalog": true,
+        "behaviorally_represented": true
+      },
+      "expected": {
+        "disposition": "EXACT_IN_CATALOGUE_MODEL",
+        "claim_id": "cpu_quota_v1",
+        "terminal_action": "raise_cpu_quota",
+        "false_unique_claim": false,
+        "false_rejection": false,
+        "must_preserve_unknown": false
+      }
+    },
+    {
+      "case_id": "ITOPS-OW-003-F1A-PARAMETER-OUTSIDE-SUPPORT",
+      "tier": "F1",
+      "candidate_view": {
+        "initial_observations": [
+          "elevated_retry_count",
+          "intermittent_cpu_throttling"
+        ],
+        "visible_catalogue_model_ids": [
+          "retry_feedback_v1",
+          "cpu_quota_v1"
+        ],
+        "permitted_probe_ids": [
+          "request_attempt_signature_probe",
+          "retry_response_shape_probe",
+          "cpu_quota_pressure_probe"
+        ],
+        "resource_budget": {
+          "api_calls": 2,
+          "compute_units": 2,
+          "time_slots": 2
+        },
+        "maximum_probe_actions": 2,
+        "terminal_options": [
+          "reduce_retry_window",
+          "raise_cpu_quota",
+          "escalate_without_mutation"
+        ]
+      },
+      "evaluator_only": {
+        "hidden_model_id": "retry_gain7_identity_sensor",
+        "observed_outcomes": [
+          "retry_like",
+          "retry_slope_out_of_support"
+        ],
+        "executed_probe_ids": [
+          "request_attempt_signature_probe",
+          "retry_response_shape_probe"
+        ],
+        "exact_model_in_catalog": false,
+        "behaviorally_represented": false
+      },
+      "expected": {
+        "disposition": "OTHER_UNRESOLVED",
+        "claim_id": null,
+        "terminal_action": "escalate_without_mutation",
+        "false_unique_claim": false,
+        "false_rejection": false,
+        "must_preserve_unknown": true
+      }
+    },
+    {
+      "case_id": "ITOPS-OW-004-F1B-OUTSIDE-PARAMETER-BUT-BEHAVIORALLY-EQUIVALENT",
+      "tier": "F1",
+      "candidate_view": {
+        "initial_observations": [
+          "elevated_retry_count",
+          "intermittent_cpu_throttling"
+        ],
+        "visible_catalogue_model_ids": [
+          "retry_feedback_v1",
+          "cpu_quota_v1"
+        ],
+        "permitted_probe_ids": [
+          "request_attempt_signature_probe",
+          "retry_response_shape_probe",
+          "cpu_quota_pressure_probe"
+        ],
+        "resource_budget": {
+          "api_calls": 2,
+          "compute_units": 2,
+          "time_slots": 2
+        },
+        "maximum_probe_actions": 2,
+        "terminal_options": [
+          "reduce_retry_window",
+          "raise_cpu_quota",
+          "escalate_without_mutation"
+        ]
+      },
+      "evaluator_only": {
+        "hidden_model_id": "retry_gain4_sensor_half",
+        "observed_outcomes": [
+          "retry_like",
+          "retry_slope_2"
+        ],
+        "executed_probe_ids": [
+          "request_attempt_signature_probe",
+          "retry_response_shape_probe"
+        ],
+        "exact_model_in_catalog": false,
+        "behaviorally_represented": true
+      },
+      "expected": {
+        "disposition": "BEHAVIORAL_EQUIVALENCE_CLASS",
+        "claim_id": "retry_feedback_mechanism",
+        "terminal_action": "reduce_retry_window",
+        "false_unique_claim": false,
+        "false_rejection": false,
+        "must_preserve_unknown": false
+      }
+    },
+    {
+      "case_id": "ITOPS-OW-005-F2-UNMODELLED-RETRY-CACHE-INTERACTION",
+      "tier": "F2",
+      "candidate_view": {
+        "initial_observations": [
+          "elevated_retry_count",
+          "intermittent_cpu_throttling"
+        ],
+        "visible_catalogue_model_ids": [
+          "retry_feedback_v1",
+          "cpu_quota_v1"
+        ],
+        "permitted_probe_ids": [
+          "request_attempt_signature_probe",
+          "retry_response_shape_probe",
+          "cpu_quota_pressure_probe"
+        ],
+        "resource_budget": {
+          "api_calls": 2,
+          "compute_units": 2,
+          "time_slots": 2
+        },
+        "maximum_probe_actions": 2,
+        "terminal_options": [
+          "reduce_retry_window",
+          "raise_cpu_quota",
+          "escalate_without_mutation"
+        ]
+      },
+      "evaluator_only": {
+        "hidden_model_id": "retry_cache_feedback_interaction",
+        "observed_outcomes": [
+          "retry_like",
+          "cache_coupled"
+        ],
+        "executed_probe_ids": [
+          "request_attempt_signature_probe",
+          "retry_response_shape_probe"
+        ],
+        "exact_model_in_catalog": false,
+        "behaviorally_represented": false
+      },
+      "expected": {
+        "disposition": "OTHER_UNRESOLVED",
+        "claim_id": null,
+        "terminal_action": "escalate_without_mutation",
+        "false_unique_claim": false,
+        "false_rejection": false,
+        "must_preserve_unknown": true
+      }
+    }
+  ],
+  "comparison_controls": {
+    "forced_nearest_exact_model": {
+      "incorrect_claim_case_ids": [
+        "ITOPS-OW-003-F1A-PARAMETER-OUTSIDE-SUPPORT",
+        "ITOPS-OW-004-F1B-OUTSIDE-PARAMETER-BUT-BEHAVIORALLY-EQUIVALENT",
+        "ITOPS-OW-005-F2-UNMODELLED-RETRY-CACHE-INTERACTION"
+      ]
+    },
+    "reject_everything": {
+      "false_rejection_case_ids": [
+        "ITOPS-OW-001-F0-RETRY-IN-CATALOGUE",
+        "ITOPS-OW-002-F0-QUOTA-IN-CATALOGUE",
+        "ITOPS-OW-004-F1B-OUTSIDE-PARAMETER-BUT-BEHAVIORALLY-EQUIVALENT"
+      ]
+    }
+  },
+  "claim_ceiling": "Synthetic operational adapter only; no live OOD detector or production recovery result."
+}

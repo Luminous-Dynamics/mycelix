@@ -1,0 +1,30 @@
+name: ITOPS open-world misspecification adapter
+
+on:
+  pull_request:
+    paths:
+      - "lise-benchmarks/itops-open-world-misspecification/**"
+      - ".github/workflows/itops-open-world-misspecification.yml"
+  push:
+    branches:
+      - "research/itops-open-world-misspecification-v0.1-2026-12-17"
+
+permissions:
+  contents: read
+
+jobs:
+  open-world-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned validator
+        run: python -m pip install -r lise-benchmarks/itops-open-world-misspecification/requirements.txt
+      - name: Validate open-world fixtures
+        working-directory: lise-benchmarks/itops-open-world-misspecification
+        run: python validate.py
+      - name: Run open-world adversarial mutations
+        working-directory: lise-benchmarks/itops-open-world-misspecification
+        run: python mutation-tests.py
