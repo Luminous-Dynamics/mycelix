@@ -366,7 +366,7 @@ fn ConnectionAvailability(connection: RwSignal<ConnectionState>) -> impl IntoVie
 fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl IntoView {
     let search_text = RwSignal::new(String::new());
     let category = RwSignal::new("all".to_string());
-    let sort = RwSignal::new("recent".to_string());
+    let sort = RwSignal::new("relevance".to_string());
 
     let coverage = format!(
         "{} locally observed links · {} unique listing roots · {} single heads · {} conflicts",
@@ -383,8 +383,9 @@ fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl Int
     let current_results = move || {
         let category_filter = listing_category_filter(&category.get());
         let sort_order = match sort.get().as_str() {
+            "recent" => ListingBrowseSort::RecentlyUpdated,
             "title" => ListingBrowseSort::TitleAscending,
-            _ => ListingBrowseSort::RecentlyUpdated,
+            _ => ListingBrowseSort::Relevance,
         };
         let query = ListingBrowseQuery {
             text: search_text.get(),
@@ -455,14 +456,15 @@ fn ListingSection(snapshot: ListingCatalogSnapshotV1, fixture: bool) -> impl Int
                         prop:value=move || sort.get()
                         on:change=move |ev| sort.set(event_target_value(&ev))
                     >
+                        <option value="relevance">"Best local text match (BM25)"</option>
                         <option value="recent">"Recently updated (local)"</option>
                         <option value="title">"Title A–Z"</option>
                     </select>
                 </label>
             </div>
             <p class="discovery-scope-note">
-                "Search and sorting run in this browser over the validated local snapshot. "
-                "No remote search call is made. Price sorting is withheld until the listing contract supplies an explicit currency."
+                "Search uses a local BM25 lexical baseline with a 2× title-field weight; all query terms must match. "
+                "No stemming, remote model or Search-zome call is made. Price sorting is withheld until the listing contract supplies an explicit currency."
             </p>
             {move || match current_results() {
                 Ok(result) => render_listing_browse_result(result).into_any(),
