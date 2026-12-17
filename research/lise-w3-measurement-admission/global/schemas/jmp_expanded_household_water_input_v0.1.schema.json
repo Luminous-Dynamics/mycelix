@@ -12,7 +12,8 @@
     "weight_basis",
     "source_crosswalk_binding",
     "assessment_cutoff",
-    "roster_complete"
+    "roster_complete",
+    "expanded_question_mapping_binding"
   ],
   "properties": {
     "expected_households": {
@@ -48,6 +49,9 @@
     },
     "roster_complete": {
       "type": "boolean"
+    },
+    "expanded_question_mapping_binding": {
+      "$ref": "#/$defs/binding"
     }
   },
   "allOf": [
