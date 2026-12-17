@@ -36,6 +36,7 @@ jobs:
       bridge: ${{ steps.filter.outputs.bridge }}
       sdk: ${{ steps.filter.outputs.sdk }}
       prism: ${{ steps.filter.outputs.prism }}
+      fl_manifest: ${{ steps.filter.outputs.fl_manifest }}
       cos_conformance: ${{ steps.filter.outputs.cos_conformance }}
     steps:
       - uses: actions/checkout@v4
@@ -74,6 +75,12 @@ jobs:
               - 'mycelix-workspace/sdk-ts/**'
             prism:
               - 'mycelix-workspace/mycelix-prism/**'
+            fl_manifest:
+              - 'mycelix-workspace/crates/mycelix-fl-core/Cargo.toml'
+              - 'mycelix-workspace/crates/mycelix-fl-core/src/lib.rs'
+              - 'mycelix-workspace/crates/mycelix-fl-core/src/submission_manifest.rs'
+              - 'mycelix-workspace/crates/mycelix-fl-core/src/flower_secagg_plus.rs'
+              - 'mycelix-workspace/services/flower-secagg-adapter/**'
             cos_conformance:
               - 'mycelix-manufacturing/crates/cos_conformance/**'
               - 'mycelix-manufacturing/Cargo.toml'
@@ -110,6 +117,7 @@ jobs:
           done
           (cd crates/mycelix-bridge-common && cargo fmt --all --check) || status=1
           (cd crates/mycelix-bridge-entry-types && cargo fmt --all --check) || status=1
+          rustfmt --edition 2024 --check --config skip_children=true mycelix-workspace/crates/mycelix-fl-core/src/lib.rs mycelix-workspace/crates/mycelix-fl-core/src/submission_manifest.rs mycelix-workspace/crates/mycelix-fl-core/src/flower_secagg_plus.rs || status=1
           exit $status
 
   # Per-cluster test jobs
@@ -357,6 +365,47 @@ jobs:
       - name: Test bridge-entry-types
         run: cd crates/mycelix-bridge-entry-types && cargo test --workspace
 
+  test-fl-manifest:
+    name: FL submission manifest contract
+    needs: changes
+    if: needs.changes.outputs.fl_manifest == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mycelix-workspace/crates/mycelix-fl-core
+      - name: Test manifest contract and negative controls
+        run: cargo test --manifest-path mycelix-workspace/crates/mycelix-fl-core/Cargo.toml --features replay submission_manifest::tests
+      - name: Test Flower SecAgg+ configuration contract
+        run: cargo test --manifest-path mycelix-workspace/crates/mycelix-fl-core/Cargo.toml --features replay flower_secagg_plus::tests
+
+  test-flower-adapter:
+    name: Flower SecAgg+ adapter contract
+    needs: changes
+    if: needs.changes.outputs.fl_manifest == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: mycelix-workspace/services/flower-secagg-adapter/pyproject.toml
+      - name: Install pinned Flower adapter
+        run: python -m pip install --no-input -e mycelix-workspace/services/flower-secagg-adapter
+      - name: Compile adapter sources
+        run: python -m compileall -q mycelix-workspace/services/flower-secagg-adapter/src
+      - name: Test adapter and cross-language config contract
+        run: python -m unittest discover -s mycelix-workspace/services/flower-secagg-adapter/tests -v
+
   test-sdk:
     needs: changes
     if: needs.changes.outputs.sdk == 'true' || github.event_name == 'push'
@@ -451,6 +500,8 @@ jobs:
       - test-attribution
       - test-bridge
       - test-sdk
+      - test-fl-manifest
+      - test-flower-adapter
       - test-prism
     runs-on: ubuntu-latest
     steps:
@@ -471,10 +522,12 @@ jobs:
           echo "Attribution: ${{ needs.test-attribution.result }}"
           echo "Bridge: ${{ needs.test-bridge.result }}"
           echo "SDK: ${{ needs.test-sdk.result }}"
+          echo "FL manifest: ${{ needs.test-fl-manifest.result }}"
+          echo "Flower adapter: ${{ needs.test-flower-adapter.result }}"
           echo "Prism: ${{ needs.test-prism.result }}"
           if [ "${{ needs.format.result }}" = "failure" ]; then exit 1; fi
           # Skipped jobs are OK (path filter didn't match)
-          for result in "${{ needs.test-cos-conformance.result }}" "${{ needs.test-commons.result }}" "${{ needs.test-civic.result }}" "${{ needs.test-hearth.result }}" "${{ needs.test-finance.result }}" "${{ needs.test-governance.result }}" "${{ needs.test-identity.result }}" "${{ needs.test-personal.result }}" "${{ needs.test-attribution.result }}" "${{ needs.test-bridge.result }}" "${{ needs.test-sdk.result }}" "${{ needs.test-prism.result }}"; do
+          for result in "${{ needs.test-cos-conformance.result }}" "${{ needs.test-commons.result }}" "${{ needs.test-civic.result }}" "${{ needs.test-hearth.result }}" "${{ needs.test-finance.result }}" "${{ needs.test-governance.result }}" "${{ needs.test-identity.result }}" "${{ needs.test-personal.result }}" "${{ needs.test-attribution.result }}" "${{ needs.test-bridge.result }}" "${{ needs.test-sdk.result }}" "${{ needs.test-fl-manifest.result }}" "${{ needs.test-flower-adapter.result }}" "${{ needs.test-prism.result }}"; do
             if [ "$result" = "failure" ]; then exit 1; fi
           done
           echo "All checks passed!"
