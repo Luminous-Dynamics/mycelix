@@ -36,8 +36,8 @@ The new module defines:
 - `LineageCoverage`: `Complete`, `Partial`, or `Unknown`.
 - `OriginAssertion`: stable assertion ID, asserted origin ID, evidence reference and optional lineage-proof reference.
 - `OriginVerification`: verifier result (`Verified` with canonical origin, `Unverified`, or `Invalid`).
-- `OriginVerifier`: adapter boundary that authenticates assertion evidence and maps aliases, reposts and common-origin copies to canonical origins.
-- `EvidenceIndependenceInput`: assertions, coverage, optional evidence-backed maximum, and policy threshold.
+- `OriginVerifier`: adapter boundary that receives the exact target `claim_digest`, authenticates assertion evidence, verifies that evidence is bound to that proposition, and maps aliases, reposts and common-origin copies to canonical origins.
+- `EvidenceIndependenceInput`: exact claim digest, assertions, coverage, optional evidence-backed maximum, and policy threshold.
 - `IndependenceAssessment`: decision, verified lower bound, possible upper bound, canonical origin IDs and diagnostic counts.
 
 No raw private payload is required in the assessment record; references should be stable content IDs, hashes or opaque handles.
@@ -64,11 +64,11 @@ A complete lineage inventory must provide an explicit upper bound with an eviden
 
 The module is a policy evaluator, not a cryptographic verifier. The configured `OriginVerifier` is responsible for:
 
-1. authenticating the issuer and evidence reference;
-2. validating lineage-proof integrity and revocation status;
-3. canonicalizing aliases, reposts, translations, syndications, and derived summaries when evidence supports that mapping;
-4. distinguishing common publication origin from independent collection or measurement origin; and
-5. returning `Unverified` rather than guessing when the mapping is unresolved.
+1. authenticating the issuer and evidence reference;\n2. binding each evidence assertion to the exact target claim digest supplied to the verifier;
+3. validating lineage-proof integrity and revocation status;
+4. canonicalizing aliases, reposts, translations, syndications, and derived summaries when evidence supports that mapping;
+5. distinguishing common publication origin from independent collection or measurement origin; and
+6. returning `Unverified` rather than guessing when the mapping is unresolved.
 
 The module does **not** establish:
 
@@ -99,7 +99,7 @@ The Rust module contains tests for:
 7. inconsistent bounds;
 8. zero threshold rejection;
 9. conflicting duplicate assertion IDs; and
-10. one hundred repeated attestations from one origin remaining one independent origin.
+10. one hundred repeated attestations from one origin remaining one independent origin;\n11. exact claim-digest delivery to the verifier;\n12. rejection of an empty claim digest; and\n13. rejection of an upper-bound evidence reference without an upper bound.
 
 Rust compilation and test execution are still required in the repository's pinned Nix environment before merge.
 
