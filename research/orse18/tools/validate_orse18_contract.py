@@ -80,6 +80,27 @@ def _attestation_valid_for(attestation: dict[str, Any], instant: int) -> bool:
     return (start is None or start <= instant) and (end is None or instant <= end)
 
 
+MINIMUM_RELATION_MODES = {
+    "measured_by": {"measurement_value"},
+    "collected_by": {"measurement_value"},
+    "derived_from": {"measurement_value"},
+    "copied_from": {"measurement_value"},
+    "shares_upstream_source": {"measurement_value"},
+    "replayed_from": {"measurement_value"},
+    "operated_by": {"measurement_value"},
+    "calibrated_with": {"calibration"},
+    "transformed_by": {"transformation"},
+    "trained_on": {"transformation"},
+    "powered_by": {"common_cause"},
+    "clocked_by": {"timebase"},
+    "transported_by": {"availability"},
+    "stored_by": {"custody"},
+    "authenticated_by": {"integrity"},
+    "observed_under": {"common_cause"},
+    "independently_replicated_under": set(),
+}
+
+
 def validate_graph_semantics(
     graph: dict[str, Any],
     supporting_origin_ids: set[str],
@@ -101,7 +122,10 @@ def validate_graph_semantics(
         if edge["from_node_id"] not in node_by_id or edge["to_node_id"] not in node_by_id:
             raise ContractError("dangling dependency edge")
         relation = edge["relation"]
-        modes = edge["failure_modes"]
+        modes = set(edge["failure_modes"])
+        minimum_modes = MINIMUM_RELATION_MODES[relation]
+        if not minimum_modes.issubset(modes):
+            raise ContractError(f"dependency relation {relation} omits minimum failure modes")
         if not modes and relation != "independently_replicated_under":
             raise ContractError("only independently_replicated_under may have no failure modes")
         _attestation_valid_for(edge["attestation"], instant)
@@ -281,6 +305,16 @@ def main() -> int:
         pass
     else:
         raise ContractError("dangling graph edge unexpectedly passed semantic validation")
+
+    bad = copy.deepcopy(graph)
+    measured_edge = next(edge for edge in bad["edges"] if edge["relation"] == "measured_by")
+    measured_edge["failure_modes"] = ["availability"]
+    try:
+        validate_graph_semantics(bad, set(supporting), graph["evaluated_at"])
+    except ContractError:
+        pass
+    else:
+        raise ContractError("measured_by omitted measurement_value but unexpectedly passed")
 
     bad = copy.deepcopy(graph)
     bad["origins"].append(copy.deepcopy(bad["origins"][0]))
