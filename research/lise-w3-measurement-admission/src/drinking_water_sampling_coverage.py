@@ -324,10 +324,6 @@ def evaluate_drinking_water_sampling_coverage(
             and sample["chain_of_custody_status"] == "COMPLETE"
             and sample["result_state"] not in _BAD_RESULT_STATES
         )
-        if evidence_ok:
-            result["qualified_sample_count"] += 1
-        else:
-            result["unqualified_sample_count"] += 1
         samples_by_slot[slot_id].append({
             "sample": sample,
             "evidence_ok": evidence_ok,
@@ -447,6 +443,8 @@ def evaluate_drinking_water_sampling_coverage(
             state="COMPLETE"
         result["missing_sample_count"]+=missing
         result["counted_sample_count"]+=effective_observed
+        result["qualified_sample_count"]+=qualified
+        result["unqualified_sample_count"]+=unqualified
         if state=="PARTIAL":
             result["partial_slot_count"]+=1
         if state=="COMPLETE":
