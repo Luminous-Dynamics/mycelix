@@ -14,7 +14,7 @@ A sample for one point, parameter and time cannot be silently promoted to anothe
 
 ## 2. Sampling plan and expected slots
 
-The input binds a sampling-plan profile and optionally a jurisdictional rule profile. Each expected slot is the predeclared combination of:
+The input binds a sampling-plan profile and optionally a jurisdictional rule profile. The repository bundle validator checks the exact SHA-256 digest of the profile bytes against the sample package's binding. Method-profile and jurisdiction-rule digests still require verification by their upstream canonical resolvers. Each expected slot is the predeclared combination of:
 - water system and its boundary;
 - sampling point and point role;
 - parameter/analyte identifier and name;
@@ -25,7 +25,7 @@ The input binds a sampling-plan profile and optionally a jurisdictional rule pro
 - required sample/replicate count;
 - any required QC control types.
 
-The expected slot roster must be created before looking at the sample results. Each required replicate is explicit in `required_sample_count`; an extra result cannot manufacture another denominator slot.
+The expected slot roster must be created before looking at the sample results. Each required replicate is explicit in `required_sample_count`; an extra result cannot manufacture another denominator slot. When more samples are joined to one slot than required, the evaluator deterministically assigns the earliest collection events (collection time, then sample ID) to the planned replicates and reports all other samples as excess. This selection is independent of input row order.
 
 The sampling-point roles distinguish source, raw intake, treatment inlet/outlet, distribution zone, network node, household tap, point of use, shared point, tanker delivery and storage tank. They are not interchangeable.
 
@@ -115,7 +115,7 @@ A single favourable sample cannot establish that every household in the system r
 
 ## 8. Hard-negative benchmark programme
 
-The synthetic regression suite covers:
+The committed synthetic regression suite contains 42 uniquely named test methods and covers:
 - one passing sample at one point does not fill other point/parameter slots;
 - missing slots never become passes;
 - system, point, parameter, unit, method and time-window mismatch;
@@ -126,7 +126,7 @@ The synthetic regression suite covers:
 - required QC absent or failed;
 - duplicate/orphan QC records;
 - QC rows do not increase sample coverage;
-- additional samples cannot inflate denominator or coverage beyond 100%;
+- additional samples cannot inflate denominator or coverage beyond 100%, and replicate selection remains deterministic under row reordering;
 - non-finite numeric results and invalid result states;
 - laboratory self-declaration is reported but not authenticated;
 - plan and method profile digest validation.
