@@ -92,7 +92,7 @@ A starter set of 48 synthetic, unjudged English (South Africa) queries is mainta
 
 ## Next work
 
-See `MARKETPLACE_CATALOGUE_DATA_MODEL_GAPS_V0_1.md` for the source-backed gap between the current Listing DTO and the target product-family / variant / seller-offer / cost / evidence / availability model.
+See `MARKETPLACE_CATALOGUE_DATA_MODEL_GAPS_V0_1.md` for the source-backed gap between the current Listing DTO and the target product-family / variant / seller-offer / cost / evidence / availability model. See `VERIFIED_IPFS_MEDIA_RETRIEVAL_V0_1.md` for the required Helia verified-fetch path; this PR intentionally displays CID references rather than hotlinking unverified public gateways.
 
 - Add explicit currency and offer identity before price-aware cross-seller ranking.
 - Add independent seller Offer projections only when source-backed zome types exist.
