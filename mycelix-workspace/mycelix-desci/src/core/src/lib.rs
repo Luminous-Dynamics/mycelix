@@ -60,6 +60,7 @@ pub mod utils;
 // Epistemic modules (Phase 1 - v0.3.0)
 pub mod cartel;
 pub mod decay;
+pub mod evidence_lineage;
 pub mod dispute;
 pub mod evolution;
 pub mod legacy_migration;
@@ -225,6 +226,13 @@ pub use scientific_events::{
     SCIENTIFIC_EVENT_CODEC, SCIENTIFIC_EVENT_PROTOCOL, SCIENTIFIC_EVENT_PROTOCOL_VERSION,
     SCIENTIFIC_EVENT_SCHEMA_VERSION, ScientificEventEnvelope, ScientificEventId,
     ScientificEventLog, ScientificEventPayload, SignedScientificEvent, StreamHead,
+};
+
+pub use evidence_lineage::{
+    LineageDisposition, LineageEdgeId, LineageEdgeV1, LineageFailureModeV1,
+    LineageNodeId, LineageNodeKindV1, LineageNodeV1, LineageProjection,
+    LineageRelationV1, LineageSnapshotId, LineageSnapshotV1,
+    LineageUnknownReason, RecordedLineageSnapshot, SharedDependency,
 };
 
 pub use legacy_migration::{
