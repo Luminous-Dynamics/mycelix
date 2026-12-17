@@ -6,12 +6,12 @@
 
 ## Results
 
-- Python unit tests: **19 passed / 0 failed**.
-- Frozen JSONL cases: **13 / 13 expected projections reproduced**.
-- Case JSON Schema: **13 / 13 valid** using JSON Schema Draft 2020-12.
+- Python unit tests: **21 passed / 0 failed**.
+- Frozen JSONL cases: **15 / 15 expected projections reproduced**.
+- Case JSON Schema: **15 / 15 valid** using JSON Schema Draft 2020-12.
 - Report JSON Schema: **PASS**.
 - Python bytecode compilation: **PASS** (`run_tck.py`, `test_tck.py`).
-- Fixture intake bounds: **PASS** (oversize, malformed ID, duplicate-ID, malformed extension and malformed test-context negatives).
+- Fixture intake bounds: **PASS** (oversize, malformed ID, duplicate-ID, malformed extension, malformed security-scheme, malformed test-context and camelCase secret-key negatives).
 - Effects enabled: **false**.
 - Authority created: **false**.
 - Identity established by this TCK: **false**.
@@ -29,16 +29,17 @@ python3 run_tck.py --output report.json
 
 The reference fixture byte digest is:
 
-`92e3a4194b4f22babb339ec75a4742f408da63095149efb7f949b0b626ea641e`
+`4a7a289f20b554637693cc19f2534321970f726ace492bcf36ff12b2fb04e2da`
 
-The generated report (written with `--output`) reports `PASS`, 13 cases, 13 passed, and 0 failed. It also mechanically reports `identity_established=false`, `authentication_verified=false`, `authority_created=false`, and `effects_enabled=false`.
+The generated report (written with `--output`) reports `PASS`, 15 cases, 15 passed, and 0 failed. It also mechanically reports `identity_established=false`, `authentication_verified=false`, `authority_created=false`, and `effects_enabled=false`.
 
 ## Cases covered
 
 - Agent Card declarations and interface metadata.
 - Optional Agent Card JWS signature presence without claiming signature verification.
 - Security-scheme declaration without claiming credential possession or authorization.
-- Secret material rejection in fixture inputs.
+- Secret material rejection in fixture inputs, including camelCase field spellings.
+- Malformed security-scheme shape rejection.
 - Required extension incompatibility without silent fallback.
 - Exact A2A protocol-version pin without automatic downgrade.
 - Client-generated message ID and server-generated new-task ID semantics.
