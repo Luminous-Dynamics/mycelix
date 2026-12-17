@@ -14,7 +14,7 @@ Install `jsonschema` using `python3 -m pip install -r requirements-dev.txt`, the
 ./run_all.sh
 ```
 
-The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability evaluator tests and 25 JMP W5 household-sufficiency evaluator tests. All are synthetic development controls, not field validation.
+The 27-case W3 development panel is synthetic with a public author-generated oracle. The test suite includes the structural-admission, obligation-metric, exact-binding and strictness suites, plus 25 global scheduled-availability tests, 26 JMP W5 household-sufficiency tests and 40 JMP expanded-household-water tests. All are synthetic development controls, not field validation.
 
 ## Global service-availability evaluator
 
@@ -35,6 +35,14 @@ The evaluator reports known-response coverage, conservative lower/upper sufficie
 The W5 input contract and example are at `global/schemas/jmp_w5_household_sufficiency_input_v0.1.schema.json` and `global/examples/jmp_w5_household_sufficiency_input_example_v0.1.json`. The versioned W1 source mapping is `global/jmp_drinking_water_source_crosswalk_v0.1.json`; normalized W5 response mapping is `global/jmp_w5_response_mapping_v0.1.json`. The bundle validator checks the schemas, examples, code uniqueness and exact profile digests. Operational scheduled-window availability, JMP household sufficiency, XW7 continuity and network-supply hours remain separate measures.
 
 See [JMP W5 evaluator method](../../docs/research/JMP_W5_HOUSEHOLD_SUFFICIENCY_EVALUATOR_v0.1.md).
+
+## JMP expanded household water experience
+
+`src/global_jmp_expanded_water.py` summarizes W3/W4 and XW1–XW11 as separate survey variables. It preserves household weight × de jure household size versus direct population weights, question-specific eligible denominators, distinct structural skips, not-asked/not-applicable/no-response/don't-know states, and weighted category/numeric summaries. W4 "members do not collect" remains distinct from zero minutes. XW9 refill-count means are split by last-week versus last-month reference period; no pooled mean is emitted.
+
+The module is bound to `global/jmp_drinking_water_source_crosswalk_v0.1.json` and `global/jmp_expanded_household_water_mapping_v0.1.json`, with schema-validated example input and exact SHA-256 digests checked by the bundle validator. The JMP 2018 source mapping covers W3/W4 and XW1–XW11. XW12 point-of-consumption water-quality testing remains a separate method. This is not official JMP estimation, a full SDG 6.1.1 indicator, design-based survey inference, or an affordability assessment.
+
+See [expanded JMP evaluator method](../../docs/research/JMP_EXPANDED_HOUSEHOLD_WATER_EVALUATOR_v0.1.md).
 
 ## Obligation registry v0.3
 
