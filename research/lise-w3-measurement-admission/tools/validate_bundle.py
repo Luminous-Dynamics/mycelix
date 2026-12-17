@@ -115,3 +115,14 @@ for household in expanded_example["expected_households"]:
 print("JMP_EXPANDED_EXACT_PROFILE_BINDINGS_AND_SOURCE_CROSSWALK_PASS", len(expanded_example["expected_households"]))
 
 
+
+
+survey_design_schema = json.loads((root / "global/schemas/complex_survey_design_profile_v0.1.schema.json").read_text(encoding="utf-8"))
+survey_design_example = json.loads((root / "global/examples/complex_survey_design_profile_example_v0.1.json").read_text(encoding="utf-8"))
+Draft202012Validator(survey_design_schema, format_checker=FormatChecker()).validate(survey_design_example)
+assert survey_design_example["variance_method"] == "NOT_ESTIMATED"
+assert survey_design_example["claim_ceiling"] == "SURVEY_DESIGN_DECLARATION_ONLY_UNTIL_ORACLE_VALIDATED"
+assert len(survey_design_example["stages"]) >= 1
+assert survey_design_example.get("taylor_options") is None
+assert survey_design_example.get("replicate_weight_spec") is None
+print("COMPLEX_SURVEY_DESIGN_PROFILE_SCHEMA_PASS")
