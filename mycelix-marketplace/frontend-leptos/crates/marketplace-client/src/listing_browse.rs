@@ -77,6 +77,7 @@ impl ListingBrowseResult {
 #[derive(Clone, Debug)]
 struct IndexedSearchDocument {
     normalized_text: String,
+    normalized_title: String,
     category: ListingCategory,
 }
 
@@ -177,13 +178,11 @@ impl ListingBrowseIndex {
             .active
             .iter()
             .filter(|item| matches_document(&item.document, query.category.as_ref(), &terms))
-            .map(|item| item.item.clone())
             .collect::<Vec<_>>();
         let mut inactive = self
             .inactive
             .iter()
             .filter(|item| matches_document(&item.document, query.category.as_ref(), &terms))
-            .map(|item| item.item.clone())
             .collect::<Vec<_>>();
         let mut conflicts = self
             .conflicts
@@ -230,6 +229,7 @@ fn search_document(listing: &marketplace_domain::Listing) -> IndexedSearchDocume
             listing.category.label()
         )
         .to_lowercase(),
+        normalized_title: listing.title.to_lowercase(),
         category: listing.category.clone(),
     }
 }
@@ -258,33 +258,31 @@ fn matches_document(
         .all(|term| document.normalized_text.contains(term))
 }
 
-fn sort_items(items: &mut [ListingBrowseItem], sort: ListingBrowseSort) {
+fn sort_indexed_items(items: &mut [&IndexedListingItem], sort: ListingBrowseSort) {
     items.sort_by(|left, right| {
         let primary = match sort {
             ListingBrowseSort::RecentlyUpdated => right
+                .item
                 .listing
                 .listing
                 .updated_at
-                .cmp(&left.listing.listing.updated_at),
+                .cmp(&left.item.listing.listing.updated_at),
             ListingBrowseSort::TitleAscending => left
-                .listing
-                .listing
-                .title
-                .to_lowercase()
-                .cmp(&right.listing.listing.title.to_lowercase()),
+                .document
+                .normalized_title
+                .cmp(&right.document.normalized_title),
         };
 
         primary
             .then_with(|| {
-                left.root_listing_hash
+                left.item.root_listing_hash
                     .to_holochain_b64()
-                    .cmp(&right.root_listing_hash.to_holochain_b64())
+                    .cmp(&right.item.root_listing_hash.to_holochain_b64())
             })
             .then_with(|| {
-                left.listing
-                    .listing_hash
+                left.item.listing.listing_hash
                     .to_holochain_b64()
-                    .cmp(&right.listing.listing_hash.to_holochain_b64())
+                    .cmp(&right.item.listing.listing_hash.to_holochain_b64())
             })
     });
 }
