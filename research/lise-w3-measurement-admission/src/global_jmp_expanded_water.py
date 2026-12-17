@@ -425,6 +425,9 @@ def evaluate_jmp_expanded_household_water(
     # Do not publish one pooled mean mixing last-week and last-month counts.
     fill_summary = result["question_summaries"]["xw9_fill_count"]
     fill_summary.pop("weighted_mean_among_observed", None)
+    fill_summary.pop("weighted_sum", None)
+    fill_summary.pop("observed_min", None)
+    fill_summary.pop("observed_max", None)
     by_period: dict[str, dict[str, float]] = {
         "LAST_WEEK": {"weighted_sum": 0.0, "observed_population_weight": 0.0},
         "LAST_MONTH": {"weighted_sum": 0.0, "observed_population_weight": 0.0},
