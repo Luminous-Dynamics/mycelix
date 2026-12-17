@@ -132,6 +132,31 @@ def main() -> None:
     if receipt["idempotency_key"] != same["request"]["idempotency_key"]:
         fail("OA-10 must use the same idempotency key")
 
+    if receipt["actor_key_id"] != same["request"]["actor_key_id"]:
+        fail("OA-10 must bind the same actor key")
+    if receipt["scope"] != same["request"]["scope"]:
+        fail("OA-10 must bind the same resource scope")
+
+    actor_key_replay = by_id["OA-25"]
+    actor_key_receipt = actor_key_replay["replay"]["prior_receipts"][0]
+    if actor_key_receipt["actor_key_id"] == actor_key_replay["request"]["actor_key_id"]:
+        fail("OA-25 must change the actor key")
+    if actor_key_receipt["payload_digest"] != actor_key_replay["request"]["payload_digest"]:
+        fail("OA-25 must keep the payload digest identical")
+    if actor_key_replay["expected"]["disposition"] != "replay_conflict":
+        fail("OA-25 must be a replay conflict")
+
+    scope_replay = by_id["OA-26"]
+    scope_receipt = scope_replay["replay"]["prior_receipts"][0]
+    if scope_receipt["actor_key_id"] != scope_replay["request"]["actor_key_id"]:
+        fail("OA-26 must keep the actor key identical")
+    if scope_receipt["scope"] == scope_replay["request"]["scope"]:
+        fail("OA-26 must change the resource scope")
+    if scope_receipt["payload_digest"] != scope_replay["request"]["payload_digest"]:
+        fail("OA-26 must keep the payload digest identical")
+    if scope_replay["expected"]["disposition"] != "replay_conflict":
+        fail("OA-26 must be a replay conflict")
+
     changed = by_id["OA-11"]
     if changed["replay"]["prior_receipts"][0]["payload_digest"] == changed["request"]["payload_digest"]:
         fail("OA-11 must change the payload digest")
