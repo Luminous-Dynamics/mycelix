@@ -11,6 +11,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 from collections import Counter
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -167,6 +168,13 @@ def evaluate_package(package: dict[str, Any], root: Path) -> dict[str, Any]:
                 if expected_times != sorted(expected_times):
                     blockers.append("EXPECTED_COVERAGE_NOT_TIME_ORDERED")
                 step = int(period)
+                duration_seconds = (end - start).total_seconds()
+                if step <= 0 or duration_seconds <= 0:
+                    blockers.append("INVALID_SAMPLE_SCHEDULE_OR_INTERVAL")
+                else:
+                    required_count = math.ceil(duration_seconds / step)
+                    if len(expected_times) != required_count:
+                        blockers.append("EXPECTED_COVERAGE_COUNT_DOES_NOT_SPAN_DECLARED_INTERVAL")
                 for index, timestamp in enumerate(expected_times):
                     if timestamp != start + timedelta(seconds=step * index):
                         blockers.append("EXPECTED_COVERAGE_DOES_NOT_MATCH_DECLARED_SAMPLE_PERIOD")
@@ -242,7 +250,9 @@ def evaluate_package(package: dict[str, Any], root: Path) -> dict[str, Any]:
         valid_until = need(calibration, "valid_until_utc", "calibration_valid_until_utc")
         uncertainty = need(calibration, "expanded_uncertainty", "expanded_uncertainty")
         coverage_factor = need(calibration, "coverage_factor", "coverage_factor")
-        need(calibration, "unit", "calibration_unit")
+        calibration_unit = need(calibration, "unit", "calibration_unit")
+        if calibration_unit is not None and unit is not None and calibration_unit != unit:
+            blockers.append("CALIBRATION_UNIT_MISMATCH_WITH_MEASUREMENT")
         need(calibration, "traceability_ref", "traceability_ref")
         try:
             if calibrated_at and start and parse_time(calibrated_at) > start:
