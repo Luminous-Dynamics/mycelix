@@ -23,11 +23,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Verify frozen fixture bytes
-        run: echo "9c771d46c29500b297852ce32a27eec5cf00fc79e90129104d5db44008b66338  fixtures/histories.v1.json.gz" | sha256sum -c -
+      - name: Verify frozen fixture and oracle bytes
+        run: sha256sum -c SHA256SUMS
       - name: Expand checker source
         run: gzip -dc checker.py.gz > checker.py
       - name: Check frozen histories
         run: python3 checker.py
       - name: Independent and metamorphic tests
         run: python3 -m unittest discover -s tests -v
+      - name: Explore bounded provider fencing interleavings
+        run: python3 interleaving_explorer.py

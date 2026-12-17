@@ -1,1 +1,3 @@
 9c771d46c29500b297852ce32a27eec5cf00fc79e90129104d5db44008b66338  fixtures/histories.v1.json.gz
+e60fbabb65f7141873051b347df00cc520facffa78b34dca0cf7671424db64b5  fixtures/provider-fencing.v1.json
+0abe4342206b65c97009550b3b5714dff82d4b745c286f48dd29078587ee7781  fixtures/provider-fencing.oracle.v1.json

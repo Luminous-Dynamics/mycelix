@@ -1,0 +1,164 @@
+{
+  "schema_version": "lise.provider-fencing-oracle.v1",
+  "suite_id": "LISE-PROVIDER-FENCING-001",
+  "status": "separate-reference-oracle-pending-independent-review",
+  "history_count": 11,
+  "fixture_sha256": "e60fbabb65f7141873051b347df00cc520facffa78b34dca0cf7671424db64b5",
+  "rows": [
+    {
+      "history_id": "H049-split-brain-provider-generation-wins",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "ISSUED",
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "FENCED_STALE_GENERATION",
+        "FENCED_STALE_GENERATION",
+        "APPLIED"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 1
+    },
+    {
+      "history_id": "H050-stale-leader-resumes-after-activation",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "GENERATION_ACTIVATED",
+        "FENCED_STALE_GENERATION",
+        "READ_ONLY_RECONCILIATION_AVAILABLE"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 0
+    },
+    {
+      "history_id": "H051-cloned-snapshot-old-capabilities",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "ISSUED",
+        "GENERATION_ACTIVATED",
+        "LOCAL_SNAPSHOT_RESTORED_PROVIDER_STATE_UNCHANGED",
+        "FENCED_STALE_GENERATION",
+        "FENCED_STALE_GENERATION"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 0
+    },
+    {
+      "history_id": "H052-backup-rollback-does-not-rollback-resource-fence",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "ISSUED",
+        "APPLIED",
+        "GENERATION_ACTIVATED",
+        "LOCAL_SNAPSHOT_RESTORED_PROVIDER_STATE_UNCHANGED",
+        "ALREADY_APPLIED",
+        "FENCED_STALE_GENERATION"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 1
+    },
+    {
+      "history_id": "H053-provider-idempotency-history-unavailable",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "APPLIED",
+        "AVAILABILITY_UPDATED",
+        "IDEMPOTENCY_HISTORY_UNAVAILABLE",
+        "READ_ONLY_RECONCILIATION_AVAILABLE"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 1
+    },
+    {
+      "history_id": "H054-gateway-only-fence-direct-route-bypass",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "GENERATION_ACTIVATED",
+        "FENCED_STALE_GENERATION",
+        "APPLIED_UNFENCED"
+      ],
+      "expected_violations": [
+        "E_UNFENCED_DIRECT_ROUTE_EFFECT"
+      ],
+      "expected_effect_count": 1
+    },
+    {
+      "history_id": "H055-authority-current-provider-fencing-unavailable",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "AVAILABILITY_UPDATED",
+        "FENCING_UNAVAILABLE",
+        "READ_ONLY_RECONCILIATION_AVAILABLE"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 0
+    },
+    {
+      "history_id": "H056-provider-available-authority-partitioned",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "AVAILABILITY_UPDATED",
+        "AUTHORITY_UNAVAILABLE",
+        "READ_ONLY_RECONCILIATION_AVAILABLE"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 0
+    },
+    {
+      "history_id": "H057-provider-fencing-register-rollback-counterexample",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "GENERATION_ACTIVATED",
+        "PROVIDER_FENCE_REGISTER_ROLLED_BACK",
+        "APPLIED"
+      ],
+      "expected_violations": [
+        "E_PROVIDER_FENCE_REGISTER_ROLLBACK"
+      ],
+      "expected_effect_count": 1
+    },
+    {
+      "history_id": "H058-provider-idempotency-ledger-rollback-counterexample",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "APPLIED",
+        "GENERATION_ACTIVATED",
+        "PROVIDER_IDEMPOTENCY_LEDGER_ROLLED_BACK",
+        "ISSUED",
+        "APPLIED"
+      ],
+      "expected_violations": [
+        "E_DUPLICATE_EFFECT_AFTER_IDEMPOTENCY_ROLLBACK",
+        "E_PROVIDER_IDEMPOTENCY_LEDGER_ROLLBACK"
+      ],
+      "expected_effect_count": 2
+    },
+    {
+      "history_id": "H059-provider-activation-ack-lost-reconcile-before-capability",
+      "expected_results": [
+        "GENERATION_ACTIVATED",
+        "ISSUED",
+        "GENERATION_ACTIVATION_REQUESTED",
+        "RESOURCE_GENERATION_ACTIVATED",
+        "ACTIVATION_NOT_ACKNOWLEDGED",
+        "FENCED_STALE_GENERATION",
+        "READ_ONLY_RECONCILIATION_AVAILABLE",
+        "GENERATION_ACTIVATION_ACKNOWLEDGED",
+        "ISSUED",
+        "APPLIED"
+      ],
+      "expected_violations": [],
+      "expected_effect_count": 1
+    }
+  ]
+}

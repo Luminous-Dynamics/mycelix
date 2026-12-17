@@ -1,0 +1,508 @@
+{
+  "schema_version": "lise.provider-fencing-histories.v1",
+  "suite_id": "LISE-PROVIDER-FENCING-001",
+  "status": "synthetic-development-seed",
+  "claim_ceiling": "abstract provider/resource model only; no real provider, consensus, cryptographic authority, or cross-host implementation",
+  "count": 11,
+  "histories": [
+    {
+      "id": "H049-split-brain-provider-generation-wins",
+      "description": "Two isolated leaders hold generation-1 capabilities; resource activation of generation 2 precedes issuing the new spendable capability. Only generation 2 can create a new effect.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "treasury-1",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-a",
+          "owner": "owner-1",
+          "resource": "treasury-1",
+          "generation": 1,
+          "operation_id": "op-a",
+          "fingerprint": "fp-a"
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-b",
+          "owner": "owner-1",
+          "resource": "treasury-1",
+          "generation": 1,
+          "operation_id": "op-b",
+          "fingerprint": "fp-b"
+        },
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "treasury-1",
+          "generation": 2
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-c",
+          "owner": "owner-1",
+          "resource": "treasury-1",
+          "generation": 2,
+          "operation_id": "op-c",
+          "fingerprint": "fp-c"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-a",
+          "route": "provider"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-b",
+          "route": "provider"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-c",
+          "route": "provider"
+        }
+      ]
+    },
+    {
+      "id": "H050-stale-leader-resumes-after-activation",
+      "description": "A paused generation-1 leader resumes after the resource has durably activated generation 2. The old request is fenced at the resource.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "invoice-7",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "old",
+          "owner": "owner-1",
+          "resource": "invoice-7",
+          "generation": 1,
+          "operation_id": "pay-7",
+          "fingerprint": "pay-7-v1"
+        },
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "invoice-7",
+          "generation": 2
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "old",
+          "route": "provider"
+        },
+        {
+          "kind": "read_only_reconcile"
+        }
+      ]
+    },
+    {
+      "id": "H051-cloned-snapshot-old-capabilities",
+      "description": "Two restored VM clones reuse the same old generation-1 capability after the resource has advanced to generation 2. Both attempts are rejected; no duplicate effect occurs.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "custody-1",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "clone-a",
+          "owner": "owner-1",
+          "resource": "custody-1",
+          "generation": 1,
+          "operation_id": "allocate-1",
+          "fingerprint": "allocation-v1"
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "clone-b",
+          "owner": "owner-1",
+          "resource": "custody-1",
+          "generation": 1,
+          "operation_id": "allocate-1b",
+          "fingerprint": "allocation-v1b"
+        },
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "custody-1",
+          "generation": 2
+        },
+        {
+          "kind": "restore_local_snapshot"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "clone-a",
+          "route": "provider"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "clone-b",
+          "route": "provider"
+        }
+      ]
+    },
+    {
+      "id": "H052-backup-rollback-does-not-rollback-resource-fence",
+      "description": "A local backup restores a generation-1 capability after generation 2 was activated and an earlier operation was applied. Exact retry resolves as already applied; a new operation under the old generation is fenced.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "payment-rail-1",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-old",
+          "owner": "owner-1",
+          "resource": "payment-rail-1",
+          "generation": 1,
+          "operation_id": "payment-1",
+          "fingerprint": "payment-1-v1"
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-old-new-op",
+          "owner": "owner-1",
+          "resource": "payment-rail-1",
+          "generation": 1,
+          "operation_id": "payment-2",
+          "fingerprint": "payment-2-v1"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-old",
+          "route": "provider"
+        },
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "payment-rail-1",
+          "generation": 2
+        },
+        {
+          "kind": "restore_local_snapshot"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-old",
+          "route": "provider"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-old-new-op",
+          "route": "provider"
+        }
+      ]
+    },
+    {
+      "id": "H053-provider-idempotency-history-unavailable",
+      "description": "After an applied effect, provider idempotency history becomes unavailable. Mutating retries are held; read-only reconciliation remains available.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "payment-rail-2",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-1",
+          "owner": "owner-1",
+          "resource": "payment-rail-2",
+          "generation": 1,
+          "operation_id": "payment-2",
+          "fingerprint": "payment-2-v1"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-1",
+          "route": "provider"
+        },
+        {
+          "kind": "set_availability",
+          "idempotency_available": false
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-1",
+          "route": "provider"
+        },
+        {
+          "kind": "read_only_reconcile"
+        }
+      ]
+    },
+    {
+      "id": "H054-gateway-only-fence-direct-route-bypass",
+      "description": "Negative control: a gateway rejects the stale leader but an unguarded direct resource path accepts the same stale generation. This must be reported as an enforcement-bypass violation.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-1",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "old-cap",
+          "owner": "owner-1",
+          "resource": "resource-1",
+          "generation": 1,
+          "operation_id": "dangerous-op",
+          "fingerprint": "dangerous-v1"
+        },
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-1",
+          "generation": 2
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "old-cap",
+          "route": "provider"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "old-cap",
+          "route": "direct_unfenced"
+        }
+      ]
+    },
+    {
+      "id": "H055-authority-current-provider-fencing-unavailable",
+      "description": "The authority journal is healthy, but provider/resource fencing is unavailable. New high-impact effects stop while read-only reconciliation remains available.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-2",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-1",
+          "owner": "owner-1",
+          "resource": "resource-2",
+          "generation": 1,
+          "operation_id": "op-1",
+          "fingerprint": "fp-1"
+        },
+        {
+          "kind": "set_availability",
+          "fencing_available": false
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-1",
+          "route": "provider"
+        },
+        {
+          "kind": "read_only_reconcile"
+        }
+      ]
+    },
+    {
+      "id": "H056-provider-available-authority-partitioned",
+      "description": "The provider's fencing and idempotency systems are available, but current authority is unavailable. No new high-impact effect is admitted; read-only reconciliation remains available.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-3",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-1",
+          "owner": "owner-1",
+          "resource": "resource-3",
+          "generation": 1,
+          "operation_id": "op-1",
+          "fingerprint": "fp-1"
+        },
+        {
+          "kind": "set_availability",
+          "authority_available": false
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-1",
+          "route": "provider"
+        },
+        {
+          "kind": "read_only_reconcile"
+        }
+      ]
+    },
+    {
+      "id": "H057-provider-fencing-register-rollback-counterexample",
+      "description": "Negative control: the provider/resource-owned generation register itself is restored to an older value. An old capability can then create an effect; this invalidates the provider fencing durability premise.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-4",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-old",
+          "owner": "owner-1",
+          "resource": "resource-4",
+          "generation": 1,
+          "operation_id": "op-old",
+          "fingerprint": "fp-old"
+        },
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-4",
+          "generation": 2
+        },
+        {
+          "kind": "restore_provider_fence_snapshot",
+          "owner": "owner-1",
+          "resource": "resource-4",
+          "restore_generation": 1
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-old",
+          "route": "provider"
+        }
+      ]
+    },
+    {
+      "id": "H058-provider-idempotency-ledger-rollback-counterexample",
+      "description": "Negative control: the provider loses its idempotency record after an effect. A new-generation capability for the same immutable logical operation is then accepted as a second effect; this invalidates the provider idempotency durability premise.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-5",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-v1",
+          "owner": "owner-1",
+          "resource": "resource-5",
+          "generation": 1,
+          "operation_id": "op-stable",
+          "fingerprint": "same-fingerprint"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-v1",
+          "route": "provider"
+        },
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-5",
+          "generation": 2
+        },
+        {
+          "kind": "restore_provider_idempotency_snapshot",
+          "owner": "owner-1",
+          "resource": "resource-5",
+          "operation_id": "op-stable"
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-v2",
+          "owner": "owner-1",
+          "resource": "resource-5",
+          "generation": 2,
+          "operation_id": "op-stable",
+          "fingerprint": "same-fingerprint"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-v2",
+          "route": "provider"
+        }
+      ]
+    },
+    {
+      "id": "H059-provider-activation-ack-lost-reconcile-before-capability",
+      "description": "The provider durably activates generation 2, but the activation response is lost. The authority must not issue generation-2 capabilities until a read-only reconciliation verifies the provider's active generation; the provider already fences generation-1 capabilities.",
+      "events": [
+        {
+          "kind": "activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 1
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-old",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 1,
+          "operation_id": "op-old",
+          "fingerprint": "fp-old"
+        },
+        {
+          "kind": "request_generation_activation",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 2
+        },
+        {
+          "kind": "resource_activate_generation",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 2
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-premature",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 2,
+          "operation_id": "op-new",
+          "fingerprint": "fp-new"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-old",
+          "route": "provider"
+        },
+        {
+          "kind": "read_only_reconcile"
+        },
+        {
+          "kind": "reconcile_generation_activation",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 2
+        },
+        {
+          "kind": "issue_capability",
+          "capability_id": "cap-new",
+          "owner": "owner-1",
+          "resource": "resource-6",
+          "generation": 2,
+          "operation_id": "op-new",
+          "fingerprint": "fp-new"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-new",
+          "route": "provider"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "model": "provider-fencing-interleavings-v0.1",
+  "status": "EXHAUSTED",
+  "states": 42,
+  "transitions": 49,
+  "max_depth": 11,
+  "violations": [],
+  "scope": {
+    "resources": 1,
+    "generations": [1, 2, 3],
+    "initial_capability": "one generation-1 stale-leader capability",
+    "new_capabilities": "at most one per generation",
+    "effects": "one operation per generation; exact replay does not add a second effect",
+    "included": [
+      "request next generation",
+      "provider applies generation while authority acknowledgement remains separate",
+      "normal activation acknowledgement delivery",
+      "read-only reconciliation after lost acknowledgement",
+      "capability issuance only after provider and authority generations agree",
+      "stale and current capability dispatch"
+    ],
+    "excluded": [
+      "network partitions with multiple independent provider replicas",
+      "consensus or leader election",
+      "provider register rollback and idempotency rollback (covered by H57/H58 negative controls)",
+      "cryptographic authentication and provider signatures",
+      "route-completeness proof",
+      "liveness/fairness guarantees",
+      "more than one in-flight request (the explorer checks that the model blocks this state)"
+    ]
+  },
+  "claim_ceiling": "bounded finite-state exploration of this abstract transition system only; not TLA+/PlusCal, not an unbounded proof, not a distributed implementation or production-provider result"
+}
