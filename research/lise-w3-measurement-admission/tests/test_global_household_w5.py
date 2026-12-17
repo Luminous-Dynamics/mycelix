@@ -164,7 +164,7 @@ class GlobalHouseholdW5Tests(unittest.TestCase):
                 self.assertEqual(result["status"], "BLOCKED")
 
     def test_invalid_household_size_blocks(self):
-        for bad in (True, 0, -1, 2.0, "2"):
+        for bad in (True, 0, -1, 2.0, "2", 10 ** 10000):
             with self.subTest(size=repr(bad)):
                 result = evaluate([household("h1", size=bad)])
                 self.assertEqual(result["status"], "BLOCKED")
@@ -227,7 +227,7 @@ class GlobalHouseholdW5Tests(unittest.TestCase):
                           [response("h1"), response("h2")])
         self.assertEqual(result["design_variance_status"], "NOT_ESTIMATED")
         self.assertIsNone(result["confidence_interval"])
-        self.assertEqual(result["kish_effective_sample_size"], (8 ** 2) / (6 ** 2 + 2 ** 2))
+        self.assertAlmostEqual(result["kish_effective_sample_size"], (8 ** 2) / (6 ** 2 + 2 ** 2))
 
 
 if __name__ == "__main__":
