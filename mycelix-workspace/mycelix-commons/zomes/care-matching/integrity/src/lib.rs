@@ -24,13 +24,14 @@ pub enum MatchStatus {
 /// Factors contributing to a match score
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct MatchFactors {
-    /// How close the provider is to the requester (0.0 - 1.0)
+    /// Textual location-match heuristic (0.0 - 1.0); not geographic distance.
     pub proximity_score: f32,
-    /// How well the provider's skills align with the request (0.0 - 1.0)
+    /// Service-category alignment adjusted by hours; not verified skill or competence.
     pub skill_alignment: f32,
-    /// How compatible the schedules are (0.0 - 1.0)
+    /// Availability-text heuristic (0.0 - 1.0); not a confirmed calendar commitment.
     pub schedule_compatibility: f32,
-    /// Trust/reputation score between the agents (0.0 - 1.0)
+    /// Legacy v1 wire-compatibility placeholder; 0.5 means not assessed.
+    /// Excluded from ranking; never treat as trust, reputation, credential or safeguarding evidence.
     pub trust_score: f32,
 }
 
