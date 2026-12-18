@@ -245,6 +245,13 @@ A successful PDP evaluation is not a durable capability to bypass later revocati
 
 **Matched comparison:** compare policy-decision engines such as Cedar and OPA/Rego only on equivalent principal/action/resource/context semantics and a common fixture translation. Compare relationship engines only when tenant, organization, delegation, revocation and consistency semantics are equivalent. Keep engine-only decision latency separate from proof lookup, revocation-frontier freshness, commit-time revalidation, participant write, receipt creation and reconciliation costs. A faster PDP does not win if it increases stale-authority exposure or loses effect evidence.
 
+**Industry conformance and consistency baselines:**
+- Run the OpenID Foundation AuthZEN Authorization API 1.0 conformance suite for protocol interoperability. Treat it only as a protocol gate: the Foundation currently describes the production suite as early-stage; its fixed fixture validates a small set of decision values, while most other requests receive structural/status checks. It does not qualify Mycelix's organization policy, cryptographic proof chain or participant effects.
+- Include SpiceDB as a concrete Zanzibar-inspired consistency baseline. Compare `minimize_latency`, `at_least_as_fresh` with ZedTokens, and `fully_consistent` under the same write/revocation schedule. Record stale allows, freshness frontier, revocation-to-enforcement delay and latency. Its documentation explicitly notes a possible New Enemy window when latency-optimized reads are used without freshness tokens.
+- Treat OPA's documented ~1 ms authorization use-case budget and near-constant-time linear Rego fragment as an optimization target, not a general industry benchmark result. A proposed stretch target is warm in-memory local evaluator p95 ≤1 ms / p99 ≤5 ms at 1,000 grants. Remote evidence lookup, cryptographic verification, commit-time revalidation, participant effects and receipts are measured separately.
+
+Sources: [AuthZEN conformance testing](https://openid.net/certification/authzen_testing/), [SpiceDB consistency](https://authzed.com/docs/spicedb/concepts/consistency), [OPA performance](https://www.openpolicyagent.org/docs/policy-performance).
+
 **Operational measures:** p50/p95/p99 preflight and commit decision latency; revocation-to-enforcement propagation; source-frontier staleness; timeout reconciliation time; duplicate-effect rate; receipt completeness; false-denial/indeterminate rate; and human time to resolve source conflicts. Keep all critical safety/authority gates non-compensatory.
 
 ### Logistics, housing and capital
