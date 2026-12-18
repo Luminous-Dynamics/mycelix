@@ -29,7 +29,7 @@ GOLDEN = {
     "extend_a": "0ff626e6f165c6c30c1ac09a5413333fe61f497ee1a7420bd787788cfaa82955",
     "extend_b": "42ec7d06dc0134624cec914a5494da1436fbf09639e8b52868daf1664d329ad8",
     "choice": "d77acc6b4a9f177d981facfa52ef99b2a6a925f8ede1ec9d6d593a2d68fb7deb",
-    "scope": "RECOMPUTE",
+    "scope": "89ffe6f5f2aa3b4402dfc9f97116be89334581ea9db07b3bf5824dd0daa63aa9",
 }
 
 
