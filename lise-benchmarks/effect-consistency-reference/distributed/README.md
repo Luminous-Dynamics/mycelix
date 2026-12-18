@@ -17,7 +17,7 @@ The model uses three named replicas (r1-r3), a quorum threshold of two, monotoni
 | H82 | Old leader's delayed outbox after epoch advance | Provider fences stale capability |
 | H83 | Minority attempts to commit another leader epoch | No quorum; no new epoch |
 | H84 | Snapshot-restored stale replica attempts reservation | Stale replica rejected |
-| H85 | Provider activates new epoch but activation acknowledgement is lost | New capability held until read-only reconciliation |
+| H85 | Provider activates new epoch but activation acknowledgement is lost | New capability is held until read-only reconciliation; after acknowledgement the new-generation operation can proceed exactly once |
 | H86 | Exact delayed outbox retry after generation advance | Prior provider result returned; no new effect |
 | H87 | Same operation ID with changed fingerprint | Idempotency conflict |
 | H88 | Deliberately unsafe replica-local WALs | Expected split-brain counterexample |
