@@ -43,6 +43,7 @@ struct ExpectedCase {
     expected_decision: String,
     expected_independent_origin_count_lower_bound: usize,
     expected_possible_independent_origin_count_upper_bound: Option<usize>,
+    #[serde(default)]
     explanation: String,
 }
 
