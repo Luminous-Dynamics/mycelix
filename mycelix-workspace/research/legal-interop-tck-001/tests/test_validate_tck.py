@@ -33,7 +33,7 @@ def baseline():
     t = {
         "source_profile": "AKN-3.1", "source_version": "3.1", "source_sha256": d("2"),
         "target_profile": "MYC-LEGAL-ENVELOPE", "target_version": "0.1",
-        "mapping_version": "map-v1", "mapping_sha256": d("3"), "target_profile_sha256": d("4"), "target_profile_sha256": d("4"),
+        "mapping_version": "map-v1", "mapping_sha256": d("3"), "target_profile_sha256": d("4"),
         "source_fields": ["provision_ref", "jurisdiction", "effective_time", "exception"],
         "preserved_fields": ["provision_ref", "jurisdiction", "effective_time", "exception"],
         "normalized_fields": [], "narrowed_fields": [], "widened_fields": [],
@@ -46,7 +46,6 @@ def baseline():
     }
     a = {
         "source_authority": "OFFICIAL", "status_source_profile": "SYNTH-OFFICIAL-STATUS",
-        "status_source_sha256": d("5"), "instrument_sha256": d("2"),
         "status_source_sha256": d("5"), "instrument_sha256": d("2"),
         "instrument_id": "SYNTH-INSTRUMENT-001", "status_instrument_id": "SYNTH-INSTRUMENT-001",
         "instrument_class": "DomesticEnactment", "jurisdiction": "ZA", "status_jurisdiction": "ZA",
@@ -87,7 +86,9 @@ class LegalInteropTCKTests(unittest.TestCase):
             elif isinstance(value, list):
                 for child in value:
                     walk(child)
-        walk(self.schema)
+        root = Path(__file__).resolve().parents[1]
+        schema = json.loads((root / "schemas" / "legal-interop-tck-v0.1.schema.json").read_text())
+        walk(schema)
 
     def test_draft_2020_12_schema_accepts_committed_fixture(self):
         root = Path(__file__).resolve().parents[1]
