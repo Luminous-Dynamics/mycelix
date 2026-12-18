@@ -1124,7 +1124,17 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         scope: "same-host independent processes sharing one local filesystem journal".into(),
         operation_id: "op-shared-race".into(),
         fingerprint: "digest-shared-race".into(),
-        events: vec![winner_event, loser_wait_event, provider_event, loser_retry_event, recovery_event],
+        events: {
+            let mut events = vec![
+                winner_event,
+                loser_wait_event,
+                provider_event,
+                loser_retry_event,
+                recovery_event,
+            ];
+            events.sort_by_key(|event| event.response_monotonic_ns);
+            events
+        },
         checker_history,
         observed_reservation_count: 1,
         observed_provider_effect_count: 1,
