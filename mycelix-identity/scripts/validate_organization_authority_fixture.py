@@ -72,6 +72,9 @@ def main() -> None:
             if case["case_id"] != "OA-28" and case["delegation"]["signature_signer_key_id"] != case["delegation"]["delegator_key_id"]:
                 fail(f"{case['case_id']}: delegation signature signer must match the delegator key")
         proof = case["grant"]["issuer_control_proof"]
+        if case["case_id"] != "OA-30":
+            if proof["authority_epoch"] != case["organization"]["authority_epoch"]:
+                fail(f"{case['case_id']}: issuer proof epoch must match current organization epoch")
         if case["case_id"] != "OA-27":
             if case["grant"]["signature_signer_key_id"] != proof["issuer_key_id"]:
                 fail(f"{case['case_id']}: grant signature signer must match authorized issuer key")
@@ -179,6 +182,10 @@ def main() -> None:
         fail("OA-29 receipts must collide on the idempotency key")
     if by_id["OA-29"]["replay"]["prior_receipts"][0]["scope"] == by_id["OA-29"]["replay"]["prior_receipts"][1]["scope"]:
         fail("OA-29 receipts must differ in effective scope")
+    if by_id["OA-30"]["organization"]["authority_epoch"] == by_id["OA-30"]["grant"]["issuer_control_proof"]["authority_epoch"]:
+        fail("OA-30 must present a stale issuer-control authority epoch")
+    if by_id["OA-30"]["expected"]["disposition"] != "denied":
+        fail("OA-30 stale authority epoch must be denied")
 
     print(f"PASS: Draft 2020-12 schema + {len(cases)} synthetic authority cases")
 
