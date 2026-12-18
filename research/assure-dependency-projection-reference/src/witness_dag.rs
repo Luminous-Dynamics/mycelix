@@ -495,6 +495,66 @@ mod tests {
     }
 
     #[test]
+    fn projection_roots_must_equal_the_role_binding_root_set() {
+        let context = CircuitContext {
+            binding_id: "binding-1".into(),
+            snapshot_header_sha256: "c".repeat(64),
+            role_binding_sha256: "d".repeat(64),
+            role_root_node_ids: vec!["root".into()],
+            graph_snapshot_sha256: "a".repeat(64),
+            relation_policy_sha256: "b".repeat(64),
+            as_of_valid_time_unix: 100,
+            snapshot_transaction_time_unix: 100,
+        };
+
+        assert_eq!(
+            WitnessCircuit::build(
+                context,
+                &["other".into()],
+                &["root".into(), "other".into()],
+                &[],
+            ),
+            Err(CircuitError::RoleRootSetMismatch)
+        );
+    }
+
+    #[test]
+    fn duplicate_role_binding_roots_are_rejected() {
+        let context = CircuitContext {
+            binding_id: "binding-1".into(),
+            snapshot_header_sha256: "c".repeat(64),
+            role_binding_sha256: "d".repeat(64),
+            role_root_node_ids: vec!["root".into(), "root".into()],
+            graph_snapshot_sha256: "a".repeat(64),
+            relation_policy_sha256: "b".repeat(64),
+            as_of_valid_time_unix: 100,
+            snapshot_transaction_time_unix: 100,
+        };
+
+        assert_eq!(
+            WitnessCircuit::build(
+                context,
+                &["root".into()],
+                &["root".into()],
+                &[],
+            ),
+            Err(CircuitError::DuplicateRoleRoot)
+        );
+    }
+
+    #[test]
+    fn duplicate_projection_roots_are_rejected() {
+        assert_eq!(
+            build(
+                &["root".into(), "root".into()],
+                &["root".into()],
+                &[],
+            ),
+            Err(CircuitError::DuplicateRoot)
+        );
+    }
+
+    #[test]
     fn incomplete_or_invalid_topology_is_rejected() {
         assert_eq!(build(&["root".into()], &["root".into()],
             &[edge("e", "root", "missing")]), Err(CircuitError::DanglingEdge));
