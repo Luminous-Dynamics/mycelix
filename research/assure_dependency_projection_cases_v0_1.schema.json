@@ -150,7 +150,11 @@
         "policy_id": {"$ref": "#/$defs/id"},
         "version": {"$ref": "#/$defs/id"},
         "sha256": {"$ref": "#/$defs/digest"},
-        "rules": {"type": "array", "minItems": 0, "maxItems": 14, "items": {"$ref": "#/$defs/relation_rule"}}
+        "rules": {
+          "type": "array", "minItems": 0, "maxItems": 14,
+          "description": "Fixture-shape constraint only. Negative cases intentionally omit rules; owner validation must still require exactly one rule for each of the 14 RelationKind values and reject missing, duplicate, or unknown entries.",
+          "items": {"$ref": "#/$defs/relation_rule"}
+        }
       }
     },
     "coverage": {
