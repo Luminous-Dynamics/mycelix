@@ -53,6 +53,41 @@ fn disposition_class(value: Disposition) -> &'static str {
     }
 }
 
+fn remediation_guidance(case_id: &str, disposition: Disposition) -> (&'static str, &'static str, &'static str) {
+    match disposition {
+        Disposition::Authorized => (
+            "Reference evaluation allows this synthetic case",
+            "No access request",
+            "This is only the pure reference evaluator's result. The destination Policy Enforcement Point must still validate caller provenance and current source-owned evidence before a write.",
+        ),
+        Disposition::IdempotentReplay => (
+            "Exact prior receipt recognized",
+            "No new access request",
+            "Preserve the original receipt and do not repeat the consequential effect. A replay conflict must be reconciled rather than converted into an approval request.",
+        ),
+        Disposition::Indeterminate if case_id == "OA-14" => (
+            "Authority source unavailable",
+            "Retry after source recovery",
+            "The evaluator cannot establish current authority because its source is unavailable. This is a transient evidence/availability condition, not a request for new authority. Keep the operation uncommitted and re-evaluate after an authoritative source view is available.",
+        ),
+        Disposition::Indeterminate if case_id == "OA-16" || case_id == "OA-29" => (
+            "Conflicting authorization records",
+            "Resolve the conflict; do not request approval",
+            "Conflicting grant or receipt records require source reconciliation and an auditable resolution. A human approval must not choose which signed record is authoritative or erase the conflict.",
+        ),
+        Disposition::Indeterminate => (
+            "Required identity or control evidence is unresolved",
+            "Resolve or verify evidence; do not request authority",
+            "Unknown or insufficient organization-control, membership, or signing-key evidence is a missing-information condition. Resolve the source proof and re-evaluate; do not convert this state into a requestable access denial.",
+        ),
+        _ => (
+            "Reference evaluator denies this synthetic request",
+            "Not requestable in this fixture",
+            "A denial is not automatically requestable. An AuthZEN PDP may expose an Access Request only when policy explicitly marks the denial requestable with context.access_request, an expiry, and integrity-protected or server-resolved binding. This fixture does not provide such a signal.",
+        ),
+    }
+}
+
 fn display_scope(scope: &mycelix_org_authority_core::ResourceScope) -> String {
     match scope.scope_mode {
         mycelix_org_authority_core::ScopeMode::AllInOrganization => {
@@ -231,6 +266,8 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                         let duplicate_count = case.duplicate_grants.len();
                         let expected_reason = case.expected.reason.clone();
                         let case_id = case.case_id.clone();
+                        let (remediation_title, remediation_route, remediation_detail) =
+                            remediation_guidance(&case_id, actual);
 
                         view! {
                             <div class="org-auth-detail">
@@ -258,6 +295,27 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                             <p>{expected_reason}</p>
                                         </div>
                                     </div>
+                                </section>
+
+                                <section class="org-auth-remediation-panel" aria-label="Remediation and access request boundary">
+                                    <div class="org-auth-remediation-heading">
+                                        <div>
+                                            <span class="eyebrow">REMEDIATION CLASSIFICATION</span>
+                                            <h2>"An indeterminate result is not an approval request"</h2>
+                                        </div>
+                                        <span class="org-auth-mini-state">{remediation_route}</span>
+                                    </div>
+                                    <strong class="org-auth-remediation-title">{remediation_title}</strong>
+                                    <p>{remediation_detail}</p>
+                                    <div class="org-auth-remediation-rule">
+                                        <strong>"AuthZEN ARAP boundary · Working Group Draft"</strong>
+                                        <p>
+                                            "Only a denied AuthZEN evaluation that explicitly includes a fresh "
+                                            <code>"context.access_request"</code>
+                                            " signal may be submitted to an Access Request Service. The signal must carry an expiry and denial binding. An approved task result still does not grant access: the PEP must re-evaluate the same subject, resource, action and authorization-relevant context, and enforce only a fresh allow decision."
+                                        </p>
+                                    </div>
+                                    <p class="org-auth-muted">"This page has no Access Request Service, task handle, approver inbox or live PDP. It intentionally offers no request, approve or mutation control."</p>
                                 </section>
 
                                 <div class="org-auth-two-column">
@@ -309,8 +367,6 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                         <dt>"Grant key / signature"</dt><dd>{format!("{:?}", grant.key_status)} · {format!("{:?}", grant.signature_status)}</dd>
                                         <dt>"Reported grant signer key"</dt><dd>{grant.signature_signer_key_id}</dd>
                                         <dt>"Authorized organization issuer key"</dt><dd>{grant.issuer_control_proof.issuer_key_id}</dd>
-                                        <dt>"Reported signature signer"</dt><dd>{grant.signature_signer_key_id}</dd>
-                                        <dt>"Authorized issuer key"</dt><dd>{grant.issuer_control_proof.issuer_key_id}</dd>
                                         <dt>"Organization sequence"</dt><dd>{grant.sequence}</dd>
                                         <dt>"Duplicate grant records"</dt><dd>{duplicate_count}</dd>
                                     </dl>
