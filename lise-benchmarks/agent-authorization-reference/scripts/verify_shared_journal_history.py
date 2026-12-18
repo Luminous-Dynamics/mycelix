@@ -53,13 +53,12 @@ def main() -> int:
             "runtime trace is missing required reservation/provider/recovery events: "
             f"{sorted(required_runtime_outcomes - set(outcomes))!r}"
         )
-    if not runtime_events or any(
-        event.get("capability_id") != "cap-shared-race"
-        or event.get("operation_id") != "op-shared-race"
-        or event.get("fingerprint") != "digest-shared-race"
-        for event in runtime_events
+    if len(runtime_events) != 5 or len(outcomes) != len(set(outcomes)):
+        raise SystemExit("runtime trace must contain exactly five unique process events")
+    if [event["response_monotonic_ns"] for event in runtime_events] != sorted(
+        event["response_monotonic_ns"] for event in runtime_events
     ):
-        raise SystemExit("runtime events do not preserve the exact capability/operation/fingerprint")
+        raise SystemExit("raw process events are not stored in observed response order")
     provider_key = "cap-shared-race|op-shared-race|digest-shared-race"
     if not runtime_events or any(
         event.get("capability_id") != "cap-shared-race"
@@ -133,6 +132,12 @@ def main() -> int:
     delivery = by_kind["delivery"][0]
     observation = by_kind["provider_observation"][0]
     reconciliation = by_kind["reconcile"][0]
+    reservations = by_kind.get("reserve", [])
+    if len(reservations) != 2 or {event.get("decision") for event in reservations} != {"grant", "existing"}:
+        raise SystemExit("checker history must contain one grant and one exact-existing reservation")
+    dispatch = by_kind["dispatch"][0]
+    if dispatch.get("replica") != granted_call.get("replica"):
+        raise SystemExit("dispatch was not attributed to the process that won the reservation")
     if (
         delivery.get("idempotency_key") != provider_key
         or delivery.get("capability") != "cap-shared-race"
