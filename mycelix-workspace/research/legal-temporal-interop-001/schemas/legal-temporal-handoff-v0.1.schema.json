@@ -4,23 +4,41 @@
   "title": "Legal Temporal Handoff Fixture v0.1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["profile", "fixture_notice", "cases"],
+  "required": [
+    "profile",
+    "fixture_notice",
+    "cases"
+  ],
   "properties": {
     "profile": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "version", "claim_ceiling"],
+      "required": [
+        "id",
+        "version",
+        "claim_ceiling"
+      ],
       "properties": {
-        "id": {"const": "LEGAL-TEMPORAL-INTEROP-001"},
-        "version": {"const": "0.1"},
-        "claim_ceiling": {"const": "HANDOFF_ONLY"}
+        "id": {
+          "const": "LEGAL-TEMPORAL-INTEROP-001"
+        },
+        "version": {
+          "const": "0.1"
+        },
+        "claim_ceiling": {
+          "const": "HANDOFF_ONLY"
+        }
       }
     },
-    "fixture_notice": {"const": "SYNTHETIC_NOT_REAL_OWNER_RECEIPTS"},
+    "fixture_notice": {
+      "const": "SYNTHETIC_NOT_REAL_OWNER_RECEIPTS"
+    },
     "cases": {
       "type": "array",
       "minItems": 1,
-      "items": {"$ref": "#/$defs/case"}
+      "items": {
+        "$ref": "#/$defs/case"
+      }
     }
   },
   "$defs": {
@@ -33,109 +51,354 @@
     "receipt": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["owner_ref", "artifact_uri", "revision", "sha256"],
+      "required": [
+        "owner_ref",
+        "artifact_uri",
+        "revision",
+        "sha256"
+      ],
       "properties": {
-        "owner_ref": {"type": "string", "minLength": 2},
-        "artifact_uri": {"type": "string", "format": "uri"},
-        "revision": {"type": "string", "minLength": 1},
-        "sha256": {"$ref": "#/$defs/digest"}
+        "owner_ref": {
+          "type": "string",
+          "minLength": 2
+        },
+        "artifact_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/digest"
+        }
       }
     },
     "case": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "case_id", "family", "description", "query", "source",
-        "interpretation", "jurisdiction_profile", "temporal_receipt",
-        "invalidation_receipt", "obligation_binding",
-        "foreign_evidence_status", "expected_disposition", "claim_ceiling"
+        "case_id",
+        "family",
+        "description",
+        "query",
+        "source",
+        "interpretation",
+        "jurisdiction_profile",
+        "temporal_receipt",
+        "invalidation_receipt",
+        "obligation_binding",
+        "foreign_evidence_status",
+        "expected_disposition",
+        "claim_ceiling"
       ],
       "properties": {
-        "case_id": {"type": "string", "pattern": "^LEX-TEMP-[0-9]{3}$"},
-        "family": {"enum": ["positive", "negative", "boundary", "indeterminate"]},
-        "description": {"type": "string", "minLength": 12},
+        "case_id": {
+          "type": "string",
+          "pattern": "^LEX-TEMP-[0-9]{3}$"
+        },
+        "family": {
+          "enum": [
+            "positive",
+            "negative",
+            "boundary",
+            "indeterminate"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 12
+        },
         "query": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["valid_at", "known_at"],
+          "required": [
+            "valid_at",
+            "known_at"
+          ],
           "properties": {
-            "valid_at": {"type": "string", "format": "date-time"},
-            "known_at": {"type": "string", "format": "date-time"}
+            "valid_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "known_at": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         },
         "source": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["instrument_ref", "provision_ref", "jurisdiction", "publication_state", "commencement_state", "source_sha256"],
+          "required": [
+            "instrument_ref",
+            "provision_ref",
+            "jurisdiction",
+            "publication_state",
+            "commencement_state",
+            "source_sha256"
+          ],
           "properties": {
-            "instrument_ref": {"type": "string", "format": "uri"},
-            "provision_ref": {"type": "string", "minLength": 4},
-            "jurisdiction": {"type": "string", "minLength": 2},
-            "publication_state": {"enum": ["OFFICIAL", "SECONDARY", "UNKNOWN", "CONFLICT"]},
-            "commencement_state": {"enum": ["COMMENCED", "NOT_COMMENCED", "UNKNOWN", "CONFLICT"]},
-            "source_sha256": {"$ref": "#/$defs/digest"}
+            "instrument_ref": {
+              "type": "string",
+              "format": "uri"
+            },
+            "provision_ref": {
+              "type": "string",
+              "minLength": 4
+            },
+            "jurisdiction": {
+              "type": "string",
+              "minLength": 2
+            },
+            "publication_state": {
+              "enum": [
+                "OFFICIAL",
+                "SECONDARY",
+                "UNKNOWN",
+                "CONFLICT"
+              ]
+            },
+            "commencement_state": {
+              "enum": [
+                "COMMENCED",
+                "NOT_COMMENCED",
+                "UNKNOWN",
+                "CONFLICT"
+              ]
+            },
+            "source_sha256": {
+              "$ref": "#/$defs/digest"
+            }
           }
         },
         "interpretation": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["receipt", "status"],
+          "required": [
+            "receipt",
+            "status",
+            "source_sha256",
+            "provision_ref",
+            "jurisdiction"
+          ],
           "properties": {
-            "receipt": {"$ref": "#/$defs/receipt"},
-            "status": {"enum": ["HUMAN_REVIEWED", "AUTHORITY_CONFIRMED", "UNREVIEWED", "CONTESTED", "SUPERSEDED"]}
+            "receipt": {
+              "$ref": "#/$defs/receipt"
+            },
+            "status": {
+              "enum": [
+                "HUMAN_REVIEWED",
+                "AUTHORITY_CONFIRMED",
+                "UNREVIEWED",
+                "CONTESTED",
+                "SUPERSEDED"
+              ]
+            },
+            "source_sha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "provision_ref": {
+              "type": "string",
+              "minLength": 4
+            },
+            "jurisdiction": {
+              "type": "string",
+              "minLength": 2
+            }
           }
         },
         "jurisdiction_profile": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["receipt", "jurisdiction", "version", "sha256", "status"],
+          "required": [
+            "receipt",
+            "jurisdiction",
+            "version",
+            "sha256",
+            "status"
+          ],
           "properties": {
-            "receipt": {"$ref": "#/$defs/receipt"},
-            "jurisdiction": {"type": "string", "minLength": 2},
-            "version": {"type": "string", "minLength": 1},
-            "sha256": {"$ref": "#/$defs/digest"},
-            "status": {"enum": ["REVIEWED", "STALE", "MISSING"]}
+            "receipt": {
+              "$ref": "#/$defs/receipt"
+            },
+            "jurisdiction": {
+              "type": "string",
+              "minLength": 2
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "status": {
+              "enum": [
+                "REVIEWED",
+                "STALE",
+                "MISSING"
+              ]
+            }
           }
         },
         "temporal_receipt": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["receipt", "status", "coverage", "late_event_recorded_at", "late_event_excluded"],
+          "required": [
+            "receipt",
+            "status",
+            "coverage",
+            "late_event_recorded_at",
+            "late_event_excluded",
+            "valid_at",
+            "known_at"
+          ],
           "properties": {
-            "receipt": {"$ref": "#/$defs/receipt"},
-            "status": {"enum": ["RECONSTRUCTED", "INDETERMINATE", "INVALID_TRACE", "NOT_RUN"]},
-            "coverage": {"enum": ["COMPLETE", "INCOMPLETE", "UNKNOWN"]},
-            "late_event_recorded_at": {"type": ["string", "null"], "format": "date-time"},
-            "late_event_excluded": {"type": "boolean"}
+            "receipt": {
+              "$ref": "#/$defs/receipt"
+            },
+            "status": {
+              "enum": [
+                "RECONSTRUCTED",
+                "INDETERMINATE",
+                "INVALID_TRACE",
+                "NOT_RUN"
+              ]
+            },
+            "coverage": {
+              "enum": [
+                "COMPLETE",
+                "INCOMPLETE",
+                "UNKNOWN"
+              ]
+            },
+            "late_event_recorded_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "late_event_excluded": {
+              "type": "boolean"
+            },
+            "valid_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "known_at": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         },
         "invalidation_receipt": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["receipt", "status", "coverage"],
+          "required": [
+            "receipt",
+            "status",
+            "coverage",
+            "source_sha256"
+          ],
           "properties": {
-            "receipt": {"$ref": "#/$defs/receipt"},
-            "status": {"enum": ["CURRENT", "REVIEW_REQUIRED", "INDETERMINATE", "NOT_RUN"]},
-            "coverage": {"enum": ["COMPLETE", "INCOMPLETE", "UNKNOWN"]}
+            "receipt": {
+              "$ref": "#/$defs/receipt"
+            },
+            "status": {
+              "enum": [
+                "CURRENT",
+                "REVIEW_REQUIRED",
+                "INDETERMINATE",
+                "NOT_RUN"
+              ]
+            },
+            "coverage": {
+              "enum": [
+                "COMPLETE",
+                "INCOMPLETE",
+                "UNKNOWN"
+              ]
+            },
+            "source_sha256": {
+              "$ref": "#/$defs/digest"
+            }
           }
         },
         "obligation_binding": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["receipt", "obligation_id", "jurisdiction", "profile_version", "profile_sha256", "binding_status", "evaluator_invoked"],
+          "required": [
+            "receipt",
+            "obligation_id",
+            "jurisdiction",
+            "profile_version",
+            "profile_sha256",
+            "binding_status",
+            "evaluator_invoked",
+            "source_sha256",
+            "provision_ref"
+          ],
           "properties": {
-            "receipt": {"$ref": "#/$defs/receipt"},
-            "obligation_id": {"type": "string", "minLength": 2},
-            "jurisdiction": {"type": "string", "minLength": 2},
-            "profile_version": {"type": "string", "minLength": 1},
-            "profile_sha256": {"$ref": "#/$defs/digest"},
-            "binding_status": {"enum": ["EXACT", "STALE", "MISMATCHED", "MISSING", "NOT_RUN"]},
-            "evaluator_invoked": {"type": "boolean"}
+            "receipt": {
+              "$ref": "#/$defs/receipt"
+            },
+            "obligation_id": {
+              "type": "string",
+              "minLength": 2
+            },
+            "jurisdiction": {
+              "type": "string",
+              "minLength": 2
+            },
+            "profile_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "profile_sha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "binding_status": {
+              "enum": [
+                "EXACT",
+                "STALE",
+                "MISMATCHED",
+                "MISSING",
+                "NOT_RUN"
+              ]
+            },
+            "evaluator_invoked": {
+              "type": "boolean"
+            },
+            "source_sha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "provision_ref": {
+              "type": "string",
+              "minLength": 4
+            }
           }
         },
-        "foreign_evidence_status": {"enum": ["NOT_APPLICABLE", "RECOGNIZED", "AUTHENTICATED_UNRECOGNIZED"]},
-        "expected_disposition": {"enum": ["HANDOFF_READY", "REVIEW_REQUIRED", "INDETERMINATE", "REJECTED"]},
-        "claim_ceiling": {"const": "HANDOFF_ONLY"}
+        "foreign_evidence_status": {
+          "enum": [
+            "NOT_APPLICABLE",
+            "RECOGNIZED",
+            "AUTHENTICATED_UNRECOGNIZED"
+          ]
+        },
+        "expected_disposition": {
+          "enum": [
+            "HANDOFF_READY",
+            "REVIEW_REQUIRED",
+            "INDETERMINATE",
+            "REJECTED"
+          ]
+        },
+        "claim_ceiling": {
+          "const": "HANDOFF_ONLY"
+        }
       }
     }
   }
