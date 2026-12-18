@@ -27,14 +27,16 @@ This package contains only synthetic fixtures and a profile-specific validator. 
 
 ## Run locally
 
-Python 3.11+; standard library only:
+Python 3.11+ and pinned test dependency (`jsonschema==4.26.0`):
 
 ```sh
+python -m pip install -r requirements-test.txt
 python tools/validate_tck.py
+python -m unittest discover -s tests -v
 python -m unittest discover -s tests -v
 ```
 
-The expected fixture has 50 cases. Each case reports three independent axis dispositions. There is deliberately no global PASS that can compensate one axis with another.
+The expected fixture has 50 cases and is checked against Draft 2020-12 by the pinned schema validator. Each case reports three independent axis dispositions. There is deliberately no global PASS that can compensate one axis with another.
 
 All publisher IDs, source IDs, source/profile identifiers, hashes, grants and authority-status records are synthetic. Every URI in the fixture is a reserved `example.invalid` reference. No real legal text or personal case data is included.
 
