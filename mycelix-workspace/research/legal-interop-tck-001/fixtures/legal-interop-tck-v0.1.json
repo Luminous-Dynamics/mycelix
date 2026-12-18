@@ -1186,7 +1186,7 @@
         "instrument_status": "IN_FORCE",
         "local_enactment_status": "ENACTED",
         "verified_at": "2026-12-01T00:00:00Z",
-        "currentness_valid_until": "2027-01-01T00:00:00Z",
+        "currentness_valid_until": "2027-03-01T00:00:00Z",
         "reservations_required": false,
         "reservations_recorded": false,
         "territorial_extension_required": false,
