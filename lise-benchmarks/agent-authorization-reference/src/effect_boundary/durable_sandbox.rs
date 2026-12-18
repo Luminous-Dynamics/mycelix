@@ -121,10 +121,15 @@ fn read_process_event(reader: &mut std::io::BufReader<ChildStdout>) -> ProcessAt
         reader.read_line(&mut line).expect("read process event") > 0,
         "child exited before emitting its process event"
     );
-    let payload = line
-        .strip_prefix("LISE_PROCESS_EVENT ")
-        .expect("child output must begin with LISE_PROCESS_EVENT");
-    serde_json::from_str(payload.trim()).expect("process event must be valid JSON")
+    let marker = "LISE_PROCESS_EVENT ";
+    let marker_offset = line
+        .find(marker)
+        .expect("child output must contain LISE_PROCESS_EVENT");
+    let payload = &line[marker_offset + marker.len()..];
+    let json_end = payload
+        .find('}')
+        .expect("process event JSON must have a closing brace");
+    serde_json::from_str(&payload[..=json_end]).expect("process event must be valid JSON")
 }
 
 fn wait_for_file(path: &Path, description: &str) {
@@ -510,18 +515,20 @@ fn child_process_for_shared_race(
 
 fn wait_for_child_line(
     reader: &mut std::io::BufReader<ChildStdout>,
-    expected_prefix: &str,
+    expected_marker: &str,
 ) {
     use std::io::BufRead;
-    let mut line = String::new();
-    assert!(
-        reader.read_line(&mut line).expect("read child readiness") > 0,
-        "child exited before readiness marker {expected_prefix}"
-    );
-    assert!(
-        line.starts_with(expected_prefix),
-        "unexpected child readiness line: {line}"
-    );
+    loop {
+        let mut line = String::new();
+        assert!(
+            reader.read_line(&mut line).expect("read child readiness") > 0,
+            "child exited before readiness marker {expected_marker}"
+        );
+        // libtest may prefix stdout with its own test-name/status text.
+        if line.contains(expected_marker) {
+            return;
+        }
+    }
 }
 
 fn wait_for_child_ready(child: &mut Child) {
