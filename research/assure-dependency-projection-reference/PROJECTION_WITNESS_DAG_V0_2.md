@@ -1,0 +1,179 @@
+# ASSURE Dependency Projection v0.2 — Compressed Witness DAG / Provenance Circuit
+
+**Parent:** ASSURE-DEPENDENCY-PROJECTION-001 / #6124  
+**Reference implementation:** PR #7079 (v0.1 explicit path witness exporter)  
+**Status:** research proposal; no implementation or benchmark superiority claimed.
+
+## 1. The scaling limit in v0.1
+
+The v0.1 exporter emits one explicit witness per admitted root-to-node path. This is easy to audit and ideal for small graphs, but a DAG can contain exponentially many distinct paths while having only linearly many vertices and edges. A fan-out/fan-in layered graph illustrates the problem: every layer doubles the number of routes, yet its graph size grows only linearly with the number of layers.
+
+The current witness budget correctly prevents an incomplete traversal from becoming COMPLETE. It does not change the underlying output-size problem: high-path-count graphs can reach the budget even when the unique node/edge closure is small.
+
+The v0.2 question is therefore:
+
+> Can we preserve exact root-to-source path provenance, path multiplicity and reproducible witness expansion in a compact content-addressed circuit whose size is governed primarily by graph structure rather than the number of concrete paths?
+
+The proposed answer is a **root-bound, hash-consed witness DAG** (a provenance circuit), with bounded concrete path expansion as a read operation rather than the storage representation.
+
+## 2. Proposed circuit algebra
+
+The circuit is a DAG of immutable, content-addressed expression nodes.
+
+### Leaf
+
+`Root(binding_id, root_node_id, snapshot_digest, relation_policy_digest)`
+
+This is the provenance origin. A separate root leaf is created for every role binding and root node. The same source reached from two role roots must not lose its root association.
+
+### Extend
+
+`Extend(parent_expr_id, edge_id, edge_version, target_node_id)`
+
+This represents appending one exact graph edge to every path represented by the parent expression. It preserves the ordered route. The edge ID/version and target node are part of the expression commitment.
+
+### Choice
+
+`Choice(sorted_unique_child_expr_ids)`
+
+This represents alternative derivations of the same terminal node. It is an OR over path families, not an assertion of statistical independence. Children are sorted canonically and identical child IDs are deduplicated.
+
+A concrete route is obtained by choosing one child at each Choice and following its Extend chain to a Root. A route remains an ordered sequence of edge IDs and node IDs; it can be materialized exactly on demand.
+
+### Evidence references
+
+The expression circuit is not a substitute for the selected node/edge tables. Node and edge records remain in the exact snapshot receipt. Each expression leaf/Extend gate points to its selected source records and their evidence references. A witness expansion must therefore resolve against the pinned snapshot ID/digest and relation-policy digest.
+
+The circuit itself is structural provenance. It does not authenticate evidence or say that two paths are independent.
+
+## 3. Construction algorithm for an acyclic dependency graph
+
+The owner already validates a DAG and has a pinned bitemporal snapshot, relation policy, root binding and currentness state. For each binding:
+
+1. Select the exact active/current graph under the requested valid-time and transaction-time instants.
+2. Build the dependency adjacency using only relation kinds classified FollowAsDependency by the pinned relation policy. Preserve correlation and independence-evidence relations in separate relation sets.
+3. Topologically order the reachable dependency subgraph.
+4. For each root, create one Root expression.
+5. For each admitted dependency edge (u ightarrow v), create or reuse `Extend(expr[u], edge, v)`.
+6. For each target node (v), set its path expression to `Choice(all incoming Extend expressions)`. A root itself retains its Root expression.
+7. Intern expression nodes by canonical content digest. If an identical expression already exists, reuse it.
+8. Emit one binding-scoped expression root for each reachable node, plus the immutable node/edge/evidence tables and existing completeness/issues.
+9. Retain the explicit v0.1 witness endpoint as a bounded expansion API: enumerate zero, one, k, or all routes up to a caller budget. Any bounded expansion says exactly how many results were returned and whether more remain.
+
+Because a validated DAG is processed topologically, each edge contributes one Extend gate per distinct parent expression and target, and each node has at most one Choice gate per binding. With hash-consing, the expression representation should be O(V+E) for one root-binding over a graph with no duplicate semantic edge records; multiple roots scale with the number of distinct root-conditioned expression states. This is a design target to prove and measure, not an achieved bound for all possible policies or expression forms.
+
+The representation MUST keep the root binding in the circuit identity. It must not union expressions from different role roots into one root-agnostic expression and later pretend that the original qualification context can be recovered.
+
+## 4. Semantics and safety invariants
+
+- **Exact path preservation:** every expanded witness must equal a path in the pinned active graph and every eligible graph path must be representable by the circuit.
+- **Order preservation:** each expansion yields ordered nodes and ordered edge IDs/versions.
+- **Root binding preservation:** a witness cannot cross from one role binding into another.
+- **No relation laundering:** only pinned FollowAsDependency relations are extended into the dependency-path circuit. CorrelationOnly and IndependenceEvidence remain separately represented.
+- **No alias erasure:** distinct paths remain distinct expansions even if they terminate at the same canonical fault-domain identity.
+- **Identity deduplication is separate:** canonical inventory still deduplicates only (dimension, identity), retaining all source node IDs and path-expression references.
+- **Bitemporal binding:** circuit roots bind snapshot, valid-time query, transaction-time snapshot, graph schema and relation-policy digest. A different snapshot/policy must produce a different commitment root.
+- **Incomplete closure stays incomplete:** Unknown, PartialKnownWithUnknownRemainder, stale/revoked/superseded nodes/edges, non-exact time and budget exhaustion remain visible and non-PASS. A compact circuit must not conceal an unresolved branch.
+- **Bounded expansion is not completeness:** returning the first k witnesses is a presentation budget, not a proof that only k paths exist.
+- **No probabilistic interpretation:** Choice does not imply independent alternatives, a path count is not an independence count, and no availability probability is inferred.
+
+## 5. Useful circuit queries
+
+The same representation can support:
+
+- `explain(binding, terminal_node)`: one exact route plus provenance references.
+- `enumerate(binding, terminal_node, k)`: at most k deterministic routes, with an explicit remaining-path indicator.
+- `contains(binding, terminal_node, edge_id)`: determine whether a source edge occurs in any represented route.
+- `affected(binding, set_of_edges)`: identify terminal dependencies whose every route is blocked by a specified edge-failure set. This must use exact circuit evaluation; it is not a cut-set calculation.
+- `path_count(binding, terminal_node)`: optional exact count using arbitrary precision or a capped count with an explicit overflow status. Do not silently overflow u64/u128 or make counts mandatory for v0.2.
+- `diff(snapshot_a, snapshot_b)`: identify expression subgraphs whose canonical commitments changed, while preserving each historical receipt.
+
+These query APIs do not confer action authority or replace #5762's common-cause/cut-set receiver.
+
+## 6. Relationship to published systems
+
+This is adjacent research, not an attempt to relabel existing work.
+
+| System / result | Relevant capability | What v0.2 should learn or test |
+|---|---|---|
+| ProvSQL | Semiring provenance represented as circuits; SQL query rewriting; alternatives/combinations and richer provenance evaluation | Reuse compact circuit thinking, but bind exact graph-edge versions, role roots and temporal snapshot. Keep assurance semantics separate from probability/uncertainty extensions. |
+| SPARQLcirc (2026 preprint) | Content-addressed Boolean provenance circuits with shared subexpressions for SPARQL query answers; exact probability via weighted model counting | Content addressing and subexpression sharing are directly relevant. Our v0.2 uses circuits for exact path provenance, not probabilistic tuple truth. |
+| SPARSECALIB (2026) | Query-oriented, lossless provenance graph storage organized for POI, forward and backward tracing; reports storage and latency gains on five CADETS graphs | Co-design representation with actual audit queries. Its current evaluation is five graphs from one CADETS file family, with explicit static/warm-workload limitations; reproduce on broader data before generalizing its ratios. |
+| ProGQL (2025/2026 publication) | Domain-specific graph search language, incremental search and database-backed retrieval; reports materially lower memory than an in-memory provenance-analysis baseline in cyberattack workloads | Avoid whole-graph materialization for consumers; separate query planning/selected projection from retained full graph. The workload is cyberattack investigation, not preservation assurance. |
+| LEONARD / Dehydrator | Learned/compressed provenance graph storage | Compare compactness and exact reconstruction, but do not adopt a learned resolver for a normative proof path unless every mapping is exactly corrected and verifiable. |
+| Semiring provenance over graph databases | Computes provenance for regular path queries, with algorithmic trade-offs over semiring properties | Use as the closest theoretical baseline for graph-path provenance. Compare algorithms only under matching query, graph and algebra assumptions. |
+
+Sources:
+- ProvSQL overview: https://provsql.org/overview/
+- ProvSQL provenance-circuit documentation: https://provsql.org/docs/user/introduction.html
+- ProvSQL system paper (2025): https://arxiv.org/abs/2504.12058
+- SPARQLcirc (29 October 2026 preprint): https://arxiv.org/abs/2611.00128
+- SPARSECALIB (published 19 November 2026): https://doi.org/10.1007/s44443-026-01439-2
+- ProGQL (2025 preprint): https://arxiv.org/abs/2510.22400
+- LEONARD / USENIX Security 2023: https://www.usenix.org/conference/usenixsecurity23/presentation/ding-hailun-provenance
+- Semiring Provenance over Graph Databases / TaPP 2018: https://www.usenix.org/conference/tapp2018/presentation/ramusat
+
+## 7. Matched benchmark protocol
+
+Do not compare headline numbers from unrelated datasets. Build one frozen graph corpus, and run all candidate representations over the same bytes, edge semantics, snapshots, roots and query set.
+
+### Corpus families
+
+- Layered fan-out/fan-in DAGs where concrete path count grows exponentially but V/E grow linearly.
+- Shared-prefix and shared-suffix DAGs.
+- High-alias graphs where many node IDs collapse to one canonical (dimension, identity) key.
+- Multiple roots/bindings sharing large subgraphs.
+- Multi-valued identities in one canonical dimension.
+- Sparse and dense DAGs, long chains, wide shallow graphs and high-degree hubs.
+- Bitemporal snapshots with edge/node insertions, supersession, revocation and retroactive valid-time changes.
+- Adversarial cycles, dangling edges, unknown relations and incomplete dimensions.
+
+Freeze generators, graph hashes, relation-policy hashes, root sets, as-of queries, seeds and graph sizes.
+
+### Representation baselines
+
+1. v0.1 explicit witness enumeration.
+2. v0.2 hash-consed witness DAG/circuit.
+3. A simple topological dynamic-programming path expression without interning.
+4. ProvSQL-style semiring provenance circuit where the graph/path semantics can be mapped without changing the theorem.
+5. SPARQLcirc-style content-addressed gate interning for graph-query derivations.
+6. A graph database / indexed adjacency baseline that enumerates routes on demand.
+
+SPARSECALIB and ProGQL are useful storage/query-system baselines, but their workload and data-model differences must be declared. They are not direct substitutes for a role-bound assurance projection.
+
+### Metrics
+
+- Circuit nodes/edges per graph edge; bytes per unique dependency and per represented path family.
+- Compression ratio relative to explicit materialization, with source/evidence tables included in both denominators.
+- Build time and time to first circuit/root.
+- Query p50/p95/p99 for one witness, k witnesses, route membership and snapshot diff.
+- Peak RSS, CPU time, allocation count and disk footprint.
+- Exact equivalence: expanded circuit witness set equals explicit path set on enumerable small graphs.
+- Duplicate/missing/invalid paths, lost root binding, edge-version mismatch and stale-record laundering count.
+- Number of concrete paths represented, with overflow-safe path-count status.
+- Incremental rebuild cost after one edge/node/temporal update; percent of circuit nodes reused.
+- Bounded enumeration completeness indicator and deterministic order across input permutations.
+
+### Proposed acceptance targets (prospective, not achieved)
+
+- 100% exact witness-set equivalence on exhaustive small graphs and at least 10,000 deterministic generated DAGs.
+- Zero false COMPLETE in at least 10,000 adversarial stale/revoked/unknown/partial/cycle/budget mutations.
+- For layered graphs with path count above 10^9, circuit expression size no more than 3×(V+E) per binding, excluding source-record payloads; report the actual expression node count and exact graph.
+- At least 100× lower output/storage size than explicit enumeration on the deliberately exponential-path panel, while expanding any requested witness exactly.
+- p95 one-witness query below 10 ms on a declared 10k-node/50k-edge benchmark runner with warm resident expression data.
+- p95 k=100 witness expansion below 100 ms on that same runner when output paths are length ≤64; separately report output bytes.
+- After a single-edge update in a frozen 10k/50k graph, at least 90% content-addressed expression-node reuse when the changed edge is local and does not affect the remaining DAG.
+- No regression in exact bitemporal snapshot reconstruction or privacy/disclosure boundaries.
+
+These are ambitious design goals for a controlled benchmark, not present performance claims. If the 3×(V+E), 100× or latency targets fail, report why and adjust the representation based on measured graph shape rather than weaken correctness.
+
+## 8. Proposed staged implementation
+
+- **V0.2a:** define the canonical gate schema and hash-consing rules; no traversal change.
+- **V0.2b:** implement circuit construction for one root on acyclic snapshots; cross-check all small paths against v0.1.
+- **V0.2c:** add multi-root/binding isolation and exact on-demand witness expansion.
+- **V0.2d:** add relation/currentness/bitemporal adversarial fixtures.
+- **V0.2e:** add immutable content-addressed snapshot diffs and local rebuild.
+- **V0.2f:** matched benchmark against explicit enumeration, ProvSQL-style circuit and graph-database query baselines.
+
+Keep v0.1 as the audit-simple reference and compatibility reader until v0.2 has exact differential agreement and a reviewed proof of the expression construction/expansion invariants.
