@@ -53,6 +53,13 @@ def main() -> int:
             "runtime trace is missing required reservation/provider/recovery events: "
             f"{sorted(required_runtime_outcomes - set(outcomes))!r}"
         )
+    if not runtime_events or any(
+        event.get("capability_id") != "cap-shared-race"
+        or event.get("operation_id") != "op-shared-race"
+        or event.get("fingerprint") != "digest-shared-race"
+        for event in runtime_events
+    ):
+        raise SystemExit("runtime events do not preserve the exact capability/operation/fingerprint")
     contender_events = [
         event for event in runtime_events
         if event.get("outcome") in {
