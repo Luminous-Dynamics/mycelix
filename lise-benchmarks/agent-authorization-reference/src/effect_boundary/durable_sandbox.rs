@@ -11,10 +11,10 @@ use std::collections::BTreeMap;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, ChildStdout, Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[cfg(unix)]
 use std::os::fd::AsRawFd;
@@ -44,6 +44,111 @@ fn lock_exclusive(_file: &File) -> io::Result<()> {
         io::ErrorKind::Unsupported,
         "the local crash harness requires POSIX flock",
     ))
+}
+
+#[cfg(target_os = "linux")]
+#[repr(C)]
+struct LinuxTimespec {
+    tv_sec: i64,
+    tv_nsec: i64,
+}
+
+#[cfg(target_os = "linux")]
+unsafe extern "C" {
+    fn clock_gettime(clock_id: i32, time: *mut LinuxTimespec) -> i32;
+}
+
+/// Linux CLOCK_MONOTONIC is shared by all processes on this host, making these
+/// timestamps suitable for checking overlap between independent child processes.
+#[cfg(target_os = "linux")]
+fn monotonic_timestamp_ns() -> u128 {
+    const CLOCK_MONOTONIC: i32 = 1;
+    let mut now = LinuxTimespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: now is a valid writable timespec and clock_gettime does not retain it.
+    let result = unsafe { clock_gettime(CLOCK_MONOTONIC, &mut now) };
+    assert_eq!(result, 0, "CLOCK_MONOTONIC must be readable");
+    (now.tv_sec as u128) * 1_000_000_000 + (now.tv_nsec as u128)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn monotonic_timestamp_ns() -> u128 {
+    // CI qualification runs on Linux. This fallback uses wall-clock time only.
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("system clock must be after UNIX epoch")
+        .as_nanos()
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct ProcessAttemptEventV1 {
+    schema: String,
+    node_id: String,
+    process_id: u32,
+    operation_id: String,
+    fingerprint: String,
+    invocation_monotonic_ns: u128,
+    response_monotonic_ns: u128,
+    outcome: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct ProcessRaceHistoryV1 {
+    schema: String,
+    scope: String,
+    operation_id: String,
+    fingerprint: String,
+    events: Vec<ProcessAttemptEventV1>,
+    observed_reservation_count: usize,
+    observed_provider_effect_count: usize,
+    claim_ceiling: Vec<String>,
+}
+
+fn emit_process_event(event: &ProcessAttemptEventV1) {
+    println!(
+        "LISE_PROCESS_EVENT {}",
+        serde_json::to_string(event).expect("process event must serialize")
+    );
+    io::stdout().flush().expect("process event must flush");
+}
+
+fn read_process_event(reader: &mut std::io::BufReader<ChildStdout>) -> ProcessAttemptEventV1 {
+    use std::io::BufRead;
+    let mut line = String::new();
+    assert!(
+        reader.read_line(&mut line).expect("read process event") > 0,
+        "child exited before emitting its process event"
+    );
+    let payload = line
+        .strip_prefix("LISE_PROCESS_EVENT ")
+        .expect("child output must begin with LISE_PROCESS_EVENT");
+    serde_json::from_str(payload.trim()).expect("process event must be valid JSON")
+}
+
+fn wait_for_file(path: &Path, description: &str) {
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while !path.exists() {
+        assert!(
+            Instant::now() < deadline,
+            "timed out waiting for {description}"
+        );
+        thread::sleep(Duration::from_millis(2));
+    }
+}
+
+fn persist_process_history_if_requested(history: &ProcessRaceHistoryV1) -> io::Result<()> {
+    let Ok(path) = std::env::var("LISE_PROCESS_HISTORY_OUT") else {
+        return Ok(());
+    };
+    let path = PathBuf::from(path);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let bytes = serde_json::to_vec_pretty(history)
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+    fs::write(path, bytes)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -359,6 +464,9 @@ impl Drop for TempArea {
 const CHILD_MODE: &str = "LISE_DURABLE_SANDBOX_CHILD_MODE";
 const CHILD_OWNER_PATH: &str = "LISE_DURABLE_SANDBOX_OWNER_PATH";
 const CHILD_PROVIDER_PATH: &str = "LISE_DURABLE_SANDBOX_PROVIDER_PATH";
+const CHILD_START_PATH: &str = "LISE_DURABLE_SANDBOX_START_PATH";
+const CHILD_LOSER_DONE_PATH: &str = "LISE_DURABLE_SANDBOX_LOSER_DONE_PATH";
+const CHILD_NODE_ID: &str = "LISE_DURABLE_SANDBOX_NODE_ID";
 
 fn child_process_until_killed(mode: &str, owner_path: &Path, provider_path: &Path) -> Child {
     let executable = std::env::current_exe().expect("test executable path");
@@ -373,6 +481,47 @@ fn child_process_until_killed(mode: &str, owner_path: &Path, provider_path: &Pat
         .stderr(Stdio::piped())
         .spawn()
         .expect("fault-injection child must start")
+}
+
+fn child_process_for_shared_race(
+    mode: &str,
+    owner_path: &Path,
+    provider_path: &Path,
+    start_path: &Path,
+    loser_done_path: &Path,
+    node_id: &str,
+) -> Child {
+    let executable = std::env::current_exe().expect("test executable path");
+    Command::new(executable)
+        .arg("--exact")
+        .arg("effect_boundary::durable_sandbox::subprocess_fault_hook")
+        .arg("--nocapture")
+        .env(CHILD_MODE, mode)
+        .env(CHILD_OWNER_PATH, owner_path)
+        .env(CHILD_PROVIDER_PATH, provider_path)
+        .env(CHILD_START_PATH, start_path)
+        .env(CHILD_LOSER_DONE_PATH, loser_done_path)
+        .env(CHILD_NODE_ID, node_id)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("shared-journal child must start")
+}
+
+fn wait_for_child_line(
+    reader: &mut std::io::BufReader<ChildStdout>,
+    expected_prefix: &str,
+) {
+    use std::io::BufRead;
+    let mut line = String::new();
+    assert!(
+        reader.read_line(&mut line).expect("read child readiness") > 0,
+        "child exited before readiness marker {expected_prefix}"
+    );
+    assert!(
+        line.starts_with(expected_prefix),
+        "unexpected child readiness line: {line}"
+    );
 }
 
 fn wait_for_child_ready(child: &mut Child) {
@@ -403,6 +552,121 @@ fn subprocess_fault_hook() {
         PathBuf::from(std::env::var(CHILD_PROVIDER_PATH).expect("child provider path"));
 
     match mode.as_str() {
+        "shared_journal_race" => {
+            let start_path =
+                PathBuf::from(std::env::var(CHILD_START_PATH).expect("child start path"));
+            let loser_done_path = PathBuf::from(
+                std::env::var(CHILD_LOSER_DONE_PATH).expect("child loser-done path"),
+            );
+            let node_id = std::env::var(CHILD_NODE_ID).expect("child node id");
+            println!("LISE_WAITING_FOR_START {node_id}");
+            io::stdout().flush().unwrap();
+            wait_for_file(&start_path, "shared race start signal");
+            let invocation_monotonic_ns = monotonic_timestamp_ns();
+
+            let mut owner = match JournaledOwnerV1::open(&owner_path, "owner-1", 7) {
+                Ok(owner) => owner,
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                    fs::write(&loser_done_path, b"contender observed owner lock\n").unwrap();
+                    let event = ProcessAttemptEventV1 {
+                        schema: "LISE-PROCESS-ATTEMPT-1".into(),
+                        node_id,
+                        process_id: std::process::id(),
+                        operation_id: "op-shared-race".into(),
+                        fingerprint: "digest-shared-race".into(),
+                        invocation_monotonic_ns,
+                        response_monotonic_ns: monotonic_timestamp_ns(),
+                        outcome: "OWNER_LOCK_HELD".into(),
+                    };
+                    emit_process_event(&event);
+                    return;
+                }
+                Err(error) => panic!("shared owner journal open failed unexpectedly: {error}"),
+            };
+
+            assert!(matches!(
+                owner.reserve(
+                    &capability(
+                        "nonce-shared-race",
+                        "op-shared-race",
+                        "digest-shared-race",
+                    ),
+                    &request("op-shared-race", "digest-shared-race"),
+                    120
+                ),
+                DurableReserveOutcome::Reserved
+            ));
+
+            let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
+            assert_eq!(
+                provider
+                    .apply_once(
+                        "owner-1",
+                        &request("op-shared-race", "digest-shared-race"),
+                    )
+                    .unwrap(),
+                ProviderApplyOutcome::Applied
+            );
+
+            // Keep the winning reservation's response open until the competing
+            // process has actually attempted the same owner journal and observed
+            // the lock. This creates overlapping invocation/response intervals.
+            wait_for_file(&loser_done_path, "competing process lock response");
+            let event = ProcessAttemptEventV1 {
+                schema: "LISE-PROCESS-ATTEMPT-1".into(),
+                node_id,
+                process_id: std::process::id(),
+                operation_id: "op-shared-race".into(),
+                fingerprint: "digest-shared-race".into(),
+                invocation_monotonic_ns,
+                response_monotonic_ns: monotonic_timestamp_ns(),
+                outcome: "PROVIDER_APPLIED_BEFORE_ACK".into(),
+            };
+            emit_process_event(&event);
+            // The owner and provider locks remain held to expose an unambiguous
+            // crash point after durable provider application but before caller ack.
+            loop {
+                thread::sleep(Duration::from_secs(1));
+            }
+        }
+        "recover_shared_journal_race" => {
+            let node_id = std::env::var(CHILD_NODE_ID).expect("child node id");
+            let invocation_monotonic_ns = monotonic_timestamp_ns();
+            let mut owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
+            assert!(matches!(
+                owner.reserve(
+                    &capability(
+                        "nonce-shared-race",
+                        "op-shared-race",
+                        "digest-shared-race",
+                    ),
+                    &request("op-shared-race", "digest-shared-race"),
+                    120
+                ),
+                DurableReserveOutcome::AlreadyReserved
+            ));
+            let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
+            assert_eq!(
+                provider
+                    .apply_once(
+                        "owner-1",
+                        &request("op-shared-race", "digest-shared-race"),
+                    )
+                    .unwrap(),
+                ProviderApplyOutcome::AlreadyApplied
+            );
+            let event = ProcessAttemptEventV1 {
+                schema: "LISE-PROCESS-ATTEMPT-1".into(),
+                node_id,
+                process_id: std::process::id(),
+                operation_id: "op-shared-race".into(),
+                fingerprint: "digest-shared-race".into(),
+                invocation_monotonic_ns,
+                response_monotonic_ns: monotonic_timestamp_ns(),
+                outcome: "RECOVERED_ALREADY_RESERVED_AND_ALREADY_APPLIED".into(),
+            };
+            emit_process_event(&event);
+        }
         "reserved_before_dispatch" => {
             let mut owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
             assert!(matches!(
@@ -450,6 +714,143 @@ fn subprocess_fault_hook() {
         }
         other => panic!("unknown child mode: {other}"),
     }
+}
+
+#[test]
+fn two_contending_processes_share_one_durable_reservation_and_recover_one_provider_effect() {
+    let area = TempArea::new("shared-process-race");
+    let owner_path = area.file("owner.wal");
+    let provider_path = area.file("provider.wal");
+    let start_path = area.file("go");
+    let loser_done_path = area.file("loser-done");
+
+    let mut child_a = child_process_for_shared_race(
+        "shared_journal_race",
+        &owner_path,
+        &provider_path,
+        &start_path,
+        &loser_done_path,
+        "worker-a",
+    );
+    let mut child_b = child_process_for_shared_race(
+        "shared_journal_race",
+        &owner_path,
+        &provider_path,
+        &start_path,
+        &loser_done_path,
+        "worker-b",
+    );
+
+    let mut stdout_a = std::io::BufReader::new(child_a.stdout.take().unwrap());
+    let mut stdout_b = std::io::BufReader::new(child_b.stdout.take().unwrap());
+    wait_for_child_line(&mut stdout_a, "LISE_WAITING_FOR_START worker-a");
+    wait_for_child_line(&mut stdout_b, "LISE_WAITING_FOR_START worker-b");
+
+    // Release both independent OS processes against one shared durable owner WAL.
+    fs::write(&start_path, b"go\n").unwrap();
+    let event_a = read_process_event(&mut stdout_a);
+    let event_b = read_process_event(&mut stdout_b);
+
+    let initial_events = vec![event_a.clone(), event_b.clone()];
+    assert_eq!(
+        initial_events
+            .iter()
+            .filter(|event| event.outcome == "PROVIDER_APPLIED_BEFORE_ACK")
+            .count(),
+        1,
+        "exactly one contender may reserve and reach the fake provider"
+    );
+    assert_eq!(
+        initial_events
+            .iter()
+            .filter(|event| event.outcome == "OWNER_LOCK_HELD")
+            .count(),
+        1,
+        "the other contender must fail closed at the shared owner lock"
+    );
+    assert!(initial_events
+        .iter()
+        .all(|event| event.operation_id == "op-shared-race"));
+    assert!(initial_events
+        .iter()
+        .all(|event| event.fingerprint == "digest-shared-race"));
+
+    let latest_invocation = initial_events
+        .iter()
+        .map(|event| event.invocation_monotonic_ns)
+        .max()
+        .unwrap();
+    let earliest_response = initial_events
+        .iter()
+        .map(|event| event.response_monotonic_ns)
+        .min()
+        .unwrap();
+    assert!(
+        latest_invocation < earliest_response,
+        "both process operations must have overlapping invocation/response intervals"
+    );
+
+    // Kill the process that has durably applied at the provider but has not
+    // returned its owner-visible acknowledgement. The competing process exits.
+    let (winner, loser) = if event_a.outcome == "PROVIDER_APPLIED_BEFORE_ACK" {
+        (&mut child_a, &mut child_b)
+    } else {
+        (&mut child_b, &mut child_a)
+    };
+    winner.kill().expect("kill provider-applied process before ack");
+    let _ = winner.wait().expect("reap killed provider-applied process");
+    assert!(
+        loser.wait().expect("reap lock-denied contender").success(),
+        "lock-denied contender must exit cleanly"
+    );
+
+    // A third, fresh process reconstructs the same owner journal and retries
+    // the same provider identity. It must observe AlreadyReserved and
+    // AlreadyApplied, never create a second effect.
+    let executable = std::env::current_exe().expect("test executable path");
+    let mut recovery = Command::new(executable)
+        .arg("--exact")
+        .arg("effect_boundary::durable_sandbox::subprocess_fault_hook")
+        .arg("--nocapture")
+        .env(CHILD_MODE, "recover_shared_journal_race")
+        .env(CHILD_OWNER_PATH, &owner_path)
+        .env(CHILD_PROVIDER_PATH, &provider_path)
+        .env(CHILD_NODE_ID, "recovery-worker")
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("recovery child must start");
+    let mut recovery_stdout = std::io::BufReader::new(recovery.stdout.take().unwrap());
+    let recovery_event = read_process_event(&mut recovery_stdout);
+    assert!(recovery.wait().expect("reap recovery process").success());
+    assert_eq!(
+        recovery_event.outcome,
+        "RECOVERED_ALREADY_RESERVED_AND_ALREADY_APPLIED"
+    );
+
+    let owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
+    assert_eq!(owner.reserved_count(), 1);
+    drop(owner);
+    let provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
+    assert_eq!(provider.effect_count(), 1);
+    drop(provider);
+
+    let history = ProcessRaceHistoryV1 {
+        schema: "LISE-PROCESS-RACE-HISTORY-1".into(),
+        scope: "same-host independent processes sharing one local filesystem journal".into(),
+        operation_id: "op-shared-race".into(),
+        fingerprint: "digest-shared-race".into(),
+        events: vec![event_a, event_b, recovery_event],
+        observed_reservation_count: 1,
+        observed_provider_effect_count: 1,
+        claim_ceiling: vec![
+            "Exercises real independent OS processes contending on one shared local filesystem journal and POSIX flock.".into(),
+            "Exercises abrupt process death after durable fake-provider application and recovery by a third process.".into(),
+            "Does not establish separate physical hosts, network partitions, distributed consensus, NFS semantics, power-loss durability, or real-provider behavior.".into(),
+        ],
+    };
+    persist_process_history_if_requested(&history)
+        .expect("machine-readable process history must persist when requested");
 }
 
 #[test]
