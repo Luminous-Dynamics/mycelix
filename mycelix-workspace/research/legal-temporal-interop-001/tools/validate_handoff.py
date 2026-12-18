@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "fixtures" / "legal-temporal-handoff-v0.1.json"
 DIGEST_RE = re.compile(r"^[0-9a-f]{64}$")
 EXPECTED_OWNERS = {
-    "interpretation": "#7076",
+    "interpretation": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
     "jurisdiction_profile": "#6998",
     "temporal_receipt": "#6069",
     "invalidation_receipt": "#6219",
@@ -78,6 +78,29 @@ def classify_case(case: dict[str, Any]) -> str:
     temporal = case["temporal_receipt"]
     invalidation = case["invalidation_receipt"]
     obligation = case["obligation_binding"]
+    interpretation = case["interpretation"]
+
+    # Bind every owner receipt to the exact source/provision/jurisdiction and query.
+    if (
+        interpretation["source_sha256"] != source["source_sha256"]
+        or interpretation["provision_ref"] != source["provision_ref"]
+        or interpretation["jurisdiction"] != source["jurisdiction"]
+    ):
+        return "REJECTED"
+    if (
+        parse_time(temporal["valid_at"], "temporal_receipt.valid_at")
+        != parse_time(query["valid_at"], "query.valid_at")
+        or parse_time(temporal["known_at"], "temporal_receipt.known_at")
+        != known_at
+    ):
+        return "REJECTED"
+    if invalidation["source_sha256"] != source["source_sha256"]:
+        return "REJECTED"
+    if (
+        obligation["source_sha256"] != source["source_sha256"]
+        or obligation["provision_ref"] != source["provision_ref"]
+    ):
+        return "REJECTED"
 
     late_value = temporal["late_event_recorded_at"]
     if late_value is not None:
@@ -158,23 +181,23 @@ def validate_case(case: Any, seen_ids: set[str]) -> str:
         {"instrument_ref", "provision_ref", "jurisdiction", "publication_state",
          "commencement_state", "source_sha256"},
     )
-    require_object(case["interpretation"], "interpretation", {"receipt", "status"})
+    require_object(case["interpretation"], "interpretation", {"receipt", "status", "source_sha256", "provision_ref", "jurisdiction"})
     require_object(
         case["jurisdiction_profile"], "jurisdiction_profile",
         {"receipt", "jurisdiction", "version", "sha256", "status"},
     )
     require_object(
         case["temporal_receipt"], "temporal_receipt",
-        {"receipt", "status", "coverage", "late_event_recorded_at", "late_event_excluded"},
+        {"receipt", "status", "coverage", "late_event_recorded_at", "late_event_excluded", "valid_at", "known_at"},
     )
     require_object(
         case["invalidation_receipt"], "invalidation_receipt",
-        {"receipt", "status", "coverage"},
+        {"receipt", "status", "coverage", "source_sha256"},
     )
     require_object(
         case["obligation_binding"], "obligation_binding",
         {"receipt", "obligation_id", "jurisdiction", "profile_version",
-         "profile_sha256", "binding_status", "evaluator_invoked"},
+         "profile_sha256", "binding_status", "evaluator_invoked", "source_sha256", "provision_ref"},
     )
 
     for field, expected_owner in EXPECTED_OWNERS.items():
