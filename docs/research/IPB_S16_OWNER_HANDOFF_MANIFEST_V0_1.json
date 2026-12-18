@@ -63,7 +63,18 @@
         "fixtures_sha256": "0474863bca2db6aa44963b7076a5efc3929c253df040d6ba45c1ab974c245c34",
         "cargo_lock_sha256": "60898d4e1e10d46abae9e8e6977b1e37f817b89f4d18df1eaeb1b5e8fbcf4034",
         "scope": "Isolated exact-source finite-game harness; not full Mycelix SDK/Holochain workspace or production governance"
-      }
+      },
+      "exhaustive_differential_test": {
+        "game_space": "two players × two actions",
+        "payoff_domain": "each of 8 payoff entries independently in {0,1,2}",
+        "payoff_tables": 6561,
+        "expected_equilibrium_set": "all pure-strategy Nash profiles",
+        "oracle": "direct payoff-matrix inequalities independent of production payoff lookup/best-response helpers",
+        "result": "PASS",
+        "workflow_run": 50195042254
+      },
+      "qualification_document": "research/agentic-game-qual-001/QUALIFICATION_RESULT_2026-12-18.md",
+      "qualification_artifact_sha256": "34fb6c403195186c801f2647ea8853432997dfc912c925ffa81ce6e1db414162"
     },
     {
       "id": "finite_game_validation",
@@ -117,7 +128,18 @@
         "fixtures_sha256": "0474863bca2db6aa44963b7076a5efc3929c253df040d6ba45c1ab974c245c34",
         "cargo_lock_sha256": "60898d4e1e10d46abae9e8e6977b1e37f817b89f4d18df1eaeb1b5e8fbcf4034",
         "scope": "Isolated exact-source finite-game harness; not full Mycelix SDK/Holochain workspace or production governance"
-      }
+      },
+      "exhaustive_differential_test": {
+        "game_space": "two players × two actions",
+        "payoff_domain": "each of 8 payoff entries independently in {0,1,2}",
+        "payoff_tables": 6561,
+        "expected_equilibrium_set": "all pure-strategy Nash profiles",
+        "oracle": "direct payoff-matrix inequalities independent of production payoff lookup/best-response helpers",
+        "result": "PASS",
+        "workflow_run": 50195042254
+      },
+      "qualification_document": "research/agentic-game-qual-001/QUALIFICATION_RESULT_2026-12-18.md",
+      "qualification_artifact_sha256": "34fb6c403195186c801f2647ea8853432997dfc912c925ffa81ce6e1db414162"
     },
     {
       "id": "pure_nash_analysis",
@@ -171,7 +193,18 @@
         "fixtures_sha256": "0474863bca2db6aa44963b7076a5efc3929c253df040d6ba45c1ab974c245c34",
         "cargo_lock_sha256": "60898d4e1e10d46abae9e8e6977b1e37f817b89f4d18df1eaeb1b5e8fbcf4034",
         "scope": "Isolated exact-source finite-game harness; not full Mycelix SDK/Holochain workspace or production governance"
-      }
+      },
+      "exhaustive_differential_test": {
+        "game_space": "two players × two actions",
+        "payoff_domain": "each of 8 payoff entries independently in {0,1,2}",
+        "payoff_tables": 6561,
+        "expected_equilibrium_set": "all pure-strategy Nash profiles",
+        "oracle": "direct payoff-matrix inequalities independent of production payoff lookup/best-response helpers",
+        "result": "PASS",
+        "workflow_run": 50195042254
+      },
+      "qualification_document": "research/agentic-game-qual-001/QUALIFICATION_RESULT_2026-12-18.md",
+      "qualification_artifact_sha256": "34fb6c403195186c801f2647ea8853432997dfc912c925ffa81ce6e1db414162"
     },
     {
       "id": "budget_balance",
