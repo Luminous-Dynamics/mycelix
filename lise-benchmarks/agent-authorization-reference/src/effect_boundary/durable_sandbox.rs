@@ -88,6 +88,7 @@ struct ProcessAttemptEventV1 {
     node_id: String,
     process_id: u32,
     capability_id: String,
+    provider_idempotency_key: String,
     operation_id: String,
     fingerprint: String,
     invocation_monotonic_ns: u128,
@@ -649,6 +650,8 @@ fn subprocess_fault_hook() {
                         node_id: node_id.clone(),
                         process_id: std::process::id(),
                         capability_id: "cap-shared-race".into(),
+                        provider_idempotency_key:
+                            "cap-shared-race|op-shared-race|digest-shared-race".into(),
                         operation_id: "op-shared-race".into(),
                         fingerprint: "digest-shared-race".into(),
                         invocation_monotonic_ns,
