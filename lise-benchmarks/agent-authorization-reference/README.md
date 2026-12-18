@@ -21,7 +21,7 @@ cargo test --all-targets
 cargo clippy --all-targets -- -D warnings
 ```
 
-**18 unit and 10 integration tests are authored; they have not been compiled or executed in the authoring environment.** Exact-head CI is required before reporting a Rust pass.
+The durable reference baseline on #6972 exact head `3167083eb73f116b337fdbfcbe4a1810be369cad` passed exact-head Rust CI run `49959641358` (48 tests: 38 unit and 10 integration, with format, check and clippy gates). That pass applies to the #6972 baseline only; the multi-process/provider-process extension in #7068 requires its own exact-head CI run before it can be called tested.
 
 A finite fixture pass is not a security guarantee, certification or SOTA superiority claim. Comparative results require matched task semantics, versions, sandbox visibility, oracle rules, repeated runs and full denominators.
 
@@ -72,4 +72,9 @@ is exclusive. Tests cover the exact expiry boundary and the not-before boundary.
 
 ## Durable process-fault sandbox
 
-See [DURABLE_EFFECT_SANDBOX_V0_1.md](DURABLE_EFFECT_SANDBOX_V0_1.md). A test-only filesystem-backed harness now wraps the actual ResourceOwnerV1 admission path with a synced owner WAL, same-host writer exclusion, child-process termination at two effect boundaries, and a durable idempotent fake provider. It also preserves a deliberate two-isolated-journal split-brain counterexample. The tests qualify only local process-crash recovery and fake-provider deduplication; they do not establish distributed or real-provider guarantees.
+See [DURABLE_EFFECT_SANDBOX_V0_1.md](DURABLE_EFFECT_SANDBOX_V0_1.md). A test-only filesystem-backed harness now wraps the actual ResourceOwnerV1 admission path with a synced owner WAL, same-host writer exclusion, child-process termination at two effect boundaries, and a durable idempotent fake provider. It also preserves a deliberate two-isolated-journal split-brain counterexample. The tests also qualify a two-contender, same-host shared-journal race with real child processes, a separate fake-provider process that commits the effect but never writes the requester's acknowledgement, a killed blocked requester, same-operation reservation recovery via read-only provider lookup, and third-process verification. The raw events and #6971 input preserve one identical capability ID, operation ID, fingerprint and provider idempotency key. CI preserves a machine-readable process history artifact and runs its concurrent reservation/effect history through the exact pinned independent #6971 checker (source SHA-256 verified in CI). The history shape was also exercised offline against the pinned checker with one positive case and four expected negative controls; this is not a substitute for exact-head runtime CI. The checker qualifies that bounded captured trace; it does not establish separate physical hosts, network partitions, distributed consensus, power-loss durability, or real-provider guarantees.
+
+
+## Two-host qualification protocol
+
+See [TWO_HOST_FAULT_INJECTION_PROTOCOL_V0_1.md](TWO_HOST_FAULT_INJECTION_PROTOCOL_V0_1.md) for the exact topology, fault schedule, event schema, clock-ordering requirements, hard safety gates and claim ceiling for a future independent-host experiment. It is a protocol only; no two-host run is claimed.

@@ -26,6 +26,29 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
       - name: Tests
+        env:
+          LISE_PROCESS_HISTORY_OUT: ${{ runner.temp }}/lise-process-race-history.json
         run: cargo test --all-targets
+      - name: Fetch pinned #6971 independent history checker
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/Luminous-Dynamics/mycelix/4b5709a132043461df0ab6f1fa150b0411e59cff/lise-benchmarks/effect-consistency-reference/checker.py.gz \
+            --output "$RUNNER_TEMP/lise-6971-checker.py.gz"
+          echo "1587ba5aad55ffaaa684547ad7b62b8445ad39fee26edda0a1627a5b6a10f86b  $RUNNER_TEMP/lise-6971-checker.py.gz" | sha256sum --check
+          gzip --decompress --stdout "$RUNNER_TEMP/lise-6971-checker.py.gz" > "$RUNNER_TEMP/lise-6971-checker.py"
+      - name: Verify runtime process race with independent #6971 checker
+        run: |
+          python3 scripts/verify_shared_journal_history.py \
+            --history "$RUNNER_TEMP/lise-process-race-history.json" \
+            --checker "$RUNNER_TEMP/lise-6971-checker.py"
+      - name: Upload shared-journal process-race history
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lise-shared-journal-process-race
+          path: ${{ runner.temp }}/lise-process-race-history.json
+          if-no-files-found: ignore
       - name: Check
         run: cargo check --all-targets
