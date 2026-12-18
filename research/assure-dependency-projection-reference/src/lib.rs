@@ -1694,6 +1694,32 @@ mod tests {
     }
 
     #[test]
+    fn current_correlation_edge_to_expired_node_is_incomplete() {
+        let mut expired = node("source", FaultDomainDimension::TrustRoot, '2');
+        expired.valid_time.until_unix_exclusive = Some(50);
+        let mut e = edge("e1", "root", "source");
+        e.relation = RelationKind::PotentiallyCorrelated;
+        let mut g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                expired,
+            ],
+            vec![e],
+        );
+        g.coverage.iter_mut()
+            .find(|item| item.dimension == FaultDomainDimension::TrustRoot)
+            .unwrap()
+            .disposition = CoverageDisposition::NotApplicable {
+                rationale: "Correlation target is not an active dependency.".into(),
+            };
+        let receipt = project(&g).unwrap();
+        assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
+        assert_eq!(receipt.bindings[0].blocked_edge_ids, vec!["e1"]);
+        assert_eq!(receipt.bindings[0].blocked_node_ids, vec!["source"]);
+        assert!(receipt.selected_edges.iter().any(|edge| edge.edge_id == "e1"));
+    }
+
+    #[test]
     fn cycle_and_dangling_edges_fail_closed() {
         let g = graph(
             vec![
