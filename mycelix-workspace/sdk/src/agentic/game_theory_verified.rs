@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use super::game_theory::GameDefinition;
 use super::game_theory_validation::{
-    validate_game_definition, GameValidationConfig, GameValidationReport,
+    GameValidationConfig, GameValidationReport, validate_game_definition,
 };
 
 /// Absolute and relative tolerance used when comparing player payoffs.
@@ -236,23 +236,22 @@ pub fn analyze_pure_nash_equilibria(
                     player_id: player.id.clone(),
                 })?;
             let unilateral_regret = (best_payoff - played_payoff).max(0.0);
-            let played_strategy_is_best_response =
-                unilateral_regret <= comparison_tolerance;
+            let played_strategy_is_best_response = unilateral_regret <= comparison_tolerance;
 
             if !played_strategy_is_best_response {
                 profile_is_equilibrium = false;
             }
-            maximum_unilateral_regret =
-                maximum_unilateral_regret.max(unilateral_regret);
+            maximum_unilateral_regret = maximum_unilateral_regret.max(unilateral_regret);
 
             let mut best_response_strategies = Vec::new();
             for (strategy_id, payoff) in deviation_payoffs {
-                let tie_tolerance = config
-                    .tolerance
-                    .threshold(best_payoff, payoff)
-                    .ok_or_else(|| PureEquilibriumError::NonFiniteToleranceThreshold {
-                        player_id: player.id.clone(),
-                    })?;
+                let tie_tolerance =
+                    config
+                        .tolerance
+                        .threshold(best_payoff, payoff)
+                        .ok_or_else(|| PureEquilibriumError::NonFiniteToleranceThreshold {
+                            player_id: player.id.clone(),
+                        })?;
                 if (best_payoff - payoff).max(0.0) <= tie_tolerance {
                     best_response_strategies.push(strategy_id);
                 }
@@ -391,10 +390,12 @@ mod tests {
             result.equilibria[0].strategy_profile,
             vec!["defect".to_string(), "defect".to_string()]
         );
-        assert!(result.equilibria[0]
-            .best_responses
-            .iter()
-            .all(|proof| proof.played_strategy_is_best_response));
+        assert!(
+            result.equilibria[0]
+                .best_responses
+                .iter()
+                .all(|proof| proof.played_strategy_is_best_response)
+        );
     }
 
     #[test]
@@ -516,10 +517,7 @@ mod tests {
 
         let error = analyze_pure_nash_equilibria(&game, exact_config()).unwrap_err();
 
-        assert!(matches!(
-            error,
-            PureEquilibriumError::InvalidGame { .. }
-        ));
+        assert!(matches!(error, PureEquilibriumError::InvalidGame { .. }));
     }
 
     #[test]
@@ -530,8 +528,7 @@ mod tests {
             payoff("defect", "cooperate", 5.0, 0.0),
             payoff("defect", "defect", 1.0, 1.0),
         ]);
-        let original_result =
-            analyze_pure_nash_equilibria(&original, exact_config()).unwrap();
+        let original_result = analyze_pure_nash_equilibria(&original, exact_config()).unwrap();
 
         let mut swapped = original.clone();
         swapped.players.swap(0, 1);
@@ -539,27 +536,33 @@ mod tests {
             entry.strategy_profile.swap(0, 1);
             entry.payoffs.swap(0, 1);
         }
-        let swapped_result =
-            analyze_pure_nash_equilibria(&swapped, exact_config()).unwrap();
+        let swapped_result = analyze_pure_nash_equilibria(&swapped, exact_config()).unwrap();
 
         assert_eq!(original_result.status, swapped_result.status);
-        assert_eq!(original_result.equilibria.len(), swapped_result.equilibria.len());
+        assert_eq!(
+            original_result.equilibria.len(),
+            swapped_result.equilibria.len()
+        );
 
         let original_equilibria: Vec<(Vec<String>, Vec<f64>)> = original_result
             .equilibria
             .iter()
-            .map(|equilibrium| (
-                equilibrium.strategy_profile.clone(),
-                equilibrium.payoffs.clone(),
-            ))
+            .map(|equilibrium| {
+                (
+                    equilibrium.strategy_profile.clone(),
+                    equilibrium.payoffs.clone(),
+                )
+            })
             .collect();
         let swapped_equilibria: Vec<(Vec<String>, Vec<f64>)> = swapped_result
             .equilibria
             .iter()
-            .map(|equilibrium| (
-                equilibrium.strategy_profile.clone(),
-                equilibrium.payoffs.clone(),
-            ))
+            .map(|equilibrium| {
+                (
+                    equilibrium.strategy_profile.clone(),
+                    equilibrium.payoffs.clone(),
+                )
+            })
             .collect();
         assert_eq!(original_equilibria, swapped_equilibria);
     }
@@ -572,28 +575,30 @@ mod tests {
             payoff("defect", "cooperate", 5.0, 0.0),
             payoff("defect", "defect", 1.0, 1.0),
         ]);
-        let original_result =
-            analyze_pure_nash_equilibria(&original, exact_config()).unwrap();
+        let original_result = analyze_pure_nash_equilibria(&original, exact_config()).unwrap();
 
         original.strategies.reverse();
-        let reversed_result =
-            analyze_pure_nash_equilibria(&original, exact_config()).unwrap();
+        let reversed_result = analyze_pure_nash_equilibria(&original, exact_config()).unwrap();
 
         let mut original_set: Vec<(Vec<String>, Vec<f64>)> = original_result
             .equilibria
             .iter()
-            .map(|equilibrium| (
-                equilibrium.strategy_profile.clone(),
-                equilibrium.payoffs.clone(),
-            ))
+            .map(|equilibrium| {
+                (
+                    equilibrium.strategy_profile.clone(),
+                    equilibrium.payoffs.clone(),
+                )
+            })
             .collect();
         let mut reversed_set: Vec<(Vec<String>, Vec<f64>)> = reversed_result
             .equilibria
             .iter()
-            .map(|equilibrium| (
-                equilibrium.strategy_profile.clone(),
-                equilibrium.payoffs.clone(),
-            ))
+            .map(|equilibrium| {
+                (
+                    equilibrium.strategy_profile.clone(),
+                    equilibrium.payoffs.clone(),
+                )
+            })
             .collect();
         original_set.sort_by(|left, right| left.0.cmp(&right.0));
         reversed_set.sort_by(|left, right| left.0.cmp(&right.0));
@@ -621,42 +626,20 @@ mod tests {
             }
 
             let payoff_entries = vec![
-                payoff(
-                    "cooperate",
-                    "cooperate",
-                    matrix[0][0][0],
-                    matrix[0][0][1],
-                ),
-                payoff(
-                    "cooperate",
-                    "defect",
-                    matrix[0][1][0],
-                    matrix[0][1][1],
-                ),
-                payoff(
-                    "defect",
-                    "cooperate",
-                    matrix[1][0][0],
-                    matrix[1][0][1],
-                ),
-                payoff(
-                    "defect",
-                    "defect",
-                    matrix[1][1][0],
-                    matrix[1][1][1],
-                ),
+                payoff("cooperate", "cooperate", matrix[0][0][0], matrix[0][0][1]),
+                payoff("cooperate", "defect", matrix[0][1][0], matrix[0][1][1]),
+                payoff("defect", "cooperate", matrix[1][0][0], matrix[1][0][1]),
+                payoff("defect", "defect", matrix[1][1][0], matrix[1][1][1]),
             ];
             let fixture = game(payoff_entries);
 
             let mut expected = Vec::new();
             for row_action in 0..2 {
                 for column_action in 0..2 {
-                    let row_best_response =
-                        matrix[row_action][column_action][0]
-                            >= matrix[1 - row_action][column_action][0];
-                    let column_best_response =
-                        matrix[row_action][column_action][1]
-                            >= matrix[row_action][1 - column_action][1];
+                    let row_best_response = matrix[row_action][column_action][0]
+                        >= matrix[1 - row_action][column_action][0];
+                    let column_best_response = matrix[row_action][column_action][1]
+                        >= matrix[row_action][1 - column_action][1];
 
                     if row_best_response && column_best_response {
                         expected.push((row_action, column_action));
@@ -664,11 +647,8 @@ mod tests {
                 }
             }
 
-            let result =
-                analyze_pure_nash_equilibria(&fixture, exact_config())
-                    .unwrap_or_else(|error| {
-                        panic!("game {case_id} failed validation: {error:?}")
-                    });
+            let result = analyze_pure_nash_equilibria(&fixture, exact_config())
+                .unwrap_or_else(|error| panic!("game {case_id} failed validation: {error:?}"));
 
             let mut actual: Vec<(usize, usize)> = result
                 .equilibria
@@ -679,12 +659,11 @@ mod tests {
                     } else {
                         0
                     };
-                    let column_action =
-                        if equilibrium.strategy_profile[1] == "defect" {
-                            1
-                        } else {
-                            0
-                        };
+                    let column_action = if equilibrium.strategy_profile[1] == "defect" {
+                        1
+                    } else {
+                        0
+                    };
                     (row_action, column_action)
                 })
                 .collect();
