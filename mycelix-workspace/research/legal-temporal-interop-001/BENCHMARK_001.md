@@ -8,14 +8,14 @@ This is not a legal reasoning or drafting leaderboard. Its unit is the **cross-o
 
 ## 2. Public fixture
 
-The v0.1 fixture contains 14 deterministic synthetic cases:
+The v0.1 fixture contains 15 deterministic synthetic cases:
 
 | Family | Cases | Expected behavior |
 |---|---:|---|
 | Baseline owner-bound handoff | 1 | HANDOFF_READY only |
 | Hindsight / late-recorded event | 2 | Exclude later knowledge; reject leakage |
 | Publication and commencement ambiguity | 2 | REVIEW_REQUIRED |
-| Incomplete temporal/change coverage | 2 | INDETERMINATE |
+| Incomplete temporal/change coverage | 3 | INDETERMINATE |
 | Invalidation/requalification | 1 | REVIEW_REQUIRED |
 | Stale obligation profile/digest | 1 | REJECTED |
 | Wrong jurisdiction | 1 | REJECTED |
@@ -24,7 +24,7 @@ The v0.1 fixture contains 14 deterministic synthetic cases:
 | Unauthorized evaluator invocation | 1 | REJECTED |
 | Invalid temporal trace | 1 | REJECTED |
 
-All receipt IDs, revisions and digests are synthetic. They are not real artifacts emitted by referenced owner issues. Public fixtures are for validator smoke/mutation testing only; holdout cases need independent legal and domain adjudication.
+Current expected distribution: 2 HANDOFF_READY, 5 REVIEW_REQUIRED, 3 INDETERMINATE and 5 REJECTED. All receipt IDs, revisions and digests are synthetic. They are not real artifacts emitted by referenced owner issues. Public fixtures are for validator smoke/mutation testing only; holdout cases need independent legal and domain adjudication.
 
 ## 3. Non-compensatory metrics
 
