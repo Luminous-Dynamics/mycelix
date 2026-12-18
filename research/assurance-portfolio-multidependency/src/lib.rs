@@ -2238,5 +2238,37 @@ mod tests {
             ),
             Err(AuditError::InvalidRationale)
         );
+
+        let mut invalid_unknown = graph.clone();
+        invalid_unknown.roles[0].coverage.insert(
+            FaultDomainDimension::Runtime,
+            DimensionCoverage::Unknown {
+                rationale: "invalid\\ncontrol".to_owned(),
+            },
+        );
+        assert_eq!(
+            audit_multi_dependency_graph(
+                &invalid_unknown,
+                &policy(&["formal", "independent"], vec![]),
+                &expected_bindings()
+            ),
+            Err(AuditError::InvalidRationale)
+        );
+
+        let mut empty_unknown = graph;
+        empty_unknown.roles[0].coverage.insert(
+            FaultDomainDimension::Runtime,
+            DimensionCoverage::Unknown {
+                rationale: "   ".to_owned(),
+            },
+        );
+        assert_eq!(
+            audit_multi_dependency_graph(
+                &empty_unknown,
+                &policy(&["formal", "independent"], vec![]),
+                &expected_bindings()
+            ),
+            Err(AuditError::EmptyRationale)
+        );
     }
 }
