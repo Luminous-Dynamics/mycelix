@@ -112,6 +112,14 @@
       "required_state": "OWNER_PERMISSION_AND_INDEPENDENT_BASELINE",
       "current_state": "ADMISSION_NOT_ESTABLISHED",
       "reason": "A public derived supply-status compilation is not a substitute for owner permission, customer/service outcome evidence, independent adjudication or the incumbent configured SCADA/GIS/EAM/APM baseline."
+    },
+    {
+      "id": "canonical_finite_game_fixture_reference",
+      "owner": "mycelix#6813 / PR #6814 comparator receipt",
+      "consumed_artifact": "Nashpy 0.0.43 support-enumeration reference receipt for four canonical payoff tables",
+      "required_state": "RUST_SOLVER_EXACT_HEAD_MATCHED_TO_INDEPENDENT_COMPARATOR",
+      "current_state": "FIXTURE_LABELS_MATCH_RUST_SOLVER_NOT_RUN",
+      "reason": "Four expected pure-equilibrium label sets matched independently; the Mycelix Rust solver was not executed because exact-source formatting failed before tests/Clippy. Gambit/OpenSpiel remain NOT_RUN."
     }
   ],
   "non_promotion_rules": [
