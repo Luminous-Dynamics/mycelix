@@ -621,6 +621,126 @@ mod tests {
     }
 
     #[test]
+    fn circuit_matches_explicit_dfs_on_ten_thousand_deterministic_dags() {
+        fn next(state: &mut u64) -> u64 {
+            *state ^= *state << 13;
+            *state ^= *state >> 7;
+            *state ^= *state << 17;
+            *state
+        }
+
+        fn walk(
+            current: &str,
+            target: &str,
+            adjacency: &BTreeMap<String, Vec<InputEdge>>,
+            nodes: &mut Vec<String>,
+            edge_ids: &mut Vec<String>,
+            output: &mut BTreeSet<(Vec<String>, Vec<String>)>,
+        ) {
+            if current == target {
+                output.insert((nodes.clone(), edge_ids.clone()));
+                return;
+            }
+            if let Some(outgoing) = adjacency.get(current) {
+                for edge in outgoing {
+                    nodes.push(edge.dependency_node_id.clone());
+                    edge_ids.push(edge.edge_id.clone());
+                    walk(
+                        &edge.dependency_node_id,
+                        target,
+                        adjacency,
+                        nodes,
+                        edge_ids,
+                        output,
+                    );
+                    nodes.pop();
+                    edge_ids.pop();
+                }
+            }
+        }
+
+        let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+        for case_index in 0..10_000usize {
+            let node_count = 3 + (next(&mut state) % 6) as usize;
+            let nodes: Vec<String> = (0..node_count)
+                .map(|index| format!("n{index:02}"))
+                .collect();
+            let mut edges = Vec::new();
+
+            for from in 0..node_count {
+                for to in (from + 1)..node_count {
+                    if next(&mut state) % 100 < 32 {
+                        edges.push(edge(
+                            &format!("c{case_index:05}-e{from:02}-{to:02}"),
+                            &nodes[from],
+                            &nodes[to],
+                        ));
+                    }
+                }
+            }
+
+            let mut adjacency: BTreeMap<String, Vec<InputEdge>> = BTreeMap::new();
+            for item in &edges {
+                adjacency
+                    .entry(item.dependent_node_id.clone())
+                    .or_default()
+                    .push(item.clone());
+            }
+            for outgoing in adjacency.values_mut() {
+                outgoing.sort_by(|left, right| left.edge_id.cmp(&right.edge_id));
+            }
+
+            let roots = vec![nodes[0].clone()];
+            let circuit = build(&roots, &nodes, &edges).unwrap();
+
+            for target in &nodes {
+                let mut expected = BTreeSet::new();
+                walk(
+                    &nodes[0],
+                    target,
+                    &adjacency,
+                    &mut vec![nodes[0].clone()],
+                    &mut Vec::new(),
+                    &mut expected,
+                );
+
+                if expected.is_empty() {
+                    assert_eq!(
+                        circuit.expand(&nodes[0], target, 128),
+                        Err(CircuitError::UnknownExpression),
+                        "case {case_index}, unreachable target {target}"
+                    );
+                    continue;
+                }
+
+                let actual = circuit.expand(&nodes[0], target, 128).unwrap();
+                assert!(
+                    !actual.truncated,
+                    "case {case_index}, target {target} unexpectedly truncated"
+                );
+                let actual_paths: BTreeSet<_> = actual
+                    .paths
+                    .iter()
+                    .map(|path| (
+                        path.ordered_node_ids.clone(),
+                        path.ordered_edge_ids.clone(),
+                    ))
+                    .collect();
+
+                assert_eq!(
+                    actual_paths, expected,
+                    "case {case_index}, target {target}, nodes={nodes:?}, edges={edges:?}"
+                );
+                assert_eq!(
+                    circuit.represented_path_count(&nodes[0], target).unwrap().value as usize,
+                    expected.len(),
+                    "case {case_index}, path count for {target}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn path_count_saturates_and_marks_overflow() {
         let layers = 130usize;
         let mut nodes = vec!["root".to_owned()];
