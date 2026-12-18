@@ -161,7 +161,7 @@
     },
     {
       "history_id": "H079-atomic-shared-ancestor-budget-contention",
-      "disposition": "DENY",
+      "disposition": "PARTIAL",
       "violations": [
         "E_ANCESTOR_BUDGET_EXCEEDED"
       ],
