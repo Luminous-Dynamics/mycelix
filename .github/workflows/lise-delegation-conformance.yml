@@ -1,0 +1,34 @@
+name: LISE delegation and session conformance
+
+on:
+  pull_request:
+    paths:
+      - "lise-benchmarks/effect-consistency-reference/delegation/**"
+      - ".github/workflows/lise-delegation-conformance.yml"
+  push:
+    branches:
+      - "research/lise-wimse-conformance-h60-h69-v0.1-20261218"
+    paths:
+      - "lise-benchmarks/effect-consistency-reference/delegation/**"
+      - ".github/workflows/lise-delegation-conformance.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  delegation-reference:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lise-benchmarks/effect-consistency-reference/delegation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verify frozen history and oracle digests
+        run: sha256sum -c SHA256SUMS
+      - name: Compile reference source
+        run: python3 -m py_compile delegation_reference.py
+      - name: Run independent and metamorphic tests
+        run: python3 -m unittest discover -s tests -v
