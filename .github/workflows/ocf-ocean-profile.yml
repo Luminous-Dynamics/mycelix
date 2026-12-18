@@ -1,0 +1,58 @@
+name: OCF ocean observation profile
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "mycelix-desci/schemas/ocean-observation-manifest-v1.schema.json"
+      - "mycelix-desci/examples/ocean-observation-*.json"
+      - "mycelix-desci/docs/OCEAN_OBSERVATION_EVIDENCE_PROFILE_V1.md"
+      - "mycelix-desci/tools/**"
+      - ".github/workflows/ocf-ocean-profile.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mycelix-desci/schemas/ocean-observation-manifest-v1.schema.json"
+      - "mycelix-desci/examples/ocean-observation-*.json"
+      - "mycelix-desci/docs/OCEAN_OBSERVATION_EVIDENCE_PROFILE_V1.md"
+      - "mycelix-desci/tools/**"
+      - ".github/workflows/ocf-ocean-profile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ocf-ocean-profile-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: mycelix-desci/tools/requirements-ocean-profile.txt
+
+      - name: Install validator dependency
+        working-directory: mycelix-desci
+        run: python -m pip install -r tools/requirements-ocean-profile.txt
+
+      - name: Run profile regression tests
+        working-directory: mycelix-desci
+        run: python -m unittest discover -s tools/tests -v
+
+      - name: Validate synthetic example and exact source digest
+        working-directory: mycelix-desci
+        run: |
+          python tools/validate_ocean_manifest.py \
+            --schema schemas/ocean-observation-manifest-v1.schema.json \
+            --manifest examples/ocean-observation-manifest-v1.example.json \
+            --source-file examples/ocean-observation-source-fixture.json
