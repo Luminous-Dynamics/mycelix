@@ -31,7 +31,6 @@ jobs:
       changed: ${{ steps.format_state.outputs.changed }}
     env:
       MANIFEST: research/assure-dependency-projection-reference/Cargo.toml
-      SOURCE: research/assure-dependency-projection-reference/src/lib.rs
       EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
       PR_BRANCH: ${{ github.head_ref || github.ref_name }}
     steps:
@@ -49,7 +48,7 @@ jobs:
       - name: Detect formatter changes
         id: format_state
         run: |
-          if git diff --quiet -- "$SOURCE"; then
+          if git diff --quiet -- research/assure-dependency-projection-reference/src; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -59,7 +58,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$SOURCE"
+          git add research/assure-dependency-projection-reference/src
           git commit -m "style: rustfmt dependency projection reference"
           git push origin "HEAD:$PR_BRANCH"
 
