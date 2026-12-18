@@ -1,0 +1,483 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/mycelix/legal-impact-scenarios-v0.1.schema.json",
+  "title": "Legal Impact Evaluation Scenario Manifest v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile",
+    "notice",
+    "scenarios"
+  ],
+  "properties": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "claim_ceiling"
+      ],
+      "properties": {
+        "id": {
+          "const": "LEGAL-IMPACT-EVAL-001"
+        },
+        "version": {
+          "const": "0.1"
+        },
+        "claim_ceiling": {
+          "const": "SCENARIO_COMPOSITION_ONLY"
+        }
+      }
+    },
+    "notice": {
+      "const": "SYNTHETIC_SCENARIOS_NO_REAL_LEGAL_OR_OPERATIONAL_OUTCOMES"
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 12,
+      "items": {
+        "$ref": "#/$defs/scenario"
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "p10",
+        "p50",
+        "p90"
+      ],
+      "properties": {
+        "p10": {
+          "type": "number"
+        },
+        "p50": {
+          "type": "number"
+        },
+        "p90": {
+          "type": "number"
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "family",
+        "description",
+        "scenario_mode",
+        "query",
+        "legal_basis",
+        "obligation_binding",
+        "domain_model",
+        "evidence",
+        "forecast",
+        "constraints",
+        "causal_claim",
+        "expected_disposition",
+        "claim_ceiling"
+      ],
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "pattern": "^LEGAL-IMPACT-[0-9]{3}$"
+        },
+        "family": {
+          "type": "string",
+          "minLength": 2
+        },
+        "description": {
+          "type": "string",
+          "minLength": 12
+        },
+        "scenario_mode": {
+          "enum": [
+            "CURRENT_OBLIGATION",
+            "HYPOTHETICAL_ONLY"
+          ]
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "valid_at",
+            "known_at",
+            "evaluation_as_of"
+          ],
+          "properties": {
+            "valid_at": {
+              "$ref": "#/$defs/time"
+            },
+            "known_at": {
+              "$ref": "#/$defs/time"
+            },
+            "evaluation_as_of": {
+              "$ref": "#/$defs/time"
+            }
+          }
+        },
+        "legal_basis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "instrument_ref",
+            "provision_ref",
+            "jurisdiction",
+            "source_sha256",
+            "interpretation_status",
+            "applicability_disposition",
+            "source_status"
+          ],
+          "properties": {
+            "instrument_ref": {
+              "type": "string",
+              "minLength": 4
+            },
+            "provision_ref": {
+              "type": "string",
+              "minLength": 4
+            },
+            "jurisdiction": {
+              "type": "string",
+              "minLength": 2
+            },
+            "source_sha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "interpretation_status": {
+              "enum": [
+                "HUMAN_REVIEWED",
+                "AUTHORITY_CONFIRMED",
+                "UNREVIEWED",
+                "CONTESTED",
+                "SUPERSEDED"
+              ]
+            },
+            "applicability_disposition": {
+              "enum": [
+                "APPLIES",
+                "DOES_NOT_APPLY",
+                "INDETERMINATE",
+                "CONFLICT",
+                "UNSUPPORTED",
+                "NOT_CLAIMED"
+              ]
+            },
+            "source_status": {
+              "enum": [
+                "OFFICIAL",
+                "SECONDARY",
+                "UNKNOWN"
+              ]
+            }
+          }
+        },
+        "obligation_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner_ref",
+            "obligation_id",
+            "jurisdiction",
+            "profile_version",
+            "profile_sha256",
+            "binding_status",
+            "unit",
+            "denominator",
+            "scope_ref"
+          ],
+          "properties": {
+            "owner_ref": {
+              "type": "string"
+            },
+            "obligation_id": {
+              "type": "string",
+              "minLength": 2
+            },
+            "jurisdiction": {
+              "type": "string",
+              "minLength": 2
+            },
+            "profile_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "profile_sha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "binding_status": {
+              "enum": [
+                "EXACT",
+                "STALE",
+                "MISMATCHED",
+                "MISSING",
+                "UNKNOWN"
+              ]
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "denominator": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scope_ref": {
+              "type": "string",
+              "minLength": 4
+            }
+          }
+        },
+        "domain_model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner_ref",
+            "model_id",
+            "build_sha256",
+            "scope_ref",
+            "calibration_status",
+            "population_scope",
+            "model_revision"
+          ],
+          "properties": {
+            "owner_ref": {
+              "type": "string"
+            },
+            "model_id": {
+              "type": "string",
+              "minLength": 2
+            },
+            "build_sha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "scope_ref": {
+              "type": "string",
+              "minLength": 4
+            },
+            "calibration_status": {
+              "enum": [
+                "QUALIFIED_FOR_DECLARED_SCOPE",
+                "OUT_OF_SCOPE",
+                "NOT_RUN",
+                "REVIEW_REQUIRED"
+              ]
+            },
+            "population_scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model_revision": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "frontier_status",
+            "coverage",
+            "late_event_recorded_at",
+            "late_event_included",
+            "observation_status",
+            "observation_receipt_sha256",
+            "independent_observation"
+          ],
+          "properties": {
+            "frontier_status": {
+              "enum": [
+                "COMPLETE",
+                "INCOMPLETE",
+                "UNKNOWN"
+              ]
+            },
+            "coverage": {
+              "enum": [
+                "COMPLETE",
+                "INCOMPLETE",
+                "UNKNOWN"
+              ]
+            },
+            "late_event_recorded_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "late_event_included": {
+              "type": "boolean"
+            },
+            "observation_status": {
+              "enum": [
+                "NOT_OBSERVED",
+                "INDEPENDENT",
+                "PROVIDER_SELF_REPORT",
+                "CONFLICT",
+                "UNKNOWN"
+              ]
+            },
+            "observation_receipt_sha256": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "independent_observation": {
+              "type": "boolean"
+            }
+          }
+        },
+        "forecast": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "metric",
+            "unit",
+            "baseline",
+            "candidate",
+            "population_ref",
+            "horizon_days"
+          ],
+          "properties": {
+            "metric": {
+              "type": "string",
+              "minLength": 2
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "baseline": {
+              "$ref": "#/$defs/interval"
+            },
+            "candidate": {
+              "$ref": "#/$defs/interval"
+            },
+            "population_ref": {
+              "type": "string",
+              "minLength": 4
+            },
+            "horizon_days": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rights_review",
+            "safety_floor",
+            "minimum_service_floor",
+            "worst_decile_change"
+          ],
+          "properties": {
+            "rights_review": {
+              "enum": [
+                "PASS",
+                "FAIL",
+                "UNKNOWN",
+                "NOT_RUN"
+              ]
+            },
+            "safety_floor": {
+              "enum": [
+                "PRESERVED",
+                "BREACHED",
+                "UNKNOWN"
+              ]
+            },
+            "minimum_service_floor": {
+              "enum": [
+                "PRESERVED",
+                "BREACHED",
+                "UNKNOWN"
+              ]
+            },
+            "worst_decile_change": {
+              "type": "number"
+            }
+          }
+        },
+        "causal_claim": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "class",
+            "estimand_ref",
+            "identification_strategy_ref",
+            "pretrend_check",
+            "independent_outcome"
+          ],
+          "properties": {
+            "class": {
+              "enum": [
+                "DESCRIPTIVE",
+                "PREDICTIVE",
+                "CAUSAL",
+                "NORMATIVE",
+                "OPERATIONAL"
+              ]
+            },
+            "estimand_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "identification_strategy_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pretrend_check": {
+              "enum": [
+                "PASS",
+                "FAIL",
+                "NOT_APPLICABLE",
+                "NOT_RUN"
+              ]
+            },
+            "independent_outcome": {
+              "type": "boolean"
+            }
+          }
+        },
+        "expected_disposition": {
+          "enum": [
+            "SCENARIO_ADMISSIBLE",
+            "REVIEW_REQUIRED",
+            "INDETERMINATE",
+            "REJECTED"
+          ]
+        },
+        "claim_ceiling": {
+          "const": "SCENARIO_COMPOSITION_ONLY"
+        }
+      }
+    }
+  }
+}
