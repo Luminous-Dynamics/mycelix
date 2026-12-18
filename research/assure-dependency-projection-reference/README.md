@@ -236,7 +236,7 @@ research/verify_witness_content_address_reference.py checks fixed Root/Extend/Ch
 - Caller/source authentication, signature verification and trust in the receipt producer are not implemented. Valid-looking digests do not establish source authenticity.
 - The circuit adapter rejects incomplete bindings. It does not compute cut sets, probabilities, independence claims, authorization decisions or recovery evidence.
 
-The current crate contains **60 authored Rust unit tests**: 26 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing and 10 canonical-record tests. Authored tests are not executed.
+The current crate contains **64 authored Rust unit tests**: 30 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing and 10 canonical-record tests. Four new owner-receipt integration tests compare every compressed terminal path against the explicit owner witness set and reject incomplete bindings, root mismatches and unreachable closure nodes. Authored tests are not executed.
 
 ## Evidence ceiling
 
