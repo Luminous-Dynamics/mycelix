@@ -65,12 +65,13 @@ jobs:
             mycelix-workspace/sdk/src/agentic/game_theory_verified.rs \
             mycelix-workspace/sdk/src/agentic/mod.rs
 
-      - name: Resolve and record isolated dependency lock
+      - name: Verify committed isolated dependency lock
         working-directory: research/agentic-game-qual-001
         run: |
           set -euo pipefail
-          cargo +1.96.1 generate-lockfile
+          test -f Cargo.lock
           sha256sum Cargo.lock | tee cargo-lock.sha256
+          cargo +1.96.1 metadata --locked --format-version 1 >/dev/null
 
       - name: Run exact-source tests
         working-directory: research/agentic-game-qual-001
