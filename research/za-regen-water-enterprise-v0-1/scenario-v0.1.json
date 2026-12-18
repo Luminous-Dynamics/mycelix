@@ -171,7 +171,10 @@
       "meter_coverage_status": "synthetic_known_answer",
       "meter_calibration_status": "not_applicable_synthetic",
       "closure_status": "not_closed",
-      "claim_ceiling": "synthetic_water_balance_arithmetic_not_field_measurement_not_leakage_finding"
+      "claim_ceiling": "synthetic_water_balance_arithmetic_not_field_measurement_not_leakage_finding",
+      "accounted_nrw_components_m3": 28000,
+      "unallocated_nrw_component_gap_m3": 2000,
+      "residual_is_nrw_loss_component": false
     }
   },
   "enterprise": {
