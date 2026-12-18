@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/docs/business-foundry/schemas/za-business-jurisdiction-v0.1.schema.json",
+  "title": "South Africa business jurisdiction reference pack v0.1",
+  "description": "Reference-only source pack. This schema does not encode a compliance decision engine or legal determination.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "jurisdiction",
+    "status",
+    "principles",
+    "sources",
+    "non_automatable_decisions",
+    "acceptance_fixtures"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "profile_id": {
+      "const": "za.business.core.v0.1"
+    },
+    "jurisdiction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "country_code",
+        "country_name",
+        "subnational_scope",
+        "local_municipality_required"
+      ],
+      "properties": {
+        "country_code": {
+          "const": "ZA"
+        },
+        "country_name": {
+          "const": "South Africa"
+        },
+        "subnational_scope": {
+          "type": "string"
+        },
+        "local_municipality_required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "executable_compliance",
+        "legal_or_tax_advice",
+        "partner_integrations_established",
+        "reviewed_at",
+        "professional_review"
+      ],
+      "properties": {
+        "kind": {
+          "const": "reference_pack_not_decision_engine"
+        },
+        "executable_compliance": {
+          "const": false
+        },
+        "legal_or_tax_advice": {
+          "const": false
+        },
+        "partner_integrations_established": {
+          "type": "boolean"
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "professional_review": {
+          "type": "string"
+        }
+      }
+    },
+    "principles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "publisher",
+          "title",
+          "url",
+          "source_type",
+          "retrieved_at",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9-]+$"
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "source_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "effective_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "not_established": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "value": {},
+                "currency": {
+                  "type": "string"
+                },
+                "period": {
+                  "type": "string"
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "condition": {
+                  "type": "string"
+                },
+                "effective_from": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "requires_review": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sector_examples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "required_inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "non_automatable_decisions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "acceptance_fixtures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "case",
+          "expected"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "case": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

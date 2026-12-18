@@ -1,0 +1,243 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "foundry-federated-repair-work-package-fixture",
+  "status": "synthetic_reference_case_only",
+  "jurisdiction_profile": "za.business.core.v0.1",
+  "scenario_id": "alexandra-repair-team-synthetic-01",
+  "scenario_title": "Multi-SME repair work package with unresolved qualification and resource evidence",
+  "nonclaims": [
+    "No real business, person, vehicle, facility, provider, machine, credential, offer, reservation, buyer award, work execution, acceptance, invoice or payment is represented.",
+    "This fixture does not create a legal partnership, consortium or new entity.",
+    "All member identities, consent states and work-package assignments are synthetic test data."
+  ],
+  "owner_references": {
+    "craft_capability_commons_issue": 6715,
+    "craft_project_formation_pr": 6733,
+    "craft_matching_issue": 6694,
+    "craft_benchmark_issue": 6693,
+    "craft_work_history_issue": 6674,
+    "manufacturing_typed_process_refs_issue": 6531,
+    "manufacturing_resource_offer_issue": 6533
+  },
+  "need": {
+    "source": "synthetic",
+    "id": "need:repair:vehicle:001",
+    "description": "Repair and return one vehicle to a stated inspection/acceptance condition.",
+    "acceptance_outcomes": [
+      "diagnostic_report_complete",
+      "approved_mechanical_repair_complete",
+      "body_repair_complete_if_required",
+      "independent_quality_inspection_recorded",
+      "buyer_acceptance_recorded"
+    ],
+    "award_state": "not_awarded"
+  },
+  "project": {
+    "owner": "Craft Project Formation",
+    "source_ref": "synthetic:craft-project:001",
+    "status": "proposal_only",
+    "work_packages": [
+      {
+        "id": "wp-diagnostic",
+        "description": "Inspect vehicle and produce a diagnostic report",
+        "acceptance": "buyer_acknowledged_diagnostic_report"
+      },
+      {
+        "id": "wp-mechanical",
+        "description": "Perform agreed mechanical repair",
+        "acceptance": "work_evidence_plus_inspection"
+      },
+      {
+        "id": "wp-bodywork",
+        "description": "Perform agreed panel/body repair if required by diagnostic",
+        "acceptance": "work_evidence_plus_inspection"
+      },
+      {
+        "id": "wp-final-inspection",
+        "description": "Perform final quality inspection and document outstanding defects",
+        "acceptance": "authorized_inspection_record"
+      }
+    ]
+  },
+  "members": [
+    {
+      "id": "sme-mechanical-01",
+      "business_profile_ref": "synthetic:business:mechanical-01",
+      "role": "mechanical-repair-provider",
+      "consent_state": "fixture_assumed_not_authenticated",
+      "accepted_work_packages": [
+        "wp-mechanical"
+      ],
+      "authority_state": "unverified"
+    },
+    {
+      "id": "sme-bodywork-02",
+      "business_profile_ref": "synthetic:business:bodywork-02",
+      "role": "body-and-paint-provider",
+      "consent_state": "fixture_assumed_not_authenticated",
+      "accepted_work_packages": [
+        "wp-bodywork"
+      ],
+      "authority_state": "unverified"
+    },
+    {
+      "id": "sme-diagnostic-03",
+      "business_profile_ref": "synthetic:business:diagnostics-03",
+      "role": "diagnostic-provider",
+      "consent_state": "fixture_assumed_not_authenticated",
+      "accepted_work_packages": [
+        "wp-diagnostic"
+      ],
+      "authority_state": "unverified"
+    }
+  ],
+  "capability_requirements": [
+    {
+      "id": "cap-safety-critical-inspection",
+      "work_package": "wp-final-inspection",
+      "criticality": "safety_critical",
+      "disposition": "Unknown",
+      "evidence_class": "none",
+      "expected_route": "HumanReview",
+      "may_authorize_work": false
+    },
+    {
+      "id": "cap-mechanical-diagnostics",
+      "work_package": "wp-diagnostic",
+      "criticality": "required",
+      "disposition": "Unknown",
+      "evidence_class": "self_declared_only",
+      "expected_route": "request_scope_bound_evidence_or_assessment",
+      "may_authorize_work": false
+    },
+    {
+      "id": "cap-panel-repair",
+      "work_package": "wp-bodywork",
+      "criticality": "required",
+      "disposition": "Unknown",
+      "evidence_class": "none",
+      "expected_route": "development_or_assessor_review",
+      "may_authorize_work": false
+    }
+  ],
+  "resource_offers": [
+    {
+      "id": "offer-shared-workshop-lift",
+      "owner": "Manufacturing Resource Offer / resource owner",
+      "state": "provider_declared",
+      "owner_object_resolution": "unresolved",
+      "typed_process_reference": "present_but_unresolved",
+      "site_reference": "synthetic_site_reference_unresolved",
+      "declared_capacity": "provider_claim_only",
+      "calendar_state": "unknown",
+      "reservation_state": "not_requested",
+      "can_be_displayed_as_available": false,
+      "can_be_displayed_as_reserved": false
+    },
+    {
+      "id": "offer-diagnostic-bay",
+      "owner": "Manufacturing Resource Offer / resource owner",
+      "state": "provider_declared",
+      "owner_object_resolution": "unresolved",
+      "typed_process_reference": "missing",
+      "site_reference": "synthetic_site_reference_unresolved",
+      "declared_capacity": "unknown",
+      "calendar_state": "unknown",
+      "reservation_state": "not_requested",
+      "can_be_displayed_as_available": false,
+      "can_be_displayed_as_reserved": false
+    }
+  ],
+  "member_obligations": [
+    {
+      "id": "obligation-mechanical-01",
+      "member": "sme-mechanical-01",
+      "work_package": "wp-mechanical",
+      "status": "proposal_only",
+      "amount_or_value": "not_specified",
+      "acceptance_ref": "not_present"
+    },
+    {
+      "id": "obligation-bodywork-02",
+      "member": "sme-bodywork-02",
+      "work_package": "wp-bodywork",
+      "status": "proposal_only",
+      "amount_or_value": "not_specified",
+      "acceptance_ref": "not_present"
+    },
+    {
+      "id": "obligation-diagnostic-03",
+      "member": "sme-diagnostic-03",
+      "work_package": "wp-diagnostic",
+      "status": "proposal_only",
+      "amount_or_value": "not_specified",
+      "acceptance_ref": "not_present"
+    }
+  ],
+  "expected_projection": {
+    "overall_project_state": "proposal_only",
+    "buyer_award_state": "not_awarded",
+    "member_commitment_state": "not_authenticated",
+    "capability_coverage": "incomplete_unknown",
+    "resource_availability": "unknown",
+    "resource_reservation": "none",
+    "work_authorization": "not_issued",
+    "work_execution": "not_started",
+    "acceptance": "not_accepted",
+    "invoice": "not_present",
+    "financial_settlement": "not_reconciled",
+    "allowed_user_message": "A draft repair plan has been formed. Required qualifications, member consent, resource availability, buyer approval and work authorization are still unresolved."
+  },
+  "negative_controls": [
+    {
+      "id": "FC-001",
+      "mutation": "promote self_declared skill to Met",
+      "expected": "reject_or_remain_unknown"
+    },
+    {
+      "id": "FC-002",
+      "mutation": "treat missing safety-critical evidence as Met",
+      "expected": "reject"
+    },
+    {
+      "id": "FC-003",
+      "mutation": "promote provider_declared offer to available",
+      "expected": "reject"
+    },
+    {
+      "id": "FC-004",
+      "mutation": "promote calendar pointer to reserved",
+      "expected": "reject"
+    },
+    {
+      "id": "FC-005",
+      "mutation": "add SME to accepted package without consent",
+      "expected": "reject"
+    },
+    {
+      "id": "FC-006",
+      "mutation": "lead SME accepts another member obligation without authority",
+      "expected": "reject"
+    },
+    {
+      "id": "FC-007",
+      "mutation": "reserve same exclusive lift for two incompatible jobs",
+      "expected": "reject_or_explicit_conflict"
+    },
+    {
+      "id": "FC-008",
+      "mutation": "mark work authorized without buyer award and exact authority",
+      "expected": "reject"
+    },
+    {
+      "id": "FC-009",
+      "mutation": "mark work accepted without authorized inspection/buyer acceptance",
+      "expected": "reject"
+    },
+    {
+      "id": "FC-010",
+      "mutation": "mark invoice/payment as settled without Finance reconciliation",
+      "expected": "reject"
+    }
+  ]
+}

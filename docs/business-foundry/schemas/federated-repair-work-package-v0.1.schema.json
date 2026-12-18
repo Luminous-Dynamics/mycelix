@@ -1,0 +1,443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/docs/business-foundry/schemas/federated-repair-work-package-v0.1.schema.json",
+  "title": "Foundry federated repair work-package synthetic composition fixture v0.1",
+  "description": "Synthetic-only composition case. It must not be interpreted as a live capability, offer, reservation, buyer award, work authorization, acceptance or settlement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "status",
+    "jurisdiction_profile",
+    "scenario_id",
+    "scenario_title",
+    "nonclaims",
+    "owner_references",
+    "need",
+    "project",
+    "members",
+    "capability_requirements",
+    "resource_offers",
+    "member_obligations",
+    "expected_projection",
+    "negative_controls"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "kind": {
+      "const": "foundry-federated-repair-work-package-fixture"
+    },
+    "status": {
+      "const": "synthetic_reference_case_only"
+    },
+    "jurisdiction_profile": {
+      "const": "za.business.core.v0.1"
+    },
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "scenario_title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nonclaims": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "owner_references": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "craft_capability_commons_issue",
+        "craft_project_formation_pr",
+        "craft_matching_issue",
+        "craft_benchmark_issue",
+        "craft_work_history_issue",
+        "manufacturing_typed_process_refs_issue",
+        "manufacturing_resource_offer_issue"
+      ],
+      "properties": {
+        "craft_capability_commons_issue": {
+          "const": 6715
+        },
+        "craft_project_formation_pr": {
+          "const": 6733
+        },
+        "craft_matching_issue": {
+          "const": 6694
+        },
+        "craft_benchmark_issue": {
+          "const": 6693
+        },
+        "craft_work_history_issue": {
+          "const": 6674
+        },
+        "manufacturing_typed_process_refs_issue": {
+          "const": 6531
+        },
+        "manufacturing_resource_offer_issue": {
+          "const": 6533
+        }
+      }
+    },
+    "need": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "id",
+        "description",
+        "acceptance_outcomes",
+        "award_state"
+      ],
+      "properties": {
+        "source": {
+          "const": "synthetic"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "acceptance_outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "award_state": {
+          "const": "not_awarded"
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "source_ref",
+        "status",
+        "work_packages"
+      ],
+      "properties": {
+        "owner": {
+          "const": "Craft Project Formation"
+        },
+        "source_ref": {
+          "type": "string"
+        },
+        "status": {
+          "const": "proposal_only"
+        },
+        "work_packages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "description",
+              "acceptance"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "acceptance": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "members": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "business_profile_ref",
+          "role",
+          "consent_state",
+          "accepted_work_packages",
+          "authority_state"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "business_profile_ref": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "consent_state": {
+            "const": "fixture_assumed_not_authenticated"
+          },
+          "accepted_work_packages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "authority_state": {
+            "const": "unverified"
+          }
+        }
+      }
+    },
+    "capability_requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "work_package",
+          "criticality",
+          "disposition",
+          "evidence_class",
+          "expected_route",
+          "may_authorize_work"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "work_package": {
+            "type": "string"
+          },
+          "criticality": {
+            "enum": [
+              "safety_critical",
+              "required",
+              "developmental",
+              "preferred"
+            ]
+          },
+          "disposition": {
+            "enum": [
+              "Met",
+              "NotMet",
+              "Unknown",
+              "Conflicting",
+              "HumanReview"
+            ]
+          },
+          "evidence_class": {
+            "type": "string"
+          },
+          "expected_route": {
+            "type": "string"
+          },
+          "may_authorize_work": {
+            "const": false
+          }
+        }
+      }
+    },
+    "resource_offers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "owner",
+          "state",
+          "owner_object_resolution",
+          "typed_process_reference",
+          "site_reference",
+          "declared_capacity",
+          "calendar_state",
+          "reservation_state",
+          "can_be_displayed_as_available",
+          "can_be_displayed_as_reserved"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "state": {
+            "const": "provider_declared"
+          },
+          "owner_object_resolution": {
+            "const": "unresolved"
+          },
+          "typed_process_reference": {
+            "enum": [
+              "present_but_unresolved",
+              "missing"
+            ]
+          },
+          "site_reference": {
+            "type": "string"
+          },
+          "declared_capacity": {
+            "type": "string"
+          },
+          "calendar_state": {
+            "const": "unknown"
+          },
+          "reservation_state": {
+            "const": "not_requested"
+          },
+          "can_be_displayed_as_available": {
+            "const": false
+          },
+          "can_be_displayed_as_reserved": {
+            "const": false
+          }
+        }
+      }
+    },
+    "member_obligations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "member",
+          "work_package",
+          "status",
+          "amount_or_value",
+          "acceptance_ref"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "member": {
+            "type": "string"
+          },
+          "work_package": {
+            "type": "string"
+          },
+          "status": {
+            "const": "proposal_only"
+          },
+          "amount_or_value": {
+            "type": "string"
+          },
+          "acceptance_ref": {
+            "const": "not_present"
+          }
+        }
+      }
+    },
+    "expected_projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overall_project_state",
+        "buyer_award_state",
+        "member_commitment_state",
+        "capability_coverage",
+        "resource_availability",
+        "resource_reservation",
+        "work_authorization",
+        "work_execution",
+        "acceptance",
+        "invoice",
+        "financial_settlement",
+        "allowed_user_message"
+      ],
+      "properties": {
+        "overall_project_state": {
+          "const": "proposal_only"
+        },
+        "buyer_award_state": {
+          "const": "not_awarded"
+        },
+        "member_commitment_state": {
+          "const": "not_authenticated"
+        },
+        "capability_coverage": {
+          "const": "incomplete_unknown"
+        },
+        "resource_availability": {
+          "const": "unknown"
+        },
+        "resource_reservation": {
+          "const": "none"
+        },
+        "work_authorization": {
+          "const": "not_issued"
+        },
+        "work_execution": {
+          "const": "not_started"
+        },
+        "acceptance": {
+          "const": "not_accepted"
+        },
+        "invoice": {
+          "const": "not_present"
+        },
+        "financial_settlement": {
+          "const": "not_reconciled"
+        },
+        "allowed_user_message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "negative_controls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "mutation",
+          "expected"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^FC-[0-9]{3}$"
+          },
+          "mutation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expected": {
+            "enum": [
+              "reject",
+              "reject_or_explicit_conflict",
+              "reject_or_remain_unknown"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
