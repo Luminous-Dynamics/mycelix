@@ -70,6 +70,26 @@ Primary source: https://www.w3.org/TR/2025/REC-vc-data-model-2.0-20250515/
 ### Civilizational and agent-based modelling
 CIVDYN #3787 already identifies Agents.jl, Mesa, NetLogo and other ABM ecosystems for matched workload tests. CCA should focus on domain-specific scientific adequacy, empirical calibration, outcome distribution and cross-owner integration—not assume a Rust runtime is inherently more correct or faster.
 
+### Workforce development, apprenticeship operations and portable learning records
+
+A South African WIL / artisan pathway should not be benchmarked against generic job boards or an LMS alone. Several established systems already solve major parts of the learner-administration problem.
+
+- **Aptem Apprentice** advertises apprenticeship onboarding, programme administration/compliance, eLearning/ePortfolio, learner/employer engagement, progress tracking, funding, reporting, analytics and APIs. Treat it as an incumbent/partner for apprenticeship delivery, not a straw-man system.
+- **1EdTech Comprehensive Learner Record (CLR) 2.0** is a published standard for learner-controlled, verifiable records of learning and employment achievements, including courses, competencies, skills and employer milestones. Its Standard 2.0 is final; the portal shows CLR 2.1 as a public draft. Pin the standard version and do not treat a draft as normative.
+- **W3C Verifiable Credentials Data Model 2.0** is a W3C Recommendation for issuer/holder/verifier claims. It can carry portable achievements/credentials; it does not establish that a credential is current, matches the exact task scope, confirms a live employer offer or authorizes regulated work.
+- **ILO Recommendation No. 208 on Quality Apprenticeships (2023)** is an important quality/protection reference. It addresses remuneration/financial compensation, limits on working hours, leave, social protection, occupational safety and health, protection from discrimination/harassment, injury compensation, complaints/dispute resolution and personal-data protection. It is a recommendation and design benchmark, not a replacement for applicable South African statutes or QCTO/DHET decisions.
+
+**The proposed differentiator is narrower and more testable:** an evidence-qualified cross-system account of *actual committed WIL capacity*—including host employer authority, task/qualification route, safe worksite, supervisor and equipment capacity, funding/support, dates/duration, shared-resource conflicts, accepted agreement, actual start, interruption and completion—with a privacy-preserving aggregate projection into planning. The national “One Learner, One Record” initiative should remain the authoritative learner-record owner; Mycelix/Sol-Atlas should interoperate only through an authorized data-minimized interface and never create another national learner database.
+
+Do not compare against the full Aptem suite unless it is actually configured and evaluated on the same use case. Separate the administration/LMS feature comparison from the cross-employer capacity verification and system-of-systems integration problem.
+
+Primary references:
+- Aptem Apprentice: https://www.aptem.co.uk/apprentice/
+- 1EdTech CLR specifications and status: https://standards.1edtech.org/clr/
+- 1EdTech CLR overview: https://www.1edtech.org/standards/clr
+- W3C Verifiable Credentials Data Model 2.0: https://www.w3.org/TR/vc-data-model/
+- ILO Recommendation No. 208: https://www.ilo.org/dyn/normlex/en/f?p=NORMLEXPUB:12100:0::NO::P12100_ILO_CODE:R208
+
 ## 3. Competitive differentiation to test
 
 The candidate differentiator is not a larger knowledge graph, new ontology, globe, digital twin, general simulator, or AI that writes plans. Those categories are already served by industry and open systems.
