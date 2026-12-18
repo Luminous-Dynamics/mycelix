@@ -97,6 +97,13 @@ struct ProcessAttemptEventV1 {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct ProviderApplyCommandV1 {
+    idempotency_key: String,
+    request: EffectRequestV1,
+    requested_monotonic_ns: u128,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 struct ProcessRaceHistoryV1 {
     schema: String,
     scope: String,
@@ -522,6 +529,9 @@ const CHILD_PROVIDER_PATH: &str = "LISE_DURABLE_SANDBOX_PROVIDER_PATH";
 const CHILD_START_PATH: &str = "LISE_DURABLE_SANDBOX_START_PATH";
 const CHILD_LOSER_DONE_PATH: &str = "LISE_DURABLE_SANDBOX_LOSER_DONE_PATH";
 const CHILD_RETRY_PATH: &str = "LISE_DURABLE_SANDBOX_RETRY_PATH";
+const CHILD_PROVIDER_REQUEST_PATH: &str = "LISE_DURABLE_SANDBOX_PROVIDER_REQUEST_PATH";
+const CHILD_PROVIDER_APPLIED_PATH: &str = "LISE_DURABLE_SANDBOX_PROVIDER_APPLIED_PATH";
+const CHILD_PROVIDER_ACK_PATH: &str = "LISE_DURABLE_SANDBOX_PROVIDER_ACK_PATH";
 const CHILD_NODE_ID: &str = "LISE_DURABLE_SANDBOX_NODE_ID";
 
 fn child_process_until_killed(mode: &str, owner_path: &Path, provider_path: &Path) -> Child {
@@ -546,6 +556,9 @@ fn child_process_for_shared_race(
     start_path: &Path,
     loser_done_path: &Path,
     retry_path: &Path,
+    provider_request_path: &Path,
+    provider_applied_path: &Path,
+    provider_ack_path: &Path,
     node_id: &str,
 ) -> Child {
     let executable = std::env::current_exe().expect("test executable path");
@@ -559,11 +572,36 @@ fn child_process_for_shared_race(
         .env(CHILD_START_PATH, start_path)
         .env(CHILD_LOSER_DONE_PATH, loser_done_path)
         .env(CHILD_RETRY_PATH, retry_path)
+        .env(CHILD_PROVIDER_REQUEST_PATH, provider_request_path)
+        .env(CHILD_PROVIDER_APPLIED_PATH, provider_applied_path)
+        .env(CHILD_PROVIDER_ACK_PATH, provider_ack_path)
         .env(CHILD_NODE_ID, node_id)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .expect("shared-journal child must start")
+}
+
+fn child_process_for_fake_provider(
+    owner_path: &Path,
+    provider_path: &Path,
+    request_path: &Path,
+    applied_path: &Path,
+) -> Child {
+    let executable = std::env::current_exe().expect("test executable path");
+    Command::new(executable)
+        .arg("--exact")
+        .arg("effect_boundary::durable_sandbox::subprocess_fault_hook")
+        .arg("--nocapture")
+        .env(CHILD_MODE, "provider_apply_drop_ack")
+        .env(CHILD_OWNER_PATH, owner_path)
+        .env(CHILD_PROVIDER_PATH, provider_path)
+        .env(CHILD_PROVIDER_REQUEST_PATH, request_path)
+        .env(CHILD_PROVIDER_APPLIED_PATH, applied_path)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("separate fake-provider process must start")
 }
 
 fn wait_for_child_line(
@@ -612,6 +650,44 @@ fn subprocess_fault_hook() {
         PathBuf::from(std::env::var(CHILD_PROVIDER_PATH).expect("child provider path"));
 
     match mode.as_str() {
+        "provider_apply_drop_ack" => {
+            let request_path = PathBuf::from(
+                std::env::var(CHILD_PROVIDER_REQUEST_PATH).expect("provider request path"),
+            );
+            let applied_path = PathBuf::from(
+                std::env::var(CHILD_PROVIDER_APPLIED_PATH).expect("provider applied marker path"),
+            );
+            wait_for_file(&request_path, "provider apply request");
+            let command: ProviderApplyCommandV1 =
+                serde_json::from_slice(&fs::read(&request_path).unwrap())
+                    .expect("provider request must be valid JSON");
+            let provider_invocation_ns = monotonic_timestamp_ns();
+            let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
+            assert_eq!(
+                provider
+                    .apply_once_with_key(&command.idempotency_key, &command.request)
+                    .unwrap(),
+                ProviderApplyOutcome::Applied
+            );
+            drop(provider);
+
+            // This out-of-band marker is visible only to the fault controller.
+            // The requester's acknowledgement path is deliberately never written.
+            let provider_event = ProcessAttemptEventV1 {
+                schema: "LISE-PROCESS-ATTEMPT-1".into(),
+                node_id: "provider-p".into(),
+                process_id: std::process::id(),
+                capability_id: "cap-shared-race".into(),
+                provider_idempotency_key: command.idempotency_key,
+                operation_id: "op-shared-race".into(),
+                fingerprint: "digest-shared-race".into(),
+                invocation_monotonic_ns: provider_invocation_ns,
+                response_monotonic_ns: monotonic_timestamp_ns(),
+                outcome: "PROVIDER_APPLIED_ACK_DROPPED".into(),
+            };
+            let bytes = serde_json::to_vec_pretty(&provider_event).unwrap();
+            fs::write(&applied_path, bytes).unwrap();
+        }
         "shared_journal_race" => {
             let start_path =
                 PathBuf::from(std::env::var(CHILD_START_PATH).expect("child start path"));
@@ -661,17 +737,25 @@ fn subprocess_fault_hook() {
                     };
                     emit_process_event(&reserve_event);
 
-                    let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
-                    assert_eq!(
-                        provider
-                            .apply_once_with_key(
-                                "cap-shared-race|op-shared-race|digest-shared-race",
-                                &operation,
-                            )
-                            .unwrap(),
-                        ProviderApplyOutcome::Applied
+                    let provider_request_path = PathBuf::from(
+                        std::env::var(CHILD_PROVIDER_REQUEST_PATH)
+                            .expect("provider request path"),
                     );
-                    let provider_event = ProcessAttemptEventV1 {
+                    let provider_ack_path = PathBuf::from(
+                        std::env::var(CHILD_PROVIDER_ACK_PATH).expect("provider ack path"),
+                    );
+                    let provider_command = ProviderApplyCommandV1 {
+                        idempotency_key:
+                            "cap-shared-race|op-shared-race|digest-shared-race".into(),
+                        request: operation.clone(),
+                        requested_monotonic_ns: monotonic_timestamp_ns(),
+                    };
+                    fs::write(
+                        &provider_request_path,
+                        serde_json::to_vec(&provider_command).unwrap(),
+                    )
+                    .expect("provider apply request must be written");
+                    let request_event = ProcessAttemptEventV1 {
                         schema: "LISE-PROCESS-ATTEMPT-1".into(),
                         node_id,
                         process_id: std::process::id(),
@@ -682,15 +766,14 @@ fn subprocess_fault_hook() {
                         fingerprint: "digest-shared-race".into(),
                         invocation_monotonic_ns,
                         response_monotonic_ns: monotonic_timestamp_ns(),
-                        outcome: "PROVIDER_APPLIED_BEFORE_ACK".into(),
+                        outcome: "PROVIDER_REQUEST_SENT".into(),
                     };
-                    emit_process_event(&provider_event);
+                    emit_process_event(&request_event);
 
-                    // Keep owner/provider locks held until the parent kills this
-                    // process at the applied-but-unacknowledged boundary.
-                    loop {
-                        thread::sleep(Duration::from_secs(1));
-                    }
+                    // The independent provider process applies and persists the
+                    // effect, but its response is fault-dropped. This requester
+                    // remains blocked until the parent kills it at that boundary.
+                    wait_for_file(&provider_ack_path, "provider acknowledgement deliberately withheld");
                 }
                 Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
                     // This is an internal retry wait, not a completed call. The
@@ -854,6 +937,16 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
     let start_path = area.file("go");
     let loser_done_path = area.file("loser-done");
     let retry_path = area.file("retry");
+    let provider_request_path = area.file("provider-request.json");
+    let provider_applied_path = area.file("provider-applied.json");
+    let provider_ack_path = area.file("provider-ack-deliberately-withheld");
+
+    let mut provider_child = child_process_for_fake_provider(
+        &owner_path,
+        &provider_path,
+        &provider_request_path,
+        &provider_applied_path,
+    );
 
     let mut child_a = child_process_for_shared_race(
         "shared_journal_race",
@@ -862,6 +955,9 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         &start_path,
         &loser_done_path,
         &retry_path,
+        &provider_request_path,
+        &provider_applied_path,
+        &provider_ack_path,
         "worker-a",
     );
     let mut child_b = child_process_for_shared_race(
@@ -871,6 +967,9 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         &start_path,
         &loser_done_path,
         &retry_path,
+        &provider_request_path,
+        &provider_applied_path,
+        &provider_ack_path,
         "worker-b",
     );
 
@@ -929,19 +1028,33 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         "the losing logical request must have been invoked before the winner's reserve response"
     );
 
-    // The provider has applied the operation, but the winning caller has not
-    // yet acknowledged/reconciled that outcome.
-    let provider_event = read_process_event(winner_stdout);
-    assert_eq!(provider_event.outcome, "PROVIDER_APPLIED_BEFORE_ACK");
-    assert_eq!(provider_event.process_id, winner_event.process_id);
+    // The winner sent the operation to a separately spawned provider process.
+    // That provider durably applied it and wrote only the fault-controller marker;
+    // no provider acknowledgement is delivered back to the blocked winner.
+    let request_event = read_process_event(winner_stdout);
+    assert_eq!(request_event.outcome, "PROVIDER_REQUEST_SENT");
+    assert_eq!(request_event.process_id, winner_event.process_id);
+    assert_eq!(request_event.operation_id, winner_event.operation_id);
+    wait_for_file(&provider_applied_path, "separate provider's durable apply marker");
+    let provider_event: ProcessAttemptEventV1 =
+        serde_json::from_slice(&fs::read(&provider_applied_path).unwrap())
+            .expect("provider applied marker must be valid JSON");
+    assert_eq!(provider_event.outcome, "PROVIDER_APPLIED_ACK_DROPPED");
+    assert_ne!(provider_event.process_id, winner_event.process_id);
+    assert_ne!(provider_event.process_id, loser_wait_event.process_id);
     assert_eq!(provider_event.operation_id, winner_event.operation_id);
+    assert!(
+        provider_child.wait().expect("separate provider exits after durable apply").success(),
+        "provider child must exit after writing its applied marker"
+    );
 
-    // Crash the winner at the ambiguous provider boundary; release the waiting
-    // contender to retry the same stable operation identity and idempotency key.
+    // Crash the blocked winner after provider commit but before its response.
+    // Release the waiting contender to recover the reservation and query the
+    // provider's durable ledger without repeating the mutation.
     winner_child
         .kill()
-        .expect("kill provider-applied process before acknowledgement");
-    let _ = winner_child.wait().expect("reap killed provider-applied process");
+        .expect("kill blocked requester after provider commit and dropped ack");
+    let _ = winner_child.wait().expect("reap killed requester");
     fs::write(&retry_path, b"retry\n").unwrap();
 
     let loser_retry_event = read_process_event(loser_stdout);
@@ -1123,6 +1236,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
             let mut events = vec![
                 winner_event,
                 loser_wait_event,
+                request_event,
                 provider_event,
                 loser_retry_event,
                 recovery_event,
@@ -1142,7 +1256,8 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         claim_ceiling: vec![
             "Exercises real independent OS processes contending on one shared local filesystem journal and POSIX flock.".into(),
             "Checks overlapping invocation/response intervals using Linux CLOCK_MONOTONIC on the same kernel.".into(),
-            "Exercises abrupt process death after durable fake-provider application and recovery by a second contender and a third process.".into(),
+            "Exercises a separate fake-provider OS process that durably applies the effect while its acknowledgement path is withheld from the requester.".into(),
+            "Exercises abrupt requester death after provider commit and before any provider response is returned to that requester; the same contender then performs read-only reconciliation.".into(),
             "The generated concurrent history must pass the pinned independent #6971 checker.".into(),
             "The checker adapter uses replica labels r1/r2 and fixed term/fencing_token=1 as single-writer fixture constants; it does not measure consensus leadership or provider-side generation fencing.".into(),
             "The dispatch event maps the test harness fake-provider call after reservation; production dispatch authorization is not exercised.".into(),
