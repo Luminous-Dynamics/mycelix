@@ -264,7 +264,16 @@
         }
       ],
       "follow_on_issue": 7063,
-      "follow_on_url": "https://github.com/Luminous-Dynamics/mycelix/issues/7063"
+      "follow_on_url": "https://github.com/Luminous-Dynamics/mycelix/issues/7063",
+      "capture_status": {
+        "raw_response_bytes": "NOT_ACQUIRED",
+        "raw_response_sha256": null,
+        "attempt": "Direct HTTPS fetch via container download and Python urllib failed due DNS resolution failure in this execution environment; browser-rendered excerpts are not raw byte captures.",
+        "retrieval_date": "2026-12-18",
+        "openapi": "3.1.0; inspected 200 response schemas are empty objects for the relevant endpoints",
+        "bulk_release_downloads": "NOT_BUILT_HERE_YET on the data page for listed 17-Dec release candidates"
+      },
+      "no_join_rule": "Do not join endpoint views until their release/source_view relationship, supply identity mapping, and valid-time/recorded-time semantics are established."
     },
     {
       "id": "water_service_m1b_admission",
