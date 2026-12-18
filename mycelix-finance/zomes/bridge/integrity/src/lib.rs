@@ -44,6 +44,10 @@ pub struct CrossHappPayment {
 pub enum PaymentStatus {
     Pending,
     Processing,
+    /// The cross-zome transfer returned an ambiguous error. The debit or credit
+    /// may already have committed; automatic retries and terminal promotion are
+    /// forbidden until a dedicated reconciliation protocol supplies evidence.
+    Indeterminate,
     Completed,
     Failed,
     Refunded,
@@ -517,6 +521,7 @@ fn validate_payment_transition(
     let valid_transition = matches!(
         (&original.status, &updated.status),
         (PaymentStatus::Pending, PaymentStatus::Processing)
+            | (PaymentStatus::Processing, PaymentStatus::Indeterminate)
             | (PaymentStatus::Processing, PaymentStatus::Completed)
             | (PaymentStatus::Processing, PaymentStatus::Failed)
     );
@@ -535,7 +540,7 @@ fn validate_payment_transition(
                 );
             }
         }
-        PaymentStatus::Pending | PaymentStatus::Processing => {
+        PaymentStatus::Pending | PaymentStatus::Processing | PaymentStatus::Indeterminate => {
             if updated.completed_at.is_some() {
                 return ValidateCallbackResult::Invalid(
                     "Non-terminal payment states cannot have a completion timestamp".into(),
@@ -1370,6 +1375,56 @@ mod tests {
         assert!(matches!(
             validate_payment_transition(&original, &updated),
             ValidateCallbackResult::Valid
+        ));
+    }
+
+    #[test]
+    fn test_payment_allows_processing_to_indeterminate_without_completion_time() {
+        let mut original = valid_payment();
+        original.status = PaymentStatus::Processing;
+        let mut updated = original.clone();
+        updated.status = PaymentStatus::Indeterminate;
+        updated.completed_at = None;
+        assert!(matches!(
+            validate_payment_transition(&original, &updated),
+            ValidateCallbackResult::Valid
+        ));
+    }
+
+    #[test]
+    fn test_payment_rejects_indeterminate_to_completed_without_reconciliation() {
+        let mut original = valid_payment();
+        original.status = PaymentStatus::Indeterminate;
+        let mut updated = original.clone();
+        updated.status = PaymentStatus::Completed;
+        updated.completed_at = Some(ts(3_000_000));
+        assert!(matches!(
+            validate_payment_transition(&original, &updated),
+            ValidateCallbackResult::Invalid(_)
+        ));
+    }
+
+    #[test]
+    fn test_payment_rejects_indeterminate_to_failed_without_reconciliation() {
+        let mut original = valid_payment();
+        original.status = PaymentStatus::Indeterminate;
+        let mut updated = original.clone();
+        updated.status = PaymentStatus::Failed;
+        updated.completed_at = Some(ts(3_000_000));
+        assert!(matches!(
+            validate_payment_transition(&original, &updated),
+            ValidateCallbackResult::Invalid(_)
+        ));
+    }
+
+    #[test]
+    fn test_payment_rejects_pending_to_indeterminate() {
+        let original = valid_payment();
+        let mut updated = original.clone();
+        updated.status = PaymentStatus::Indeterminate;
+        assert!(matches!(
+            validate_payment_transition(&original, &updated),
+            ValidateCallbackResult::Invalid(_)
         ));
     }
 
