@@ -1067,6 +1067,17 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         provider_child.wait().expect("separate provider exits after durable apply").success(),
         "provider child must exit after writing its applied marker"
     );
+    assert!(
+        !provider_ack_path.exists(),
+        "provider must not write an acknowledgement to the requester"
+    );
+    assert!(
+        winner_child
+            .try_wait()
+            .expect("query blocked requester status")
+            .is_none(),
+        "requester must still be blocked after provider commit because its acknowledgement was dropped"
+    );
 
     // Crash the blocked winner after provider commit but before its response.
     // Release the waiting contender to recover the reservation and query the
