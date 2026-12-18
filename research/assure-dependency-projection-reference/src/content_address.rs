@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 const DOMAIN: &[u8] = b"MYCELIX-ASSURE-WITNESS-GATE\0";
 const SCOPE_DOMAIN: &[u8] = b"MYCELIX-ASSURE-WITNESS-SCOPE\0";
 const CANONICAL_VERSION: u16 = 1;
-const SCOPE_ENCODING_VERSION: u16 = 2;
+const SCOPE_ENCODING_VERSION: u16 = 3;
 
 /// Adapter for a vetted SHA-256 implementation.
 ///
@@ -276,6 +276,7 @@ fn canonical_scope_bytes(
     append_hex_digest(&mut output, &context.graph_snapshot_sha256)?;
     append_hex_digest(&mut output, &context.relation_policy_sha256)?;
     append_hex_digest(&mut output, &context.relation_policy_record_sha256)?;
+    append_hex_digest(&mut output, &context.projection_records_sha256)?;
     output.extend_from_slice(&context.as_of_valid_time_unix.to_be_bytes());
     output.extend_from_slice(&context.snapshot_transaction_time_unix.to_be_bytes());
     let count = u32::try_from(roots.len())
@@ -384,6 +385,7 @@ mod tests {
                 graph_snapshot_sha256: snapshot_digest.into(),
                 relation_policy_sha256: "b".repeat(64),
             relation_policy_record_sha256: "e".repeat(64),
+            projection_records_sha256: "f".repeat(64),
                 as_of_valid_time_unix: 100,
                 snapshot_transaction_time_unix: 120,
             },
@@ -451,6 +453,7 @@ mod tests {
             graph_snapshot_sha256: "b".repeat(64),
             relation_policy_sha256: "c".repeat(64),
             relation_policy_record_sha256: "e".repeat(64),
+            projection_records_sha256: "f".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 120,
         };
@@ -496,6 +499,7 @@ mod tests {
             graph_snapshot_sha256: "a".repeat(64),
             relation_policy_sha256: "b".repeat(64),
             relation_policy_record_sha256: "e".repeat(64),
+            projection_records_sha256: "f".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 120,
         };
@@ -554,7 +558,7 @@ mod tests {
     }
 
     #[test]
-    fn scope_bytes_match_canonical_v1_vector() {
+    fn scope_bytes_match_canonical_v3_vector() {
         let context = CircuitContext {
             binding_id: "binding-1".into(),
             snapshot_header_sha256: "a".repeat(64),
@@ -563,6 +567,7 @@ mod tests {
             graph_snapshot_sha256: "b".repeat(64),
             relation_policy_sha256: "c".repeat(64),
             relation_policy_record_sha256: "e".repeat(64),
+            projection_records_sha256: "f".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 120,
         };
@@ -570,7 +575,7 @@ mod tests {
 
         let actual = canonical_scope_bytes(&context, &roots).unwrap();
         let mut expected = b"MYCELIX-ASSURE-WITNESS-SCOPE\0".to_vec();
-        expected.extend_from_slice(&2u16.to_be_bytes());
+        expected.extend_from_slice(&3u16.to_be_bytes());
         expected.extend_from_slice(b"sha-256\0");
         expected.extend_from_slice(&9u32.to_be_bytes());
         expected.extend_from_slice(b"binding-1");
@@ -579,6 +584,7 @@ mod tests {
         expected.extend_from_slice(&[0xbb; 32]);
         expected.extend_from_slice(&[0xcc; 32]);
         expected.extend_from_slice(&[0xee; 32]);
+        expected.extend_from_slice(&[0xff; 32]);
         expected.extend_from_slice(&100u64.to_be_bytes());
         expected.extend_from_slice(&120u64.to_be_bytes());
         expected.extend_from_slice(&1u32.to_be_bytes());
@@ -610,6 +616,7 @@ mod tests {
                 graph_snapshot_sha256: "c".repeat(64),
                 relation_policy_sha256: "d".repeat(64),
             relation_policy_record_sha256: "e".repeat(64),
+            projection_records_sha256: "f".repeat(64),
                 as_of_valid_time_unix: 100,
                 snapshot_transaction_time_unix: 120,
             },
