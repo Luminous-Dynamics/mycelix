@@ -14,6 +14,8 @@ The 30 vectors are marked SYNTHETIC_TEST_ONLY. An “Authorized” result means 
 
 **Fixture/schema discipline:** the case schema remains closed-world (`additionalProperties: false`) and is aligned with the Rust `AuthorityCase` type's `deny_unknown_fields`. Do not add descriptive or presentation-only properties to fixture records. Put narrative explanations in these docs; when a new semantic field is required, update the Rust type, Draft 2020-12 schema, fixture, strict validator and independent oracle together.
 
+**Lockfile/CI discipline:** the UI PR is stacked on Identity PR #7045 and must test against the same parent Rust core and `mycelix-identity/Cargo.lock`. The parent lockfile had a stale local-package ordering and a source-less `sovereign-profile 0.1.2` record; the parent branch now pins the registry source/checksum and restores Cargo's package ordering. Keep `cargo test --locked`; do not work around lock drift by removing the flag.
+
 ## Architecture: separate decision from enforcement
 
 The intended production seam is:
