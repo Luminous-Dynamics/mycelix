@@ -1,0 +1,234 @@
+{
+  "schema": "luminous.agentic-game-qual-001.nashpy-fixture-reference",
+  "version": "0.1.0",
+  "recorded_at": "2026-12-18",
+  "source_fixture": {
+    "repository": "Luminous-Dynamics/mycelix",
+    "branch": "research/agentic-game-qual-p0-2026-11-27",
+    "path": "research/agentic-game-qual-001/fixtures/canonical-finite-games-v0.1.json",
+    "git_blob_sha1": "b2e68d53a59ec8c241e8f25243821e1f4f837aa8",
+    "source_branch_head_sha_at_inspection": "2ac5c005eb80cb4b99ada599dfeec500b6553a30"
+  },
+  "comparator": {
+    "name": "Nashpy",
+    "version": "0.0.43",
+    "method": "support_enumeration",
+    "python": "3.13.5",
+    "numpy": "2.3.5"
+  },
+  "fixtures": [
+    {
+      "id": "prisoners-dilemma-v1",
+      "row_actions": [
+        "cooperate",
+        "defect"
+      ],
+      "column_actions": [
+        "cooperate",
+        "defect"
+      ],
+      "row_payoffs": [
+        [
+          3,
+          0
+        ],
+        [
+          5,
+          1
+        ]
+      ],
+      "column_payoffs": [
+        [
+          3,
+          5
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "expected_pure": [
+        [
+          "defect",
+          "defect"
+        ]
+      ],
+      "observed_pure": [
+        [
+          "defect",
+          "defect"
+        ]
+      ],
+      "status": "MATCH"
+    },
+    {
+      "id": "matching-pennies-v1",
+      "row_actions": [
+        "heads",
+        "tails"
+      ],
+      "column_actions": [
+        "heads",
+        "tails"
+      ],
+      "row_payoffs": [
+        [
+          1,
+          -1
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "column_payoffs": [
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "expected_pure": [],
+      "observed_pure": [],
+      "observed_mixed": [
+        {
+          "row": [
+            0.5,
+            0.5
+          ],
+          "column": [
+            0.5,
+            0.5
+          ]
+        }
+      ],
+      "status": "MATCH_NO_PURE"
+    },
+    {
+      "id": "stag-hunt-v1",
+      "row_actions": [
+        "stag",
+        "hare"
+      ],
+      "column_actions": [
+        "stag",
+        "hare"
+      ],
+      "row_payoffs": [
+        [
+          4,
+          0
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "column_payoffs": [
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "expected_pure": [
+        [
+          "stag",
+          "stag"
+        ],
+        [
+          "hare",
+          "hare"
+        ]
+      ],
+      "observed_pure": [
+        [
+          "stag",
+          "stag"
+        ],
+        [
+          "hare",
+          "hare"
+        ]
+      ],
+      "observed_mixed": [
+        {
+          "row": [
+            0.6666666666666666,
+            0.3333333333333333
+          ],
+          "column": [
+            0.6666666666666666,
+            0.3333333333333333
+          ]
+        }
+      ],
+      "status": "MATCH"
+    },
+    {
+      "id": "asymmetric-legal-strategy-sets-v1",
+      "row_actions": [
+        "provide",
+        "withhold"
+      ],
+      "column_actions": [
+        "attack",
+        "abstain"
+      ],
+      "row_payoffs": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "column_payoffs": [
+        [
+          3,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "expected_pure": [
+        [
+          "withhold",
+          "attack"
+        ]
+      ],
+      "observed_pure": [
+        [
+          "withhold",
+          "attack"
+        ]
+      ],
+      "status": "MATCH"
+    }
+  ],
+  "input_manifest_sha256": "6ae68f296226132d54fcf171fecd8fabb430fcf87e57c9c6513daa7f22689095",
+  "summary": {
+    "fixtures_checked": 4,
+    "expected_pure_sets_matched": 4,
+    "unmatched": 0
+  },
+  "comparison_boundary": {
+    "same_finite_normal_form_payoffs": true,
+    "exact_integer_utility_inputs": true,
+    "mixed_equilibrium_not_used_as_pure_match": true,
+    "mycelix_rust_solver_executed": false,
+    "mycelix_rust_solver_exact_head_workflow": "NOT_RUN_AFTER_FORMAT_GATE_FAILURE",
+    "result_scope": "Independent cross-check of canonical fixture expected pure-equilibrium labels only; not a run of the Mycelix Rust implementation."
+  },
+  "claim_ceiling": "REFERENCE_FIXTURE_EXPECTED_LABELS_ONLY"
+}
