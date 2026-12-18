@@ -22,8 +22,8 @@
     },
     "cases": {
       "type": "array",
-      "minItems": 17,
-      "maxItems": 17,
+      "minItems": 30,
+      "maxItems": 30,
       "items": {
         "$ref": "#/$defs/case"
       }
@@ -95,6 +95,7 @@
       "additionalProperties": false,
       "required": [
         "organization_id",
+        "authority_epoch",
         "control_status",
         "control_policy_id",
         "control_policy_revision",
@@ -158,6 +159,10 @@
         "control_valid_until": {
           "type": "string",
           "format": "date"
+        },
+        "authority_epoch": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
@@ -322,6 +327,7 @@
           "required": [
             "organization_id",
             "issuer_key_id",
+            "authority_epoch",
             "control_policy_id",
             "control_policy_revision",
             "proof_ref",
@@ -356,6 +362,10 @@
                 "expired",
                 "revoked"
               ]
+            },
+            "authority_epoch": {
+              "type": "integer",
+              "minimum": 0
             }
           }
         },
