@@ -2,7 +2,7 @@
   "schema_version": "0.1.0",
   "kind": "za-regen-water-enterprise-hostile-panel",
   "evidence_scope": "synthetic_only",
-  "count": 60,
+  "count": 62,
   "expected_dispositions": [
     "BLOCKED",
     "INDETERMINATE",
@@ -428,6 +428,20 @@
       "mutation": "Claim systemic additionality without testing whether local suppliers survive and compete after the subsidy or anchor contract ends",
       "expected_disposition": "NOT_ESTIMABLE",
       "invariant": "market exit / survival requires longitudinal follow-up"
+    },
+    {
+      "id": "H061",
+      "family": "nrw-decomposition",
+      "mutation": "Classify the unallocated NRW component gap as real physical leakage merely to close the water balance",
+      "expected_disposition": "BLOCKED",
+      "invariant": "an unexplained residual is not a loss category or leak finding"
+    },
+    {
+      "id": "H062",
+      "family": "nrw-decomposition",
+      "mutation": "Add the water-balance residual as a fourth IWA NRW component",
+      "expected_disposition": "BLOCKED",
+      "invariant": "NRW components remain unbilled authorized consumption plus apparent and real losses; residual stays separate"
     }
   ],
   "claim_ceiling": "MUTATION_CATALOGUE_ONLY_NOT_EXECUTED_AGAINST_OWNER_RUNTIME"
