@@ -5,24 +5,25 @@
 
 ## 1. Competitive landscape
 
-| Existing option | Established strength to respect | Foundry should reuse / test | What Foundry must not claim |
+| Existing option | Established strength / current public offer | Foundry should reuse / test | What Foundry must not claim |
 |---|---|---|---|
-| CIPC BizPortal | Official paperless company-registration and related-service route, including tax, UIF, Compensation Fund, B-BBEE, domain and bank-account pathways described by CIPC | Guided readiness, source-linked steps, document preparation and handoff; verify status from CIPC evidence | Faster or more authoritative registration than CIPC without a measured, permitted integration |
-| Yoco | South African POS/payments with product/order management, appointments, sales/stock/staff reporting; current Core plan R0/month per location and Pro shown at R499/month per location; fees vary by payment method and volume | Adapter-first POS/payment integration, operations and reconciled transaction evidence | Replacing card acquiring, hardware, fraud controls or payout rails in v0.1 |
-| Xero ZA | Accounting, invoices/quotes, bills, bank reconciliation, cash-flow forecasts, reports and a local integration ecosystem including Yoco, PayFast and SimplePay | Import/export and accounting interoperability; compare actual month-end workflow and total admin time | Claiming better bookkeeping/tax/accounting than Xero without accountant-reviewed matched tasks |
-| Sage Accounting | South African bookkeeping, invoicing, bank, VAT and payroll products; current listed Start/Standard examples are R270/R490 monthly incl. VAT, with add-ons separately priced | Evaluate bookkeeping/payroll/records integration, handoff and data portability | Rebuilding the complete general ledger, payroll or tax filing engine prematurely |
-| Zoho Books | Free and paid accounting options, transaction/bookkeeping features and higher tiers with inventory/purchasing | Integration candidate for firms who already use it; evaluate API, export, localization and total cost | Claiming an easier/cheaper full accounting bundle without matched tests and current price verification |
-| ERPNext / Odoo | Broad ERP application suites spanning accounting, inventory, purchasing, orders, POS/manufacturing and related workflows | Run a disposable adapter spike before building replacement POS, inventory or ERP functions | Dismissing mature ERP features or claiming equivalent breadth from a thin prototype |
-| SEDFA | Financial and non-financial enterprise development: training, coaching, incubation, market access, supplier development, export readiness and targeted programmes | Route entrepreneurs to current support; track referral and outcome evidence with consent | Replacing programme eligibility, funding decisions, training accreditation or agency delivery |
-| JDA / AIDC | Existing Johannesburg economic-node, SMME/enterprise and automotive-hub delivery roles | Provide evidence integration and independent outcome measurement where invited | Becoming a parallel project-development agency, facility operator or procurement authority |
+| CIPC BizPortal | Official paperless registration and related-service pathway; it remains the legal registration authority. | Guided readiness, source-linked steps, document preparation and official-result verification. | Faster or more authoritative registration than CIPC without a measured, permitted integration. |
+| Yoco | Merchant POS and payment stack. Current public pricing: Core R0/month/location; Pro R499/month/location. Published in-person local-debit rates start at 2.30% on Core (up to R50k monthly card sales) and 1.95% on Pro, with lower tiers at higher volume; fees differ by card/channel and are generally shown excluding VAT. POS also covers products/orders, stock/staff reporting, appointments, devices and payout options. | POS/payment adapter; ingest sale/refund/settlement evidence and reconcile without copying Yoco's acquiring or till functions. | Replacing card acquiring, device fleet, fraud/risk controls, customer support or payout rails in v0.1. |
+| Xero ZA | Established accounting stack. Current list prices after the 1 Nov 2026 change: Starter R485/mo, Standard R857/mo, Premium R1,195/mo (ZAR subscriptions; pricing page also advertises temporary introductory discounts). Starter provides bank reconciliation, reports and a 30-day cash-flow forecast; Standard advertises 60 days; Premium 180 days, multi-currency and industry benchmarking. Local integrations include Yoco, PayFast and SimplePay. | Treat as a serious accounting partner. Compare import/export, reconciliation handoff, correction history and a full month-end workflow. | Claiming superior bookkeeping, cash forecasting or generic industry benchmarking without matched, accountant-reviewed tests. |
+| Sage Accounting | South African accounting product. Current public examples: Start from R270/mo incl. VAT; Standard from R490/mo incl. VAT, with 2–5 users on Standard. VAT returns, bank reconciliation and bookkeeping are included by plan; payroll and other features can be separately priced. | Integrate and hand off rather than duplicate bookkeeping, tax filing and payroll. Measure total plan + add-on cost for the pilot scenario. | Rebuilding a complete general ledger, payroll or tax filing engine prematurely. |
+| Zoho Books | Current ZA page advertises Free at R0 (up to R1m annual revenue, up to 1,000 invoices/year), Standard R99/mo (R82.50/mo billed annually), Professional R199, Premium R299, Elite R1,290 and Ultimate R2,490. Prices are exclusive of local taxes; limits and tiers vary. Paid plans include VAT, bank feeds, inventory/purchasing and workflow capabilities by tier. | Include as a low-cost accounting benchmark and adapter candidate. Test plan limits, export, API access, localization and migration cost. | Claiming a lower-cost accounting system without including tax, plan limits, add-ons, data migration and support. |
+| ERPNext | Open-source ERP; self-hosting is free under GPL-3.0, but deployment, hosting, updates and implementation still cost time/money. Frappe Cloud provides managed hosting at published tiers. | Disposable sandbox integration for catalog, order, stock, expense and invoice handoff. Compare self-hosted total cost and operator effort. | Equating free licence with free, low-maintenance or fully supported operation; claiming equivalent ERP breadth from a prototype. |
+| Odoo | Broad integrated business suite across sales, accounting, inventory, HR, POS, manufacturing and other applications. Public pricing includes a One App Free plan for one app/unlimited users; paid all-app plans are priced per user and vary by region/currency/promotion. | Compare the specific app stack required by each pilot, including paid-user count, hosting, custom code and implementation. | Dismissing incumbent breadth or comparing an Odoo free-app tier with a full Foundry deployment. |
+| SEDFA / TREP | Existing financial and non-financial development institution. The TREP page currently advertises up to R3m/business, 5% fixed debt pricing up to R1m and 8% above R1m up to R3m, up to 60-month terms, up to 6-month moratorium based on cash flow, and a blended structure of 60% loan plus grant up to 40% subject to SEDFA's grant scorecard. This page is a dynamic programme statement, not an award. | Route with consent; assemble source-attributed application evidence; track referral, application, decision, contract, disbursement and post-investment outcomes separately. | Replacing eligibility/underwriting or promising that advertised programme terms mean a user qualifies or funds are available. |
+| JDA / AIDC | Existing Johannesburg economic-development and automotive-sector delivery roles. | Provide evidence integration and independent outcome measurement where invited and contractually agreed. | Becoming a parallel project-development agency, facility operator or procurement authority. |
 
-Source pages and live prices are snapshots as of 2026-12-18, often promotional and subject to change; they are not total-cost-of-ownership comparisons.
+These are public-price/programme snapshots checked on 2026-12-18, not total-cost-of-ownership comparisons. Promotional prices, card rates, tax treatment, plan limits, user counts, add-ons, exchange rates and programme windows can change; each benchmark run must re-check and archive the exact page/configuration used.
 
 ## 2. Fair SOTA comparison protocol
 
 A benchmark run must freeze product version, provider plan, market/location, configuration, data set and test date. Use the same business scenario/task definitions across systems. Include setup/onboarding burden, required third-party services, human intervention, accountant/consultant time, export quality and exit/migration capability. Record failures, exceptions, unsupported tasks and manual workarounds. Compare per-capability claims, not one overall "best business platform" score.
 
-Foundry should establish parity on basic tasks incumbents already solve well (quote, order/job, invoice export, transaction import, stock where applicable, bank-reconciliation handoff). Differentiation should be measured in cross-organizational continuity, evidence portability, support-programme follow-through and federated supplier capacity.
+Foundry should establish parity on basic tasks incumbents already solve well (quote, order/job, invoice export, transaction import, stock where applicable, bank-reconciliation handoff). **Cash-flow forecasting and industry benchmarking are not differentiators by themselves:** Xero already advertises 30/60/180-day forecasts and industry benchmarking by tier. The harder differentiation hypothesis is cross-organizational continuity, business-controlled evidence portability, consented support-programme follow-through, and federated supplier capacity. Measure these against real programme and multi-party workflows, not against a generic accounting feature checklist.
 
 ## 3. Benchmark suites
 
@@ -131,13 +132,14 @@ Performance targets (p95 latency, offline sync time, mobile data use, availabili
 ## 5. References — product capability and pricing snapshots
 
 - CIPC / BizPortal: https://www.bizportal.gov.za/about_bizportal.aspx
-- Yoco South Africa pricing: https://www.yoco.com/za/pricing/
-- Xero South Africa pricing: https://www.xero.com/za/pricing-plans/
-- Sage South Africa accounting pricing: https://www.sage.com/en-za/sage-business-cloud/accounting/pricing/
-- Zoho Books South Africa pricing: https://www.zoho.com/za/books/pricing/
-- ERPNext Point of Sale: https://docs.frappe.io/erpnext/point-of-sale
-- ERPNext inventory accounting: https://docs.frappe.io/erpnext/accounting-of-inventory-stock
-- SEDFA Business Development: https://www.sedfa.org.za/business-development/
+- Yoco South Africa pricing and feature matrix: https://www.yoco.com/za/pricing/
+- Xero South Africa plans: https://www.xero.com/za/pricing-plans/
+- Xero South Africa price update effective 1 November 2026: https://www.xero.com/za/pricing-plans/update/
+- Sage South Africa Accounting: https://www.sage.com/en-za/sage-business-cloud/accounting/pricing/
+- Zoho Books South Africa plans: https://www.zoho.com/za/books/pricing/
+- Frappe / ERPNext pricing and self-hosting: https://frappe.io/erpnext/pricing
+- Odoo public pricing: https://www.odoo.com/pricing
+- SEDFA TREP current programme page: https://www.sedfa.org.za/trep/
 
 ## 6. Differentiation hypothesis
 
@@ -150,4 +152,4 @@ Do not aim to beat Xero at accounting, Yoco at card acceptance, CIPC at registry
 - external operations reconcile across providers without duplicating ledgers;
 - every claim distinguishes verified, owner-attested, reported, forecast, unknown and expired.
 
-That is a differentiated hypothesis to test. Until the full benchmark runs against matched alternatives and real pilot users, it is not a claim of superiority.
+That is a differentiated hypothesis to test. The target is not to beat Yoco at acquiring or Xero/Sage/Zoho at bookkeeping; it is to make the SME + programme + buyer + supplier journey demonstrably more continuous, portable and accountable. Until the full benchmark runs against matched alternatives and real pilot users, it is not a claim of superiority.
