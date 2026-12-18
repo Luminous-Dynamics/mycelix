@@ -2130,8 +2130,7 @@
         "valid_until": "2027-07-01",
         "evidence_status": "current",
         "actor_key_status": "revoked"
-      },
-      "description": "Delegated actor signing key is revoked while membership and delegation are otherwise current."
+      }
     },
     {
       "case_id": "OA-19",
@@ -2283,8 +2282,7 @@
         "valid_until": "2027-07-01",
         "evidence_status": "current",
         "actor_key_status": "unknown"
-      },
-      "description": "Delegated actor signing key status is unknown; active membership cannot substitute for key verification."
+      }
     },
     {
       "case_id": "OA-20",
@@ -2436,8 +2434,7 @@
         "valid_until": "2027-07-01",
         "evidence_status": "current",
         "actor_key_status": "active"
-      },
-      "description": "Delegation signature verifies under a key that is not bound to the parent grant actor."
+      }
     },
     {
       "case_id": "OA-21",
@@ -2543,8 +2540,7 @@
         "disposition": "indeterminate",
         "reason": "member_signing_key_unknown"
       },
-      "delegated_membership": null,
-      "description": "Direct member key status is unknown even though the grant key snapshot is active."
+      "delegated_membership": null
     },
     {
       "case_id": "OA-22",
@@ -2650,8 +2646,7 @@
         "disposition": "denied",
         "reason": "issuer_key_not_bound_to_organization_control_key"
       },
-      "delegated_membership": null,
-      "description": "Grant issuance proof names a key other than the organization's current control key."
+      "delegated_membership": null
     },
     {
       "case_id": "OA-23",
@@ -2757,8 +2752,7 @@
         "disposition": "denied",
         "reason": "issuer_policy_revision_mismatch"
       },
-      "delegated_membership": null,
-      "description": "Grant issuance proof is tied to a superseded organization control-policy revision."
+      "delegated_membership": null
     },
     {
       "case_id": "OA-24",
@@ -2864,8 +2858,7 @@
         "disposition": "indeterminate",
         "reason": "issuer_key_status_unknown"
       },
-      "delegated_membership": null,
-      "description": "Grant issuer key status is unknown at receipt time despite current organization control state."
+      "delegated_membership": null
     },
     {
       "case_id": "OA-25",
@@ -2988,8 +2981,7 @@
         "disposition": "replay_conflict",
         "reason": "idempotent_replay_actor_key_mismatch"
       },
-      "delegated_membership": null,
-      "description": "A repeated idempotency key and digest is not the same operation if the request signing key changes."
+      "delegated_membership": null
     },
     {
       "case_id": "OA-26",
@@ -3112,8 +3104,7 @@
         "disposition": "replay_conflict",
         "reason": "idempotent_replay_scope_mismatch"
       },
-      "delegated_membership": null,
-      "description": "A repeated idempotency key and digest is not the same operation if the effective resource scope changes."
+      "delegated_membership": null
     },
     {
       "case_id": "OA-27",
@@ -3219,8 +3210,7 @@
         "disposition": "denied",
         "reason": "grant_signature_signer_key_not_bound_to_issuer_key"
       },
-      "delegated_membership": null,
-      "description": "Grant signature is reported verified, but the signer key ID is not the organization-authorized issuer key."
+      "delegated_membership": null
     },
     {
       "case_id": "OA-28",
@@ -3372,8 +3362,7 @@
         "valid_until": "2027-07-01",
         "evidence_status": "current",
         "actor_key_status": "active"
-      },
-      "description": "Delegation signature is reported verified, but the signer key differs from the named delegator key."
+      }
     },
     {
       "case_id": "OA-29",
@@ -3512,8 +3501,7 @@
         "disposition": "replay_conflict",
         "reason": "duplicate_idempotency_key_receipts"
       },
-      "delegated_membership": null,
-      "description": "Two different stored receipts share the same idempotency key; the first matches but a later record conflicts."
+      "delegated_membership": null
     },
     {
       "case_id": "OA-30",
@@ -3619,8 +3607,7 @@
         "disposition": "denied",
         "reason": "authority_epoch_mismatch"
       },
-      "delegated_membership": null,
-      "description": "The issuer-control proof is otherwise verified but is bound to an older organization authority epoch."
+      "delegated_membership": null
     }
   ]
 }
