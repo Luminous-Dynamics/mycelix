@@ -92,3 +92,17 @@ A high-level graph query benchmark cannot prove correct dependency semantics. In
 ## Limitations
 
 The Rust SDK module validates declarations and graph shape. The production OriginVerifier adapter must independently authenticate evidence bytes, issuer identities, signatures, lineage completeness, revocation and claim binding. Low residual correlation does not prove provenance independence; high correlation does not alone prove a common cause. Statistical dependence modelling is a separate research profile.
+
+
+## Knowledge claim-profile metamorphic demonstration
+
+The shared-availability-gateway fixture is now consumed by the Knowledge Leptos route `/dependencies` through the host-independent `mycelix-orse18-core` crate. This is a reference demonstration, not a replacement for the conformance benchmark.
+
+The required metamorphic property is:
+- With only `measurement_value` required, a common availability gateway is out-of-scope and the expected independent-origin lower bound remains two.
+- When `availability` is added to the required failure modes, both origins depend on the same gateway and the expected lower bound becomes one.
+- The `independently_replicated_under` protocol edges remain contextual and do not create a conflict by themselves.
+
+The OIRB base profile, typed graph, claim-specific policies and expected outcomes are independently schema/cross-reference validated. These contract checks do not execute the Rust assessment. The Leptos page invokes the Rust evaluator; Rust tests and the WASM compile are separate CI gates.
+
+Additional browser-facing benchmarks: profile-switch result correctness, result-order invariance, exact-vs-lower-bound labeling, graph rendering at 10/100/1k/10k origins, and no “truth score” or unsupported probability display. See `KNOWLEDGE-WORKBENCH.md`.
