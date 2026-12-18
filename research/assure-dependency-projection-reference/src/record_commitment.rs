@@ -463,7 +463,10 @@ fn relation_disposition_tag(value: RelationDisposition) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{RelationRule, TimeInterval};
+    use crate::{
+        CanonicalIdentity, DependencyEdge, DependencyNode, RelationKind, RelationRule,
+        TimeInterval,
+    };
 
     struct TestDigest;
 
@@ -683,6 +686,138 @@ mod tests {
         assert_ne!(
             relation_policy_sha256(&policy, &TestDigest).unwrap(),
             baseline
+        );
+    }
+
+    fn closure_node(id: &str, identity: char) -> DependencyNode {
+        DependencyNode {
+            node_id: id.into(),
+            node_type: "lexnet:evidence-source".into(),
+            identities: vec![CanonicalIdentity {
+                dimension: FaultDomainDimension::TrustRoot,
+                identity_sha256: identity.to_string().repeat(64),
+            }],
+            effect: DependencyEffect::ClaimCritical,
+            currentness: Currentness::Current,
+            valid_time: TimeInterval { from_unix: 1, until_unix_exclusive: Some(90) },
+            recorded_time: TimeInterval { from_unix: 2, until_unix_exclusive: None },
+            source_evidence: vec![evidence(&format!("src-{id}"), identity)],
+        }
+    }
+
+    fn closure_edge(id: &str, target: &str) -> DependencyEdge {
+        DependencyEdge {
+            edge_id: id.into(),
+            edge_version: "1".into(),
+            dependent_node_id: "root".into(),
+            dependency_node_id: target.into(),
+            relation: RelationKind::DerivedFrom,
+            currentness: Currentness::Current,
+            valid_time: TimeInterval { from_unix: 1, until_unix_exclusive: Some(90) },
+            recorded_time: TimeInterval { from_unix: 2, until_unix_exclusive: None },
+            source_evidence: vec![evidence(&format!("edge-{id}"), '9')],
+        }
+    }
+
+    fn closure_binding() -> BindingProjection {
+        let mut role_binding = role();
+        role_binding.root_node_ids = vec!["root".into()];
+        BindingProjection {
+            binding_id: role_binding.binding_id.clone(),
+            role_id: role_binding.role_id.clone(),
+            role_binding,
+            closure_node_ids: vec!["root".into(), "source-a".into(), "source-b".into()],
+            closure_edge_ids: vec!["edge-a".into(), "edge-b".into()],
+            correlation_edge_ids: Vec::new(),
+            independence_evidence_edge_ids: Vec::new(),
+            blocked_node_ids: Vec::new(),
+            blocked_edge_ids: Vec::new(),
+            witnesses: Vec::new(),
+            inventories: Vec::new(),
+            disposition: ProjectionDisposition::Complete,
+        }
+    }
+
+    #[test]
+    fn closure_record_encoding_is_order_invariant_and_field_sensitive() {
+        let binding = closure_binding();
+        let nodes = vec![
+            closure_node("root", '1'),
+            closure_node("source-a", '2'),
+            closure_node("source-b", '3'),
+        ];
+        let edges = vec![
+            closure_edge("edge-a", "source-a"),
+            closure_edge("edge-b", "source-b"),
+        ];
+        let baseline = canonical_dependency_closure_bytes(&binding, &nodes, &edges).unwrap();
+
+        let mut reversed_nodes = nodes.clone();
+        reversed_nodes.reverse();
+        let mut reversed_edges = edges.clone();
+        reversed_edges.reverse();
+        assert_eq!(
+            baseline,
+            canonical_dependency_closure_bytes(&binding, &reversed_nodes, &reversed_edges).unwrap()
+        );
+
+        let mut changed_edge = edges.clone();
+        changed_edge[0].edge_version = "2".into();
+        assert_ne!(
+            baseline,
+            canonical_dependency_closure_bytes(&binding, &nodes, &changed_edge).unwrap()
+        );
+
+        let mut changed_node = nodes.clone();
+        changed_node[1].currentness = Currentness::Revoked;
+        assert_ne!(
+            baseline,
+            canonical_dependency_closure_bytes(&binding, &changed_node, &edges).unwrap()
+        );
+
+        let mut changed_evidence = nodes.clone();
+        changed_evidence[2].source_evidence[0].sha256 = "f".repeat(64);
+        assert_ne!(
+            baseline,
+            canonical_dependency_closure_bytes(&binding, &changed_evidence, &edges).unwrap()
+        );
+
+        let mut changed_identity = nodes.clone();
+        changed_identity[1].identities[0].identity_sha256 = "f".repeat(64);
+        assert_ne!(
+            baseline,
+            canonical_dependency_closure_bytes(&binding, &changed_identity, &edges).unwrap()
+        );
+    }
+
+    #[test]
+    fn closure_record_encoding_rejects_incomplete_or_missing_records() {
+        let binding = closure_binding();
+        let nodes = vec![
+            closure_node("root", '1'),
+            closure_node("source-a", '2'),
+            closure_node("source-b", '3'),
+        ];
+        let edges = vec![
+            closure_edge("edge-a", "source-a"),
+            closure_edge("edge-b", "source-b"),
+        ];
+
+        let mut incomplete = binding.clone();
+        incomplete.disposition = ProjectionDisposition::Incomplete;
+        assert_eq!(
+            canonical_dependency_closure_bytes(&incomplete, &nodes, &edges),
+            Err(RecordCommitmentError::IncompleteProjection)
+        );
+
+        assert_eq!(
+            canonical_dependency_closure_bytes(&binding, &nodes[..2], &edges),
+            Err(RecordCommitmentError::MissingClosureRecord)
+        );
+
+        assert_eq!(
+            canonical_dependency_closure_bytes(&binding, &nodes, &edges[..1]),
+            Err(RecordCommitmentError::MissingClosureRecord)
         );
     }
 
