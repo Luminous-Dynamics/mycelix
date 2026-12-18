@@ -92,7 +92,7 @@ fn decision_slug(decision: TypedDependencyDecision) -> &'static str {
     }
 }
 
-fn format_optional(value: Option<usize>) -> String {
+fn format_optional<T: std::fmt::Display>(value: Option<T>) -> String {
     value.map(|number| number.to_string()).unwrap_or_else(|| "No authenticated finite upper bound".to_string())
 }
 
@@ -130,6 +130,8 @@ pub fn DependencyAssessmentPage() -> impl IntoView {
     let (selected_policy, set_selected_policy) = signal(String::from("static-measurement"));
     let graph_for_view = graph.clone();
     let expected_for_view = expected.clone();
+    let base_for_assessment = base.clone();
+    let graph_for_assessment = graph.clone();
 
     let assess = move || {
         let (policy, policy_file) = if selected_policy.get() == "availability-resilience" {
@@ -141,7 +143,7 @@ pub fn DependencyAssessmentPage() -> impl IntoView {
             .find(|case| case.policy_file == policy_file)
             .cloned()
             .ok_or_else(|| format!("No expected outcome exists for {policy_file}"))?;
-        let result = assess_typed_dependencies(&base, &graph, &policy)
+        let result = assess_typed_dependencies(&base_for_assessment, &graph_for_assessment, &policy)
             .map_err(|error| format!("ORSE-18 evaluator rejected the fixture: {error}"))?;
         Ok::<(TypedDependencyAssessment, ExpectedCase), String>((result, expected_case))
     };
