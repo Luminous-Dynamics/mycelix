@@ -55,3 +55,12 @@ The Python reference has been executed locally. Rust is compiled/tested only by 
 ## Claim ceiling
 
 The generated corpus qualifies only the declared small formulas and the finite oracle comparison. It does not establish unbounded correctness, real-world dependency completeness, reliability probability accuracy, operational independence, or production readiness.
+
+
+## Standards and research comparators
+
+- IEC 61025:2006 (Edition 2) remains the published valid edition on the IEC product page; IEC TC 56 lists Edition 3.0 as in progress. Track the revision rather than freezing terminology to the 2006 edition.
+- WAP (2017 IEEE ISSRE) demonstrates SAT-based minimal-cut-set computation using DPLL and blocking clauses, compared with a commercial fault-tree tool.
+- Tolo & Andrews (ESREL 2026) study dependency-aware minimal-cut-set culling for BDD construction within dependent fault/event trees. This is especially relevant to the scalability and dependency-aware comparison lane.
+
+These sources show that MOCUS, BDD and SAT are established method families and dependency-aware BDD culling is active research. The Mycelix contribution is the integration boundary: monotone ALL/ANY/K-of-N semantics over canonical, dimension-qualified Mycelix fault-domain identities with fail-closed incomplete-evidence and resource-budget behavior. No novelty claim is made for the gate algebra itself.
