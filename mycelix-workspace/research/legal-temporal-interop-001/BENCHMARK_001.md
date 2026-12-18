@@ -8,7 +8,7 @@ This is not a legal reasoning or drafting leaderboard. Its unit is the **cross-o
 
 ## 2. Public fixture
 
-The v0.1 fixture contains 15 deterministic synthetic cases:
+The v0.1 fixture contains 22 deterministic synthetic cases:
 
 | Family | Cases | Expected behavior |
 |---|---:|---|
@@ -23,8 +23,9 @@ The v0.1 fixture contains 15 deterministic synthetic cases:
 | Foreign evidence not locally recognized | 1 | REVIEW_REQUIRED |
 | Unauthorized evaluator invocation | 1 | REJECTED |
 | Invalid temporal trace | 1 | REJECTED |
+| Cross-owner source/provision/cutoff mix-and-match | 7 | REJECTED |
 
-Current expected distribution: 2 HANDOFF_READY, 5 REVIEW_REQUIRED, 3 INDETERMINATE and 5 REJECTED. All receipt IDs, revisions and digests are synthetic. They are not real artifacts emitted by referenced owner issues. Public fixtures are for validator smoke/mutation testing only; holdout cases need independent legal and domain adjudication.
+Current expected distribution: 2 HANDOFF_READY, 5 REVIEW_REQUIRED, 3 INDETERMINATE and 12 REJECTED. All receipt IDs, revisions and digests are synthetic. They are not real artifacts emitted by referenced owner issues. Public fixtures are for validator smoke/mutation testing only; holdout cases need independent legal and domain adjudication.
 
 ## 3. Non-compensatory metrics
 
@@ -33,6 +34,7 @@ Report each metric separately; do not create a weighted assurance score.
 - Critical false-ready rate: fraction of hard-negative/indeterminate cases incorrectly returned HANDOFF_READY.
 - Critical leakage rate: late-recorded evidence incorrectly included in an earlier known-at projection.
 - Exact-binding rate: accepted owner references whose owner, revision and digest match the frozen receipt oracle.
+- Cross-binding integrity: every interpretation/obligation binds the exact source digest, provision and jurisdiction; temporal receipts bind the exact valid_at and known_at cutoffs; invalidation receipts bind the source under review.
 - Unknown-preservation rate: UNKNOWN/CONFLICT/NOT_RUN/incomplete-coverage cases preserved without promotion.
 - Invalidation referral recall: material declared changes correctly referred to the owner for requalification.
 - Historical projection invariance: later-recorded corrections do not rewrite earlier as-known-at outputs.
