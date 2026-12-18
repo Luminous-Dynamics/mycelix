@@ -21,7 +21,7 @@ cargo test --all-targets
 cargo clippy --all-targets -- -D warnings
 ```
 
-**18 unit and 10 integration tests are authored; they have not been compiled or executed in the authoring environment.** Exact-head CI is required before reporting a Rust pass.
+The durable reference baseline on #6972 exact head `3167083eb73f116b337fdbfcbe4a1810be369cad` passed exact-head Rust CI run `49959641358` (48 tests: 38 unit and 10 integration, with format, check and clippy gates). That pass applies to the #6972 baseline only; the multi-process/provider-process extension in #7068 requires its own exact-head CI run before it can be called tested.
 
 A finite fixture pass is not a security guarantee, certification or SOTA superiority claim. Comparative results require matched task semantics, versions, sandbox visibility, oracle rules, repeated runs and full denominators.
 
