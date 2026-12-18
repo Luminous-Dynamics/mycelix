@@ -469,7 +469,8 @@
             "$ref": "#/$defs/owner_result_ref"
           }
         }
-      }
+      },
+      "minProperties": 1
     }
   },
   "$defs": {
