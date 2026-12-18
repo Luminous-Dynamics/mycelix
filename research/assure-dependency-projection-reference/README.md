@@ -1,0 +1,228 @@
+# ASSURE-DEPENDENCY-PROJECTION-001 — Owner-side reference exporter
+
+**Tracking:** Mycelix #6124  
+**Source relation owner:** LEX-NET-030 / #1243  
+**Fault-domain profile owner:** QUAL-001E / #1371  
+**Receiving model:** ASSURE-PORTFOLIO-CUT-002 / #5762, #5765, #6121  
+**Status:** research-only reference, draft; not a deployed API.
+
+## Why this exists
+
+The transitive graph and multi-valued receiver solve different halves of the problem. LEX-NET-030 defines evidence/provenance relations; the transitive reference computes dependency closure and common-cause facts; the #6121 receiver consumes multi-valued, dimension-qualified fault-domain identities. Domain consumers such as Symtropy need the actual role-specific closure and its paths—not only a cut-set report or a node count.
+
+The missing object is a deterministic, versioned, role-bound closure projection. A consumer must be able to verify exactly which root, nodes, edges, evidence records and temporal snapshot support every projected dependency.
+
+This crate is a proposed owner-side reference for that export boundary. It is deliberately separate from the cut-set solver and from Symtropy's property-specific impact evaluator.
+
+## Core design decisions
+
+### Three non-interchangeable type axes
+
+The projection keeps three concepts separate:
+
+1. LEX-NET relation kind: DerivedFrom, MirrorOrRepublish, SameTrustRoot, SameOperator, PotentiallyCorrelated, DependencyUnknown, and related relations.
+2. QUAL-001E fault-domain dimension and canonical identity: for example ExecutionProvider plus identity digest, Runtime plus identity digest, TrustRoot plus identity digest.
+3. Downstream consumer dependency category: for example a preservation reader, font, schema, parser, runtime, sensor, route or verifier.
+
+These are not aliases. A relation kind is not a fault-domain dimension, and neither is a consumer's required capability. Consumers need an explicit, separately versioned mapping from their domain propositions to owner-projected source identities.
+
+### Pinned relation policy
+
+Each edge carries its relation kind, stable ID/version, direction, currentness, validity/recorded intervals and source evidence. It does not carry a free-form per-edge traversal decision.
+
+A separately identified relation policy classifies every supported relation kind as FollowAsDependency, CorrelationOnly, IndependenceEvidence, Unknown or Unsupported.
+
+The policy digest must equal the pinned relation-policy digest, and the policy must classify all 14 relation variants exactly once. Unknown/unsupported relations cannot be treated as ordinary dependency edges or silently discarded.
+
+This prevents a mutable edge flag from changing graph meaning without changing the pinned interpretation policy.
+
+### Bitemporal selection
+
+Each binding, node and edge has two half-open intervals: valid time (when the record is true in the modeled world) and transaction time (when the source registry recorded that version). The projection selects a valid-time instant and a registry transaction-time snapshot independently.
+
+It supports both “what dependency graph is valid at time T?” and “what did the registry know about that graph as of transaction time S?” Exact-time claims require Exact time quality. Bounded or unknown time quality yields INCOMPLETE.
+
+### Full path witnesses, not just reachability
+
+For every admitted root-to-node path, the output retains the binding and role, root and terminal IDs, ordered node IDs, ordered edge IDs, source evidence for the binding/nodes/edges, and a witness status.
+
+Two different paths to the same canonical identity remain two witnesses. Inventory deduplication does not erase provenance. Two node IDs with the same dimension-qualified identity are counted once in the identity set while preserving both source node IDs and all paths.
+
+### Multi-valued identity and completeness
+
+Every role binding has one declaration per canonical fault-domain dimension: Complete, PartialKnownWithUnknownRemainder (known identities retained), Unknown, or NotApplicable with a claim-specific rationale.
+
+Identities are never collapsed into one composite digest. Identical digest bytes in different dimensions remain different identities. An incomplete inventory retains its known subset but cannot yield a complete projection.
+
+### Fail-closed resource limits
+
+The first reference sets hard caps before traversal:
+
+| Dimension | v0.1 cap |
+|---|---:|
+| Role bindings per snapshot | 256 |
+| Input dependency nodes | 100,000 |
+| Input dependency edges | 500,000 |
+| Total source evidence references | 500,000 |
+| Canonical identities per node | 64 |
+| Per-binding closure nodes | 100,000 |
+| Per-binding closure edges | 500,000 |
+| Per-binding path witnesses | 1,000,000 |
+| Per-binding dependency depth | 4,096 |
+
+A caller may set lower per-binding budgets. Reaching a depth, node, edge or witness budget emits a bounded prefix with explicit remainder and a non-PASS disposition. It never publishes a truncated inventory as complete.
+
+These are safety ceilings, not demonstrated throughput claims. Adjust them only after adversarial memory/runtime benchmarks.
+
+## Owner/consumer boundaries
+
+| Component | Owns | Must not do |
+|---|---|---|
+| LEX-NET-030 (#1243) | Canonical evidence-dependency and corroboration relation semantics | Infer trust or factual truth |
+| QUAL-001E (#1371) | Fault-domain dimensions, sharing and correlated-failure profile | Turn unknown into independent |
+| This projection reference / #6124 | Snapshot selection, role-root binding, typed graph closure, path witnesses, multi-valued inventory and owner issues | Reimplement cut-set enumeration or certify source bytes |
+| ASSURE-PORTFOLIO-CUT-002 (#5762) | Profile-specific separation and common-cause/cut-set semantics | Pretend a partial inventory is complete |
+| Domain consumer, e.g. Symtropy #8229 | Map essential properties/claims to dependencies and assess impact | Traverse LEX-NET independently or invent relation semantics |
+
+This project intentionally does not compute cut sets. It exports canonical identities and path evidence for the receiving assurance implementation.
+
+## Relation to standards and current systems
+
+The reference should complement, not replace, established preservation and provenance systems.
+
+| Baseline | Established strength | Complementary contribution targeted here |
+|---|---|---|
+| OAIS / ISO 14721:2025 | Designated Community, information preservation responsibilities and the OAIS functional model | Machine-checkable dependency graph export bound to the exact claim, profile and temporal snapshot |
+| OCFL 1.1 | Versioned, transparent, rebuildable digital object storage and fixity inventories | Explain which interpretation/evidence paths survive when dependencies—not just stored files—change |
+| PREMIS 3.0 | Preservation metadata around Objects, Events, Rights and Agents | Bind typed dependency edges, role roots, source records and full path witnesses into a consumer-ready closure |
+| LOCKSS | Distributed preservation lifecycle, peer comparison and repair | Retain provenance/correlation paths and role-specific dependency closure alongside fixity/replication evidence |
+| NDSA Levels v2.1 | Practical program-level preservation assessment, with a March 2026 sustainability update | Measure object/property-level closure and recovery evidence, not only program maturity |
+| Provenance semirings / ProvSQL | Explain how query results depend on source tuples and paths; support richer provenance reasoning | Combine query provenance with bitemporal graph snapshots, fault-domain identities, source-path witnesses and fail-closed completeness |
+
+This is an integration target, not a claim that the reference is already superior to those systems. The strongest algorithmic comparison is graph-query provenance: semiring provenance over graph databases computes provenance for regular path queries and examines performance/generalization trade-offs; ProvSQL offers provenance circuits for relational query evaluation. We should compare closure/witness generation to those methods on matched graph families, not claim that an owner-specific DAG walk beats general-purpose provenance systems.
+
+## Paradigm shifts to pursue
+
+### 1. From dependency graph to claim-conditioned proof graph
+
+A source edge may be essential for an authenticity claim, relevant only as evidentiary lineage to a semantic claim, or a correlation fact for an independence profile. The same graph snapshot can support different claim/profile projections without changing source truth.
+
+### 2. From reachability to path-complete provenance
+
+A dependency is not fully explained by saying it is reachable. Every emitted canonical identity should carry exact root-to-source paths, edge versions and evidence references. This enables downstream consumers to reproduce the path and explain why a dependency affected a property.
+
+### 3. From wall-clock freshness to bitemporal truth
+
+Historic audits must reproduce what was valid at time T and what the registry knew as of time S. “Current” is a temporal query result, not a mutable boolean. Revocation and supersession should preserve historical receipts while changing future projections.
+
+### 4. From Boolean completeness to known-subset plus unknown remainder
+
+A partial graph is not empty and it is not complete. Preserve known identities and overlap while recording the unknown remainder. Consumers can diagnose the known subset without receiving a false completeness or independence claim.
+
+### 5. From scalar resilience scores to separate assurance vectors
+
+Keep semantic preservation, authenticity, format conformance, operational closure and accessibility distinct in consumers. Separately keep provenance relation, fault-domain identity, currentness and completeness distinct in this owner export. Do not average them into a trust score.
+
+### 6. From copies exist to restoration of accepted capability
+
+Ultimately, success should be measured by the time, cost, energy and evidence required to restore a community-accepted capability after dependency loss. Bytes surviving is necessary but not sufficient.
+
+## Frozen reference corpus
+
+The first committed corpus contains 13 cases:
+
+1. Single source path with exact edge and node evidence.
+2. Multiple identities in one canonical dimension.
+3. Two alias paths to one canonical identity.
+4. Known identity plus unknown remainder.
+5. Stale edge retained as a blocker.
+6. Bitemporal snapshot selects the valid source at the requested time.
+7. Correlation-only edge is not traversed as a dependency.
+8. Unknown relation remains visible and blocks completeness.
+9. Unsupported relation remains visible and returns UNSUPPORTED.
+10. Witness-budget exhaustion returns a non-PASS prefix and remainder.
+11. Dependency cycle is rejected.
+12. Bounded time quality cannot produce COMPLETE.
+13. Missing pinned relation-policy rule is rejected.
+
+The independent Python oracle verifies exact binding disposition, closure node/edge IDs, correlation and independence edge IDs, blocked IDs, ordered witnesses, per-dimension identity sets/completeness, and global selected records.
+
+## Benchmarks and acceptance gates
+
+### Correctness gates
+
+- 100% exact agreement with the independent Python oracle on the frozen corpus.
+- Zero missing/extra closure nodes and dependency edges on the independent generated graph panel.
+- Zero witness path mismatches (ordered nodes, ordered edges, binding root and source evidence).
+- Zero false COMPLETE when a required edge/node is stale, revoked, superseded, unknown, unsupported or outside the selected bitemporal snapshot.
+- Zero false COMPLETE after any traversal budget is hit.
+- 100% canonical identity-set preservation, including multiple identities per dimension and same digest bytes in different dimensions.
+- 100% deterministic output under input-node, edge, binding, rule and coverage reordering.
+- 100% explicit per-role/per-dimension coverage; no missing denominator cells.
+
+### Performance panel
+
+Freeze graph generators and seeds. Vary:
+
+- 2, 4, 8, 32 and 128 role bindings;
+- 10², 10³, 10⁴ and 10⁵ nodes (within the hard cap);
+- sparse, medium and dense DAGs;
+- depth, fan-out, alias-path multiplicity, shared-root density and multi-value identity count;
+- relation-policy mix (dependency, correlation, independence evidence, unknown and unsupported);
+- 1, 10 and 100 temporal versions of selected edges/nodes;
+- low, medium and high witness budgets.
+
+Measure p50/p95/p99 projection latency, time to first witness, peak resident memory, selected node/edge counts, witness count, output bytes, identities per dimension, budget exhaustion rate and time to reconstruct an earlier bitemporal snapshot. Always report the exact graph, relation policy, generator digest, seed, time query and output count.
+
+### Prospective targets (not achieved results)
+
+- 0 oracle mismatches across at least 10,000 generated bounded DAGs.
+- 0 false COMPLETE on at least 10,000 adversarial mutations (stale/revoked edges, unknown relation, missing identities, partial dimensions, invalid times, cycles, dangling references, duplicated IDs and budget exhaustion).
+- Deterministic p95 projection under 1 second for a 10,000-node / 50,000-edge DAG when emitted path count is at most 50,000 on a declared reference runner.
+- Peak RSS under 1 GiB at that same test point.
+- Under 100 ms p95 for reconstructing one prior snapshot from an indexed in-memory 10,000-node / 50,000-edge synthetic temporal panel.
+- Zero hidden path omission inside the declared witness budget; above budget, explicit BUDGET_EXCEEDED with retained prefix and unknown remainder.
+
+These latency/memory targets are proposed engineering goals. They require a pinned runner, frozen generators, repeated measurements and confidence intervals before they become acceptance claims.
+
+### Consumer-level preservation benchmark (separate project)
+
+Once #6124 is integrated into Symtropy, benchmark property × claim-domain × scenario, not just graph closure. Use real documents with declared layout, text, units, structure, color, provenance and access properties. Inject reader, font, schema, parser, trust-root, runtime and operator losses. Measure false PASS, false attribution, incomplete/abstention rate, retained denominator, time-to-first-viable-path, and actual human-adjudicated restoration time/cost/energy. That is where end-user preservation benefit should be demonstrated.
+
+## Run
+
+From the repository root, run the following checks:
+
+- cargo fmt --manifest-path research/assure-dependency-projection-reference/Cargo.toml --check
+- cargo check --locked --all-targets --manifest-path research/assure-dependency-projection-reference/Cargo.toml
+- cargo test --locked --all-targets --manifest-path research/assure-dependency-projection-reference/Cargo.toml
+- cargo clippy --locked --all-targets --manifest-path research/assure-dependency-projection-reference/Cargo.toml -- -D warnings
+- python3 research/verify_assure_dependency_projection_cases.py research/assure_dependency_projection_cases_v0_1.json
+
+The crate has no third-party Rust dependencies and pins Rust 1.98.1. The workflow separately validates the fixture schema under JSON Schema Draft 2020-12.
+
+## Evidence ceiling
+
+This is a research reference exporter, not a production service. It validates graph structure, identifiers, digest shapes, relation-policy completeness, bitemporal selection, path closure and declared inventory semantics. It does not:
+
+- hash/authenticate graph or source bytes;
+- authenticate issuers, signatures, registries or source evidence;
+- prove that the owner inventory is complete in reality;
+- establish organizational or statistical independence;
+- decide a consumer's property-to-dependency mapping;
+- calculate minimal cut sets or probabilities;
+- authorize remediation, migration, overwrite, source deletion or release;
+- demonstrate physical preservation or production recovery.
+
+The projection digest and supplied evidence IDs must be verified by the trusted caller against the exact graph snapshot and source records. A PASS means only that this finite input satisfied the declared v0.1 structural and projection rules.
+
+## References
+
+- ISO 14721:2025, OAIS Edition 3: https://www.iso.org/standard/87471.html
+- OCFL 1.1: https://ocfl.io/1.1/spec/
+- PREMIS 3.0, Library of Congress: https://loc.gov/standards/premis/v3/
+- LOCKSS, How LOCKSS Works: https://www.lockss.org/use-lockss/how-lockss-works
+- NDSA Levels of Digital Preservation v2.1: https://www.ndsa.org/publications/levels-of-digital-preservation/
+- Ramusat, Maniu and Senellart, “Semiring Provenance over Graph Databases,” TaPP 2018: https://www.usenix.org/conference/tapp2018/presentation/ramusat
+- ProvSQL overview: https://provsql.org/overview/
+- ProvSQL publications (including its 2026 ICDE system paper): https://provsql.org/publications/
