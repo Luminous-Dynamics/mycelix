@@ -151,7 +151,9 @@ pub fn canonical_relation_policy_bytes(
     Ok(out)
 }
 
-/// Canonical lowercase SHA-256 for the complete relation policy.
+/// Canonical lowercase SHA-256 for the complete relation policy record.
+/// This is independent of the owner-declared RelationPolicy.sha256 unless the
+/// upstream owner adopts this exact encoding.
 pub fn relation_policy_sha256<D: Sha256Digest>(
     policy: &RelationPolicy,
     digest: &D,
@@ -181,12 +183,7 @@ pub fn circuit_context_from_projection<D: Sha256Digest>(
         return Err(RecordCommitmentError::BindingSummaryMismatch);
     }
 
-    let computed_policy = relation_policy_sha256(&receipt.relation_policy, digest)?;
-    if !computed_policy.eq_ignore_ascii_case(&receipt.relation_policy.sha256)
-        || !computed_policy.eq_ignore_ascii_case(&receipt.header.relation_policy_sha256)
-    {
-        return Err(RecordCommitmentError::RelationPolicyDigestMismatch);
-    }
+    let policy_record_digest = relation_policy_sha256(&receipt.relation_policy, digest)?;
 
     let header_bytes = canonical_snapshot_header_bytes(&receipt.header)?;
     let role_bytes = canonical_role_binding_bytes(&binding_projection.role_binding)?;
@@ -199,7 +196,8 @@ pub fn circuit_context_from_projection<D: Sha256Digest>(
         role_binding_sha256: ContentId(digest.sha256(&role_bytes)).to_hex(),
         role_root_node_ids: role_roots,
         graph_snapshot_sha256: receipt.header.graph_snapshot_sha256.clone(),
-        relation_policy_sha256: computed_policy,
+        relation_policy_sha256: receipt.relation_policy.sha256.clone(),
+        relation_policy_record_sha256: policy_record_digest,
         as_of_valid_time_unix: receipt.header.as_of_valid_time_unix,
         snapshot_transaction_time_unix: receipt.header.snapshot_transaction_time_unix,
     })
@@ -525,13 +523,25 @@ mod tests {
     }
 
     #[test]
-    fn relation_policy_digest_matches_declared_value() {
+    fn relation_policy_record_digest_is_independent_of_owner_digest_and_tracks_rules() {
         let mut policy = relation_policy();
-        let expected = relation_policy_sha256(&policy, &TestDigest).unwrap();
-        policy.sha256 = expected.clone();
+        let owner_digest = "e".repeat(64);
+        policy.sha256 = owner_digest.clone();
+        let baseline = relation_policy_sha256(&policy, &TestDigest).unwrap();
+
+        policy.sha256 = "f".repeat(64);
         assert_eq!(
             relation_policy_sha256(&policy, &TestDigest).unwrap(),
-            expected
+            baseline,
+            "the owner-declared digest is not recursively included"
+        );
+
+        policy.rules.iter_mut()
+            .find(|rule| rule.relation == RelationKind::DerivedFrom)
+            .unwrap().disposition = RelationDisposition::Unsupported;
+        assert_ne!(
+            relation_policy_sha256(&policy, &TestDigest).unwrap(),
+            baseline
         );
     }
 
