@@ -91,3 +91,22 @@ Before live integration, require:
 ## Overall claim ceiling
 
 TCK v0.1 establishes a synthetic, profile-level conformance smoke test for three independent dimensions. It does **not** establish that any real legal source has permission for any actual operation, that an external transform is semantically equivalent, or that a treaty/statute applies to a matter. Full production interoperability remains a future adapter qualification task.
+
+## #5215 / PR #5219 — exact Rust source-permission evaluator now pinned
+
+A live cross-repository owner implementation exists as the draft Rust crate in [PR #5219](https://github.com/Luminous-Dynamics/mycelix/pull/5219), pinned by this TCK to commit `c5ba03094215b2a6837d6a14e38b778db090085e`.
+
+The TCK now checks out that exact commit in a separate workflow job, validates its Draft 2020-12 source-use profile/request/receipt schemas, runs its exact Rust evaluator against its fictional profile and five owner fixtures, and verifies the evaluator's emitted receipt hashes against the exact profile/request bytes.
+
+This closes several previously noted #5215 integration gaps for the tested source-permission slice:
+- publisher/source component/version identity;
+- source-content and terms byte digests;
+- reviewer approval and terms verification time;
+- operation, purpose, actor class, territory, validity and retention ceiling;
+- explicit ALLOWED/DENIED/UNKNOWN and admission receipt reason codes;
+- exact profile/request byte hashes in the owner-generated receipt.
+
+Still outside this slice: retrieval-method/custody event, deletion/takedown lineage, downstream consumer/index/model/dataset provenance, and the general trust authenticity of the receipt itself.
+
+**Important authentication limit:** #5219's emitted JSON admission receipt contains profile/request SHA-256 commitments but no cryptographic signature. This TCK proves deterministic evaluation and exact byte binding against a pinned evaluator revision; it does not prove that an arbitrary party presenting a copied JSON receipt is the actual owner/evaluator. [#5220](https://github.com/Luminous-Dynamics/mycelix/issues/5220) tracks receipt authentication and trust-anchor concerns. Until that is implemented and independently verified, the TCK must label these receipts UNSIGNED / AUTHENTICITY_NOT_ESTABLISHED.
+
