@@ -37,7 +37,22 @@ Unknown is not a synonym for unsupported, but neither can be promoted to a safet
 
 **Normative Mycelix rule:** never replace an expired/unknown provider key with a new key for the same logical operation. Reconcile through a provider query or an explicitly qualified independent process. If reconciliation is unavailable, preserve UNKNOWN and block conflicting mutation.
 
-### B. Fencing and authority contract
+### B. Budget reservation is a separate capability
+
+Do not infer a shared budget guarantee from idempotency support, or infer provider duplicate suppression from a local budget reservation. The machine-readable declaration therefore records a separate budget-reservation group:
+
+| Dimension | Required declaration | Qualification question |
+|---|---|---|
+| Reservation atomicity | Atomic check-and-debit semantics or explicit single-writer allocation | Can two concurrent child agents both read the same remaining amount and overspend? |
+| Amount representation | Integer minor units, fixed-point scale or other exact representation | Are all operations exact and currency/unit tagged? |
+| Concurrency scope | Process, host, account, region or globally coordinated ledger | Which competing requests are serialized together? |
+| Cross-process sharing | Shared ledger or disjoint allocation guarantees | Can independent workers/runs each spend a full local copy of the same allowance? |
+| Unknown-outcome hold | Whether a reservation remains occupied while payment is indeterminate | Can another request spend the same funds while the first payment is unknown? |
+| Cancellation/compensation | Separate release/refund/reversal semantics | Is a released reservation safe because no effect occurred, or is a compensating effect needed? |
+
+Circle Agent Spend Lab is especially instructive here: the README documents concurrent local budget reservations in integer micro-USDC and holding the reservation after an uncertain payment, but also says the state, budget and replay protection live in one process and separate runs do not share an allowance. These are useful runtime controls, not a cross-host global budget guarantee. A provider idempotency key does not fix that local budget scope; a distributed budget ledger does not automatically provide provider idempotency.
+
+### C. Fencing and authority contract
 
 | Dimension | Required declaration | Qualification question |
 |---|---|---|
@@ -50,7 +65,7 @@ Unknown is not a synonym for unsupported, but neither can be promoted to a safet
 
 If a provider does not support provider-side fencing, the adapter must document the alternative protection and residual risk. A Mycelix-side epoch alone does not prove the external resource will reject a stale actor.
 
-### C. Outcome, partial-effect and observation contract
+### D. Outcome, partial-effect and observation contract
 
 | Dimension | Required declaration | Qualification question |
 |---|---|---|
