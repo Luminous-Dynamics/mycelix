@@ -1166,6 +1166,27 @@ export interface QueryCreditInput {
   purpose: CreditPurpose;
 }
 
+/** Cross-hApp payment state.
+ *
+ * Indeterminate means a transfer call returned an ambiguous result. The
+ * operation may have partially committed; callers must query the original
+ * reference and must not automatically retry or promote it to a terminal state.
+ */
+export type CrossHappPaymentStatus =
+  | 'Pending'
+  | 'Processing'
+  | 'Indeterminate'
+  | 'Completed'
+  | 'Failed'
+  | 'Refunded'
+  | 'Disputed';
+
+/** Stable lookup key for a cross-hApp payment. */
+export interface VerifyPaymentStatusInput {
+  source_happ: string;
+  reference: string;
+}
+
 /** Cross-hApp payment */
 export interface CrossHappPayment {
   id: string;
@@ -1175,7 +1196,7 @@ export interface CrossHappPayment {
   amount: number;
   currency: string;
   reference: string;
-  status: PaymentStatus;
+  status: CrossHappPaymentStatus;
   created_at: Timestamp;
   completed_at?: Timestamp;
 }
