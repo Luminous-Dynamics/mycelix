@@ -78,5 +78,8 @@ jobs:
       - name: Check Knowledge Leptos formatting
         run: cargo fmt --manifest-path mycelix-knowledge/apps/leptos/Cargo.toml -- --check
 
+      - name: Test Knowledge claim-profile metamorphic behavior
+        run: cargo test --manifest-path mycelix-knowledge/apps/leptos/Cargo.toml
+
       - name: Compile Knowledge Leptos for WASM
         run: cargo check --manifest-path mycelix-knowledge/apps/leptos/Cargo.toml --target wasm32-unknown-unknown
