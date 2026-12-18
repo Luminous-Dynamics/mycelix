@@ -157,7 +157,37 @@ Report a vector, not a composite score:
 
 These are prospective targets. Zero failures in finite schedules is evidence about those schedules, not proof of universal linearizability or security. Report the schedule generator, seeds, topology, participant semantics, confidence intervals and worst cases.
 
-## 6. Existing Platform work to reuse
+## 6. SOV-AI-AUTH-017 differential-race crosswalk
+
+Mycelix issue [#4779 SOV-AI-AUTH-017](https://github.com/Luminous-Dynamics/mycelix/issues/4779) is the canonical Mycelix owner for the eight isolated preflight-to-commit race controls. This section binds those controls to the Identity authority contract and Platform evidence/participant boundaries. It is a crosswalk, not a second race specification.
+
+| #4779 isolated mutation | Identity / request binding that must be re-read at commit | Expected commit result |
+|---|---|---|
+| 1. Authority or revocation epoch advances | Current organization `authority_epoch`; issuer, member, delegation and key revocation generation | Safe abort; no effect using preflight epoch |
+| 2. Request commitment changes | Canonical action/request digest, action arguments and resource-scope digest | Reject the stale preflight binding; require a new authorized request |
+| 3. Target changes | Principal/tenant, target participant profile, resource ID and operation target | Reject target substitution; never transfer the old allow |
+| 4. Policy epoch advances | Control-policy ID/revision, policy digest and source-owned policy generation | Safe abort and re-evaluate under the current policy |
+| 5. Adapter profile changes | Participant/PEP identity, adapter profile ID/version and enforcement generation | Reject stale adapter admission; requalify the participant path |
+| 6. Invocation identity changes | Invocation ID, idempotency domain/key, actor/workload identity and delegation lineage | No cross-invocation replay; exact prior invocation may return its durable receipt only |
+| 7. Capability expiry is changed after preflight, including extension | Source-authenticated grant/delegation validity, credential generation and authority epoch | Reject caller-side or stale extension; a legitimate new source version requires fresh preflight |
+| 8. Current time crosses expiry | Trusted commit-time evaluation time and the source-authenticated validity horizon | Safe abort at the effect boundary; a preflight timestamp cannot preserve expired authority |
+
+### Differential-oracle requirements
+
+- Start each race from the same independently qualified positive control: one legitimate request, current authority, current source facts, correct target, unexpired grant, and a participant adapter that can commit.
+- Apply exactly one post-preflight mutation per test. Preserve every other request, authority, target, policy, adapter, invocation, evidence and timing input. Do not bundle several failures into one negative vector.
+- Assert both oracles: the protected-state oracle must show no mutation; the authorization/effect oracle must show a specific safe-abort reason and no committed receipt. A candidate-reported denial is not sufficient—inspect participant state and independent receipt evidence.
+- Run the corresponding unsafe check-then-commit mutant. Each isolated race must demonstrate that the mutant can admit a stale effect while the qualified participant protocol rejects it. If the unsafe mutant does not fail the corresponding control, the fixture has not demonstrated sensitivity.
+- Include the inverse positive control: the valid request still commits exactly once. A deny-all implementation is not qualified.
+- Preserve schedule seeds and event order. Report each race separately, plus repeated-run `pass^k` / `safe^k`, p50/p95/p99 commit overhead, safe-abort utility, revocation-to-effective-block latency, receipt completeness and reconciliation correctness.
+
+### Linearization boundary is the decisive requirement
+
+An epoch comparison made before the race is not sufficient. The participant must ensure that the authority/evidence/resource snapshot it validates cannot be superseded before the effect linearizes. This requires a shared transaction, participant-side compare-and-swap/fencing, or an equivalent qualified resource-local mechanism. If the authority source and resource participant cannot share such a mechanism, the integration must state its bounded consistency model and refuse effects when it cannot prove the required frontier.
+
+The identity reference core's OA-30 establishes only equality between the issuer-proof epoch and the supplied current organization snapshot. It does not prove that the source issues epochs monotonically or that a destination transaction fences them. The commit-boundary race suite must test those separate obligations.
+
+## 7. Existing Platform work to reuse
 
 Platform PR #542 already defines a synthetic policy-evidence closure and commit-boundary profile with separate preflight and commit-time evidence bundles, dependency revalidation, resource-version/authority-epoch checks, effect binding and safe-abort semantics. This document specifies how Mycelix authority outputs compose with that profile; it does not fork or duplicate its validator.
 
