@@ -12,7 +12,7 @@ Three independent gates for legal-information interoperability:
 2. **Translation fidelity** — what the exact profile transformation preserves, normalizes, narrows, widens, loses, leaves unmapped or conflicts.
 3. **Instrument status evidence** — what authoritative status source says about a specific instrument, jurisdiction and verification horizon.
 
-Every operation permission binds an exact source-content SHA-256 and terms SHA-256; the transform receipt binds that same source-content digest and an exact target-profile digest. Status evidence separately binds its source and instrument digests. Every operation permission binds an exact source-content SHA-256 and terms SHA-256; the transform receipt binds that same source-content digest and an exact target-profile digest. Status evidence separately binds its source and instrument digests. No aggregate "trusted legal source" flag exists. Permission does not prove authority; authority does not grant permission; representation fidelity does not prove legal or authority equivalence.
+Every operation permission binds an exact source-content SHA-256 and terms SHA-256; the transform receipt binds that same source-content digest and an exact target-profile digest. Status evidence separately binds its source and instrument digests. No aggregate "trusted legal source" flag exists. Permission does not prove authority; authority does not grant permission; representation fidelity does not prove legal or authority equivalence.
 
 ## Existing owners
 
@@ -49,3 +49,5 @@ The strongest positive outputs are:
 None is a legal opinion, licensing opinion, copyright conclusion, treaty applicability decision, legal equivalence statement, compliance certificate or authorization for external action.
 
 See [RECEIPT_GAP_MATRIX_001.md](RECEIPT_GAP_MATRIX_001.md) for the owner-by-owner distinction between v0.1 TCK coverage and the full #5215/#1112/#1069/#6140/#6069/#6219 integration contracts.
+
+The source-permission lane now includes an exact pinned checkout of the Rust owner evaluator in #5219. This validates its operation-scoped admission contract against five fictional owner fixtures; emitted JSON receipts are still unsigned, so receipt authenticity remains explicitly unproven pending #5220.
