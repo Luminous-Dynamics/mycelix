@@ -265,6 +265,11 @@ pub fn process_payment(input: ProcessPaymentInput) -> ExternResult<Record> {
                     "Payment is Processing; refusing an automatic retry because transfer outcome is indeterminate. Query payment status or reconcile manually.".into()
                 )));
             }
+            PaymentStatus::Indeterminate => {
+                return Err(wasm_error!(WasmErrorInner::Guest(
+                    "Payment outcome is Indeterminate; automatic retries and terminal promotion are blocked until a dedicated reconciliation protocol establishes the transfer result.".into()
+                )));
+            }
             PaymentStatus::Failed => {
                 return Err(wasm_error!(WasmErrorInner::Guest(
                     "Payment is Failed; create a new reference after reconciliation instead of retrying this idempotency key".into()
@@ -347,28 +352,42 @@ pub fn process_payment(input: ProcessPaymentInput) -> ExternResult<Record> {
     match transfer_result {
         Ok(ZomeCallResponse::Ok(_)) => {}
         Ok(other) => {
-            let failed_at = sys_time()?;
-            let _ = update_payment_status(
+            // A non-Ok response does not prove that transfer_sap had no effect:
+            // its debit and credit are separate writes. Persist an explicit
+            // indeterminate state and keep this idempotency key non-retryable.
+            if let Err(status_error) = update_payment_status(
                 &processing_record,
                 processing,
-                PaymentStatus::Failed,
-                Some(failed_at),
-            );
+                PaymentStatus::Indeterminate,
+                None,
+            ) {
+                debug!(
+                    "Could not persist Indeterminate payment marker; Processing remains fail-closed: {:?}",
+                    status_error
+                );
+            }
             return Err(wasm_error!(WasmErrorInner::Guest(format!(
-                "Failed to transfer SAP for cross-hApp payment ({} → {}): unexpected response {:?}",
+                "Cross-hApp transfer outcome is indeterminate for payment ({} → {}): unexpected response {:?}; do not retry this reference",
                 input.from_did, input.to_did, other
             ))));
         }
         Err(e) => {
-            let failed_at = sys_time()?;
-            let _ = update_payment_status(
+            // The call may have failed after the sender debit committed but
+            // before recipient credit or before the response reached us.
+            // Never label that outcome Failed or issue a new transfer attempt.
+            if let Err(status_error) = update_payment_status(
                 &processing_record,
                 processing,
-                PaymentStatus::Failed,
-                Some(failed_at),
-            );
+                PaymentStatus::Indeterminate,
+                None,
+            ) {
+                debug!(
+                    "Could not persist Indeterminate payment marker; Processing remains fail-closed: {:?}",
+                    status_error
+                );
+            }
             return Err(wasm_error!(WasmErrorInner::Guest(format!(
-                "Failed to transfer SAP for cross-hApp payment ({} → {}): {:?}",
+                "Cross-hApp transfer outcome is indeterminate for payment ({} → {}): {:?}; do not retry this reference",
                 input.from_did, input.to_did, e
             ))));
         }
