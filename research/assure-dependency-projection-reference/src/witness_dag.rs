@@ -78,6 +78,7 @@ pub enum CircuitError {
     EmptyTopology,
     DuplicateNode,
     DuplicateEdge,
+    EmptyRoots,
     DanglingEdge,
     EdgeNotTopological,
     MissingRoot,
@@ -159,6 +160,9 @@ impl WitnessCircuit {
         let mut normalized_roots = roots.to_vec();
         normalized_roots.sort();
         normalized_roots.dedup();
+        if normalized_roots.is_empty() {
+            return Err(CircuitError::EmptyRoots);
+        }
         if normalized_roots.iter().any(|root| !positions.contains_key(root.as_str())) {
             return Err(CircuitError::MissingRoot);
         }
@@ -239,6 +243,10 @@ impl WitnessCircuit {
     pub fn binding_id(&self) -> &str { &self.context.binding_id }
 
     pub fn context(&self) -> &CircuitContext { &self.context }
+
+    pub fn terminal_expressions(&self) -> &BTreeMap<(String, String), ExprId> {
+        &self.terminal_expressions
+    }
 
     pub fn expression_count(&self) -> usize { self.expressions.len() }
 
