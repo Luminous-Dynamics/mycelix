@@ -101,6 +101,7 @@ struct ProcessRaceHistoryV1 {
     operation_id: String,
     fingerprint: String,
     events: Vec<ProcessAttemptEventV1>,
+    checker_history: serde_json::Value,
     observed_reservation_count: usize,
     observed_provider_effect_count: usize,
     claim_ceiling: Vec<String>,
@@ -474,6 +475,7 @@ const CHILD_OWNER_PATH: &str = "LISE_DURABLE_SANDBOX_OWNER_PATH";
 const CHILD_PROVIDER_PATH: &str = "LISE_DURABLE_SANDBOX_PROVIDER_PATH";
 const CHILD_START_PATH: &str = "LISE_DURABLE_SANDBOX_START_PATH";
 const CHILD_LOSER_DONE_PATH: &str = "LISE_DURABLE_SANDBOX_LOSER_DONE_PATH";
+const CHILD_RETRY_PATH: &str = "LISE_DURABLE_SANDBOX_RETRY_PATH";
 const CHILD_NODE_ID: &str = "LISE_DURABLE_SANDBOX_NODE_ID";
 
 fn child_process_until_killed(mode: &str, owner_path: &Path, provider_path: &Path) -> Child {
@@ -497,6 +499,7 @@ fn child_process_for_shared_race(
     provider_path: &Path,
     start_path: &Path,
     loser_done_path: &Path,
+    retry_path: &Path,
     node_id: &str,
 ) -> Child {
     let executable = std::env::current_exe().expect("test executable path");
@@ -509,6 +512,7 @@ fn child_process_for_shared_race(
         .env(CHILD_PROVIDER_PATH, provider_path)
         .env(CHILD_START_PATH, start_path)
         .env(CHILD_LOSER_DONE_PATH, loser_done_path)
+        .env(CHILD_RETRY_PATH, retry_path)
         .env(CHILD_NODE_ID, node_id)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -568,17 +572,52 @@ fn subprocess_fault_hook() {
             let loser_done_path = PathBuf::from(
                 std::env::var(CHILD_LOSER_DONE_PATH).expect("child loser-done path"),
             );
+            let retry_path =
+                PathBuf::from(std::env::var(CHILD_RETRY_PATH).expect("child retry path"));
             let node_id = std::env::var(CHILD_NODE_ID).expect("child node id");
             println!("LISE_WAITING_FOR_START {node_id}");
             io::stdout().flush().unwrap();
             wait_for_file(&start_path, "shared race start signal");
             let invocation_monotonic_ns = monotonic_timestamp_ns();
+            let operation = request("op-shared-race", "digest-shared-race");
 
-            let mut owner = match JournaledOwnerV1::open(&owner_path, "owner-1", 7) {
-                Ok(owner) => owner,
-                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                    fs::write(&loser_done_path, b"contender observed owner lock\n").unwrap();
-                    let event = ProcessAttemptEventV1 {
+            match JournaledOwnerV1::open(&owner_path, "owner-1", 7) {
+                Ok(mut owner) => {
+                    assert!(matches!(
+                        owner.reserve(
+                            &capability(
+                                "nonce-shared-race",
+                                "op-shared-race",
+                                "digest-shared-race",
+                            ),
+                            &operation,
+                            120
+                        ),
+                        DurableReserveOutcome::Reserved
+                    ));
+
+                    // Keep the winning reserve response open until the other
+                    // process has invoked the same operation and encountered the
+                    // writer lock. This creates a real overlapping history.
+                    wait_for_file(&loser_done_path, "competing process lock attempt");
+                    let reserve_event = ProcessAttemptEventV1 {
+                        schema: "LISE-PROCESS-ATTEMPT-1".into(),
+                        node_id: node_id.clone(),
+                        process_id: std::process::id(),
+                        operation_id: "op-shared-race".into(),
+                        fingerprint: "digest-shared-race".into(),
+                        invocation_monotonic_ns,
+                        response_monotonic_ns: monotonic_timestamp_ns(),
+                        outcome: "RESERVATION_GRANTED".into(),
+                    };
+                    emit_process_event(&reserve_event);
+
+                    let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
+                    assert_eq!(
+                        provider.apply_once("owner-1", &operation).unwrap(),
+                        ProviderApplyOutcome::Applied
+                    );
+                    let provider_event = ProcessAttemptEventV1 {
                         schema: "LISE-PROCESS-ATTEMPT-1".into(),
                         node_id,
                         process_id: std::process::id(),
@@ -586,57 +625,67 @@ fn subprocess_fault_hook() {
                         fingerprint: "digest-shared-race".into(),
                         invocation_monotonic_ns,
                         response_monotonic_ns: monotonic_timestamp_ns(),
-                        outcome: "OWNER_LOCK_HELD".into(),
+                        outcome: "PROVIDER_APPLIED_BEFORE_ACK".into(),
                     };
-                    emit_process_event(&event);
-                    return;
+                    emit_process_event(&provider_event);
+
+                    // Keep owner/provider locks held until the parent kills this
+                    // process at the applied-but-unacknowledged boundary.
+                    loop {
+                        thread::sleep(Duration::from_secs(1));
+                    }
+                }
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                    // This is an internal retry wait, not a completed call. The
+                    // logical reserve invocation remains open until the same
+                    // operation is retried after the winner process is killed.
+                    fs::write(&loser_done_path, b"contender invoked and observed owner lock\n")
+                        .unwrap();
+                    let waiting_event = ProcessAttemptEventV1 {
+                        schema: "LISE-PROCESS-ATTEMPT-1".into(),
+                        node_id: node_id.clone(),
+                        process_id: std::process::id(),
+                        operation_id: "op-shared-race".into(),
+                        fingerprint: "digest-shared-race".into(),
+                        invocation_monotonic_ns,
+                        response_monotonic_ns: monotonic_timestamp_ns(),
+                        outcome: "OWNER_LOCK_WAITING_FOR_RETRY".into(),
+                    };
+                    emit_process_event(&waiting_event);
+                    wait_for_file(&retry_path, "parent release after winner crash");
+
+                    let mut owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7)
+                        .expect("same-host owner lock must be released after winner death");
+                    assert!(matches!(
+                        owner.reserve(
+                            &capability(
+                                "nonce-shared-race",
+                                "op-shared-race",
+                                "digest-shared-race",
+                            ),
+                            &operation,
+                            120
+                        ),
+                        DurableReserveOutcome::AlreadyReserved
+                    ));
+                    let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
+                    assert_eq!(
+                        provider.apply_once("owner-1", &operation).unwrap(),
+                        ProviderApplyOutcome::AlreadyApplied
+                    );
+                    let retry_event = ProcessAttemptEventV1 {
+                        schema: "LISE-PROCESS-ATTEMPT-1".into(),
+                        node_id,
+                        process_id: std::process::id(),
+                        operation_id: "op-shared-race".into(),
+                        fingerprint: "digest-shared-race".into(),
+                        invocation_monotonic_ns,
+                        response_monotonic_ns: monotonic_timestamp_ns(),
+                        outcome: "RESERVATION_EXISTING_AND_PROVIDER_ALREADY_APPLIED".into(),
+                    };
+                    emit_process_event(&retry_event);
                 }
                 Err(error) => panic!("shared owner journal open failed unexpectedly: {error}"),
-            };
-
-            assert!(matches!(
-                owner.reserve(
-                    &capability(
-                        "nonce-shared-race",
-                        "op-shared-race",
-                        "digest-shared-race",
-                    ),
-                    &request("op-shared-race", "digest-shared-race"),
-                    120
-                ),
-                DurableReserveOutcome::Reserved
-            ));
-
-            let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
-            assert_eq!(
-                provider
-                    .apply_once(
-                        "owner-1",
-                        &request("op-shared-race", "digest-shared-race"),
-                    )
-                    .unwrap(),
-                ProviderApplyOutcome::Applied
-            );
-
-            // Keep the winning reservation's response open until the competing
-            // process has actually attempted the same owner journal and observed
-            // the lock. This creates overlapping invocation/response intervals.
-            wait_for_file(&loser_done_path, "competing process lock response");
-            let event = ProcessAttemptEventV1 {
-                schema: "LISE-PROCESS-ATTEMPT-1".into(),
-                node_id,
-                process_id: std::process::id(),
-                operation_id: "op-shared-race".into(),
-                fingerprint: "digest-shared-race".into(),
-                invocation_monotonic_ns,
-                response_monotonic_ns: monotonic_timestamp_ns(),
-                outcome: "PROVIDER_APPLIED_BEFORE_ACK".into(),
-            };
-            emit_process_event(&event);
-            // The owner and provider locks remain held to expose an unambiguous
-            // crash point after durable provider application but before caller ack.
-            loop {
-                thread::sleep(Duration::from_secs(1));
             }
         }
         "recover_shared_journal_race" => {
@@ -733,6 +782,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
     let provider_path = area.file("provider.wal");
     let start_path = area.file("go");
     let loser_done_path = area.file("loser-done");
+    let retry_path = area.file("retry");
 
     let mut child_a = child_process_for_shared_race(
         "shared_journal_race",
@@ -740,6 +790,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         &provider_path,
         &start_path,
         &loser_done_path,
+        &retry_path,
         "worker-a",
     );
     let mut child_b = child_process_for_shared_race(
@@ -748,6 +799,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         &provider_path,
         &start_path,
         &loser_done_path,
+        &retry_path,
         "worker-b",
     );
 
@@ -758,76 +810,86 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
 
     // Release both independent OS processes against one shared durable owner WAL.
     fs::write(&start_path, b"go\n").unwrap();
-    let event_a = read_process_event(&mut stdout_a);
-    let event_b = read_process_event(&mut stdout_b);
+    let first_a = read_process_event(&mut stdout_a);
+    let first_b = read_process_event(&mut stdout_b);
 
     assert_ne!(
-        event_a.process_id, event_b.process_id,
+        first_a.process_id, first_b.process_id,
         "the contenders must be distinct operating-system processes"
     );
-    assert_ne!(event_a.node_id, event_b.node_id);
+    assert_ne!(first_a.node_id, first_b.node_id);
+
+    let (winner_event, loser_wait_event, winner_stdout, loser_stdout, winner_child, loser_child) =
+        if first_a.outcome == "RESERVATION_GRANTED"
+            && first_b.outcome == "OWNER_LOCK_WAITING_FOR_RETRY"
+        {
+            (
+                first_a,
+                first_b,
+                &mut stdout_a,
+                &mut stdout_b,
+                &mut child_a,
+                &mut child_b,
+            )
+        } else if first_b.outcome == "RESERVATION_GRANTED"
+            && first_a.outcome == "OWNER_LOCK_WAITING_FOR_RETRY"
+        {
+            (
+                first_b,
+                first_a,
+                &mut stdout_b,
+                &mut stdout_a,
+                &mut child_b,
+                &mut child_a,
+            )
+        } else {
+            panic!(
+                "expected exactly one granted process and one lock-waiting process; got {} and {}",
+                first_a.outcome, first_b.outcome
+            );
+        };
+
+    assert_eq!(winner_event.operation_id, "op-shared-race");
+    assert_eq!(loser_wait_event.operation_id, "op-shared-race");
+    assert_eq!(winner_event.fingerprint, "digest-shared-race");
+    assert_eq!(loser_wait_event.fingerprint, "digest-shared-race");
     assert!(
-        event_a.response_monotonic_ns >= event_a.invocation_monotonic_ns
-            && event_b.response_monotonic_ns >= event_b.invocation_monotonic_ns,
-        "each process response must follow its invocation"
+        loser_wait_event.invocation_monotonic_ns < winner_event.response_monotonic_ns,
+        "the losing logical request must have been invoked before the winner's reserve response"
     );
 
-    let initial_events = vec![event_a.clone(), event_b.clone()];
+    // The provider has applied the operation, but the winning caller has not
+    // yet acknowledged/reconciled that outcome.
+    let provider_event = read_process_event(winner_stdout);
+    assert_eq!(provider_event.outcome, "PROVIDER_APPLIED_BEFORE_ACK");
+    assert_eq!(provider_event.process_id, winner_event.process_id);
+    assert_eq!(provider_event.operation_id, winner_event.operation_id);
+
+    // Crash the winner at the ambiguous provider boundary; release the waiting
+    // contender to retry the same stable operation identity and idempotency key.
+    winner_child
+        .kill()
+        .expect("kill provider-applied process before acknowledgement");
+    let _ = winner_child.wait().expect("reap killed provider-applied process");
+    fs::write(&retry_path, b"retry\n").unwrap();
+
+    let loser_retry_event = read_process_event(loser_stdout);
     assert_eq!(
-        initial_events
-            .iter()
-            .filter(|event| event.outcome == "PROVIDER_APPLIED_BEFORE_ACK")
-            .count(),
-        1,
-        "exactly one contender may reserve and reach the fake provider"
+        loser_retry_event.outcome,
+        "RESERVATION_EXISTING_AND_PROVIDER_ALREADY_APPLIED"
     );
-    assert_eq!(
-        initial_events
-            .iter()
-            .filter(|event| event.outcome == "OWNER_LOCK_HELD")
-            .count(),
-        1,
-        "the other contender must fail closed at the shared owner lock"
-    );
-    assert!(initial_events
-        .iter()
-        .all(|event| event.operation_id == "op-shared-race"));
-    assert!(initial_events
-        .iter()
-        .all(|event| event.fingerprint == "digest-shared-race"));
-
-    let latest_invocation = initial_events
-        .iter()
-        .map(|event| event.invocation_monotonic_ns)
-        .max()
-        .unwrap();
-    let earliest_response = initial_events
-        .iter()
-        .map(|event| event.response_monotonic_ns)
-        .min()
-        .unwrap();
+    assert_eq!(loser_retry_event.process_id, loser_wait_event.process_id);
+    assert_eq!(loser_retry_event.invocation_monotonic_ns, loser_wait_event.invocation_monotonic_ns);
     assert!(
-        latest_invocation < earliest_response,
-        "both process operations must have overlapping invocation/response intervals"
+        loser_retry_event.response_monotonic_ns > winner_event.response_monotonic_ns
     );
-
-    // Kill the process that has durably applied at the provider but has not
-    // returned its owner-visible acknowledgement. The competing process exits.
-    let (winner, loser) = if event_a.outcome == "PROVIDER_APPLIED_BEFORE_ACK" {
-        (&mut child_a, &mut child_b)
-    } else {
-        (&mut child_b, &mut child_a)
-    };
-    winner.kill().expect("kill provider-applied process before ack");
-    let _ = winner.wait().expect("reap killed provider-applied process");
     assert!(
-        loser.wait().expect("reap lock-denied contender").success(),
-        "lock-denied contender must exit cleanly"
+        loser_child.wait().expect("reap recovered contender").success(),
+        "the recovering contender must complete successfully"
     );
 
-    // A third, fresh process reconstructs the same owner journal and retries
-    // the same provider identity. It must observe AlreadyReserved and
-    // AlreadyApplied, never create a second effect.
+    // A third, fresh process independently reopens both journals and verifies
+    // that no second reservation or provider effect is present.
     let executable = std::env::current_exe().expect("test executable path");
     let mut recovery = Command::new(executable)
         .arg("--exact")
@@ -840,22 +902,18 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("recovery child must start");
+        .expect("third recovery process must start");
     let mut recovery_stdout = std::io::BufReader::new(recovery.stdout.take().unwrap());
     let recovery_event = read_process_event(&mut recovery_stdout);
-    assert!(recovery.wait().expect("reap recovery process").success());
+    assert!(recovery.wait().expect("reap third recovery process").success());
     assert_eq!(
         recovery_event.outcome,
         "RECOVERED_ALREADY_RESERVED_AND_ALREADY_APPLIED"
     );
-    // The recovery worker is a separately spawned child. Its PID is recorded,
-    // but PID reuse after the killed writer is not treated as a safety signal.
     assert!(
-        recovery_event.invocation_monotonic_ns
-            > event_a.response_monotonic_ns.max(event_b.response_monotonic_ns),
-        "recovery must begin after both contender calls have responded"
+        recovery_event.invocation_monotonic_ns > loser_retry_event.response_monotonic_ns,
+        "third-process verification must follow contender recovery"
     );
-    assert!(recovery_event.response_monotonic_ns >= recovery_event.invocation_monotonic_ns);
 
     let owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
     assert_eq!(owner.reserved_count(), 1);
@@ -864,17 +922,141 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
     assert_eq!(provider.effect_count(), 1);
     drop(provider);
 
+    let winner_replica = if winner_event.node_id == "worker-a" { "r1" } else { "r2" };
+    let loser_replica = if loser_wait_event.node_id == "worker-a" { "r1" } else { "r2" };
+    let checker_history = serde_json::json!({
+        "schema": "lise-effect-history-v1",
+        "id": "H-runtime-two-process-shared-journal-race",
+        "initial": {
+            "now": 120,
+            "owner_epoch": 7,
+            "term": 1,
+            "leader": winner_replica,
+            "connected": ["r1", "r2"],
+            "alive": ["r1", "r2"],
+            "revoked": [],
+            "capabilities": {
+                "cap-shared-race": {
+                    "epoch": 7,
+                    "not_before": 100,
+                    "expires_at": 200
+                }
+            },
+            "approved_operations": [{
+                "op_id": "op-shared-race",
+                "capability": "cap-shared-race",
+                "fingerprint": "digest-shared-race",
+                "expected_outcome": "applied"
+            }],
+            "durable_seq": 0
+        },
+        "concurrent_reservations": [
+            {
+                "call_id": winner_event.node_id,
+                "capability": "cap-shared-race",
+                "complete": winner_event.response_monotonic_ns,
+                "coordination_available": true,
+                "durable": true,
+                "epoch": 7,
+                "fencing_token": 7,
+                "fingerprint": "digest-shared-race",
+                "invoke": winner_event.invocation_monotonic_ns,
+                "op_id": "op-shared-race",
+                "replica": winner_replica,
+                "result": "granted",
+                "term": 1
+            },
+            {
+                "call_id": loser_wait_event.node_id,
+                "capability": "cap-shared-race",
+                "complete": loser_retry_event.response_monotonic_ns,
+                "coordination_available": true,
+                "durable": true,
+                "epoch": 7,
+                "fencing_token": 7,
+                "fingerprint": "digest-shared-race",
+                "invoke": loser_wait_event.invocation_monotonic_ns,
+                "op_id": "op-shared-race",
+                "replica": loser_replica,
+                "result": "existing",
+                "term": 1
+            }
+        ],
+        "events": [
+            {
+                "kind": "reserve",
+                "decision": "grant",
+                "durable": true,
+                "epoch": 7,
+                "fencing_token": 7,
+                "fingerprint": "digest-shared-race",
+                "op_id": "op-shared-race",
+                "replica": winner_replica,
+                "sequence": 1,
+                "term": 1,
+                "capability": "cap-shared-race"
+            },
+            {
+                "kind": "reserve",
+                "decision": "existing",
+                "durable": true,
+                "epoch": 7,
+                "fencing_token": 7,
+                "fingerprint": "digest-shared-race",
+                "op_id": "op-shared-race",
+                "replica": loser_replica,
+                "sequence": 1,
+                "term": 1,
+                "capability": "cap-shared-race"
+            },
+            {
+                "kind": "dispatch",
+                "decision": "allow",
+                "epoch": 7,
+                "fencing_token": 7,
+                "fingerprint": "digest-shared-race",
+                "op_id": "op-shared-race",
+                "replica": winner_replica,
+                "term": 1,
+                "capability": "cap-shared-race"
+            },
+            {
+                "kind": "delivery",
+                "fingerprint": "digest-shared-race",
+                "idempotency_key": "cap-shared-race|op-shared-race|digest-shared-race",
+                "op_id": "op-shared-race",
+                "capability": "cap-shared-race"
+            },
+            {
+                "kind": "provider_observation",
+                "op_id": "op-shared-race",
+                "status": "unknown"
+            },
+            {
+                "kind": "reconcile",
+                "effect_observed": true,
+                "independent": true,
+                "op_id": "op-shared-race",
+                "status": "applied"
+            }
+        ],
+        "expected_violations": []
+    });
+
     let history = ProcessRaceHistoryV1 {
         schema: "LISE-PROCESS-RACE-HISTORY-1".into(),
         scope: "same-host independent processes sharing one local filesystem journal".into(),
         operation_id: "op-shared-race".into(),
         fingerprint: "digest-shared-race".into(),
-        events: vec![event_a, event_b, recovery_event],
+        events: vec![winner_event, loser_wait_event, provider_event, loser_retry_event, recovery_event],
+        checker_history,
         observed_reservation_count: 1,
         observed_provider_effect_count: 1,
         claim_ceiling: vec![
             "Exercises real independent OS processes contending on one shared local filesystem journal and POSIX flock.".into(),
-            "Exercises abrupt process death after durable fake-provider application and recovery by a third process.".into(),
+            "Checks overlapping invocation/response intervals using Linux CLOCK_MONOTONIC on the same kernel.".into(),
+            "Exercises abrupt process death after durable fake-provider application and recovery by a second contender and a third process.".into(),
+            "The generated concurrent history must pass the pinned independent #6971 checker.".into(),
             "Does not establish separate physical hosts, network partitions, distributed consensus, NFS semantics, power-loss durability, or real-provider behavior.".into(),
         ],
     };
