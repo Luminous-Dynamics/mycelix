@@ -182,6 +182,33 @@ The ProvSQL baseline must be configured from the current release rather than app
 
 IMP is an update-heavy baseline, but its provenance sketches are deliberately coarse over-approximations used for safe data skipping. A compact sketch is not a materialized exact witness set. Measure sketch maintenance, query-result preservation and staleness detection separately from exact circuit update and witness-set agreement.
 
+## 6.1 Attestation authenticity is a separate trust plane
+
+Canonical ContentIds and ScopeIds establish deterministic byte identity; they do not establish who produced the receipt, whether the producer is authoritative, or whether source acquisition was honest. A signature over a false or incomplete receipt remains a signed false or incomplete statement. Do not collapse cryptographic integrity into source truth or semantic completeness.
+
+The candidate interoperable model is:
+
+- **in-toto Statement v1** for the subject/predicate boundary: the subject identifies the complete assurance package or authenticated immutable manifest by digest; a versioned predicate carries the owner projection, claim/profile, role binding, graph and source materials, bitemporal context, policy and completeness outcomes.
+- **DSSE v1.0 / ITE-5** for signature envelope semantics. ITE-5 recommends authenticated payload type, verification before parsing, avoidance of security dependence on canonicalization and multiple signatures. Its envelope guidance requires the authenticated payload type and payload; multi-party quorum must count unique trusted principals, not duplicate keys or certificates.
+- **Sigstore Bundle v0.3.2** for preserving verification material such as the certificate/public-key material, transparency-log entry and signed timestamp. Short-lived certificates need a retained log SET or RFC3161 timestamp to establish that the signing event occurred within the certificate's validity window.
+- **SLSA Provenance v1.2** as a model for describing the transitive trust closure of a builder and recording materials. Its Build track separates provenance completeness, authenticity and accuracy. This is a model to adapt for a receipt producer; it does not make SLSA Build Level a certification of the correctness of a preservation graph.
+- **COSE_Sign** as an alternative envelope to evaluate for constrained or embedded deployments; do not default to single-signer COSE_Sign1 where the policy requires multiple independent authorities.
+
+The verifier policy must independently check: accepted issuer and signer identity; authorized role/claim/profile/graph/snapshot scope; builder/process identity and version; required source-registry and evidence material digests; signer threshold; transparency/timestamp evidence; key rotation/revocation/supersession; and expected ScopeId/bitemporal coordinates. Preserve policy version and historical verification material.
+
+Keep four separate verdict dimensions: **authenticated** (the signed bytes are intact and signer identity is known), **authorized** (that principal may attest to this claim/scope), **corroborated** (an independent trusted source or verifier confirms the evidence), and **semantically complete** (the owner projection passes its own fail-closed rules). A valid signature must never convert an incomplete receipt to Complete.
+
+The next implementation is tracked in [ASSURE-ATTESTATION-001 / #7093](https://github.com/Luminous-Dynamics/mycelix/issues/7093). This PR does not implement signing or verification and must not grow a custom cryptographic envelope.
+
+Relevant specifications:
+- DSSE protocol: https://github.com/secure-systems-lab/dsse/blob/master/protocol.md
+- in-toto envelope / ITE-5: https://github.com/in-toto/attestation/blob/main/spec/v1/envelope.md
+- in-toto validation model: https://github.com/in-toto/attestation/blob/main/docs/validation.md
+- SLSA Provenance v1.2: https://slsa.dev/spec/v1.2/build-provenance
+- SLSA Build requirements v1.2: https://slsa.dev/spec/v1.2/build-requirements
+- Sigstore Bundle v0.3.2: https://docs.sigstore.dev/about/bundle/
+- COSE: https://www.rfc-editor.org/rfc/rfc9052
+
 ## 7. Matched benchmark protocol
 
 Do not compare headline numbers from unrelated datasets. Build one frozen graph corpus, and run all candidate representations over the same bytes, edge semantics, snapshots, roots and query set.
