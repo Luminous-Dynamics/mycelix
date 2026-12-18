@@ -2,7 +2,7 @@
 
 This note defines how Mycelix's finite normal-form validator and pure-Nash solver should be checked against independent game-theory implementations.
 
-It is a comparison protocol, not evidence that the comparisons have already been run.
+It is a comparison protocol. A Nashpy 0.0.43 reference check has been run for the four canonical fixture labels; Gambit/OpenSpiel comparisons remain NOT_RUN.
 
 ## Comparator tools
 
@@ -36,6 +36,16 @@ The machine-readable source of truth is: fixtures/canonical-finite-games-v0.1.js
 | Asymmetric legal actions | Unique (withhold, attack), payoffs (1, 2) |
 
 Acceptance requires exact agreement on the complete equilibrium set, not only agreement on one equilibrium returned first. The no-pure-equilibrium case is a valid game result, not a solver error.
+
+## Completed reference check — Nashpy 0.0.43
+
+On 18 December 2026, Nashpy's `support_enumeration` method independently matched the expected pure-equilibrium sets in all four canonical fixtures:
+- Prisoner's Dilemma: unique (defect, defect).
+- Matching Pennies: no pure equilibrium; its mixed 50/50 result is recorded separately.
+- Stag Hunt: (stag, stag) and (hare, hare).
+- Asymmetric legal actions: unique (withhold, attack).
+
+The machine-readable receipt is `comparator-results/nashpy-canonical-fixtures-v0.1.json`. This confirms fixture labels only; it is not a Mycelix solver execution. The exact-source Mycelix harness separately passed 31 tests and strict Clippy on 18 December 2026 under workflow #50195042254.
 
 ## Metamorphic and negative controls
 
