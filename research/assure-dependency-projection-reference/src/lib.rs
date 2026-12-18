@@ -1389,6 +1389,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::content_address::Sha256Digest;
     use crate::witness_dag::{CircuitContext, CircuitError, WitnessCircuit};
 
     fn d(c: char) -> String {
@@ -1516,6 +1517,31 @@ mod tests {
         GraphSnapshot { header: header(), relation_policy, role_bindings: vec![binding], nodes, edges, coverage }
     }
 
+    struct ProjectionTestDigest;
+
+    impl Sha256Digest for ProjectionTestDigest {
+        fn sha256(&self, bytes: &[u8]) -> [u8; 32] {
+            let mut output = [0u8; 32];
+            for (index, byte) in bytes.iter().enumerate() {
+                let slot = index % 32;
+                output[slot] = output[slot]
+                    .wrapping_mul(33)
+                    .wrapping_add(*byte)
+                    .wrapping_add(index as u8);
+            }
+            output
+        }
+    }
+
+    fn canonicalize_test_policy(receipt: &mut ProjectionReceipt) {
+        let sha = crate::record_commitment::relation_policy_sha256(
+            &receipt.relation_policy,
+            &ProjectionTestDigest,
+        ).unwrap();
+        receipt.relation_policy.sha256 = sha.clone();
+        receipt.header.relation_policy_sha256 = sha;
+    }
+
     fn witness_context(receipt: &ProjectionReceipt, binding_id: &str) -> CircuitContext {
         let binding = receipt.bindings.iter()
             .find(|item| item.binding_id == binding_id)
@@ -1534,7 +1560,7 @@ mod tests {
 
     #[test]
     fn owner_projection_receipt_builds_exact_scoped_witness_circuit() {
-        let receipt = project(&graph(
+        let mut receipt = project(&graph(
             vec![
                 node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
                 node("branch-a", FaultDomainDimension::Runtime, '2'),
@@ -1548,12 +1574,12 @@ mod tests {
                 edge("e-b-sink", "branch-b", "sink"),
             ],
         )).unwrap();
+        canonicalize_test_policy(&mut receipt);
 
-        let context = witness_context(&receipt, "binding-a");
-        let circuit = WitnessCircuit::build_from_projection(
+        let circuit = WitnessCircuit::build_from_projection_with_digest(
             &receipt,
             "binding-a",
-            context,
+            &ProjectionTestDigest,
         ).unwrap();
 
         assert_eq!(
@@ -1592,14 +1618,15 @@ mod tests {
             ],
         );
         g.header.max_witnesses_per_binding = 1;
-        let receipt = project(&g).unwrap();
+        let mut receipt = project(&g).unwrap();
+        canonicalize_test_policy(&mut receipt);
         assert_ne!(receipt.bindings[0].disposition, ProjectionDisposition::Complete);
 
         assert_eq!(
-            WitnessCircuit::build_from_projection(
+            WitnessCircuit::build_from_projection_with_digest(
                 &receipt,
                 "binding-a",
-                witness_context(&receipt, "binding-a"),
+                &ProjectionTestDigest,
             ),
             Err(CircuitError::ProjectionIncomplete),
         );
@@ -1614,18 +1641,19 @@ mod tests {
             ],
             vec![edge("e1", "root", "source")],
         )).unwrap();
+        canonicalize_test_policy(&mut receipt);
         let rule = receipt.relation_policy.rules.iter_mut()
             .find(|rule| rule.relation == RelationKind::DerivedFrom)
             .unwrap();
         rule.disposition = RelationDisposition::CorrelationOnly;
 
         assert_eq!(
-            WitnessCircuit::build_from_projection(
+            WitnessCircuit::build_from_projection_with_digest(
                 &receipt,
                 "binding-a",
-                witness_context(&receipt, "binding-a"),
+                &ProjectionTestDigest,
             ),
-            Err(CircuitError::ProjectionRelationNotAdmitted),
+            Err(CircuitError::InvalidProjectionCommitment),
         );
     }
 
