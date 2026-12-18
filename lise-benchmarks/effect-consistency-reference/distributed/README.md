@@ -28,6 +28,23 @@ The model uses three named replicas (r1-r3), a quorum threshold of two, monotoni
 
 H88 and H92 are deliberately unsafe negative controls, not passing safety cases.
 
+## Relationship to the independent concurrent-history checker in #6971
+
+Mycelix #6971 already owns a separate, independent checker for concurrent reservation histories. Its README states that it searches for legal sequentialization while respecting real-time precedence: a completed call cannot be reordered after a later invocation to manufacture a valid history. Its frozen 48-trace corpus includes one-winner, two-successful-reservation and changed-digest controls.
+
+This directory deliberately does **not** reimplement that checker. H80-H92 is a compact deterministic event-schedule reference for quorum, epoch, provider-activation and outbox transitions. P01-P13 is a deterministic mapping of provider documentation/sample semantics into expected dispositions. Neither establishes concurrent linearizability.
+
+Before claiming cross-host one-shot uniqueness, instantiate the relevant races as invocation/response histories in the #6971 corpus and run its independent oracle:
+- H80: same operation concurrently reserved from r1 and r2.
+- H82/H90: old-leader dispatch races with quorum-committed new generation and provider activation.
+- H85: new-generation issuance races with lost activation acknowledgement and read-only reconciliation.
+- H86: delayed outbox replay races with provider's existing idempotency result.
+- P02/P03/P04/P06: region failover, in-flight duplicate, transient retry and provider-store outage races.
+
+Use the #6971 checker for real-time precedence and legal sequentialization; use this panel for provider-contract dispositions and the declared quorum/epoch preconditions. Keep the two evidence sets separate until an explicit refinement/mapping is reviewed. A sequential schedule passing this reference must never be reported as an implementation linearizability pass.
+
+Source: [Mycelix PR #6971 — independent distributed effect history corpus](https://github.com/Luminous-Dynamics/mycelix/pull/6971).
+
 ## Run locally
 
     sha256sum -c SHA256SUMS
