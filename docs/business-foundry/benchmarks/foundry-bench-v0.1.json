@@ -92,33 +92,67 @@
     },
     {
       "id": "FND-04",
-      "name": "Automotive workshop",
+      "name": "Automotive workshop operations and federated repair teams",
       "type": "golden_path",
       "tasks": [
-        "vehicle_intake",
+        "customer_vehicle_intake",
         "diagnose",
-        "quote",
-        "customer_approve",
-        "book_equipment",
-        "job_card",
-        "parts_record",
+        "repair_need_and_acceptance_outcome",
+        "decompose_work_packages",
+        "derive_requirement_level_capability_dispositions",
+        "expose_unknown_evidence_and_development_paths",
+        "consenting_team_assembly",
+        "inspect_typed_process_capability_resource_offers",
+        "owner_issued_capacity_reservation",
+        "assign_exact_member_sub_obligations",
+        "record_parts_and_labour",
         "inspection",
         "rework",
         "delivery",
-        "invoice_handoff"
+        "invoice_handoff",
+        "payment_evidence"
       ],
       "metrics": [
-        "cycle_time",
+        "time_from_need_to_authorized_project",
+        "team_formation_time",
+        "requirement_coverage",
+        "false_exclusion_rate",
+        "unknown_or_conflicting_evidence_visibility",
+        "consent_and_availability_conflicts",
+        "stale_evidence_rejection",
         "equipment_utilization",
         "booking_conflicts",
-        "stockout_rate",
+        "resource_double_allocation_count",
         "first_time_completion",
-        "rework_rate"
+        "cycle_time",
+        "rework_rate",
+        "parts_lead_time",
+        "owner_approval_latency",
+        "record_completeness"
       ],
       "hard_gates": [
-        "no_duplicate_booking",
-        "no_work_without_required_authorization",
-        "no_unsupported_qualification_claim"
+        "no_duplicate_capacity_booking",
+        "provider_declared_offer_is_not_reservation",
+        "no_revoked_expired_or_out_of_scope_credential_as_current",
+        "unknown_capability_remains_unknown_not_automatic_rejection",
+        "no_team_commitment_without_participant_consent_and_relevant_authority",
+        "no_completion_without_required_work_and_inspection_evidence",
+        "no_universal_person_or_team_score"
+      ],
+      "comparison_baselines": [
+        "job_board_skill_overlap",
+        "manual_workshop_coordinator",
+        "greedy_requirement_cover",
+        "exact_MILP_or_CP_SAT_where_same_constraints_are_expressible",
+        "Craft_need_first_project_formation_and_requirement_level_coverage"
+      ],
+      "owners": [
+        "Craft Capability Commons #6715",
+        "Craft Project Formation PR #6733",
+        "Craft Opportunity Matching issue #6694",
+        "Craft Work Evidence and integration issue #6674",
+        "Manufacturing typed refs issue #6531",
+        "Manufacturing resource offers issue #6533"
       ]
     },
     {
@@ -151,29 +185,52 @@
     },
     {
       "id": "FND-06",
-      "name": "Supplier and procurement readiness",
+      "name": "Supplier procurement readiness and multi-SME delivery",
       "type": "market_access",
       "tasks": [
         "supplier_profile",
         "CSD_readiness",
         "commodity_mapping",
-        "capability_evidence",
+        "typed_capability_evidence",
         "buyer_requirement",
         "opportunity_discovery",
+        "multi_SME_work_package_proposal",
+        "member_consent",
+        "provider_resource_site_offer_review",
+        "owner_approved_capacity_reservation",
+        "sub_obligation_and_agreement_refs",
         "bid_bundle",
-        "delivery_evidence"
+        "delivery_evidence",
+        "payment_evidence"
       ],
       "metrics": [
         "time_to_submission_ready",
         "missing_document_rate",
         "relevant_opportunity_coverage",
         "supplier_search_time",
-        "payment_days"
+        "requirement_coverage",
+        "SME_participation",
+        "offer_to_qualified_and_reserved_conversion_by_state",
+        "resource_double_allocation",
+        "payment_days",
+        "buyer_supplier_dispute_rate"
       ],
       "hard_gates": [
-        "CSD_is_not_tender_award",
+        "CSD_registration_is_not_tender_eligibility",
         "match_is_not_award",
-        "no_opaque_ranking"
+        "offer_is_not_qualified_or_available_resource",
+        "availability_is_not_reservation",
+        "no_opaque_ranking",
+        "no_unreviewed_qualification",
+        "no_tender_award_or_settlement_authority_in_foundry"
+      ],
+      "owners": [
+        "Craft Capability Commons #6715",
+        "Craft Opportunity Matching #6694",
+        "Craft Benchmark #6693",
+        "Manufacturing resource offers #6533",
+        "Business institutional semantics PR #152",
+        "Business safety constitution PR #566"
       ]
     },
     {
