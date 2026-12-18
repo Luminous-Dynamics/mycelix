@@ -8,6 +8,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     paths:
       - 'mycelix-identity/apps/leptos/**'
+      - 'mycelix-identity/docs/ORGANIZATION-AUTHORITY-WORKBENCH.md'
       - 'mycelix-identity/crates/org-authority-core/**'
       - 'mycelix-identity/contracts/organization_authority_grants_v1.*'
       - 'mycelix-identity/scripts/validate_organization_authority_fixture.py'
@@ -19,6 +20,7 @@ on:
     branches: [main]
     paths:
       - 'mycelix-identity/apps/leptos/**'
+      - 'mycelix-identity/docs/ORGANIZATION-AUTHORITY-WORKBENCH.md'
       - 'mycelix-identity/crates/org-authority-core/**'
       - 'mycelix-identity/contracts/organization_authority_grants_v1.*'
       - 'mycelix-identity/scripts/validate_organization_authority_fixture.py'
