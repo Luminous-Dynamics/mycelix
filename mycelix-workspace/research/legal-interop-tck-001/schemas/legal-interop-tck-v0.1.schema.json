@@ -1,0 +1,557 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/mycelix/legal-interop-tck-v0.1.schema.json",
+  "title": "Legal Interoperability TCK v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile",
+    "fixture_notice",
+    "cases"
+  ],
+  "properties": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "claim_ceiling"
+      ],
+      "properties": {
+        "id": {
+          "const": "LEGAL-INTEROP-TCK-001"
+        },
+        "version": {
+          "const": "0.1"
+        },
+        "claim_ceiling": {
+          "const": "LEGAL_INTEROP_TCK_ONLY"
+        }
+      }
+    },
+    "fixture_notice": {
+      "const": "SYNTHETIC_NO_REAL_LEGAL_CONTENT_OR_PERMISSION_RECEIPTS"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "family",
+        "description",
+        "as_of",
+        "permission",
+        "translation",
+        "authority",
+        "expected",
+        "claim_ceiling"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "^LEGAL-TCK-[0-9]{3}$"
+        },
+        "family": {
+          "enum": [
+            "positive",
+            "negative",
+            "boundary",
+            "indeterminate"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 12
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "permission": {
+          "$ref": "#/$defs/permission"
+        },
+        "translation": {
+          "$ref": "#/$defs/translation"
+        },
+        "authority": {
+          "$ref": "#/$defs/authority"
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "permission",
+            "translation",
+            "authority"
+          ],
+          "properties": {
+            "permission": {
+              "enum": [
+                "PERMITTED_FOR_DECLARED_OPERATION",
+                "DENIED",
+                "INDETERMINATE",
+                "REVIEW_REQUIRED",
+                "REJECTED"
+              ]
+            },
+            "translation": {
+              "enum": [
+                "REPRESENTATION_ONLY",
+                "LOSS_DISCLOSED",
+                "CONFLICT_PRESERVED",
+                "INDETERMINATE",
+                "UNSUPPORTED",
+                "REVIEW_REQUIRED",
+                "REJECTED"
+              ]
+            },
+            "authority": {
+              "enum": [
+                "STATUS_REVIEWED",
+                "INDETERMINATE",
+                "REVIEW_REQUIRED",
+                "REJECTED"
+              ]
+            }
+          }
+        },
+        "claim_ceiling": {
+          "const": "LEGAL_INTEROP_TCK_ONLY"
+        }
+      }
+    },
+    "permission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "source_id",
+        "content_version",
+        "terms_version",
+        "terms_sha256",
+        "operation",
+        "purpose",
+        "deployment_class",
+        "territory",
+        "grant",
+        "terms_current"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "ALLOWED",
+            "DENIED",
+            "UNKNOWN"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 2
+        },
+        "content_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terms_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terms_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "operation": {
+          "enum": [
+            "manual_discovery",
+            "automated_retrieval",
+            "temporary_processing",
+            "caching",
+            "full_text_indexing",
+            "summarization",
+            "model_training",
+            "model_evaluation",
+            "excerpt_display",
+            "redistribution"
+          ]
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 2
+        },
+        "deployment_class": {
+          "type": "string",
+          "minLength": 2
+        },
+        "territory": {
+          "type": "string",
+          "minLength": 2
+        },
+        "grant": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_id",
+            "content_version",
+            "terms_version",
+            "terms_sha256",
+            "permitted_operations",
+            "permitted_purposes",
+            "permitted_deployment_classes",
+            "permitted_territories",
+            "valid_from",
+            "valid_until"
+          ],
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "minLength": 2
+            },
+            "content_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "terms_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "terms_sha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "permitted_operations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "permitted_purposes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "permitted_deployment_classes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "permitted_territories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "valid_from": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "valid_until": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "terms_current": {
+          "type": "boolean"
+        }
+      }
+    },
+    "translation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_profile",
+        "source_version",
+        "source_sha256",
+        "target_profile",
+        "target_version",
+        "mapping_version",
+        "mapping_sha256",
+        "source_fields",
+        "preserved_fields",
+        "normalized_fields",
+        "narrowed_fields",
+        "widened_fields",
+        "unmapped_fields",
+        "dropped_fields",
+        "synthesized_fields",
+        "loss_class",
+        "has_conflicts",
+        "preserves_conflicts",
+        "unknown_collapsed",
+        "qualifier_dropped",
+        "reservation_dropped",
+        "timezone_dropped",
+        "namespace_dropped",
+        "invented_mapping",
+        "asserted_legal_equivalence",
+        "asserted_authority_equivalence",
+        "mapping_implemented"
+      ],
+      "properties": {
+        "source_profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "target_profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mapping_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mapping_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "source_fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "preserved_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "normalized_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "narrowed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "widened_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "unmapped_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "dropped_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "synthesized_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "loss_class": {
+          "enum": [
+            "Lossless",
+            "RepresentationOnly",
+            "Narrowing",
+            "Widening",
+            "Partial",
+            "Ambiguous",
+            "ConflictPreserving",
+            "Unsupported"
+          ]
+        },
+        "has_conflicts": {
+          "type": "boolean"
+        },
+        "preserves_conflicts": {
+          "type": "boolean"
+        },
+        "unknown_collapsed": {
+          "type": "boolean"
+        },
+        "qualifier_dropped": {
+          "type": "boolean"
+        },
+        "reservation_dropped": {
+          "type": "boolean"
+        },
+        "timezone_dropped": {
+          "type": "boolean"
+        },
+        "namespace_dropped": {
+          "type": "boolean"
+        },
+        "invented_mapping": {
+          "type": "boolean"
+        },
+        "asserted_legal_equivalence": {
+          "type": "boolean"
+        },
+        "asserted_authority_equivalence": {
+          "type": "boolean"
+        },
+        "mapping_implemented": {
+          "type": "boolean"
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_authority",
+        "status_source_profile",
+        "instrument_id",
+        "status_instrument_id",
+        "instrument_class",
+        "jurisdiction",
+        "status_jurisdiction",
+        "instrument_status",
+        "local_enactment_status",
+        "verified_at",
+        "currentness_valid_until",
+        "reservations_required",
+        "reservations_recorded",
+        "territorial_extension_required",
+        "territorial_extension_recorded",
+        "matter_applicability",
+        "claimed_in_force",
+        "claimed_matter_applies"
+      ],
+      "properties": {
+        "source_authority": {
+          "enum": [
+            "OFFICIAL",
+            "SECONDARY",
+            "UNKNOWN"
+          ]
+        },
+        "status_source_profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instrument_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status_instrument_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instrument_class": {
+          "enum": [
+            "TreatyConvention",
+            "ModelLaw",
+            "DomesticEnactment",
+            "Standard",
+            "PrivateRulebook"
+          ]
+        },
+        "jurisdiction": {
+          "type": "string",
+          "minLength": 2
+        },
+        "status_jurisdiction": {
+          "type": "string",
+          "minLength": 2
+        },
+        "instrument_status": {
+          "enum": [
+            "IN_FORCE",
+            "SIGNED_NOT_IN_FORCE",
+            "NOT_ENACTED",
+            "EXPIRED",
+            "TERMINATED",
+            "UNKNOWN",
+            "CONFLICT"
+          ]
+        },
+        "local_enactment_status": {
+          "enum": [
+            "ENACTED",
+            "NOT_ENACTED",
+            "UNKNOWN",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "currentness_valid_until": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reservations_required": {
+          "type": "boolean"
+        },
+        "reservations_recorded": {
+          "type": "boolean"
+        },
+        "territorial_extension_required": {
+          "type": "boolean"
+        },
+        "territorial_extension_recorded": {
+          "type": "boolean"
+        },
+        "matter_applicability": {
+          "enum": [
+            "NOT_ASSESSED",
+            "INDETERMINATE",
+            "APPLIES",
+            "DOES_NOT_APPLY"
+          ]
+        },
+        "claimed_in_force": {
+          "type": "boolean"
+        },
+        "claimed_matter_applies": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
