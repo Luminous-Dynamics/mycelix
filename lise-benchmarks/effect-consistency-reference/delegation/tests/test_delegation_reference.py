@@ -86,6 +86,16 @@ class DelegationConformanceTests(unittest.TestCase):
         self.assertIn("E_EXPIRY_NOT_MONOTONIC", result["violations"])
         self.assertIn("E_DELEGATION_DEPTH_LIMIT_AMPLIFICATION", result["violations"])
 
+    def test_each_delegation_hop_cannot_widen_its_parent_depth_ceiling(self) -> None:
+        history = copy.deepcopy(next(x for x in CORPUS["histories"] if x["id"].startswith("H078")))
+        history["input"]["tokens"] = [
+            {"del_depth": 0, "del_max_depth": 4, "exp": 900},
+            {"del_depth": 1, "del_max_depth": 2, "exp": 850},
+            {"del_depth": 2, "del_max_depth": 3, "exp": 800},
+        ]
+        result = evaluate_history(history)
+        self.assertIn("E_DELEGATION_DEPTH_LIMIT_AMPLIFICATION", result["violations"])
+
     def test_shared_ancestor_budget_check_and_debit_is_order_independent(self) -> None:
         history = copy.deepcopy(next(x for x in CORPUS["histories"] if x["id"].startswith("H079")))
         result = evaluate_history(history)
