@@ -9,7 +9,7 @@
 use std::collections::BTreeSet;
 
 use evidence_recovery_reference::{
-    PLAN_DISPOSITION, RecoveryResult,
+    DecisionBinding, RecoveryInput, RecoveryResult, PLAN_DISPOSITION, solve,
 };
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -18,6 +18,10 @@ pub struct DecisionRequirement {
     pub probe_id: String,
     pub obligation_plan_digest: String,
     pub claim_set_digest: String,
+    pub binding: DecisionBinding,
+    pub failure_scenario_id: String,
+    pub failure_graph_digest: String,
+    pub failed_domains: BTreeSet<String>,
     pub required_obligation_atoms: BTreeSet<String>,
     pub required_independence_atoms: BTreeSet<String>,
 }
@@ -77,11 +81,11 @@ pub struct AdapterResult {
     pub plan_disposition: &'static str,
 }
 
-/// Project a decision assessment and canonical recovery result into an ITOPS
-/// disposition without promoting planned acquisitions to qualified evidence.
+/// Project a decision assessment and exact recovery input into an ITOPS
+/// disposition. Evidence-required decisions are solved against the exact input.
 pub fn project_decision(
     assessment: &DecisionAssessment,
-    recovery: &RecoveryResult,
+    recovery_input: &RecoveryInput,
 ) -> AdapterResult {
     let disposition = match assessment {
         DecisionAssessment::Sufficient {
@@ -113,7 +117,7 @@ pub fn project_decision(
             }
         }
         DecisionAssessment::RequiresEvidence(requirement) => {
-            project_recovery(requirement, recovery)
+            project_recovery(requirement, recovery_input)
         }
     };
 
@@ -127,7 +131,7 @@ pub fn project_decision(
 
 fn project_recovery(
     requirement: &DecisionRequirement,
-    recovery: &RecoveryResult,
+    input: &RecoveryInput,
 ) -> AdapterDisposition {
     if requirement.decision_id.trim().is_empty()
         || requirement.probe_id.trim().is_empty()
@@ -143,11 +147,30 @@ fn project_recovery(
         );
     }
 
-    match recovery {
+    // Bind the solver input to the full decision basis before solving. The
+    // summary report intentionally does not repeat every binding dimension.
+    if input.decision_id != requirement.decision_id
+        || input.obligation_plan_digest != requirement.obligation_plan_digest
+        || input.claim_set_digest != requirement.claim_set_digest
+        || input.binding != requirement.binding
+        || input.failure_scenario_id != requirement.failure_scenario_id
+        || input.failure_graph_digest != requirement.failure_graph_digest
+        || input.failed_domains != requirement.failed_domains
+    {
+        return AdapterDisposition::InvalidDependency(
+            "recovery input is bound to a different decision basis or failed-domain set"
+                .to_owned(),
+        );
+    }
+
+    let recovery = solve(input);
+    match &recovery {
         RecoveryResult::Optimal(report) => {
             if report.decision_id != requirement.decision_id
                 || report.obligation_plan_digest != requirement.obligation_plan_digest
                 || report.claim_set_digest != requirement.claim_set_digest
+                || report.failure_scenario_id != requirement.failure_scenario_id
+                || report.failure_graph_digest != requirement.failure_graph_digest
             {
                 return AdapterDisposition::InvalidDependency(
                     "recovery report is bound to a different decision, obligation plan, or claim set"
@@ -345,27 +368,27 @@ mod tests {
         }
     }
 
-    fn requirement() -> DecisionRequirement {
+    fn requirement(input: &RecoveryInput) -> DecisionRequirement {
         DecisionRequirement {
-            decision_id: "retry-collapse-001".to_owned(),
+            decision_id: input.decision_id.clone(),
             probe_id: "request-attempt-history".to_owned(),
-            obligation_plan_digest: OBLIGATION_DIGEST.to_owned(),
-            claim_set_digest: CLAIM_DIGEST.to_owned(),
+            obligation_plan_digest: input.obligation_plan_digest.clone(),
+            claim_set_digest: input.claim_set_digest.clone(),
+            binding: input.binding.clone(),
+            failure_scenario_id: input.failure_scenario_id.clone(),
+            failure_graph_digest: input.failure_graph_digest.clone(),
+            failed_domains: input.failed_domains.clone(),
             required_obligation_atoms: BTreeSet::from(["request-history".to_owned()]),
             required_independence_atoms: BTreeSet::from(["request-history".to_owned()]),
         }
-    }
-
-    fn solved(input: &RecoveryInput) -> RecoveryResult {
-        solve(input)
     }
 
     #[test]
     fn recovery_plan_is_never_promoted_to_qualified_evidence_or_action_authority() {
         let input = input();
         let result = project_decision(
-            &DecisionAssessment::RequiresEvidence(requirement()),
-            &solved(&input),
+            &DecisionAssessment::RequiresEvidence(requirement(&input)),
+            &input,
         );
         assert!(matches!(
             result.disposition,
@@ -380,8 +403,8 @@ mod tests {
     fn exact_independent_plan_is_projected_with_both_witnessed_candidates() {
         let input = input();
         let result = project_decision(
-            &DecisionAssessment::RequiresEvidence(requirement()),
-            &solved(&input),
+            &DecisionAssessment::RequiresEvidence(requirement(&input)),
+            &input,
         );
         let AdapterDisposition::PlanOnlyAwaitingAcquisition { candidate_plans, .. } =
             result.disposition
@@ -399,15 +422,7 @@ mod tests {
                 decision_id: "retry-collapse-001".to_owned(),
                 terminal_action_id: "retain-safe-retry-limit".to_owned(),
             },
-            &RecoveryResult::NoAdmissibleRecoveryPlan {
-                decision_id: input.decision_id.clone(),
-                required_obligation_atoms: vec!["request-history".to_owned()],
-                screened_candidates: vec![],
-                reasons: vec!["primary channel lost".to_owned()],
-                explored_states: 0,
-                optimality_proven: true,
-                plan_disposition: PLAN_DISPOSITION,
-            },
+            &input,
         );
         assert!(matches!(
             result.disposition,
@@ -422,12 +437,17 @@ mod tests {
         let mut input = input();
         input.candidates[1].failure_domains =
             BTreeSet::from(["domain-a".to_owned()]);
-        let recovery = solved(&input);
-        assert!(matches!(recovery, RecoveryResult::NoAdmissibleRecoveryPlan { .. }));
         let result = project_decision(
-            &DecisionAssessment::RequiresEvidence(requirement()),
-            &recovery,
+            &DecisionAssessment::RequiresEvidence(requirement(&input)),
+            &input,
         );
+        assert!(matches!(
+            result.disposition,
+            AdapterDisposition::EscalateWithoutMutation {
+                recovery_status: Some(RecoveryStatus::NoAdmissibleRecoveryPlan),
+                ..
+            }
+        ));
         assert!(matches!(
             result.disposition,
             AdapterDisposition::EscalateWithoutMutation {
@@ -442,11 +462,9 @@ mod tests {
     fn search_limit_is_unknown_not_a_partial_optimal_plan() {
         let mut input = input();
         input.max_search_states = 1;
-        let recovery = solved(&input);
-        assert!(matches!(recovery, RecoveryResult::SearchLimitReached { .. }));
         let result = project_decision(
-            &DecisionAssessment::RequiresEvidence(requirement()),
-            &recovery,
+            &DecisionAssessment::RequiresEvidence(requirement(&input)),
+            &input,
         );
         assert!(matches!(
             result.disposition,
@@ -458,13 +476,28 @@ mod tests {
     }
 
     #[test]
-    fn mismatched_decision_basis_is_rejected() {
+    fn mismatched_full_decision_basis_is_rejected() {
         let input = input();
-        let mut req = requirement();
-        req.obligation_plan_digest = "f".repeat(64);
+        let mut req = requirement(&input);
+        req.binding.scope_digest = "f".repeat(64);
         let result = project_decision(
             &DecisionAssessment::RequiresEvidence(req),
-            &solved(&input),
+            &input,
+        );
+        assert!(matches!(
+            result.disposition,
+            AdapterDisposition::InvalidDependency(_)
+        ));
+    }
+
+    #[test]
+    fn mismatched_failed_domain_set_is_rejected() {
+        let input = input();
+        let mut req = requirement(&input);
+        req.failed_domains = BTreeSet::from(["different-domain".to_owned()]);
+        let result = project_decision(
+            &DecisionAssessment::RequiresEvidence(req),
+            &input,
         );
         assert!(matches!(
             result.disposition,
@@ -475,12 +508,14 @@ mod tests {
     #[test]
     fn missing_obligation_witness_is_rejected_not_silently_accepted() {
         let input = input();
-        let mut req = requirement();
-        req.required_obligation_atoms =
-            BTreeSet::from(["request-history".to_owned(), "service-postcondition".to_owned()]);
+        let mut req = requirement(&input);
+        req.required_obligation_atoms = BTreeSet::from([
+            "request-history".to_owned(),
+            "service-postcondition".to_owned(),
+        ]);
         let result = project_decision(
             &DecisionAssessment::RequiresEvidence(req),
-            &solved(&input),
+            &input,
         );
         assert!(matches!(
             result.disposition,
@@ -496,7 +531,7 @@ mod tests {
                 decision_id: input.decision_id.clone(),
                 reason: "terminal action remains ambiguous".to_owned(),
             },
-            &solved(&input),
+            &input,
         );
         assert!(matches!(
             result.disposition,
