@@ -1,7 +1,7 @@
 {
   "schema": "LISE-AGENT-DELEGATION-ORACLE-1",
-  "histories_sha256": "c7ea937d1380233b3e06922a1df298ebdf941aef154099926d7f23baed1f17d2",
-  "count": 18,
+  "histories_sha256": "d0acb5346be68efe1f4fc7fe976744710484fe6794e6397827f9aad7b2e699aa",
+  "count": 20,
   "results": [
     {
       "history_id": "H060-parent-link-forgery",
@@ -148,6 +148,24 @@
         "E_TOKEN_STATUS_UNKNOWN"
       ],
       "effect_count": 0
+    },
+    {
+      "history_id": "H078-depth-expiry-claim-amplification",
+      "disposition": "DENY",
+      "violations": [
+        "E_DELEGATION_DEPTH_INVALID",
+        "E_DELEGATION_DEPTH_LIMIT_AMPLIFICATION",
+        "E_EXPIRY_NOT_MONOTONIC"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H079-atomic-shared-ancestor-budget-contention",
+      "disposition": "DENY",
+      "violations": [
+        "E_ANCESTOR_BUDGET_EXCEEDED"
+      ],
+      "effect_count": 1
     }
   ]
 }
