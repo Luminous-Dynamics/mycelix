@@ -408,3 +408,65 @@ pub fn DependencyAssessmentPage() -> impl IntoView {
         </div>
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn static_measurement_ignores_out_of_scope_availability_gateway() {
+        let inputs = load_inputs().expect("synthetic workbench fixtures must deserialize");
+        let result = assess_typed_dependencies(&inputs.base, &inputs.graph, &inputs.static_policy)
+            .expect("static measurement graph/policy should validate");
+
+        assert_eq!(result.decision, TypedDependencyDecision::Sufficient);
+        assert_eq!(result.independent_origin_count_lower_bound, 2);
+        assert_eq!(result.possible_independent_origin_count_upper_bound, Some(2));
+        assert!(result.conflict_pairs.is_empty());
+        assert!(result.independent_set.exact);
+    }
+
+    #[test]
+    fn availability_policy_exposes_shared_gateway_conflict() {
+        let inputs = load_inputs().expect("synthetic workbench fixtures must deserialize");
+        let result = assess_typed_dependencies(&inputs.base, &inputs.graph, &inputs.availability_policy)
+            .expect("availability graph/policy should validate");
+
+        assert_eq!(result.decision, TypedDependencyDecision::Insufficient);
+        assert_eq!(result.independent_origin_count_lower_bound, 1);
+        assert_eq!(result.possible_independent_origin_count_upper_bound, Some(1));
+        assert_eq!(result.conflict_pairs.len(), 1);
+        assert!(result.independent_set.exact);
+    }
+
+    #[test]
+    fn only_claim_relevant_failure_modes_create_conflicts() {
+        let inputs = load_inputs().expect("synthetic workbench fixtures must deserialize");
+        let static_result = assess_typed_dependencies(&inputs.base, &inputs.graph, &inputs.static_policy).unwrap();
+        let availability_result = assess_typed_dependencies(&inputs.base, &inputs.graph, &inputs.availability_policy).unwrap();
+
+        assert!(static_result.conflict_pairs.is_empty());
+        assert_eq!(availability_result.conflict_pairs.len(), 1);
+        let pair = &availability_result.conflict_pairs[0];
+        assert!(pair.shared_failure_modes.iter().any(|mode| format!("{mode:?}") == "Availability"));
+        assert!(pair.shared_dependency_node_ids.contains("shared-gateway"));
+        assert!(!pair.shared_dependency_node_ids.contains("shared-protocol"));
+    }
+
+    #[test]
+    fn context_only_replication_edges_remain_context_not_dependencies() {
+        let inputs = load_inputs().expect("synthetic workbench fixtures must deserialize");
+        let result = assess_typed_dependencies(&inputs.base, &inputs.graph, &inputs.availability_policy).unwrap();
+
+        assert!(result.shared_dependencies.iter().all(|dependency| dependency.dependency_node_id != "shared-protocol"));
+    }
+
+    #[test]
+    fn base_profile_and_graph_are_bound_to_same_claim_and_verifier() {
+        let inputs = load_inputs().expect("synthetic workbench fixtures must deserialize");
+        assert_eq!(inputs.base.claim_digest, inputs.graph.claim_digest);
+        assert_eq!(inputs.base.verifier_profile_ref.as_deref(), Some(inputs.graph.verifier_profile_ref.as_str()));
+        assert_eq!(inputs.base.minimum_supporting_origins as usize, inputs.static_policy.minimum_independent_origins);
+    }
+}
