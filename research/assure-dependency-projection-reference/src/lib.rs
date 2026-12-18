@@ -1654,6 +1654,27 @@ mod tests {
     }
 
     #[test]
+    fn circuit_adapter_rejects_owner_policy_digest_header_mismatch() {
+        let mut receipt = project(&graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![edge("e1", "root", "source")],
+        )).unwrap();
+        receipt.header.relation_policy_sha256 = d('f');
+
+        assert_eq!(
+            WitnessCircuit::build_from_projection_with_digest(
+                &receipt,
+                "binding-a",
+                &ProjectionTestDigest,
+            ),
+            Err(CircuitError::InvalidProjectionCommitment),
+        );
+    }
+
+    #[test]
     fn circuit_adapter_rejects_snapshot_and_role_scope_mismatches() {
         let receipt = project(&graph(
             vec![
