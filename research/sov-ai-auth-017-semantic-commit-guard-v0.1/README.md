@@ -48,7 +48,7 @@ The current reference suite contains 11 tests and a language-neutral frozen JSON
 - actor-key, consent and resource-status denial;
 - an invocation/idempotency substitution control.
 
-Local execution in the authoring environment after the corpus integration: **11 tests passed, 0 failed**. This is a test of the reference model, not evidence of GitHub CI, Rust tests, formal proof, distributed atomicity or a live participant effect.
+Local execution in the authoring environment after the corpus integration: **11 tests passed, 0 failed**. The 12-case JSON fixture also validated against its Draft 2020-12 schema locally with `jsonschema 4.26.0`. The dedicated workflow pins `jsonschema==4.23.0` and validates the frozen corpus before running the reference tests. This is not evidence of a completed GitHub Actions run, Rust tests, formal proof, distributed atomicity or a live participant effect.
 
 ## SOTA comparison and design implications
 
