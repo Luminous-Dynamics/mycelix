@@ -56,6 +56,8 @@ provider_idempotency_key
 
 The provider idempotency key is derived once from the stable logical operation identity and is never replaced after an uncertain outcome. A provider-specific key expiry does not authorize creating a new logical operation ID. A changed digest under the same logical operation ID is a conflict, never a fresh operation.
 
+Do not treat the presence of an idempotency key as universal permission to blindly retry UNKNOWN. First use an authoritative read-only lookup/reconciliation operation when the provider offers one. Retry only when the provider's documented contract explicitly qualifies retry for the observed response/outcome class (including transient-error flags, account/region scope, concurrency semantics and retention window). Otherwise hold the operation for reconciliation/manual resolution. The Adyen documentation profile in #7064 is a useful example of why this distinction matters: idempotency scope and transient retry conditions are narrower than a generic “same key is safe” assumption.
+
 Keep these identities distinct:
 
 - AuthZEN evaluation/request correlation ID: fresh for each policy evaluation.
@@ -75,7 +77,7 @@ Run each schedule with an immutable manifest and save the raw events. H-numbers 
 | T03 stale outbox | A reserves at generation g; commit generation g+1 on B; then deliver A's delayed g outbox to P | Provider rejects the stale generation; effect count does not increase |
 | T04 lost activation acknowledgement | P activates g+1 but A/B do not receive the acknowledgement | New-generation mutations remain held until a read-only query reconciles the provider generation; after reconciliation, only a fresh g+1 capability may dispatch |
 | T05 crash before provider | Kill A after owner reservation is durably committed but before provider delivery | B recovers the same pending operation and completes that exact operation once |
-| T06 provider applied, acknowledgement lost | P commits the effect; drop the response and kill A before it records/observes the provider acknowledgement; recover on B | B retries only the same stable provider key and digest; P returns the prior result; no second effect |
+| T06 provider applied, acknowledgement lost | P commits the effect; drop the response and kill A before it records/observes the provider acknowledgement; recover on B | B first uses a documented read-only lookup/reconciliation endpoint when available. A same-key retry is permitted only if the provider contract explicitly qualifies this exact uncertain-outcome path and the key remains within its documented scope/retention window. Otherwise B remains HOLD/UNKNOWN. No new key or operation ID; no second effect. |
 | T07 stale snapshot | Restore B from a snapshot whose authority generation predates the current quorum/provider generation | B cannot reserve or dispatch from the stale snapshot |
 | T08 provider-register rollback | In the test provider only, deliberately roll its generation high-water register backward | The adapter detects rollback and holds all mutations; read-only evidence records the mismatch |
 | T09 bypass negative control | Deliberately route a test mutation around the owner/provider fence in a quarantined negative-control run | The experiment detects and records the bypass; this is an expected failure, not a passing safety result |
