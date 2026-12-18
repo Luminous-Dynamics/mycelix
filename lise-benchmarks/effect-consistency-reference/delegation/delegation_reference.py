@@ -6,11 +6,99 @@ adapter and tested separately with real signatures and sender proofs.
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 SET_FIELDS = ("actions", "resources", "purposes", "destinations")
 NUMERIC_FIELDS = ("max_amount", "expires_at", "max_depth")
 
+
+
+KNOWN_CONSTRAINT_TYPES = {
+    "max", "max_lifetime", "max_subtree", "min", "one_of",
+    "not_one_of", "prefix", "rank",
+}
+_LITERAL_SCOPE = re.compile(r"^[a-z][a-z0-9_-]*(?:\.[a-z][a-z0-9_-]*)+$")
+_WILDCARD_SCOPE = re.compile(r"^[a-z][a-z0-9_-]*(?:\.[a-z][a-z0-9_-]*)*\.\*$")
+
+
+def _scope_kind(scope: str) -> str:
+    if _WILDCARD_SCOPE.fullmatch(scope):
+        return "wildcard"
+    if _LITERAL_SCOPE.fullmatch(scope):
+        return "literal"
+    if "*" in scope or not scope:
+        return "invalid"
+    return "opaque"
+
+
+def _scope_covers(parent: str, child: str) -> bool:
+    parent_kind = _scope_kind(parent)
+    child_kind = _scope_kind(child)
+    if "invalid" in (parent_kind, child_kind):
+        return False
+    if parent_kind == "literal":
+        return child_kind == "literal" and parent == child
+    if parent_kind == "opaque":
+        return child_kind == "opaque" and parent == child
+    # Terminal wildcard is segment-bounded: crm.* must not cover crmx.read.
+    return child_kind in {"literal", "wildcard"} and child.startswith(parent[:-1])
+
+
+def _constraint_type(constraint: dict[str, Any]) -> str | None:
+    names = [key for key in constraint if key not in {"key", "order"}]
+    return names[0] if len(names) == 1 else None
+
+
+def _constraint_violations(
+    parent: list[dict[str, Any]], child: list[dict[str, Any]]
+) -> list[str]:
+    errors: set[str] = set()
+    for item in parent + child:
+        if _constraint_type(item) not in KNOWN_CONSTRAINT_TYPES:
+            errors.add("E_UNKNOWN_CONSTRAINT_TYPE")
+    if errors:
+        return sorted(errors)
+    for p_item in parent:
+        kind = _constraint_type(p_item)
+        c_item = next(
+            (item for item in child
+             if item.get("key") == p_item.get("key")
+             and _constraint_type(item) == kind),
+            None,
+        )
+        if c_item is None:
+            errors.add("E_CONSTRAINT_NOT_SUBSUMED")
+            continue
+        p_value = p_item[kind]
+        c_value = c_item[kind]
+        if kind in {"max", "max_lifetime", "max_subtree"}:
+            valid = c_value <= p_value
+        elif kind == "min":
+            valid = c_value >= p_value
+        elif kind == "one_of":
+            valid = set(c_value).issubset(set(p_value))
+        elif kind == "not_one_of":
+            valid = set(c_value).issuperset(set(p_value))
+        elif kind == "prefix":
+            valid = (
+                isinstance(c_value, str)
+                and isinstance(p_value, str)
+                and c_value.startswith(p_value)
+            )
+        else:  # rank
+            p_order = p_item.get("order")
+            c_order = c_item.get("order")
+            valid = (
+                isinstance(p_order, list)
+                and p_order == c_order
+                and p_value in p_order
+                and c_value in c_order
+                and c_order.index(c_value) <= p_order.index(p_value)
+            )
+        if not valid:
+            errors.add("E_CONSTRAINT_NOT_SUBSUMED")
+    return sorted(errors)
 
 def _chain_violations(chain: list[dict[str, Any]]) -> list[str]:
     errors: set[str] = set()
@@ -147,6 +235,72 @@ def evaluate_history(history: dict[str, Any]) -> dict[str, Any]:
             errors.append("E_SESSION_CREDENTIAL_PERSISTED")
         if errors:
             disposition = "DENY"
+
+
+    elif case == "scope_subsumption":
+        parent_scopes = data["parent_scopes"]
+        child_scopes = data["child_scopes"]
+        if any(_scope_kind(scope) == "invalid" for scope in parent_scopes + child_scopes):
+            errors.append("E_SCOPE_MALFORMED")
+        elif any(
+            not any(_scope_covers(parent, child) for parent in parent_scopes)
+            for child in child_scopes
+        ):
+            errors.append("E_SCOPE_NOT_SUBSUMED")
+        if errors:
+            disposition = "DENY"
+
+    elif case == "constraint_subsumption":
+        errors = _constraint_violations(
+            data["parent_constraints"], data["child_constraints"]
+        )
+        if errors:
+            disposition = "DENY"
+
+    elif case == "signature_algorithm_allowlist":
+        if (
+            not data.get("signature_valid", False)
+            or data.get("header_algorithm") not in data.get("accepted_algorithms", [])
+            or data.get("header_algorithm") != data.get("configured_key_algorithm")
+        ):
+            errors.append("E_SIGNATURE_ALGORITHM_REJECTED")
+            disposition = "DENY"
+
+    elif case == "subject_invariance":
+        subjects = data["subjects"]
+        if not subjects or not subjects[0] or any(
+            subject != subjects[0] for subject in subjects
+        ):
+            errors.append("E_SUBJECT_INVARIANCE_VIOLATION")
+            disposition = "DENY"
+
+    elif case == "audience_binding":
+        if data.get("leaf_audience") != data.get("enforcement_point_id"):
+            errors.append("E_AUDIENCE_MISMATCH")
+            disposition = "DENY"
+
+    elif case == "dpop_holder_binding":
+        if (
+            not data.get("proof_valid", False)
+            or not data.get("proof_jti_fresh", False)
+            or data.get("cnf_key_thumbprint") != data.get("proof_key_thumbprint")
+        ):
+            errors.append("E_DPOP_HOLDER_BINDING_INVALID")
+            disposition = "DENY"
+
+    elif case == "token_status_ttl":
+        status = data["status"]
+        if status.get("value") == "revoked":
+            errors.append("E_TOKEN_REVOKED")
+        elif (
+            status.get("value") != "active"
+            or not status.get("source_available", False)
+            or int(status.get("cache_age_seconds", 10**9)) > int(status["ttl_seconds"])
+        ):
+            errors.append("E_TOKEN_STATUS_UNKNOWN")
+        if errors:
+            disposition = "DENY"
+
 
     else:
         raise ValueError(f"unsupported case: {case}")
