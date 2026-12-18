@@ -1549,6 +1549,7 @@ mod tests {
             graph_snapshot_sha256: receipt.header.graph_snapshot_sha256.clone(),
             relation_policy_sha256: receipt.relation_policy.sha256.clone(),
             relation_policy_record_sha256: d('3'),
+            projection_records_sha256: d('4'),
             as_of_valid_time_unix: receipt.header.as_of_valid_time_unix,
             snapshot_transaction_time_unix: receipt.header.snapshot_transaction_time_unix,
         }
