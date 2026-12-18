@@ -128,7 +128,7 @@ This table prevents an open draft from being mistaken for a merged or end-to-end
 | Craft employer WIL offer PR #7033 | Open, draft | Pure-Rust reference core is proposed; no Rust build/CI or Holochain production integration claimed in PR body. |
 | Identity organization authority PR #7045 | Open, draft | Organization-scoped authority reference core is proposed; no production cryptographic/Holochain authority integration claimed in PR body. |
 | Business Foundry PR #7065 | Open, draft | Synthetic SME work-package composition; offers remain non-authoritative until source owners confirm them. |
-| CCA PR #7078 | Open, draft, 35 commits at the current snapshot | Documentation/index only; not merged and not a software capability. |
+| CCA PR #7078 | Open, draft | Documentation/index only; not merged and not a software capability. |
 
 **Integration implication:** CityMaker's component oracles and the WIL owner chain must be composed from exact, version-pinned artifacts and evaluated together. An open PR, locally reviewed fixture, or separate synthetic pass is not an integration receipt. Any future end-to-end claim must identify exact owner commits, contract/schema versions, payload digests, workflow results and the independent scenario evaluator.
 
