@@ -340,6 +340,22 @@
         "api_supply_register": "2026-12-01-9ca725b0 (stale browser-cached observation)"
       },
       "reason": "Public API response bytes and SHA-256 were not acquired in this execution; bulk downloads remain Not built here yet. Each view must be pinned separately and compatibility established before joining."
+    },
+    {
+      "id": "episode_owner_reference_contract",
+      "owner": "LISE/IPB-S16 schema",
+      "consumed_artifact": "Optional composition_refs object with owner-native present/non-present reference vocabulary",
+      "required_state": "SCHEMA_CONFORMANT",
+      "current_state": "SCHEMA_ADDED_LOCAL_CONTROLS_PASS_REPOSITORY_TESTS_PENDING",
+      "result": {
+        "schema": "docs/research/schemas/IPB_S16_EPISODE_V0_1.schema.json",
+        "episode_cases_checked": 24,
+        "schema_errors": 0,
+        "supplementary_controls_passed": 4,
+        "repository_test_methods_added": 3,
+        "repository_test_methods_executed": false
+      },
+      "reason": "A present reference requires owner, artifact URI, exact revision, sha256 content digest, evidence class, disposition and claim ceiling. Missing/NOT_RUN/unsupported/indeterminate/not-applicable states require owner and reason. Digests are not truth or authority."
     }
   ],
   "non_promotion_rules": [
