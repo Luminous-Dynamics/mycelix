@@ -66,5 +66,7 @@ The first two nodes share the same underlying operator reporting stream and do n
 
 The record's `no_report` gaps, 36-hour carry-forward, C41 four-day bridge, seven-step status taxonomy, scheduled closure class and censored lower-bound duration must remain distinct. It does not reveal household taps, street-level supply, pressure, flow, tanker delivery or physical restoration.
 
+The current endpoint observations also carry different `release` fields by `source_view`: `api.releases` returned `2026-12-17-41991fa1`, `api.suburb_history` returned `2026-12-17-020b32c3`, and `api.suburb_supply` returned `2026-12-03-fdd6413a`. The semantics of cross-view release compatibility are not fully described by the exposed OpenAPI response schemas. Every consumed response must bind its own `release` and `source_view`; a joined history/mapping/register view remains `INDETERMINATE` until the release relationship, identity mapping and temporal compatibility are verified. The `/api/v1/supplies` observation `2026-12-01-9ca725b0` came from a stale browser-cached sample and is not treated as a current snapshot.
+
 The M1b study gate remains #6143. A Watersearch history alone does not satisfy independent outcome baseline, authority permission, an incumbent configured workflow comparator, privacy/withdrawal controls or sealed adjudication. No real-data pilot or field-effect claim is promoted by this crosswalk.
 
