@@ -87,6 +87,12 @@ This is not a test or Clippy result. It is a source-format gate failure that pre
 
 The legacy `EquilibriumFinder`, `IncentiveAnalyzer` and `validate_mechanism` APIs in `game_theory.rs` remain unchanged by #6814. They must not be consumed as proofs or certificates. In particular, legacy missing-profile-to-zero behavior and heuristic mechanism booleans remain outside S16's admissible evidence set.
 
+### 4.2A Independent canonical-fixture reference check
+
+On 18 December 2026, the four canonical two-player fixture payoff tables in PR #6814 were independently checked with Nashpy 0.0.43 `support_enumeration`. The four published expected pure-equilibrium sets matched: Prisoner's Dilemma, Matching Pennies (no pure equilibrium), Stag Hunt (two pure equilibria) and asymmetric legal action sets (one pure equilibrium).
+
+The receipt is recorded in PR #6814 at `research/agentic-game-qual-001/comparator-results/nashpy-canonical-fixtures-v0.1.json`. This is an independent reference check of the fixture labels, **not an execution of Mycelix's Rust solver**. Gambit/OpenSpiel comparisons remain NOT_RUN. The exact-source CI failure above still blocks implementation qualification.
+
 ### 4.3 Mechanism properties remain independently unqualified
 
 Issue #6820 specifies but does not yet implement the first property-specific certificates:
