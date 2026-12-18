@@ -1,0 +1,45 @@
+name: SOV-AI-AUTH-017 Semantic Commit Guard
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research/sov-ai-auth-017-semantic-commit-guard-v0.1/**'
+      - '.github/workflows/sov-ai-auth-017-semantic-commit-guard.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/sov-ai-auth-017-semantic-commit-guard-v0.1/**'
+      - '.github/workflows/sov-ai-auth-017-semantic-commit-guard.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semantic-commit-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Validate frozen Draft 2020-12 race corpus
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import jsonschema
+
+          root = Path("research/sov-ai-auth-017-semantic-commit-guard-v0.1")
+          schema = json.loads((root / "commit_race_corpus_v0.1.schema.json").read_text())
+          fixture = json.loads((root / "commit_race_corpus_v0.1.json").read_text())
+          jsonschema.Draft202012Validator.check_schema(schema)
+          jsonschema.validate(fixture, schema)
+          print(f"PASS: Draft 2020-12 schema validated {len(fixture['cases'])} frozen cases")
+          PY
+      - name: Run synthetic differential race tests
+        run: python research/sov-ai-auth-017-semantic-commit-guard-v0.1/commit_race_reference.py
