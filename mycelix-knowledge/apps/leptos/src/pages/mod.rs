@@ -8,6 +8,7 @@ mod fact_check;
 mod inferences;
 mod profile;
 mod submit;
+mod dependency_assessment;
 
 pub use home::HomePage;
 pub use browse::BrowsePage;
@@ -16,3 +17,4 @@ pub use fact_check::FactCheckPage;
 pub use inferences::InferencesPage;
 pub use profile::ProfilePage;
 pub use submit::SubmitPage;
+pub use dependency_assessment::DependencyAssessmentPage;
