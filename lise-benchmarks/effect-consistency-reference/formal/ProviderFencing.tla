@@ -287,6 +287,7 @@ ProviderRegisterRollback ==
 IdempotencyHistoryRollback(op) ==
   /\ op \in Operations
   /\ effectCount[op] > 0
+  /\ providerGen > effectGeneration[op]
   /\ idempotency[op] # NoFingerprint
   /\ idempotency' = [idempotency EXCEPT ![op] = NoFingerprint]
   /\ UNCHANGED
