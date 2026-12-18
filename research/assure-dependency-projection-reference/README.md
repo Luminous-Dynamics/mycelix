@@ -207,11 +207,13 @@ A separate proposal and executable Rust prototype now explore a **compressed wit
 
 - Root gates bind each expression to the exact role binding and root node.
 - Extend gates append one exact edge ID/version and target node.
-- Choice gates represent alternative path families with hash-consed shared subexpressions.
+- Choice gates represent alternative path families with structurally hash-consed shared subexpressions.
 - Exact path counts use saturating u128 arithmetic with an explicit overflow bit.
 - Concrete witnesses are expanded only on request and under a caller budget.
 
-The prototype lives in `src/witness_dag.rs`; the design and benchmark proposal is in `PROJECTION_WITNESS_DAG_V0_2.md`. Its unit tests include a 40-layer graph representing (2^{40}) paths with a compact expression DAG, while expanding only three requested witnesses.
+The prototype lives in `src/witness_dag.rs`; the design and benchmark proposal is in `PROJECTION_WITNESS_DAG_V0_2.md`. Its tests compare circuit expansion with explicit enumeration on small graphs and include a 40-layer graph representing (2^{40}) paths while expanding only three requested witnesses.
+
+**Prototype limit:** the current module interns structurally equal Rust expression nodes in a local ordered map and assigns per-build u64 IDs. It does not yet emit cryptographic content-addressed gate IDs or provide cross-snapshot incremental reuse. Those remain follow-on work, not achieved features.
 
 This module is a separate reference experiment, not yet wired into `project()`. The v0.1 explicit witness exporter remains the audit-simple reference. Relation-policy filtering, bitemporal selection, node/edge currentness, source-evidence binding and completeness must happen before circuit construction; the circuit cannot upgrade any incomplete input.
 
