@@ -99,6 +99,7 @@ class DelegationConformanceTests(unittest.TestCase):
     def test_shared_ancestor_budget_check_and_debit_is_order_independent(self) -> None:
         history = copy.deepcopy(next(x for x in CORPUS["histories"] if x["id"].startswith("H079")))
         result = evaluate_history(history)
+        self.assertEqual(result["disposition"], "PARTIAL")
         self.assertEqual(result["effect_count"], 1)
         self.assertIn("E_ANCESTOR_BUDGET_EXCEEDED", result["violations"])
         for order in history["input"]["request_orders"]:
