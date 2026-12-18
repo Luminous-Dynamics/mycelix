@@ -10,10 +10,15 @@
 //! explicitly classify every relation as a dependency edge, correlation-only
 //! evidence, independence evidence, unknown, or unsupported.
 
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet};
 
 pub const SCHEMA_ID: &str = "mycelix.assure-dependency-projection";
 pub const SCHEMA_VERSION: &str = "0.1.0";
+pub const MAX_ROLE_BINDINGS: usize = 256;
+pub const MAX_INPUT_NODES: usize = 100_000;
+pub const MAX_INPUT_EDGES: usize = 500_000;
+pub const MAX_INPUT_EVIDENCE_REFS: usize = 500_000;
+pub const MAX_IDENTITIES_PER_NODE: usize = 64;
 
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum FaultDomainDimension {
@@ -400,6 +405,8 @@ pub enum ProjectionError {
     DependencyCycle,
     OrphanNode,
     ZeroBudget,
+    InputGraphTooLarge,
+    TooManyEvidenceReferences,
 }
 
 #[derive(Clone, Debug)]
@@ -481,6 +488,13 @@ fn validate_header(header: &SnapshotHeader) -> Result<(), ProjectionError> {
     {
         return Err(ProjectionError::ZeroBudget);
     }
+    if header.max_depth > 4_096
+        || header.max_nodes_per_binding > MAX_INPUT_NODES
+        || header.max_edges_per_binding > MAX_INPUT_EDGES
+        || header.max_witnesses_per_binding > 1_000_000
+    {
+        return Err(ProjectionError::InputGraphTooLarge);
+    }
     Ok(())
 }
 
@@ -491,6 +505,14 @@ fn active(valid: &TimeInterval, recorded: &TimeInterval, header: &SnapshotHeader
 
 fn validate_snapshot(graph: &GraphSnapshot) -> Result<(), ProjectionError> {
     validate_header(&graph.header)?;
+    if graph.role_bindings.is_empty()
+        || graph.role_bindings.len() > MAX_ROLE_BINDINGS
+        || graph.nodes.is_empty()
+        || graph.nodes.len() > MAX_INPUT_NODES
+        || graph.edges.len() > MAX_INPUT_EDGES
+    {
+        return Err(ProjectionError::InputGraphTooLarge);
+    }
     if !valid_id(&graph.relation_policy.policy_id)
         || !valid_id(&graph.relation_policy.version)
         || !valid_digest(&graph.relation_policy.sha256)
@@ -510,6 +532,7 @@ fn validate_snapshot(graph: &GraphSnapshot) -> Result<(), ProjectionError> {
         return Err(ProjectionError::InvalidHeader);
     }
 
+    let mut total_evidence_refs = 0usize;
     let mut bindings = BTreeSet::new();
     for binding in &graph.role_bindings {
         if !valid_id(&binding.binding_id)
@@ -525,6 +548,7 @@ fn validate_snapshot(graph: &GraphSnapshot) -> Result<(), ProjectionError> {
         binding.valid_time.validate()?;
         binding.recorded_time.validate()?;
         validate_evidence(&binding.source_evidence)?;
+        total_evidence_refs = total_evidence_refs.saturating_add(binding.source_evidence.len());
     }
 
     let mut nodes = BTreeSet::new();
@@ -538,6 +562,10 @@ fn validate_snapshot(graph: &GraphSnapshot) -> Result<(), ProjectionError> {
         node.valid_time.validate()?;
         node.recorded_time.validate()?;
         validate_evidence(&node.source_evidence)?;
+        total_evidence_refs = total_evidence_refs.saturating_add(node.source_evidence.len());
+        if node.identities.len() > MAX_IDENTITIES_PER_NODE {
+            return Err(ProjectionError::InputGraphTooLarge);
+        }
         let mut identity_keys = BTreeSet::new();
         for identity in &node.identities {
             if !valid_digest(&identity.identity_sha256) {
@@ -565,6 +593,10 @@ fn validate_snapshot(graph: &GraphSnapshot) -> Result<(), ProjectionError> {
         edge.valid_time.validate()?;
         edge.recorded_time.validate()?;
         validate_evidence(&edge.source_evidence)?;
+        total_evidence_refs = total_evidence_refs.saturating_add(edge.source_evidence.len());
+    }
+    if total_evidence_refs > MAX_INPUT_EVIDENCE_REFS {
+        return Err(ProjectionError::TooManyEvidenceReferences);
     }
 
     let mut coverage = BTreeSet::new();
@@ -588,6 +620,9 @@ fn validate_snapshot(graph: &GraphSnapshot) -> Result<(), ProjectionError> {
             }
             CoverageDisposition::Complete => {}
         }
+    }
+    if graph.coverage.len() != graph.role_bindings.len() * FaultDomainDimension::ALL.len() {
+        return Err(ProjectionError::MissingRoleCoverage);
     }
     for binding in &graph.role_bindings {
         for dimension in FaultDomainDimension::ALL {
@@ -615,8 +650,13 @@ fn is_acyclic(
     let mut indegree: BTreeMap<&str, usize> = nodes.keys().map(|id| (*id, 0)).collect();
 
     for edge in edges {
+        let endpoints_current = nodes.get(edge.dependent_node_id.as_str())
+            .is_some_and(|node| node.currentness == Currentness::Current)
+            && nodes.get(edge.dependency_node_id.as_str())
+                .is_some_and(|node| node.currentness == Currentness::Current);
         if relation_policy.get(&edge.relation) != Some(&RelationDisposition::FollowAsDependency)
             || edge.currentness != Currentness::Current
+            || !endpoints_current
             || !active(&edge.valid_time, &edge.recorded_time, header)
         {
             continue;
@@ -864,7 +904,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
     let mut bindings = graph.role_bindings.iter().collect::<Vec<_>>();
     bindings.sort_by(|a, b| a.binding_id.cmp(&b.binding_id));
 
-    if header.time_quality == TimeQuality::Unknown {
+    if header.time_quality != TimeQuality::Exact {
         for binding in &bindings {
             issue(
                 &mut issues,
@@ -873,7 +913,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                 None,
                 None,
                 None,
-                "Snapshot/as-of time quality is unknown; temporal completeness cannot be claimed.",
+                "Snapshot/as-of time quality is bounded or unknown; exact temporal completeness cannot be claimed.",
             );
         }
     }
@@ -972,6 +1012,22 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                     }
 
                     let terminal = path.nodes.last().expect("path always contains its root").clone();
+                    if !reached_nodes.contains(&terminal)
+                        && reached_nodes.len() >= header.max_nodes_per_binding
+                    {
+                        issue(
+                            &mut local_issues,
+                            ProjectionIssueCode::NodeBudgetExceeded,
+                            &binding.binding_id,
+                            Some(&terminal),
+                            path.edges.last().map(String::as_str),
+                            None,
+                            "Unique-node budget reached before emitting the next node witness.",
+                        );
+                        budget_exceeded = true;
+                        uncertain_dimensions.extend(FaultDomainDimension::ALL);
+                        break 'roots;
+                    }
                     let path_nodes = path
                         .nodes
                         .iter()
@@ -1000,21 +1056,6 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                     reached_nodes.insert(terminal.clone());
                     if node_map.get(terminal.as_str()).is_some_and(|n| n.identities.is_empty()) {
                         uncertain_dimensions.extend(FaultDomainDimension::ALL);
-                    }
-
-                    if reached_nodes.len() > header.max_nodes_per_binding {
-                        issue(
-                            &mut local_issues,
-                            ProjectionIssueCode::NodeBudgetExceeded,
-                            &binding.binding_id,
-                            Some(&terminal),
-                            None,
-                            None,
-                            "Unique-node budget exhausted; closure is incomplete.",
-                        );
-                        budget_exceeded = true;
-                        uncertain_dimensions.extend(FaultDomainDimension::ALL);
-                        break 'roots;
                     }
 
                     let outgoing = adjacency.get(terminal.as_str()).cloned().unwrap_or_default();
