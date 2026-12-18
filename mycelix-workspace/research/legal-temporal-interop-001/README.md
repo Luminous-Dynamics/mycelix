@@ -8,7 +8,7 @@
 
 A read-only handoff contract between a legal instrument/provision, reviewed interpretation, jurisdiction profile, temporal reconstruction receipt, change-invalidation receipt and owner-native obligation reference.
 
-It checks whether a handoff is safe to present to the responsible owner. It does **not** decide that a law applies, that an obligation is satisfied, or that an external action is authorized.
+It binds interpretation to the exact source digest, provision and jurisdiction; temporal receipts to the exact valid_at/known_at cutoffs; invalidation and obligation mappings to the same source. It checks whether a handoff is safe to present to the responsible owner. It does **not** decide that a law applies, that an obligation is satisfied, or that an external action is authorized.
 
 ## What it reuses
 
@@ -30,7 +30,7 @@ python tools/validate_handoff.py
 python -m unittest discover -s tests -v
 ```
 
-Expected fixture summary: 15 cases; 2 HANDOFF_READY, 5 REVIEW_REQUIRED, 3 INDETERMINATE, 5 REJECTED. All owner receipts and content digests are synthetic placeholders at reserved example.invalid URIs; they are not actual receipts from the referenced Mycelix issues.
+Expected fixture summary: 22 cases; 2 HANDOFF_READY, 5 REVIEW_REQUIRED, 3 INDETERMINATE, 12 REJECTED. All owner receipts and content digests are synthetic placeholders at reserved example.invalid URIs; they are not actual receipts from the referenced Mycelix issues.
 
 ## Key safety boundary
 
