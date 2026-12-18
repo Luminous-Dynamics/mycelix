@@ -2,19 +2,23 @@
 EXTENDS Naturals, FiniteSets
 
 (*
-  LISE provider-enforced fencing abstraction.
+  LISE provider-enforced fencing abstraction, v0.2.
 
-  Scope: one resource, one serialized authority, two actors, two operation IDs,
-  two operation fingerprints, generations 1..3, and at most one unresolved
-  activation request. This is a finite protocol model, not a production system.
+  One protected resource, one serialized authority, two actors, two operation
+  IDs, two fingerprints, generations 1..3, and at most one unresolved handoff.
+
+  The model separates owner knowledge from provider state. A provider effect may
+  have happened while the owner still knows only UNKNOWN. New mutations and
+  authority handoffs are blocked until that uncertainty is resolved.
 *)
 
 NoRequest == 0
 NoFingerprint == "none"
+NoCapability == "no-capability"
 
 Generations == 1..3
 Actors == {"agent-a", "agent-b"}
-Operations == {"op-a"}
+Operations == {"op-a", "op-b"}
 Fingerprints == {"fp-a", "fp-b"}
 
 CapabilitySet ==
@@ -24,17 +28,22 @@ CapabilitySet ==
     fingerprint : Fingerprints,
     acknowledgedGeneration : Generations ]
 
+OwnerOutcomes == {"NONE", "UNKNOWN", "APPLIED", "STALE_REJECTED", "CONFLICT"}
+ProviderOutcomes == {"NONE", "APPLIED", "STALE_REJECTED", "CONFLICT"}
+
 VARIABLES
   acknowledgedGen,
   providerGen,
   providerHighWater,
   pendingGen,
   capabilities,
+  inFlightCapability,
   idempotency,
   effectCount,
   effectGeneration,
   highWaterAtEffect,
-  lastDisposition
+  providerOutcome,
+  ownerOutcome
 
 vars ==
   << acknowledgedGen,
@@ -42,11 +51,13 @@ vars ==
      providerHighWater,
      pendingGen,
      capabilities,
+     inFlightCapability,
      idempotency,
      effectCount,
      effectGeneration,
      highWaterAtEffect,
-     lastDisposition >>
+     providerOutcome,
+     ownerOutcome >>
 
 Init ==
   /\ acknowledgedGen = 1
@@ -54,11 +65,13 @@ Init ==
   /\ providerHighWater = 1
   /\ pendingGen = NoRequest
   /\ capabilities = {}
+  /\ inFlightCapability = [op \in Operations |-> NoCapability]
   /\ idempotency = [op \in Operations |-> NoFingerprint]
   /\ effectCount = [op \in Operations |-> 0]
   /\ effectGeneration = [op \in Operations |-> NoRequest]
   /\ highWaterAtEffect = [op \in Operations |-> NoRequest]
-  /\ lastDisposition = "INIT"
+  /\ providerOutcome = [op \in Operations |-> "NONE"]
+  /\ ownerOutcome = [op \in Operations |-> "NONE"]
 
 TypeOK ==
   /\ acknowledgedGen \in Generations
@@ -66,55 +79,25 @@ TypeOK ==
   /\ providerHighWater \in Generations
   /\ pendingGen \in ({NoRequest} \cup Generations)
   /\ capabilities \subseteq CapabilitySet
+  /\ inFlightCapability \in
+       [Operations -> (CapabilitySet \cup {NoCapability})]
   /\ idempotency \in [Operations -> (Fingerprints \cup {NoFingerprint})]
   /\ effectCount \in [Operations -> 0..2]
   /\ effectGeneration \in [Operations -> ({NoRequest} \cup Generations)]
   /\ highWaterAtEffect \in [Operations -> ({NoRequest} \cup Generations)]
-  /\ lastDisposition \in
-       { "INIT",
-         "REQUESTED",
-         "ALREADY_REQUESTED",
-         "ACTIVATION_ACK_PENDING",
-         "PROVIDER_ACTIVE_ACK_PENDING",
-         "ACKNOWLEDGED",
-         "RECONCILED",
-         "CAPABILITY_ISSUED",
-         "APPLIED",
-         "ALREADY_APPLIED",
-         "IDEMPOTENCY_CONFLICT",
-         "STALE_REJECTED",
-         "FAULT_PROVIDER_ROLLBACK",
-         "FAULT_IDEMPOTENCY_ROLLBACK",
-         "DIRECT_ROUTE_APPLIED" }
+  /\ providerOutcome \in [Operations -> ProviderOutcomes]
+  /\ ownerOutcome \in [Operations -> OwnerOutcomes]
 
 RequestActivation(g) ==
   /\ pendingGen = NoRequest
   /\ g \in Generations
   /\ g = acknowledgedGen + 1
+  /\ \A op \in Operations : ownerOutcome[op] # "UNKNOWN"
   /\ pendingGen' = g
-  /\ lastDisposition' = "REQUESTED"
   /\ UNCHANGED
-       << acknowledgedGen, providerGen, providerHighWater,
-          capabilities, idempotency, effectCount, effectGeneration,
-          highWaterAtEffect >>
-
-RetryActivationRequest ==
-  /\ pendingGen # NoRequest
-  /\ lastDisposition' = "ALREADY_REQUESTED"
-  /\ UNCHANGED
-       << acknowledgedGen, providerGen, providerHighWater, pendingGen,
-          capabilities, idempotency, effectCount, effectGeneration,
-          highWaterAtEffect >>
-
-TrySupersedingActivation(g) ==
-  /\ pendingGen # NoRequest
-  /\ g \in Generations
-  /\ g # pendingGen
-  /\ lastDisposition' = "ACTIVATION_ACK_PENDING"
-  /\ UNCHANGED
-       << acknowledgedGen, providerGen, providerHighWater, pendingGen,
-          capabilities, idempotency, effectCount, effectGeneration,
-          highWaterAtEffect >>
+       << acknowledgedGen, providerGen, providerHighWater, capabilities,
+          inFlightCapability, idempotency, effectCount, effectGeneration,
+          highWaterAtEffect, providerOutcome, ownerOutcome >>
 
 ApplyProviderActivation ==
   /\ pendingGen # NoRequest
@@ -124,30 +107,34 @@ ApplyProviderActivation ==
        IF pendingGen > providerHighWater
        THEN pendingGen
        ELSE providerHighWater
-  /\ lastDisposition' = "PROVIDER_ACTIVE_ACK_PENDING"
   /\ UNCHANGED
-       << acknowledgedGen, pendingGen, capabilities, idempotency,
-          effectCount, effectGeneration, highWaterAtEffect >>
+       << acknowledgedGen, pendingGen, capabilities, inFlightCapability,
+          idempotency, effectCount, effectGeneration, highWaterAtEffect,
+          providerOutcome, ownerOutcome >>
 
 DeliverActivationAck ==
   /\ pendingGen # NoRequest
   /\ providerGen = pendingGen
   /\ acknowledgedGen' = providerGen
   /\ pendingGen' = NoRequest
-  /\ lastDisposition' = "ACKNOWLEDGED"
   /\ UNCHANGED
-       << providerGen, providerHighWater, capabilities, idempotency,
-          effectCount, effectGeneration, highWaterAtEffect >>
+       << providerGen, providerHighWater, capabilities, inFlightCapability,
+          idempotency, effectCount, effectGeneration, highWaterAtEffect,
+          providerOutcome, ownerOutcome >>
 
-ReconcileProviderState ==
+ReconcileProviderGeneration ==
   /\ pendingGen # NoRequest
   /\ providerGen = pendingGen
   /\ acknowledgedGen' = providerGen
   /\ pendingGen' = NoRequest
-  /\ lastDisposition' = "RECONCILED"
   /\ UNCHANGED
-       << providerGen, providerHighWater, capabilities, idempotency,
-          effectCount, effectGeneration, highWaterAtEffect >>
+       << providerGen, providerHighWater, capabilities, inFlightCapability,
+          idempotency, effectCount, effectGeneration, highWaterAtEffect,
+          providerOutcome, ownerOutcome >>
+
+ResolveHandoff ==
+  \/ DeliverActivationAck
+  \/ ReconcileProviderGeneration
 
 IssueCapability(actor, op, fp) ==
   LET cap ==
@@ -159,18 +146,40 @@ IssueCapability(actor, op, fp) ==
   IN
     /\ pendingGen = NoRequest
     /\ providerGen = acknowledgedGen
+    /\ \A existing \in Operations :
+         ownerOutcome[existing] # "UNKNOWN"
+    /\ ownerOutcome[op] = "NONE"
     /\ actor \in Actors
     /\ op \in Operations
     /\ fp \in Fingerprints
     /\ cap \notin capabilities
     /\ capabilities' = capabilities \cup {cap}
-    /\ lastDisposition' = "CAPABILITY_ISSUED"
     /\ UNCHANGED
          << acknowledgedGen, providerGen, providerHighWater, pendingGen,
-            idempotency, effectCount, effectGeneration, highWaterAtEffect >>
+            inFlightCapability, idempotency, effectCount, effectGeneration,
+            highWaterAtEffect, providerOutcome, ownerOutcome >>
 
-DispatchNew(cap) ==
+SubmitEffect(cap) ==
   /\ cap \in capabilities
+  /\ pendingGen = NoRequest
+  /\ providerGen = acknowledgedGen
+  /\ cap.generation = providerGen
+  /\ ownerOutcome[cap.operation] = "NONE"
+  /\ \A op \in Operations : ownerOutcome[op] # "UNKNOWN"
+  /\ inFlightCapability[cap.operation] = NoCapability
+  /\ inFlightCapability' =
+       [inFlightCapability EXCEPT ![cap.operation] = cap]
+  /\ ownerOutcome' =
+       [ownerOutcome EXCEPT ![cap.operation] = "UNKNOWN"]
+  /\ UNCHANGED
+       << acknowledgedGen, providerGen, providerHighWater, pendingGen,
+          capabilities, idempotency, effectCount, effectGeneration,
+          highWaterAtEffect, providerOutcome >>
+
+ProviderApplyNew(cap) ==
+  /\ cap \in capabilities
+  /\ inFlightCapability[cap.operation] = cap
+  /\ ownerOutcome[cap.operation] = "UNKNOWN"
   /\ cap.generation = providerGen
   /\ idempotency[cap.operation] = NoFingerprint
   /\ effectCount[cap.operation] < 2
@@ -182,64 +191,108 @@ DispatchNew(cap) ==
        [effectGeneration EXCEPT ![cap.operation] = cap.generation]
   /\ highWaterAtEffect' =
        [highWaterAtEffect EXCEPT ![cap.operation] = providerHighWater]
-  /\ lastDisposition' = "APPLIED"
+  /\ providerOutcome' =
+       [providerOutcome EXCEPT ![cap.operation] = "APPLIED"]
   /\ UNCHANGED
        << acknowledgedGen, providerGen, providerHighWater, pendingGen,
-          capabilities >>
+          capabilities, inFlightCapability, ownerOutcome >>
 
-DispatchExactRetry(cap) ==
-  (* A returned prior outcome is read-only; it cannot create a new effect. *)
+ProviderReturnAlreadyApplied(cap) ==
   /\ cap \in capabilities
+  /\ inFlightCapability[cap.operation] = cap
+  /\ ownerOutcome[cap.operation] = "UNKNOWN"
+  /\ cap.generation = providerGen
   /\ idempotency[cap.operation] = cap.fingerprint
-  /\ lastDisposition' = "ALREADY_APPLIED"
+  /\ providerOutcome' =
+       [providerOutcome EXCEPT ![cap.operation] = "APPLIED"]
   /\ UNCHANGED
        << acknowledgedGen, providerGen, providerHighWater, pendingGen,
-          capabilities, idempotency, effectCount, effectGeneration,
-          highWaterAtEffect >>
+          capabilities, inFlightCapability, idempotency, effectCount,
+          effectGeneration, highWaterAtEffect, ownerOutcome >>
 
-RejectChangedFingerprint(cap) ==
+ProviderRejectConflict(cap) ==
   /\ cap \in capabilities
+  /\ inFlightCapability[cap.operation] = cap
+  /\ ownerOutcome[cap.operation] = "UNKNOWN"
+  /\ cap.generation = providerGen
   /\ idempotency[cap.operation] # NoFingerprint
   /\ idempotency[cap.operation] # cap.fingerprint
-  /\ lastDisposition' = "IDEMPOTENCY_CONFLICT"
+  /\ providerOutcome' =
+       [providerOutcome EXCEPT ![cap.operation] = "CONFLICT"]
   /\ UNCHANGED
        << acknowledgedGen, providerGen, providerHighWater, pendingGen,
-          capabilities, idempotency, effectCount, effectGeneration,
-          highWaterAtEffect >>
+          capabilities, inFlightCapability, idempotency, effectCount,
+          effectGeneration, highWaterAtEffect, ownerOutcome >>
 
-RejectStaleCapability(cap) ==
-  /\ cap \in capabilities
-  /\ cap.generation # providerGen
-  /\ idempotency[cap.operation] = NoFingerprint
-  /\ lastDisposition' = "STALE_REJECTED"
+DeliverEffectAcknowledgement(op) ==
+  /\ op \in Operations
+  /\ ownerOutcome[op] = "UNKNOWN"
+  /\ providerOutcome[op] # "NONE"
+  /\ ownerOutcome' =
+       [ownerOutcome EXCEPT ![op] = providerOutcome[op]]
+  /\ inFlightCapability' =
+       [inFlightCapability EXCEPT ![op] = NoCapability]
   /\ UNCHANGED
        << acknowledgedGen, providerGen, providerHighWater, pendingGen,
           capabilities, idempotency, effectCount, effectGeneration,
-          highWaterAtEffect >>
+          highWaterAtEffect, providerOutcome >>
+
+ReconcileEffectOutcome(op) ==
+  /\ op \in Operations
+  /\ ownerOutcome[op] = "UNKNOWN"
+  /\ providerOutcome[op] # "NONE"
+  /\ ownerOutcome' =
+       [ownerOutcome EXCEPT ![op] = providerOutcome[op]]
+  /\ inFlightCapability' =
+       [inFlightCapability EXCEPT ![op] = NoCapability]
+  /\ UNCHANGED
+       << acknowledgedGen, providerGen, providerHighWater, pendingGen,
+          capabilities, idempotency, effectCount, effectGeneration,
+          highWaterAtEffect, providerOutcome >>
+
+ProviderMayResolve ==
+  \E cap \in capabilities :
+    ProviderApplyNew(cap)
+    \/ ProviderReturnAlreadyApplied(cap)
+    \/ ProviderRejectConflict(cap)
+
+ResolveUnknownOutcome ==
+  \E op \in Operations :
+    DeliverEffectAcknowledgement(op)
+    \/ ReconcileEffectOutcome(op)
 
 (*
-  Fault transitions are excluded from Next. Separate TLC configurations add
-  them deliberately and expect a counterexample.
+  Fault transitions are deliberately excluded from Next. Separate model
+  configurations add them as negative controls.
 *)
+
+OwnerSnapshotRollback(op) ==
+  /\ op \in Operations
+  /\ ownerOutcome[op] = "APPLIED"
+  /\ inFlightCapability[op] = NoCapability
+  /\ ownerOutcome' = [ownerOutcome EXCEPT ![op] = "NONE"]
+  /\ UNCHANGED
+       << acknowledgedGen, providerGen, providerHighWater, pendingGen,
+          capabilities, inFlightCapability, idempotency, effectCount,
+          effectGeneration, highWaterAtEffect, providerOutcome >>
 
 ProviderRegisterRollback ==
   /\ providerGen > 1
   /\ providerGen' = providerGen - 1
-  /\ lastDisposition' = "FAULT_PROVIDER_ROLLBACK"
   /\ UNCHANGED
        << acknowledgedGen, providerHighWater, pendingGen, capabilities,
-          idempotency, effectCount, effectGeneration, highWaterAtEffect >>
+          inFlightCapability, idempotency, effectCount, effectGeneration,
+          highWaterAtEffect, providerOutcome, ownerOutcome >>
 
 IdempotencyHistoryRollback(op) ==
   /\ op \in Operations
-  /\ effectCount[op] = 1
+  /\ effectCount[op] > 0
   /\ idempotency[op] # NoFingerprint
-  /\ idempotency' =
-       [idempotency EXCEPT ![op] = NoFingerprint]
-  /\ lastDisposition' = "FAULT_IDEMPOTENCY_ROLLBACK"
+  /\ idempotency' = [idempotency EXCEPT ![op] = NoFingerprint]
   /\ UNCHANGED
        << acknowledgedGen, providerGen, providerHighWater, pendingGen,
-          capabilities, effectCount, effectGeneration, highWaterAtEffect >>
+          capabilities, inFlightCapability, effectCount, effectGeneration,
+          highWaterAtEffect, providerOutcome, ownerOutcome >>
 
 DirectRouteBypass(cap) ==
   /\ cap \in capabilities
@@ -254,30 +307,32 @@ DirectRouteBypass(cap) ==
        [effectGeneration EXCEPT ![cap.operation] = cap.generation]
   /\ highWaterAtEffect' =
        [highWaterAtEffect EXCEPT ![cap.operation] = providerHighWater]
-  /\ lastDisposition' = "DIRECT_ROUTE_APPLIED"
+  /\ providerOutcome' =
+       [providerOutcome EXCEPT ![cap.operation] = "APPLIED"]
   /\ UNCHANGED
        << acknowledgedGen, providerGen, providerHighWater, pendingGen,
-          capabilities >>
+          capabilities, inFlightCapability, ownerOutcome >>
 
 Next ==
   \/ \E g \in Generations : RequestActivation(g)
-  \/ RetryActivationRequest
-  \/ \E g \in Generations : TrySupersedingActivation(g)
   \/ ApplyProviderActivation
-  \/ DeliverActivationAck
-  \/ ReconcileProviderState
+  \/ ResolveHandoff
   \/ \E actor \in Actors, op \in Operations, fp \in Fingerprints :
        IssueCapability(actor, op, fp)
-  \/ \E cap \in capabilities : DispatchNew(cap)
-  \/ \E cap \in capabilities : DispatchExactRetry(cap)
-  \/ \E cap \in capabilities : RejectChangedFingerprint(cap)
-  \/ \E cap \in capabilities : RejectStaleCapability(cap)
+  \/ \E cap \in capabilities : SubmitEffect(cap)
+  \/ \E cap \in capabilities : ProviderApplyNew(cap)
+  \/ \E cap \in capabilities : ProviderReturnAlreadyApplied(cap)
+  \/ \E cap \in capabilities : ProviderRejectConflict(cap)
+  \/ \E op \in Operations : DeliverEffectAcknowledgement(op)
+  \/ \E op \in Operations : ReconcileEffectOutcome(op)
 
 Spec ==
   Init
   /\ [][Next]_vars
   /\ WF_vars(ApplyProviderActivation)
-  /\ WF_vars(ReconcileProviderState)
+  /\ WF_vars(ResolveHandoff)
+  /\ WF_vars(ProviderMayResolve)
+  /\ WF_vars(ResolveUnknownOutcome)
 
 ProviderRollbackSpec ==
   Init
@@ -285,33 +340,46 @@ ProviderRollbackSpec ==
 
 IdempotencyRollbackSpec ==
   Init
-  /\ [][Next \/ (\E op \in Operations : IdempotencyHistoryRollback(op))]_vars
+  /\ [][Next
+       \/ (\E op \in Operations : OwnerSnapshotRollback(op))
+       \/ (\E op \in Operations : IdempotencyHistoryRollback(op))]_vars
 
 DirectRouteBypassSpec ==
   Init
-  /\ [][Next \/ (\E cap \in capabilities : DirectRouteBypass(cap))]_vars
+  /\ [][Next
+       \/ (\E cap \in capabilities : DirectRouteBypass(cap))]_vars
 
-ProviderFenceNeverRegresses ==
+ProviderGenerationNeverRegresses ==
   providerGen = providerHighWater
 
-CapabilityIssuedOnlyAfterAcknowledgement ==
+CapabilityIssuedOnlyAfterProviderActivation ==
   \A cap \in capabilities :
     cap.generation = cap.acknowledgedGeneration
 
-AtMostOneEffectPerOperation ==
+AtMostOneProviderEffectPerOperation ==
   \A op \in Operations :
     effectCount[op] <= 1
 
-IdempotencyMatchesEffectState ==
+ProviderIdempotencyMatchesEffectState ==
   \A op \in Operations :
     (effectCount[op] = 0) <=> (idempotency[op] = NoFingerprint)
 
-EffectsUseGenerationAtProviderHighWater ==
+EffectsUseProviderHighWaterGeneration ==
   \A op \in Operations :
     effectCount[op] > 0 =>
       effectGeneration[op] = highWaterAtEffect[op]
 
-HandoffEventuallyReconciled ==
+UnknownOutcomeBlocksNewMutation ==
+  \A op \in Operations :
+    ownerOutcome[op] = "UNKNOWN" =>
+      inFlightCapability[op] # NoCapability
+
+HandoffEventuallyResolved ==
   (pendingGen # NoRequest) ~> (pendingGen = NoRequest)
+
+UnknownEffectEventuallyResolved ==
+  \A op \in Operations :
+    (ownerOutcome[op] = "UNKNOWN") ~>
+      (ownerOutcome[op] # "UNKNOWN")
 
 =============================================================================
