@@ -69,15 +69,23 @@ The representation MUST keep the root binding in the circuit identity. It must n
 
 ## 3.1 Structural content IDs and attestation scope
 
-The prototype separates two identities that serve different purposes:
+The prototype separates identities that serve different purposes:
 
-- **Structural ContentId:** identifies a Root/Extend/Choice expression independent of the snapshot envelope. It is derived from a domain-separated, versioned canonical encoding. Extend references the parent's ContentId; Choice sorts its child ContentIds before encoding and rejects duplicate canonical alternatives.
-- **ScopeId:** binds the structural expression set to one role and one exact projection context. Its canonical envelope includes the binding ID, a caller-computed digest of the complete SnapshotHeader, a caller-computed digest of the complete RoleBinding, graph-snapshot and relation-policy digests, valid-time and transaction-time coordinates, and sorted root/structural-ID pairs.
+- **Structural ContentId:** identifies a Root/Extend/Choice expression independent of the snapshot envelope. It is derived from a domain-separated, versioned canonical encoding. Extend references the parent's ContentId; Choice sorts child ContentIds and rejects duplicate canonical alternatives.
+- **ScopeId:** binds the structural expression set to one role and one exact projection context. Scope encoding version 2 commits the binding ID, canonical SnapshotHeader digest, canonical RoleBinding digest, graph snapshot digest, the upstream owner-declared relation-policy digest, a separate digest of the complete relation-policy record under this reference's canonical serializer, both bitemporal coordinates and sorted root/content-ID pairs.
 - **WitnessReference:** the only exportable terminal reference is the pair (ScopeId, ContentId). A ContentId without its ScopeId is not admissible evidence for a role, claim or historical snapshot.
 
-The header digest is expected to cover schema and graph identity/version, source registry/version, claim, profile/version, subject, policy, time quality, closure policy, disclosure mode and resource budgets. The role-binding digest is expected to cover role ID, roots, currentness, valid/recorded intervals and source-evidence references. The caller supplies the root node IDs decoded from that same record to the circuit context, and the constructor rejects an empty, duplicate or unequal traversal root set. This catches accidental digest/roots mixing at the API boundary; it does not prove that the supplied digest authenticates the supplied record or that the caller extracted both from one authenticated byte sequence. The current reference validates digest shape and includes both digests; it does not authenticate their source bytes or prove that the caller hashed the complete records. Rust unit tests pin the exact Root, Extend, Choice and Scope preimage bytes and reject a traversal-root mismatch against the RoleBinding root set. A standard-library Python oracle hashes those canonical layouts into fixed Root/Extend/Choice/Scope SHA-256 vectors, verifies the published SHA-256 `abc` vector, and exercises seven independent scope mutations; it is a separate model, not a Rust runtime test.
+The version-1 record serializers in src/record_commitment.rs define canonical bytes for every SnapshotHeader field, every RoleBinding field and all 14 RelationPolicy rules. Fields use fixed schema order, domain separation, explicit enum tags, length-prefixed UTF-8 strings, big-endian integers, raw 32-byte digests and explicit optional-end tags. Role roots and evidence records are normalized deterministically; duplicate roots and incomplete relation policies are rejected.
 
-This split permits exact structural reuse when unchanged paths recur, without replaying a path into a different evidence context. A new snapshot should change ScopeId, while unchanged gate ContentIds can remain stable. Incremental cache lookup, dependency-cone invalidation and local rebuild are future work and require their own differential and adversarial tests.
+**Owner digest compatibility:** LEX-NET remains authoritative for its declared RelationPolicy.sha256. We preserve that digest as a separate field and do not assume that it is calculated using this reference's encoding. The local canonical policy-record digest is a second commitment over policy ID, version and all relation→disposition rules (excluding the digest field itself to avoid recursive hashing). Both hashes are bound into ScopeId. The adapter checks that the owner digest in the header equals the owner digest on the policy record, and separately computes the local record digest.
+
+The header digest covers schema/graph identity and version, snapshot, source registry, claim, profile, subject, policy, time quality, closure policy, disclosure mode and resource budgets. The RoleBinding digest covers binding/role identity, sorted roots, currentness, valid and recorded intervals, and sorted source-evidence references.
+
+The owner receipt now retains the exact RoleBinding record and RelationPolicy used by project(). WitnessCircuit::build_from_projection_with_digest consumes that receipt only after the owner has produced a Complete binding. It checks summary identity, root-set equality, graph/time/policy context, currentness and bitemporal validity of selected closure records, FollowAsDependency relation semantics, topological acyclicity and reachability of all closure nodes. It does not re-traverse another graph or replace source/evidence records. A separate differential test compares expanded circuit paths with the explicit owner receipt's PathWitness set on a diamond graph.
+
+The SHA-256 implementation remains injected through Sha256Digest. This crate contains no home-grown crypto and no production provider. Canonical bytes/digests provide deterministic commitments, not source authentication, signature verification or authorization. The high-level receipt adapter cannot establish that the caller's receipt producer was trusted; those checks belong to the upstream evidence verification boundary.
+
+This split permits exact structural reuse when unchanged paths recur, without replaying a path into a different evidence context. A new snapshot, role, claim/profile, policy or temporal query should change ScopeId while unchanged structural gate ContentIds can remain stable. Incremental cache lookup, reverse dependency-cone invalidation, local rebuild and stale-cache rejection remain future work.
 
 ## 4. Semantics and safety invariants
 
@@ -87,7 +95,8 @@ This split permits exact structural reuse when unchanged paths recur, without re
 - **No relation laundering:** only pinned FollowAsDependency relations are extended into the dependency-path circuit. CorrelationOnly and IndependenceEvidence remain separately represented.
 - **No alias erasure:** distinct paths remain distinct expansions even if they terminate at the same canonical fault-domain identity.
 - **Identity deduplication is separate:** canonical inventory still deduplicates only (dimension, identity), retaining all source node IDs and path-expression references.
-- **Bitemporal and role binding:** the scope envelope commits the complete header and role-binding digests, graph and relation-policy digests, and both time coordinates. A different snapshot, role, claim/profile/policy header or temporal query must produce a different scope ID even when structural gate IDs remain unchanged.
+- **Bitemporal and role binding:** the scope envelope commits the complete header and role-binding digests, graph digest, both the owner-declared relation-policy digest and the local canonical relation-policy record digest, and both time coordinates. A different snapshot, role, claim/profile/policy header, role or temporal query must produce a different scope ID even when structural gate IDs remain unchanged.
+- **Owner-receipt provenance:** v0.2 circuit construction consumes the exact owner ProjectionReceipt; it must not reconstruct or reinterpret a competing source graph. Only Complete bindings are eligible, and selected closure records must match the pinned root set, time and FollowAsDependency policy.
 - **Incomplete closure stays incomplete:** Unknown, PartialKnownWithUnknownRemainder, stale/revoked/superseded nodes/edges, non-exact time and budget exhaustion remain visible and non-PASS. A compact circuit must not conceal an unresolved branch.
 - **Bounded expansion is not completeness:** returning the first k witnesses is a presentation budget, not a proof that only k paths exist.
 - **No probabilistic interpretation:** Choice does not imply independent alternatives, a path count is not an independence count, and no availability probability is inferred.
@@ -227,11 +236,11 @@ These are ambitious design goals for a controlled benchmark, not present perform
 
 ## 8. Proposed staged implementation
 
-- **V0.2a:** define the canonical gate schema and hash-consing rules; no traversal change.
-- **V0.2b:** implement circuit construction for one root on acyclic snapshots; cross-check all small paths against v0.1.
-- **V0.2c:** add multi-root/binding isolation and exact on-demand witness expansion.
-- **V0.2d:** add relation/currentness/bitemporal adversarial fixtures.
-- **V0.2e:** add immutable content-addressed snapshot diffs and local rebuild.
-- **V0.2f:** matched benchmark against explicit enumeration, ProvSQL-style circuit and graph-database query baselines.
+- **V0.2a — completed as a research reference:** canonical Root/Extend/Choice bytes, structural ContentIds, ScopeId encoding v2, complete header/role/policy record serializers and owner-receipt context derivation.
+- **V0.2b — initial owner bridge implemented:** consume a Complete ProjectionReceipt, reconstruct a deterministic topological closure from its selected records, and expand path witnesses. The bridge has fixed-diamond differential and fail-closed mutation tests; hosted Rust execution remains pending.
+- **V0.2c — partially implemented:** multi-root isolation and exact bounded expansion exist in the stand-alone circuit. Cross-binding cache sharing and durable serialization remain unimplemented.
+- **V0.2d — in progress:** add adversarial relation/currentness/bitemporal/role/scope mismatch cases, including 10,000 deterministic DAG differential comparisons and zero false-COMPLETE mutation gates.
+- **V0.2e — open in #7082:** immutable content-addressed snapshot diffs, reverse dependency-cone invalidation, local rebuild and stale-cache rejection.
+- **V0.2f — prospective:** matched benchmark against explicit enumeration, current ProvSQL canonical-form/d-DNNF cache, IMP provenance-sketch maintenance, graph-database retrieval and a simple topological DP baseline.
 
 Keep v0.1 as the audit-simple reference and compatibility reader until v0.2 has exact differential agreement and a reviewed proof of the expression construction/expansion invariants.
