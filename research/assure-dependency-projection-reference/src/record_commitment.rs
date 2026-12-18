@@ -309,6 +309,12 @@ pub fn circuit_context_from_projection<D: Sha256Digest>(
     }
 
     let policy_record_digest = relation_policy_sha256(&receipt.relation_policy, digest)?;
+    let projection_records_bytes = canonical_dependency_closure_bytes(
+        binding_projection,
+        &receipt.selected_nodes,
+        &receipt.selected_edges,
+    )?;
+    let projection_records_digest = ContentId(digest.sha256(&projection_records_bytes)).to_hex();
 
     let header_bytes = canonical_snapshot_header_bytes(&receipt.header)?;
     let role_bytes = canonical_role_binding_bytes(&binding_projection.role_binding)?;
@@ -323,6 +329,7 @@ pub fn circuit_context_from_projection<D: Sha256Digest>(
         graph_snapshot_sha256: receipt.header.graph_snapshot_sha256.clone(),
         relation_policy_sha256: receipt.relation_policy.sha256.clone(),
         relation_policy_record_sha256: policy_record_digest,
+        projection_records_sha256: projection_records_digest,
         as_of_valid_time_unix: receipt.header.as_of_valid_time_unix,
         snapshot_transaction_time_unix: receipt.header.snapshot_transaction_time_unix,
     })
