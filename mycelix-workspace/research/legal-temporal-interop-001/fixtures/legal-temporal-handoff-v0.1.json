@@ -1,0 +1,1880 @@
+{
+  "profile": {
+    "id": "LEGAL-TEMPORAL-INTEROP-001",
+    "version": "0.1",
+    "claim_ceiling": "HANDOFF_ONLY"
+  },
+  "fixture_notice": "SYNTHETIC_NOT_REAL_OWNER_RECEIPTS",
+  "cases": [
+    {
+      "case_id": "LEX-TEMP-001",
+      "family": "positive",
+      "description": "Fully bound synthetic owner handoff with complete coverage.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/1",
+          "revision": "synthetic-r1",
+          "sha256": "787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/1",
+          "revision": "synthetic-r1",
+          "sha256": "ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/1",
+          "revision": "synthetic-r1",
+          "sha256": "20272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f9"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/1",
+          "revision": "synthetic-r1",
+          "sha256": "747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/1",
+          "revision": "synthetic-r1",
+          "sha256": "c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "HANDOFF_READY",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-002",
+      "family": "boundary",
+      "description": "A later-recorded amendment is excluded from the earlier known-at projection.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/2",
+          "revision": "synthetic-r1",
+          "sha256": "8990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b62"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/2",
+          "revision": "synthetic-r1",
+          "sha256": "dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1a8afb6"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/2",
+          "revision": "synthetic-r1",
+          "sha256": "31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": "2025-06-08T00:00:00Z",
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/2",
+          "revision": "synthetic-r1",
+          "sha256": "858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/2",
+          "revision": "synthetic-r1",
+          "sha256": "d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f969da4abb2"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "HANDOFF_READY",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-003",
+      "family": "negative",
+      "description": "A later-recorded amendment is incorrectly injected into an earlier knowledge projection.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/3",
+          "revision": "synthetic-r1",
+          "sha256": "9aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c73"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/3",
+          "revision": "synthetic-r1",
+          "sha256": "eef5fc030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/3",
+          "revision": "synthetic-r1",
+          "sha256": "424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": "2025-06-08T00:00:00Z",
+        "late_event_excluded": false,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/3",
+          "revision": "synthetic-r1",
+          "sha256": "969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/3",
+          "revision": "synthetic-r1",
+          "sha256": "eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-004",
+      "family": "boundary",
+      "description": "Commencement status is not known in the source evidence.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "UNKNOWN",
+        "source_sha256": "575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/4",
+          "revision": "synthetic-r1",
+          "sha256": "abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d84"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/4",
+          "revision": "synthetic-r1",
+          "sha256": "ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/4",
+          "revision": "synthetic-r1",
+          "sha256": "535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/4",
+          "revision": "synthetic-r1",
+          "sha256": "a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/4",
+          "revision": "synthetic-r1",
+          "sha256": "fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REVIEW_REQUIRED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-005",
+      "family": "boundary",
+      "description": "The source register carries a conflicting publication authority state.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "CONFLICT",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/5",
+          "revision": "synthetic-r1",
+          "sha256": "bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e95"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/5",
+          "revision": "synthetic-r1",
+          "sha256": "10171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/5",
+          "revision": "synthetic-r1",
+          "sha256": "646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/5",
+          "revision": "synthetic-r1",
+          "sha256": "b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/5",
+          "revision": "synthetic-r1",
+          "sha256": "0c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REVIEW_REQUIRED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-006",
+      "family": "indeterminate",
+      "description": "The bitemporal receipt cannot establish complete event coverage.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "7980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b52"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/6",
+          "revision": "synthetic-r1",
+          "sha256": "cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "7980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b52",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/6",
+          "revision": "synthetic-r1",
+          "sha256": "21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/6",
+          "revision": "synthetic-r1",
+          "sha256": "757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "INCOMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/6",
+          "revision": "synthetic-r1",
+          "sha256": "c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "7980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b52"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/6",
+          "revision": "synthetic-r1",
+          "sha256": "1d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "7980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b52",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "INDETERMINATE",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-007",
+      "family": "indeterminate",
+      "description": "The invalidation coverage frontier is unknown.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "8a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c63"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/7",
+          "revision": "synthetic-r1",
+          "sha256": "dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "8a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c63",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/7",
+          "revision": "synthetic-r1",
+          "sha256": "323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/7",
+          "revision": "synthetic-r1",
+          "sha256": "868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/7",
+          "revision": "synthetic-r1",
+          "sha256": "dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5acb3"
+        },
+        "status": "CURRENT",
+        "coverage": "UNKNOWN",
+        "source_sha256": "8a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c63"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/7",
+          "revision": "synthetic-r1",
+          "sha256": "2e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f90007"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "8a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c63",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "INDETERMINATE",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-008",
+      "family": "boundary",
+      "description": "An instrument change invalidates the previously reviewed interpretation binding.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "9ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d74"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/8",
+          "revision": "synthetic-r1",
+          "sha256": "eff6fd040b121920272e353c434a51585f666d747b828990979ea5acb3bac1c8"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "9ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d74",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/8",
+          "revision": "synthetic-r1",
+          "sha256": "434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/8",
+          "revision": "synthetic-r1",
+          "sha256": "979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/8",
+          "revision": "synthetic-r1",
+          "sha256": "ebf2f900070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4"
+        },
+        "status": "REVIEW_REQUIRED",
+        "coverage": "COMPLETE",
+        "source_sha256": "9ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d74"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/8",
+          "revision": "synthetic-r1",
+          "sha256": "3f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a1118"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "9ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d74",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REVIEW_REQUIRED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-009",
+      "family": "negative",
+      "description": "The obligation points to a stale owner-native profile version.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e85"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/9",
+          "revision": "synthetic-r1",
+          "sha256": "00070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e85",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/9",
+          "revision": "synthetic-r1",
+          "sha256": "545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/9",
+          "revision": "synthetic-r1",
+          "sha256": "a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/9",
+          "revision": "synthetic-r1",
+          "sha256": "fc030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e85"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/9",
+          "revision": "synthetic-r1",
+          "sha256": "50575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b2229"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "STALE",
+        "evaluator_invoked": false,
+        "source_sha256": "acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e85",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-010",
+      "family": "negative",
+      "description": "The obligation jurisdiction does not match the source/profile jurisdiction.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f96"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/10",
+          "revision": "synthetic-r1",
+          "sha256": "11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3ea"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f96",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/10",
+          "revision": "synthetic-r1",
+          "sha256": "656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/10",
+          "revision": "synthetic-r1",
+          "sha256": "b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b92"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/10",
+          "revision": "synthetic-r1",
+          "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f96"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/10",
+          "revision": "synthetic-r1",
+          "sha256": "61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "BW",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f96",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-011",
+      "family": "boundary",
+      "description": "The human-reviewed interpretation is contested by a competent participant.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/11",
+          "revision": "synthetic-r1",
+          "sha256": "222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb"
+        },
+        "status": "CONTESTED",
+        "source_sha256": "ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/11",
+          "revision": "synthetic-r1",
+          "sha256": "767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/11",
+          "revision": "synthetic-r1",
+          "sha256": "cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/11",
+          "revision": "synthetic-r1",
+          "sha256": "1e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/11",
+          "revision": "synthetic-r1",
+          "sha256": "727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REVIEW_REQUIRED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-012",
+      "family": "boundary",
+      "description": "Foreign evidence is authenticated but local recognition is not established.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/12",
+          "revision": "synthetic-r1",
+          "sha256": "333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/12",
+          "revision": "synthetic-r1",
+          "sha256": "878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/12",
+          "revision": "synthetic-r1",
+          "sha256": "dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/12",
+          "revision": "synthetic-r1",
+          "sha256": "2f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa0108"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/12",
+          "revision": "synthetic-r1",
+          "sha256": "838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "AUTHENTICATED_UNRECOGNIZED",
+      "expected_disposition": "REVIEW_REQUIRED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-013",
+      "family": "negative",
+      "description": "This adapter attempts to invoke the downstream obligation evaluator.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/13",
+          "revision": "synthetic-r1",
+          "sha256": "444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/13",
+          "revision": "synthetic-r1",
+          "sha256": "989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/13",
+          "revision": "synthetic-r1",
+          "sha256": "ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/13",
+          "revision": "synthetic-r1",
+          "sha256": "40474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b1219"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/13",
+          "revision": "synthetic-r1",
+          "sha256": "949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": true,
+        "source_sha256": "f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-014",
+      "family": "indeterminate",
+      "description": "The temporal reconstruction receipt was not run.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3da"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/14",
+          "revision": "synthetic-r1",
+          "sha256": "555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3da",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/14",
+          "revision": "synthetic-r1",
+          "sha256": "a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b82"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/14",
+          "revision": "synthetic-r1",
+          "sha256": "fd040b121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6"
+        },
+        "status": "NOT_RUN",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/14",
+          "revision": "synthetic-r1",
+          "sha256": "51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3da"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/14",
+          "revision": "synthetic-r1",
+          "sha256": "a5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3da",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "INDETERMINATE",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-015",
+      "family": "negative",
+      "description": "The temporal evidence trace is internally invalid.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4eb"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/15",
+          "revision": "synthetic-r1",
+          "sha256": "666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4eb",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/15",
+          "revision": "synthetic-r1",
+          "sha256": "bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c93"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/15",
+          "revision": "synthetic-r1",
+          "sha256": "0e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7"
+        },
+        "status": "INVALID_TRACE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/15",
+          "revision": "synthetic-r1",
+          "sha256": "626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d343b"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4eb"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/15",
+          "revision": "synthetic-r1",
+          "sha256": "b6bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4eb",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-016",
+      "family": "negative",
+      "description": "Interpretation receipt is bound to a different source manifestation digest.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/1",
+          "revision": "synthetic-r1",
+          "sha256": "787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/1",
+          "revision": "synthetic-r1",
+          "sha256": "ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/1",
+          "revision": "synthetic-r1",
+          "sha256": "20272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f9"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/1",
+          "revision": "synthetic-r1",
+          "sha256": "747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/1",
+          "revision": "synthetic-r1",
+          "sha256": "c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-017",
+      "family": "negative",
+      "description": "Interpretation receipt is bound to a different provision locator.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/1",
+          "revision": "synthetic-r1",
+          "sha256": "787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-99",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/1",
+          "revision": "synthetic-r1",
+          "sha256": "ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/1",
+          "revision": "synthetic-r1",
+          "sha256": "20272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f9"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/1",
+          "revision": "synthetic-r1",
+          "sha256": "747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/1",
+          "revision": "synthetic-r1",
+          "sha256": "c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-018",
+      "family": "negative",
+      "description": "Interpretation receipt carries a different jurisdiction than the legal source.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/1",
+          "revision": "synthetic-r1",
+          "sha256": "787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "BW"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/1",
+          "revision": "synthetic-r1",
+          "sha256": "ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/1",
+          "revision": "synthetic-r1",
+          "sha256": "20272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f9"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/1",
+          "revision": "synthetic-r1",
+          "sha256": "747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/1",
+          "revision": "synthetic-r1",
+          "sha256": "c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-019",
+      "family": "negative",
+      "description": "Temporal reconstruction receipt was produced for a different knowledge-time cutoff.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/1",
+          "revision": "synthetic-r1",
+          "sha256": "787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/1",
+          "revision": "synthetic-r1",
+          "sha256": "ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/1",
+          "revision": "synthetic-r1",
+          "sha256": "20272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f9"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-08T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/1",
+          "revision": "synthetic-r1",
+          "sha256": "747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/1",
+          "revision": "synthetic-r1",
+          "sha256": "c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-020",
+      "family": "negative",
+      "description": "Invalidation receipt is scoped to a different source manifestation digest.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/1",
+          "revision": "synthetic-r1",
+          "sha256": "787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/1",
+          "revision": "synthetic-r1",
+          "sha256": "ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/1",
+          "revision": "synthetic-r1",
+          "sha256": "20272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f9"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/1",
+          "revision": "synthetic-r1",
+          "sha256": "747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/1",
+          "revision": "synthetic-r1",
+          "sha256": "c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-021",
+      "family": "negative",
+      "description": "Obligation binding maps a different source provision locator.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/1",
+          "revision": "synthetic-r1",
+          "sha256": "787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/1",
+          "revision": "synthetic-r1",
+          "sha256": "ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/1",
+          "revision": "synthetic-r1",
+          "sha256": "20272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f9"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/1",
+          "revision": "synthetic-r1",
+          "sha256": "747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/1",
+          "revision": "synthetic-r1",
+          "sha256": "c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-99"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    },
+    {
+      "case_id": "LEX-TEMP-022",
+      "family": "negative",
+      "description": "Obligation binding maps a different source manifestation digest.",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "source": {
+        "instrument_ref": "https://example.invalid/instrument/synthetic-water",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA",
+        "publication_state": "OFFICIAL",
+        "commencement_state": "COMMENCED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "interpretation": {
+        "receipt": {
+          "owner_ref": "SYNTHETIC_LEGAL_REVIEWER_FIXTURE",
+          "artifact_uri": "https://example.invalid/receipts/interpretation/1",
+          "revision": "synthetic-r1",
+          "sha256": "787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51"
+        },
+        "status": "HUMAN_REVIEWED",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd",
+        "provision_ref": "urn:example:synthetic-water#section-1",
+        "jurisdiction": "ZA"
+      },
+      "jurisdiction_profile": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/jurisdiction/1",
+          "revision": "synthetic-r1",
+          "sha256": "ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5"
+        },
+        "jurisdiction": "ZA",
+        "version": "SYNTHETIC-0.2",
+        "sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "status": "REVIEWED"
+      },
+      "temporal_receipt": {
+        "receipt": {
+          "owner_ref": "#6069",
+          "artifact_uri": "https://example.invalid/receipts/temporal/1",
+          "revision": "synthetic-r1",
+          "sha256": "20272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f9"
+        },
+        "status": "RECONSTRUCTED",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_excluded": true,
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z"
+      },
+      "invalidation_receipt": {
+        "receipt": {
+          "owner_ref": "#6219",
+          "artifact_uri": "https://example.invalid/receipts/invalidation/1",
+          "revision": "synthetic-r1",
+          "sha256": "747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d"
+        },
+        "status": "CURRENT",
+        "coverage": "COMPLETE",
+        "source_sha256": "242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd"
+      },
+      "obligation_binding": {
+        "receipt": {
+          "owner_ref": "#6998",
+          "artifact_uri": "https://example.invalid/receipts/obligation/1",
+          "revision": "synthetic-r1",
+          "sha256": "c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1"
+        },
+        "obligation_id": "SYNTH-WATER-OBLIGATION-1",
+        "jurisdiction": "ZA",
+        "profile_version": "SYNTHETIC-0.2",
+        "profile_sha256": "0d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+        "binding_status": "EXACT",
+        "evaluator_invoked": false,
+        "source_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "provision_ref": "urn:example:synthetic-water#section-1"
+      },
+      "foreign_evidence_status": "NOT_APPLICABLE",
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "HANDOFF_ONLY"
+    }
+  ]
+}
