@@ -41,9 +41,10 @@
       "present_reference_with_owner_revision_digest_evidence_class_disposition_claim_ceiling": "PASS",
       "malformed_sha256_digest_rejected": "PASS",
       "explicit_not_run_owner_state_with_reason_accepted": "PASS",
-      "unexpected_owner_reference_property_rejected": "PASS"
+      "unexpected_owner_reference_property_rejected": "PASS",
+      "empty_composition_refs_rejected": "PASS"
     },
     "result": "PASS",
-    "note": "Three repository mutation-test methods were added for these semantics after the previously recorded 32/32 work-package run. They are not included in that 32-test count; this supplementary schema-control check was executed separately."
+    "note": "Four repository mutation-test methods were added for these semantics after the previously recorded 32/32 work-package run. They are not included in that 32-test count; five supplementary schema controls were executed separately in the local Python/jsonschema harness."
   }
 }
