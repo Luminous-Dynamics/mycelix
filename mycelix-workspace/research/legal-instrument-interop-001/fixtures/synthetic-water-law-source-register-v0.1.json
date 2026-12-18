@@ -1,0 +1,170 @@
+{
+  "fixture_id": "LEGAL-INTEROP-WATER-SOURCE-FIXTURE-001",
+  "profile_version": "0.1",
+  "evidence_class": "SYNTHETIC_SOURCE_METADATA_CROSSWALK",
+  "purpose": "Exercise source identity, manifestation, provision locator and unresolved lifecycle handling. This fixture contains no legal interpretation, applicability determination or compliance result.",
+  "instruments": [
+    {
+      "profile_version": "0.1",
+      "instrument_id": "sadc:protocol:shared-watercourses:2000",
+      "jurisdiction": {
+        "kind": "REGIONAL",
+        "code": "SADC",
+        "territorial_scope": "SADC Member States that are parties, subject to verified treaty status and applicable law."
+      },
+      "instrument_type": "PROTOCOL",
+      "title": "Revised Protocol on Shared Watercourses in the Southern African Development Community",
+      "source_authority": {
+        "publisher": "Southern African Development Community",
+        "authority_class": "REGIONAL_OR_INTERNATIONAL_ORGANIZATION",
+        "uri": "https://www.sadc.int/document/revised-protocol-shared-watercourses-2000-english",
+        "source_note": "Official SADC document landing page. Its metadata reports a date signed of 7 September 2000. This is not by itself a complete status or party-applicability determination."
+      },
+      "manifestations": [
+        {
+          "manifestation_id": "sadc-rswp-official-landing-en",
+          "language": "en",
+          "format": "HTML",
+          "role": "OFFICIAL_PUBLICATION",
+          "uri": "https://www.sadc.int/document/revised-protocol-shared-watercourses-2000-english",
+          "is_authoritative_expression": false,
+          "limitations": [
+            "Landing page identifies the official document; the actual official text/annex should be acquired and pinned before semantic extraction."
+          ]
+        },
+        {
+          "manifestation_id": "sadc-rswp-africanlii-expression-en",
+          "language": "en",
+          "format": "HTML",
+          "role": "STRUCTURED_REPRESENTATION",
+          "uri": "https://africanlii.org/en/akn/aa-sadc/act/protocol/2000/shared-watercourses/eng%402000-08-07",
+          "is_authoritative_expression": false,
+          "limitations": [
+            "Separately identified structured legal-repository expression. Do not infer that the URI date equals signature, publication or commencement without source-specific validation.",
+            "Not claimed to be a conforming AKN 3.1 serialization."
+          ]
+        }
+      ],
+      "lifecycle": {
+        "events": [
+          {
+            "event_id": "sadc-rswp-source-date-claim",
+            "event_type": "SIGNED",
+            "event_date_semantics": "SIGNATURE_DATE",
+            "event_date": "2000-09-07",
+            "source_uri": "https://www.sadc.int/document/revised-protocol-shared-watercourses-2000-english",
+            "assessment_state": "SOURCE_REPORTED",
+            "note": "Date signed as reported by the SADC landing page; entry into force and party-specific applicability are not established by this fixture."
+          },
+          {
+            "event_id": "sadc-rswp-africanlii-uri-date-observation",
+            "event_type": "UNKNOWN",
+            "event_date_semantics": "UNRESOLVED",
+            "event_date": null,
+            "source_uri": "https://africanlii.org/en/akn/aa-sadc/act/protocol/2000/shared-watercourses/eng%402000-08-07",
+            "assessment_state": "UNRESOLVED",
+            "note": "The repository URI contains 2000-08-07. The date semantics are not inferred from the URI and require source reconciliation."
+          }
+        ],
+        "status_assessment": {
+          "state": "UNKNOWN",
+          "as_of": "2026-12-18T00:00:00Z",
+          "review_state": "LEGAL_REVIEW_REQUIRED",
+          "basis": [
+            "Official source landing page",
+            "Separately identified legal-repository expression"
+          ],
+          "reviewer_reference": ""
+        }
+      },
+      "provisions": [
+        {
+          "provision_id": "sadc:protocol:shared-watercourses:2000:article-4",
+          "locator": "Article 4 — Specific Provisions; planned measures",
+          "expression_manifestation_id": "sadc-rswp-africanlii-expression-en",
+          "interpretation_state": "UNREVIEWED",
+          "normative_representation": "NONE"
+        }
+      ],
+      "cross_references": [],
+      "review_state": "SOURCE_CHECKED",
+      "claim_ceiling": "SOURCE_METADATA_ONLY_NOT_LEGAL_ADVICE_NOT_APPLICABILITY_NOT_COMPLIANCE",
+      "limitations": [
+        "No treaty status, party list, commencement date, legal interpretation, domestic implementation or applicability conclusion is asserted."
+      ]
+    },
+    {
+      "profile_version": "0.1",
+      "instrument_id": "za:government-gazette:52814:2025-06-06:gn-6292",
+      "jurisdiction": {
+        "kind": "NATIONAL",
+        "code": "ZA",
+        "territorial_scope": "Republic of South Africa; provider, subject and territorial applicability remain to be determined under the instrument and applicable law."
+      },
+      "instrument_type": "NOTICE",
+      "title": "Government Gazette 52814 — Government Notice 6292: Compulsory National Water and Sanitation Services Standards",
+      "source_authority": {
+        "publisher": "Government of the Republic of South Africa / Government Printing Works",
+        "authority_class": "OFFICIAL_GAZETTE",
+        "uri": "https://www.gov.za/sites/default/files/gcis_document/202506/52814gon6292.pdf",
+        "source_note": "Official Government Gazette PDF. The fixture records publication metadata only; it does not decide legal commencement, applicability or compliance."
+      },
+      "manifestations": [
+        {
+          "manifestation_id": "za-gazette-52814-official-pdf-en",
+          "language": "en",
+          "format": "PDF",
+          "role": "OFFICIAL_PUBLICATION",
+          "uri": "https://www.gov.za/sites/default/files/gcis_document/202506/52814gon6292.pdf",
+          "is_authoritative_expression": true,
+          "limitations": [
+            "Source digest, page anchors and full amendment/commencement review are not included in this metadata-only fixture."
+          ]
+        }
+      ],
+      "lifecycle": {
+        "events": [
+          {
+            "event_id": "za-gazette-52814-publication",
+            "event_type": "PUBLISHED",
+            "event_date_semantics": "PUBLICATION_DATE",
+            "event_date": "2025-06-06",
+            "source_uri": "https://www.gov.za/sites/default/files/gcis_document/202506/52814gon6292.pdf",
+            "assessment_state": "SOURCE_REPORTED",
+            "note": "Gazette date. Publication date is not silently substituted for a separate commencement date."
+          }
+        ],
+        "status_assessment": {
+          "state": "COMMENCEMENT_UNVERIFIED",
+          "as_of": "2026-12-18T00:00:00Z",
+          "review_state": "LEGAL_REVIEW_REQUIRED",
+          "basis": [
+            "Government Gazette 52814 PDF"
+          ],
+          "reviewer_reference": ""
+        }
+      },
+      "provisions": [
+        {
+          "provision_id": "za:government-gazette:52814:2025-06-06:gn-6292:regulation-5",
+          "locator": "Compulsory National Water and Sanitation Services Standards, section/regulation 5 — Quality of drinking water",
+          "expression_manifestation_id": "za-gazette-52814-official-pdf-en",
+          "interpretation_state": "UNREVIEWED",
+          "normative_representation": "NONE"
+        }
+      ],
+      "cross_references": [],
+      "review_state": "SOURCE_CHECKED",
+      "claim_ceiling": "SOURCE_METADATA_ONLY_NOT_LEGAL_ADVICE_NOT_APPLICABILITY_NOT_COMPLIANCE",
+      "limitations": [
+        "Detailed statutory obligation records and evaluators are owned by Mycelix #6998; this fixture must not duplicate or override them."
+      ]
+    }
+  ],
+  "notes": [
+    "All records are source metadata references for interoperability testing.",
+    "No SHA-256 values are fabricated; exact bytes must be acquired before digest fields are populated.",
+    "No source excerpt, legal rule, interpretation, legal effect, applicability or compliance result is encoded.",
+    "The SADC official page's reported date and the date-like component of the AfricanLII URI are retained as distinct observations pending date-semantics review."
+  ]
+}

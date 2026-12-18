@@ -1,0 +1,27 @@
+name: legal-interop-001
+on:
+  push:
+    paths:
+      - "mycelix-workspace/research/legal-instrument-interop-001/**"
+      - ".github/workflows/legal-interop-001.yml"
+  pull_request:
+    paths:
+      - "mycelix-workspace/research/legal-instrument-interop-001/**"
+      - ".github/workflows/legal-interop-001.yml"
+permissions:
+  contents: read
+jobs:
+  source-register:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mycelix-workspace/research/legal-instrument-interop-001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate source register
+        run: python tools/validate_source_register.py
+      - name: Run mutation tests
+        run: python -m unittest discover -s tests -v
