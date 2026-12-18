@@ -53,21 +53,12 @@ impl PayoffTolerance {
 }
 
 /// Configuration for validated pure-equilibrium analysis.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 pub struct PureEquilibriumConfig {
     /// Validation and profile-enumeration limits.
     pub validation: GameValidationConfig,
     /// Explicit payoff comparison tolerance.
     pub tolerance: PayoffTolerance,
-}
-
-impl Default for PureEquilibriumConfig {
-    fn default() -> Self {
-        Self {
-            validation: GameValidationConfig::default(),
-            tolerance: PayoffTolerance::default(),
-        }
-    }
 }
 
 /// Why validated equilibrium analysis could not be completed.
@@ -616,10 +607,10 @@ mod tests {
             let mut digits = case_id;
             let mut matrix = [[[0.0_f64; 2]; 2]; 2];
 
-            for row_action in 0..2 {
-                for column_action in 0..2 {
-                    for player in 0..2 {
-                        matrix[row_action][column_action][player] = (digits % 3) as f64;
+            for row in &mut matrix {
+                for cell in row {
+                    for payoff in cell {
+                        *payoff = (digits % 3) as f64;
                         digits /= 3;
                     }
                 }
