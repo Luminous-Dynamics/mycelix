@@ -21,6 +21,7 @@ The distinguishing contribution is a cross-provider, independently adjudicable e
 
 | System / work | What it already does well | What LISE should do |
 |---|---|---|
+| visado (Rust, Apache-2.0, pre-alpha) | Envoy ext_authz enforcement; WIMSE workload credentials, SPIFFE/OAuth/DPoP, delegation-chain verification (including asor -03), external AuthZEN PDP, downstream OAuth Transaction Tokens and OpenTelemetry/audit | Treat as the direct Rust enforcement comparator and possible integration point; do not build a duplicate proxy. Extend comparison through provider execution, fencing, unknown-outcome recovery and independent observation |
 | Google Cloud Agent Identity | SPIFFE-based cryptographic agent identity, X.509 workload credentials, credential brokering, delegated end-user OAuth and dual agent/user audit attribution | Integrate with its identity and gateway surfaces; measure whether its receipts join to provider outcomes and independent observations across providers |
 | Microsoft Entra Agent ID | First-class agent identity governance, owner/sponsor lifecycle, credential and access management, enterprise policy and risk integration | Treat Entra as an identity/administration provider; test the effect-boundary semantics independently of directory governance |
 | AWS Bedrock AgentCore | Dedicated microVM isolation, identity/credential management, gateway policy, guardrails and interceptors | Use its runtime/gateway as a strong comparison arm; explicitly test the deployment's direct-invocation restrictions and real effect paths |
@@ -43,6 +44,30 @@ The distinguishing contribution is a cross-provider, independently adjudicable e
 - The WIMSE -04 delegation-chain document and session-scoped -03 document are individual Internet-Drafts, not adopted IETF standards. Both may change. Treat them as version-pinned interoperability inputs and state the exact revision tested.  
   https://datatracker.ietf.org/doc/html/draft-asor-wimse-agent-delegation-chain-04  
   https://datatracker.ietf.org/doc/html/draft-pandey-agent-identity-03
+
+## Direct Rust enforcement comparator: visado
+
+[visado](https://github.com/dyokto/visado) is the closest direct Rust enforcement-point comparator found in this review. Its current repository describes an Apache-2.0 Envoy ext_authz service for Envoy, Istio and agentgateway. It verifies workload credentials and delegation chains (AAT, the asor Agent Delegation Chain profile and RFC 8693 act), calls an external AuthZEN 1.0 PDP, replaces inbound credentials with an OAuth Transaction Token, and emits audit/OpenTelemetry evidence. It has no proprietary token format or policy language.
+
+Its current published materials call it pre-alpha and not ready for production. The assurance case also explicitly limits its guarantees: it cannot observe what an upstream service does after a request is admitted; only traffic reaching the proxy is protected; a bypass deployment is outside its control; and its per-process hash-chained audit stream does not detect truncation or a chain restart after process restart. The website and current repository differ in how they describe Token Status List availability, so any comparison must pin the exact repository commit, release and enabled feature set rather than rely on a moving overview page.
+
+Sources:
+- Project and current feature map: https://github.com/dyokto/visado
+- Scope: https://github.com/dyokto/visado/blob/main/docs/scope.md
+- Assurance-case limits: https://github.com/dyokto/visado/blob/main/docs/assurance-case.md
+- WIMSE -04 implementation-status note: https://datatracker.ietf.org/doc/html/draft-asor-wimse-agent-delegation-chain-04#section-11
+
+The WIMSE -04 draft reports the visado author's v0.4.0 implementation as running the delegation verification steps with DPoP and JWT-format status lists and scoring the -03 published vectors 36/36. This is a reported implementation result, not independent certification of -04 conformance. The current project page describes an asor -03 verifier and 36/36 vectors. Do not describe this as -04 vector conformance.
+
+### The right Mycelix boundary relative to visado
+
+Use visado/AuthZEN as an external or comparator ingress enforcement layer. Keep Mycelix #6189 as the owner-native effect admission and one-shot reservation boundary. The protected resource/provider must still enforce its own generation and idempotency contract. Mycelix #6193 qualifies distributed consistency and recovery; #6140 qualifies source independence and outcome observation.
+
+The matched experiment should therefore include both:
+- visado/AuthZEN alone, measuring its own authorization and route-enforcement contract;
+- visado/AuthZEN in front of Mycelix owner-bound effect admission, provider fencing and independent reconciliation.
+
+Do not credit visado with provider-side effect correctness, and do not credit Mycelix with cryptographic chain verification unless a real adapter actually performs it. The complement is the product opportunity: policy and delegation checks before dispatch, followed by durable effect admission, provider-level recovery and independently assessable outcome evidence.
 
 ## Published agent-authorization benchmarks
 
@@ -81,8 +106,10 @@ Use the same frozen task/effect universe, independent authorization oracle, oper
 3. Policy decision point / policy enforcement point with Cedar or OPA where semantics match.
 4. OWASP ACS Guardian and adapter.
 5. Cloud identity/runtime gateway configuration (Google, Entra or AgentCore, where available).
-6. Mycelix owner-bound effect admission.
-7. Mycelix provider-enforced generation fencing plus outcome reconciliation.
+6. visado + AuthZEN as the Rust ext_authz enforcement comparator.
+7. Mycelix owner-bound effect admission.
+8. visado/AuthZEN plus Mycelix owner admission.
+9. Mycelix provider-enforced generation fencing plus outcome reconciliation.
 
 Never attribute a provider-side guarantee to a PDP-only arm, or complete route mediation to an ACS hook list without testing reachable routes. Pin exact product version, configuration, credentials, role assumptions and network path.
 
