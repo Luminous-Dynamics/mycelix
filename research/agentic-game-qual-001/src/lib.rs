@@ -1,21 +1,7 @@
 //! Isolated harness for the production finite-game analysis modules.
 //!
-//! The source modules are included directly from the SDK tree. This harness
-//! intentionally avoids resolving the complete Mycelix SDK/Holochain graph.
+//! The source modules are compiled as path modules directly from the SDK tree.
+//! This preserves their module-level documentation and tests the exact source
+//! without copying implementation into the harness.
 
-pub mod agentic {
-    // Legacy implementation is included as a type dependency, but its old
-    // heuristic APIs are not the subject of this strict Clippy target.
-    #[allow(clippy::all)]
-    pub mod game_theory {
-        include!("../../../mycelix-workspace/sdk/src/agentic/game_theory.rs");
-    }
-
-    pub mod game_theory_validation {
-        include!("../../../mycelix-workspace/sdk/src/agentic/game_theory_validation.rs");
-    }
-
-    pub mod game_theory_verified {
-        include!("../../../mycelix-workspace/sdk/src/agentic/game_theory_verified.rs");
-    }
-}
+pub mod agentic;
