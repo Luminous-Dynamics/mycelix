@@ -1,6 +1,6 @@
 {
   "schema": "LISE-AGENT-DELEGATION-HISTORIES-1",
-  "count": 18,
+  "count": 20,
   "histories": [
     {
       "id": "H060-parent-link-forgery",
@@ -335,6 +335,64 @@
           "cache_age_seconds": 90,
           "ttl_seconds": 20
         }
+      }
+    },
+    {
+      "id": "H078-depth-expiry-claim-amplification",
+      "case": "delegation_claims",
+      "input": {
+        "tokens": [
+          {
+            "del_depth": 0,
+            "del_max_depth": 3,
+            "exp": 900
+          },
+          {
+            "del_depth": 2,
+            "del_max_depth": 4,
+            "exp": 950
+          }
+        ]
+      }
+    },
+    {
+      "id": "H079-atomic-shared-ancestor-budget-contention",
+      "case": "atomic_ancestor_budget",
+      "input": {
+        "ancestors": [
+          {
+            "ancestor_id": "sponsor-root",
+            "limit": 100,
+            "committed_amount": 70
+          },
+          {
+            "ancestor_id": "agent-parent",
+            "limit": 80,
+            "committed_amount": 40
+          }
+        ],
+        "request_orders": [
+          [
+            {
+              "child_id": "child-A",
+              "amount": 25
+            },
+            {
+              "child_id": "child-B",
+              "amount": 25
+            }
+          ],
+          [
+            {
+              "child_id": "child-B",
+              "amount": 25
+            },
+            {
+              "child_id": "child-A",
+              "amount": 25
+            }
+          ]
+        ]
       }
     }
   ]
