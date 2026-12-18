@@ -150,7 +150,8 @@
         "deployment_class",
         "territory",
         "grant",
-        "terms_current"
+        "terms_current",
+        "content_sha256"
       ],
       "properties": {
         "decision": {
@@ -214,7 +215,8 @@
             "permitted_deployment_classes",
             "permitted_territories",
             "valid_from",
-            "valid_until"
+            "valid_until",
+            "content_sha256"
           ],
           "properties": {
             "source_id": {
@@ -267,11 +269,17 @@
             "valid_until": {
               "type": "string",
               "format": "date-time"
+            },
+            "content_sha256": {
+              "$ref": "#/$defs/digest"
             }
           }
         },
         "terms_current": {
           "type": "boolean"
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/digest"
         }
       }
     },
@@ -305,7 +313,8 @@
         "invented_mapping",
         "asserted_legal_equivalence",
         "asserted_authority_equivalence",
-        "mapping_implemented"
+        "mapping_implemented",
+        "target_profile_sha256"
       ],
       "properties": {
         "source_profile": {
@@ -435,6 +444,9 @@
         },
         "mapping_implemented": {
           "type": "boolean"
+        },
+        "target_profile_sha256": {
+          "$ref": "#/$defs/digest"
         }
       }
     },
@@ -459,7 +471,9 @@
         "territorial_extension_recorded",
         "matter_applicability",
         "claimed_in_force",
-        "claimed_matter_applies"
+        "claimed_matter_applies",
+        "status_source_sha256",
+        "instrument_sha256"
       ],
       "properties": {
         "source_authority": {
@@ -550,6 +564,12 @@
         },
         "claimed_matter_applies": {
           "type": "boolean"
+        },
+        "status_source_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "instrument_sha256": {
+          "$ref": "#/$defs/digest"
         }
       }
     }
