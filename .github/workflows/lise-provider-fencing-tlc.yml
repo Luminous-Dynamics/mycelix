@@ -1,0 +1,113 @@
+name: LISE provider fencing TLC qualification
+
+on:
+  pull_request:
+    paths:
+      - "lise-benchmarks/effect-consistency-reference/formal/**"
+      - ".github/workflows/lise-provider-fencing-tlc.yml"
+  push:
+    branches:
+      - "research/lise-tla-provider-fencing-v0.1-20261217"
+    paths:
+      - "lise-benchmarks/effect-consistency-reference/formal/**"
+      - ".github/workflows/lise-provider-fencing-tlc.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  provider-fencing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: lise-benchmarks/effect-consistency-reference/formal
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download pinned TLA+ tools 1.8.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/microsoft/tlalink/releases/download/tla2tools-2ef2af8/tla2tools.jar \
+            --output tla2tools.jar
+          echo "D15655EEAFF4B3F7B3D65C46B838BC0F35D131B2EF4B1E473689B62C98D4726F  tla2tools.jar" | sha256sum --check
+
+      - name: Check baseline safety and liveness properties
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -Xmx3g -cp tla2tools.jar tlc2.TLC \
+            -workers 1 \
+            -config ProviderFencing.cfg \
+            ProviderFencing.tla
+
+      - name: Require provider-register rollback counterexample
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/provider-register-rollback.log"
+          set +e
+          java -Xmx3g -cp tla2tools.jar tlc2.TLC \
+            -workers 1 \
+            -config ProviderRollbackCounterexample.cfg \
+            ProviderFencing.tla >"$log" 2>&1
+          status=$?
+          set -e
+          cat "$log"
+          test "$status" -ne 0
+          grep -Eiq "invariant[[:space:]]+ProviderGenerationNeverRegresses[[:space:]]+is violated" "$log"
+
+      - name: Require stale capability effect after provider register rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/provider-rollback-stale-effect.log"
+          set +e
+          java -Xmx3g -cp tla2tools.jar tlc2.TLC \
+            -workers 1 \
+            -config ProviderRollbackStaleEffectCounterexample.cfg \
+            ProviderFencing.tla >"$log" 2>&1
+          status=$?
+          set -e
+          cat "$log"
+          test "$status" -ne 0
+          grep -Eiq "invariant[[:space:]]+EffectsUseProviderHighWaterGeneration[[:space:]]+is violated" "$log"
+
+      - name: Require duplicate-effect counterexample after idempotency rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/idempotency-rollback.log"
+          set +e
+          java -Xmx3g -cp tla2tools.jar tlc2.TLC \
+            -workers 1 \
+            -config IdempotencyRollbackCounterexample.cfg \
+            ProviderFencing.tla >"$log" 2>&1
+          status=$?
+          set -e
+          cat "$log"
+          test "$status" -ne 0
+          grep -Eiq "invariant[[:space:]]+AtMostOneProviderEffectPerOperation[[:space:]]+is violated" "$log"
+
+      - name: Require direct-route bypass counterexample
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/direct-route-bypass.log"
+          set +e
+          java -Xmx3g -cp tla2tools.jar tlc2.TLC \
+            -workers 1 \
+            -config DirectRouteBypassCounterexample.cfg \
+            ProviderFencing.tla >"$log" 2>&1
+          status=$?
+          set -e
+          cat "$log"
+          test "$status" -ne 0
+          grep -Eiq "invariant[[:space:]]+EffectsUseProviderHighWaterGeneration[[:space:]]+is violated" "$log"
