@@ -1084,6 +1084,19 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
             .is_none(),
         "requester must still be blocked after provider commit because its acknowledgement was dropped"
     );
+    let acknowledgement_drop_event = ProcessAttemptEventV1 {
+        schema: "LISE-PROCESS-ATTEMPT-1".into(),
+        node_id: "fault-controller".into(),
+        process_id: std::process::id(),
+        capability_id: "cap-shared-race".into(),
+        provider_idempotency_key:
+            "cap-shared-race|op-shared-race|digest-shared-race".into(),
+        operation_id: "op-shared-race".into(),
+        fingerprint: "digest-shared-race".into(),
+        invocation_monotonic_ns: provider_event.response_monotonic_ns,
+        response_monotonic_ns: monotonic_timestamp_ns(),
+        outcome: "PROVIDER_ACK_ABSENT_REQUESTER_STILL_BLOCKED".into(),
+    };
 
     // Crash the blocked winner after provider commit but before its response.
     // Release the waiting contender to recover the reservation and query the
@@ -1275,6 +1288,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
                 loser_wait_event,
                 request_event,
                 provider_event,
+                acknowledgement_drop_event,
                 loser_retry_event,
                 recovery_event,
             ];
@@ -1295,6 +1309,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
             "Exercises real independent OS processes contending on one shared local filesystem journal and POSIX flock.".into(),
             "Checks overlapping invocation/response intervals using Linux CLOCK_MONOTONIC on the same kernel.".into(),
             "Exercises a separate fake-provider OS process that durably applies the effect while its acknowledgement path is withheld from the requester.".into(),
+            "Records the fault controller's observation that the acknowledgement file is absent while the requester process remains alive, then kills that blocked requester.".into(),
             "Exercises abrupt requester death after provider commit and before any provider response is returned to that requester; the same contender then performs read-only reconciliation.".into(),
             "The generated concurrent history must pass the pinned independent #6971 checker.".into(),
             "The checker adapter uses replica labels r1/r2 and fixed term/fencing_token=1 as single-writer fixture constants; it does not measure consensus leadership or provider-side generation fencing.".into(),
