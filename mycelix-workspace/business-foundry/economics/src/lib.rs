@@ -53,8 +53,8 @@ impl std::error::Error for AnalysisError {}
 /// not admit a corresponding Mycelix Finance wire profile.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ScenarioCurrency {
-    pub code: String,
-    pub minor_unit_exponent: u8,
+    code: String,
+    minor_unit_exponent: u8,
 }
 
 impl ScenarioCurrency {
@@ -75,6 +75,14 @@ impl ScenarioCurrency {
             ));
         }
         Ok(Self { code, minor_unit_exponent })
+    }
+
+    pub fn code(&self) -> &str {
+        &self.code
+    }
+
+    pub const fn minor_unit_exponent(&self) -> u8 {
+        self.minor_unit_exponent
     }
 }
 
@@ -357,6 +365,8 @@ mod tests {
         let report = analyze_business_model(&model(18_000, 6_000, 90_000, 50, 250_000, 300_000, 600_000, CostCoverage::Partial {
             omitted_categories: vec!["owner labor".into(), "tax".into()],
         })).expect("valid service scenario");
+        assert_eq!(report.units.period, "month");
+        assert_eq!(report.units.planned_sales, 50);
         assert_eq!(report.unit_economics.contribution_per_unit_minor, 12_000);
         assert_eq!(report.monthly_scenario.revenue_minor, 900_000);
         assert_eq!(report.monthly_scenario.variable_costs_minor, 300_000);
@@ -436,7 +446,9 @@ mod tests {
     fn validates_currency_shape_but_does_not_claim_currency_admission() {
         assert_eq!(ScenarioCurrency::new("zar", 2).unwrap_err().code, "invalid_currency_code");
         assert_eq!(ScenarioCurrency::new("ZAR", 7).unwrap_err().code, "invalid_currency_precision");
-        assert_eq!(ScenarioCurrency::new("ZAR", 2).unwrap().code, "ZAR");
+        let valid = ScenarioCurrency::new("ZAR", 2).unwrap();
+        assert_eq!(valid.code(), "ZAR");
+        assert_eq!(valid.minor_unit_exponent(), 2);
     }
 
     #[test]
