@@ -60,7 +60,7 @@ pub struct CanonicalIdentity {
     pub identity_sha256: String,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub enum DependencyEffect {
     ClaimCritical,
     EvidentiaryLineage,
@@ -818,6 +818,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         let mut local_issues = Vec::new();
         let binding_active = active(&binding.valid_time, &binding.recorded_time, &header);
         if !binding_active || binding.currentness != Currentness::Current {
+            uncertain_dimensions.extend(FaultDomainDimension::ALL);
             let code = if !binding_active {
                 ProjectionIssueCode::BindingOutsideSnapshot
             } else {
@@ -850,6 +851,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
 
             'roots: for root in roots {
                 let Some(root_node) = active_nodes.get(root.as_str()).copied() else {
+                    uncertain_dimensions.extend(FaultDomainDimension::ALL);
                     issue(
                         &mut local_issues,
                         ProjectionIssueCode::RootOutsideSnapshot,
@@ -871,12 +873,13 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                         None,
                         "Root node is stale, revoked, superseded or unknown.",
                     );
-                    for id in &root_node.identities {
-                        uncertain_dimensions.insert(id.dimension);
-                    }
+                    uncertain_dimensions.extend(FaultDomainDimension::ALL);
                     continue;
                 }
 
+                if root_node.identities.is_empty() {
+                    uncertain_dimensions.extend(FaultDomainDimension::ALL);
+                }
                 let mut stack = vec![PathState {
                     root: root.clone(),
                     nodes: vec![root.clone()],
@@ -895,6 +898,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                             "Path-witness budget exhausted; emitted witnesses are not a complete closure.",
                         );
                         budget_exceeded = true;
+                        uncertain_dimensions.extend(FaultDomainDimension::ALL);
                         break 'roots;
                     }
 
@@ -924,6 +928,9 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                         status: WitnessStatus::StructurallyConsistent,
                     });
                     reached_nodes.insert(terminal.clone());
+                    if node_map.get(terminal.as_str()).is_some_and(|n| n.identities.is_empty()) {
+                        uncertain_dimensions.extend(FaultDomainDimension::ALL);
+                    }
 
                     if reached_nodes.len() > header.max_nodes_per_binding {
                         issue(
@@ -936,6 +943,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                             "Unique-node budget exhausted; closure is incomplete.",
                         );
                         budget_exceeded = true;
+                        uncertain_dimensions.extend(FaultDomainDimension::ALL);
                         break 'roots;
                     }
 
@@ -1069,6 +1077,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                                 "Maximum closure depth reached before dependency edge was traversed.",
                             );
                             budget_exceeded = true;
+                            uncertain_dimensions.extend(FaultDomainDimension::ALL);
                             continue;
                         }
                         if used_edges.len() >= header.max_edges_per_binding {
@@ -1082,6 +1091,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                                 "Unique-edge budget exhausted; closure is incomplete.",
                             );
                             budget_exceeded = true;
+                            uncertain_dimensions.extend(FaultDomainDimension::ALL);
                             continue;
                         }
 
@@ -1288,12 +1298,16 @@ mod tests {
 
     fn graph(nodes: Vec<DependencyNode>, edges: Vec<DependencyEdge>) -> GraphSnapshot {
         let binding = binding();
+        let used_dimensions: BTreeSet<_> = nodes
+            .iter()
+            .flat_map(|node| node.identities.iter().map(|identity| identity.dimension))
+            .collect();
         let coverage = FaultDomainDimension::ALL
             .into_iter()
             .map(|dimension| RoleDimensionCoverage {
                 binding_id: binding.binding_id.clone(),
                 dimension,
-                disposition: if dimension == FaultDomainDimension::EvaluatorIdentity {
+                disposition: if used_dimensions.contains(&dimension) {
                     CoverageDisposition::Complete
                 } else {
                     CoverageDisposition::NotApplicable {
@@ -1344,11 +1358,7 @@ mod tests {
             ],
             vec![edge("e-a", "root", "source-a"), edge("e-b", "root", "source-b")],
         );
-        g.coverage.push(RoleDimensionCoverage {
-            binding_id: "binding-a".into(),
-            dimension: FaultDomainDimension::ExecutionProvider,
-            disposition: CoverageDisposition::Complete,
-        });
+
         let receipt = project(&g).unwrap();
         let inventory = receipt.bindings[0].inventories.iter()
             .find(|i| i.dimension == FaultDomainDimension::ExecutionProvider).unwrap();
@@ -1389,11 +1399,7 @@ mod tests {
             dimension: FaultDomainDimension::Runtime,
             identity_sha256: d('2'),
         });
-        g.coverage.push(RoleDimensionCoverage {
-            binding_id: "binding-a".into(),
-            dimension: FaultDomainDimension::Runtime,
-            disposition: CoverageDisposition::Complete,
-        });
+
         let receipt = project(&g).unwrap();
         let a = receipt.bindings[0].inventories.iter()
             .find(|i| i.dimension == FaultDomainDimension::TrustRoot).unwrap();
@@ -1411,13 +1417,12 @@ mod tests {
             ],
             vec![edge("e1", "root", "source")],
         );
-        g.coverage.push(RoleDimensionCoverage {
-            binding_id: "binding-a".into(),
-            dimension: FaultDomainDimension::TrustRoot,
-            disposition: CoverageDisposition::PartialKnownWithUnknownRemainder {
+        g.coverage.iter_mut()
+            .find(|item| item.dimension == FaultDomainDimension::TrustRoot)
+            .unwrap()
+            .disposition = CoverageDisposition::PartialKnownWithUnknownRemainder {
                 rationale: "Unresolved upstream trust-root relationship.".into(),
-            },
-        });
+            };
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
         let inv = receipt.bindings[0].inventories.iter()
@@ -1437,11 +1442,7 @@ mod tests {
             ],
             vec![e],
         );
-        g.coverage.push(RoleDimensionCoverage {
-            binding_id: "binding-a".into(),
-            dimension: FaultDomainDimension::TrustRoot,
-            disposition: CoverageDisposition::Complete,
-        });
+
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
         assert!(receipt.issues.iter().any(|i| i.code == ProjectionIssueCode::EdgeNotCurrent));
@@ -1451,21 +1452,19 @@ mod tests {
     fn bitemporal_selection_uses_both_valid_and_transaction_time() {
         let mut old = edge("old", "root", "old-source");
         old.valid_time.until_unix_exclusive = Some(50);
+        let mut old_source = node("old-source", FaultDomainDimension::TrustRoot, '2');
+        old_source.valid_time.until_unix_exclusive = Some(50);
         let mut g = graph(
             vec![
                 node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
-                node("old-source", FaultDomainDimension::TrustRoot, '2'),
+                old_source,
                 node("new-source", FaultDomainDimension::TrustRoot, '3'),
             ],
             vec![old, edge("new", "root", "new-source")],
         );
         g.header.as_of_valid_time_unix = 100;
         g.header.snapshot_transaction_time_unix = 100;
-        g.coverage.push(RoleDimensionCoverage {
-            binding_id: "binding-a".into(),
-            dimension: FaultDomainDimension::TrustRoot,
-            disposition: CoverageDisposition::Complete,
-        });
+
         let receipt = project(&g).unwrap();
         let inv = receipt.bindings[0].inventories.iter()
             .find(|i| i.dimension == FaultDomainDimension::TrustRoot).unwrap();
@@ -1493,13 +1492,19 @@ mod tests {
     fn correlation_edge_is_not_silently_traversed_as_a_dependency() {
         let mut e = edge("e1", "root", "source");
         e.disposition = RelationDisposition::CorrelationOnly;
-        let g = graph(
+        let mut g = graph(
             vec![
                 node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
                 node("source", FaultDomainDimension::TrustRoot, '2'),
             ],
             vec![e],
         );
+        g.coverage.iter_mut()
+            .find(|item| item.dimension == FaultDomainDimension::TrustRoot)
+            .unwrap()
+            .disposition = CoverageDisposition::NotApplicable {
+                rationale: "Correlation-only edges are not dependency closure.".into(),
+            };
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::Complete);
         assert!(receipt.bindings[0].closure_node_ids.contains(&"root".into()));
@@ -1525,19 +1530,20 @@ mod tests {
 
     #[test]
     fn witness_budget_never_publishes_complete_inventory() {
+        let mut root = node("root", FaultDomainDimension::EvaluatorIdentity, '1');
+        root.identities.push(CanonicalIdentity {
+            dimension: FaultDomainDimension::Runtime,
+            identity_sha256: d('6'),
+        });
         let mut g = graph(
             vec![
-                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                root,
                 node("a", FaultDomainDimension::Runtime, '2'),
                 node("b", FaultDomainDimension::Runtime, '3'),
             ],
             vec![edge("e-a", "root", "a"), edge("e-b", "root", "b")],
         );
-        g.coverage.push(RoleDimensionCoverage {
-            binding_id: "binding-a".into(),
-            dimension: FaultDomainDimension::Runtime,
-            disposition: CoverageDisposition::Complete,
-        });
+
         g.header.max_witnesses_per_binding = 1;
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::BudgetExceeded);
@@ -1556,16 +1562,8 @@ mod tests {
             ],
             vec![edge("e-a", "root", "a"), edge("e-b", "root", "b")],
         );
-        g.coverage.push(RoleDimensionCoverage {
-            binding_id: "binding-a".into(),
-            dimension: FaultDomainDimension::Runtime,
-            disposition: CoverageDisposition::Complete,
-        });
-        g.coverage.push(RoleDimensionCoverage {
-            binding_id: "binding-a".into(),
-            dimension: FaultDomainDimension::TrustRoot,
-            disposition: CoverageDisposition::Complete,
-        });
+
+
         let first = project(&g).unwrap();
         g.nodes.reverse();
         g.edges.reverse();
