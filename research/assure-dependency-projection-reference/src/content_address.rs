@@ -8,10 +8,11 @@
 //! verify it against published SHA-256 test vectors. The test-only digest
 //! below is not cryptographic and MUST NOT be used for assurance receipts.
 
-use crate::witness_dag::{ExprId, ExprNode, WitnessCircuit};
+use crate::witness_dag::{CircuitContext, ExprId, ExprNode, WitnessCircuit};
 use std::collections::BTreeMap;
 
 const DOMAIN: &[u8] = b"MYCELIX-ASSURE-WITNESS-GATE\0";
+const SCOPE_DOMAIN: &[u8] = b"MYCELIX-ASSURE-WITNESS-SCOPE\0";
 const CANONICAL_VERSION: u16 = 1;
 
 /// Adapter for a vetted SHA-256 implementation.
@@ -49,35 +50,57 @@ pub enum ContentAddressError {
     ChoiceArity,
     DuplicateChoiceAlternative,
     InvalidContextDigest,
+    ContextMismatch,
+    EmptyRootSet,
     CanonicalFieldTooLong,
     DigestCollision,
 }
 
+/// A reference to structural content inside one exact attestation scope.
+/// Consumers must carry both identifiers; a structural ID alone is not a
+/// claim that the expression belongs to a particular snapshot or role.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct WitnessReference {
+    scope_id: ContentId,
+    expression_id: ContentId,
+}
+
+impl WitnessReference {
+    pub fn scope_id(&self) -> ContentId { self.scope_id }
+    pub fn expression_id(&self) -> ContentId { self.expression_id }
+}
+
 /// A reproducible, content-addressed view of a locally built witness circuit.
-///
-/// expression_ids retain the original build-local index order for audit
-/// correlation. terminal_ids are stable across equivalent rebuilds when
-/// the same SHA-256 algorithm and canonicalization version are used.
+/// Structural gate IDs can be reused when unchanged graph paths recur. The
+/// scope ID binds those gates to the exact role, snapshot, policy and times.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ContentAddressedWitnessCircuit {
     binding_id: String,
+    scope_id: ContentId,
     expression_ids: Vec<ContentId>,
     terminal_ids: BTreeMap<(String, String), ContentId>,
 }
 
 impl ContentAddressedWitnessCircuit {
-    pub fn binding_id(&self) -> &str {
-        &self.binding_id
-    }
+    pub fn binding_id(&self) -> &str { &self.binding_id }
+
+    pub fn scope_id(&self) -> ContentId { self.scope_id }
 
     pub fn expression_ids(&self) -> &[ContentId] {
         &self.expression_ids
     }
 
-    pub fn terminal_id(&self, root: &str, terminal: &str) -> Option<ContentId> {
+    pub fn terminal_content_id(&self, root: &str, terminal: &str) -> Option<ContentId> {
         self.terminal_ids
             .get(&(root.to_owned(), terminal.to_owned()))
             .copied()
+    }
+
+    pub fn terminal_reference(&self, root: &str, terminal: &str) -> Option<WitnessReference> {
+        self.terminal_content_id(root, terminal).map(|expression_id| WitnessReference {
+            scope_id: self.scope_id,
+            expression_id,
+        })
     }
 }
 
@@ -94,6 +117,7 @@ impl WitnessCircuit {
     ) -> Result<ContentAddressedWitnessCircuit, ContentAddressError> {
         let mut expression_ids = Vec::with_capacity(self.expression_count());
         let mut seen: BTreeMap<ContentId, Vec<u8>> = BTreeMap::new();
+        let mut root_commitments: Vec<(String, ContentId)> = Vec::new();
 
         for (index, expression) in self.expression_nodes().iter().enumerate() {
             let canonical = canonical_gate_bytes(expression, index, &expression_ids)?;
@@ -107,8 +131,38 @@ impl WitnessCircuit {
                 seen.insert(content_id, canonical);
             }
 
+            if let ExprNode::Root {
+                binding_id,
+                root_node_id,
+                graph_snapshot_sha256,
+                relation_policy_sha256,
+                as_of_valid_time_unix,
+                snapshot_transaction_time_unix,
+            } = expression
+            {
+                let context = self.context();
+                if binding_id != &context.binding_id
+                    || graph_snapshot_sha256 != &context.graph_snapshot_sha256
+                    || relation_policy_sha256 != &context.relation_policy_sha256
+                    || as_of_valid_time_unix != &context.as_of_valid_time_unix
+                    || snapshot_transaction_time_unix != &context.snapshot_transaction_time_unix
+                {
+                    return Err(ContentAddressError::ContextMismatch);
+                }
+                root_commitments.push((root_node_id.clone(), content_id));
+            }
             expression_ids.push(content_id);
         }
+
+        if root_commitments.is_empty() {
+            return Err(ContentAddressError::EmptyRootSet);
+        }
+        root_commitments.sort_by(|left, right| left.0.cmp(&right.0));
+        if root_commitments.windows(2).any(|pair| pair[0].0 == pair[1].0) {
+            return Err(ContentAddressError::ContextMismatch);
+        }
+        let scope_bytes = canonical_scope_bytes(self.context(), &root_commitments)?;
+        let scope_id = ContentId(digest.sha256(&scope_bytes));
 
         let mut terminal_ids = BTreeMap::new();
         for ((root, terminal), expression_id) in self.terminal_expressions() {
@@ -122,6 +176,7 @@ impl WitnessCircuit {
 
         Ok(ContentAddressedWitnessCircuit {
             binding_id: self.binding_id().to_owned(),
+            scope_id,
             expression_ids,
             terminal_ids,
         })
@@ -140,21 +195,11 @@ fn canonical_gate_bytes(
     output.extend_from_slice(b"sha-256\0");
 
     match expression {
-        ExprNode::Root {
-            binding_id,
-            root_node_id,
-            graph_snapshot_sha256,
-            relation_policy_sha256,
-            as_of_valid_time_unix,
-            snapshot_transaction_time_unix,
-        } => {
+        ExprNode::Root { root_node_id, .. } => {
+            // Structural identity only. Role/snapshot/time binding is carried
+            // by the separate scope envelope below.
             output.push(0x01);
-            append_string(&mut output, binding_id)?;
             append_string(&mut output, root_node_id)?;
-            append_hex_digest(&mut output, graph_snapshot_sha256)?;
-            append_hex_digest(&mut output, relation_policy_sha256)?;
-            output.extend_from_slice(&as_of_valid_time_unix.to_be_bytes());
-            output.extend_from_slice(&snapshot_transaction_time_unix.to_be_bytes());
         }
         ExprNode::Extend {
             parent,
@@ -191,6 +236,29 @@ fn canonical_gate_bytes(
         }
     }
 
+    Ok(output)
+}
+
+fn canonical_scope_bytes(
+    context: &CircuitContext,
+    roots: &[(String, ContentId)],
+) -> Result<Vec<u8>, ContentAddressError> {
+    let mut output = Vec::with_capacity(192 + roots.len() * 40);
+    output.extend_from_slice(SCOPE_DOMAIN);
+    output.extend_from_slice(&CANONICAL_VERSION.to_be_bytes());
+    output.extend_from_slice(b"sha-256\0");
+    append_string(&mut output, &context.binding_id)?;
+    append_hex_digest(&mut output, &context.graph_snapshot_sha256)?;
+    append_hex_digest(&mut output, &context.relation_policy_sha256)?;
+    output.extend_from_slice(&context.as_of_valid_time_unix.to_be_bytes());
+    output.extend_from_slice(&context.snapshot_transaction_time_unix.to_be_bytes());
+    let count = u32::try_from(roots.len())
+        .map_err(|_| ContentAddressError::CanonicalFieldTooLong)?;
+    output.extend_from_slice(&count.to_be_bytes());
+    for (root_node_id, root_content_id) in roots {
+        append_string(&mut output, root_node_id)?;
+        output.extend_from_slice(root_content_id.as_bytes());
+    }
     Ok(output)
 }
 
@@ -325,7 +393,7 @@ mod tests {
     }
 
     #[test]
-    fn snapshot_context_change_rebinds_root_and_descendant_ids() {
+    fn snapshot_context_change_preserves_structure_but_changes_scope() {
         let first = build(&"a".repeat(64), false)
             .content_addressed(&TestDigest)
             .unwrap();
@@ -333,11 +401,12 @@ mod tests {
             .content_addressed(&TestDigest)
             .unwrap();
 
-        assert_ne!(first.expression_ids()[0], second.expression_ids()[0]);
-        assert_ne!(
-            first.terminal_id("root", "sink"),
-            second.terminal_id("root", "sink")
-        );
+        assert_eq!(first.expression_ids(), second.expression_ids());
+        assert_ne!(first.scope_id(), second.scope_id());
+        let first_reference = first.terminal_reference("root", "sink").unwrap();
+        let second_reference = second.terminal_reference("root", "sink").unwrap();
+        assert_eq!(first_reference.expression_id(), second_reference.expression_id());
+        assert_ne!(first_reference.scope_id(), second_reference.scope_id());
     }
 
     #[test]
