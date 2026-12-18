@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "business-foundry-unit-economics-golden-vectors",
+  "source": {
+    "repository": "Luminous-Dynamics/mycelix",
+    "branch": "rfc/business-launchpad-architecture",
+    "path": "mycelix-workspace/business-launchpad/core/test/fixtures/business-scenarios.v1.json",
+    "blob_sha": "8f4500538b454aab7aafb42232b09b2e3e85ecff",
+    "calculator_path": "mycelix-workspace/business-launchpad/core/src/index.js",
+    "calculator_blob_sha": "07b7e8704002656a4ffc2aea6bdd31f578570afa",
+    "note": "Source fixtures are illustrative arithmetic examples, not researched prices, a demand forecast, financial advice, compliance advice, or viability evidence."
+  },
+  "numeric_contract": {
+    "integer_minor_units": true,
+    "max_safe_integer": 9007199254740991,
+    "break_even_rounding": "ceiling",
+    "zero_or_negative_unit_contribution": "unreachable",
+    "missing_costs": "must_be_explicitly_named"
+  },
+  "cases": [
+    {
+      "id": "service-home-cleaning",
+      "business_type": "service",
+      "currency": {
+        "code": "ZAR",
+        "minor_unit_exponent": 2
+      },
+      "input": {
+        "selling_price_per_unit_minor": 18000,
+        "variable_cost_per_unit_minor": 6000,
+        "fixed_monthly_costs_minor": 90000,
+        "planned_units_per_month": 50,
+        "setup_costs_minor": 250000,
+        "initial_working_capital_buffer_minor": 300000,
+        "available_cash_for_startup_minor": 600000,
+        "cost_coverage": {
+          "level": "partial",
+          "omitted_categories": [
+            "owner labor",
+            "tax"
+          ]
+        }
+      },
+      "expected": {
+        "contribution_per_unit_minor": 12000,
+        "revenue_minor": 900000,
+        "variable_costs_minor": 300000,
+        "contribution_minor": 600000,
+        "fixed_costs_minor": 90000,
+        "operating_result_before_excluded_items_minor": 510000,
+        "break_even": {
+          "status": "reachable",
+          "units_per_month": 8,
+          "reason": null
+        },
+        "startup": {
+          "required_cash_minor": 550000,
+          "available_cash_minor": 600000,
+          "funding_gap_minor": 0
+        },
+        "cost_coverage": {
+          "level": "partial",
+          "omitted_categories": [
+            "owner labor",
+            "tax"
+          ]
+        }
+      }
+    },
+    {
+      "id": "food-stall",
+      "business_type": "food",
+      "currency": {
+        "code": "ZAR",
+        "minor_unit_exponent": 2
+      },
+      "input": {
+        "selling_price_per_unit_minor": 6500,
+        "variable_cost_per_unit_minor": 3500,
+        "fixed_monthly_costs_minor": 200000,
+        "planned_units_per_month": 200,
+        "setup_costs_minor": 500000,
+        "initial_working_capital_buffer_minor": 300000,
+        "available_cash_for_startup_minor": 400000,
+        "cost_coverage": {
+          "level": "partial",
+          "omitted_categories": [
+            "owner labor",
+            "permit and municipal fees",
+            "unsold/spoiled stock beyond modeled allowance"
+          ]
+        }
+      },
+      "expected": {
+        "contribution_per_unit_minor": 3000,
+        "revenue_minor": 1300000,
+        "variable_costs_minor": 700000,
+        "contribution_minor": 600000,
+        "fixed_costs_minor": 200000,
+        "operating_result_before_excluded_items_minor": 400000,
+        "break_even": {
+          "status": "reachable",
+          "units_per_month": 67,
+          "reason": null
+        },
+        "startup": {
+          "required_cash_minor": 800000,
+          "available_cash_minor": 400000,
+          "funding_gap_minor": 400000
+        },
+        "cost_coverage": {
+          "level": "partial",
+          "omitted_categories": [
+            "owner labor",
+            "permit and municipal fees",
+            "unsold/spoiled stock beyond modeled allowance"
+          ]
+        }
+      }
+    },
+    {
+      "id": "retail-resale",
+      "business_type": "retail",
+      "currency": {
+        "code": "ZAR",
+        "minor_unit_exponent": 2
+      },
+      "input": {
+        "selling_price_per_unit_minor": 25000,
+        "variable_cost_per_unit_minor": 16000,
+        "fixed_monthly_costs_minor": 600000,
+        "planned_units_per_month": 80,
+        "setup_costs_minor": 1500000,
+        "initial_working_capital_buffer_minor": 2500000,
+        "available_cash_for_startup_minor": 2000000,
+        "cost_coverage": {
+          "level": "partial",
+          "omitted_categories": [
+            "payment fees",
+            "returns and stock shrinkage",
+            "tax"
+          ]
+        }
+      },
+      "expected": {
+        "contribution_per_unit_minor": 9000,
+        "revenue_minor": 2000000,
+        "variable_costs_minor": 1280000,
+        "contribution_minor": 720000,
+        "fixed_costs_minor": 600000,
+        "operating_result_before_excluded_items_minor": 120000,
+        "break_even": {
+          "status": "reachable",
+          "units_per_month": 67,
+          "reason": null
+        },
+        "startup": {
+          "required_cash_minor": 4000000,
+          "available_cash_minor": 2000000,
+          "funding_gap_minor": 2000000
+        },
+        "cost_coverage": {
+          "level": "partial",
+          "omitted_categories": [
+            "payment fees",
+            "returns and stock shrinkage",
+            "tax"
+          ]
+        }
+      }
+    }
+  ]
+}
