@@ -86,14 +86,16 @@ Observed exact-head checks:
 - qualification receipt emitted and uploaded: PASS.
 
 Receipt/artifact:
-- workflow: https://github.com/Luminous-Dynamics/mycelix/actions/runs/50196295903
-- artifact ID: `17180899500`
-- artifact archive SHA-256: `7f725b3f56cdff35ec6b035fd99a40b6b0ef19a40c59c2abcfb3d49c825333c5`
+- workflow: https://github.com/Luminous-Dynamics/mycelix/actions/runs/50197712036
+- artifact ID: `17183721129`
+- artifact archive SHA-256: `51e6ceb552c3d7c3109e3a271cf11b54bc666234d88ef01b83b84448a83d7a1f`
 - Rust: `rustc 1.96.1 (31fca3adb 2026-06-26)`
 - validator blob: `07fb52c2614ab37f5d7aa4b53107ee7ef585eaa3`
 - pure-Nash solver blob: `331756b13cf957af5281c85d15dae5ca9ae51865`
 - canonical fixture SHA-256: `0474863bca2db6aa44963b7076a5efc3929c253df040d6ba45c1ab974c245c34`
 - isolated Cargo.lock SHA-256: `60898d4e1e10d46abae9e8e6977b1e37f817b89f4d18df1eaeb1b5e8fbcf4034`
+
+The workflow now verifies the committed `Cargo.lock` with `cargo metadata --locked`; its SHA-256 is `60898d4e1e10d46abae9e8e6977b1e37f817b89f4d18df1eaeb1b5e8fbcf4034`. It no longer regenerates a new dependency graph on every run.
 
 This qualifies the **additive finite normal-form validator and pure-strategy Nash harness** at its exact head and declared scope. The run used the isolated path-module harness to compile the exact SDK source, not a copied implementation. The general Mycelix CI workflow was skipped by path/draft filtering; this is not a full SDK/Holochain workspace build or production integration. Gambit/OpenSpiel remain NOT_RUN. The separate Nashpy 0.0.43 fixture-reference check matched all four expected pure-equilibrium sets, but that result is distinct from the Rust exact-head qualification.
 
