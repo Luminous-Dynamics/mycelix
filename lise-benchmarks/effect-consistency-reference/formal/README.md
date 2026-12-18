@@ -27,7 +27,7 @@ The model includes two actors, two operation IDs, two fingerprints, generations 
 
 The following transitions are excluded from the safe `Next` relation and enabled only in separate counterexample configurations:
 
-- **Provider register rollback:** moves the provider's active generation below its recorded high-water value. The expected violation is `ProviderGenerationNeverRegresses`. Retained old capabilities can then become acceptable again.
+- **Provider register rollback:** moves the provider's active generation below its recorded high-water value. `ProviderRollbackCounterexample.cfg` checks the `ProviderGenerationNeverRegresses` invariant. A second configuration, `ProviderRollbackStaleEffectCounterexample.cfg`, then explicitly models the provider accepting a retained old capability after rollback; it must violate `EffectsUseProviderHighWaterGeneration`.
 - **Provider idempotency-history rollback:** after a real effect and a generation advance, the provider's deduplication record is lost. A simulated owner snapshot rollback permits a retry to be issued under the new generation. The expected violation is `AtMostOneProviderEffectPerOperation`.
 - **Direct-route bypass:** applies an old-generation capability without the modeled provider admission check. The expected violation is `EffectsUseProviderHighWaterGeneration`.
 
