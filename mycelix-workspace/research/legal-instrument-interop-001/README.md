@@ -79,3 +79,16 @@ The fixture records source locators and deliberately leaves legal effect, commen
 ## Non-claims
 
 This research branch does not claim legal correctness, legal advice, legal-rule conformance, AKN/ELI/LegalRuleML conformance, legal enforceability, statutory compliance, production security, field deployment, or superiority to legal professionals or commercial legal-research providers. Authored schemas and synthetic fixtures are not runtime qualification.
+
+## Read-only source-register validator
+
+Run from this directory:
+
+```sh
+python tools/validate_source_register.py
+python -m unittest discover -s tests -v
+```
+
+The validator implements only the explicitly supported subset of the accompanying Draft 2020-12 schema and a narrow set of source-register invariants. It is intentionally fail-closed on unsupported schema keywords. It checks document/manifestation references, source provenance, lifecycle date semantics, commencement uncertainty, reviewed status claims, and the boundary between source metadata and reviewed normative representations.
+
+It does **not** determine whether a law is valid, commenced, applicable, correctly interpreted or complied with. It is not a full JSON Schema validator, AKN/ELI/LegalRuleML conformance validator, legal advice system or compliance certificate.
