@@ -1,0 +1,450 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/lex-vli/schemas/claim-certificate-v1.schema.json",
+  "title": "LEX Claim Dependency Certificate v1",
+  "description": "Typed evidence, authority, time, completeness, and review record for one legal proposition. Schema validity does not establish legal correctness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "claim_id",
+    "claim_text",
+    "claim_kind",
+    "jurisdiction",
+    "legal_as_of",
+    "known_as_of",
+    "status",
+    "reason_codes",
+    "authority_refs",
+    "evidence_refs",
+    "assumptions",
+    "defeaters",
+    "dependency_claim_ids",
+    "completeness",
+    "review",
+    "missing_prerequisites"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "claim_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_kind": {
+      "enum": [
+        "descriptive",
+        "interpretive",
+        "normative",
+        "procedural"
+      ]
+    },
+    "jurisdiction": {
+      "type": "string",
+      "minLength": 1
+    },
+    "legal_as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "known_as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "supported",
+        "refuted",
+        "underdetermined",
+        "not_applicable",
+        "superseded",
+        "unreviewed"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "missing_prerequisites": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "authority_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/authorityRef"
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidenceRef"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "defeaters": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "counterevidence_search_receipt": {
+      "$ref": "#/$defs/searchReceipt"
+    },
+    "dependency_claim_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "completeness": {
+      "$ref": "#/$defs/completeness"
+    },
+    "review": {
+      "$ref": "#/$defs/review"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "supported"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "missing_prerequisites": {
+            "maxItems": 0
+          },
+          "authority_refs": {
+            "items": {
+              "properties": {
+                "review_status": {
+                  "const": "approved"
+                }
+              }
+            }
+          },
+          "review": {
+            "properties": {
+              "disposition": {
+                "const": "approved"
+              }
+            }
+          },
+          "completeness": {
+            "properties": {
+              "inventory_status": {
+                "const": "complete_within_scope"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "unreviewed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "review": {
+            "properties": {
+              "disposition": {
+                "enum": [
+                  "pending",
+                  "not_reviewed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "authorityRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority_id",
+        "authority_role",
+        "instrument_title",
+        "version_id",
+        "source_uri",
+        "exact_span",
+        "content_digest",
+        "valid_from",
+        "review_status"
+      ],
+      "properties": {
+        "authority_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_role": {
+          "enum": [
+            "constitution",
+            "treaty",
+            "statute",
+            "regulation",
+            "court_decision",
+            "administrative_instrument",
+            "official_record",
+            "secondary_source",
+            "other"
+          ]
+        },
+        "instrument_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "exact_span": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_digest": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "valid_to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "review_status": {
+          "enum": [
+            "approved",
+            "candidate",
+            "disputed",
+            "rejected"
+          ]
+        }
+      }
+    },
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "relation",
+        "source_uri",
+        "exact_span",
+        "content_digest",
+        "recorded_at"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relation": {
+          "enum": [
+            "supports",
+            "contradicts",
+            "qualifies",
+            "supersedes",
+            "context_only"
+          ]
+        },
+        "source_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "exact_span": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_digest": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "occurred_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "searchReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "searched_at",
+        "scope_description",
+        "sources_searched",
+        "query_or_method",
+        "review_status"
+      ],
+      "properties": {
+        "searched_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scope_description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources_searched": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "query_or_method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "review_status": {
+          "enum": [
+            "reviewed",
+            "unreviewed",
+            "disputed"
+          ]
+        }
+      }
+    },
+    "completeness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "inventory_status",
+        "known_gaps",
+        "asserted_by",
+        "asserted_at"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inventory_status": {
+          "enum": [
+            "complete_within_scope",
+            "partial",
+            "unknown",
+            "disputed"
+          ]
+        },
+        "known_gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "asserted_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asserted_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewer_role",
+        "disposition",
+        "rationale",
+        "reviewed_at",
+        "conflict_declared"
+      ],
+      "properties": {
+        "reviewer_role": {
+          "enum": [
+            "legal_expert",
+            "authorized_official",
+            "independent_auditor",
+            "technical_reviewer",
+            "none"
+          ]
+        },
+        "disposition": {
+          "enum": [
+            "approved",
+            "rejected",
+            "pending",
+            "not_reviewed",
+            "qualified"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "reviewed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "conflict_declared": {
+          "type": "boolean"
+        },
+        "dissent_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
