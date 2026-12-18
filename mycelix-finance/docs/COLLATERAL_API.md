@@ -50,16 +50,25 @@ pub fn process_payment(input: ProcessPaymentInput) -> ExternResult<Record>
 | `currency` | `String` | Must be `"SAP"` |
 | `reference` | `String` | Payment reference string |
 
-**Returns**: `Record` (CrossHappPayment entry, status=Processing)
+**Returns**: `Record` (CrossHappPayment entry, initially `Processing` while the transfer call is in flight; `Completed` only after an affirmative transfer response).
 
 **Requires**: Participant+ tier. Caller must own `from_did`.
+
+**Failure semantics**: A non-Ok response or transport error from `transfer_sap` does not prove that no value moved. The bridge records `Indeterminate` (without a completion timestamp), returns an error, and refuses automatic retries using the same reference. `Indeterminate` cannot be promoted to `Completed` or `Failed` by the current integrity transition rules. A dedicated reconciliation protocol is required before a terminal state can be recorded.
 
 **Errors**:
 - Currency is not `"SAP"`
 - Caller DID mismatch
 - Consciousness tier not met
+- Transfer response/outcome is indeterminate; do not retry the same reference
 
 ---
+
+#### `verify_payment_status`
+
+Read the latest visible payment state using the stable `(source_happ, reference)` idempotency key. The caller must be the sender or recipient. This is a read-only lookup; it never retries the transfer.
+
+`Indeterminate` means the transfer may have partially committed. Keep the original reference and do not create a replacement operation merely to escape the hold. The current code intentionally has no automatic `Indeterminate -> Completed/Failed` transition; that requires independent reconciliation evidence.
 
 #### `get_payment_history`
 
