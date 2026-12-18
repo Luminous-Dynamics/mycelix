@@ -43,6 +43,16 @@ fn valid_rationale(value: &str) -> bool {
         && !value.chars().any(char::is_control)
 }
 
+fn validate_rationale(value: &str) -> Result<(), AuditError> {
+    if value.trim().is_empty() {
+        return Err(AuditError::EmptyRationale);
+    }
+    if !valid_rationale(value) {
+        return Err(AuditError::InvalidRationale);
+    }
+    Ok(())
+}
+
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Digest(pub [u8; 32]);
 
@@ -623,9 +633,7 @@ pub fn audit_multi_dependency_graph(
                     }
                 }
                 DimensionCoverage::Partial { rationale } => {
-                    if !valid_rationale(rationale) {
-                        return Err(AuditError::InvalidRationale);
-                    }
+                    validate_rationale(rationale)?;
                     if keys.is_empty() {
                         return Err(AuditError::PartialCoverageHasNoKnownDependency);
                     }
@@ -633,16 +641,12 @@ pub fn audit_multi_dependency_graph(
                     incomplete_dimensions.insert((role_name.clone(), dimension, rationale.clone()));
                 }
                 DimensionCoverage::Unknown { rationale } => {
-                    if rationale.trim().is_empty() {
-                        return Err(AuditError::EmptyRationale);
-                    }
+                    validate_rationale(rationale)?;
                     incomplete_roles.insert(role_name.clone());
                     incomplete_dimensions.insert((role_name.clone(), dimension, rationale.clone()));
                 }
                 DimensionCoverage::NotApplicable { rationale } => {
-                    if rationale.trim().is_empty() {
-                        return Err(AuditError::EmptyRationale);
-                    }
+                    validate_rationale(rationale)?;
                     if !keys.is_empty() {
                         return Err(AuditError::NotApplicableDimensionHasDependency);
                     }
