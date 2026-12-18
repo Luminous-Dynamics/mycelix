@@ -409,7 +409,7 @@ impl IdempotentFakeProviderV1 {
         };
         let mut bytes = serde_json::to_vec(&record)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
-        bytes.push(b'\\n');
+        bytes.push(b'\n');
         self.journal.write_all(&bytes)?;
         self.journal.sync_all()?;
         self.records.insert(idempotency_key.to_owned(), record);
