@@ -904,10 +904,14 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
     let mut bindings = graph.role_bindings.iter().collect::<Vec<_>>();
     bindings.sort_by(|a, b| a.binding_id.cmp(&b.binding_id));
 
-    if header.time_quality != TimeQuality::Exact {
-        for binding in &bindings {
+    for binding in bindings {
+        let mut local_issues = Vec::new();
+        let mut uncertain_dimensions = BTreeSet::new();
+        let binding_active = active(&binding.valid_time, &binding.recorded_time, &header);
+        if header.time_quality != TimeQuality::Exact {
+            uncertain_dimensions.extend(FaultDomainDimension::ALL);
             issue(
-                &mut issues,
+                &mut local_issues,
                 ProjectionIssueCode::UnknownTimeQuality,
                 &binding.binding_id,
                 None,
@@ -916,12 +920,6 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                 "Snapshot/as-of time quality is bounded or unknown; exact temporal completeness cannot be claimed.",
             );
         }
-    }
-
-    for binding in bindings {
-        let mut local_issues = Vec::new();
-        let mut uncertain_dimensions = BTreeSet::new();
-        let binding_active = active(&binding.valid_time, &binding.recorded_time, &header);
         if !binding_active || binding.currentness != Currentness::Current {
             uncertain_dimensions.extend(FaultDomainDimension::ALL);
             let code = if !binding_active {
@@ -960,6 +958,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
             'roots: for root in roots {
                 let Some(root_node) = active_nodes.get(root.as_str()).copied() else {
                     uncertain_dimensions.extend(FaultDomainDimension::ALL);
+                    blocked_node_ids.insert(root.clone());
                     issue(
                         &mut local_issues,
                         ProjectionIssueCode::RootOutsideSnapshot,
@@ -1073,6 +1072,9 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                                     related_node_ids.insert(edge.dependent_node_id.clone());
                                     related_node_ids.insert(edge.dependency_node_id.clone());
                                 } else {
+                                    blocked_edge_ids.insert(edge.edge_id.clone());
+                                    blocked_node_ids.insert(edge.dependency_node_id.clone());
+                                    uncertain_dimensions.extend(FaultDomainDimension::ALL);
                                     issue(
                                         &mut local_issues,
                                         ProjectionIssueCode::EdgeNotCurrent,
@@ -1091,6 +1093,9 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                                     related_node_ids.insert(edge.dependent_node_id.clone());
                                     related_node_ids.insert(edge.dependency_node_id.clone());
                                 } else {
+                                    blocked_edge_ids.insert(edge.edge_id.clone());
+                                    blocked_node_ids.insert(edge.dependency_node_id.clone());
+                                    uncertain_dimensions.extend(FaultDomainDimension::ALL);
                                     issue(
                                         &mut local_issues,
                                         ProjectionIssueCode::EdgeNotCurrent,
@@ -1297,11 +1302,6 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
 
     // An input snapshot for a bounded projection must be the exact relevant
     // subgraph, not a bag containing silently ignored active nodes.
-    let selected_node_ids: BTreeSet<_> = all_closure_nodes
-        .union(&all_related_nodes)
-        .cloned()
-        .chain(all_blocked_nodes.iter().cloned())
-        .collect();
     let orphaned: Vec<_> = active_nodes
         .keys()
         .filter(|id| !selected_node_ids.contains(**id))
@@ -1311,11 +1311,6 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         return Err(ProjectionError::OrphanNode);
     }
 
-    let selected_node_ids: BTreeSet<_> = all_closure_nodes
-        .union(&all_related_nodes)
-        .cloned()
-        .chain(all_blocked_nodes.iter().cloned())
-        .collect();
     let selected_nodes = selected_node_ids
         .iter()
         .filter_map(|id| node_map.get(id.as_str()).map(|node| (*node).clone()))
