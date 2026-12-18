@@ -361,6 +361,10 @@ pub struct RoleDimensionInventory {
 pub struct BindingProjection {
     pub binding_id: String,
     pub role_id: String,
+    /// Exact owner-side RoleBinding record used to derive this projection.
+    /// A future canonical serializer can hash these exact fields; consumers
+    /// must not reconstruct role authority from the summary fields above.
+    pub role_binding: RoleBinding,
     pub closure_node_ids: Vec<String>,
     pub closure_edge_ids: Vec<String>,
     pub correlation_edge_ids: Vec<String>,
@@ -375,6 +379,9 @@ pub struct BindingProjection {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ProjectionReceipt {
     pub header: SnapshotHeader,
+    /// Exact relation policy used by the owner to select closure edges.
+    /// Consumers must verify its digest against the header before reuse.
+    pub relation_policy: RelationPolicy,
     pub disposition: ProjectionDisposition,
     pub bindings: Vec<BindingProjection>,
     /// Nodes used by closure witnesses or referenced by admitted correlation/
@@ -395,6 +402,7 @@ pub enum ProjectionError {
     InvalidDigest,
     InvalidTimeInterval,
     DuplicateBinding,
+    DuplicateRoot,
     DuplicateNode,
     DuplicateEdge,
     DuplicateCoverage,
@@ -547,6 +555,10 @@ fn validate_snapshot(graph: &GraphSnapshot) -> Result<(), ProjectionError> {
         }
         if !bindings.insert(binding.binding_id.as_str()) {
             return Err(ProjectionError::DuplicateBinding);
+        }
+        let unique_roots: BTreeSet<_> = binding.root_node_ids.iter().collect();
+        if unique_roots.len() != binding.root_node_ids.len() {
+            return Err(ProjectionError::DuplicateRoot);
         }
         binding.valid_time.validate()?;
         binding.recorded_time.validate()?;
@@ -1289,9 +1301,12 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         let local_disposition = disposition_from_issues(&local_issues);
         issues.extend(local_issues);
 
+        let mut role_binding = binding.clone();
+        role_binding.root_node_ids.sort();
         binding_projections.push(BindingProjection {
             binding_id: binding.binding_id.clone(),
             role_id: binding.role_id.clone(),
+            role_binding,
             closure_node_ids: reached_nodes.into_iter().collect(),
             closure_edge_ids: used_edges.into_iter().collect(),
             correlation_edge_ids: correlation_edges.into_iter().collect(),
@@ -1359,6 +1374,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
     let disposition = disposition_from_issues(&issues);
     Ok(ProjectionReceipt {
         header,
+        relation_policy: graph.relation_policy.clone(),
         disposition,
         bindings: binding_projections,
         selected_nodes,
