@@ -452,53 +452,37 @@
           "additionalProperties": false,
           "required": [
             "control_volume_id",
+            "method_id",
             "interval",
-            "initial_storage_m3",
-            "precipitation_m3",
-            "surface_inflow_m3",
-            "groundwater_inflow_m3",
-            "reclaimed_water_inflow_m3",
-            "system_input_m3",
-            "authorized_consumption_m3",
+            "system_input_volume_m3",
+            "billed_authorized_consumption_m3",
             "unbilled_authorized_consumption_m3",
-            "observed_final_storage_m3",
-            "declared_losses_m3",
-            "closure_residual_m3",
+            "apparent_losses_m3",
+            "real_losses_m3",
+            "water_balance_residual_m3",
             "closure_tolerance_m3",
-            "closure_status"
+            "derived_non_revenue_water_m3",
+            "derived_non_revenue_water_percent",
+            "meter_coverage_status",
+            "meter_calibration_status",
+            "closure_status",
+            "claim_ceiling"
           ],
           "properties": {
             "control_volume_id": {
               "type": "string"
             },
+            "method_id": {
+              "type": "string"
+            },
             "interval": {
               "type": "string"
             },
-            "initial_storage_m3": {
+            "system_input_volume_m3": {
               "type": "number",
               "minimum": 0
             },
-            "precipitation_m3": {
-              "type": "number",
-              "minimum": 0
-            },
-            "surface_inflow_m3": {
-              "type": "number",
-              "minimum": 0
-            },
-            "groundwater_inflow_m3": {
-              "type": "number",
-              "minimum": 0
-            },
-            "reclaimed_water_inflow_m3": {
-              "type": "number",
-              "minimum": 0
-            },
-            "system_input_m3": {
-              "type": "number",
-              "minimum": 0
-            },
-            "authorized_consumption_m3": {
+            "billed_authorized_consumption_m3": {
               "type": "number",
               "minimum": 0
             },
@@ -506,20 +490,35 @@
               "type": "number",
               "minimum": 0
             },
-            "observed_final_storage_m3": {
+            "apparent_losses_m3": {
               "type": "number",
               "minimum": 0
             },
-            "declared_losses_m3": {
+            "real_losses_m3": {
               "type": "number",
               "minimum": 0
             },
-            "closure_residual_m3": {
+            "water_balance_residual_m3": {
               "type": "number"
             },
             "closure_tolerance_m3": {
               "type": "number",
               "minimum": 0
+            },
+            "derived_non_revenue_water_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "derived_non_revenue_water_percent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "meter_coverage_status": {
+              "type": "string"
+            },
+            "meter_calibration_status": {
+              "type": "string"
             },
             "closure_status": {
               "enum": [
@@ -527,6 +526,9 @@
                 "not_closed",
                 "indeterminate"
               ]
+            },
+            "claim_ceiling": {
+              "type": "string"
             }
           }
         }
