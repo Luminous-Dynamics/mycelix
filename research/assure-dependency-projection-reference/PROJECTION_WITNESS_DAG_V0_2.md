@@ -22,9 +22,9 @@ The design target is a DAG of immutable, content-addressed expression nodes. The
 
 ### Leaf
 
-`Root(binding_id, root_node_id, graph_snapshot_digest, relation_policy_digest, as_of_valid_time, snapshot_transaction_time)`
+`Root(root_node_id)`
 
-This is the provenance origin. A separate root leaf is created for every role binding and root node. The same source reached from two role roots must not lose its root association.
+This is the structural provenance origin. Its content ID depends only on the root node ID, so the same unchanged structural subgraph can retain its gate IDs across snapshots and role bindings. The root's scope is carried separately and is never inferred from the structural ID.
 
 ### Extend
 
@@ -56,15 +56,28 @@ The owner already validates a DAG and has a pinned bitemporal snapshot, relation
 4. For each root, create one Root expression.
 5. For each admitted dependency edge (u ightarrow v), create or reuse `Extend(expr[u], edge, v)`.
 6. For each target node (v), set its path expression to `Choice(all incoming Extend expressions)`. A root itself retains its Root expression.
-7. Intern structurally equal expression nodes. For durable cross-snapshot identity, v0.2a should canonicalize gate encoding and derive content-addressed IDs from exact gate bytes plus versioned snapshot/policy binding.
-8. Emit one binding-scoped expression root for each reachable node, plus the immutable node/edge/evidence tables and existing completeness/issues.
-**Executable prototype status:** the first Rust slice uses structural interning with build-local u64 expression IDs. It is deterministic for the same supplied topological ordering, root set and edge ordering, but it does not yet compute or persist cryptographic gate digests. Incremental cross-snapshot reuse is a design target, not a current capability.
+7. Intern structurally equal expression nodes. Derive structural content IDs from canonical gate bytes; Root IDs contain only the root node, Extend IDs contain the parent content ID and exact edge/version/target, and Choice IDs contain sorted unique child content IDs.
+8. Build a separate attestation-scope commitment over the binding ID, canonical digest of the complete SnapshotHeader, canonical digest of the complete RoleBinding, graph and relation-policy digests, both bitemporal coordinates, and sorted root/content-ID pairs.
+9. Export every witness reference as the typed pair (scope_id, expression_content_id) alongside immutable node/edge/evidence tables and existing completeness/issues.
+**Executable prototype status:** the Rust slice now includes canonical encoding, a SHA-256 provider interface, structural content IDs and a separate scope envelope. The crate does not implement SHA-256 or ship a production provider. Tests use a non-cryptographic test double. Stable structural IDs make safe reuse possible in principle, but incremental cache/update logic is not implemented. Incremental cross-snapshot reuse is a design target, not a current capability.
 
 9. Retain the explicit v0.1 witness endpoint as a bounded expansion API: enumerate zero, one, k, or all routes up to a caller budget. Any bounded expansion says exactly how many results were returned and whether more remain.
 
 Because a validated DAG is processed topologically, each edge contributes one Extend gate per distinct parent expression and target, and each node has at most one Choice gate per binding. With hash-consing, the expression representation should be O(V+E) for one root-binding over a graph with no duplicate semantic edge records; multiple roots scale with the number of distinct root-conditioned expression states. This is a design target to prove and measure, not an achieved bound for all possible policies or expression forms.
 
 The representation MUST keep the root binding in the circuit identity. It must not union expressions from different role roots into one root-agnostic expression and later pretend that the original qualification context can be recovered.
+
+## 3.1 Structural content IDs and attestation scope
+
+The prototype separates two identities that serve different purposes:
+
+- **Structural ContentId:** identifies a Root/Extend/Choice expression independent of the snapshot envelope. It is derived from a domain-separated, versioned canonical encoding. Extend references the parent's ContentId; Choice sorts its child ContentIds before encoding.
+- **ScopeId:** binds the structural expression set to one role and one exact projection context. Its canonical envelope includes the binding ID, a caller-computed digest of the complete SnapshotHeader, a caller-computed digest of the complete RoleBinding, graph-snapshot and relation-policy digests, valid-time and transaction-time coordinates, and sorted root/structural-ID pairs.
+- **WitnessReference:** the only exportable terminal reference is the pair (ScopeId, ContentId). A ContentId without its ScopeId is not admissible evidence for a role, claim or historical snapshot.
+
+The header digest is expected to cover schema and graph identity/version, source registry/version, claim, profile/version, subject, policy, time quality, closure policy, disclosure mode and resource budgets. The role-binding digest is expected to cover role ID, roots, currentness, valid/recorded intervals and source-evidence references. The current reference validates digest shape and includes both digests; it does not authenticate their source bytes or prove that the caller hashed the complete records.
+
+This split permits exact structural reuse when unchanged paths recur, without replaying a path into a different evidence context. A new snapshot should change ScopeId, while unchanged gate ContentIds can remain stable. Incremental cache lookup, dependency-cone invalidation and local rebuild are future work and require their own differential and adversarial tests.
 
 ## 4. Semantics and safety invariants
 
@@ -74,7 +87,7 @@ The representation MUST keep the root binding in the circuit identity. It must n
 - **No relation laundering:** only pinned FollowAsDependency relations are extended into the dependency-path circuit. CorrelationOnly and IndependenceEvidence remain separately represented.
 - **No alias erasure:** distinct paths remain distinct expansions even if they terminate at the same canonical fault-domain identity.
 - **Identity deduplication is separate:** canonical inventory still deduplicates only (dimension, identity), retaining all source node IDs and path-expression references.
-- **Bitemporal binding:** circuit roots bind snapshot, valid-time query, transaction-time snapshot, graph schema and relation-policy digest. A different snapshot/policy must produce a different commitment root.
+- **Bitemporal and role binding:** the scope envelope commits the complete header and role-binding digests, graph and relation-policy digests, and both time coordinates. A different snapshot, role, claim/profile/policy header or temporal query must produce a different scope ID even when structural gate IDs remain unchanged.
 - **Incomplete closure stays incomplete:** Unknown, PartialKnownWithUnknownRemainder, stale/revoked/superseded nodes/edges, non-exact time and budget exhaustion remain visible and non-PASS. A compact circuit must not conceal an unresolved branch.
 - **Bounded expansion is not completeness:** returning the first k witnesses is a presentation budget, not a proof that only k paths exist.
 - **No probabilistic interpretation:** Choice does not imply independent alternatives, a path count is not an independence count, and no availability probability is inferred.
