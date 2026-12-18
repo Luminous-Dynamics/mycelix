@@ -370,6 +370,21 @@ mod tests {
     }
 
     fn build(snapshot_digest: &str, reverse: bool) -> WitnessCircuit {
+        build_with_context(
+            CircuitContext {
+                binding_id: "binding-1".into(),
+                snapshot_header_sha256: snapshot_digest.into(),
+                role_binding_sha256: "d".repeat(64),
+                graph_snapshot_sha256: "a".repeat(64),
+                relation_policy_sha256: "b".repeat(64),
+                as_of_valid_time_unix: 100,
+                snapshot_transaction_time_unix: 120,
+            },
+            reverse,
+        )
+    }
+
+    fn build_with_context(context: CircuitContext, reverse: bool) -> WitnessCircuit {
         let roots = vec!["root".to_owned()];
         let nodes = vec!["root".to_owned(), "a".to_owned(), "b".to_owned(), "sink".to_owned()];
         let mut edges = vec![
@@ -382,21 +397,7 @@ mod tests {
             edges.reverse();
         }
 
-        WitnessCircuit::build(
-            CircuitContext {
-                binding_id: "binding-1".into(),
-                snapshot_header_sha256: snapshot_digest.into(),
-                role_binding_sha256: "d".repeat(64),
-                graph_snapshot_sha256: snapshot_digest.into(),
-                relation_policy_sha256: "b".repeat(64),
-                as_of_valid_time_unix: 100,
-                snapshot_transaction_time_unix: 120,
-            },
-            &roots,
-            &nodes,
-            &edges,
-        )
-        .unwrap()
+        WitnessCircuit::build(context, &roots, &nodes, &edges).unwrap()
     }
 
     #[test]
@@ -431,6 +432,42 @@ mod tests {
         let second_reference = second.terminal_reference("root", "sink").unwrap();
         assert_eq!(first_reference.expression_id(), second_reference.expression_id());
         assert_ne!(first_reference.scope_id(), second_reference.scope_id());
+    }
+
+    #[test]
+    fn header_and_role_binding_changes_rebind_scope_not_structure() {
+        let base = CircuitContext {
+            binding_id: "binding-1".into(),
+            snapshot_header_sha256: "a".repeat(64),
+            role_binding_sha256: "d".repeat(64),
+            graph_snapshot_sha256: "b".repeat(64),
+            relation_policy_sha256: "c".repeat(64),
+            as_of_valid_time_unix: 100,
+            snapshot_transaction_time_unix: 120,
+        };
+        let alternate_header = CircuitContext {
+            snapshot_header_sha256: "e".repeat(64),
+            ..base.clone()
+        };
+        let alternate_role = CircuitContext {
+            role_binding_sha256: "f".repeat(64),
+            ..base.clone()
+        };
+
+        let base_ids = build_with_context(base, false)
+            .content_addressed(&TestDigest)
+            .unwrap();
+        let header_ids = build_with_context(alternate_header, false)
+            .content_addressed(&TestDigest)
+            .unwrap();
+        let role_ids = build_with_context(alternate_role, false)
+            .content_addressed(&TestDigest)
+            .unwrap();
+
+        assert_eq!(base_ids.expression_ids(), header_ids.expression_ids());
+        assert_eq!(base_ids.expression_ids(), role_ids.expression_ids());
+        assert_ne!(base_ids.scope_id(), header_ids.scope_id());
+        assert_ne!(base_ids.scope_id(), role_ids.scope_id());
     }
 
     #[test]
