@@ -76,6 +76,19 @@ def manifest(case):
 
 
 class LegalInteropTCKTests(unittest.TestCase):
+
+    def test_schema_required_arrays_are_unique(self):
+        def walk(value):
+            if isinstance(value, dict):
+                if "required" in value:
+                    self.assertEqual(len(value["required"]), len(set(value["required"])))
+                for child in value.values():
+                    walk(child)
+            elif isinstance(value, list):
+                for child in value:
+                    walk(child)
+        walk(self.schema)
+
     def test_draft_2020_12_schema_accepts_committed_fixture(self):
         root = Path(__file__).resolve().parents[1]
         schema = json.loads((root / "schemas" / "legal-interop-tck-v0.1.schema.json").read_text())
