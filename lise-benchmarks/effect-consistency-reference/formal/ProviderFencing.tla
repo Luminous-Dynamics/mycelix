@@ -14,7 +14,12 @@ EXTENDS Naturals, FiniteSets
 
 NoRequest == 0
 NoFingerprint == "none"
-NoCapability == "no-capability"
+NoCapability ==
+  [ actor |-> "none",
+    generation |-> NoRequest,
+    operation |-> "none",
+    fingerprint |-> NoFingerprint,
+    acknowledgedGeneration |-> NoRequest ]
 
 Generations == 1..3
 Actors == {"agent-a", "agent-b"}
@@ -27,6 +32,13 @@ CapabilitySet ==
     operation : Operations,
     fingerprint : Fingerprints,
     acknowledgedGeneration : Generations ]
+
+CapabilityRecordSet ==
+  [ actor : (Actors \cup {"none"}),
+    generation : ({NoRequest} \cup Generations),
+    operation : (Operations \cup {"none"}),
+    fingerprint : (Fingerprints \cup {NoFingerprint}),
+    acknowledgedGeneration : ({NoRequest} \cup Generations) ]
 
 OwnerOutcomes == {"NONE", "UNKNOWN", "APPLIED", "STALE_REJECTED", "CONFLICT"}
 ProviderOutcomes == {"NONE", "APPLIED", "STALE_REJECTED", "CONFLICT"}
@@ -79,8 +91,7 @@ TypeOK ==
   /\ providerHighWater \in Generations
   /\ pendingGen \in ({NoRequest} \cup Generations)
   /\ capabilities \subseteq CapabilitySet
-  /\ inFlightCapability \in
-       [Operations -> (CapabilitySet \cup {NoCapability})]
+  /\ inFlightCapability \in [Operations -> CapabilityRecordSet]
   /\ idempotency \in [Operations -> (Fingerprints \cup {NoFingerprint})]
   /\ effectCount \in [Operations -> 0..2]
   /\ effectGeneration \in [Operations -> ({NoRequest} \cup Generations)]
