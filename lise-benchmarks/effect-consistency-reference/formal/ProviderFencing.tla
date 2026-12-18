@@ -5,7 +5,9 @@ EXTENDS Naturals, FiniteSets
   LISE provider-enforced fencing abstraction, v0.2.
 
   One protected resource, one serialized authority, two actors, two operation
-  IDs, two fingerprints, generations 1..3, and at most one unresolved handoff.
+  IDs, two fingerprints, generations 1..3, one capability per operation ID and
+  generation, and at most one unresolved handoff. Actor and fingerprint for each
+  operation-generation capability are selected nondeterministically.
 
   The model separates owner knowledge from provider state. A provider effect may
   have happened while the owner still knows only UNKNOWN. New mutations and
@@ -164,6 +166,8 @@ IssueCapability(actor, op, fp) ==
     /\ op \in Operations
     /\ fp \in Fingerprints
     /\ cap \notin capabilities
+    /\ \A existing \in capabilities :
+         existing.operation # op \/ existing.generation # providerGen
     /\ capabilities' = capabilities \cup {cap}
     /\ UNCHANGED
          << acknowledgedGen, providerGen, providerHighWater, pendingGen,
