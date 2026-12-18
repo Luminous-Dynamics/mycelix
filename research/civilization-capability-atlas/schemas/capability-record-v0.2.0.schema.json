@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/cca/schemas/capability-record-v0.2.0.schema.json",
+  "title": "Civilization Capability Atlas service capability record v0.2.0",
+  "description": "A service-capability assertion. Qualification, current operating state, assertion basis, dependencies, evidence references and temporal scope are represented separately. This schema does not certify a real-world capability.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "record_id",
+    "record_kind",
+    "name",
+    "status",
+    "assertion",
+    "service_scope",
+    "capacity_profile",
+    "dependencies",
+    "evidence_refs",
+    "temporal",
+    "claim_ceiling",
+    "data_classification"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.2.0"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "record_kind": {
+      "const": "service_capability"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "object",
+      "required": [
+        "qualification_state",
+        "operating_state"
+      ],
+      "properties": {
+        "qualification_state": {
+          "enum": [
+            "proposed",
+            "documented",
+            "modelled",
+            "bench_tested",
+            "field_observed",
+            "independently_reproduced",
+            "operationally_qualified",
+            "suspended",
+            "retracted"
+          ]
+        },
+        "operating_state": {
+          "enum": [
+            "available",
+            "degraded",
+            "unavailable",
+            "unknown"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertion": {
+      "type": "object",
+      "required": [
+        "assertion_type",
+        "asserted_by_ref",
+        "asserted_at"
+      ],
+      "properties": {
+        "assertion_type": {
+          "enum": [
+            "owner_declared",
+            "third_party_attested",
+            "system_derived",
+            "model_inferred",
+            "community_report",
+            "synthetic_example"
+          ]
+        },
+        "asserted_by_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asserted_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "assertion_basis_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "service_scope": {
+      "type": "object",
+      "required": [
+        "service_ref",
+        "population_ref",
+        "geography_ref"
+      ],
+      "properties": {
+        "service_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "population_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geography_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jurisdiction_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "capacity_profile": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric_ref",
+          "unit",
+          "nominal_value",
+          "conditions"
+        ],
+        "properties": {
+          "metric_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nominal_value": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lower_bound": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "upper_bound": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "target_ref",
+          "relation",
+          "epistemic_state",
+          "criticality",
+          "conditions",
+          "evidence_refs"
+        ],
+        "properties": {
+          "target_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relation": {
+            "enum": [
+              "requires",
+              "consumes",
+              "operated_by",
+              "maintained_by",
+              "accessed_via",
+              "supplied_by",
+              "connected_to",
+              "shares_failure_domain_with",
+              "substitutable_by"
+            ]
+          },
+          "epistemic_state": {
+            "enum": [
+              "directly_observed",
+              "source_owner_declared",
+              "model_inferred",
+              "hypothesised",
+              "unknown"
+            ]
+          },
+          "criticality": {
+            "enum": [
+              "required",
+              "conditional",
+              "optional",
+              "substitutable",
+              "unknown"
+            ]
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "failure_domain_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "valid_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "purpose"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "purpose": {
+            "enum": [
+              "illustrates_schema_only",
+              "supports_design",
+              "supports_capacity",
+              "supports_operating_state",
+              "supports_dependency",
+              "supports_service_output",
+              "qualifies_operational_capability"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "temporal": {
+      "type": "object",
+      "required": [
+        "recorded_at",
+        "observed_at",
+        "valid_from",
+        "valid_until"
+      ],
+      "properties": {
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "observed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "valid_from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "claim_ceiling": {
+      "enum": [
+        "schema_example_only",
+        "documented_design_only",
+        "modelled_only",
+        "bench_tested_only",
+        "field_observed_only",
+        "independently_reproduced_only",
+        "operationally_qualified_within_scope"
+      ]
+    },
+    "data_classification": {
+      "enum": [
+        "public",
+        "partner",
+        "restricted",
+        "synthetic"
+      ]
+    },
+    "extensions": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}
