@@ -1630,7 +1630,7 @@ body {
 }
 .org-auth-boundary code, .org-auth-facts dd { overflow-wrap: anywhere; }
 .org-auth-metrics {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--space-md); margin-bottom: var(--space-xl);
 }
 .org-auth-metric, .org-auth-panel, .org-auth-selector-panel, .org-auth-result-panel {
@@ -1698,10 +1698,11 @@ body {
     font-size: var(--text-xs); overflow-wrap: anywhere;
 }
 @media (max-width: 760px) {
-    .org-auth-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .org-auth-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .org-auth-two-column { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
+    .org-auth-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .org-auth-selector-panel, .org-auth-panel, .org-auth-result-panel { padding: var(--space-md); }
     .org-auth-result-top { flex-direction: column; }
     .org-auth-facts, .org-auth-facts-wide { grid-template-columns: 1fr; gap: 3px; }
