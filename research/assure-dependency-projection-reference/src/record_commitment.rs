@@ -151,6 +151,15 @@ pub fn canonical_relation_policy_bytes(
     Ok(out)
 }
 
+/// Canonical lowercase SHA-256 for the complete relation policy.
+pub fn relation_policy_sha256<D: Sha256Digest>(
+    policy: &RelationPolicy,
+    digest: &D,
+) -> Result<String, RecordCommitmentError> {
+    let bytes = canonical_relation_policy_bytes(policy)?;
+    Ok(ContentId(digest.sha256(&bytes)).to_hex())
+}
+
 /// Derive a circuit context from the exact owner receipt using a caller-supplied
 /// SHA-256 implementation. This verifies that the canonical relation-policy
 /// digest agrees with the digest recorded in the header and policy object.
@@ -172,30 +181,25 @@ pub fn circuit_context_from_projection<D: Sha256Digest>(
         return Err(RecordCommitmentError::BindingSummaryMismatch);
     }
 
-    if !receipt
-        .header
-        .relation_policy_sha256
-        .eq_ignore_ascii_case(&receipt.relation_policy.sha256)
+    let computed_policy = relation_policy_sha256(&receipt.relation_policy, digest)?;
+    if !computed_policy.eq_ignore_ascii_case(&receipt.relation_policy.sha256)
+        || !computed_policy.eq_ignore_ascii_case(&receipt.header.relation_policy_sha256)
     {
-        return Err(RecordCommitmentError::RelationPolicyDigestMismatch);
-    }
-
-    let policy_bytes = canonical_relation_policy_bytes(&receipt.relation_policy)?;
-    let computed_policy = ContentId(digest.sha256(&policy_bytes)).to_hex();
-    if !computed_policy.eq_ignore_ascii_case(&receipt.relation_policy.sha256) {
         return Err(RecordCommitmentError::RelationPolicyDigestMismatch);
     }
 
     let header_bytes = canonical_snapshot_header_bytes(&receipt.header)?;
     let role_bytes = canonical_role_binding_bytes(&binding_projection.role_binding)?;
+    let mut role_roots = binding_projection.role_binding.root_node_ids.clone();
+    role_roots.sort();
 
     Ok(CircuitContext {
         binding_id: binding_projection.binding_id.clone(),
         snapshot_header_sha256: ContentId(digest.sha256(&header_bytes)).to_hex(),
         role_binding_sha256: ContentId(digest.sha256(&role_bytes)).to_hex(),
-        role_root_node_ids: binding_projection.role_binding.root_node_ids.clone(),
+        role_root_node_ids: role_roots,
         graph_snapshot_sha256: receipt.header.graph_snapshot_sha256.clone(),
-        relation_policy_sha256: receipt.relation_policy.sha256.clone(),
+        relation_policy_sha256: computed_policy,
         as_of_valid_time_unix: receipt.header.as_of_valid_time_unix,
         snapshot_transaction_time_unix: receipt.header.snapshot_transaction_time_unix,
     })
@@ -320,9 +324,7 @@ fn relation_disposition_tag(value: RelationDisposition) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{
-        CanonicalIdentity, DependencyEffect, FaultDomainDimension, RelationRule, TimeInterval,
-    };
+    use crate::{RelationRule, TimeInterval};
 
     struct TestDigest;
 
@@ -473,10 +475,10 @@ mod tests {
     #[test]
     fn relation_policy_digest_matches_declared_value() {
         let mut policy = relation_policy();
-        let expected = ContentId(TestDigest.sha256(&canonical_relation_policy_bytes(&policy).unwrap())).to_hex();
+        let expected = relation_policy_sha256(&policy, &TestDigest).unwrap();
         policy.sha256 = expected.clone();
         assert_eq!(
-            ContentId(TestDigest.sha256(&canonical_relation_policy_bytes(&policy).unwrap())).to_hex(),
+            relation_policy_sha256(&policy, &TestDigest).unwrap(),
             expected
         );
     }
