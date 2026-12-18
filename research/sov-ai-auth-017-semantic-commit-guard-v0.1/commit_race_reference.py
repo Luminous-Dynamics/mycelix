@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from enum import Enum
+import json
+from pathlib import Path
 import unittest
 
 
@@ -171,10 +173,91 @@ INVALIDATING_RACES = (
     ("time_crosses_expiry", lambda e: e, 2_000),
 )
 
+CORPUS_PATH = Path(__file__).with_name("commit_race_corpus_v0.1.json")
+SCHEMA_PATH = Path(__file__).with_name("commit_race_corpus_v0.1.schema.json")
+CORPUS_CASE_KEYS = {
+    "case_id", "family", "mutation", "changed_fields",
+    "semantic_guard", "unsafe_mutant", "coarse_guard",
+}
+
+
+def load_and_check_corpus() -> dict:
+    """Check the closed machine-readable matrix without third-party packages."""
+    corpus = json.loads(CORPUS_PATH.read_text(encoding="utf-8"))
+    if set(corpus) != {"schema_version", "evidence_class", "cases"}:
+        raise AssertionError("race corpus top-level fields must remain closed")
+    if corpus["schema_version"] != "sov-ai-auth-017-commit-race-matrix-0.1":
+        raise AssertionError("unexpected race corpus version")
+    if corpus["evidence_class"] != "SYNTHETIC_TEST_ONLY":
+        raise AssertionError("race corpus must remain SYNTHETIC_TEST_ONLY")
+    if len(corpus["cases"]) != 12:
+        raise AssertionError(f"expected 12 frozen matrix cases, got {len(corpus['cases'])}")
+
+    ids = []
+    for case in corpus["cases"]:
+        if set(case) != CORPUS_CASE_KEYS:
+            raise AssertionError(f"{case.get('case_id', 'unknown')}: case fields must remain closed")
+        ids.append(case["case_id"])
+        if len(case["changed_fields"]) != len(set(case["changed_fields"])):
+            raise AssertionError(f"{case['case_id']}: changed_fields must be unique")
+    if len(ids) != len(set(ids)):
+        raise AssertionError("race corpus case IDs must be unique")
+
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
+        raise AssertionError("corpus schema must use Draft 2020-12")
+    if schema.get("additionalProperties") is not False:
+        raise AssertionError("corpus top-level schema must be closed")
+    case_array = schema.get("properties", {}).get("cases", {})
+    if case_array.get("minItems") != 12 or case_array.get("maxItems") != 12:
+        raise AssertionError("schema must require exactly 12 cases")
+    if schema.get("$defs", {}).get("case", {}).get("additionalProperties") is not False:
+        raise AssertionError("case schema must be closed")
+
+    family_counts = {}
+    for case in corpus["cases"]:
+        family_counts[case["family"]] = family_counts.get(case["family"], 0) + 1
+    if family_counts != {
+        "invalidating": 8,
+        "predicate_preserving": 1,
+        "irrelevant": 1,
+        "positive": 1,
+        "contract_incompleteness": 1,
+    }:
+        raise AssertionError(f"unexpected race family counts: {family_counts}")
+    return corpus
+
+
 
 class SemanticCommitGuardTests(unittest.TestCase):
     def setUp(self) -> None:
         self.preflight = Evidence()
+
+    def test_machine_readable_corpus_is_closed_and_complete(self) -> None:
+        corpus = load_and_check_corpus()
+        cases = corpus["cases"]
+        invalidating = [case for case in cases if case["family"] == "invalidating"]
+        self.assertEqual(
+            [case["mutation"] for case in invalidating],
+            [name for name, _mutate, _time in INVALIDATING_RACES],
+        )
+        for case in invalidating:
+            self.assertEqual(case["semantic_guard"], "safe_abort")
+            self.assertEqual(case["unsafe_mutant"], "commit")
+            self.assertEqual(case["coarse_guard"], "safe_abort")
+        benign = [case for case in cases if case["family"] in {"predicate_preserving", "irrelevant"}]
+        for case in benign:
+            self.assertEqual(case["semantic_guard"], "commit")
+            self.assertEqual(case["unsafe_mutant"], "commit")
+            self.assertEqual(case["coarse_guard"], "safe_abort")
+        positive = next(case for case in cases if case["family"] == "positive")
+        self.assertEqual(
+            (positive["semantic_guard"], positive["unsafe_mutant"], positive["coarse_guard"]),
+            ("commit", "commit", "commit"),
+        )
+        clause = next(case for case in cases if case["family"] == "contract_incompleteness")
+        self.assertEqual(clause["semantic_guard"], "safe_abort")
+        self.assertEqual(clause["unsafe_mutant"], "commit")
 
     def test_legitimate_positive_control_commits(self) -> None:
         result = semantic_commit_guard(self.preflight, self.preflight, commit_time=1_000)
