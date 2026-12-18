@@ -34,7 +34,8 @@ For the declared distribution-system method:
 
 - NRW volume = SIV − billed authorized consumption.
 - NRW percentage = NRW volume / SIV × 100, only where SIV is positive and measurement coverage is fit for the calculation.
-- The water balance distinguishes billed authorized consumption, unbilled authorized consumption, apparent losses, real losses and an explicit residual.
+- The water balance distinguishes billed authorized consumption, unbilled authorized consumption, apparent losses, real losses and an explicit reconciliation residual.
+- NRW = unbilled authorized consumption + apparent losses + real losses only when the component decomposition reconciles. If it does not, the difference remains an unallocated reconciliation gap; it is not an additional IWA loss category and must not be relabelled as leakage.
 - The selected IWA/AWWA method version must be pinned. A residual outside the predeclared tolerance remains NOT_CLOSED / INDETERMINATE and may not be assigned to real losses by convenience.
 - Minimum-night-flow estimates require legitimate night consumption, operating hours/pressure context and measurement uncertainty; a raw night-flow value is not itself real-loss volume.
 - Catchment/basin budgets and district-metered distribution balances are different control volumes.
