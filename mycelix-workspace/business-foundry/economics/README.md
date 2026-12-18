@@ -30,6 +30,16 @@ Currency metadata only checks a three-letter uppercase code and a minor-unit exp
 
 This is not an accounting ledger, cash-flow forecast, receivables/payables ledger, tax engine, legal-compliance determination, lending decision, or guarantee of viability. The 12-month cash model, stress scenarios, timing distributions, actuals-versus-plan import, and evidence-bundle verifier from the older Launchpad branch are intentionally not claimed as ported here.
 
+## Independent reference oracle
+
+The language-neutral vectors are frozen in `fixtures/unit-economics-golden-v1.json`. A separate, dependency-free Python oracle evaluates those vectors and checks bounded arithmetic properties:
+
+```bash
+python3 tools/reference_oracle.py --exhaustive
+```
+
+It reports the fixture SHA-256, golden-vector count, negative-control count and exhaustive property-case count. This is an independent reference check; it does not compile or execute the Rust crate. Later Rust/WASM/TypeScript adapters should compare serialized outputs against these same vectors.
+
 ## Compatibility reference
 
 Source implementation: `rfc/business-launchpad-architecture` branch, `mycelix-workspace/business-launchpad/core/src/index.js`, blob `07b7e8704002656a4ffc2aea6bdd31f578570afa`.
