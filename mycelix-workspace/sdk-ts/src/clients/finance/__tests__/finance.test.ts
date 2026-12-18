@@ -13,6 +13,7 @@ import { CgcClient } from '../cgc';
 import { TendClient } from '../tend';
 import { TreasuryClient } from '../treasury';
 import { PaymentsClient } from '../payments';
+import { BridgeClient } from '../bridge';
 import type { AppClient } from '@holochain/client';
 
 // ============================================================================
@@ -135,6 +136,68 @@ const CHANNEL_ENTRY = {
   opened: 1708200000,
   last_updated: 1708200000,
 };
+
+// ============================================================================
+// BRIDGE CLIENT TESTS
+// ============================================================================
+
+describe('BridgeClient', () => {
+  let mockClient: AppClient;
+  let bridge: BridgeClient;
+
+  beforeEach(() => {
+    mockClient = createMockClient();
+    bridge = new BridgeClient(mockClient);
+  });
+
+  it('verifyPaymentStatus reads and preserves an Indeterminate payment', async () => {
+    const payment = {
+      id: 'payment:property:alice:1',
+      source_happ: 'mycelix-property',
+      from_did: 'did:mycelix:alice',
+      to_did: 'did:mycelix:bob',
+      amount: 100,
+      currency: 'SAP',
+      reference: 'rent:2026-12',
+      status: 'Indeterminate',
+      created_at: 1708200000,
+    };
+    (mockClient.callZome as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
+      mockRecord(payment)
+    );
+    const input = {
+      source_happ: 'mycelix-property',
+      reference: 'rent:2026-12',
+    };
+
+    const result = await bridge.verifyPaymentStatus(input);
+
+    expect(mockClient.callZome).toHaveBeenCalledWith({
+      role_name: 'finance',
+      zome_name: 'bridge',
+      fn_name: 'verify_payment_status',
+      payload: input,
+    });
+    expect(result?.status).toBe('Indeterminate');
+    expect(result?.completed_at).toBeUndefined();
+  });
+
+  it('verifyPaymentStatus returns null for an unknown reference', async () => {
+    (mockClient.callZome as ReturnType<typeof vi.fn>).mockResolvedValueOnce(null);
+    const input = {
+      source_happ: 'mycelix-property',
+      reference: 'missing:reference',
+    };
+
+    await expect(bridge.verifyPaymentStatus(input)).resolves.toBeNull();
+    expect(mockClient.callZome).toHaveBeenCalledWith({
+      role_name: 'finance',
+      zome_name: 'bridge',
+      fn_name: 'verify_payment_status',
+      payload: input,
+    });
+  });
+});
 
 // ============================================================================
 // CGC CLIENT TESTS
