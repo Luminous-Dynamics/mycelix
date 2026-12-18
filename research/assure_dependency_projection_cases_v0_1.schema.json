@@ -150,7 +150,7 @@
         "policy_id": {"$ref": "#/$defs/id"},
         "version": {"$ref": "#/$defs/id"},
         "sha256": {"$ref": "#/$defs/digest"},
-        "rules": {"type": "array", "minItems": 14, "maxItems": 14, "items": {"$ref": "#/$defs/relation_rule"}}
+        "rules": {"type": "array", "minItems": 0, "maxItems": 14, "items": {"$ref": "#/$defs/relation_rule"}}
       }
     },
     "coverage": {
