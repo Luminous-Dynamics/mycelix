@@ -295,6 +295,27 @@ IdempotencyHistoryRollback(op) ==
           capabilities, inFlightCapability, effectCount, effectGeneration,
           highWaterAtEffect, providerOutcome, ownerOutcome >>
 
+ProviderAcceptsStaleAfterRegisterRollback(cap) ==
+  /\ cap \in capabilities
+  /\ cap.generation = providerGen
+  /\ providerGen < providerHighWater
+  /\ ownerOutcome[cap.operation] = "NONE"
+  /\ effectCount[cap.operation] < 2
+  /\ idempotency[cap.operation] = NoFingerprint
+  /\ idempotency' =
+       [idempotency EXCEPT ![cap.operation] = cap.fingerprint]
+  /\ effectCount' =
+       [effectCount EXCEPT ![cap.operation] = @ + 1]
+  /\ effectGeneration' =
+       [effectGeneration EXCEPT ![cap.operation] = cap.generation]
+  /\ highWaterAtEffect' =
+       [highWaterAtEffect EXCEPT ![cap.operation] = providerHighWater]
+  /\ providerOutcome' =
+       [providerOutcome EXCEPT ![cap.operation] = "APPLIED"]
+  /\ UNCHANGED
+       << acknowledgedGen, providerGen, providerHighWater, pendingGen,
+          capabilities, inFlightCapability, ownerOutcome >>
+
 DirectRouteBypass(cap) ==
   /\ cap \in capabilities
   /\ cap.generation # providerGen
@@ -338,6 +359,13 @@ Spec ==
 ProviderRollbackSpec ==
   Init
   /\ [][Next \/ ProviderRegisterRollback]_vars
+
+ProviderRollbackStaleEffectSpec ==
+  Init
+  /\ [][Next
+       \/ ProviderRegisterRollback
+       \/ (\E cap \in capabilities : ProviderAcceptsStaleAfterRegisterRollback(cap))]_vars
+
 
 IdempotencyRollbackSpec ==
   Init
