@@ -36,8 +36,8 @@ Run:
 python3 commit_race_reference.py
 ```
 
-The current reference suite contains 10 tests:
-- all eight SOV-AI-AUTH-017 invalidating races;
+The current reference suite contains 11 tests and a language-neutral frozen JSON corpus (`commit_race_corpus_v0.1.json`) governed by a closed Draft 2020-12 schema (`commit_race_corpus_v0.1.schema.json`):
+- all eight SOV-AI-AUTH-017 invalidating races, with the machine-readable case table checked against the executor;
 - one-fact isolation for each race;
 - a legitimate positive commit control;
 - a predicate-preserving resource-version change;
@@ -48,7 +48,7 @@ The current reference suite contains 10 tests:
 - actor-key, consent and resource-status denial;
 - an invocation/idempotency substitution control.
 
-Local execution in the authoring environment: **10 tests passed, 0 failed**. This is a test of the reference model, not evidence of GitHub CI, Rust tests, formal proof, distributed atomicity or a live participant effect.
+Local execution in the authoring environment after the corpus integration: **11 tests passed, 0 failed**. This is a test of the reference model, not evidence of GitHub CI, Rust tests, formal proof, distributed atomicity or a live participant effect.
 
 ## SOTA comparison and design implications
 
