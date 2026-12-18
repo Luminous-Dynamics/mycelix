@@ -1283,6 +1283,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         },
         checker_history,
         runtime_mapping: serde_json::json!({
+            "capability_identity": "cap-shared-race maps to the test-only one-shot nonce used as the abstract #6971 capability key; no signed or authenticated capability token is minted or verified",
             "replica_labels": "worker-a and worker-b are same-host process labels mapped to r1/r2 only for the #6971 checker input; no leader election is implemented",
             "term_and_fencing_token": "constant value 1 for the single-writer reference trace; not a measured consensus term or provider-enforced fencing token",
             "dispatch_event": "test-harness IPC request to a separate fake-provider OS process after a durable owner reservation; not a production dispatch authorization adapter",
@@ -1297,7 +1298,8 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
             "Exercises abrupt requester death after provider commit and before any provider response is returned to that requester; the same contender then performs read-only reconciliation.".into(),
             "The generated concurrent history must pass the pinned independent #6971 checker.".into(),
             "The checker adapter uses replica labels r1/r2 and fixed term/fencing_token=1 as single-writer fixture constants; it does not measure consensus leadership or provider-side generation fencing.".into(),
-            "The dispatch event maps the test harness fake-provider call after reservation; production dispatch authorization is not exercised.".into(),
+            "The cap-shared-race checker identity maps to a test-only one-shot nonce; signed/authenticated capability issuance and verification are not exercised.".into(),
+            "The dispatch event maps a test-harness IPC request to the fake provider after reservation; production dispatch authorization is not exercised.".into(),
             "Provider reconciliation is a read-only query of the fake provider's separate journal, not external settlement or physical observation.".into(),
             "Does not establish separate physical hosts, network partitions, distributed consensus, NFS semantics, power-loss durability, or real-provider behavior.".into(),
         ],
