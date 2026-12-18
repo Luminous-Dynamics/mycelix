@@ -33,6 +33,8 @@ jobs:
           python3 -m json.tool provider-capability-declaration.schema.v1.json > /dev/null
           python3 -m json.tool provider-profile-adyen-docs.v1.json > /dev/null
           python3 -m json.tool provider-profile-circle-agent-spend-lab.v1.json > /dev/null
+      - name: Install pinned JSON Schema validator
+        run: python3 -m pip install --disable-pip-version-check "jsonschema[format]==4.26.0"
       - name: Parse provider contract fixtures
         run: |
           python3 -m json.tool fixtures/provider_contract_histories.v1.json > /dev/null
