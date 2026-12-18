@@ -72,7 +72,34 @@ The 21 current cases are a seed fixture, not sufficient coverage for release. Ad
 
 Run at 1, 10, 100, 1,000 and 10,000 grants per organization; scope cardinality 1–1,000; 0–5 delegation hops; warm and cold caches; and 1, 10, 50 and 100 concurrent evaluators.
 
-Report p50/p95/p99 decision latency, throughput, allocations, memory, policy load/compile time, adapter lookup time, proof-verification time and source-frontier freshness separately. Candidate initial target: local normalized reference evaluation p95 below 5 ms at 1,000 grants, excluding signature verification and remote source reads. This is a proposed target, not an observed result. Do not optimize by caching away revocation/currentness requirements.
+Report p50/p95/p99 decision latency, throughput, allocations, memory, policy load/compile time, adapter lookup time, proof-verification time and source-frontier freshness separately. Candidate stretch target: warm, in-memory normalized reference evaluation p95 ≤1 ms and p99 ≤5 ms at 1,000 grants, excluding signature verification and remote source reads. This is a proposed target, not an observed result. OPA's performance guidance cites an approximately 1 ms authorization budget as an example use case and documents a near-constant-time linear Rego fragment; this is an engineering comparator, not a universal observed industry result. Do not optimize by caching away revocation/currentness requirements.
+
+### Protocol conformance versus policy/effect qualification
+
+The OpenID Foundation's current AuthZEN 1.0 conformance suite is an important interoperability baseline, but its own documentation says the production test set is early-stage. The published certification fixture checks a small fixed set of decision values; for other requests, it checks response structure/status rather than the implementer's arbitrary policy logic. Therefore:
+- run AuthZEN conformance to test PDP transport, request/response shape, batch behavior and advertised profile support;
+- separately run the frozen organization-authority corpus and the independent policy oracle;
+- separately run PEP-bypass, revocation-race, commit-time evidence and independent-effect tests.
+
+An AuthZEN conformance pass must never be reported as proof that the organization policy is correct or that a destination mutation is safe.
+
+### Relationship-store consistency baseline
+
+Include SpiceDB as a concrete Zanzibar-inspired relationship-authorization comparator. Its API exposes `minimize_latency`, `at_least_as_fresh` using ZedTokens, `at_exact_snapshot` and `fully_consistent` choices. Its documentation notes that `minimize_latency` can expose a stale-cache/New Enemy window, whereas `at_least_as_fresh` reads from at least the causal point represented by the token. These are documented product semantics, not Mycelix measurements.
+
+Run the same membership/grant/revocation/commit schedules against:
+1. latency-optimized cached checks;
+2. at-least-as-fresh checks using the write/revocation token;
+3. fully consistent checks;
+4. Mycelix's proposed authority-epoch + commit-time revalidation.
+
+Record p50/p95/p99 latency, stale-allow incidence, revocation-to-enforcement delay, read/write frontiers, timeout/retry behavior and duplicate effects. For a consequential mutation, the desired invariant is not merely “the authorization database eventually converged”; it is “the participant did not commit using authority older than the required revocation/evidence frontier.”
+
+Sources:
+- OpenID Foundation, [AuthZEN 1.0 conformance testing](https://openid.net/certification/authzen_testing/).
+- AuthZEN, [Authorization API 1.0 certification scenario](https://openid.github.io/authzen/authorization-api-1_0-certification-scenario.html).
+- Authzed, [SpiceDB consistency modes](https://authzed.com/docs/spicedb/concepts/consistency).
+- OPA, [policy performance guidance](https://www.openpolicyagent.org/docs/policy-performance).
 
 ### Usability and operations
 
