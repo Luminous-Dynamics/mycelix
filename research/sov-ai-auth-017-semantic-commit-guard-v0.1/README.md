@@ -24,6 +24,8 @@ This model distinguishes:
 
 The benchmark is deliberately differential. Each invalidating race changes exactly one bound field (or only commit time for the expiry-crossing case). Every invalidating race must be rejected; a matched unsafe check-then-commit mutant must commit; and a valid positive control must still commit. A missing dependency clause must be rejected by the qualified guard, while a deliberately incomplete-manifest mutant demonstrates the unsafe consequence of omitting that clause.
 
+**Input trust assumption:** `preflight` and `current` are already-resolved synthetic snapshots supplied to the pure function. The model does not authenticate their source, query Identity/Platform, prove observation freshness, or establish a transactionally consistent read. Source identity, provenance, currentness and atomicity are external obligations of the future participant adapter.
+
 ## Executable model
 
 `commit_race_reference.py` is Python standard-library-only.
@@ -116,4 +118,4 @@ Zero failures in a finite test set is not a universal security proof. Publish se
 
 ## Claim ceiling
 
-This model proves only its own deterministic reference behavior on synthetic values. It does not implement signature verification, organization-epoch issuance, distributed consensus, Holochain integrity validation, provider delivery fences, participant-side CAS, transactional atomicity or independent effect observation. A production claim requires a named participant adapter, a concrete transaction/fencing primitive, adversarial concurrency/fault-injection tests, independent receipts and exact-head qualification.
+This model proves only its own deterministic reference behavior on synthetic values supplied as already-resolved snapshots. It does not authenticate source facts, implement signature verification, organization-epoch issuance, distributed consensus, Holochain integrity validation, provider delivery fences, participant-side CAS, transactional atomicity or independent effect observation. A production claim requires a named participant adapter, a concrete transaction/fencing primitive, adversarial concurrency/fault-injection tests, independent receipts and exact-head qualification.
