@@ -1790,7 +1790,8 @@
             "status": "verified",
             "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
             "control_policy_id": "control-org-syn-01",
-            "control_policy_revision": "r1"
+            "control_policy_revision": "r1",
+            "authority_epoch": 7
           },
           "signature_status": "verified",
           "sequence": 1,
