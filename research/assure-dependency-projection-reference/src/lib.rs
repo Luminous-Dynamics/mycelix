@@ -1602,6 +1602,41 @@ mod tests {
     }
 
     #[test]
+    fn changing_selected_node_record_rebinds_scope_without_changing_path_structure() {
+        let mut receipt = project(&graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![edge("e1", "root", "source")],
+        )).unwrap();
+        align_test_policy_header(&mut receipt);
+
+        let first = WitnessCircuit::build_from_projection_with_digest(
+            &receipt,
+            "binding-a",
+            &ProjectionTestDigest,
+        ).unwrap();
+
+        let mut changed = receipt.clone();
+        changed.selected_nodes.iter_mut()
+            .find(|item| item.node_id == "source")
+            .unwrap()
+            .node_type = "lexnet:changed-source-type".into();
+
+        let second = WitnessCircuit::build_from_projection_with_digest(
+            &changed,
+            "binding-a",
+            &ProjectionTestDigest,
+        ).unwrap();
+
+        assert_eq!(first.expression_nodes(), second.expression_nodes());
+        let first_scope = first.content_addressed(&ProjectionTestDigest).unwrap().scope_id();
+        let second_scope = second.content_addressed(&ProjectionTestDigest).unwrap().scope_id();
+        assert_ne!(first_scope, second_scope);
+    }
+
+    #[test]
     fn circuit_adapter_rejects_incomplete_owner_projection() {
         let mut g = graph(
             vec![
