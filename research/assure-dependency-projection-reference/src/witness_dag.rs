@@ -448,6 +448,14 @@ mod tests {
     }
 
     #[test]
+    fn empty_root_set_is_rejected() {
+        assert_eq!(
+            build(&[], &["unbound-node".into()], &[]),
+            Err(CircuitError::EmptyRoots)
+        );
+    }
+
+    #[test]
     fn incomplete_or_invalid_topology_is_rejected() {
         assert_eq!(build(&["root".into()], &["root".into()],
             &[edge("e", "root", "missing")]), Err(CircuitError::DanglingEdge));
