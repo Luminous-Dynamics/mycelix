@@ -60,15 +60,39 @@ def main() -> int:
         for event in runtime_events
     ):
         raise SystemExit("runtime events do not preserve the exact capability/operation/fingerprint")
-    contender_events = [
-        event for event in runtime_events
-        if event.get("outcome") in {
-            "RESERVATION_GRANTED",
-            "OWNER_LOCK_WAITING_FOR_RETRY",
-        }
-    ]
-    if len({event.get("process_id") for event in contender_events}) != 2:
+    provider_key = "cap-shared-race|op-shared-race|digest-shared-race"
+    if not runtime_events or any(
+        event.get("capability_id") != "cap-shared-race"
+        or event.get("provider_idempotency_key") != provider_key
+        or event.get("operation_id") != "op-shared-race"
+        or event.get("fingerprint") != "digest-shared-race"
+        for event in runtime_events
+    ):
+        raise SystemExit("runtime events do not preserve the exact capability/operation/provider key")
+
+    by_outcome = {event["outcome"]: event for event in runtime_events}
+    granted_event = by_outcome["RESERVATION_GRANTED"]
+    waiting_event = by_outcome["OWNER_LOCK_WAITING_FOR_RETRY"]
+    provider_event = by_outcome["PROVIDER_APPLIED_BEFORE_ACK"]
+    retry_event = by_outcome["RESERVATION_EXISTING_AND_PROVIDER_RECONCILED_APPLIED"]
+    recovery_event = by_outcome["RECOVERED_ALREADY_RESERVED_AND_PROVIDER_RECONCILED_APPLIED"]
+
+    if granted_event["process_id"] == waiting_event["process_id"]:
         raise SystemExit("the two contender events must come from distinct OS process IDs")
+    if provider_event["process_id"] != granted_event["process_id"]:
+        raise SystemExit("provider apply event is not from the reservation owner process")
+    if retry_event["process_id"] != waiting_event["process_id"]:
+        raise SystemExit("recovery retry did not come from the waiting contender process")
+    if retry_event["invocation_monotonic_ns"] != waiting_event["invocation_monotonic_ns"]:
+        raise SystemExit("the waiting process did not preserve its original logical invocation")
+    if not (
+        waiting_event["invocation_monotonic_ns"]
+        < granted_event["response_monotonic_ns"]
+        < provider_event["response_monotonic_ns"]
+        < retry_event["response_monotonic_ns"]
+        < recovery_event["invocation_monotonic_ns"]
+    ):
+        raise SystemExit("raw process event ordering does not match overlap, lost ack and recovery")
 
     calls = history.get("concurrent_reservations", [])
     if len(calls) != 2:
@@ -79,6 +103,49 @@ def main() -> int:
         raise SystemExit("contending calls do not share one logical operation ID")
     if len({call.get("fingerprint") for call in calls}) != 1:
         raise SystemExit("contending calls do not share one operation fingerprint")
+
+    calls_by_result = {call["result"]: call for call in calls}
+    granted_call = calls_by_result["granted"]
+    existing_call = calls_by_result["existing"]
+    expected_mappings = [
+        (granted_call, granted_event),
+        (existing_call, waiting_event),
+    ]
+    for call, event in expected_mappings:
+        if (
+            call.get("call_id") != event.get("node_id")
+            or call.get("invoke") != event.get("invocation_monotonic_ns")
+            or call.get("op_id") != event.get("operation_id")
+            or call.get("fingerprint") != event.get("fingerprint")
+        ):
+            raise SystemExit("checker reservation call does not map to its raw runtime event")
+    if granted_call.get("complete") != granted_event.get("response_monotonic_ns"):
+        raise SystemExit("granted call completion does not match its raw response")
+    if existing_call.get("complete") != retry_event.get("response_monotonic_ns"):
+        raise SystemExit("existing call completion does not match its post-recovery response")
+
+    actual_events = history.get("events", [])
+    by_kind = {}
+    for event in actual_events:
+        by_kind.setdefault(event.get("kind"), []).append(event)
+    if any(len(by_kind.get(kind, [])) != 1 for kind in ("dispatch", "delivery", "provider_observation", "reconcile")):
+        raise SystemExit("expected exactly one dispatch, delivery, UNKNOWN observation and reconciliation")
+    delivery = by_kind["delivery"][0]
+    observation = by_kind["provider_observation"][0]
+    reconciliation = by_kind["reconcile"][0]
+    if (
+        delivery.get("idempotency_key") != provider_key
+        or delivery.get("capability") != "cap-shared-race"
+        or delivery.get("op_id") != "op-shared-race"
+        or delivery.get("fingerprint") != "digest-shared-race"
+    ):
+        raise SystemExit("checker delivery event does not use the runtime provider key and operation")
+    if observation.get("status") != "unknown" or reconciliation.get("status") != "applied":
+        raise SystemExit("provider UNKNOWN must be reconciled to applied")
+    if reconciliation.get("independent") is not True or reconciliation.get("effect_observed") is not True:
+        raise SystemExit("the #6971 reconciliation event must be read-only and independently represented")
+    if actual_events.index(observation) >= actual_events.index(reconciliation):
+        raise SystemExit("provider reconciliation must follow the UNKNOWN observation")
 
     latest_invocation = max(int(call["invoke"]) for call in calls)
     earliest_response = min(int(call["complete"]) for call in calls)
