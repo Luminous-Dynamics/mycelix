@@ -10,6 +10,7 @@
 //! explicitly classify every relation as a dependency edge, correlation-only
 //! evidence, independence evidence, unknown, or unsupported.
 
+pub mod content_address;
 pub mod witness_dag;
 
 use std::collections::{BTreeMap, BTreeSet};
