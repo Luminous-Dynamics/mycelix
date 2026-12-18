@@ -1104,6 +1104,69 @@ mod tests {
     }
 
     #[test]
+    fn closure_commitment_binds_non_traversable_relation_endpoint_records() {
+        let mut binding = closure_binding();
+        binding.correlation_edge_ids = vec!["correlation".into()];
+        binding.independence_evidence_edge_ids = vec!["independence".into()];
+
+        let mut correlation = closure_edge("correlation", "related-correlation");
+        correlation.relation = RelationKind::PotentiallyCorrelated;
+        let mut independence = closure_edge("independence", "related-independence");
+        independence.relation = RelationKind::IndependenceEstablishedForProfile;
+
+        let nodes = vec![
+            closure_node("root", '1'),
+            closure_node("source-a", '2'),
+            closure_node("source-b", '3'),
+            closure_node("related-correlation", '4'),
+            closure_node("related-independence", '5'),
+        ];
+        let edges = vec![
+            closure_edge("edge-a", "source-a"),
+            closure_edge("edge-b", "source-b"),
+            correlation,
+            independence,
+        ];
+        let baseline = canonical_dependency_closure_bytes(&binding, &nodes, &edges).unwrap();
+
+        let mut changed_related_identity = nodes.clone();
+        changed_related_identity[3].identities[0].identity_sha256 = "f".repeat(64);
+        assert_ne!(
+            baseline,
+            canonical_dependency_closure_bytes(&binding, &changed_related_identity, &edges).unwrap(),
+            "correlation endpoint identity must be committed separately"
+        );
+
+        let mut changed_related_evidence = nodes.clone();
+        changed_related_evidence[4].source_evidence[0].sha256 = "e".repeat(64);
+        assert_ne!(
+            baseline,
+            canonical_dependency_closure_bytes(&binding, &changed_related_evidence, &edges).unwrap(),
+            "independence endpoint evidence must be committed separately"
+        );
+    }
+
+    #[test]
+    fn closure_commitment_rejects_edge_ids_shared_across_semantic_sets() {
+        let mut binding = closure_binding();
+        binding.correlation_edge_ids = vec!["edge-a".into()];
+        let nodes = vec![
+            closure_node("root", '1'),
+            closure_node("source-a", '2'),
+            closure_node("source-b", '3'),
+        ];
+        let edges = vec![
+            closure_edge("edge-a", "source-a"),
+            closure_edge("edge-b", "source-b"),
+        ];
+
+        assert_eq!(
+            canonical_dependency_closure_bytes(&binding, &nodes, &edges),
+            Err(RecordCommitmentError::DuplicateClosureRecord)
+        );
+    }
+
+    #[test]
     fn intervals_encode_unbounded_distinct_from_large_finite_end() {
         let unbounded = TimeInterval {
             from_unix: 1,
