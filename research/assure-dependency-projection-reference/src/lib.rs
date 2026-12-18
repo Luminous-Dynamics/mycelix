@@ -1,3 +1,5 @@
+pub mod witness_dag;
+
 #![forbid(unsafe_code)]
 //! Owner-side reference exporter for ASSURE-DEPENDENCY-PROJECTION-001.
 //!
