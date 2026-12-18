@@ -75,6 +75,9 @@ def main() -> None:
         if case["case_id"] != "OA-30":
             if proof["authority_epoch"] != case["organization"]["authority_epoch"]:
                 fail(f"{case['case_id']}: issuer proof epoch must match current organization epoch")
+            for duplicate in case["duplicate_grants"]:
+                if duplicate["issuer_control_proof"]["authority_epoch"] != case["organization"]["authority_epoch"]:
+                    fail(f"{case['case_id']}: duplicate grant proof epoch must match current organization epoch")
         if case["case_id"] != "OA-27":
             if case["grant"]["signature_signer_key_id"] != proof["issuer_key_id"]:
                 fail(f"{case['case_id']}: grant signature signer must match authorized issuer key")
