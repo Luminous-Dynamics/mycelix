@@ -205,7 +205,7 @@ The crate has no third-party Rust dependencies and pins Rust 1.98.1. The workflo
 
 A separate proposal and executable Rust prototype now explore a **compressed witness DAG**:
 
-- Root gates bind each expression to the exact role binding and root node.
+- Root gates bind each expression to the exact role binding, root node, graph-snapshot digest, relation-policy digest and both bitemporal query coordinates.
 - Extend gates append one exact edge ID/version and target node.
 - Choice gates represent alternative path families with structurally hash-consed shared subexpressions.
 - Exact path counts use saturating u128 arithmetic with an explicit overflow bit.
@@ -213,7 +213,7 @@ A separate proposal and executable Rust prototype now explore a **compressed wit
 
 The prototype lives in `src/witness_dag.rs`; the design and benchmark proposal is in `PROJECTION_WITNESS_DAG_V0_2.md`. Its tests compare circuit expansion with explicit enumeration on small graphs and include a 40-layer graph representing (2^{40}) paths while expanding only three requested witnesses.
 
-**Prototype limit:** the current module interns structurally equal Rust expression nodes in a local ordered map and assigns per-build u64 IDs. It does not yet emit cryptographic content-addressed gate IDs or provide cross-snapshot incremental reuse. Those remain follow-on work, not achieved features.
+**Prototype limit:** the current module interns structurally equal Rust expression nodes in a local ordered map and assigns per-build u64 IDs. It does not yet emit cryptographic content-addressed gate IDs or provide cross-snapshot incremental reuse. The circuit root also retains the valid-time and transaction-time coordinates so the expression cannot be silently reused for a different historical query. Those remain structural commitments; the caller must still authenticate the selected source records. Cryptographic gate IDs and cross-snapshot reuse remain follow-on work, not achieved features.
 
 This module is a separate reference experiment, not yet wired into `project()`. The v0.1 explicit witness exporter remains the audit-simple reference. Relation-policy filtering, bitemporal selection, node/edge currentness, source-evidence binding and completeness must happen before circuit construction; the circuit cannot upgrade any incomplete input.
 
