@@ -761,6 +761,17 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
     let event_a = read_process_event(&mut stdout_a);
     let event_b = read_process_event(&mut stdout_b);
 
+    assert_ne!(
+        event_a.process_id, event_b.process_id,
+        "the contenders must be distinct operating-system processes"
+    );
+    assert_ne!(event_a.node_id, event_b.node_id);
+    assert!(
+        event_a.response_monotonic_ns >= event_a.invocation_monotonic_ns
+            && event_b.response_monotonic_ns >= event_b.invocation_monotonic_ns,
+        "each process response must follow its invocation"
+    );
+
     let initial_events = vec![event_a.clone(), event_b.clone()];
     assert_eq!(
         initial_events
@@ -837,6 +848,14 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         recovery_event.outcome,
         "RECOVERED_ALREADY_RESERVED_AND_ALREADY_APPLIED"
     );
+    assert_ne!(recovery_event.process_id, event_a.process_id);
+    assert_ne!(recovery_event.process_id, event_b.process_id);
+    assert!(
+        recovery_event.invocation_monotonic_ns
+            > event_a.response_monotonic_ns.max(event_b.response_monotonic_ns),
+        "recovery must begin after both contender calls have responded"
+    );
+    assert!(recovery_event.response_monotonic_ns >= recovery_event.invocation_monotonic_ns);
 
     let owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
     assert_eq!(owner.reserved_count(), 1);
