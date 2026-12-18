@@ -2173,8 +2173,8 @@ mod tests {
                 30 => g.header.relation_policy_sha256 = d('f'),
                 31 => {
                     g.relation_policy.rules.iter_mut()
-                        .find(|rule| rule.relation == RelationKind::SameTrustRoot)
-                        .unwrap().disposition = RelationDisposition::Unknown;
+                        .find(|rule| rule.relation == RelationKind::DerivedFrom)
+                        .unwrap().disposition = RelationDisposition::CorrelationOnly;
                 }
                 _ => unreachable!(),
             }
