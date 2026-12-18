@@ -30,6 +30,35 @@ CCA should index these, not launch parallel vendor comparisons.
 - IFC and buildingSMART IDS: built-asset semantic and information-requirement interoperability. IDS does not establish physical geometry or engineering correctness.
 - OPC UA: industrial equipment and information-model interoperability.
 
+### Federated digital twins and supply-chain traceability — newly verified December 2026
+
+This is now an essential external comparison for the Luminous owner-native composition strategy.
+
+**ISO 23247-6:2026 — Digital twin composition.** Published July 2026. It defines integrated, unified and federated digital-twin composition, including peer-to-peer coordination across independently developed models. This is a formal industry standard for a substantial part of the proposed cross-owner composition problem. The CCA/CityMaker programme should crosswalk its composition contracts and demonstrate where its service/evidence claims go beyond the manufacturing digital-twin scope—not claim to invent federation or twin composition.
+
+Primary source: https://www.iso.org/standard/87426.html
+
+**NIST IR 8536 — Supply Chain Traceability: Manufacturing Meta-Framework.** Final report published September 2026. It is an industry-neutral framework for organizing, linking and querying traceability records across supply-chain ecosystems, while preserving use of existing standards.
+
+On **December 16, 2026**, NIST released its public [IR 8536 reference implementation](https://github.com/usnistgov/ir8536-reference-implementation). The repository explicitly classifies it as an early-stage research artifact for prototyping and experimentation—not production software. Its three example ecosystems (microelectronics manufacturer, operational-technology integrator, critical-infrastructure acquirer) demonstrate traceability records such as Make → Ship → Receive → Assemble → Employ.
+
+**This is a concrete baseline to test against Mycelix Manufacturing, Production Network #4814, lot/custody #5149 and Business Foundry composition #7069.** The comparison should use the same event set, actor/issuer boundaries, evidence bytes, event-time/record-time, correction/revocation cases and cross-ecosystem query. Do not assume the NIST implementation is superior or complete; inspect its exact revision and supported behaviors. Do not create a second traceability chain if Mycelix already owns the corresponding record semantics.
+
+Primary sources:
+- https://csrc.nist.gov/pubs/ir/8536/final
+- https://www.nist.gov/news-events/news/2026/12/nist-open-source-reference-implementation-supply-chain-traceability-meta
+- https://github.com/usnistgov/ir8536-reference-implementation
+
+**IETF RFC 9943 — SCITT: An Architecture for Trustworthy and Transparent Digital Supply Chains.** Standards Track RFC published June 2026. It defines an architecture for transparency of single-issuer signed statements and receipts, enabling auditability across transparency services. A transparency receipt proves registration of a statement under a service policy; it does not independently prove the statement's physical truth, legal authority or engineering validity.
+
+Primary source: https://www.ietf.org/rfc/rfc9943.html
+
+**W3C Verifiable Credentials Data Model 2.0.** W3C Recommendation published May 15, 2025. It provides an issuer/holder/verifier model for portable claims and credentials, with security and privacy considerations. Credential verification does not establish that a credential is within the relevant occupational scope, still current, or sufficient to authorize a particular real-world task; those are issuer/domain-owner questions.
+
+Primary source: https://www.w3.org/TR/2025/REC-vc-data-model-2.0-20250515/
+
+**CCA's correct response:** use these standards and reference implementations as external conformance and interoperability baselines. Preserve owner-native capability, evidence, authority and operating records; do not replace them with a new global trust ledger or digital-twin composition standard.
+
 ### Water and public-service assurance
 - EPANET and WNTR: reference hydraulic/network modelling and analysis.
 - REWET and BattLeDIM: specialised restoration and leakage/detection research comparators where the task fits.
