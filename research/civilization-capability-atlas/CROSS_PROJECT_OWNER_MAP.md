@@ -1,0 +1,81 @@
+# Civilization Capability Atlas — cross-project owner map
+
+**Snapshot date:** 2026-12-18  
+**Status:** Research inventory. Issue/PR status is not equivalent to implementation qualification.
+
+## 1. Atlas, semantics and run evidence
+
+| Layer | Source of truth | Anchor | Maturity boundary |
+|---|---|---|---|
+| Capability semantics | Sol-Atlas Humanity/AI Bootstrap Atlas | [#17](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/17) | Architecture proposal; renderer-independent semantics are the intended canonical model. |
+| Deterministic capability slice | Sol-Atlas | [#19](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/19) | Defines first synthetic chain; does not establish civilization-scale viability. |
+| Geospatial/history evidence | Sol-Atlas | [#416](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/416) | Spatial/temporal adapters preserve source status, licence, time, geographic uncertainty and missingness. |
+| Scenario/run contract | Symtropy | [PR #1571](https://github.com/Luminous-Dynamics/symtropy/pull/1571) | Draft schemas and synthetic checks; real calibrated/forecast classification requires additional evidence. |
+| Run-envelope consumer | Sol-Atlas | [PR #79](https://github.com/Luminous-Dynamics/sol-atlas-leptos/pull/79) | Draft importer; PR states Rust tests are authored but not compiled locally. Do not call it a qualified Rust consumer. |
+| Renderer | Sol-Atlas | [#17](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/17) | Visualization is not qualification or truth. |
+
+## 2. Physical capability and civilizational models
+
+| Domain | Owner | Anchor | Boundary |
+|---|---|---|---|
+| Productive-capability closure | Symthaea | [CIV-BOOT #5774](https://github.com/Luminous-Dynamics/symthaea/issues/5774) | Reuse PIE/MFG semantics. Separates operation, maintenance, repair, replacement, metrology and multi-generation reproduction. |
+| Civilization dynamics | Symtropy | [CIVDYN-001 #3390](https://github.com/Luminous-Dynamics/symtropy/issues/3390) | Research model, not a calibrated general-purpose civilization simulator. |
+| Model adequacy | Symtropy | [#4315](https://github.com/Luminous-Dynamics/symtropy/issues/4315) | Simulator adequacy must precede policy interpretation. |
+| Benchmark measurement | Symtropy | [CIVBENCH-MAD #3731](https://github.com/Luminous-Dynamics/symtropy/issues/3731) | Benchmark outputs are distributions over conditions, not intrinsic scalar model scores. |
+| Civilization Twin | Mycelix | [CIV-ECON-006 #4816](https://github.com/Luminous-Dynamics/mycelix/issues/4816) | Coupled physical/economic/institutional/ecological research; no optimality, legitimacy or field-validity claim. |
+| Production network | Mycelix | [CIV-ECON-005 #4814](https://github.com/Luminous-Dynamics/mycelix/issues/4814) | Resource → intermediate goods → production → services → maintenance → future capacity; supplier proximity is not capacity. |
+| Incremental composition value | Mycelix | [CIV-IMPACT #5046](https://github.com/Luminous-Dynamics/mycelix/issues/5046) | Canonical evaluation of whether cross-project composition adds practical value. |
+
+## 3. Cities, buildings and community infrastructure
+
+| Domain | Owner | Anchor | Boundary |
+|---|---|---|---|
+| City-scale capability composition | Sol-Atlas | [CityMaker #549](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/549) | Above-ground urban/industrial co-design; not another GIS, twin, construction ontology or production engine. |
+| Reference district | Sol-Atlas | [#615](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/615) | Synthetic district; cross-owner same-scope composition remains the key integration question. |
+| Composed reference scenario | Sol-Atlas | [#647](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/647) | Synthetic panel/service/repair/change chain consuming owner-native evaluators. |
+| Industry/AEC crosswalk | Sol-Atlas | [#600](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/600) | Existing SOTA comparison across BIM/GIS/engineering/robotics; CCA should link it rather than create another AEC crosswalk. |
+| Assessment effectiveness | Sol-Atlas | [#628](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/628) | Evaluates the assessment system separately from district outcomes; no composite. |
+| In-use/post-occupancy outcomes | Sol-Atlas | [#633](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/633) | Needs real measurement, calibration, scope and consent. |
+| Household-service composition | Sol-Atlas | [#694](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/694) | WaterLoop is non-potable; HeatBank/AirCare retain service-specific semantics. |
+| Household outcome binding | Sol-Atlas | [#700](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/700) | Maps existing owner outputs; no parallel timeline, meter or service model. |
+| Restoration outcome bridge | Sol-Atlas | [#657](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/657) | Composes feasibility, continuity, commissioning and measured outcomes; work-order closure is not service restoration. |
+
+## 4. Water-service system — no single global water schema
+
+| Domain | Owner | Anchor | Boundary |
+|---|---|---|---|
+| Global water-service assurance | Mycelix / LISE | [#7017](https://github.com/Luminous-Dynamics/mycelix/issues/7017) | Global vocabulary plus jurisdiction adapters; no global numeric thresholds or single score. |
+| South African statutory obligations | Mycelix / LISE | [#6998](https://github.com/Luminous-Dynamics/mycelix/issues/6998) | Versioned national legal profile; not legal advice or compliance certificate. |
+| Sampling-plan coverage | Mycelix / LISE | [#7053](https://github.com/Luminous-Dynamics/mycelix/issues/7053) | Planned slots, actual samples, QC, method and custody; no universal safety classifier. |
+| Multi-source household water | Mycelix / LISE | [#7051](https://github.com/Luminous-Dynamics/mycelix/issues/7051) | Purpose/time-scoped source-use relations; no single-field “main source” collapse. |
+| Water quality/usage metrology | Mycelix | [#6927](https://github.com/Luminous-Dynamics/mycelix/issues/6927) | Sample time, calibration, instrument and evidence binding; no ledger status to physical-truth promotion. |
+| Bounded retrospective water pilot | Mycelix / FSRE | [#6143](https://github.com/Luminous-Dynamics/mycelix/issues/6143) | Requires willing authority, permission/licence, frozen data, matched incumbent and independent evaluator. No partnership assumed. |
+| Hydraulic leak diagnostics | Symtropy | [#4963](https://github.com/Luminous-Dynamics/symtropy/issues/4963) | Hydraulic/network diagnostics; LISE must not duplicate the detector. |
+| Gauteng power-to-bulk-water replay | Symtropy | [#8162](https://github.com/Luminous-Dynamics/symtropy/issues/8162) | Public-source retrospective event sequence; not tap-level service or causal proof. |
+| Treatment-train performance/selection | Symtropy | [#4958](https://github.com/Luminous-Dynamics/symtropy/issues/4958), [#8239](https://github.com/Luminous-Dynamics/symtropy/issues/8239) | Treatment modules and constrained selection; no independent water-quality authority. |
+| Community-facility service composition | Symtropy | [#8134](https://github.com/Luminous-Dynamics/symtropy/issues/8134) | Service at points of use; no scalar readiness score. |
+| Environmental restoration source admission | Sol-Atlas | [#852](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/852) | Jukskei SUNCASA/EcoFilter evidence; EcoFilter is non-potable and project outputs are not independently measured outcomes. |
+
+## 5. Civic, economic and institutional systems
+
+| Domain | Owner | Anchor | Boundary |
+|---|---|---|---|
+| Civic Resilience | Mycelix | [#2006](https://github.com/Luminous-Dynamics/mycelix/issues/2006) | Composition of civic authority/procedure/privacy/evidence; not a surveillance product or second authority model. |
+| Economic power/dependency | Mycelix | [#4806](https://github.com/Luminous-Dynamics/mycelix/issues/4806) | Structural power, chokepoints, agency and rights; not reducible to wealth inequality. |
+| Institutional lock-in and feedback | Mycelix | [#5698](https://github.com/Luminous-Dynamics/mycelix/issues/5698) | Longitudinal benchmark; no second Civilization Twin. |
+| Regenerative resilience | Mycelix | [#940](https://github.com/Luminous-Dynamics/mycelix/issues/940) | Soil/food/biomass/nutrients/water/energy/repair/ecology/commons; no one-score system. |
+| External relations/federation | Mycelix | [#6978](https://github.com/Luminous-Dynamics/mycelix/issues/6978) | Engagement profile over identity, local authority, evidence recognition and remedy; not diplomatic authority. |
+
+## 6. Status and claim discipline
+
+- An open issue is planned or active research, not a deployed capability.
+- A draft PR is not merged.
+- A synthetic corpus pass is limited to its exact evaluator and fixtures.
+- A parser pass is not physics validation.
+- A digest binds bytes; it does not prove publisher authority, source completeness, rights or truth.
+- A simulation is not observed service.
+- A ledger receipt is not an engineering approval, permit or provider commitment unless the competent owner defines that exact meaning.
+- An owner declaration is not independently measured capacity.
+- A visualization is not qualification.
+
+Future updates must retain exact source/contract revision, date observed, owner, maturity and limitations.
