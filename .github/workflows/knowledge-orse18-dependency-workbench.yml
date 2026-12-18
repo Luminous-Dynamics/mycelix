@@ -1,0 +1,82 @@
+name: Knowledge ORSE-18 Dependency Workbench
+
+on:
+  pull_request:
+    branches:
+      - main
+      - research/orse18-typed-dependency-graph-20261217
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    paths:
+      - 'mycelix-knowledge/apps/leptos/**'
+      - 'mycelix-workspace/sdk/crates/orse18-dependency-core/**'
+      - 'mycelix-workspace/sdk/src/dkg/**'
+      - 'mycelix-workspace/sdk/Cargo.toml'
+      - 'research/orse18/fixtures/**'
+      - 'research/orse18/schemas/**'
+      - 'research/orse18/tools/validate_knowledge_dependency_workbench.py'
+      - '.github/workflows/knowledge-orse18-dependency-workbench.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mycelix-knowledge/apps/leptos/**'
+      - 'mycelix-workspace/sdk/crates/orse18-dependency-core/**'
+      - 'mycelix-workspace/sdk/src/dkg/**'
+      - 'mycelix-workspace/sdk/Cargo.toml'
+      - 'research/orse18/fixtures/**'
+      - 'research/orse18/schemas/**'
+      - 'research/orse18/tools/validate_knowledge_dependency_workbench.py'
+      - '.github/workflows/knowledge-orse18-dependency-workbench.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  knowledge-orse18:
+    name: ORSE-18 core, fixture contract and Leptos WASM
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            mycelix-workspace/sdk
+            mycelix-workspace/sdk/crates/orse18-dependency-core
+            mycelix-knowledge/apps/leptos
+
+      - name: Install fixture validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+
+      - name: Validate existing ORSE-18 conformance fixtures
+        run: python research/orse18/tools/validate_orse18_contract.py
+
+      - name: Validate Knowledge workbench graph, OIRB and policy fixtures
+        run: python research/orse18/tools/validate_knowledge_dependency_workbench.py
+
+      - name: Check portable ORSE-18 core formatting
+        run: cargo fmt --manifest-path mycelix-workspace/sdk/crates/orse18-dependency-core/Cargo.toml -- --check
+
+      - name: Test portable ORSE-18 core
+        run: cargo test --manifest-path mycelix-workspace/sdk/crates/orse18-dependency-core/Cargo.toml
+
+      - name: Check SDK formatting and re-export integration
+        run: cargo fmt --manifest-path mycelix-workspace/sdk/Cargo.toml -- --check
+
+      - name: Compile SDK re-export
+        run: cargo check --manifest-path mycelix-workspace/sdk/Cargo.toml
+
+      - name: Check Knowledge Leptos formatting
+        run: cargo fmt --manifest-path mycelix-knowledge/apps/leptos/Cargo.toml -- --check
+
+      - name: Compile Knowledge Leptos for WASM
+        run: cargo check --manifest-path mycelix-knowledge/apps/leptos/Cargo.toml --target wasm32-unknown-unknown
