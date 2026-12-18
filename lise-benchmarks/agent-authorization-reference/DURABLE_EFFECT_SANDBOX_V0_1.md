@@ -24,13 +24,32 @@ The tests check that:
 4. A torn owner WAL tail cannot be interpreted as an empty or valid journal.
 5. A provider idempotency key cannot be reused with a changed operation fingerprint.
 6. Two replicas with separate local journals can both reserve the same nonce. This is a deliberate KNOWN COUNTEREXAMPLE, not a passing distributed-safety result.
+7. Two independently spawned contender processes are released from one start barrier against the same owner WAL. Exactly one acquires the process lock and reaches the fake provider; the other fails closed with OWNER_LOCK_HELD. The test records invocation/response intervals using the host's Linux CLOCK_MONOTONIC clock and requires the two calls to overlap.
+8. The winning process is killed after the fake provider has durably applied the operation but before its caller-visible acknowledgement. A third process reopens the same owner/provider journals: the owner returns AlreadyReserved and the provider returns AlreadyApplied. The final observed reservation and fake-provider effect counts are both one.
+
+The process-race test can emit a machine-readable LISE-PROCESS-RACE-HISTORY-1 JSON artifact when LISE_PROCESS_HISTORY_OUT is set. The CI workflow uploads this artifact for inspection and later conversion into an independently checked concurrent-history corpus.
 
 ## Semantics and claim ceiling
 
 The durable reservation is the one-shot admission linearization point in this harness. Once reservation has succeeded, that exact approved operation is a pending obligation; a later retry may finish dispatch using the same idempotency key. This is necessary to avoid dropping approved work after a crash. Revocation/cancellation of already-reserved work requires a separately specified cancellation protocol; this harness does not invent one.
 
-This demonstrates local process-crash recovery on one host and the behavior of a simulated provider with durable idempotency. It does NOT test power-loss durability, network filesystems, cross-host partitions, consensus, leader election, a real provider, or independent physical observation. flock semantics are local-host assumptions. Two isolated replica journals intentionally demonstrate that local durability and local writer exclusion do not provide global one-shot uniqueness.
+This demonstrates real independent OS-process contention on one host, recovery from a killed writer, and the behavior of a simulated provider with durable idempotency. The new race test checks overlapping invocation/response intervals across the two contenders. It does NOT test two physical hosts, network filesystems, cross-host partitions, consensus, leader election, a real provider, power-loss durability, or independent physical observation. POSIX flock semantics are local-host assumptions. A shared local filesystem path is not a replicated or consensus-backed store. Two isolated replica journals intentionally demonstrate that local durability and local writer exclusion do not provide global one-shot uniqueness.
 
 Provider idempotency is a prerequisite for safe ambiguous-outcome retries in this fake path. Without a real provider's documented idempotency contract, an unknown result must remain blocked for reconciliation; do not infer exactly-once effects from this test.
 
 The harness is compiled only under cfg(test). It is not a production storage adapter, provider client, credential issuer, or certification.
+
+
+## Multi-process shared-journal race extension
+
+The multi-process test is a deliberately intermediate qualification between the previous single-writer crash test and a true distributed deployment. Two separately spawned Rust test processes race for the same owner journal after a parent-controlled barrier. The journal's process lock prevents both from becoming writers. The winner performs the durable owner reservation and fake-provider apply; it waits for the rejected contender to finish so their observed call intervals overlap. The parent then kills the winner before the acknowledgement boundary and starts a third recovery process.
+
+Expected evidence:
+
+- one contender response: PROVIDER_APPLIED_BEFORE_ACK;
+- one contender response: OWNER_LOCK_HELD;
+- third-process recovery: RECOVERED_ALREADY_RESERVED_AND_ALREADY_APPLIED;
+- one durable owner reservation and one fake-provider effect;
+- no replacement operation ID or new idempotency key after uncertainty.
+
+The workflow preserves the event trace as an Actions artifact named `lise-shared-journal-process-race`. Its timestamps are meaningful only within the shared Linux host/kernel that produced them. It is not a #6971 linearizability result until a reviewed adapter maps the emitted event schema to #6971's invocation/response history format and runs that exact captured history through the independent checker.
