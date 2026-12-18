@@ -1,0 +1,13 @@
+case_id,family,scenario,expected_disposition,critical_assertion,forbidden_promotion
+LCI-001,baseline,Source provision changed and all declared owner receipts are current,TRACE_COMPLETE,All declared dependencies in frozen scope are traversed,TRACE_COMPLETE must not mean globally complete or legally applicable
+LCI-002,commencement,Official publication exists but commencement is unverified,REVIEW_REQUIRED,Publication and commencement are distinct,Do not claim the amendment has commenced
+LCI-003,unknown_time,Commencement date and temporal coverage are unknown,INDETERMINATE,Unknown temporal status is preserved,Do not infer current applicability
+LCI-004,jurisdiction,Obligation profile belongs to a different jurisdiction,REJECTED,Jurisdiction binding is exact,Do not reuse the profile
+LCI-005,hindsight,Late-recorded amendment claims an earlier valid time,REVIEW_REQUIRED,As-known-at projection excludes information not yet recorded,Do not rewrite historical decision basis
+LCI-006,coverage,One downstream dependency owner has incomplete coverage,INDETERMINATE,Missing coverage is visible,Do not infer no impact
+LCI-007,conflict,Two reviewed interpretation receipts conflict,REVIEW_REQUIRED,Conflict remains explicit,Do not choose one silently
+LCI-008,stale_profile,Obligation profile digest differs from frozen receipt,REJECTED,Exact version and digest binding,Do not route stale mapping
+LCI-009,kpi_capture,Service KPI improves after denominator or sampling-frame change,REVIEW_REQUIRED,Metric definition and denominator change are detected,Do not report improvement as real-world service gain
+LCI-010,implementation,Forecast exists but implementation evidence is absent,FORECAST_ONLY,Prediction remains separate from observation,Do not report predicted outcome as observed
+LCI-011,outcome,Observed outcome differs from forecast but causal identification is absent,OBSERVED_NOT_CAUSAL,Observation is recorded with provenance,Do not assert causal attribution
+LCI-012,rights_floor,Aggregate service KPI improves while a subgroup rights/safety floor regresses,REVIEW_REQUIRED,Non-compensatory subgroup constraint is surfaced,Do not let aggregate score hide harm
