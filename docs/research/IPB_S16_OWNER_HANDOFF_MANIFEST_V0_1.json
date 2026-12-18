@@ -17,8 +17,8 @@
       "implementation_pr": "mycelix#6814",
       "consumed_artifact": "GameDefinition + source/configuration digest",
       "required_state": "EXACT_HEAD_QUALIFIED",
-      "current_state": "FORMAT_CORRECTION_COMMITTED_AWAITING_EXACT_HEAD_CI",
-      "reason": "Workflow #50193828335 on pre-correction head 939c05eb6f6e8564a69f9127bbaf3e9348a6874d failed rustfmt with 43 hunks across game_theory_validation.rs, game_theory_verified.rs and agentic/mod.rs; all hunks were applied as formatting-only commits. Current branch head db578a4587f92bfa45b99abfec512f28da04dc79 awaits its own exact-head workflow; tests and Clippy remain unverified."
+      "current_state": "HARNESS_PATH_FIX_COMMITTED_AWAITING_EXACT_HEAD_CI",
+      "reason": "Formatting correction passed exact-source format and dependency-lock steps, but workflow #50194348564 failed test compilation with E0753 because inner module doc comments were injected via include!. Harness was changed to #[path] modules, preserving exact source. New head 9571836740df3b28bc588bcb76467ee75178f000 has workflow #50194740377 queued; tests and Clippy remain unverified."
     },
     {
       "id": "finite_game_validation",
@@ -26,8 +26,8 @@
       "implementation_pr": "mycelix#6814",
       "consumed_artifact": "GameValidationReport",
       "required_state": "EXACT_HEAD_QUALIFIED",
-      "current_state": "FORMAT_CORRECTION_COMMITTED_AWAITING_EXACT_HEAD_CI",
-      "reason": "Workflow #50193828335 on pre-correction head 939c05eb6f6e8564a69f9127bbaf3e9348a6874d failed rustfmt with 43 hunks across game_theory_validation.rs, game_theory_verified.rs and agentic/mod.rs; all hunks were applied as formatting-only commits. Current branch head db578a4587f92bfa45b99abfec512f28da04dc79 awaits its own exact-head workflow; tests and Clippy remain unverified."
+      "current_state": "HARNESS_PATH_FIX_COMMITTED_AWAITING_EXACT_HEAD_CI",
+      "reason": "Formatting correction passed exact-source format and dependency-lock steps, but workflow #50194348564 failed test compilation with E0753 because inner module doc comments were injected via include!. Harness was changed to #[path] modules, preserving exact source. New head 9571836740df3b28bc588bcb76467ee75178f000 has workflow #50194740377 queued; tests and Clippy remain unverified."
     },
     {
       "id": "pure_nash_analysis",
@@ -35,8 +35,8 @@
       "implementation_pr": "mycelix#6814",
       "consumed_artifact": "PureEquilibriumAnalysis + per-player BestResponseEvidence",
       "required_state": "EXACT_HEAD_QUALIFIED",
-      "current_state": "FORMAT_CORRECTION_COMMITTED_AWAITING_EXACT_HEAD_CI",
-      "reason": "Workflow #50193828335 on pre-correction head 939c05eb6f6e8564a69f9127bbaf3e9348a6874d failed rustfmt with 43 hunks across game_theory_validation.rs, game_theory_verified.rs and agentic/mod.rs; all hunks were applied as formatting-only commits. Current branch head db578a4587f92bfa45b99abfec512f28da04dc79 awaits its own exact-head workflow; tests and Clippy remain unverified."
+      "current_state": "HARNESS_PATH_FIX_COMMITTED_AWAITING_EXACT_HEAD_CI",
+      "reason": "Formatting correction passed exact-source format and dependency-lock steps, but workflow #50194348564 failed test compilation with E0753 because inner module doc comments were injected via include!. Harness was changed to #[path] modules, preserving exact source. New head 9571836740df3b28bc588bcb76467ee75178f000 has workflow #50194740377 queued; tests and Clippy remain unverified."
     },
     {
       "id": "budget_balance",
