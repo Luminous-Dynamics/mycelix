@@ -7,6 +7,9 @@ on:
     paths:
       - 'mycelix-finance/**'
       - 'mycelix-workspace/mycelix-finance/**'
+      - 'mycelix-workspace/sdk-ts/src/clients/finance/**'
+      - 'mycelix-workspace/sdk-ts/package.json'
+      - 'mycelix-workspace/sdk-ts/package-lock.json'
       - 'crates/mycelix-bridge-*/**'
       - 'scripts/security/finance_update_integrity_audit.py'
       - '.github/workflows/finance-exact-head-qualification.yml'
@@ -70,6 +73,21 @@ jobs:
         run: cd mycelix-finance && cargo fmt --all -- --check
       - name: Test Finance workspace at exact head
         run: cargo test --workspace --manifest-path mycelix-finance/Cargo.toml
+      - name: Set up Node for Finance SDK type and client tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mycelix-workspace/sdk-ts/package-lock.json
+      - name: Install Finance SDK dependencies
+        working-directory: mycelix-workspace/sdk-ts
+        run: npm ci
+      - name: Typecheck Finance SDK
+        working-directory: mycelix-workspace/sdk-ts
+        run: npm run typecheck
+      - name: Test Finance SDK client recovery contract
+        working-directory: mycelix-workspace/sdk-ts
+        run: npm test -- src/clients/finance/__tests__/finance.test.ts
       - name: Run Finance update predecessor audit
         run: python3 scripts/security/finance_update_integrity_audit.py
       - name: Emit immutable qualification evidence
