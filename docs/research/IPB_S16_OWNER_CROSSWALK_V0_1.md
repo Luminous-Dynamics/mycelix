@@ -13,6 +13,7 @@
 | What was knowable at the decision cutoff? | Mycelix #6069; #3126 | Use bitemporal and contested-evidence semantics | No new event store or historical replay engine |
 | How do incentives create long-run lock-in? | Mycelix #5698 / Civilization Twin #4816 | Attach long-horizon scenario outputs and model identity | No second economic simulator or universal welfare scalar |
 | How are water services/populations/sampling measured? | LISE #7018; water #7021, #7026, #7037, #7050, #7052, #7053; Symtropy #3319 | Reuse exact measures, units, denominators and physical receipts | No duplicate water graph, sampling plan, hydraulic model or ledger |
+| How is historical municipal supply status represented? | Mycelix #6110/#6111/#6112; derived-source admission #6270; read-only pilot admission #6143 | Preserve first-party notice lineage separately from Watersearch derived supply-status rows; bind one release and explicit gaps | No duplicate source registry/event graph; no treatment as independent physical or household observation |
 | Who controls hidden challenge truth? | Mycelix #6031 and #4835 | Keep challenge labels and evaluator oracle outside candidate view | No candidate-authored oracle or self-certification |
 
 ## Cross-owner handoff
@@ -53,4 +54,17 @@ The current composition gate is deliberately conservative:
 - Mycelix #6820 currently specifies budget-balance and individual-rationality evidence; it does not yet provide a qualified property implementation for S16 to consume.
 
 See [IPB-S16 Formal Composition Bridge](IPB_S16_FORMAL_COMPOSITION_BRIDGE_V0_1.md) and [owner handoff manifest](IPB_S16_OWNER_HANDOFF_MANIFEST_V0_1.json) for exact result mappings and promotion rules.
+
+
+## Johannesburg Water retrospective evidence boundary
+
+The current candidate derived-history source is Watersearch / Mycelix #6270. The API's current release endpoint identifies `2026-12-17-41991fa1` (as observed 18 December 2026), and the method page reports 4,196 boards / 48,515 rows spanning 3 March 2025–17 December 2026. This is **compiler-reported operator status**, not independent measurement.
+
+Its permitted use in S16 is limited to source-history and reported-supply-status fixtures, pending exact response-byte capture, per-endpoint release binding, independent parser reproduction and rights review. The source graph remains:
+`Johannesburg Water board/notice → Watersearch derived row/segment → S16 benchmark input`.
+The first two nodes share the same underlying operator reporting stream and do not count as independent corroboration.
+
+The record's `no_report` gaps, 36-hour carry-forward, C41 four-day bridge, seven-step status taxonomy, scheduled closure class and censored lower-bound duration must remain distinct. It does not reveal household taps, street-level supply, pressure, flow, tanker delivery or physical restoration.
+
+The M1b study gate remains #6143. A Watersearch history alone does not satisfy independent outcome baseline, authority permission, an incumbent configured workflow comparator, privacy/withdrawal controls or sealed adjudication. No real-data pilot or field-effect claim is promoted by this crosswalk.
 
