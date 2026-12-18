@@ -23,7 +23,7 @@ These are public-price/programme snapshots checked on 2026-12-18, not total-cost
 
 A benchmark run must freeze product version, provider plan, market/location, configuration, data set and test date. Use the same business scenario/task definitions across systems. Include setup/onboarding burden, required third-party services, human intervention, accountant/consultant time, export quality and exit/migration capability. Record failures, exceptions, unsupported tasks and manual workarounds. Compare per-capability claims, not one overall "best business platform" score.
 
-Foundry should establish parity on basic tasks incumbents already solve well (quote, order/job, invoice export, transaction import, stock where applicable, bank-reconciliation handoff). **Cash-flow forecasting and industry benchmarking are not differentiators by themselves:** Xero already advertises 30/60/180-day forecasts and industry benchmarking by tier. The harder differentiation hypothesis is cross-organizational continuity, business-controlled evidence portability, consented support-programme follow-through, and federated supplier capacity. Measure these against real programme and multi-party workflows, not against a generic accounting feature checklist.
+Foundry should establish parity on basic tasks incumbents already solve well (quote, order/job, invoice export, transaction import, stock where applicable, bank-reconciliation handoff). **Cash-flow forecasting and industry benchmarking are not differentiators by themselves:** Xero already advertises 30/60/180-day forecasts and industry benchmarking by tier. Craft also already has a separate need-first project-formation and evidence-grounded opportunity-matching programme. Business Foundry's role is to compose those owners with programme intake, buyer requirements, typed resource offers, reservations, agreements and outcome evaluation—not to create another team matcher. The harder differentiation hypothesis is cross-organizational continuity, business-controlled evidence portability, consented support-programme follow-through, and federated supplier capacity. Measure these against real programme and multi-party workflows, not against a generic accounting feature checklist.
 
 ## 3. Benchmark suites
 
@@ -54,12 +54,21 @@ Metrics: completion; time to first quote/invoice; owner admin minutes; source-ev
 
 Hard gates: 100% source-event identity uniqueness within test scope; 100% declared export fields survive round-trip; zero "paid" claims from unresolved provider observations; corrections retain predecessors.
 
-### FND-04 — automotive workshop operations
-Tasks: customer/vehicle intake; diagnostics; approval; job card; equipment booking; parts reservation/consumption; inspection; rework; delivery; invoice/payment evidence.
+### FND-04 — automotive workshop operations and federated repair teams
+Tasks: customer/vehicle intake; diagnose; define a repair need and measurable acceptance outcome; decompose into work packages; derive requirement-level skill/qualification dispositions; expose unknown evidence and development paths; assemble a consenting team; inspect process/capability/resource offers; obtain owner-issued capacity reservations; assign exact member sub-obligations; record parts/labour; inspect/rework; deliver; invoice-handoff/payment evidence.
 
-Metrics: cycle time, first-time completion, equipment utilization, booking conflicts, downtime, stockouts, parts lead time, rework and record completeness.
+Compare the composed workflow with:
+- existing job-board skill-overlap matching;
+- manual workshop coordinator / foreperson selection;
+- greedy requirement-cover team assembly;
+- exact MILP/CP-SAT where the same constraints are expressible;
+- capability/evidence-aware need-first project formation from Craft's #6715/#6733 and benchmark protocol #6693.
 
-Hard gates: no duplicate capacity booking, no use of revoked/expired credential as current, no completion without required work/inspection evidence.
+Do not compare only a scalar match score. Report requirement-level coverage, unknown/conflicting evidence, false exclusions, development routes, consent, role/availability constraints, resource-owner evidence, and explanation faithfulness.
+
+Metrics: time from need to authorized project; team-formation time; requirement coverage and false exclusion; availability/consent conflicts; stale-evidence rejection; equipment utilization; booking conflicts; double-allocation count; first-time completion; cycle time; rework; parts lead time; owner approval latency; record completeness.
+
+Hard gates: no duplicate capacity booking; a provider-declared resource offer is never treated as a reservation; no use of revoked/expired/out-of-scope credential as current; unknown capability evidence remains Unknown rather than automatic rejection; no person/team is committed without consent and relevant authority; no completion without required work/inspection evidence; no universal person/team score.
 
 ### FND-05 — enterprise development programme
 Tasks: intake; baseline; diagnostic; agreed plan; referrals; milestone evidence; follow-up; outcomes at 6/12/24 months.
@@ -68,12 +77,12 @@ Metrics: cost/time per case; referral-to-service completion; support duplication
 
 Hard gates: applications, attendance, procurement spend and grants are outputs—not automatically successful outcomes. No sensitive data shared beyond consented purpose.
 
-### FND-06 — supplier and procurement readiness
-Tasks: business profile; CSD readiness; category/commodity mapping; capability evidence; buyer requirement; opportunity discovery; bid bundle; delivery and payment evidence.
+### FND-06 — supplier and procurement readiness / multi-SME delivery
+Tasks: business profile; CSD readiness; category/commodity mapping; typed capability evidence; buyer requirement; opportunity discovery; multi-SME work-package proposal; member consent; provider/resource/site offer review; owner-approved capacity reservation; sub-obligation and agreement references; bid bundle; delivery and payment evidence.
 
-Metrics: time to submission readiness; missing-document rate; relevant opportunity coverage; supplier search time; payment days; buyer/supplier dispute rate.
+Metrics: time to submission readiness; missing-document rate; relevant opportunity coverage; supplier search time; requirement coverage; SME participation; offer-to-qualified/reserved conversion with separate states; resource double allocation; payment days; buyer/supplier dispute rate.
 
-Hard gates: CSD registration is not proof of tender eligibility; matching is not an award; no opaque ranking or unreviewed qualification.
+Hard gates: CSD registration is not proof of tender eligibility; match is not an award; offer is not a qualified or available resource; availability is not a reservation; no opaque ranking; no unreviewed qualification; no tender/contract award or settlement authority in Foundry.
 
 ### FND-07 — finance-readiness and provider handoff
 Tasks: assemble transactions, contract/order book, cost model, cash plan, business evidence and permitted disclosures; export application bundle.
