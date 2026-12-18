@@ -383,9 +383,17 @@ impl IdempotentFakeProviderV1 {
         request: &EffectRequestV1,
     ) -> io::Result<ProviderApplyOutcome> {
         let idempotency_key = format!("{}:{}", owner_id, request.scope.operation_id);
+        self.apply_once_with_key(&idempotency_key, request)
+    }
+
+    fn apply_once_with_key(
+        &mut self,
+        idempotency_key: &str,
+        request: &EffectRequestV1,
+    ) -> io::Result<ProviderApplyOutcome> {
         let operation_fingerprint = serde_json::to_string(request)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
-        if let Some(existing) = self.records.get(&idempotency_key) {
+        if let Some(existing) = self.records.get(idempotency_key) {
             return Ok(if existing.operation_fingerprint == operation_fingerprint {
                 ProviderApplyOutcome::AlreadyApplied
             } else {
@@ -395,16 +403,16 @@ impl IdempotentFakeProviderV1 {
 
         let record = ProviderJournalRecordV1 {
             schema: 1,
-            idempotency_key: idempotency_key.clone(),
+            idempotency_key: idempotency_key.to_owned(),
             operation_fingerprint,
             operation_id: request.scope.operation_id.clone(),
         };
         let mut bytes = serde_json::to_vec(&record)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
-        bytes.push(b'\n');
+        bytes.push(b'\\n');
         self.journal.write_all(&bytes)?;
         self.journal.sync_all()?;
-        self.records.insert(idempotency_key, record);
+        self.records.insert(idempotency_key.to_owned(), record);
         Ok(ProviderApplyOutcome::Applied)
     }
 
@@ -417,9 +425,17 @@ impl IdempotentFakeProviderV1 {
         request: &EffectRequestV1,
     ) -> io::Result<ProviderQueryOutcome> {
         let idempotency_key = format!("{}:{}", owner_id, request.scope.operation_id);
+        self.query_once_with_key(&idempotency_key, request)
+    }
+
+    fn query_once_with_key(
+        &self,
+        idempotency_key: &str,
+        request: &EffectRequestV1,
+    ) -> io::Result<ProviderQueryOutcome> {
         let operation_fingerprint = serde_json::to_string(request)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
-        Ok(match self.records.get(&idempotency_key) {
+        Ok(match self.records.get(idempotency_key) {
             Some(existing) if existing.operation_fingerprint == operation_fingerprint => {
                 ProviderQueryOutcome::ConfirmedApplied
             }
@@ -641,7 +657,12 @@ fn subprocess_fault_hook() {
 
                     let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
                     assert_eq!(
-                        provider.apply_once("owner-1", &operation).unwrap(),
+                        provider
+                            .apply_once_with_key(
+                                "cap-shared-race|op-shared-race|digest-shared-race",
+                                &operation,
+                            )
+                            .unwrap(),
                         ProviderApplyOutcome::Applied
                     );
                     let provider_event = ProcessAttemptEventV1 {
@@ -697,7 +718,12 @@ fn subprocess_fault_hook() {
                     ));
                     let provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
                     assert_eq!(
-                        provider.query_once("owner-1", &operation).unwrap(),
+                        provider
+                            .query_once_with_key(
+                                "cap-shared-race|op-shared-race|digest-shared-race",
+                                &operation,
+                            )
+                            .unwrap(),
                         ProviderQueryOutcome::ConfirmedApplied
                     );
                     let retry_event = ProcessAttemptEventV1 {
@@ -734,8 +760,8 @@ fn subprocess_fault_hook() {
             let provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
             assert_eq!(
                 provider
-                    .query_once(
-                        "owner-1",
+                    .query_once_with_key(
+                        "cap-shared-race|op-shared-race|digest-shared-race",
                         &request("op-shared-race", "digest-shared-race"),
                     )
                     .unwrap(),
