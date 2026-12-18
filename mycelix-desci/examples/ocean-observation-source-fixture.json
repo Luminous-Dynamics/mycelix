@@ -1,0 +1,18 @@
+{
+  "fixture_type": "synthetic_not_field_data",
+  "observation_id": "urn:uuid:9a5f8a80-5f0e-4e74-9e11-2237d1ef0001",
+  "phenomenon_time": "2026-12-17T12:00:00Z",
+  "position_crs84": [
+    25,
+    -34
+  ],
+  "vertical_coordinate": {
+    "coordinate_type": "pressure",
+    "value": 50,
+    "unit": "dbar"
+  },
+  "observed_property": "sea_water_temperature",
+  "value": 19.7,
+  "unit": "degree_Celsius",
+  "note": "Synthetic schema fixture only; not an observation collected at sea."
+}
