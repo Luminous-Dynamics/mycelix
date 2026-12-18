@@ -28,6 +28,11 @@ jobs:
           python-version: "3.13"
       - name: Verify frozen histories and oracle
         run: sha256sum -c SHA256SUMS
+      - name: Parse provider capability schema and evidence profiles
+        run: |
+          python3 -m json.tool provider-capability-declaration.schema.v1.json > /dev/null
+          python3 -m json.tool provider-profile-adyen-docs.v1.json > /dev/null
+          python3 -m json.tool provider-profile-circle-agent-spend-lab.v1.json > /dev/null
       - name: Compile reference source
         run: python3 -m py_compile cross_host_reference.py
       - name: Run independent history and metamorphic tests
