@@ -238,6 +238,21 @@ research/verify_witness_content_address_reference.py checks fixed Root/Extend/Ch
 
 The current crate contains **66 authored Rust unit tests**: 30 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing and 12 canonical-record tests. Four new owner-receipt integration tests compare every compressed terminal path against the explicit owner witness set and reject incomplete bindings, root mismatches and unreachable closure nodes. Authored tests are not executed.
 
+## Authentication and trust boundary
+
+The current canonical digests bind the exact owner-projected bytes, but they do not authenticate the producer or prove source truth. That is a separate layer, tracked in [ASSURE-ATTESTATION-001 / #7093](https://github.com/Luminous-Dynamics/mycelix/issues/7093).
+
+The current research direction is to compose with **DSSE / in-toto Statement**, use policy-driven multiple trusted signers where the use case requires it, and preserve **Sigstore Bundle** verification material and transparency/timestamp evidence for historical verification. Evaluate **COSE_Sign** for constrained or embedded deployments; do not implement custom signature formats or cryptographic primitives.
+
+This distinction is mandatory:
+- payload integrity means the signed bytes were not altered;
+- signer identity means a known principal made the statement;
+- authorization means that principal was allowed to attest to this graph, role, claim and snapshot;
+- corroboration means another trusted party independently verified selected evidence;
+- semantic completeness means the owner projection actually satisfied its graph, time, policy and coverage rules.
+
+These are separate verdicts. A valid signature over a stale, incomplete or false receipt must never promote it to `Complete`. The signer must bind the exact canonical assurance package or an authenticated immutable manifest, not just the compact circuit while omitting the source/evidence records it summarizes.
+
 ## Evidence ceiling
 
 This is a research reference exporter, not a production service. It validates graph structure, identifiers, digest shapes, relation-policy completeness, bitemporal selection, path closure and declared inventory semantics. It does not:
