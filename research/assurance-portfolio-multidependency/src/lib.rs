@@ -2243,7 +2243,7 @@ mod tests {
         invalid_unknown.roles[0].coverage.insert(
             FaultDomainDimension::Runtime,
             DimensionCoverage::Unknown {
-                rationale: "invalid\\ncontrol".to_owned(),
+                rationale: "invalid\u{0001}control".to_owned(),
             },
         );
         assert_eq!(
