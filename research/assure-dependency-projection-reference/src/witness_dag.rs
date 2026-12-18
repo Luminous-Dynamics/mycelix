@@ -5,7 +5,7 @@
 //! imply statistical independence, and this module does not authenticate
 //! selected graph records.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 pub type ExprId = u64;
 
@@ -451,6 +451,21 @@ impl WitnessCircuit {
 
         if topological_nodes.len() != closure_nodes.len() {
             return Err(CircuitError::ProjectionCycle);
+        }
+
+        let mut reachable: BTreeSet<String> = roots.iter().cloned().collect();
+        let mut pending: VecDeque<String> = roots.iter().cloned().collect();
+        while let Some(node_id) = pending.pop_front() {
+            if let Some(dependencies) = outgoing.get(&node_id) {
+                for dependency in dependencies {
+                    if reachable.insert(dependency.clone()) {
+                        pending.push_back(dependency.clone());
+                    }
+                }
+            }
+        }
+        if reachable != closure_nodes {
+            return Err(CircuitError::ProjectionRecordMismatch);
         }
 
         Self::build(context, &roots, &topological_nodes, &input_edges)
