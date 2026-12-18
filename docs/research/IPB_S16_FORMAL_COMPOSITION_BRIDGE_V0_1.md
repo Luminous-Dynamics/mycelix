@@ -74,7 +74,7 @@ A game with no pure-strategy Nash equilibrium is a valid possible result. It mus
 
 ### 4.2 The current workflow is not qualified
 
-The latest qualification snapshot is workflow run **50195042254**, “Agentic Game Qualification 001”, on exact PR #6814 head `5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8`.
+The latest qualification snapshot is workflow run **50196295903**, “Agentic Game Qualification 001”, on exact PR #6814 head `4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a`.
 
 Observed exact-head checks:
 - exact-source checkout and pinned Rust 1.96.1 identity: PASS;
@@ -86,9 +86,9 @@ Observed exact-head checks:
 - qualification receipt emitted and uploaded: PASS.
 
 Receipt/artifact:
-- workflow: https://github.com/Luminous-Dynamics/mycelix/actions/runs/50195042254
-- artifact ID: `17181198905`
-- artifact archive SHA-256: `34fb6c403195186c801f2647ea8853432997dfc912c925ffa81ce6e1db414162`
+- workflow: https://github.com/Luminous-Dynamics/mycelix/actions/runs/50196295903
+- artifact ID: `17180899500`
+- artifact archive SHA-256: `7f725b3f56cdff35ec6b035fd99a40b6b0ef19a40c59c2abcfb3d49c825333c5`
 - Rust: `rustc 1.96.1 (31fca3adb 2026-06-26)`
 - validator blob: `07fb52c2614ab37f5d7aa4b53107ee7ef585eaa3`
 - pure-Nash solver blob: `331756b13cf957af5281c85d15dae5ca9ae51865`
@@ -97,7 +97,7 @@ Receipt/artifact:
 
 This qualifies the **additive finite normal-form validator and pure-strategy Nash harness** at its exact head and declared scope. The run used the isolated path-module harness to compile the exact SDK source, not a copied implementation. The general Mycelix CI workflow was skipped by path/draft filtering; this is not a full SDK/Holochain workspace build or production integration. Gambit/OpenSpiel remain NOT_RUN. The separate Nashpy 0.0.43 fixture-reference check matched all four expected pure-equilibrium sets, but that result is distinct from the Rust exact-head qualification.
 
-The five Clippy findings from the preceding run were corrected without lint suppressions before this passing run. The 43 formatter changes and the harness `#[path]` repair are part of the exact head recorded above.
+The five Clippy findings from the preceding run were corrected without lint suppressions before the passing run. The 43 formatter changes and the harness `#[path]` repair are part of the exact source history; the latest docs-only PR head was re-run and passed.
 
 The legacy `EquilibriumFinder`, `IncentiveAnalyzer` and `validate_mechanism` APIs in `game_theory.rs` remain unchanged by #6814. They must not be consumed as proofs or certificates. In particular, legacy missing-profile-to-zero behavior and heuristic mechanism booleans remain outside S16's admissible evidence set.
 
