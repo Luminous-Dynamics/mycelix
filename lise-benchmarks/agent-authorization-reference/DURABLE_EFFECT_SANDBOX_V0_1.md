@@ -53,3 +53,8 @@ Expected evidence:
 - no replacement operation ID or new idempotency key after uncertainty.
 
 The workflow preserves the event trace as an Actions artifact named `lise-shared-journal-process-race`. Its timestamps are meaningful only within the shared Linux host/kernel that produced them. It is not a #6971 linearizability result until a reviewed adapter maps the emitted event schema to #6971's invocation/response history format and runs that exact captured history through the independent checker.
+
+
+## Next qualification: two independent hosts
+
+The next real distributed experiment is specified in [TWO_HOST_FAULT_INJECTION_PROTOCOL_V0_1.md](TWO_HOST_FAULT_INJECTION_PROTOCOL_V0_1.md). It requires independent host kernels and disks, a real replicated owner/quorum adapter, a separately hosted provider simulator, controlled partitions and clock-uncertainty-aware event capture. This protocol is proposed, not executed. The same-host process-race test in this document does not satisfy it.
