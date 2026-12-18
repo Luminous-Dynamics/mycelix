@@ -26,6 +26,25 @@ Source: `zomes/shared/src/lib.rs` module `consciousness_gating` (lines 776-858).
 
 ---
 
+## Cross-hApp Payment Recovery Contract
+
+The payment idempotency key is `(source_happ, reference)`. Reuse that exact pair for status queries and recovery. Do not mint a new reference merely because a call timed out or returned an error.
+
+| State | Meaning | Automatic retry |
+|---|---|---|
+| `Pending` | Stable payment intent recorded; transfer has not been started | May advance to `Processing` |
+| `Processing` | Transfer call is in flight or its result has not been persisted | Blocked |
+| `Indeterminate` | Transfer call returned an ambiguous failure; one or more transfer legs may have committed | Blocked; terminal promotion also blocked |
+| `Completed` | Transfer call returned an affirmative success and completion state was persisted | Exact retry returns the existing record |
+| `Failed` | Reserved for a future positively established no-effect outcome | Blocked |
+| `Refunded` / `Disputed` | Exception states requiring a dedicated validated protocol | Blocked |
+
+The current `transfer_sap` operation invokes sender debit and recipient credit as separate zome writes. A returned zome-call error therefore does not prove that neither leg committed. For both an unexpected non-Ok response and a call error, the bridge now attempts `Processing -> Indeterminate` with no completion timestamp. If that status write itself fails, the existing `Processing` marker remains fail-closed; it is never rewritten to `Failed` on the strength of an ambiguous error.
+
+`verify_payment_status(source_happ, reference)` is a read-only lookup for the sender or recipient. The TypeScript `BridgeClient.verifyPaymentStatus` method exposes the same query. This is visibility, not a reconciliation proof: it does not independently establish sender debit, recipient credit, or settlement finality. The current integrity state machine deliberately has no `Indeterminate -> Completed` or `Indeterminate -> Failed` edge. A future reconciler must gather evidence for every transfer leg and persist a reviewed resolution before either terminal outcome is allowed.
+
+This change prevents silent false-failure claims and blind retry. It does not make the debit/credit operation atomic and does not yet implement an automatic reconciliation service.
+
 ## Bridge Externs
 
 ### Payment Processing
