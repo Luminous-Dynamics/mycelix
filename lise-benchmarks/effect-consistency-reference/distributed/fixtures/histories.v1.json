@@ -179,7 +179,7 @@
         },
         {
           "kind": "dispatch",
-          "capability_id": "cap-a"
+          "capability_id": "cap-b"
         }
       ]
     },
