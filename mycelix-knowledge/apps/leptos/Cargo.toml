@@ -24,6 +24,8 @@ mycelix-leptos-client = { path = "../../../../crates/mycelix-leptos-client" }
 mycelix-leptos-i18n = { path = "../../../../crates/mycelix-leptos-i18n" }
 knowledge-leptos-types = { path = "../../crates/knowledge-leptos-types" }
 mycelix-mock-data = { path = "../../../../crates/mycelix-mock-data" }
+# Reuse the exact ORSE-18 evaluator without importing the full SDK runtime/crypto stack.
+mycelix-orse18-core = { path = "../../../mycelix-workspace/sdk/crates/orse18-dependency-core" }
 
 [workspace]
 
