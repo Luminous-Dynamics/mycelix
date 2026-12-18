@@ -32,7 +32,7 @@
         "notes": "Not stated in the project README."
       },
       "key_scope": {
-        "status": "TESTED",
+        "status": "DOCUMENTED",
         "value": "single-process session/application state",
         "evidence_ids": [
           "C1"
@@ -64,7 +64,7 @@
         "notes": "Not established as a provider key semantic."
       },
       "concurrent_duplicate": {
-        "status": "TESTED",
+        "status": "DOCUMENTED",
         "value": "concurrent local budget reservations",
         "evidence_ids": [
           "C1"
@@ -88,7 +88,7 @@
         "notes": "The sample's uncertain state holds budget; provider lookup by stable key is not established."
       },
       "outage_semantics": {
-        "status": "TESTED",
+        "status": "DOCUMENTED",
         "value": "uncertain payment keeps reservation and blocks later purchases",
         "evidence_ids": [
           "C1"
@@ -148,7 +148,7 @@
         "notes": "The payment adapter reports settlement; independent original-operation lookup is not established."
       },
       "outcome_states": {
-        "status": "TESTED",
+        "status": "DOCUMENTED",
         "value": [
           "uncertain",
           "payment receipt/transaction hash"
