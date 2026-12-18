@@ -152,10 +152,10 @@ pub fn DependencyAssessmentPage() -> impl IntoView {
     let claim_digest = graph_for_view.claim_digest.clone();
     let graph_ref = graph_for_view.graph_ref.clone();
     let verifier_ref = graph_for_view.verifier_profile_ref.clone();
-    let supporting_ids = inputs.base.canonical_supporting_origin_ids.join(", ");
+    let supporting_ids = base.canonical_supporting_origin_ids.join(", ");
     let evaluation_instant = graph_for_view.evaluated_at;
-    let base_threshold = inputs.base.minimum_supporting_origins;
-    let base_upper_bound = format_optional(inputs.base.possible_supporting_origins_upper_bound);
+    let base_threshold = base.minimum_supporting_origins;
+    let base_upper_bound = format_optional(base.possible_supporting_origins_upper_bound);
 
     view! {
         <div class="page orse-page">
