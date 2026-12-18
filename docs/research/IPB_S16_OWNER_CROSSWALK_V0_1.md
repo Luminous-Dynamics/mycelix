@@ -49,7 +49,7 @@ A missing owner artifact remains missing/unknown; S16 must not synthesize it. A 
 
 The current composition gate is deliberately conservative:
 
-- Mycelix #6813 / draft PR #6814 adds an additive finite-game validator and pure-strategy Nash analysis module. The latest inspected exact-head workflow failed the production-source formatting step in `mycelix-workspace/sdk/src/agentic/mod.rs`; exact-source tests and strict Clippy were skipped. Treat the modules as **not yet qualified** until a fresh exact-head run completes.
+- Mycelix #6813 / draft PR #6814 adds an additive finite-game validator and pure-strategy Nash analysis module. The latest inspected pre-correction exact-head workflow #50193828335 failed the production-source formatting step with 43 rustfmt hunks across `game_theory_validation.rs`, `game_theory_verified.rs` and `agentic/mod.rs`. All 43 formatter hunks have since been applied to the PR branch as formatting-only commits; current head `db578a4587f92bfa45b99abfec512f28da04dc79` awaits its own exact-head workflow. Tests and Clippy remain unverified. Treat the modules as **not yet qualified** until that exact-head run completes.
 - The legacy `EquilibriumFinder`, `IncentiveAnalyzer` and `validate_mechanism` APIs remain unchanged and are not admissible as property certificates.
 - Mycelix #6820 currently specifies budget-balance and individual-rationality evidence; it does not yet provide a qualified property implementation for S16 to consume.
 
