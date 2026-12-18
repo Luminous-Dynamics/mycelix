@@ -313,6 +313,13 @@ enum ProviderApplyOutcome {
     Conflict,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ProviderQueryOutcome {
+    ConfirmedApplied,
+    NotFound,
+    Conflict,
+}
+
 /// Deterministic fake provider with its own durable idempotency ledger.
 /// This does not model any real provider or independently observed effect.
 struct IdempotentFakeProviderV1 {
@@ -399,6 +406,26 @@ impl IdempotentFakeProviderV1 {
         self.journal.sync_all()?;
         self.records.insert(idempotency_key, record);
         Ok(ProviderApplyOutcome::Applied)
+    }
+
+    /// Read-only lookup of the provider-owned idempotency record for one
+    /// original logical operation. This is the reconciliation path: callers
+    /// must not resubmit a mutation merely because its acknowledgement was lost.
+    fn query_once(
+        &self,
+        owner_id: &str,
+        request: &EffectRequestV1,
+    ) -> io::Result<ProviderQueryOutcome> {
+        let idempotency_key = format!("{}:{}", owner_id, request.scope.operation_id);
+        let operation_fingerprint = serde_json::to_string(request)
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+        Ok(match self.records.get(&idempotency_key) {
+            Some(existing) if existing.operation_fingerprint == operation_fingerprint => {
+                ProviderQueryOutcome::ConfirmedApplied
+            }
+            Some(_) => ProviderQueryOutcome::Conflict,
+            None => ProviderQueryOutcome::NotFound,
+        })
     }
 
     fn effect_count(&self) -> usize {
@@ -670,8 +697,8 @@ fn subprocess_fault_hook() {
                     ));
                     let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
                     assert_eq!(
-                        provider.apply_once("owner-1", &operation).unwrap(),
-                        ProviderApplyOutcome::AlreadyApplied
+                        provider.query_once("owner-1", &operation).unwrap(),
+                        ProviderQueryOutcome::ConfirmedApplied
                     );
                     let retry_event = ProcessAttemptEventV1 {
                         schema: "LISE-PROCESS-ATTEMPT-1".into(),
@@ -681,7 +708,7 @@ fn subprocess_fault_hook() {
                         fingerprint: "digest-shared-race".into(),
                         invocation_monotonic_ns,
                         response_monotonic_ns: monotonic_timestamp_ns(),
-                        outcome: "RESERVATION_EXISTING_AND_PROVIDER_ALREADY_APPLIED".into(),
+                        outcome: "RESERVATION_EXISTING_AND_PROVIDER_RECONCILED_APPLIED".into(),
                     };
                     emit_process_event(&retry_event);
                 }
@@ -707,12 +734,12 @@ fn subprocess_fault_hook() {
             let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
             assert_eq!(
                 provider
-                    .apply_once(
+                    .query_once(
                         "owner-1",
                         &request("op-shared-race", "digest-shared-race"),
                     )
                     .unwrap(),
-                ProviderApplyOutcome::AlreadyApplied
+                ProviderQueryOutcome::ConfirmedApplied
             );
             let event = ProcessAttemptEventV1 {
                 schema: "LISE-PROCESS-ATTEMPT-1".into(),
@@ -722,7 +749,7 @@ fn subprocess_fault_hook() {
                 fingerprint: "digest-shared-race".into(),
                 invocation_monotonic_ns,
                 response_monotonic_ns: monotonic_timestamp_ns(),
-                outcome: "RECOVERED_ALREADY_RESERVED_AND_ALREADY_APPLIED".into(),
+                outcome: "RECOVERED_ALREADY_RESERVED_AND_PROVIDER_RECONCILED_APPLIED".into(),
             };
             emit_process_event(&event);
         }
@@ -876,7 +903,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
     let loser_retry_event = read_process_event(loser_stdout);
     assert_eq!(
         loser_retry_event.outcome,
-        "RESERVATION_EXISTING_AND_PROVIDER_ALREADY_APPLIED"
+        "RESERVATION_EXISTING_AND_PROVIDER_RECONCILED_APPLIED"
     );
     assert_eq!(loser_retry_event.process_id, loser_wait_event.process_id);
     assert_eq!(loser_retry_event.invocation_monotonic_ns, loser_wait_event.invocation_monotonic_ns);
@@ -908,7 +935,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
     assert!(recovery.wait().expect("reap third recovery process").success());
     assert_eq!(
         recovery_event.outcome,
-        "RECOVERED_ALREADY_RESERVED_AND_ALREADY_APPLIED"
+        "RECOVERED_ALREADY_RESERVED_AND_PROVIDER_RECONCILED_APPLIED"
     );
     assert!(
         recovery_event.invocation_monotonic_ns > loser_retry_event.response_monotonic_ns,
