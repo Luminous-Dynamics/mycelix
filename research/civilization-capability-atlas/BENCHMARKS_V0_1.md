@@ -175,92 +175,50 @@ Compare with existing WMS/TMS/ERP, carrier and procurement workflows, plus appro
 
 For infrastructure capital, distinguish financing return, asset ownership, operating concession, community stewardship, service affordability and maintenance reserve. Never count an ownership transfer or funding commitment as a delivered service outcome.
 
-## 6. Recommended South African integration candidate: maintenance-to-paid-work closure
+## 6. Existing South African integration path — compose, do not duplicate
 
-This may provide a stronger practical development demonstration than a large city visualization.
+The repository already has a much more concrete and properly owned route than a new generic maintenance-to-paid-work workstream. Use these existing programmes as the canonical sequence:
 
-### Question
+1. **Mycelix CRAFT-WATER-RELIABILITY-PILOT-001 #6771** owns the municipal water burst/interruption workflow: report → scope/authority → qualified work package → authorized execution → independent restoration observation → water-quality evidence → accountable closure → measured service outcome.
+2. **Mycelix PR #6772** adds a synthetic, 16-case WSR-001–WSR-016 benchmark. It distinguishes provider-reported work-order completion, crew arrival, repair activity, independently observed pressure restoration, water-quality results, prolonged-outage alternative supply and the 48-hour KPI semantics.
+3. **Mycelix Civic automation portfolio #5015** owns the broader Johannesburg portfolio context for water/sanitation, roads, stormwater, lighting, waste/circular economy, procurement integrity and durable paid-work pathways. It is planning/evidence work, not a City partnership or a municipal ticketing replacement.
+4. **Sol-Atlas SA-WORKFORCE-DIAG #267 and SA-WORKFORCE-OUTCOME #276** own actual-bottleneck diagnosis and preregistered diagnosis-to-outcome evaluation. **SA-WORKFORCE-CHAIN-CONFORMANCE #282** owns fail-closed cross-stage evidence-chain conformance.
+5. **Sol-Atlas SA-TRAINING-PIPELINE #1026** owns time-dependent artisan/work-based-learning throughput. It distinguishes training registration, practical placement, assessment, qualification, paid work and retention.
+6. **Mycelix EMB-SKILL-001 #3031** owns skill-evidence semantics; **CIV-ECON-005 #4814** owns production and supply facts; **LOG-COMMONS #4900** owns federated logistics; **Business Foundry composition #7069 / draft PR #7065** composes consenting SME delivery groups with Craft work packages and Manufacturing resource offers.
+7. **Mycelix Civic Resilience #2006** retains the institutional, privacy, authority, appeals and public-service decision boundary. **Mycelix FSRE water pilot admission #6143** is required before any real retrospective utility study.
+8. **CIV-IMPACT #5046** is the canonical incremental-value evaluation for whether composition improves actual outcomes compared with a fair incumbent/manual baseline.
 
-When an essential water, electricity, sanitation or public-facility service is degraded, can the composed stack identify the *actual* bottleneck and connect the work to a qualified, funded local maintenance pathway—then verify the service restoration and paid-work outcome?
+CCA's contribution is to make these ownership boundaries and exact cross-references discoverable and to identify any remaining interface gaps. Do not open a parallel water repair lifecycle, workforce chain verifier, capability matcher, provider/resource registry, ticket core or payment ledger.
 
-### Existing owners to compose
+### Critical measurement lesson: response is not restoration
 
-1. CityMaker declares the service/asset need, geographic/functional scope and required outcome.
-2. Symtropy provides the relevant physical failure, resource and restoration feasibility evidence.
-3. Mycelix LISE or the applicable service owner defines the service obligation and admissible measurement.
-4. Sol-Atlas SA-WORKFORCE-DIAG #267 tests whether the actual blocker is labour/skill or instead funding, parts, tools, transport, authority, workflow or evidence.
-5. Sol-Atlas SA-TRAINING-PIPELINE #1026 models future qualified capacity and time-to-availability; it cannot convert course enrolment to an available artisan.
-6. Mycelix EMB-SKILL-001 #3031 supplies owner-native skill evidence, while Mycelix production network #4814 and LOG-COMMONS #4900 provide supplier/stock/logistics facts.
-7. Mycelix CIV-RES #2006 governs civic requests, commitments, privacy, appeals and legitimate institutional authority.
-8. The responsible operator authorizes and performs work under its existing process.
-9. Independent inspection/commissioning and the service owner establish the accepted repair and measured outcome.
-10. CIV-IMPACT #5046 evaluates whether the composition added value compared with the incumbent/manual workflow.
+The public water-service material itself exposes a benchmark trap. Mycelix #6771/PR #6772 notes that Johannesburg Water's FY2024/25 Integrated Annual Report records 23,521 bursts restored within 48 hours (70.35% against an 85% target), while the Business Plan's 48-hour operational KPI definition describes a crew arriving and initiating resolution—not necessarily completing the repair. The 67.46% starting point and 70.35% annual result must not be compared until period, numerator and event semantics are reconciled.
 
-### Matched experimental arms
+A correct workflow keeps distinct timestamps for:
+- notification/awareness;
+- dispatch;
+- arrival;
+- repair start;
+- repair completion;
+- independently observed pressure/service restoration;
+- water-quality sample and result;
+- accountable authority closure.
 
-- A0: incumbent/manual workflow, documented and frozen by a participating service owner where possible.
-- A1: simple vacancy/backlog → training recommendation heuristic.
-- A2: rules-based bottleneck diagnosis, with explicit Unknown outcomes.
-- A3: existing domain tools used independently and reconciled manually.
-- A4: owner-native composed workflow using the same source, evidence, authority, budget and decision horizon.
+A closed ticket or crew-arrival KPI cannot be treated as independently verified service restoration. A pressure result does not, by itself, establish potable-water safety.
 
-For early synthetic work, use a frozen, transparent oracle over a bounded case corpus. Do not claim the oracle represents real-world frequencies.
+The source and claim boundary are preserved in [CRAFT-WATER-RELIABILITY-PILOT-001 #6771](https://github.com/Luminous-Dynamics/mycelix/issues/6771) and [benchmark PR #6772](https://github.com/Luminous-Dynamics/mycelix/pull/6772). Values above are historical public-report figures discussed in that research issue, not current live system measurements.
 
-### Adversarial challenge families
+### Additional cross-owner benchmark: maintenance-to-paid-work closure
 
-- apparent artisan shortage but no funded work/payer;
-- worker has a credential but not the required task scope or current authorization;
-- qualified worker available but missing parts or tooling;
-- parts in inventory but stale stock / double reservation / inaccessible location;
-- work is technically feasible but no lawful authority or permit;
-- training completes after the service restoration deadline;
-- a placement is recorded but no wages or paid employment;
-- work order is closed while service remains below its floor;
-- repair is accepted but fails during the stability window;
-- aggregate number of jobs increases while the most underserved cohort receives no benefit;
-- contractor or supplier conflicts of interest;
-- missing data hides whether the bottleneck is people, funding or materials.
+Use the existing CRAFT-WATER and workforce fixtures to test whether a fault can progress through a lawful, funded and evidence-qualified path to independently accepted service restoration and genuine paid work.
 
-### Outcomes to report separately
+**Matched arms:** (A) documented incumbent/manual workflow supplied by a real owner; (B) backlog/vacancy heuristic; (C) transparent bottleneck rules with abstention; (D) independently used domain tools reconciled manually; (E) the full owner-native composed workflow. Synthetic tests compare only software dispositions; field comparisons require permissioned data and a pre-registered design.
 
-- time from service issue to valid diagnosis;
-- time to funded and authorized work;
-- qualified labour-hours and mentor/training capacity consumed;
-- parts/tool availability and delivery time;
-- work acceptance and independent inspection;
-- time to first service restoration and stable restoration;
-- service-floor exposure by cohort;
-- paid-work starts, earnings and retention where lawfully evidenced;
-- local provider/SMME share and repeat business;
-- total cost, maintenance reserve, rework and failure recurrence;
-- human review time, false diagnoses and Unknown/abstain rate.
+**Adversarial controls:** apparent skills shortage but no funded work; qualified worker but missing part; stock offer is stale or unreserved; credential scope does not cover the task; permit/authority absent or revoked; training finishes after the service deadline; placement without fair pay; work-order closed without observed service restoration; restoration followed by relapse; water-quality evidence absent; and a district-wide average hides a protected cohort's outage.
 
-This is a candidate integration pathway. No municipality, utility, contractor, training provider or SMME is assumed to be participating. Public or synthetic evidence cannot establish a real placement, paid job or service restoration.
+**Report separate outcomes:** time to valid diagnosis; time to funding/authorization; qualified labor-hours; parts/tools availability and lead time; work acceptance; independent inspection; first and stable service restoration; outage/service-floor exposure by cohort; paid hours/earnings/payment latency; 6/12-month retention where consented and observable; local SME share; cost/rework/repeat failures; review burden; false diagnosis and abstention.
 
-## 7. First useful integrated benchmark
-
-Do not start a new general-purpose community or civilization simulator. Use the CityMaker #647 scenario-aligned reference case as the first pattern.
-
-1. One named service contract and declared population/functional unit.
-2. Exact owner references for scope, subject, design/BOM, lot, service floor, scenario, time horizon and evidence.
-3. Consume the existing state-sync, change-impact, restoration-feasibility, continuity and outcome owners.
-4. Include positive controls and adversarial cases for stale/revoked receipts, mismatched revisions, missing payloads, invalid units, wrong denominator, resource collisions, unsupported dependencies and a single adequate snapshot without stable restoration.
-5. An independent auditor receives frozen input owner artifacts and generates expected integrated dispositions.
-6. Compare to manual/siloed review and full revalidation after every change.
-
-Measure false integrated-ready rate, missed invalidation, unrelated over-invalidation, evidence completeness, blocker localization, false restored-service acceptance, human review/reconciliation time, revalidation saved/missed and exact replay.
-
-All current fixtures remain synthetic E1 until permissioned owner data, qualified physical measurements and independent domain review exist.
-
-## 6. Johannesburg evidence pathway
-
-1. Public-source and rights audit through Sol-Atlas #561/#206, with layer-level access/reuse status explicit.
-2. Source-bounded retrospective replay of 28–29 September 2026 power-to-bulk-water sequence via Symtropy #8162 and existing water evidence owners. Do not infer tap-level outage, exact household duration or causality from upstream operator/reservoir status alone.
-3. Use LISE obligation/sampling semantics independently; do not infer household conditions from city aggregates.
-4. Water-service pilot admission #6143 is a hard gate: written owner permission or verified licence, immutable source snapshots, reconciled denominators, independently measurable outcome, matched incumbent, temporal holdout, independent evaluator, privacy/retention and operator decision rights.
-5. Only after that gate consider shadow operation. No live dispatch, switching, rationing or water control in the research pilot.
-
-The Upper Jukskei EcoFilter/SUNCASA #852 is a separate ecological restoration/treatment application. The City describes the EcoFilter as non-potable irrigation support, not a drinking-water system. Keep concentration, mass load, hydrology, restoration outputs, job reporting and modelled economic valuation as different evidence propositions.
+Do not infer that training caused employment or that SME participation caused service improvement from synthetic fixtures, aggregate targets, or a before/after chart. The payer, lawful funding/procurement route, worker protection, data permissions, denominator and evaluation design must be explicit.
 
 ## 7. Falsification and stop criteria
 
