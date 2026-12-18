@@ -21,7 +21,8 @@ The distinguishing contribution is a cross-provider, independently adjudicable e
 
 | System / work | What it already does well | What LISE should do |
 |---|---|---|
-| visado (Rust, Apache-2.0, pre-alpha) | Envoy ext_authz enforcement; WIMSE workload credentials, SPIFFE/OAuth/DPoP, delegation-chain verification (including asor -03), external AuthZEN PDP, downstream OAuth Transaction Tokens and OpenTelemetry/audit | Treat as the direct Rust enforcement comparator and possible integration point; do not build a duplicate proxy. Extend comparison through provider execution, fencing, unknown-outcome recovery and independent observation |
+| AuthZEN Authorization API 1.0 (OpenID Final Specification, Jan 2026) | Standardized PDP/PEP interoperability for Subject, Action, Resource, Context and boolean Decision; specific access evaluations and search APIs | Use as the authorization interchange contract. Preserve exact-operation correlation at the PEP and continue to owner/provider enforcement; AuthZEN does not implement effect commitment or reconciliation |
+| visado-extauthz 0.6.0 (Rust, Apache-2.0, pre-alpha; released 10 Dec 2026) | Envoy ext_authz gRPC service; AuthZEN PDP integration; workload credential and delegation-chain verification crates; Transaction Token handling | Treat as a live Rust enforcement comparator/integration candidate. Pin 0.6.0 and its features; test provider effect admission, fencing, unknown-outcome recovery and independent observation |
 | Google Cloud Agent Identity | SPIFFE-based cryptographic agent identity, X.509 workload credentials, credential brokering, delegated end-user OAuth and dual agent/user audit attribution | Integrate with its identity and gateway surfaces; measure whether its receipts join to provider outcomes and independent observations across providers |
 | Microsoft Entra Agent ID | First-class agent identity governance, owner/sponsor lifecycle, credential and access management, enterprise policy and risk integration | Treat Entra as an identity/administration provider; test the effect-boundary semantics independently of directory governance |
 | AWS Bedrock AgentCore | Dedicated microVM isolation, identity/credential management, gateway policy, guardrails and interceptors | Use its runtime/gateway as a strong comparison arm; explicitly test the deployment's direct-invocation restrictions and real effect paths |
@@ -45,27 +46,40 @@ The distinguishing contribution is a cross-provider, independently adjudicable e
   https://datatracker.ietf.org/doc/html/draft-asor-wimse-agent-delegation-chain-04  
   https://datatracker.ietf.org/doc/html/draft-pandey-agent-identity-03
 
-## Direct Rust enforcement comparator: visado
+## Authorization interoperability baseline: AuthZEN 1.0
 
-[visado](https://github.com/dyokto/visado) is the closest direct Rust enforcement-point comparator found in this review. Its current repository describes an Apache-2.0 Envoy ext_authz service for Envoy, Istio and agentgateway. It verifies workload credentials and delegation chains (AAT, the asor Agent Delegation Chain profile and RFC 8693 act), calls an external AuthZEN 1.0 PDP, replaces inbound credentials with an OAuth Transaction Token, and emits audit/OpenTelemetry evidence. It has no proprietary token format or policy language.
+[OpenID AuthZEN Authorization API 1.0](https://openid.net/specs/authorization-api-1_0-final.html) is an OpenID Final Specification published 11 January 2026. It standardizes how a Policy Enforcement Point (PEP) communicates an authorization request to a Policy Decision Point (PDP), without requiring knowledge of the PDP's internal policy language, architecture or state management. Its information model is Subject, Action, Resource, Context and Decision. The Decision has a required boolean `decision`; `false` MUST NOT be permitted. Its HTTPS binding supports a PEP-generated `X-Request-ID` that the PDP MUST echo when supplied. Authentication of the API itself is out of scope; OAuth 2.0 support is recommended.
 
-Its current published materials call it pre-alpha and not ready for production. The assurance case also explicitly limits its guarantees: it cannot observe what an upstream service does after a request is admitted; only traffic reaching the proxy is protected; a bypass deployment is outside its control; and its per-process hash-chained audit stream does not detect truncation or a chain restart after process restart. The website and current repository differ in how they describe Token Status List availability, so any comparison must pin the exact repository commit, release and enabled feature set rather than rely on a moving overview page.
+This is the right policy interchange point for Mycelix. It is not an effect protocol. A `decision: true` means the request is permitted to proceed, not that a durable one-shot reservation was committed, a provider accepted the operation, or an independent observer measured the outcome. The PEP must correlate the response to the exact evaluation request, retain its exact operation binding, and pass through the existing Mycelix owner boundary before mutation.
+
+The current OpenID working-group listing keeps the base Authorization API 1.0 in Final Specifications. COAZ/COAZ-MCP, the Access Request and Approval Profile 1.0, and the Profile for Obligations 1.0 appear as Working Group Drafts, not final specifications. The Access Request and Approval Profile - Draft 1 (published 16 December 2026) explicitly preserves a denied decision as a denial and uses re-evaluation after approval so the PDP remains authoritative at enforcement time. It must not be mistaken for an allow-on-approval shortcut.
 
 Sources:
-- Project and current feature map: https://github.com/dyokto/visado
+- Final Authorization API 1.0: https://openid.net/specs/authorization-api-1_0-final.html
+- OpenID AuthZEN specification status: https://openid.net/wg/authzen/specifications/
+- Access Request and Approval Profile - Draft 1: https://openid.github.io/authzen/authzen-access-request-approval-profile-1_0.html
+
+## Direct Rust enforcement comparator: visado
+
+[visado-extauthz 0.6.0](https://docs.rs/crate/visado-extauthz/0.6.0) is a concrete Rust Envoy ext_authz gRPC service. Docs.rs lists version 0.6.0 (released 10 December 2026), Apache-2.0 licensing and pre-alpha status. Its current dependency graph includes `visado-authzen`, `visado-chain` and AAT/ACT/asor chain crates; its documented pipeline authenticates the caller, verifies a delegation chain, asks an AuthZEN PDP, mints or forwards a Transaction Token, and strips inbound credentials before forwarding upstream. This makes it a direct implementation comparator, not a hypothetical competing architecture.
+
+Older WIMSE draft material reports a visado 0.4.0 implementation scoring 36/36 published -03 delegation vectors. That is an author-reported result for an earlier release and a -03 vector set—not independent certification of 0.6.0, full -04 conformance, or production readiness. Pin the crate version, source commit, features and vector revision in any comparison; do not reuse the older 0.4.0 figure as a current conformance result.
+
+Sources:
+- Project: https://github.com/dyokto/visado
+- Current crate release: https://docs.rs/crate/visado-extauthz/0.6.0
 - Scope: https://github.com/dyokto/visado/blob/main/docs/scope.md
 - Assurance-case limits: https://github.com/dyokto/visado/blob/main/docs/assurance-case.md
 - WIMSE -04 implementation-status note: https://datatracker.ietf.org/doc/html/draft-asor-wimse-agent-delegation-chain-04#section-11
-
-The WIMSE -04 draft reports the visado author's v0.4.0 implementation as running the delegation verification steps with DPoP and JWT-format status lists and scoring the -03 published vectors 36/36. This is a reported implementation result, not independent certification of -04 conformance. The current project page describes an asor -03 verifier and 36/36 vectors. Do not describe this as -04 vector conformance.
 
 ### The right Mycelix boundary relative to visado
 
 Use visado/AuthZEN as an external or comparator ingress enforcement layer. Keep Mycelix #6189 as the owner-native effect admission and one-shot reservation boundary. The protected resource/provider must still enforce its own generation and idempotency contract. Mycelix #6193 qualifies distributed consistency and recovery; #6140 qualifies source independence and outcome observation.
 
-The matched experiment should therefore include both:
-- visado/AuthZEN alone, measuring its own authorization and route-enforcement contract;
-- visado/AuthZEN in front of Mycelix owner-bound effect admission, provider fencing and independent reconciliation.
+The matched experiment should include at least three distinct arms:
+- AuthZEN PDP/PEP interoperability alone, measuring request/decision semantics and request binding;
+- visado-extauthz 0.6.0 + AuthZEN, measuring actual ingress enforcement and delegation verification;
+- AuthZEN/visado in front of Mycelix owner-bound effect admission, provider fencing and independent reconciliation.
 
 Do not credit visado with provider-side effect correctness, and do not credit Mycelix with cryptographic chain verification unless a real adapter actually performs it. The complement is the product opportunity: policy and delegation checks before dispatch, followed by durable effect admission, provider-level recovery and independently assessable outcome evidence.
 
