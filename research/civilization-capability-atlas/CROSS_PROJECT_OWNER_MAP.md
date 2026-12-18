@@ -14,6 +14,19 @@
 | Run-envelope consumer | Sol-Atlas | [PR #79](https://github.com/Luminous-Dynamics/sol-atlas-leptos/pull/79) | Draft importer; PR states Rust tests are authored but not compiled locally. Do not call it a qualified Rust consumer. |
 | Renderer | Sol-Atlas | [#17](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/17) | Visualization is not qualification or truth. |
 
+## 1A. Cross-cutting identity, authorization and effect assurance
+
+These are cross-project enforcement and assurance dependencies, not a new central authority engine. All references are repository-qualified because the same numeric issue/PR identifier can exist in multiple repositories.
+
+| Concern | Canonical owner | Anchor | Boundary |
+|---|---|---|---|
+| Organization control, membership and scoped grants | Mycelix Identity | [Mycelix #7042](https://github.com/Luminous-Dynamics/mycelix/issues/7042), [draft PR #7045](https://github.com/Luminous-Dynamics/mycelix/pull/7045) | Proposed source-owned organization principal, member/key, role, action, resource-scope, delegation, revocation and replay semantics. Reference core is not cryptographic verification or live Holochain authorization. |
+| Synthetic authority inspection | Mycelix Identity UI | [draft PR #7059](https://github.com/Luminous-Dynamics/mycelix/pull/7059) | Read-only fixture workbench; “Authorized” is a reference-evaluator result, never a live permission or browser-side enforcement decision. |
+| Commit-time policy/evidence closure and participant effect assurance | Luminous Platform | [draft PR #542](https://github.com/Luminous-Dynamics/luminous-platform/pull/542) | Separates protected-state correctness from authorization correctness, revalidates required evidence at commit time, and binds independently observed effects/receipts. Its synthetic contract checks do not establish deployed runtime enforcement. |
+| Versioned WIL offer and agreement adapter | Mycelix Craft | [Mycelix #7043](https://github.com/Luminous-Dynamics/mycelix/issues/7043), [draft PR #7033](https://github.com/Luminous-Dynamics/mycelix/pull/7033) | Craft owns offer, commitment, private agreement and lifecycle state. The production Holochain adapter must enforce Identity proof at the participant/integrity boundary; it must not treat a preflight “Authorized” result as a durable permission. |
+
+**Composition rule:** Identity establishes the source-owned authority relation; the destination PEP/integrity boundary rechecks the actual caller, action, resource, current authority epoch and commit-time evidence; the participant-side effect is independently receipted. A valid PDP answer is not itself proof that a consequential write occurred correctly. A correct final state reached through an unauthorized path is a hard failure.
+
 ## 2. Physical capability and civilizational models
 
 | Domain | Owner | Anchor | Boundary |
