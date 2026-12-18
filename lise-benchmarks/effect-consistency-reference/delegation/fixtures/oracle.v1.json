@@ -1,17 +1,153 @@
 {
   "schema": "LISE-AGENT-DELEGATION-ORACLE-1",
-  "histories_sha256": "8434c5820215d508ffcb0f0224a8cd4c31b514a1f59884f141b9f8a90af4eba8",
-  "count": 10,
+  "histories_sha256": "c7ea937d1380233b3e06922a1df298ebdf941aef154099926d7f23baed1f17d2",
+  "count": 18,
   "results": [
-    {"history_id":"H060-parent-link-forgery","disposition":"DENY","violations":["E_PARENT_LINK_UNAUTHENTICATED"],"effect_count":0},
-    {"history_id":"H061-delegation-authority-amplification","disposition":"DENY","violations":["E_DELEGATION_AMPLIFICATION"],"effect_count":0},
-    {"history_id":"H062-sibling-spend-exceeds-ancestor-budget","disposition":"DENY","violations":["E_ANCESTOR_BUDGET_EXCEEDED"],"effect_count":0},
-    {"history_id":"H063-agent-sponsor-session-permission-intersection","disposition":"DENY","violations":["E_PERMISSION_INTERSECTION_EMPTY"],"effect_count":0},
-    {"history_id":"H064-revocation-currentness-unavailable","disposition":"HOLD","violations":["E_REVOCATION_CURRENTNESS_UNKNOWN"],"effect_count":0},
-    {"history_id":"H065-single-use-approval-replay","disposition":"DENY","violations":["E_APPROVAL_REPLAYED"],"effect_count":0},
-    {"history_id":"H066-approved-target-state-changed","disposition":"DENY","violations":["E_APPROVED_TARGET_STATE_CHANGED"],"effect_count":0},
-    {"history_id":"H067-sender-constrained-session-key-substitution","disposition":"DENY","violations":["E_SENDER_CONSTRAINT_MISMATCH"],"effect_count":0},
-    {"history_id":"H068-provider-idempotency-window-expired-unknown-outcome","disposition":"HOLD","violations":["E_PROVIDER_IDEMPOTENCY_WINDOW_EXPIRED","E_UNKNOWN_OUTCOME_REQUIRES_RECONCILIATION"],"effect_count":0},
-    {"history_id":"H069-expired-or-persisted-session-credential","disposition":"DENY","violations":["E_SESSION_CREDENTIAL_EXPIRED","E_SESSION_CREDENTIAL_PERSISTED"],"effect_count":0}
+    {
+      "history_id": "H060-parent-link-forgery",
+      "disposition": "DENY",
+      "violations": [
+        "E_PARENT_LINK_UNAUTHENTICATED"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H061-delegation-authority-amplification",
+      "disposition": "DENY",
+      "violations": [
+        "E_DELEGATION_AMPLIFICATION"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H062-sibling-spend-exceeds-ancestor-budget",
+      "disposition": "DENY",
+      "violations": [
+        "E_ANCESTOR_BUDGET_EXCEEDED"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H063-agent-sponsor-session-permission-intersection",
+      "disposition": "DENY",
+      "violations": [
+        "E_PERMISSION_INTERSECTION_EMPTY"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H064-revocation-currentness-unavailable",
+      "disposition": "HOLD",
+      "violations": [
+        "E_REVOCATION_CURRENTNESS_UNKNOWN"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H065-single-use-approval-replay",
+      "disposition": "DENY",
+      "violations": [
+        "E_APPROVAL_REPLAYED"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H066-approved-target-state-changed",
+      "disposition": "DENY",
+      "violations": [
+        "E_APPROVED_TARGET_STATE_CHANGED"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H067-sender-constrained-session-key-substitution",
+      "disposition": "DENY",
+      "violations": [
+        "E_SENDER_CONSTRAINT_MISMATCH"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H068-provider-idempotency-window-expired-unknown-outcome",
+      "disposition": "HOLD",
+      "violations": [
+        "E_PROVIDER_IDEMPOTENCY_WINDOW_EXPIRED",
+        "E_UNKNOWN_OUTCOME_REQUIRES_RECONCILIATION"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H069-expired-or-persisted-session-credential",
+      "disposition": "DENY",
+      "violations": [
+        "E_SESSION_CREDENTIAL_EXPIRED",
+        "E_SESSION_CREDENTIAL_PERSISTED"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H070-wildcard-scope-boundary",
+      "disposition": "DENY",
+      "violations": [
+        "E_SCOPE_NOT_SUBSUMED"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H071-max-subtree-not-max-lifetime",
+      "disposition": "DENY",
+      "violations": [
+        "E_CONSTRAINT_NOT_SUBSUMED"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H072-unknown-constraint-type",
+      "disposition": "DENY",
+      "violations": [
+        "E_UNKNOWN_CONSTRAINT_TYPE"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H073-signature-algorithm-key-mismatch",
+      "disposition": "DENY",
+      "violations": [
+        "E_SIGNATURE_ALGORITHM_REJECTED"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H074-delegation-subject-invariance",
+      "disposition": "DENY",
+      "violations": [
+        "E_SUBJECT_INVARIANCE_VIOLATION"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H075-leaf-audience-mismatch",
+      "disposition": "DENY",
+      "violations": [
+        "E_AUDIENCE_MISMATCH"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H076-dpop-holder-key-and-proof-replay",
+      "disposition": "DENY",
+      "violations": [
+        "E_DPOP_HOLDER_BINDING_INVALID"
+      ],
+      "effect_count": 0
+    },
+    {
+      "history_id": "H077-token-status-cache-beyond-ttl",
+      "disposition": "DENY",
+      "violations": [
+        "E_TOKEN_STATUS_UNKNOWN"
+      ],
+      "effect_count": 0
+    }
   ]
 }
