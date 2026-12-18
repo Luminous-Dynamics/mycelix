@@ -466,7 +466,10 @@
             "meter_coverage_status",
             "meter_calibration_status",
             "closure_status",
-            "claim_ceiling"
+            "claim_ceiling",
+            "accounted_nrw_components_m3",
+            "unallocated_nrw_component_gap_m3",
+            "residual_is_nrw_loss_component"
           ],
           "properties": {
             "control_volume_id": {
@@ -529,6 +532,17 @@
             },
             "claim_ceiling": {
               "type": "string"
+            },
+            "accounted_nrw_components_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unallocated_nrw_component_gap_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "residual_is_nrw_loss_component": {
+              "const": false
             }
           }
         }
