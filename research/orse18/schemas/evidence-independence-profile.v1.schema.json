@@ -51,24 +51,24 @@
     },
     "upper_bound_status": {
       "enum": [
-        "NotProvided",
-        "Verified",
-        "Unverified",
-        "Invalid"
+        "not_provided",
+        "verified",
+        "unverified",
+        "invalid"
       ]
     },
     "decision": {
       "enum": [
-        "Sufficient",
-        "Insufficient",
-        "Indeterminate"
+        "sufficient",
+        "insufficient",
+        "indeterminate"
       ]
     },
     "lineage_coverage": {
       "enum": [
-        "Complete",
-        "Partial",
-        "Unknown"
+        "complete",
+        "partial",
+        "unknown"
       ]
     },
     "canonical_supporting_origin_ids": {
@@ -163,9 +163,9 @@
         },
         "verification_status": {
           "enum": [
-            "Verified",
-            "Unverified",
-            "Invalid"
+            "verified",
+            "unverified",
+            "invalid"
           ]
         },
         "canonical_origin_id": {
@@ -180,11 +180,11 @@
             "null"
           ],
           "enum": [
-            "Supports",
-            "Refutes",
-            "Mixed",
-            "Contextual",
-            "Unclear",
+            "supports",
+            "refutes",
+            "mixed",
+            "contextual",
+            "unclear",
             null
           ]
         }
