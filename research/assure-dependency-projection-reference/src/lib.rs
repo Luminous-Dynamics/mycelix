@@ -2424,7 +2424,6 @@ mod tests {
         }
     }
 
-
     struct CircuitTestDigest;
 
     impl crate::content_address::Sha256Digest for CircuitTestDigest {
@@ -2470,35 +2469,47 @@ mod tests {
         ))
         .unwrap();
 
-        let binding = receipt.bindings.iter()
-            .find(|item| item.binding_id == "binding-a").unwrap();
+        let binding = receipt
+            .bindings
+            .iter()
+            .find(|item| item.binding_id == "binding-a")
+            .unwrap();
         assert_eq!(binding.disposition, ProjectionDisposition::Complete);
 
         let circuit = crate::witness_dag::WitnessCircuit::build_from_projection_with_digest(
-            &receipt, "binding-a", &CircuitTestDigest,
-        ).unwrap();
+            &receipt,
+            "binding-a",
+            &CircuitTestDigest,
+        )
+        .unwrap();
 
         assert_eq!(
             circuit.represented_path_count("root", "leaf").unwrap(),
-            crate::witness_dag::PathCount { value: 2, overflowed: false }
+            crate::witness_dag::PathCount {
+                value: 2,
+                overflowed: false
+            }
         );
 
         for terminal in &binding.closure_node_ids {
-            let expected: BTreeSet<_> = binding.witnesses.iter()
+            let expected: BTreeSet<_> = binding
+                .witnesses
+                .iter()
                 .filter(|witness| witness.terminal_node_id == *terminal)
-                .map(|witness| (
-                    witness.ordered_node_ids.clone(),
-                    witness.ordered_edge_ids.clone(),
-                ))
+                .map(|witness| {
+                    (
+                        witness.ordered_node_ids.clone(),
+                        witness.ordered_edge_ids.clone(),
+                    )
+                })
                 .collect();
 
             let expansion = circuit.expand("root", terminal, 256).unwrap();
             assert!(!expansion.truncated, "unexpected truncation for {terminal}");
-            let actual: BTreeSet<_> = expansion.paths.iter()
-                .map(|path| (
-                    path.ordered_node_ids.clone(),
-                    path.ordered_edge_ids.clone(),
-                ))
+            let actual: BTreeSet<_> = expansion
+                .paths
+                .iter()
+                .map(|path| (path.ordered_node_ids.clone(), path.ordered_edge_ids.clone()))
                 .collect();
             assert_eq!(actual, expected, "path mismatch for {terminal}");
         }
@@ -2516,16 +2527,22 @@ mod tests {
         let receipt = project(&graph(
             vec![node("root", FaultDomainDimension::EvaluatorIdentity, '1')],
             vec![],
-        )).unwrap();
+        ))
+        .unwrap();
         let context = crate::record_commitment::circuit_context_from_projection(
-            &receipt, "binding-a", &CircuitTestDigest,
-        ).unwrap();
+            &receipt,
+            "binding-a",
+            &CircuitTestDigest,
+        )
+        .unwrap();
         let mut incomplete = receipt.clone();
         incomplete.bindings[0].disposition = ProjectionDisposition::Incomplete;
 
         assert_eq!(
             crate::witness_dag::WitnessCircuit::build_from_projection(
-                &incomplete, "binding-a", context,
+                &incomplete,
+                "binding-a",
+                context,
             ),
             Err(crate::witness_dag::CircuitError::ProjectionIncomplete)
         );
@@ -2539,16 +2556,22 @@ mod tests {
                 node("leaf", FaultDomainDimension::TrustRoot, '2'),
             ],
             vec![edge("e-root-leaf", "root", "leaf")],
-        )).unwrap();
+        ))
+        .unwrap();
         let context = crate::record_commitment::circuit_context_from_projection(
-            &receipt, "binding-a", &CircuitTestDigest,
-        ).unwrap();
+            &receipt,
+            "binding-a",
+            &CircuitTestDigest,
+        )
+        .unwrap();
         let mut mismatched = receipt.clone();
         mismatched.bindings[0].role_binding.root_node_ids = vec!["leaf".into()];
 
         assert_eq!(
             crate::witness_dag::WitnessCircuit::build_from_projection(
-                &mismatched, "binding-a", context,
+                &mismatched,
+                "binding-a",
+                context,
             ),
             Err(crate::witness_dag::CircuitError::RoleRootSetMismatch)
         );
@@ -2562,21 +2585,27 @@ mod tests {
                 node("leaf", FaultDomainDimension::TrustRoot, '2'),
             ],
             vec![edge("e-root-leaf", "root", "leaf")],
-        )).unwrap();
+        ))
+        .unwrap();
         let context = crate::record_commitment::circuit_context_from_projection(
-            &receipt, "binding-a", &CircuitTestDigest,
-        ).unwrap();
+            &receipt,
+            "binding-a",
+            &CircuitTestDigest,
+        )
+        .unwrap();
         let mut inconsistent = receipt.clone();
-        inconsistent.bindings[0].closure_node_ids.push("unreachable".into());
-        inconsistent.selected_nodes.push(node(
-            "unreachable",
-            FaultDomainDimension::Runtime,
-            '6',
-        ));
+        inconsistent.bindings[0]
+            .closure_node_ids
+            .push("unreachable".into());
+        inconsistent
+            .selected_nodes
+            .push(node("unreachable", FaultDomainDimension::Runtime, '6'));
 
         assert_eq!(
             crate::witness_dag::WitnessCircuit::build_from_projection(
-                &inconsistent, "binding-a", context,
+                &inconsistent,
+                "binding-a",
+                context,
             ),
             Err(crate::witness_dag::CircuitError::ProjectionRecordMismatch)
         );

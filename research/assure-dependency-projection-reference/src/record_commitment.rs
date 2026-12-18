@@ -1133,7 +1133,8 @@ mod tests {
         changed_related_identity[3].identities[0].identity_sha256 = "f".repeat(64);
         assert_ne!(
             baseline,
-            canonical_dependency_closure_bytes(&binding, &changed_related_identity, &edges).unwrap(),
+            canonical_dependency_closure_bytes(&binding, &changed_related_identity, &edges)
+                .unwrap(),
             "correlation endpoint identity must be committed separately"
         );
 
@@ -1141,7 +1142,8 @@ mod tests {
         changed_related_evidence[4].source_evidence[0].sha256 = "e".repeat(64);
         assert_ne!(
             baseline,
-            canonical_dependency_closure_bytes(&binding, &changed_related_evidence, &edges).unwrap(),
+            canonical_dependency_closure_bytes(&binding, &changed_related_evidence, &edges)
+                .unwrap(),
             "independence endpoint evidence must be committed separately"
         );
     }
