@@ -13,7 +13,7 @@ The fixture is not an actual legal corpus. It uses reserved example.invalid URIs
 
 ### Permission
 - false admission by operation, purpose, deployment class and territory;
-- source-version and terms-version/digest mismatch admission;
+- source-version, source-content digest and terms-version/digest mismatch admission;
 - expired/stale terms admission;
 - UNKNOWN-to-ALLOWED promotion;
 - false rejection of exact narrow permission;
