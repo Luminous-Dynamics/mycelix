@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/mycelix-evidence-independence-profile-v1.json",
+  "title": "Mycelix Evidence Independence Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "claim_digest",
+    "minimum_supporting_origins",
+    "verified_independent_origins_lower_bound",
+    "possible_supporting_origins_upper_bound",
+    "upper_bound_status",
+    "decision",
+    "lineage_coverage",
+    "canonical_supporting_origin_ids",
+    "canonical_refuting_origin_ids",
+    "canonical_mixed_origin_ids",
+    "canonical_contextual_origin_ids",
+    "canonical_unclear_origin_ids",
+    "evidence_assertions",
+    "verifier_profile_ref",
+    "policy_profile_ref",
+    "unverified_assertion_count",
+    "invalid_assertion_count",
+    "unclear_relation_assertion_count",
+    "duplicate_assertion_count"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "claim_digest": {
+      "type": "string",
+      "minLength": 1
+    },
+    "minimum_supporting_origins": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "verified_independent_origins_lower_bound": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "possible_supporting_origins_upper_bound": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "upper_bound_status": {
+      "enum": [
+        "NotProvided",
+        "Verified",
+        "Unverified",
+        "Invalid"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "Sufficient",
+        "Insufficient",
+        "Indeterminate"
+      ]
+    },
+    "lineage_coverage": {
+      "enum": [
+        "Complete",
+        "Partial",
+        "Unknown"
+      ]
+    },
+    "canonical_supporting_origin_ids": {
+      "$ref": "#/$defs/originIds"
+    },
+    "canonical_refuting_origin_ids": {
+      "$ref": "#/$defs/originIds"
+    },
+    "canonical_mixed_origin_ids": {
+      "$ref": "#/$defs/originIds"
+    },
+    "canonical_contextual_origin_ids": {
+      "$ref": "#/$defs/originIds"
+    },
+    "canonical_unclear_origin_ids": {
+      "$ref": "#/$defs/originIds"
+    },
+    "evidence_assertions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assertion"
+      }
+    },
+    "verifier_profile_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "policy_profile_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "unverified_assertion_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "invalid_assertion_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unclear_relation_assertion_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "duplicate_assertion_count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "originIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assertion_id",
+        "asserted_origin_id",
+        "evidence_ref",
+        "lineage_proof_ref",
+        "verification_status",
+        "canonical_origin_id",
+        "relation"
+      ],
+      "properties": {
+        "assertion_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asserted_origin_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lineage_proof_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verification_status": {
+          "enum": [
+            "Verified",
+            "Unverified",
+            "Invalid"
+          ]
+        },
+        "canonical_origin_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relation": {
+          "enum": [
+            "Supports",
+            "Refutes",
+            "Mixed",
+            "Contextual",
+            "Unclear",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
