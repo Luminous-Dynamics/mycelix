@@ -183,6 +183,16 @@ pub fn circuit_context_from_projection<D: Sha256Digest>(
         return Err(RecordCommitmentError::BindingSummaryMismatch);
     }
 
+    // Preserve the owner-declared policy identity without assuming that the
+    // owner uses this module's canonical encoding for its digest.
+    if !receipt
+        .header
+        .relation_policy_sha256
+        .eq_ignore_ascii_case(&receipt.relation_policy.sha256)
+    {
+        return Err(RecordCommitmentError::RelationPolicyDigestMismatch);
+    }
+
     let policy_record_digest = relation_policy_sha256(&receipt.relation_policy, digest)?;
 
     let header_bytes = canonical_snapshot_header_bytes(&receipt.header)?;
