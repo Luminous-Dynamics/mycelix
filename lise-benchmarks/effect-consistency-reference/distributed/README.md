@@ -1,0 +1,47 @@
+# LISE cross-host quorum and failover benchmark H80-H92
+
+**Status:** synthetic event-schedule reference, v0.1. This is a deterministic finite-history benchmark, not a Raft/Paxos implementation, proof of consensus, production distributed lock, or cross-host durability test.
+
+## Purpose
+
+PR #6972 establishes local process-crash recovery for one same-host journal and a simulated provider. That is useful, but categorically different from proving that two hosts separated by a partition cannot both consume one capability. This panel isolates the cross-host trust boundary and connects it to the provider-generation and idempotency assumptions in H49-H59.
+
+The model uses three named replicas (r1-r3), a quorum threshold of two, monotonically committed epochs, separate provider activation/acknowledgement, a provider high-water generation, durable idempotency, and read-only reconciliation.
+
+## Frozen histories
+
+| History | Fault or property | Expected outcome |
+|---|---|---|
+| H80 | Two hosts attempt the same one-shot reservation and outbox delivery | One reservation, one effect; exact retry is read-only |
+| H81 | Minority partition loses quorum | New reservation denied; read-only reconciliation available |
+| H82 | Old leader's delayed outbox after epoch advance | Provider fences stale capability |
+| H83 | Minority attempts to commit another leader epoch | No quorum; no new epoch |
+| H84 | Snapshot-restored stale replica attempts reservation | Stale replica rejected |
+| H85 | Provider activates new epoch but activation acknowledgement is lost | New capability held until read-only reconciliation |
+| H86 | Exact delayed outbox retry after generation advance | Prior provider result returned; no new effect |
+| H87 | Same operation ID with changed fingerprint | Idempotency conflict |
+| H88 | Deliberately unsafe replica-local WALs | Expected split-brain counterexample |
+| H89 | Already-reserved work after partition/mutation pause | Existing exact operation may finish; new reservation blocked |
+| H90 | Old leader claims its local lease remains valid | Provider generation still fences the stale effect |
+| H91 | Mutations paused | Read-only reconciliation remains available |
+| H92 | Provider generation-register rollback | Provider fencing unavailable; mutation held |
+
+H88 and H92 are deliberately unsafe negative controls, not passing safety cases.
+
+## Run locally
+
+    sha256sum -c SHA256SUMS
+    python3 -m py_compile cross_host_reference.py
+    python3 -m unittest discover -s tests -v
+
+## Assumptions and claim ceiling
+
+- Three replica identities and a static quorum threshold of two.
+- The reference serializes supplied event sequences. It does not implement elections, vote persistence, log replication, membership-change protocols, network transport, clocks, or Byzantine behavior.
+- The provider is assumed to persist a monotonic generation high-water mark and idempotency record across its recovery domain. H92 deliberately violates the first assumption.
+- A previously durable reservation is a committed obligation. Mutation pause blocks new reservations but does not silently cancel an already-reserved exact operation. Cancellation requires a separate protocol.
+- Read-only reconciliation is modeled independently of mutation admission. Real deployment must demonstrate a separate read authorization and query route.
+- The unsafe replica-local WAL control demonstrates why local WAL plus local locking is not global one-shot uniqueness.
+- No claim of distributed linearizability, consensus implementation correctness, real provider integration, power-loss durability, real settlement, or independent physical outcome observation is made.
+
+Next qualification must run at least two independent hosts under controlled partitions and process restarts, record exact invocation/response histories, and check them against an independent linearizability oracle. This finite reference is not itself a consensus proof.
