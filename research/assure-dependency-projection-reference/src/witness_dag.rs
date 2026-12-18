@@ -402,6 +402,91 @@ mod tests {
     }
 
     #[test]
+    fn circuit_expansion_matches_exhaustive_paths_for_small_layered_graphs() {
+        fn walk(
+            node: &str,
+            adjacency: &BTreeMap<String, Vec<InputEdge>>,
+            nodes: &mut Vec<String>,
+            edges: &mut Vec<String>,
+            out: &mut Vec<(Vec<String>, Vec<String>)>,
+        ) {
+            if !adjacency.contains_key(node) || adjacency[node].is_empty() {
+                out.push((nodes.clone(), edges.clone()));
+                return;
+            }
+            for edge in &adjacency[node] {
+                nodes.push(edge.dependency_node_id.clone());
+                edges.push(edge.edge_id.clone());
+                walk(&edge.dependency_node_id, adjacency, nodes, edges, out);
+                nodes.pop();
+                edges.pop();
+            }
+        }
+
+        for layers in 1..=6usize {
+            let mut nodes = vec!["root".to_owned()];
+            let mut edges = Vec::new();
+            let mut parent = "root".to_owned();
+            for index in 0..layers {
+                let left = format!("l{index}");
+                let right = format!("r{index}");
+                let merge = format!("m{index}");
+                nodes.extend([left.clone(), right.clone(), merge.clone()]);
+                edges.push(edge(&format!("a{index}"), &parent, &left));
+                edges.push(edge(&format!("b{index}"), &parent, &right));
+                edges.push(edge(&format!("c{index}"), &left, &merge));
+                edges.push(edge(&format!("d{index}"), &right, &merge));
+                parent = merge;
+            }
+            let circuit = WitnessCircuit::build(
+                "binding-1",
+                &["root".into()],
+                &nodes,
+                &edges,
+            ).unwrap();
+            let mut adjacency: BTreeMap<String, Vec<InputEdge>> = BTreeMap::new();
+            for item in &edges {
+                adjacency.entry(item.dependent_node_id.clone()).or_default().push(item.clone());
+            }
+            for outgoing in adjacency.values_mut() {
+                outgoing.sort_by(|a, b| a.edge_id.cmp(&b.edge_id));
+            }
+            let mut expected = Vec::new();
+            walk("root", &adjacency, &mut vec!["root".into()], &mut Vec::new(), &mut expected);
+            let actual = circuit.expand("root", &parent, 1usize << layers).unwrap();
+            assert!(!actual.truncated);
+            let actual_pairs: Vec<_> = actual.paths.iter()
+                .map(|path| (path.ordered_node_ids.clone(), path.ordered_edge_ids.clone()))
+                .collect();
+            assert_eq!(actual_pairs, expected);
+        }
+    }
+
+    #[test]
+    fn path_count_saturates_and_marks_overflow() {
+        let layers = 130usize;
+        let mut nodes = vec!["root".to_owned()];
+        let mut edges = Vec::new();
+        let mut parent = "root".to_owned();
+        for index in 0..layers {
+            let left = format!("l{index}");
+            let right = format!("r{index}");
+            let merge = format!("m{index}");
+            nodes.extend([left.clone(), right.clone(), merge.clone()]);
+            edges.push(edge(&format!("a{index}"), &parent, &left));
+            edges.push(edge(&format!("b{index}"), &parent, &right));
+            edges.push(edge(&format!("c{index}"), &left, &merge));
+            edges.push(edge(&format!("d{index}"), &right, &merge));
+            parent = merge;
+        }
+        let circuit = WitnessCircuit::build("binding-1", &["root".into()], &nodes, &edges).unwrap();
+        assert_eq!(
+            circuit.represented_path_count("root", &parent).unwrap(),
+            PathCount { value: u128::MAX, overflowed: true }
+        );
+    }
+
+    #[test]
     fn expansion_budget_does_not_claim_completeness() {
         let circuit = WitnessCircuit::build("binding-1", &["root".into()],
             &["root".into(), "a".into(), "b".into(), "sink".into()],
