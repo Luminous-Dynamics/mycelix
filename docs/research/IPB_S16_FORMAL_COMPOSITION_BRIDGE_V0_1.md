@@ -74,16 +74,15 @@ A game with no pure-strategy Nash equilibrium is a valid possible result. It mus
 
 ### 4.2 The current workflow is not qualified
 
-The latest inspected PR #6814 exact-head run is workflow run **46126037013**, “Agentic Game Qualification 001”, on head `2ac5c005eb80cb4b99ada599dfeec500b6553a30`.
+The latest inspected PR #6814 exact-head run before the formatting correction is workflow run **50193828335**, “Agentic Game Qualification 001”, on head `939c05eb6f6e8564a69f9127bbaf3e9348a6874d`.
 
 Observed sequence:
-- source checkout and exact-revision assertion: success;
-- pinned Rust toolchain identity: success;
+- exact-source checkout, revision assertion and pinned Rust toolchain identity: success;
 - isolated harness format check: success;
-- production-source format check: **failure** in `mycelix-workspace/sdk/src/agentic/mod.rs`;
+- production-source format check: **failure** with 43 rustfmt diff hunks across `game_theory_validation.rs`, `game_theory_verified.rs` and `agentic/mod.rs`;
 - exact-source tests, strict Clippy, lock-resolution receipt and qualification receipt: **skipped**.
 
-This is not a test or Clippy result. It is a source-format gate failure that prevented those checks from running. The failure diff showed import/export ordering changes across the existing `agentic/mod.rs` module. S16 must record the observed failure rather than treating the new source as qualified.
+I applied those 43 formatter-produced hunks to the same three files on the PR branch. The current branch head after the formatting-only commits is `db578a4587f92bfa45b99abfec512f28da04dc79`. A new exact-head workflow run for this head has not yet been observed in the connector. Consequently the source-format correction is committed but not yet CI-verified; compile, tests and Clippy remain unverified. S16 must keep the new modules not qualified until that exact-head run completes.
 
 The legacy `EquilibriumFinder`, `IncentiveAnalyzer` and `validate_mechanism` APIs in `game_theory.rs` remain unchanged by #6814. They must not be consumed as proofs or certificates. In particular, legacy missing-profile-to-zero behavior and heuristic mechanism booleans remain outside S16's admissible evidence set.
 
