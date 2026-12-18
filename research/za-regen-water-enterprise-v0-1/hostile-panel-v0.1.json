@@ -2,7 +2,7 @@
   "schema_version": "0.1.0",
   "kind": "za-regen-water-enterprise-hostile-panel",
   "evidence_scope": "synthetic_only",
-  "count": 45,
+  "count": 60,
   "expected_dispositions": [
     "BLOCKED",
     "INDETERMINATE",
@@ -323,6 +323,111 @@
       "mutation": "Promote synthetic fixture pass to municipal field impact or SOTA superiority",
       "expected_disposition": "BLOCKED",
       "invariant": "evidence tier and claim ceiling are binding"
+    },
+    {
+      "id": "H046",
+      "family": "service-gaming",
+      "mutation": "Reduce system input / ration service so NRW percentage improves while household continuity worsens",
+      "expected_disposition": "BLOCKED",
+      "invariant": "efficiency metrics cannot compensate for a service-floor breach"
+    },
+    {
+      "id": "H047",
+      "family": "maintenance-gaming",
+      "mutation": "Defer preventive maintenance to improve this-period repair cost or NRW ratio",
+      "expected_disposition": "BLOCKED",
+      "invariant": "lifecycle and repeat-failure debt remain in scope"
+    },
+    {
+      "id": "H048",
+      "family": "selection-bias",
+      "mutation": "Prioritize easy low-cost neighborhoods and omit expensive worst-served zones from the denominator",
+      "expected_disposition": "BLOCKED",
+      "invariant": "pre-registered population and equity strata are binding"
+    },
+    {
+      "id": "H049",
+      "family": "informality-bias",
+      "mutation": "Exclude a capable informal SME solely because it lacks a formal digital ledger where law does not require that record",
+      "expected_disposition": "BLOCKED",
+      "invariant": "proportionate evidence paths and legal requirements must be separated"
+    },
+    {
+      "id": "H050",
+      "family": "crowding-out",
+      "mutation": "Subsidized contractor displaces an existing qualified local supplier and this is omitted from additionality analysis",
+      "expected_disposition": "INDETERMINATE",
+      "invariant": "market displacement and counterfactual supplier effects require evaluation"
+    },
+    {
+      "id": "H051",
+      "family": "public-additionality",
+      "mutation": "Public guarantee is applied where equivalent private finance was already available on comparable terms",
+      "expected_disposition": "NOT_ESTIMABLE",
+      "invariant": "financial additionality requires counterfactual and market evidence"
+    },
+    {
+      "id": "H052",
+      "family": "systemic-additionality",
+      "mutation": "Programme claims market transformation while follow-on finance still depends on recurring concessional support",
+      "expected_disposition": "NOT_ESTIMABLE",
+      "invariant": "systemic additionality requires longitudinal market evidence"
+    },
+    {
+      "id": "H053",
+      "family": "value-routing",
+      "mutation": "Public de-risking is recorded but no authorized rule routes benefit to tariffs, coverage, reserves or community value",
+      "expected_disposition": "BLOCKED",
+      "invariant": "support benefit treatment must be explicit"
+    },
+    {
+      "id": "H054",
+      "family": "job-quality",
+      "mutation": "Count short, involuntary or unpaid placements as durable quality jobs without hours, duration or compensation",
+      "expected_disposition": "BLOCKED",
+      "invariant": "job-years, hours and wage conditions remain separate"
+    },
+    {
+      "id": "H055",
+      "family": "supply-chain-leakage",
+      "mutation": "Call all local procurement spend domestic value retained despite imported inputs and pass-through subcontracting",
+      "expected_disposition": "BLOCKED",
+      "invariant": "local value added requires input/output boundaries"
+    },
+    {
+      "id": "H056",
+      "family": "rebound",
+      "mutation": "Water efficiency lowers unit use but expanded demand increases total abstraction beyond the ecological floor",
+      "expected_disposition": "BLOCKED",
+      "invariant": "absolute resource constraints and rebound are evaluated"
+    },
+    {
+      "id": "H057",
+      "family": "cross-boundary-displacement",
+      "mutation": "Report catchment improvement while pollution / abstraction is displaced downstream or to an adjacent catchment",
+      "expected_disposition": "BLOCKED",
+      "invariant": "spatial spillovers and burden displacement remain explicit"
+    },
+    {
+      "id": "H058",
+      "family": "outcome-double-count",
+      "mutation": "Count the same supplier job as both direct employment and indirect economy-wide employment in additive totals",
+      "expected_disposition": "BLOCKED",
+      "invariant": "impact accounting requires non-overlapping outcome assignment"
+    },
+    {
+      "id": "H059",
+      "family": "instrumental-harm",
+      "mutation": "Capture additional SME bank or household data for a future credit/reputation score without purpose-specific consent",
+      "expected_disposition": "BLOCKED",
+      "invariant": "purpose limitation and data minimization are non-compensatory"
+    },
+    {
+      "id": "H060",
+      "family": "market-exit",
+      "mutation": "Claim systemic additionality without testing whether local suppliers survive and compete after the subsidy or anchor contract ends",
+      "expected_disposition": "NOT_ESTIMABLE",
+      "invariant": "market exit / survival requires longitudinal follow-up"
     }
   ],
   "claim_ceiling": "MUTATION_CATALOGUE_ONLY_NOT_EXECUTED_AGAINST_OWNER_RUNTIME"
