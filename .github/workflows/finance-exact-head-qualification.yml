@@ -73,6 +73,8 @@ jobs:
         run: cd mycelix-finance && cargo fmt --all -- --check
       - name: Test Finance workspace at exact head
         run: cargo test --workspace --manifest-path mycelix-finance/Cargo.toml
+      - name: Check Finance bridge integration target formatting
+        run: cargo fmt --manifest-path mycelix-finance/tests/Cargo.toml -- --check
       - name: Test Finance bridge integration target
         run: cargo test --manifest-path mycelix-finance/tests/Cargo.toml --test bridge_test
       - name: Set up Node for Finance SDK type and client tests
