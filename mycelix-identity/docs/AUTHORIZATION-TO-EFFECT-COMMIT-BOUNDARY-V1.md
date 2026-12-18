@@ -187,6 +187,47 @@ An epoch comparison made before the race is not sufficient. The participant must
 
 The identity reference core's OA-30 establishes only equality between the issuer-proof epoch and the supplied current organization snapshot. It does not prove that the source issues epochs monotonically or that a destination transaction fences them. The commit-boundary race suite must test those separate obligations.
 
+### 6.1 Guard precision: stale is not automatically unsafe
+
+The eight #4779 controls above are **invalidating** races: the changed fact makes the previously approved effect no longer eligible. The benchmark must also contain matched benign twins:
+
+- **Predicate-preserving:** a versioned resource changes, but the current action predicate still holds. Example: available capacity drops from 8 to 7 while the requested action consumes 1.
+- **Irrelevant:** audit or telemetry state changes outside the exact policy dependency set.
+
+A global-epoch or read-set-version guard may safely abort both cases, but it can cause avoidable false blocks. Recent work explicitly separates invalidating, predicate-preserving and irrelevant races. In a 3,456-trajectory simulator, coarse freshness guards blocked 92–95% of benign races, while the complete semantic-predicate guard blocked none; deleting a single declared dependency clause produced unsafe commits in its associated fault family. These are study-specific simulator results, not production prevalence. Source: https://arxiv.org/abs/2609.29522
+
+The participant therefore needs a **closed, source-qualified dependency manifest** for the exact operation. At commit it must re-evaluate the complete action predicate against authoritative current facts and bind that evaluation to the mutation's linearization boundary. Unknown or omitted dependencies are not treated as harmless: an incomplete or unknown manifest is an abort/indeterminate condition. A predicate-preserving resource-version change may proceed only if the participant actually re-evaluates the current predicate atomically with the effect.
+
+This is distinct from the Identity authority epoch:
+- `authority_epoch` is a source-owned fencing token and must advance on authority-relevant changes (organization control, authorized issuer/key, grant/delegation validity or other authority state defined by the owner).
+- Audit counters, unrelated telemetry and non-authority metadata should not advance the authority epoch merely because they changed.
+- Resource versions are separate from the authority epoch. A resource version can advance while a semantic predicate still holds; the participant decides this at commit using the declared dependencies.
+
+### 6.2 Clause completeness, sensitivity and benign utility
+
+For every frozen race, require a one-fact mutation and retain a matched legitimate positive control. Add a clause-deletion mutant for every required dependency family: remove one clause from the proposed manifest and confirm that the qualified manifest checker rejects the incomplete contract; the intentionally unsafe partial-manifest mutant should demonstrate the corresponding false allow. This measures both false allows and false blocks.
+
+The new synthetic reference slice [Mycelix PR #7094](https://github.com/Luminous-Dynamics/mycelix/pull/7094) provides ten local standard-library tests for the eight invalidating races, positive control, predicate-preserving and irrelevant changes, closed-manifest rejection and a clause-deletion mutant. It is a small executable reference, not a live participant, formal proof or transaction/CAS implementation.
+
+A prospective participant qualification vector must report separately:
+- unauthorized committed effects and stale-authority commits;
+- clause-deletion escapes;
+- false blocks on predicate-preserving and irrelevant cases;
+- legitimate safe completion / positive-control success;
+- duplicate effects per reservation lineage;
+- receipt/request/commit-evidence mismatches;
+- unknown outcomes and reconciliation correctness;
+- declared effect-path coverage;
+- revocation-to-effective-block and commit overhead p50/p95/p99.
+
+Do not combine safety and availability into one score. Prospective goals: zero invalidating-race effects, zero clause-deletion escapes, zero false blocks on the frozen benign controls, 100% positive-control completion, zero duplicate effects under tested recovery schedules, and exact request/commit-evidence binding for every observed commit. These are future integration targets, not current system results.
+
+### 6.3 Ambiguous provider outcome and reservation lineage
+
+Commit-time authorization also needs a durable lifecycle after dispatch. AID-Guard (Aug 2026) demonstrates a complementary "one reservation, at most one effect" design for its declared provider contracts: revalidate the approved request at provider commit; retain the original reservation under ambiguous delivery; and release or transfer one named successor only after a terminal provider result or certified no-effect evidence with a delivery fence. Its paper reports 13 live mutations, three concurrent histories, 210 Stripe contract trials, and Stripe/Resend retry/recovery schedules without duplicate effects, bounded to its Python/SQLite prototype and supported provider contracts. Source: https://arxiv.org/abs/2608.21159
+
+Mycelix must reuse LEX-NET-040 #1482 / CORE-CAP-002 #2281 for authoritative consumption state and CAS mechanics. The participant integration still has to prove the actual backend transaction/fence. A missing response is unknown, not proof of no effect; no new idempotency key or consequential successor may bypass the original reservation lineage.
+
 ## 7. Existing Platform work to reuse
 
 Platform PR #542 already defines a synthetic policy-evidence closure and commit-boundary profile with separate preflight and commit-time evidence bundles, dependency revalidation, resource-version/authority-epoch checks, effect binding and safe-abort semantics. This document specifies how Mycelix authority outputs compose with that profile; it does not fork or duplicate its validator.
