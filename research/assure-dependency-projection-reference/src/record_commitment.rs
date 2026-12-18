@@ -8,8 +8,8 @@
 use crate::content_address::{ContentId, Sha256Digest};
 use crate::witness_dag::CircuitContext;
 use crate::{
-    BindingProjection, Currentness, DependencyEdge, DependencyEffect, DependencyNode,
-    DisclosureMode, FaultDomainDimension, ProjectionDisposition, ProjectionReceipt,
+    BindingProjection, CoverageDisposition, Currentness, DependencyEdge, DependencyEffect,
+    DependencyNode, DisclosureMode, FaultDomainDimension, ProjectionDisposition, ProjectionReceipt,
     RelationDisposition, RelationKind, RelationPolicy, RoleBinding, SnapshotHeader,
     SourceEvidence, TimeInterval, TimeQuality,
 };
@@ -247,20 +247,143 @@ pub fn canonical_dependency_closure_bytes(
         {
             return Err(RecordCommitmentError::MissingClosureRecord);
         }
-        append_identifier(&mut out, &edge.edge_id)?;
-        append_identifier(&mut out, &edge.edge_version)?;
-        append_identifier(&mut out, &edge.dependent_node_id)?;
-        append_identifier(&mut out, &edge.dependency_node_id)?;
-        let relation = RelationKind::ALL
+        append_dependency_edge_record(&mut out, edge)?;
+    }
+
+    // Complete bindings must not contain blocked records. Correlation-only and
+    // independence-evidence edges are committed in distinct sets so neither
+    // can be laundered into dependency-path traversal.
+    if !binding.blocked_node_ids.is_empty() || !binding.blocked_edge_ids.is_empty() {
+        return Err(RecordCommitmentError::IncompleteProjection);
+    }
+    for (set_tag, edge_ids) in [
+        (0x02u8, &binding.correlation_edge_ids),
+        (0x03u8, &binding.independence_evidence_edge_ids),
+    ] {
+        let mut edge_ids = edge_ids.clone();
+        edge_ids.sort();
+        if edge_ids.windows(2).any(|pair| pair[0] == pair[1]) {
+            return Err(RecordCommitmentError::DuplicateClosureRecord);
+        }
+        out.push(set_tag);
+        append_count(&mut out, edge_ids.len())?;
+        for edge_id in edge_ids {
+            let edge = edge_map
+                .get(edge_id.as_str())
+                .ok_or(RecordCommitmentError::MissingClosureRecord)?;
+            if !node_map.contains_key(edge.dependent_node_id.as_str())
+                || !node_map.contains_key(edge.dependency_node_id.as_str())
+            {
+                return Err(RecordCommitmentError::MissingClosureRecord);
+            }
+            append_dependency_edge_record(&mut out, edge)?;
+        }
+    }
+
+    // A Complete disposition is only meaningful together with a complete,
+    // internally consistent inventory for every canonical fault dimension.
+    let mut inventory_map = std::collections::BTreeMap::new();
+    for inventory in &binding.inventories {
+        if inventory.binding_id != binding.binding_id || inventory.role_id != binding.role_id
+            || inventory_map.insert(inventory.dimension, inventory).is_some()
+        {
+            return Err(RecordCommitmentError::InvalidDimension);
+        }
+    }
+    if inventory_map.len() != FaultDomainDimension::ALL.len()
+        || FaultDomainDimension::ALL.iter().any(|dimension| !inventory_map.contains_key(dimension))
+    {
+        return Err(RecordCommitmentError::IncompleteProjection);
+    }
+
+    let mut expected_by_dimension: std::collections::BTreeMap<
+        FaultDomainDimension,
+        std::collections::BTreeMap<String, (std::collections::BTreeSet<DependencyEffect>, std::collections::BTreeSet<String>)>,
+    > = std::collections::BTreeMap::new();
+    for node_id in &node_id_set {
+        let node = node_map
+            .get(node_id)
+            .ok_or(RecordCommitmentError::MissingClosureRecord)?;
+        for identity in &node.identities {
+            let entry = expected_by_dimension
+                .entry(identity.dimension)
+                .or_default()
+                .entry(identity.identity_sha256.clone())
+                .or_default();
+            entry.0.insert(node.effect);
+            entry.1.insert(node.node_id.clone());
+        }
+    }
+
+    out.push(0x04); // Role-dimension inventory section.
+    append_count(&mut out, FaultDomainDimension::ALL.len())?;
+    for dimension in FaultDomainDimension::ALL {
+        let inventory = inventory_map
+            .get(&dimension)
+            .ok_or(RecordCommitmentError::IncompleteProjection)?;
+        let expected = expected_by_dimension.remove(&dimension).unwrap_or_default();
+        let expected_identities: Vec<_> = expected
+            .into_iter()
+            .map(|(identity_sha256, (effects, source_node_ids))| {
+                (identity_sha256, effects.into_iter().collect::<Vec<_>>(), source_node_ids.into_iter().collect::<Vec<_>>())
+            })
+            .collect();
+
+        let dimension_tag = FaultDomainDimension::ALL
             .iter()
-            .position(|candidate| *candidate == edge.relation)
-            .ok_or(RecordCommitmentError::InvalidRelation)?;
-        out.push(u8::try_from(relation + 1)
+            .position(|candidate| *candidate == dimension)
+            .ok_or(RecordCommitmentError::InvalidDimension)?;
+        out.push(u8::try_from(dimension_tag + 1)
             .map_err(|_| RecordCommitmentError::FieldTooLong)?);
-        out.push(currentness_tag(edge.currentness));
-        append_interval(&mut out, &edge.valid_time)?;
-        append_interval(&mut out, &edge.recorded_time)?;
-        append_evidence_list(&mut out, &edge.source_evidence)?;
+        append_identifier(&mut out, &inventory.binding_id)?;
+        append_identifier(&mut out, &inventory.role_id)?;
+
+        match &inventory.completeness {
+            CoverageDisposition::Complete => {
+                if expected_identities.is_empty() || inventory.identities.len() != expected_identities.len() {
+                    return Err(RecordCommitmentError::IncompleteProjection);
+                }
+                out.push(0x01);
+            }
+            CoverageDisposition::NotApplicable { rationale } => {
+                if !expected_identities.is_empty() || !inventory.identities.is_empty() {
+                    return Err(RecordCommitmentError::IncompleteProjection);
+                }
+                out.push(0x02);
+                append_string(&mut out, rationale)?;
+            }
+            CoverageDisposition::PartialKnownWithUnknownRemainder { .. }
+            | CoverageDisposition::Unknown { .. } => {
+                return Err(RecordCommitmentError::IncompleteProjection);
+            }
+        }
+
+        append_count(&mut out, inventory.identities.len())?;
+        for (actual, expected) in inventory.identities.iter().zip(expected_identities.iter()) {
+            let mut effects = actual.effect_classes.clone();
+            effects.sort();
+            effects.dedup();
+            let mut source_nodes = actual.source_node_ids.clone();
+            source_nodes.sort();
+            source_nodes.dedup();
+
+            if actual.identity_sha256 != expected.0
+                || effects != expected.1
+                || source_nodes != expected.2
+            {
+                return Err(RecordCommitmentError::IncompleteProjection);
+            }
+
+            append_digest(&mut out, &actual.identity_sha256)?;
+            append_count(&mut out, effects.len())?;
+            for effect in effects {
+                out.push(dependency_effect_tag(effect));
+            }
+            append_count(&mut out, source_nodes.len())?;
+            for source_node in source_nodes {
+                append_identifier(&mut out, &source_node)?;
+            }
+        }
     }
 
     Ok(out)
@@ -439,6 +562,26 @@ fn currentness_tag(value: Currentness) -> u8 {
         Currentness::Superseded => 0x04,
         Currentness::Unknown => 0x05,
     }
+}
+
+fn append_dependency_edge_record(
+    out: &mut Vec<u8>,
+    edge: &DependencyEdge,
+) -> Result<(), RecordCommitmentError> {
+    append_identifier(out, &edge.edge_id)?;
+    append_identifier(out, &edge.edge_version)?;
+    append_identifier(out, &edge.dependent_node_id)?;
+    append_identifier(out, &edge.dependency_node_id)?;
+    let relation = RelationKind::ALL
+        .iter()
+        .position(|candidate| *candidate == edge.relation)
+        .ok_or(RecordCommitmentError::InvalidRelation)?;
+    out.push(u8::try_from(relation + 1)
+        .map_err(|_| RecordCommitmentError::FieldTooLong)?);
+    out.push(currentness_tag(edge.currentness));
+    append_interval(out, &edge.valid_time)?;
+    append_interval(out, &edge.recorded_time)?;
+    append_evidence_list(out, &edge.source_evidence)
 }
 
 fn dependency_effect_tag(value: DependencyEffect) -> u8 {
