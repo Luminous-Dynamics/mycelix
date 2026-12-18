@@ -156,3 +156,91 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* ORSE-18 typed evidence dependency workbench */
+.orse-page { max-width: 1180px; margin: 0 auto; }
+.orse-header { margin-bottom: var(--space-xl); }
+.orse-header h1 { margin-top: var(--space-xs); color: var(--text-primary); }
+.orse-header .eyebrow { color: var(--primary); font-size: var(--text-xs); letter-spacing: .08em; font-weight: 700; }
+.orse-boundary {
+    display: flex; gap: var(--space-md); padding: var(--space-lg);
+    margin-bottom: var(--space-xl); border: 1px solid rgba(245,158,11,.35);
+    border-radius: var(--radius); background: rgba(245,158,11,.06);
+}
+.orse-boundary-mark {
+    display: grid; place-items: center; width: 28px; height: 28px;
+    flex: 0 0 28px; border: 1px solid var(--warning);
+    border-radius: 50%; color: var(--warning); font-weight: 700;
+}
+.orse-boundary strong { color: var(--text-primary); font-size: var(--text-sm); }
+.orse-boundary p { color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-relaxed); margin-top: var(--space-xs); }
+.orse-base-summary, .orse-selector-panel, .orse-result-panel, .orse-graph-panel, .orse-principles-panel, .orse-error-panel {
+    margin-bottom: var(--space-lg); padding: var(--space-xl);
+    border: 1px solid var(--border-visible); border-radius: var(--radius);
+    background: var(--bg-raised);
+}
+.orse-base-heading, .orse-panel-heading, .orse-result-heading {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: var(--space-md); margin-bottom: var(--space-md);
+}
+.orse-base-heading h2, .orse-panel-heading h2, .orse-result-heading h2, .orse-principles-panel h2 {
+    color: var(--text-primary); margin: 3px 0; font-size: var(--text-lg); font-weight: 650;
+}
+.orse-fixture-tag, .orse-profile-ref {
+    color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere;
+}
+.orse-base-grid {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-md);
+}
+.orse-base-grid > div, .orse-result-grid > div, .orse-metric-grid > div {
+    display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    padding: var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.orse-base-grid span, .orse-result-grid .orse-label, .orse-metric-grid span, .orse-expectation-grid span {
+    color: var(--text-muted); font-size: var(--text-xs);
+}
+.orse-base-grid strong, .orse-result-grid strong, .orse-metric-grid strong, .orse-expectation-grid strong {
+    color: var(--text-secondary); font-size: var(--text-xs); font-family: var(--font-mono); overflow-wrap: anywhere;
+}
+.orse-label { display: block; margin-bottom: var(--space-xs); color: var(--text-muted); font-size: var(--text-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.orse-policy-select { max-width: 760px; }
+.orse-selector-note { color: var(--text-muted); font-size: var(--text-xs); margin-top: var(--space-sm); }
+.orse-result-panel { border-color: rgba(13,148,136,.35); }
+.orse-decision { display: inline-flex; padding: 7px 12px; border: 1px solid var(--border-visible); border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 700; }
+.orse-decision-sufficient { color: var(--success); border-color: rgba(74,222,128,.4); background: rgba(74,222,128,.08); }
+.orse-decision-insufficient { color: var(--warning); border-color: rgba(245,158,11,.4); background: rgba(245,158,11,.08); }
+.orse-decision-indeterminate { color: var(--error); border-color: rgba(239,68,68,.4); background: rgba(239,68,68,.08); }
+.orse-fixture-match { color: var(--text-secondary); font-size: var(--text-xs); text-align: right; }
+.orse-metric-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--space-sm); margin: var(--space-lg) 0; }
+.orse-metric-grid strong { font-size: var(--text-xl); font-variant-numeric: tabular-nums; }
+.orse-result-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-sm); }
+.orse-result-grid small { color: var(--text-muted); font-size: var(--text-xs); }
+.orse-subpanel { margin-top: var(--space-lg); padding: var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.orse-subpanel h3 { color: var(--text-primary); font-size: var(--text-sm); margin: 3px 0 var(--space-sm); }
+.orse-list { display: grid; gap: var(--space-sm); padding-left: 18px; color: var(--text-secondary); font-size: var(--text-xs); }
+.orse-empty { color: var(--text-muted); font-size: var(--text-xs); }
+.orse-expectation { margin-top: var(--space-lg); padding: var(--space-md); border-left: 2px solid var(--primary); background: var(--bg-surface); }
+.orse-expectation-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-sm); }
+.orse-expectation p { color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-relaxed); margin-top: var(--space-sm); }
+.orse-graph-panel .orse-node-list, .orse-graph-panel .orse-edge-list { display: grid; gap: 7px; margin-top: var(--space-md); }
+.orse-node, .orse-edge {
+    display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm);
+    padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text-secondary); font-size: var(--text-xs);
+}
+.orse-node code, .orse-edge span { color: var(--text-primary); font-family: var(--font-mono); overflow-wrap: anywhere; }
+.orse-node span, .orse-edge small { color: var(--text-muted); }
+.orse-edge strong { color: var(--primary); font-size: var(--text-xs); }
+.orse-principles-panel ul { display: grid; gap: 10px; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.55; padding-left: 18px; }
+.orse-error { color: var(--error); font-size: var(--text-sm); }
+.orse-error-panel { border-color: rgba(239,68,68,.35); }
+.orse-error-panel h2 { color: var(--error); margin: 5px 0; }
+.orse-error-panel p { color: var(--text-secondary); font-size: var(--text-xs); }
+@media (max-width: 820px) { .orse-metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 560px) {
+    .orse-base-summary, .orse-selector-panel, .orse-result-panel, .orse-graph-panel, .orse-principles-panel { padding: var(--space-md); }
+    .orse-base-grid, .orse-result-grid, .orse-expectation-grid { grid-template-columns: 1fr; }
+    .orse-base-heading, .orse-panel-heading, .orse-result-heading { flex-direction: column; }
+    .orse-fixture-match { text-align: left; }
+}
