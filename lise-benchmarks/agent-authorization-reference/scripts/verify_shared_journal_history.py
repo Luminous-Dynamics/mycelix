@@ -44,7 +44,8 @@ def main() -> int:
     required_runtime_outcomes = {
         "RESERVATION_GRANTED",
         "OWNER_LOCK_WAITING_FOR_RETRY",
-        "PROVIDER_APPLIED_BEFORE_ACK",
+        "PROVIDER_REQUEST_SENT",
+        "PROVIDER_APPLIED_ACK_DROPPED",
         "RESERVATION_EXISTING_AND_PROVIDER_RECONCILED_APPLIED",
         "RECOVERED_ALREADY_RESERVED_AND_PROVIDER_RECONCILED_APPLIED",
     }
@@ -53,8 +54,8 @@ def main() -> int:
             "runtime trace is missing required reservation/provider/recovery events: "
             f"{sorted(required_runtime_outcomes - set(outcomes))!r}"
         )
-    if len(runtime_events) != 5 or len(outcomes) != len(set(outcomes)):
-        raise SystemExit("runtime trace must contain exactly five unique process events")
+    if len(runtime_events) != 6 or len(outcomes) != len(set(outcomes)):
+        raise SystemExit("runtime trace must contain exactly six unique process events")
     if [event["response_monotonic_ns"] for event in runtime_events] != sorted(
         event["response_monotonic_ns"] for event in runtime_events
     ):
@@ -72,14 +73,22 @@ def main() -> int:
     by_outcome = {event["outcome"]: event for event in runtime_events}
     granted_event = by_outcome["RESERVATION_GRANTED"]
     waiting_event = by_outcome["OWNER_LOCK_WAITING_FOR_RETRY"]
-    provider_event = by_outcome["PROVIDER_APPLIED_BEFORE_ACK"]
+    request_event = by_outcome["PROVIDER_REQUEST_SENT"]
+    provider_event = by_outcome["PROVIDER_APPLIED_ACK_DROPPED"]
     retry_event = by_outcome["RESERVATION_EXISTING_AND_PROVIDER_RECONCILED_APPLIED"]
     recovery_event = by_outcome["RECOVERED_ALREADY_RESERVED_AND_PROVIDER_RECONCILED_APPLIED"]
 
     if granted_event["process_id"] == waiting_event["process_id"]:
         raise SystemExit("the two contender events must come from distinct OS process IDs")
-    if provider_event["process_id"] != granted_event["process_id"]:
-        raise SystemExit("provider apply event is not from the reservation owner process")
+    if request_event["process_id"] != granted_event["process_id"]:
+        raise SystemExit("provider request was not sent by the reservation owner process")
+    if provider_event["process_id"] in {
+        granted_event["process_id"],
+        waiting_event["process_id"],
+    }:
+        raise SystemExit("fake provider must be a separate OS process from both contenders")
+    if provider_event["node_id"] != "provider-p":
+        raise SystemExit("provider effect event is not attributed to the provider process")
     if retry_event["process_id"] != waiting_event["process_id"]:
         raise SystemExit("recovery retry did not come from the waiting contender process")
     if retry_event["invocation_monotonic_ns"] != waiting_event["invocation_monotonic_ns"]:
@@ -87,11 +96,13 @@ def main() -> int:
     if not (
         waiting_event["invocation_monotonic_ns"]
         < granted_event["response_monotonic_ns"]
+        < request_event["response_monotonic_ns"]
+        <= provider_event["invocation_monotonic_ns"]
         < provider_event["response_monotonic_ns"]
         < retry_event["response_monotonic_ns"]
         < recovery_event["invocation_monotonic_ns"]
     ):
-        raise SystemExit("raw process event ordering does not match overlap, lost ack and recovery")
+        raise SystemExit("raw process event ordering does not match overlap, provider commit, dropped acknowledgement and recovery")
 
     calls = history.get("concurrent_reservations", [])
     if len(calls) != 2:
