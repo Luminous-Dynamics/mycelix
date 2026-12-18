@@ -136,3 +136,8 @@ cd tests && cargo test
 ## License
 
 Apache-2.0
+
+
+## Cross-hApp Payment Recovery
+
+The bridge uses the stable `(source_happ, reference)` key for payment status and retry protection. Ambiguous transfer errors are recorded as `Indeterminate` and remain non-retryable. See [docs/CROSS_HAPP_PAYMENT_RECOVERY.md](docs/CROSS_HAPP_PAYMENT_RECOVERY.md) for state transitions, read-only lookup semantics, and the remaining reconciliation gap.
