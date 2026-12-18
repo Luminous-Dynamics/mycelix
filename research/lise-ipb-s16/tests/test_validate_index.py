@@ -49,7 +49,8 @@ class CaseIndexTests(unittest.TestCase):
 
     def test_abstain_requires_unknown_outcome(self):
         rows = [dict(row) for row in self.rows]
-        rows[-1]["operational_outcome"] = "FLOOR_MET"
+        abstaining = next(row for row in rows if row["disposition"] == "ABSTAIN")
+        abstaining["operational_outcome"] = "FLOOR_MET"
         self.assertEqual(self.run_rows(rows)["status"], "FAIL")
 
     def test_missing_header_fails(self):
