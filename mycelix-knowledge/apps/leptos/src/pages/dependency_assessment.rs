@@ -271,8 +271,8 @@ pub fn DependencyAssessmentPage() -> impl IntoView {
                     }).collect::<Vec<_>>();
                     let shared_rows = assessment.shared_dependencies.iter().map(|dependency| {
                         format!(
-                            "{} via {} · origins [{}]",
-                            dependency.failure_mode as u8,
+                            "{:?} via {} · origins [{}]",
+                            dependency.failure_mode,
                             dependency.dependency_node_id,
                             dependency.canonical_origin_ids.join(", "),
                         )
