@@ -125,7 +125,119 @@ Freeze information, authority, budget, horizon, objective, holdout, exclusions a
 
 Measure fully loaded cost per successfully delivered unit, unmet service, restoration time, tail losses, local value retained, supplier/workforce inclusion, switching/exit cost, integration cost and human review. Distinguish actual resource savings from transfers.
 
-## 5. First useful integrated benchmark
+## 5. Additional domain benchmark families
+
+These are owner-native programmes. CCA should point to their datasets, incumbent baselines and results rather than create competing evaluators.
+
+### Energy
+
+**Owners:** Sol-Atlas ENERGY-GEN-PORTFOLIO #293, ENERGY-NETWORK-QUAL #332; Symtropy POWER-FABRIC-BENCH #5241, POWER-SYSTEM-RESILIENCE #3418.
+
+Compare generation/conversion/storage/network/useful-service portfolios against:
+- PGLib-OPF for network-constrained AC/DC formulations, keeping AC and DC cases separate;
+- SimBench for voltage-level and chronological load/generation profiles;
+- PyPSA for matched energy-system optimisation formulations;
+- REopt/REopt.jl for matched campus/building/microgrid sizing and dispatch;
+- ETAP and other commercial platforms only where identical inputs, model boundaries and solver settings can be established.
+
+Measure model import fidelity, constraint feasibility, objective gap, solver bounds, time-to-solution, chronology, energy conservation, service floor, outage recovery, lifecycle cost, emissions, critical-hour firm capacity and uncertainty. Never compare a microgrid fixture to an AC optimal-power-flow benchmark as though they were the same task.
+
+### Food, agriculture and soil
+
+**Owners:** Sol-Atlas AGRO-CLIMATE #107; Mycelix TERRA-FUNCTION #5525 and REGEN #940; Symtropy CEA-FULL-BOUNDARY #3957.
+
+Compare against appropriate, source-pinned specialist models and reference datasets such as FAO GAEZ v5, ERA5-Land, CHIRPS, SoilGrids and FAO AquaCrop only when their spatial scale, units, licence and scientific scope fit the task.
+
+Measure accepted nutritional service over time, not just crop mass or yield per area. Retain separate energy, water, nutrients, land/volume, labour, post-harvest loss, food safety, affordability, seasonality, climate risk, ecological effect and distributional access. Use held-out sites and seasons. Regional soil/climate priors do not establish plot-level conditions.
+
+### Workforce, training and paid work
+
+**Owners:** Sol-Atlas SA-WORKFORCE-DIAG #267/#271 and SA-TRAINING-PIPELINE #1026; Mycelix EMB-SKILL-001 #3031; Mycelix CIV-RES #2006.
+
+Use a time-expanded flow model with separate states for:
+- task demand and funded payer;
+- admissions and foundational readiness;
+- training seat / provider capacity;
+- practical hours, workshop bays and mentors;
+- work-based placement;
+- assessment and trade-test capacity;
+- qualification / licence decision by competent body;
+- paid work actually started;
+- retention, earnings and verified service output.
+
+A vacancy does not prove a skills shortage. A course registration does not prove a worker. A credential does not prove current capacity. A placement does not prove paid work. A paid job does not prove a repaired service. Test adversarial cases where the true blocker is missing funding, parts, tools, access, authority, logistics, wage conditions or rework—not training.
+
+### Logistics, housing and capital
+
+**Owners:** Mycelix LOG-COMMONS #4900 and MYC-CAP-002 #912; Sol-Atlas SOL-ATLAS-009 #106, CityMaker #596; Mycelix production network #4814.
+
+Compare with existing WMS/TMS/ERP, carrier and procurement workflows, plus appropriate open logistics and routing baselines. Measure actual on-time accepted delivery, inventory accuracy, double-reservation, lead time, resilience under network partition, supplier concentration, local ownership participation, lifecycle cost and exit/switching cost.
+
+For infrastructure capital, distinguish financing return, asset ownership, operating concession, community stewardship, service affordability and maintenance reserve. Never count an ownership transfer or funding commitment as a delivered service outcome.
+
+## 6. Recommended South African integration candidate: maintenance-to-paid-work closure
+
+This may provide a stronger practical development demonstration than a large city visualization.
+
+### Question
+
+When an essential water, electricity, sanitation or public-facility service is degraded, can the composed stack identify the *actual* bottleneck and connect the work to a qualified, funded local maintenance pathway—then verify the service restoration and paid-work outcome?
+
+### Existing owners to compose
+
+1. CityMaker declares the service/asset need, geographic/functional scope and required outcome.
+2. Symtropy provides the relevant physical failure, resource and restoration feasibility evidence.
+3. Mycelix LISE or the applicable service owner defines the service obligation and admissible measurement.
+4. Sol-Atlas SA-WORKFORCE-DIAG #267 tests whether the actual blocker is labour/skill or instead funding, parts, tools, transport, authority, workflow or evidence.
+5. Sol-Atlas SA-TRAINING-PIPELINE #1026 models future qualified capacity and time-to-availability; it cannot convert course enrolment to an available artisan.
+6. Mycelix EMB-SKILL-001 #3031 supplies owner-native skill evidence, while Mycelix production network #4814 and LOG-COMMONS #4900 provide supplier/stock/logistics facts.
+7. Mycelix CIV-RES #2006 governs civic requests, commitments, privacy, appeals and legitimate institutional authority.
+8. The responsible operator authorizes and performs work under its existing process.
+9. Independent inspection/commissioning and the service owner establish the accepted repair and measured outcome.
+10. CIV-IMPACT #5046 evaluates whether the composition added value compared with the incumbent/manual workflow.
+
+### Matched experimental arms
+
+- A0: incumbent/manual workflow, documented and frozen by a participating service owner where possible.
+- A1: simple vacancy/backlog → training recommendation heuristic.
+- A2: rules-based bottleneck diagnosis, with explicit Unknown outcomes.
+- A3: existing domain tools used independently and reconciled manually.
+- A4: owner-native composed workflow using the same source, evidence, authority, budget and decision horizon.
+
+For early synthetic work, use a frozen, transparent oracle over a bounded case corpus. Do not claim the oracle represents real-world frequencies.
+
+### Adversarial challenge families
+
+- apparent artisan shortage but no funded work/payer;
+- worker has a credential but not the required task scope or current authorization;
+- qualified worker available but missing parts or tooling;
+- parts in inventory but stale stock / double reservation / inaccessible location;
+- work is technically feasible but no lawful authority or permit;
+- training completes after the service restoration deadline;
+- a placement is recorded but no wages or paid employment;
+- work order is closed while service remains below its floor;
+- repair is accepted but fails during the stability window;
+- aggregate number of jobs increases while the most underserved cohort receives no benefit;
+- contractor or supplier conflicts of interest;
+- missing data hides whether the bottleneck is people, funding or materials.
+
+### Outcomes to report separately
+
+- time from service issue to valid diagnosis;
+- time to funded and authorized work;
+- qualified labour-hours and mentor/training capacity consumed;
+- parts/tool availability and delivery time;
+- work acceptance and independent inspection;
+- time to first service restoration and stable restoration;
+- service-floor exposure by cohort;
+- paid-work starts, earnings and retention where lawfully evidenced;
+- local provider/SMME share and repeat business;
+- total cost, maintenance reserve, rework and failure recurrence;
+- human review time, false diagnoses and Unknown/abstain rate.
+
+This is a candidate integration pathway. No municipality, utility, contractor, training provider or SMME is assumed to be participating. Public or synthetic evidence cannot establish a real placement, paid job or service restoration.
+
+## 7. First useful integrated benchmark
 
 Do not start a new general-purpose community or civilization simulator. Use the CityMaker #647 scenario-aligned reference case as the first pattern.
 
