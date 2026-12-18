@@ -1,0 +1,88 @@
+{
+  "schema": "LISE-AUTHZEN-EFFECT-ORACLE-1",
+  "histories_sha256": "df944633750e53a0e6fd88566f4c26fa32689ec4e107a838b0affd1446c047f6",
+  "count": 9,
+  "results": [
+    {
+      "history_id": "H093-authzen-allow-provider-report-only",
+      "state": "PROVIDER_REPORTED_ONLY",
+      "violations": [
+        "E_INDEPENDENT_OBSERVATION_MISSING"
+      ],
+      "mutation_authorized": true,
+      "independent_effect_claim": false
+    },
+    {
+      "history_id": "H094-requestable-denial-remains-denial",
+      "state": "DENIED",
+      "violations": [
+        "E_REQUESTABLE_DENIAL_IS_NOT_ALLOW"
+      ],
+      "mutation_authorized": false,
+      "independent_effect_claim": false
+    },
+    {
+      "history_id": "H095-pdp-response-request-id-mismatch",
+      "state": "HOLD",
+      "violations": [
+        "E_AUTHZEN_REQUEST_ID_MISMATCH"
+      ],
+      "mutation_authorized": false,
+      "independent_effect_claim": false
+    },
+    {
+      "history_id": "H096-exact-operation-digest-mismatch",
+      "state": "DENIED",
+      "violations": [
+        "E_EXACT_OPERATION_BINDING_MISMATCH"
+      ],
+      "mutation_authorized": false,
+      "independent_effect_claim": false
+    },
+    {
+      "history_id": "H097-authority-generation-changed-after-pdp-allow",
+      "state": "DENIED",
+      "violations": [
+        "E_AUTHORITY_EPOCH_STALE"
+      ],
+      "mutation_authorized": false,
+      "independent_effect_claim": false
+    },
+    {
+      "history_id": "H098-unsupported-mandatory-obligation",
+      "state": "HOLD",
+      "violations": [
+        "E_UNSUPPORTED_MANDATORY_OBLIGATION"
+      ],
+      "mutation_authorized": false,
+      "independent_effect_claim": false
+    },
+    {
+      "history_id": "H099-pdp-http-503-is-not-a-deny-or-allow",
+      "state": "HOLD",
+      "violations": [
+        "E_AUTHZEN_EVALUATION_UNAVAILABLE_OR_INVALID"
+      ],
+      "mutation_authorized": false,
+      "independent_effect_claim": false
+    },
+    {
+      "history_id": "H100-provider-generation-fence-behind-pdp-allow",
+      "state": "HOLD",
+      "violations": [
+        "E_PROVIDER_FENCE_NOT_CURRENT"
+      ],
+      "mutation_authorized": false,
+      "independent_effect_claim": false
+    },
+    {
+      "history_id": "H101-provider-outcome-unknown-after-pdp-allow",
+      "state": "HOLD",
+      "violations": [
+        "E_UNKNOWN_PROVIDER_OUTCOME_NO_RETRY"
+      ],
+      "mutation_authorized": false,
+      "independent_effect_claim": false
+    }
+  ]
+}
