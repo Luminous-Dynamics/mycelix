@@ -432,7 +432,8 @@
           "expected": {
             "enum": [
               "reject",
-              "reject_or_explicit_conflict"
+              "reject_or_explicit_conflict",
+              "reject_or_remain_unknown"
             ]
           }
         }
