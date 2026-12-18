@@ -62,7 +62,7 @@ jobs:
           set -e
           cat "$log"
           test "$status" -ne 0
-          grep -Eq "invariant[[:space:]]+ProviderGenerationNeverRegresses[[:space:]]+is violated" "$log"
+          grep -Eiq "invariant[[:space:]]+ProviderGenerationNeverRegresses[[:space:]]+is violated" "$log"
 
       - name: Require stale capability effect after provider register rollback
         shell: bash
@@ -78,7 +78,7 @@ jobs:
           set -e
           cat "$log"
           test "$status" -ne 0
-          grep -Eq "invariant[[:space:]]+EffectsUseProviderHighWaterGeneration[[:space:]]+is violated" "$log"
+          grep -Eiq "invariant[[:space:]]+EffectsUseProviderHighWaterGeneration[[:space:]]+is violated" "$log"
 
       - name: Require duplicate-effect counterexample after idempotency rollback
         shell: bash
@@ -94,7 +94,7 @@ jobs:
           set -e
           cat "$log"
           test "$status" -ne 0
-          grep -Eq "invariant[[:space:]]+AtMostOneProviderEffectPerOperation[[:space:]]+is violated" "$log"
+          grep -Eiq "invariant[[:space:]]+AtMostOneProviderEffectPerOperation[[:space:]]+is violated" "$log"
 
       - name: Require direct-route bypass counterexample
         shell: bash
@@ -110,4 +110,4 @@ jobs:
           set -e
           cat "$log"
           test "$status" -ne 0
-          grep -Eq "invariant[[:space:]]+EffectsUseProviderHighWaterGeneration[[:space:]]+is violated" "$log"
+          grep -Eiq "invariant[[:space:]]+EffectsUseProviderHighWaterGeneration[[:space:]]+is violated" "$log"
