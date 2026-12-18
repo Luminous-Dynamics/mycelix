@@ -34,6 +34,8 @@ webauthn-full = ["ciborium", "p256", "ecdsa"]
 stub-webauthn = []
 
 [dependencies]
+# Lightweight host-independent ORSE-18 evaluator shared with Leptos clients.
+mycelix-orse18-core = { path = "crates/orse18-dependency-core" }
 # Serialization
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
