@@ -52,7 +52,9 @@ Expected evidence:
 - one durable owner reservation and one fake-provider effect;
 - no replacement operation ID or new idempotency key after uncertainty.
 
-The workflow preserves the event trace as an Actions artifact named `lise-shared-journal-process-race`. Its timestamps are meaningful only within the shared Linux host/kernel that produced them. It is not a #6971 linearizability result until a reviewed adapter maps the emitted event schema to #6971's invocation/response history format and runs that exact captured history through the independent checker.
+The test embeds an exact `lise-effect-history-v1` checker input in the emitted `LISE-PROCESS-RACE-HISTORY-1` artifact. The GitHub workflow fetches the #6971 checker source from immutable commit `4b5709a132043461df0ab6f1fa150b0411e59cff`, verifies SHA-256 `1587ba5aad55ffaaa684547ad7b62b8445ad39fee26edda0a1627a5b6a10f86b`, and executes `check_history` on the captured concurrent reservation and effect history. The helper also checks that the two invocation/response intervals overlap and that exactly one call is `granted` while the exact retry is `existing`.
+
+The checker result qualifies this captured same-host process history against #6971's bounded abstract reservation/effect contract. Its timestamps are meaningful only within the shared Linux host/kernel that produced them. This is not proof of a general implementation linearizability property, two-host behavior, consensus, or real-provider semantics; those require the separately specified two-host protocol and exact artifact evidence.
 
 
 ## Next qualification: two independent hosts
