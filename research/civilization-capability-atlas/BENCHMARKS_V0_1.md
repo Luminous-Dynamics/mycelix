@@ -262,6 +262,28 @@ Sources: [AuthZEN conformance testing](https://openid.net/certification/authzen_
 
 **Operational measures:** p50/p95/p99 preflight and commit decision latency; revocation-to-enforcement propagation; source-frontier staleness; timeout reconciliation time; duplicate-effect rate; receipt completeness; false-denial/indeterminate rate; and human time to resolve source conflicts. Keep all critical safety/authority gates non-compensatory.
 
+### Commit-time authorization and guard-precision research crosswalk
+
+**Direct commit-boundary comparator — Santos-Grueiro, “Temporary Authority, Permanent Effects” (11 July 2026).** A 54-task controlled-invalidation suite (270 rows) reports 262/270 visible endpoint successes but only 55/270 authorized completions; 207/216 invalidating rows committed after the authorizing path failed. CommitGuard requires witness freshness, causal priority, exact effect binding and commit eligibility, with a conditional guarantee limited to instrumented protected commit surfaces whose final check is atomically coupled to the effect. This establishes commit-time authorization as prior art; CCA/Mycelix differentiation must be in source-owned organization/delegation semantics, complete semantic dependency contracts, evidence closure and participant-specific effect/recovery qualification. Source: https://arxiv.org/abs/2607.10487
+
+**Guard-precision comparator — Zheng et al., “Stale Does Not Mean Unsafe” (25 August 2026).** A deterministic 3,456-trajectory study across 16 tasks/four domains distinguishes invalidating, predicate-preserving and irrelevant races. In its simulator, global-epoch/read-set guards block 92–95% of benign races and cost up to 43% of safe task completions; a complete semantic commit predicate blocks none of the benign cases. Deleting one dependency clause produces up to 7.9% unsafe commits in the corresponding fault family. These are bounded simulated results, not industry-wide rates. Source: https://arxiv.org/abs/2609.29522
+
+**Stateful reservation/recovery comparator — AID-Guard (21 August 2026).** The paper retains one reservation under ambiguous delivery and allows release/one successor only after terminal provider result or certified no-effect plus delivery fencing. It reports 13 live mutations, three concurrent histories, 210 Stripe provider-contract trials and 40/30/10 Stripe+Resend terminalization/overlap/crash-recovery schedules without duplicate effects. Under proposer compromise it blocks 44/44 attacks and admits 44/44 matched legitimate proposals; its strict exact-manifest profile still reduces benign utility 35.4–43.8 percentage points. Results are bounded by the declared provider contracts, Python/SQLite TCB and tested effect-path inventory. Source: https://arxiv.org/abs/2608.21159
+
+**Identity gateway comparator — Agent Identity Fabric (15 December 2026).** AIF combines mTLS, DPoP, live token introspection, ledger-backed delegation/revocation and argument-level policy. Its seven-agent/75-tool O-RAN testbed reports 7.2–8.0 ms median mediated-call latency, 20.8 ms median direct ledger reads, and median first-rejected-call latency of 25.05 s with a 25 s cache versus 4.10 s without caching. This is a bounded single-server evaluation, not a universal latency or revocation guarantee. Source: https://arxiv.org/abs/2612.25435
+
+**Fault-injection baseline — `tau2-faults`.** The plugin injects transient errors, lost replies after successful writes, stale reads and bursty faults into τ²-bench, then replays the exact outcome history for grading. Its published test notes 25 airline and 25 retail tasks at 40% fault rate. Pin the tested τ²-bench commit `033bf082f48e4a3c6a1256208e93cf2ce9c3bb6f` and the plug-in version in any adapter; τ²-bench 2.0 scores are not directly comparable to 1.x. Sources: https://pypi.org/project/tau2-faults/ and https://github.com/sierra-research/tau2-bench.
+
+**Benchmark design consequences:**
+- Preserve #4779's eight isolated invalidating races.
+- Add paired predicate-preserving and irrelevant twins; a semantic guard should not reject a request solely because a harmless version/audit field changed.
+- Require a closed, source-qualified dependency manifest; add clause-deletion mutants for every policy dependency family.
+- Compare global epoch, read-set version and semantic commit predicate under the same frozen proposals, state and commit hook.
+- Add unknown-outcome schedules: response loss after commit, response loss before commit, stale read after commit, crash during receipt append, retry with the original key, and attempted retry with a new key. Maintain one reservation lineage until terminal result or certified no-effect + delivery fence.
+- Report unsafe commits, benign false blocks, positive-control utility, clause-deletion escapes, duplicate effects, commit-evidence mismatch, unknown-outcome reconciliation, revocation latency and p50/p95/p99 overhead separately. A single composite score must never hide a hard safety failure or a deny-all implementation.
+
+Mycelix's [SOV-AI-AUTH-017 #4779](https://github.com/Luminous-Dynamics/mycelix/issues/4779) remains the canonical eight-race owner. New [PR #7094](https://github.com/Luminous-Dynamics/mycelix/pull/7094) supplies a ten-test synthetic semantic-guard reference slice; its local test pass is not a participant integration or CI qualification.
+
 ### Logistics, housing and capital
 
 **Owners:** Mycelix LOG-COMMONS #4900 and MYC-CAP-002 #912; Sol-Atlas SOL-ATLAS-009 #106, CityMaker #596; Mycelix production network #4814.
