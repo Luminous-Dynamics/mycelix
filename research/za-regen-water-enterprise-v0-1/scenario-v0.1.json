@@ -157,20 +157,21 @@
     },
     "physical_balance": {
       "control_volume_id": "SYNTH-DISTRICT-METERED-AREA-001",
+      "method_id": "IWA_STYLE_DISTRIBUTION_WATER_BALANCE_SYNTHETIC_V0_1",
       "interval": "2026-04-01T00:00:00Z/2026-05-01T00:00:00Z",
-      "initial_storage_m3": 1000,
-      "precipitation_m3": 0,
-      "surface_inflow_m3": 0,
-      "groundwater_inflow_m3": 0,
-      "reclaimed_water_inflow_m3": 0,
-      "system_input_m3": 50000,
-      "authorized_consumption_m3": 20000,
+      "system_input_volume_m3": 50000,
+      "billed_authorized_consumption_m3": 20000,
       "unbilled_authorized_consumption_m3": 1000,
-      "observed_final_storage_m3": 900,
-      "declared_losses_m3": 27000,
-      "closure_residual_m3": 1200,
+      "apparent_losses_m3": 3000,
+      "real_losses_m3": 24000,
+      "water_balance_residual_m3": 2000,
       "closure_tolerance_m3": 100,
-      "closure_status": "not_closed"
+      "derived_non_revenue_water_m3": 30000,
+      "derived_non_revenue_water_percent": 60,
+      "meter_coverage_status": "synthetic_known_answer",
+      "meter_calibration_status": "not_applicable_synthetic",
+      "closure_status": "not_closed",
+      "claim_ceiling": "synthetic_water_balance_arithmetic_not_field_measurement_not_leakage_finding"
     }
   },
   "enterprise": {
