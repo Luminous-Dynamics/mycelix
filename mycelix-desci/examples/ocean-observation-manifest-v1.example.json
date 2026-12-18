@@ -1,0 +1,161 @@
+{
+  "profile": {
+    "id": "urn:luminous-dynamics:ocf:ocean-observation-manifest",
+    "version": "1.0.0"
+  },
+  "manifest_id": "urn:uuid:7f68c5b2-3d9c-4f6b-9a36-1a0b6b3ec011",
+  "created_at": "2026-12-18T06:00:00Z",
+  "observation": {
+    "id": "urn:uuid:9a5f8a80-5f0e-4e74-9e11-2237d1ef0001",
+    "phenomenon_time": "2026-12-17T12:00:00Z",
+    "result_time": "2026-12-18T05:45:00Z",
+    "observed_property": {
+      "uri": "https://vocab.nerc.ac.uk/standard_name/sea_water_temperature/",
+      "label": "sea water temperature",
+      "cf_standard_name": "sea_water_temperature",
+      "unit": {
+        "symbol": "degree_Celsius",
+        "system": "UDUNITS",
+        "uri": null
+      }
+    },
+    "procedure": {
+      "uri": "urn:ocf:procedure:synthetic-ctd-temperature-v1",
+      "kind": "in_situ_sensor",
+      "description": "Synthetic CTD temperature observation for schema conformance only.",
+      "method_document_uri": null
+    },
+    "feature_of_interest": {
+      "uri": "urn:ocf:feature:synthetic-agulhas-water-parcel-001",
+      "kind": "water_parcel",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          25,
+          -34
+        ],
+        "crs": "OGC:CRS84"
+      }
+    },
+    "result": {
+      "value": 19.7,
+      "unit": "degree_Celsius",
+      "source_variable": "TEMP_ADJUSTED",
+      "source_parameter": "TEMP"
+    },
+    "vertical_coordinate": {
+      "coordinate_type": "pressure",
+      "value": 50,
+      "unit": "dbar",
+      "vertical_datum_uri": null,
+      "conversion_method_uri": null
+    }
+  },
+  "platform": {
+    "id": "urn:ocf:platform:synthetic-glider-001",
+    "kind": "glider",
+    "owner_organization": "urn:ocf:organization:synthetic-research-lab",
+    "operator_organization": "urn:ocf:organization:synthetic-research-lab",
+    "registry_uri": null
+  },
+  "sensor": {
+    "id": "urn:ocf:sensor:synthetic-ctd-001",
+    "manufacturer": null,
+    "model": null,
+    "serial_number": null,
+    "property_measured": "sea_water_temperature",
+    "calibration": {
+      "status": "unknown",
+      "valid_from": null,
+      "valid_until": null,
+      "certificate_artifact_uri": null
+    }
+  },
+  "measurement_support": {
+    "horizontal": {
+      "kind": "point",
+      "characteristic_scale_m": null,
+      "geometry_uri": null
+    },
+    "temporal": {
+      "kind": "instant",
+      "duration_seconds": 0
+    },
+    "vertical": {
+      "kind": "point",
+      "thickness_m": null
+    }
+  },
+  "quality": {
+    "source_flag": {
+      "scheme": "iode_qc",
+      "value": "1",
+      "meaning": "good_data"
+    },
+    "diagnostics": [
+      {
+        "policy_id": "urn:ocf:qc-policy:synthetic-demo",
+        "policy_version": "0.1.0",
+        "test_id": "gross_range",
+        "outcome": "pass",
+        "evaluated_at": "2026-12-18T05:50:00Z",
+        "reason": "Synthetic schema fixture; not a field QC result."
+      }
+    ]
+  },
+  "uncertainty": {
+    "measurement": {
+      "status": "not_reported",
+      "standard_uncertainty": null,
+      "unit": null,
+      "method_uri": null,
+      "notes": "No instrument uncertainty is asserted by this synthetic fixture."
+    },
+    "representativeness": {
+      "status": "not_reported",
+      "standard_uncertainty": null,
+      "unit": null,
+      "method_uri": null,
+      "notes": "No representativeness uncertainty is asserted by this synthetic fixture."
+    }
+  },
+  "provenance": {
+    "source_dataset": {
+      "uri": "urn:ocf:dataset:synthetic-agulhas-schema-fixture",
+      "title": "Synthetic Agulhas observation manifest fixture",
+      "persistent_identifier": null,
+      "network": "synthetic"
+    },
+    "source_file": {
+      "uri": "https://raw.githubusercontent.com/Luminous-Dynamics/mycelix/research/ocf-ocean-evidence-profile-v1/mycelix-desci/examples/ocean-observation-source-fixture.json",
+      "media_type": "application/json",
+      "digest": {
+        "algorithm": "sha-256",
+        "value": "9e05ee2574965b9f40506f178a361b8605613d012b72e36c01ba1075a5e68f84"
+      }
+    },
+    "source_record_id": "synthetic-record-001",
+    "ingested_at": "2026-12-18T05:45:00Z",
+    "processing": {
+      "software_name": "ocf-manifest-fixture",
+      "software_version": "0.1.0",
+      "source_commit": null,
+      "steps": [
+        {
+          "name": "synthetic_fixture_generation",
+          "version": "1.0.0",
+          "configuration_digest": null
+        }
+      ]
+    }
+  },
+  "access": {
+    "classification": "public",
+    "license": "CC0-1.0",
+    "access_policy_uri": null,
+    "embargo_until": null
+  },
+  "extensions": {
+    "org.example:fixture": "synthetic-not-field-data"
+  }
+}

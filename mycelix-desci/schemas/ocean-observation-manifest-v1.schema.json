@@ -1,0 +1,1180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Luminous-Dynamics/mycelix/main/mycelix-desci/schemas/ocean-observation-manifest-v1.schema.json",
+  "title": "OCF Ocean Observation Manifest v1",
+  "description": "A provenance-preserving sidecar manifest for one atomic ocean observation. The manifest is attached as a content-addressed Mycelix-DeSci EvidenceArtifact; it does not alter the canonical Mycelix event codec.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile",
+    "manifest_id",
+    "created_at",
+    "observation",
+    "platform",
+    "sensor",
+    "measurement_support",
+    "quality",
+    "uncertainty",
+    "provenance",
+    "access"
+  ],
+  "properties": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "const": "urn:luminous-dynamics:ocf:ocean-observation-manifest"
+        },
+        "version": {
+          "const": "1.0.0"
+        }
+      }
+    },
+    "manifest_id": {
+      "type": "string",
+      "format": "uri",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "phenomenon_time",
+        "result_time",
+        "observed_property",
+        "procedure",
+        "feature_of_interest",
+        "result"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "phenomenon_time": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "start",
+                "end"
+              ],
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          ]
+        },
+        "result_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "observed_property": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "uri",
+            "label",
+            "unit"
+          ],
+          "properties": {
+            "uri": {
+              "type": "string",
+              "format": "uri"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cf_standard_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unit": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "symbol",
+                "system"
+              ],
+              "properties": {
+                "symbol": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "system": {
+                  "type": "string",
+                  "enum": [
+                    "UCUM",
+                    "UDUNITS",
+                    "CF",
+                    "source_defined"
+                  ]
+                },
+                "uri": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uri"
+                }
+              }
+            }
+          }
+        },
+        "procedure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "uri",
+            "kind",
+            "description"
+          ],
+          "properties": {
+            "uri": {
+              "type": "string",
+              "format": "uri"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "in_situ_sensor",
+                "remote_sensor",
+                "laboratory_analysis",
+                "human_observation",
+                "derived_product",
+                "model_output"
+              ]
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "method_document_uri": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uri"
+            }
+          }
+        },
+        "feature_of_interest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "uri",
+            "kind",
+            "geometry"
+          ],
+          "properties": {
+            "uri": {
+              "type": "string",
+              "format": "uri"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "water_parcel",
+                "profile",
+                "trajectory_segment",
+                "station",
+                "grid_cell",
+                "other"
+              ]
+            },
+            "geometry": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "coordinates",
+                "crs"
+              ],
+              "properties": {
+                "type": {
+                  "const": "Point"
+                },
+                "coordinates": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "crs": {
+                  "const": "OGC:CRS84"
+                }
+              }
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_variable": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_parameter": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "vertical_coordinate": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "coordinate_type",
+                "value",
+                "unit"
+              ],
+              "properties": {
+                "coordinate_type": {
+                  "type": "string",
+                  "enum": [
+                    "pressure",
+                    "depth",
+                    "height"
+                  ]
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "vertical_datum_uri": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uri"
+                },
+                "conversion_method_uri": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uri"
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "coordinate_type": {
+                        "const": "pressure"
+                      }
+                    },
+                    "required": [
+                      "coordinate_type"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "unit": {
+                        "const": "dbar"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "coordinate_type": {
+                        "enum": [
+                          "depth",
+                          "height"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "coordinate_type"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "vertical_datum_uri"
+                    ],
+                    "properties": {
+                      "unit": {
+                        "const": "m"
+                      },
+                      "vertical_datum_uri": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "owner_organization",
+        "operator_organization"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "argo_float",
+            "glider",
+            "usv",
+            "auv",
+            "buoy",
+            "ship",
+            "coastal_station",
+            "satellite",
+            "other"
+          ]
+        },
+        "owner_organization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operator_organization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registry_uri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        }
+      }
+    },
+    "sensor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "property_measured",
+        "calibration"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "manufacturer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "serial_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "property_measured": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calibration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "current",
+                "expired",
+                "unknown",
+                "not_applicable"
+              ]
+            },
+            "valid_from": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "valid_until": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "certificate_artifact_uri": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uri"
+            }
+          }
+        }
+      }
+    },
+    "measurement_support": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "horizontal",
+        "temporal",
+        "vertical"
+      ],
+      "properties": {
+        "horizontal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "point",
+                "footprint",
+                "transect",
+                "cell_average"
+              ]
+            },
+            "characteristic_scale_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "geometry_uri": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uri"
+            }
+          }
+        },
+        "temporal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "instant",
+                "interval",
+                "integration_window"
+              ]
+            },
+            "duration_seconds": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        },
+        "vertical": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "point",
+                "bin",
+                "layer_average",
+                "surface",
+                "not_applicable"
+              ]
+            },
+            "thickness_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_flag",
+        "diagnostics"
+      ],
+      "properties": {
+        "source_flag": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "scheme",
+                "value",
+                "meaning"
+              ],
+              "properties": {
+                "scheme": {
+                  "type": "string",
+                  "enum": [
+                    "argo_profile_qc",
+                    "iode_qc",
+                    "qartod"
+                  ]
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "meaning": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "scheme",
+                "value",
+                "meaning"
+              ],
+              "properties": {
+                "scheme": {
+                  "const": "not_reported"
+                },
+                "value": {
+                  "type": "null"
+                },
+                "meaning": {
+                  "type": "null"
+                }
+              }
+            }
+          ]
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "policy_id",
+              "policy_version",
+              "test_id",
+              "outcome"
+            ],
+            "properties": {
+              "policy_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "policy_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "test_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "suspect",
+                  "fail",
+                  "not_evaluated",
+                  "not_applicable"
+                ]
+              },
+              "evaluated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measurement",
+        "representativeness"
+      ],
+      "properties": {
+        "measurement": {
+          "$ref": "#/$defs/uncertainty_component"
+        },
+        "representativeness": {
+          "$ref": "#/$defs/uncertainty_component"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_dataset",
+        "source_file",
+        "source_record_id",
+        "ingested_at",
+        "processing"
+      ],
+      "properties": {
+        "source_dataset": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "uri",
+            "title",
+            "network"
+          ],
+          "properties": {
+            "uri": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "persistent_identifier": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "network": {
+              "type": "string",
+              "enum": [
+                "argo",
+                "oceangliders",
+                "saeon",
+                "ioos",
+                "other",
+                "synthetic"
+              ]
+            }
+          }
+        },
+        "source_file": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "uri",
+            "media_type",
+            "digest"
+          ],
+          "properties": {
+            "uri": {
+              "type": "string",
+              "format": "uri"
+            },
+            "media_type": {
+              "type": "string",
+              "minLength": 1
+            },
+            "digest": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "algorithm",
+                "value"
+              ],
+              "properties": {
+                "algorithm": {
+                  "const": "sha-256"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          }
+        },
+        "source_record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ingested_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "processing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "software_name",
+            "software_version",
+            "steps"
+          ],
+          "properties": {
+            "software_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "software_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_commit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "version"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "version": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "configuration_digest": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "source_selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "selector_kind",
+            "selected_variable",
+            "selected_qc_variable"
+          ],
+          "properties": {
+            "selector_kind": {
+              "type": "string",
+              "enum": [
+                "argo_core_profile",
+                "argo_bgc_parameter",
+                "native_og1",
+                "other"
+              ]
+            },
+            "data_mode": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "R",
+                "A",
+                "D",
+                null
+              ]
+            },
+            "parameter_data_mode": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "R",
+                "A",
+                "D",
+                null
+              ]
+            },
+            "selected_variable": {
+              "type": "string",
+              "minLength": 1
+            },
+            "selected_qc_variable": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "selected_error_variable": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "selector_kind": {
+                    "const": "argo_core_profile"
+                  }
+                },
+                "required": [
+                  "selector_kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "data_mode"
+                ],
+                "properties": {
+                  "data_mode": {
+                    "type": "string",
+                    "enum": [
+                      "R",
+                      "A",
+                      "D"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "selector_kind": {
+                    "const": "argo_bgc_parameter"
+                  }
+                },
+                "required": [
+                  "selector_kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "parameter_data_mode"
+                ],
+                "properties": {
+                  "parameter_data_mode": {
+                    "type": "string",
+                    "enum": [
+                      "R",
+                      "A",
+                      "D"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "license"
+      ],
+      "properties": {
+        "classification": {
+          "type": "string",
+          "enum": [
+            "public",
+            "controlled",
+            "embargoed",
+            "restricted"
+          ]
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "access_policy_uri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "embargo_until": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extension members. Keys must use a reverse-domain or URI-like prefix.",
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9.-]*:[A-Za-z0-9._/-]+$": {}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "uncertainty_component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "quantified",
+            "not_reported",
+            "not_applicable"
+          ]
+        },
+        "standard_uncertainty": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "method_uri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "quantified"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "standard_uncertainty",
+              "unit"
+            ],
+            "properties": {
+              "standard_uncertainty": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "not_reported",
+                  "not_applicable"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "standard_uncertainty": {
+                "type": "null"
+              },
+              "unit": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "provenance": {
+            "properties": {
+              "source_dataset": {
+                "properties": {
+                  "network": {
+                    "const": "argo"
+                  }
+                },
+                "required": [
+                  "network"
+                ]
+              }
+            },
+            "required": [
+              "source_dataset"
+            ]
+          }
+        },
+        "required": [
+          "provenance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "provenance": {
+            "required": [
+              "source_selection"
+            ],
+            "properties": {
+              "source_selection": {
+                "properties": {
+                  "selector_kind": {
+                    "enum": [
+                      "argo_core_profile",
+                      "argo_bgc_parameter"
+                    ]
+                  },
+                  "selected_qc_variable": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
