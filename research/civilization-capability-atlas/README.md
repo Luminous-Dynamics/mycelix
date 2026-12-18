@@ -92,7 +92,21 @@ Use Mycelix CIV-IMPACT-001 #5046 to compare the composed stack against the stron
 
 This document is a research map. It does not establish that the cross-project Atlas is implemented, that programmes are integrated, that Johannesburg services have been measured, that an authority has partnered, or that Luminous outperforms an incumbent.
 
-## 7. Related documents
+## 7. Cross-repository reference and evidence identity
+
+GitHub issue and pull-request numbers are **repository-local identifiers**, not organization-wide identifiers. CCA references must therefore preserve the repository together with the object type and number:
+
+- Issue: `github.com/<owner>/<repo>/issues/<number>`
+- Pull request: `github.com/<owner>/<repo>/pull/<number>`
+- Branch artifact: `<owner>/<repo>@<full-commit-sha>:<path>`, with the Git blob SHA and schema/contract version recorded where available.
+
+In prose, a shorthand such as `#647` is permitted only when the repository is unambiguous in the same table row or section. In cross-project comparisons, use the full repository-qualified reference. For example, `Luminous-Dynamics/sol-atlas-leptos#647` is the CityMaker composed scenario; `Luminous-Dynamics/mycelix#647` is a different work item. Likewise, `Luminous-Dynamics/luminous-platform#542` is the authorization-assurance / commit-boundary work; `Luminous-Dynamics/mycelix#542` is unrelated.
+
+A benchmark or integration claim needs more than a ticket link. Its evidence identity should bind the exact owner repository and commit, file/blob and schema revisions, payload and scenario-set digests, evaluator build/configuration, independent oracle, workflow/run ID, exact tested head SHA, observation time, and claim ceiling. A queued, skipped, failed, or ancestor-commit workflow is not a pass for a later head. A digest establishes byte identity only; it does not establish authority, rights, completeness or truth.
+
+CCA stores these references and maturity snapshots; it does not become the authority for domain facts or copy the owner's evidence ledger.
+
+## 8. Related documents
 
 - [Cross-project owner map](./CROSS_PROJECT_OWNER_MAP.md)
 - [Integration gaps and benchmark plan](./BENCHMARKS_V0_1.md)
