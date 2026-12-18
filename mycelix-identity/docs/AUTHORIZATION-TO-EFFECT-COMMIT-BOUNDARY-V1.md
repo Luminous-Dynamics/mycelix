@@ -41,6 +41,10 @@ The adapter MUST bind the preflight decision to:
 
 A caller-supplied `allow`, `verified`, or `active` boolean is not a source of truth. These values must be outputs of their responsible source owners.
 
+The current Rust reference core returns a policy disposition; it does **not** mint an authenticated preflight receipt. The trusted Identity adapter MUST wrap the disposition and exact evaluated context in a `PreflightAuthorizationEvidenceV1` record before passing it to Platform. At minimum, that record carries the canonical request digest, organization, actor DID/key, action and resource scope, membership/grant/delegation identifiers, issuer and delegation signer-key IDs, control-policy ID/revision, monotonic `authority_epoch`, evaluation time, source/evidence bundle digests, evaluator build/revision, disposition and reason code. The adapter MUST authenticate this record using the platform's established attestation mechanism. Platform MUST reject a bare enum or a record whose context does not match the requested effect.
+
+The policy revision identifies the semantics/configuration; `authority_epoch` is the monotonic fencing token. They are separate fields and MUST NOT be substituted for one another.
+
 ### 3.2 Commit-time revalidation
 
 Immediately before the resource effect, the participant MUST re-evaluate every mutable condition relevant to the action:
