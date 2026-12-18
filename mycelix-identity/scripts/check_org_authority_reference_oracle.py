@@ -237,6 +237,7 @@ def decision(case: dict[str, Any]) -> str:
         and proof["control_policy_id"] == organization["control_policy_id"]
         and proof["control_policy_revision"]
         == organization["control_policy_revision"]
+        and proof["authority_epoch"] == organization["authority_epoch"]
         and grant["membership_id"] == membership["membership_id"]
         and grant["actor_did"] == membership["actor_did"]
         and grant["actor_key_id"] == membership["actor_key_id"]
@@ -342,8 +343,8 @@ def require(name: str, actual: str, expected: str) -> None:
 
 
 def run_oracle(cases: list[dict[str, Any]]) -> int:
-    if len(cases) != 29:
-        raise AssertionError(f"expected 29 frozen cases, got {len(cases)}")
+    if len(cases) != 30:
+        raise AssertionError(f"expected 30 frozen cases, got {len(cases)}")
     seen: set[str] = set()
     for item in cases:
         case_id = item["case_id"]
@@ -373,6 +374,10 @@ def run_oracle(cases: list[dict[str, Any]]) -> int:
     mutated = deepcopy(by_id["OA-01"])
     mutated["grant"]["signature_signer_key_id"] = "did:key:unbound"
     require("grant signature signer mismatch", decision(mutated), "denied")
+
+    mutated = deepcopy(by_id["OA-01"])
+    mutated["organization"]["authority_epoch"] += 1
+    require("organization authority epoch drift", decision(mutated), "denied")
 
     mutated = deepcopy(by_id["OA-17"])
     mutated["delegation"]["delegator_key_id"] = "did:key:wrong"
@@ -408,7 +413,7 @@ def run_oracle(cases: list[dict[str, Any]]) -> int:
         "PASS: independent Python authority oracle "
         f"{len(cases)}/{len(cases)} frozen dispositions"
     )
-    print("PASS: 11 authority/replay metamorphic controls")
+    print("PASS: 12 authority/replay metamorphic controls")
     print("PASS: legitimate positive control prevents all-deny qualification")
     return 0
 
