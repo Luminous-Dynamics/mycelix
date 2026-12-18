@@ -451,8 +451,7 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
         || grant.issuer_control_proof.control_policy_id != case.organization.control_policy_id
         || grant.issuer_control_proof.control_policy_revision
             != case.organization.control_policy_revision
-        || grant.issuer_control_proof.authority_epoch
-            != case.organization.authority_epoch
+        || grant.issuer_control_proof.authority_epoch != case.organization.authority_epoch
         || grant.membership_id != case.membership.membership_id
         || grant.actor_did != case.membership.actor_did
         || grant.actor_key_id != case.membership.actor_key_id
@@ -509,7 +508,10 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
         && delegation.valid_from >= grant.valid_from
         && delegation.valid_until <= grant.valid_until
         && is_active_at(&delegation.valid_from, &delegation.valid_until, &case.as_of)
-        && delegation.actions.iter().all(|action| grant.actions.contains(action))
+        && delegation
+            .actions
+            .iter()
+            .all(|action| grant.actions.contains(action))
         && scope_is_subset(&delegation.scope, &grant.scope);
     if !delegation_within_parent {
         return decision(Disposition::InvalidDelegation);
@@ -593,7 +595,9 @@ fn scope_allows(scope: &ResourceScope, request: &RequestedScope) -> bool {
         ScopeMode::Enumerated => {
             scope.programme_ids.contains(&request.programme_id)
                 && scope.task_scope_ids.contains(&request.task_scope_id)
-                && scope.qualification_route_ids.contains(&request.qualification_route_id)
+                && scope
+                    .qualification_route_ids
+                    .contains(&request.qualification_route_id)
                 && scope.site_ids.contains(&request.site_id)
                 && scope.regions.contains(&request.region)
         }
@@ -608,14 +612,26 @@ fn scope_is_subset(child: &ResourceScope, parent: &ResourceScope) -> bool {
         (_, ScopeMode::AllInOrganization) => true,
         (ScopeMode::AllInOrganization, ScopeMode::Enumerated) => false,
         (ScopeMode::Enumerated, ScopeMode::Enumerated) => {
-            child.programme_ids.iter().all(|item| parent.programme_ids.contains(item))
-                && child.task_scope_ids.iter().all(|item| parent.task_scope_ids.contains(item))
+            child
+                .programme_ids
+                .iter()
+                .all(|item| parent.programme_ids.contains(item))
+                && child
+                    .task_scope_ids
+                    .iter()
+                    .all(|item| parent.task_scope_ids.contains(item))
                 && child
                     .qualification_route_ids
                     .iter()
                     .all(|item| parent.qualification_route_ids.contains(item))
-                && child.site_ids.iter().all(|item| parent.site_ids.contains(item))
-                && child.regions.iter().all(|item| parent.regions.contains(item))
+                && child
+                    .site_ids
+                    .iter()
+                    .all(|item| parent.site_ids.contains(item))
+                && child
+                    .regions
+                    .iter()
+                    .all(|item| parent.regions.contains(item))
         }
     }
 }
@@ -640,7 +656,11 @@ mod tests {
     }
 
     fn find_case<'a>(fixture: &'a AuthorityFixture, id: &str) -> &'a AuthorityCase {
-        fixture.cases.iter().find(|item| item.case_id == id).expect("case must exist")
+        fixture
+            .cases
+            .iter()
+            .find(|item| item.case_id == id)
+            .expect("case must exist")
     }
 
     #[test]
