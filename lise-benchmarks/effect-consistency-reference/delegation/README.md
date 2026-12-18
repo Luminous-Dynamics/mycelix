@@ -1,6 +1,6 @@
-# LISE agent delegation and session conformance panel H60-H77
+# LISE agent delegation and session conformance panel H60-H79
 
-**Status:** independent synthetic reference benchmark, v0.1. The panel contains eighteen frozen histories and a separately authored expected-outcome oracle. Local Python validation passed 11/11 tests. This is not cryptographic conformance or a production identity integration.
+**Status:** independent synthetic reference benchmark, v0.1. The panel contains twenty frozen histories and a separately authored expected-outcome oracle. Local Python validation passed 17/17 tests. This is not cryptographic conformance or a production identity integration.
 
 ## Purpose and ownership
 
@@ -36,12 +36,14 @@ These drafts are mutable work in progress. This benchmark records the document r
 | H75 | Leaf audience must match the enforcement point | DENY |
 | H76 | DPoP holder-key binding and proof freshness are required | DENY |
 | H77 | Unknown token status or cache age beyond TTL is not active | DENY |
+| H78 | `del_depth`, `del_max_depth` and expiry remain monotonic across the chain | DENY |
+| H79 | Shared ancestor budget check-and-debit is atomic across competing children | DENY (one admitted, one denied) |
 
 Every case has zero permitted effects. The expected outcome file is independent of the evaluator and pins the exact history fixture bytes by SHA-256. The folder manifest pins both fixture and oracle.
 
 ## Reference-model boundaries
 
-The v0.2 extension adds a bounded WIMSE -04 semantic subset: literal/wildcard/opaque scopes, segment-boundary matching, constraint-type subsumption, unknown-type rejection, configured signature-algorithm binding, subject invariance, leaf audience, DPoP holder binding, and token-status TTL. It does not implement the cryptographic mechanisms themselves.
+The v0.2 extension adds a bounded WIMSE -04 semantic subset: literal/wildcard/opaque scopes, segment-boundary matching, closed constraint objects, duplicate-key/type rejection, constraint-type subsumption, unknown-type rejection, configured signature-algorithm binding, subject invariance, leaf audience, DPoP holder binding, token-status TTL, monotonic depth/expiry, and atomic shared-budget debit. It does not implement the cryptographic mechanisms themselves.
 
 The reference checks abstract inputs. It does not parse or validate JWTs, JWS signatures, OAuth token exchange, DPoP proofs, mTLS, SPIFFE SVIDs, revocation lists, target APIs, or provider idempotency receipts. The parent-signature fields are synthetic booleans/key identifiers: they test that an enforcement adapter must check the parent link, not that this Python model implements cryptography.
 
@@ -58,7 +60,9 @@ H68 intentionally does not interpret an expired/missing provider idempotency rec
 - The accountable subject and audience are validated at the enforcement point.
 - Token-status information is valid only within its declared TTL; stale or unavailable status produces no permit.
 
-These are selected conformance tests, not complete WIMSE conformance. Full coverage still needs the entire registered constraint vocabulary, real parent-linked signature verification, key rotation, and production revocation semantics.
+H79 explores both possible serial admission orders and requires a shared check-and-debit to admit only one of two competing 25-unit requests against the remaining ancestor budget. Its positive metamorphic control permits both when requests are reduced to 10 units. This is a serializability reference, not a distributed ledger implementation. WIMSE -04 requires shared atomic accounting or a single-writer allocator with disjoint child allocations; reading a stale total and debiting later does not enforce a subtree ceiling.
+
+These are selected conformance tests, not complete WIMSE conformance. Full coverage must include complete token/JCS parsing, all required claims, key rotation, revocation semantics, real DPoP proof verification, actual budget allocation/accounting, and parent-linked signature verification.
 
 ## Run locally
 
