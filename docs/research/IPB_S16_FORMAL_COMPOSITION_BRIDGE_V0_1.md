@@ -74,17 +74,30 @@ A game with no pure-strategy Nash equilibrium is a valid possible result. It mus
 
 ### 4.2 The current workflow is not qualified
 
-The latest inspected PR #6814 exact-head run before the formatting correction is workflow run **50193828335**, “Agentic Game Qualification 001”, on head `939c05eb6f6e8564a69f9127bbaf3e9348a6874d`.
+The latest qualification snapshot is workflow run **50195042254**, “Agentic Game Qualification 001”, on exact PR #6814 head `5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8`.
 
-Observed sequence:
-- exact-source checkout, revision assertion and pinned Rust toolchain identity: success;
-- isolated harness format check: success;
-- production-source format check: **failure** with 43 rustfmt diff hunks across `game_theory_validation.rs`, `game_theory_verified.rs` and `agentic/mod.rs`;
-- exact-source tests, strict Clippy, lock-resolution receipt and qualification receipt: **skipped**.
+Observed exact-head checks:
+- exact-source checkout and pinned Rust 1.96.1 identity: PASS;
+- isolated harness formatting: PASS;
+- exact production-source rustfmt check across the new modules and `agentic/mod.rs`: PASS;
+- isolated dependency resolution and Cargo.lock SHA-256 receipt: PASS;
+- exact-source tests: **31 passed, 0 failed** (30 unit tests + 1 canonical-fixture integration test);
+- strict Clippy with `--all-targets -- -D warnings`: PASS;
+- qualification receipt emitted and uploaded: PASS.
 
-I applied those 43 formatter-produced hunks to the same three files on the PR branch. The pre-fix harness head `db578a4587f92bfa45b99abfec512f28da04dc79` passed production-source formatting and lock generation, but tests failed to compile with E0753 because inner `//! ` docs were injected through `include!`. Replacing `include!` with explicit `#[path]` modules fixed the harness boundary while still compiling the exact production source.
+Receipt/artifact:
+- workflow: https://github.com/Luminous-Dynamics/mycelix/actions/runs/50195042254
+- artifact ID: `17181198905`
+- artifact archive SHA-256: `34fb6c403195186c801f2647ea8853432997dfc912c925ffa81ce6e1db414162`
+- Rust: `rustc 1.96.1 (31fca3adb 2026-06-26)`
+- validator blob: `07fb52c2614ab37f5d7aa4b53107ee7ef585eaa3`
+- pure-Nash solver blob: `331756b13cf957af5281c85d15dae5ca9ae51865`
+- canonical fixture SHA-256: `0474863bca2db6aa44963b7076a5efc3929c253df040d6ba45c1ab974c245c34`
+- isolated Cargo.lock SHA-256: `60898d4e1e10d46abae9e8e6977b1e37f817b89f4d18df1eaeb1b5e8fbcf4034`
 
-On exact head `9571836740df3b28bc588bcb76467ee75178f000`, workflow #50194740377 passed production formatting, lock generation and **31/31 Rust tests** (30 unit tests plus one canonical-fixture integration test). Strict Clippy then failed on five findings: collapsible nested if, derivable `Default`, and three needless-range-loop findings in the exhaustive 2×2 test oracle. Those five findings were corrected without lint suppressions. The fixed source head is now `5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8`; exact-head workflow #50195042254 is queued, so the fixes have not yet been revalidated. S16 must keep the modules not fully qualified until strict Clippy and the qualification receipt pass on this exact head.
+This qualifies the **additive finite normal-form validator and pure-strategy Nash harness** at its exact head and declared scope. The run used the isolated path-module harness to compile the exact SDK source, not a copied implementation. The general Mycelix CI workflow was skipped by path/draft filtering; this is not a full SDK/Holochain workspace build or production integration. Gambit/OpenSpiel remain NOT_RUN. The separate Nashpy 0.0.43 fixture-reference check matched all four expected pure-equilibrium sets, but that result is distinct from the Rust exact-head qualification.
+
+The five Clippy findings from the preceding run were corrected without lint suppressions before this passing run. The 43 formatter changes and the harness `#[path]` repair are part of the exact head recorded above.
 
 The legacy `EquilibriumFinder`, `IncentiveAnalyzer` and `validate_mechanism` APIs in `game_theory.rs` remain unchanged by #6814. They must not be consumed as proofs or certificates. In particular, legacy missing-profile-to-zero behavior and heuristic mechanism booleans remain outside S16's admissible evidence set.
 
