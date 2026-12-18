@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+import jsonschema
 import copy
 import unittest
 
@@ -71,6 +74,14 @@ def manifest(case):
 
 
 class LegalInteropTCKTests(unittest.TestCase):
+    def test_draft_2020_12_schema_accepts_committed_fixture(self):
+        root = Path(__file__).resolve().parents[1]
+        schema = json.loads((root / "schemas" / "legal-interop-tck-v0.1.schema.json").read_text())
+        fixture = json.loads((root / "fixtures" / "legal-interop-tck-v0.1.json").read_text())
+        jsonschema.Draft202012Validator.check_schema(schema)
+        errors = list(jsonschema.Draft202012Validator(schema).iter_errors(fixture))
+        self.assertEqual(errors, [])
+
     def test_baseline_keeps_three_axes_independent(self):
         c = baseline()
         self.assertEqual(classify_case(c), c["expected"])
@@ -238,6 +249,31 @@ class LegalInteropTCKTests(unittest.TestCase):
     def test_non_official_party_claim_rejected(self):
         c = baseline(); a = c["authority"]; a["source_authority"] = "UNKNOWN"; a["claimed_in_force"] = True
         self.assertEqual(classify_case(c)["authority"], "REJECTED")
+
+    def test_expired_instrument_status_can_be_reported_without_claiming_applicability(self):
+        c = baseline(); c["authority"]["instrument_status"] = "EXPIRED"
+        self.assertEqual(classify_case(c)["authority"], "STATUS_REVIEWED")
+
+    def test_model_law_not_enacted_is_not_a_domestic_enactment(self):
+        c = baseline(); a = c["authority"]
+        a["instrument_class"] = "ModelLaw"; a["instrument_status"] = "NOT_ENACTED"
+        a["local_enactment_status"] = "NOT_ENACTED"
+        self.assertEqual(classify_case(c)["authority"], "STATUS_REVIEWED")
+
+    def test_permission_and_authority_do_not_promote_each_other(self):
+        c = baseline(); c["permission"]["decision"] = "DENIED"
+        self.assertEqual(classify_case(c)["permission"], "DENIED")
+        self.assertEqual(classify_case(c)["authority"], "STATUS_REVIEWED")
+
+    def test_transform_fidelity_does_not_promote_authority(self):
+        c = baseline(); c["authority"]["source_authority"] = "SECONDARY"
+        self.assertEqual(classify_case(c)["translation"], "REPRESENTATION_ONLY")
+        self.assertEqual(classify_case(c)["authority"], "REVIEW_REQUIRED")
+
+    def test_unknown_permission_does_not_change_translation_result(self):
+        c = baseline(); c["permission"]["decision"] = "UNKNOWN"
+        self.assertEqual(classify_case(c)["permission"], "INDETERMINATE")
+        self.assertEqual(classify_case(c)["translation"], "REPRESENTATION_ONLY")
 
     def test_zero_digest_rejected(self):
         c = baseline(); c["translation"]["mapping_sha256"] = "0" * 64
