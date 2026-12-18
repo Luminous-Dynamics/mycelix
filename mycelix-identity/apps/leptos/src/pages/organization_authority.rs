@@ -104,7 +104,7 @@ fn display_scope(scope: &mycelix_org_authority_core::ResourceScope) -> String {
             "All resources within this organization".to_string()
         }
         mycelix_org_authority_core::ScopeMode::Enumerated => format!(
-            "Programmes [{}] · Tasks [{}] · Routes [{}] · Sites [{}] · Regions [{}]",
+            "Programmes [{}] / Tasks [{}] / Routes [{}] / Sites [{}] / Regions [{}]",
             scope.programme_ids.join(", "),
             scope.task_scope_ids.join(", "),
             scope.qualification_route_ids.join(", "),
@@ -122,7 +122,7 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
         Err(error) => view! {
             <div class="page org-auth-page">
                 <div class="org-auth-header">
-                    <span class="eyebrow">IDENTITY · ORGANIZATION AUTHORITY</span>
+                    <span class="eyebrow">IDENTITY / ORGANIZATION AUTHORITY</span>
                     <h1>"Organization Authority Workbench"</h1>
                     <p>{error}</p>
                 </div>
@@ -165,7 +165,7 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
             view! {
                 <div class="page org-auth-page">
                     <div class="org-auth-header">
-                        <span class="eyebrow">IDENTITY · ORGANIZATION AUTHORITY</span>
+                        <span class="eyebrow">IDENTITY / ORGANIZATION AUTHORITY</span>
                         <h1>"Organization Authority Workbench"</h1>
                         <p class="page-subtitle">
                             "Inspect organization control, membership, scoped action grants, delegation, revocation and replay decisions using the canonical Identity reference evaluator."
@@ -217,7 +217,7 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                 <span class="eyebrow">FROZEN TEST VECTORS</span>
                                 <h2>"Select an authority case"</h2>
                             </div>
-                            <span class="org-auth-fixture-id">{format!("{} · v{} · {}", fixture.fixture_id, fixture.schema_version, fixture.evidence_class)}</span>
+                            <span class="org-auth-fixture-id">{format!("{} / v{} / {}", fixture.fixture_id, fixture.schema_version, fixture.evidence_class)}</span>
                         </div>
                         <label class="org-auth-label" for="org-auth-case">"Case identifier"</label>
                         <select
@@ -235,7 +235,7 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                 let expected = disposition_label(case.expected.disposition);
                                 view! {
                                     <option value=index.to_string()>
-                                        {format!("{id} · {expected}")}
+                                        {format!("{id} / {expected}")}
                                     </option>
                                 }
                             }).collect_view()}
@@ -258,7 +258,7 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                         let matched = actual == expected;
                         let direct = case.request.actor_did == case.grant.actor_did
                             && case.request.actor_key_id == case.grant.actor_key_id;
-                        let actions = case.grant.actions.join(" · ");
+                        let actions = case.grant.actions.join(" / ");
                         let scope = display_scope(&case.grant.scope);
                         let requested_scope = format!(
                             "{} / {} / {} / {} / {}",
@@ -275,7 +275,7 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                         let replay = case.replay.clone();
                         let prior_receipt_bindings = replay.prior_receipts.iter().map(|receipt| {
                             format!(
-                                "{} · {} · {} · {} · programme={} · task={} · route={} · site={} · region={} · seq={}",
+                                "{} / {} / {} / {} / programme={} / task={} / route={} / site={} / region={} / seq={}",
                                 receipt.idempotency_key,
                                 receipt.actor_did,
                                 receipt.actor_key_id,
@@ -305,7 +305,7 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                 <section class="org-auth-result-panel">
                                     <div class="org-auth-result-top">
                                         <div>
-                                            <span class="eyebrow">REFERENCE DECISION · {case_id}</span>
+                                            <span class="eyebrow">REFERENCE DECISION / {case_id}</span>
                                             <h2>{disposition_label(actual)}</h2>
                                         </div>
                                         <span class={disposition_class(actual)}>
@@ -339,7 +339,7 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                     <strong class="org-auth-remediation-title">{remediation_title}</strong>
                                     <p>{remediation_detail}</p>
                                     <div class="org-auth-remediation-rule">
-                                        <strong>"AuthZEN ARAP boundary · Working Group Draft"</strong>
+                                        <strong>"AuthZEN ARAP boundary / Working Group Draft"</strong>
                                         <p>
                                             "Only a denied AuthZEN evaluation that explicitly includes a fresh "
                                             <code>"context.access_request"</code>
@@ -357,12 +357,12 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                         </div>
                                         <dl class="org-auth-facts">
                                             <dt>"Organization ID"</dt><dd>{organization.organization_id}</dd>
-                                            <dt>"Control policy"</dt><dd>{organization.control_policy_id} · {organization.control_policy_revision}</dd>
+                                            <dt>"Control policy"</dt><dd>{organization.control_policy_id} / {organization.control_policy_revision}</dd>
                                             <dt>"Current authority epoch"</dt><dd>{organization.authority_epoch}</dd>
-                                            <dt>"Control proof"</dt><dd>{format!("{:?}", organization.control_proof_status)} · {organization.control_proof_ref}</dd>
+                                            <dt>"Control proof"</dt><dd>{format!("{:?}", organization.control_proof_status)} / {organization.control_proof_ref}</dd>
                                             <dt>"Controller key"</dt><dd>{organization.control_key_id}</dd>
                                             <dt>"Key state"</dt><dd>{format!("{:?}", organization.control_key_status)}</dd>
-                                            <dt>"Validity"</dt><dd>{organization.control_valid_from} → {organization.control_valid_until}</dd>
+                                            <dt>"Validity"</dt><dd>{organization.control_valid_from} to {organization.control_valid_until}</dd>
                                         </dl>
                                     </section>
 
@@ -378,7 +378,7 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                             <dt>"Organization"</dt><dd>{membership.organization_id}</dd>
                                             <dt>"Role"</dt><dd>{membership.role_id}</dd>
                                             <dt>"Actor key state"</dt><dd>{format!("{:?}", membership.actor_key_status)}</dd>
-                                            <dt>"Evidence / validity"</dt><dd>{format!("{:?}", membership.evidence_status)} · {membership.valid_from} → {membership.valid_until}</dd>
+                                            <dt>"Evidence / validity"</dt><dd>{format!("{:?}", membership.evidence_status)} / {membership.valid_from} to {membership.valid_until}</dd>
                                         </dl>
                                     </section>
                                 </div>
@@ -389,16 +389,16 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                         <span class="org-auth-mini-state">{format!("{:?}", grant.status)}</span>
                                     </div>
                                     <dl class="org-auth-facts org-auth-facts-wide">
-                                        <dt>"Grant / revision"</dt><dd>{grant.grant_id} · {grant.revision}</dd>
+                                        <dt>"Grant / revision"</dt><dd>{grant.grant_id} / {grant.revision}</dd>
                                         <dt>"Bound membership"</dt><dd>{grant.membership_id}</dd>
-                                        <dt>"Bound actor / role"</dt><dd>{grant.actor_did} · {grant.role_id}</dd>
+                                        <dt>"Bound actor / role"</dt><dd>{grant.actor_did} / {grant.role_id}</dd>
                                         <dt>"Allowed actions"</dt><dd>{actions}</dd>
                                         <dt>"Resource scope"</dt><dd>{scope}</dd>
-                                        <dt>"Grant validity"</dt><dd>{grant.valid_from} → {grant.valid_until}</dd>
-                                        <dt>"Issuer proof"</dt><dd>{format!("{:?}", grant.issuer_control_proof.status)} · {grant.issuer_control_proof.proof_ref}</dd>
+                                        <dt>"Grant validity"</dt><dd>{grant.valid_from} to {grant.valid_until}</dd>
+                                        <dt>"Issuer proof"</dt><dd>{format!("{:?}", grant.issuer_control_proof.status)} / {grant.issuer_control_proof.proof_ref}</dd>
                                         <dt>"Issuer proof authority epoch"</dt><dd>{grant.issuer_control_proof.authority_epoch}</dd>
                                         <dt>"Epoch binding"</dt><dd>{if authority_epoch_matches { "Matches current organization epoch" } else { "STALE / MISMATCH" }}</dd>
-                                        <dt>"Grant key / signature"</dt><dd>{format!("{:?}", grant.key_status)} · {format!("{:?}", grant.signature_status)}</dd>
+                                        <dt>"Grant key / signature"</dt><dd>{format!("{:?}", grant.key_status)} / {format!("{:?}", grant.signature_status)}</dd>
                                         <dt>"Reported grant signer key"</dt><dd>{grant.signature_signer_key_id}</dd>
                                         <dt>"Authorized organization issuer key"</dt><dd>{grant.issuer_control_proof.issuer_key_id}</dd>
                                         <dt>"Organization sequence"</dt><dd>{grant.sequence}</dd>
@@ -419,11 +419,11 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                                     <dt>"Parent grant"</dt><dd>{delegation.parent_grant_id}</dd>
                                                     <dt>"Delegator"</dt><dd>{delegation.delegator_did}</dd>
                                                     <dt>"Delegatee"</dt><dd>{delegation.delegatee_did}</dd>
-                                                    <dt>"Status / signature"</dt><dd>{format!("{:?}", delegation.status)} · {format!("{:?}", delegation.signature_status)}</dd>
+                                                    <dt>"Status / signature"</dt><dd>{format!("{:?}", delegation.status)} / {format!("{:?}", delegation.signature_status)}</dd>
                                                     <dt>"Reported delegation signer key"</dt><dd>{delegation.signature_signer_key_id}</dd>
                                                     <dt>"Required delegator key"</dt><dd>{delegation.delegator_key_id}</dd>
-                                                    <dt>"Actions"</dt><dd>{delegation.actions.join(" · ")}</dd>
-                                                    <dt>"Validity"</dt><dd>{delegation.valid_from} → {delegation.valid_until}</dd>
+                                                    <dt>"Actions"</dt><dd>{delegation.actions.join(" / ")}</dd>
+                                                    <dt>"Validity"</dt><dd>{delegation.valid_from} to {delegation.valid_until}</dd>
                                                     <dt>"Scope"</dt><dd>{display_scope(&delegation.scope)}</dd>
                                                 </dl>
                                             }.into_view(),
@@ -433,11 +433,11 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                             Some(member) => view! {
                                                 <div class="org-auth-subrecord">
                                                     <strong>"Delegatee membership"</strong>
-                                                    <span>{member.membership_id} · {member.actor_did}</span>
-                                                    <span>{member.organization_id} · {member.role_id} · {member.actor_key_id}</span>
+                                                    <span>{member.membership_id} / {member.actor_did}</span>
+                                                    <span>{member.organization_id} / {member.role_id} / {member.actor_key_id}</span>
                                                     <span>{format!("{:?}", member.status)} / {format!("{:?}", member.evidence_status)}</span>
                                                     <span>Key: {format!("{:?}", member.actor_key_status)}</span>
-                                                    <span>{member.valid_from} → {member.valid_until}</span>
+                                                    <span>{member.valid_from} to {member.valid_until}</span>
                                                 </div>
                                             }.into_view(),
                                         }}
