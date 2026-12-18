@@ -11,7 +11,14 @@ pub type ExprId = u64;
 
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub enum ExprNode {
-    Root { binding_id: String, root_node_id: String },
+    Root {
+        binding_id: String,
+        root_node_id: String,
+        graph_snapshot_sha256: String,
+        relation_policy_sha256: String,
+        as_of_valid_time_unix: u64,
+        snapshot_transaction_time_unix: u64,
+    },
     Extend {
         parent: ExprId,
         edge_id: String,
@@ -80,8 +87,17 @@ pub enum CircuitError {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CircuitContext {
+    pub binding_id: String,
+    pub graph_snapshot_sha256: String,
+    pub relation_policy_sha256: String,
+    pub as_of_valid_time_unix: u64,
+    pub snapshot_transaction_time_unix: u64,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct WitnessCircuit {
-    binding_id: String,
+    context: CircuitContext,
     expressions: Vec<ExprNode>,
     interned: BTreeMap<ExprNode, ExprId>,
     terminal_expressions: BTreeMap<(String, String), ExprId>,
@@ -92,12 +108,14 @@ impl WitnessCircuit {
     /// The topological order must put each dependent before its dependencies.
     /// Roots and edges are normalized to make input order irrelevant.
     pub fn build(
-        binding_id: &str,
+        context: CircuitContext,
         roots: &[String],
         topological_nodes: &[String],
         edges: &[InputEdge],
     ) -> Result<Self, CircuitError> {
-        if !valid_id(binding_id)
+        if !valid_id(&context.binding_id)
+            || !valid_digest(&context.graph_snapshot_sha256)
+            || !valid_digest(&context.relation_policy_sha256)
             || roots.iter().any(|value| !valid_id(value))
             || topological_nodes.iter().any(|value| !valid_id(value))
             || edges.iter().any(|edge| {
@@ -154,7 +172,7 @@ impl WitnessCircuit {
         }
 
         let mut circuit = Self {
-            binding_id: binding_id.to_owned(),
+            context: context.clone(),
             expressions: Vec::new(),
             interned: BTreeMap::new(),
             terminal_expressions: BTreeMap::new(),
@@ -165,8 +183,12 @@ impl WitnessCircuit {
             for node_id in topological_nodes {
                 let expression = if node_id == &root {
                     circuit.intern(ExprNode::Root {
-                        binding_id: binding_id.to_owned(),
+                        binding_id: context.binding_id.clone(),
                         root_node_id: root.clone(),
+                        graph_snapshot_sha256: context.graph_snapshot_sha256.clone(),
+                        relation_policy_sha256: context.relation_policy_sha256.clone(),
+                        as_of_valid_time_unix: context.as_of_valid_time_unix,
+                        snapshot_transaction_time_unix: context.snapshot_transaction_time_unix,
                     })?
                 } else {
                     let Some(mut candidates) = incoming.remove(node_id) else {
@@ -214,7 +236,9 @@ impl WitnessCircuit {
         Ok(id)
     }
 
-    pub fn binding_id(&self) -> &str { &self.binding_id }
+    pub fn binding_id(&self) -> &str { &self.context.binding_id }
+
+    pub fn context(&self) -> &CircuitContext { &self.context }
 
     pub fn expression_count(&self) -> usize { self.expressions.len() }
 
@@ -274,7 +298,7 @@ impl WitnessCircuit {
         let node = self.expressions.get(expression as usize)
             .ok_or(CircuitError::UnknownExpression)?.clone();
         match node {
-            ExprNode::Root { binding_id, root_node_id } => {
+            ExprNode::Root { binding_id, root_node_id, .. } => {
                 output.push(ConcretePath {
                     binding_id,
                     root_node_id: root_node_id.clone(),
@@ -307,6 +331,10 @@ impl WitnessCircuit {
     }
 }
 
+fn valid_digest(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
 fn valid_id(value: &str) -> bool {
     !value.is_empty() && value.len() <= 256 && value.bytes().all(|byte| {
         byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b':' | b'-' | b'/')
@@ -322,9 +350,28 @@ mod tests {
             dependent_node_id: from.into(), dependency_node_id: to.into() }
     }
 
+    fn build(
+        roots: &[String],
+        nodes: &[String],
+        edges: &[InputEdge],
+    ) -> Result<WitnessCircuit, CircuitError> {
+        WitnessCircuit::build(
+            CircuitContext {
+                binding_id: "binding-1".into(),
+                graph_snapshot_sha256: "a".repeat(64),
+                relation_policy_sha256: "b".repeat(64),
+                as_of_valid_time_unix: 100,
+                snapshot_transaction_time_unix: 100,
+            },
+            roots,
+            nodes,
+            edges,
+        )
+    }
+
     #[test]
     fn expands_all_paths_exactly_for_a_small_diamond() {
-        let graph = WitnessCircuit::build("binding-1", &["root".into()],
+        let graph = build(&["root".into()],
             &["root".into(), "a".into(), "b".into(), "sink".into()],
             &[edge("e-root-a", "root", "a"), edge("e-root-b", "root", "b"),
               edge("e-a-sink", "a", "sink"), edge("e-b-sink", "b", "sink")]).unwrap();
@@ -354,7 +401,7 @@ mod tests {
             edges.push(edge(&format!("d{index}"), &right, &merge));
             parent = merge;
         }
-        let circuit = WitnessCircuit::build("binding-1", &["root".into()], &nodes, &edges).unwrap();
+        let circuit = build(&["root".into()], &nodes, &edges).unwrap();
         let count = circuit.represented_path_count("root", &parent).unwrap();
         assert_eq!(count, PathCount { value: 1u128 << layers, overflowed: false });
         assert!(circuit.expression_count() <= 8 * (nodes.len() + edges.len()));
@@ -365,7 +412,7 @@ mod tests {
 
     #[test]
     fn roots_are_never_merged_across_bindings() {
-        let circuit = WitnessCircuit::build("binding-1", &["root-a".into(), "root-b".into()],
+        let circuit = build(&["root-a".into(), "root-b".into()],
             &["root-a".into(), "root-b".into(), "sink".into()],
             &[edge("a-sink", "root-a", "sink"), edge("b-sink", "root-b", "sink")]).unwrap();
         let from_a = circuit.expand("root-a", "sink", 10).unwrap();
@@ -383,22 +430,21 @@ mod tests {
         let edges = vec![edge("a-a", "root-a", "a"), edge("a-b", "root-a", "b"),
             edge("b-a", "root-b", "a"), edge("b-b", "root-b", "b"),
             edge("a-s", "a", "sink"), edge("b-s", "b", "sink")];
-        let first = WitnessCircuit::build("binding-1", &roots, &nodes, &edges).unwrap();
+        let first = build(&roots, &nodes, &edges).unwrap();
         let mut reversed = edges.clone();
         reversed.reverse();
         let mut reversed_roots = roots.clone();
         reversed_roots.reverse();
-        let second = WitnessCircuit::build("binding-1", &reversed_roots, &nodes, &reversed).unwrap();
+        let second = build(&reversed_roots, &nodes, &reversed).unwrap();
         assert_eq!(first, second);
     }
 
     #[test]
     fn incomplete_or_invalid_topology_is_rejected() {
-        assert_eq!(WitnessCircuit::build("binding-1", &["root".into()], &["root".into()],
+        assert_eq!(build(&["root".into()], &["root".into()],
             &[edge("e", "root", "missing")]), Err(CircuitError::DanglingEdge));
-        assert_eq!(WitnessCircuit::build("binding-1", &["root".into()],
-            &["root".into(), "dep".into()], &[edge("e", "dep", "root")]),
-            Err(CircuitError::EdgeNotTopological));
+        assert_eq!(build(&["root".into()], &["root".into(), "dep".into()],
+            &[edge("e", "dep", "root")]), Err(CircuitError::EdgeNotTopological));
     }
 
     #[test]
@@ -481,7 +527,7 @@ mod tests {
             edges.push(edge(&format!("d{index}"), &right, &merge));
             parent = merge;
         }
-        let circuit = WitnessCircuit::build("binding-1", &["root".into()], &nodes, &edges).unwrap();
+        let circuit = build(&["root".into()], &nodes, &edges).unwrap();
         assert_eq!(
             circuit.represented_path_count("root", &parent).unwrap(),
             PathCount { value: u128::MAX, overflowed: true }
@@ -490,7 +536,7 @@ mod tests {
 
     #[test]
     fn expansion_budget_does_not_claim_completeness() {
-        let circuit = WitnessCircuit::build("binding-1", &["root".into()],
+        let circuit = build(&["root".into()],
             &["root".into(), "a".into(), "b".into(), "sink".into()],
             &[edge("e-root-a", "root", "a"), edge("e-root-b", "root", "b"),
               edge("e-a-sink", "a", "sink"), edge("e-b-sink", "b", "sink")]).unwrap();
