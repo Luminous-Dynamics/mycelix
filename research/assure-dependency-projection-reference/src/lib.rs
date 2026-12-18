@@ -95,13 +95,46 @@ pub enum RelationKind {
     TrustedBy,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub enum RelationDisposition {
     FollowAsDependency,
     CorrelationOnly,
     IndependenceEvidence,
     Unknown,
     Unsupported,
+}
+
+impl RelationKind {
+    pub const ALL: [Self; 14] = [
+        Self::SameArtifact,
+        Self::SameIssuer,
+        Self::SameTrustRoot,
+        Self::SameOperator,
+        Self::SameUpstreamData,
+        Self::DerivedFrom,
+        Self::MirrorOrRepublish,
+        Self::PotentiallyCorrelated,
+        Self::DependencyUnknown,
+        Self::IndependenceEstablishedForProfile,
+        Self::OperatedBy,
+        Self::ControlledBy,
+        Self::VerifiedBy,
+        Self::TrustedBy,
+    ];
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct RelationRule {
+    pub relation: RelationKind,
+    pub disposition: RelationDisposition,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RelationPolicy {
+    pub policy_id: String,
+    pub version: String,
+    pub sha256: String,
+    pub rules: Vec<RelationRule>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -211,9 +244,6 @@ pub struct DependencyEdge {
     pub dependent_node_id: String,
     pub dependency_node_id: String,
     pub relation: RelationKind,
-    /// This classification is governed by relation_policy_sha256 in the
-    /// snapshot header. The exporter never guesses it from the relation name.
-    pub disposition: RelationDisposition,
     pub currentness: Currentness,
     pub valid_time: TimeInterval,
     pub recorded_time: TimeInterval,
@@ -238,6 +268,7 @@ pub struct RoleDimensionCoverage {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct GraphSnapshot {
     pub header: SnapshotHeader,
+    pub relation_policy: RelationPolicy,
     pub role_bindings: Vec<RoleBinding>,
     pub nodes: Vec<DependencyNode>,
     pub edges: Vec<DependencyEdge>,
@@ -454,6 +485,24 @@ fn active(valid: &TimeInterval, recorded: &TimeInterval, header: &SnapshotHeader
 
 fn validate_snapshot(graph: &GraphSnapshot) -> Result<(), ProjectionError> {
     validate_header(&graph.header)?;
+    if !valid_id(&graph.relation_policy.policy_id)
+        || !valid_id(&graph.relation_policy.version)
+        || !valid_digest(&graph.relation_policy.sha256)
+        || graph.relation_policy.sha256 != graph.header.relation_policy_sha256
+    {
+        return Err(ProjectionError::InvalidHeader);
+    }
+    let mut relation_rules = BTreeSet::new();
+    for rule in &graph.relation_policy.rules {
+        if !relation_rules.insert(rule.relation) {
+            return Err(ProjectionError::InvalidHeader);
+        }
+    }
+    if relation_rules.len() != RelationKind::ALL.len()
+        || RelationKind::ALL.iter().any(|kind| !relation_rules.contains(kind))
+    {
+        return Err(ProjectionError::InvalidHeader);
+    }
 
     let mut bindings = BTreeSet::new();
     for binding in &graph.role_bindings {
@@ -552,6 +601,7 @@ fn validate_snapshot(graph: &GraphSnapshot) -> Result<(), ProjectionError> {
 fn is_acyclic(
     nodes: &BTreeMap<&str, &DependencyNode>,
     edges: &[&DependencyEdge],
+    relation_policy: &BTreeMap<RelationKind, RelationDisposition>,
     header: &SnapshotHeader,
 ) -> bool {
     let mut adjacency: BTreeMap<&str, Vec<&str>> =
@@ -559,7 +609,7 @@ fn is_acyclic(
     let mut indegree: BTreeMap<&str, usize> = nodes.keys().map(|id| (*id, 0)).collect();
 
     for edge in edges {
-        if edge.disposition != RelationDisposition::FollowAsDependency
+        if relation_policy.get(&edge.relation) != Some(&RelationDisposition::FollowAsDependency)
             || edge.currentness != Currentness::Current
             || !active(&edge.valid_time, &edge.recorded_time, header)
         {
@@ -775,12 +825,15 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         outgoing.sort_by(|a, b| a.edge_id.cmp(&b.edge_id));
     }
 
+    let relation_policy: BTreeMap<_, _> = graph.relation_policy.rules.iter()
+        .map(|rule| (rule.relation, rule.disposition))
+        .collect();
     let active_edges: Vec<_> = graph
         .edges
         .iter()
         .filter(|e| active(&e.valid_time, &e.recorded_time, &header))
         .collect();
-    if !is_acyclic(&active_nodes, &active_edges, &header) {
+    if !is_acyclic(&active_nodes, &active_edges, &relation_policy, &header) {
         return Err(ProjectionError::DependencyCycle);
     }
 
@@ -951,7 +1004,11 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                     let mut push_paths = Vec::new();
 
                     for edge in outgoing {
-                        match edge.disposition {
+                        let edge_disposition = relation_policy
+                            .get(&edge.relation)
+                            .copied()
+                            .ok_or(ProjectionError::InvalidHeader)?;
+                        match edge_disposition {
                             RelationDisposition::CorrelationOnly => {
                                 if edge.currentness == Currentness::Current {
                                     correlation_edges.insert(edge.edge_id.clone());
@@ -1276,7 +1333,6 @@ mod tests {
             dependent_node_id: dependent.into(),
             dependency_node_id: dependency.into(),
             relation: RelationKind::DerivedFrom,
-            disposition: RelationDisposition::FollowAsDependency,
             currentness: Currentness::Current,
             valid_time: interval(),
             recorded_time: interval(),
@@ -1316,7 +1372,21 @@ mod tests {
                 },
             })
             .collect();
-        GraphSnapshot { header: header(), role_bindings: vec![binding], nodes, edges, coverage }
+        let relation_policy = RelationPolicy {
+            policy_id: "lexnet-relation-policy-1".into(),
+            version: "1".into(),
+            sha256: d('e'),
+            rules: RelationKind::ALL.into_iter().map(|relation| RelationRule {
+                relation,
+                disposition: match relation {
+                    RelationKind::PotentiallyCorrelated => RelationDisposition::CorrelationOnly,
+                    RelationKind::IndependenceEstablishedForProfile => RelationDisposition::IndependenceEvidence,
+                    RelationKind::DependencyUnknown => RelationDisposition::Unknown,
+                    _ => RelationDisposition::FollowAsDependency,
+                },
+            }).collect(),
+        };
+        GraphSnapshot { header: header(), relation_policy, role_bindings: vec![binding], nodes, edges, coverage }
     }
 
     #[test]
@@ -1475,7 +1545,7 @@ mod tests {
     #[test]
     fn unknown_relation_policy_downgrades_coverage() {
         let mut e = edge("e1", "root", "source");
-        e.disposition = RelationDisposition::Unknown;
+        e.relation = RelationKind::DependencyUnknown;
         let g = graph(
             vec![
                 node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
@@ -1491,7 +1561,7 @@ mod tests {
     #[test]
     fn correlation_edge_is_not_silently_traversed_as_a_dependency() {
         let mut e = edge("e1", "root", "source");
-        e.disposition = RelationDisposition::CorrelationOnly;
+        e.relation = RelationKind::PotentiallyCorrelated;
         let mut g = graph(
             vec![
                 node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
