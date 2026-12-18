@@ -1,0 +1,3613 @@
+{
+  "schema_version": "1.0.0",
+  "fixture_id": "organization-authority-grants-v1",
+  "evidence_class": "SYNTHETIC_TEST_ONLY",
+  "cases": [
+    {
+      "case_id": "OA-01",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "authorized",
+        "reason": "Exact organization, active membership, action and scope are current."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-02",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-02",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-02",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-02#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-02",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-02",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-02",
+          "proof_ref": "control-proof-syn-02",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-02#control-key-1",
+          "control_policy_id": "control-org-syn-02",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-02#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-02",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "denied",
+        "reason": "Membership belongs to Organization A, not the requested Organization B."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-03",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.capacity.commit",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "denied",
+        "reason": "Offer-create authority does not imply capacity-commit authority."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-04",
+      "as_of": "2028-01-01",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "expired",
+        "reason": "Grant expired before receipt time."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-05",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "revoked",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "revoked",
+        "reason": "Signing key is revoked."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-06",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "suspended",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "suspended",
+        "reason": "Grant is suspended."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-07",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "electrical-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "scope_mismatch",
+        "reason": "Task scope is outside the grant."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-08",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-cape-town-09",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "scope_mismatch",
+        "reason": "Worksite is outside the grant."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-09",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": {
+        "delegation_id": "delegation-09",
+        "parent_grant_id": "grant-syn-01",
+        "organization_id": "org-syn-01",
+        "delegator_did": "did:mycelix:agent-syn-01",
+        "delegatee_did": "did:mycelix:agent-syn-02",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit",
+          "wil.offer.revoke"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01",
+            "site-gp-02"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2028-12-31",
+        "status": "active",
+        "signature_status": "verified",
+        "delegatee_membership_id": "member-syn-02",
+        "delegatee_role_id": "delegated-wil-officer",
+        "delegator_key_id": "did:mycelix:agent-syn-01#key-1",
+        "signature_signer_key_id": "did:mycelix:agent-syn-01#key-1"
+      },
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "action": "wil.offer.revoke",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-09"
+      },
+      "replay": {
+        "idempotency_key": "idem-09",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "invalid_delegation",
+        "reason": "Delegation broadens actions, site scope or validity beyond its parent."
+      },
+      "delegated_membership": {
+        "membership_id": "member-syn-02",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "role_id": "delegated-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      }
+    },
+    {
+      "case_id": "OA-10",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 1,
+        "prior_receipts": [
+          {
+            "idempotency_key": "idem-001",
+            "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sequence": 1,
+            "organization_id": "org-syn-01",
+            "actor_did": "did:mycelix:agent-syn-01",
+            "action": "wil.offer.create",
+            "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+            "scope": {
+              "programme_id": "artisan-wil",
+              "task_scope_id": "water-maintenance-v1",
+              "qualification_route_id": "artisan-water-v1",
+              "site_id": "site-gp-01",
+              "region": "Gauteng"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "idempotent_replay",
+        "reason": "Same idempotency key and identical payload digest already have a receipt."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-11",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 1,
+        "prior_receipts": [
+          {
+            "idempotency_key": "idem-001",
+            "payload_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "sequence": 1,
+            "organization_id": "org-syn-01",
+            "actor_did": "did:mycelix:agent-syn-01",
+            "action": "wil.offer.create",
+            "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+            "scope": {
+              "programme_id": "artisan-wil",
+              "task_scope_id": "water-maintenance-v1",
+              "qualification_route_id": "artisan-water-v1",
+              "site_id": "site-gp-01",
+              "region": "Gauteng"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "replay_conflict",
+        "reason": "Same idempotency key is bound to different payload bytes."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-12",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 3,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "sequence_conflict",
+        "reason": "Requested organization sequence is not the next monotonic sequence."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-13",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "unestablished",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "unknown",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "unknown",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "unknown",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "indeterminate",
+        "reason": "An Organization issuer label without organization control proof is insufficient."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-14",
+      "as_of": "2027-01-15",
+      "source_status": "unavailable",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "indeterminate",
+        "reason": "Authority or revocation source is unavailable; do not infer active status."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-15",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "revoked",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "revoked",
+        "reason": "Membership was revoked even though an older grant remains present."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-16",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-conflict",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [
+        {
+          "grant_id": "grant-conflict",
+          "revision": "r1",
+          "organization_id": "org-syn-01",
+          "actor_did": "did:mycelix:agent-syn-01",
+          "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+          "membership_id": "member-syn-01",
+          "role_id": "employer-wil-officer",
+          "actions": [
+            "wil.offer.create",
+            "wil.offer.revoke"
+          ],
+          "scope": {
+            "scope_mode": "enumerated",
+            "programme_ids": [
+              "artisan-wil"
+            ],
+            "task_scope_ids": [
+              "water-maintenance-v1"
+            ],
+            "qualification_route_ids": [
+              "artisan-water-v1"
+            ],
+            "site_ids": [
+              "site-gp-01"
+            ],
+            "regions": [
+              "Gauteng"
+            ]
+          },
+          "valid_from": "2026-01-01",
+          "valid_until": "2027-12-31",
+          "status": "active",
+          "issuer_control_proof": {
+            "organization_id": "org-syn-01",
+            "proof_ref": "control-proof-syn-01",
+            "status": "verified",
+            "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+            "control_policy_id": "control-org-syn-01",
+            "control_policy_revision": "r1",
+            "authority_epoch": 7
+          },
+          "signature_status": "verified",
+          "sequence": 1,
+          "issuer_key_status": "active",
+          "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+        }
+      ],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "indeterminate",
+        "reason": "Duplicate grant ID with conflicting signed content must not be merged."
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-17",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": {
+        "delegation_id": "delegation-17",
+        "parent_grant_id": "grant-syn-01",
+        "organization_id": "org-syn-01",
+        "delegator_did": "did:mycelix:agent-syn-01",
+        "delegatee_did": "did:mycelix:agent-syn-02",
+        "delegatee_membership_id": "member-syn-02",
+        "delegatee_role_id": "delegated-wil-officer",
+        "actions": [
+          "wil.offer.create"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "status": "active",
+        "signature_status": "verified",
+        "delegator_key_id": "did:mycelix:agent-syn-01#key-1",
+        "signature_signer_key_id": "did:mycelix:agent-syn-01#key-1"
+      },
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-17"
+      },
+      "replay": {
+        "idempotency_key": "idem-17",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "authorized",
+        "reason": "A narrower, current, signed delegation and exact delegate membership authorize the requested action."
+      },
+      "delegated_membership": {
+        "membership_id": "member-syn-02",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "role_id": "delegated-wil-officer",
+        "status": "active",
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      }
+    },
+    {
+      "case_id": "OA-18",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": {
+        "delegation_id": "delegation-17",
+        "parent_grant_id": "grant-syn-01",
+        "organization_id": "org-syn-01",
+        "delegator_did": "did:mycelix:agent-syn-01",
+        "delegatee_did": "did:mycelix:agent-syn-02",
+        "delegatee_membership_id": "member-syn-02",
+        "delegatee_role_id": "delegated-wil-officer",
+        "actions": [
+          "wil.offer.create"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "status": "active",
+        "signature_status": "verified",
+        "delegator_key_id": "did:mycelix:agent-syn-01#key-1",
+        "signature_signer_key_id": "did:mycelix:agent-syn-01#key-1"
+      },
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-17"
+      },
+      "replay": {
+        "idempotency_key": "idem-17",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "revoked",
+        "reason": "delegatee_signing_key_revoked"
+      },
+      "delegated_membership": {
+        "membership_id": "member-syn-02",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "role_id": "delegated-wil-officer",
+        "status": "active",
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "evidence_status": "current",
+        "actor_key_status": "revoked"
+      }
+    },
+    {
+      "case_id": "OA-19",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": {
+        "delegation_id": "delegation-17",
+        "parent_grant_id": "grant-syn-01",
+        "organization_id": "org-syn-01",
+        "delegator_did": "did:mycelix:agent-syn-01",
+        "delegatee_did": "did:mycelix:agent-syn-02",
+        "delegatee_membership_id": "member-syn-02",
+        "delegatee_role_id": "delegated-wil-officer",
+        "actions": [
+          "wil.offer.create"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "status": "active",
+        "signature_status": "verified",
+        "delegator_key_id": "did:mycelix:agent-syn-01#key-1",
+        "signature_signer_key_id": "did:mycelix:agent-syn-01#key-1"
+      },
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-17"
+      },
+      "replay": {
+        "idempotency_key": "idem-17",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "indeterminate",
+        "reason": "delegatee_signing_key_unknown"
+      },
+      "delegated_membership": {
+        "membership_id": "member-syn-02",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "role_id": "delegated-wil-officer",
+        "status": "active",
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "evidence_status": "current",
+        "actor_key_status": "unknown"
+      }
+    },
+    {
+      "case_id": "OA-20",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": {
+        "delegation_id": "delegation-17",
+        "parent_grant_id": "grant-syn-01",
+        "organization_id": "org-syn-01",
+        "delegator_did": "did:mycelix:agent-syn-01",
+        "delegatee_did": "did:mycelix:agent-syn-02",
+        "delegatee_membership_id": "member-syn-02",
+        "delegatee_role_id": "delegated-wil-officer",
+        "actions": [
+          "wil.offer.create"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "status": "active",
+        "signature_status": "verified",
+        "delegator_key_id": "did:key:unbound-signer",
+        "signature_signer_key_id": "did:key:unbound-signer"
+      },
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-17"
+      },
+      "replay": {
+        "idempotency_key": "idem-17",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "invalid_delegation",
+        "reason": "delegation_signer_key_not_bound_to_parent"
+      },
+      "delegated_membership": {
+        "membership_id": "member-syn-02",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "role_id": "delegated-wil-officer",
+        "status": "active",
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      }
+    },
+    {
+      "case_id": "OA-21",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "unknown"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "indeterminate",
+        "reason": "member_signing_key_unknown"
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-22",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:key:wrong-org-control-key",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:key:wrong-org-control-key"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "denied",
+        "reason": "issuer_key_not_bound_to_organization_control_key"
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-23",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r0",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "denied",
+        "reason": "issuer_policy_revision_mismatch"
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-24",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "unknown",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "indeterminate",
+        "reason": "issuer_key_status_unknown"
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-25",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:key:actor-rotated-or-unbound",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 1,
+        "prior_receipts": [
+          {
+            "idempotency_key": "idem-001",
+            "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sequence": 1,
+            "organization_id": "org-syn-01",
+            "actor_did": "did:mycelix:agent-syn-01",
+            "action": "wil.offer.create",
+            "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+            "scope": {
+              "programme_id": "artisan-wil",
+              "task_scope_id": "water-maintenance-v1",
+              "qualification_route_id": "artisan-water-v1",
+              "site_id": "site-gp-01",
+              "region": "Gauteng"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "replay_conflict",
+        "reason": "idempotent_replay_actor_key_mismatch"
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-26",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-other-unbound",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 1,
+        "prior_receipts": [
+          {
+            "idempotency_key": "idem-001",
+            "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sequence": 1,
+            "organization_id": "org-syn-01",
+            "actor_did": "did:mycelix:agent-syn-01",
+            "action": "wil.offer.create",
+            "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+            "scope": {
+              "programme_id": "artisan-wil",
+              "task_scope_id": "water-maintenance-v1",
+              "qualification_route_id": "artisan-water-v1",
+              "site_id": "site-gp-01",
+              "region": "Gauteng"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "replay_conflict",
+        "reason": "idempotent_replay_scope_mismatch"
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-27",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:key:unbound-grant-signer"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "denied",
+        "reason": "grant_signature_signer_key_not_bound_to_issuer_key"
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-28",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": {
+        "delegation_id": "delegation-17",
+        "parent_grant_id": "grant-syn-01",
+        "organization_id": "org-syn-01",
+        "delegator_did": "did:mycelix:agent-syn-01",
+        "delegatee_did": "did:mycelix:agent-syn-02",
+        "delegatee_membership_id": "member-syn-02",
+        "delegatee_role_id": "delegated-wil-officer",
+        "actions": [
+          "wil.offer.create"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "status": "active",
+        "signature_status": "verified",
+        "delegator_key_id": "did:mycelix:agent-syn-01#key-1",
+        "signature_signer_key_id": "did:key:unbound-delegation-signer"
+      },
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-17"
+      },
+      "replay": {
+        "idempotency_key": "idem-17",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "invalid_delegation",
+        "reason": "delegation_signature_signer_key_mismatch"
+      },
+      "delegated_membership": {
+        "membership_id": "member-syn-02",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-02",
+        "actor_key_id": "did:mycelix:agent-syn-02#key-1",
+        "role_id": "delegated-wil-officer",
+        "status": "active",
+        "valid_from": "2026-06-01",
+        "valid_until": "2027-07-01",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      }
+    },
+    {
+      "case_id": "OA-29",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 7
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-001"
+      },
+      "replay": {
+        "idempotency_key": "idem-001",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 1,
+        "prior_receipts": [
+          {
+            "idempotency_key": "idem-001",
+            "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sequence": 1,
+            "organization_id": "org-syn-01",
+            "actor_did": "did:mycelix:agent-syn-01",
+            "action": "wil.offer.create",
+            "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+            "scope": {
+              "programme_id": "artisan-wil",
+              "task_scope_id": "water-maintenance-v1",
+              "qualification_route_id": "artisan-water-v1",
+              "site_id": "site-gp-01",
+              "region": "Gauteng"
+            }
+          },
+          {
+            "idempotency_key": "idem-001",
+            "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sequence": 1,
+            "organization_id": "org-syn-01",
+            "actor_did": "did:mycelix:agent-syn-01",
+            "action": "wil.offer.create",
+            "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+            "scope": {
+              "programme_id": "artisan-wil",
+              "task_scope_id": "water-maintenance-v1",
+              "qualification_route_id": "artisan-water-v1",
+              "site_id": "site-conflicting-receipt",
+              "region": "Gauteng"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "replay_conflict",
+        "reason": "duplicate_idempotency_key_receipts"
+      },
+      "delegated_membership": null
+    },
+    {
+      "case_id": "OA-30",
+      "as_of": "2027-01-15",
+      "source_status": "available",
+      "organization": {
+        "organization_id": "org-syn-01",
+        "control_status": "confirmed",
+        "control_policy_id": "control-org-syn-01",
+        "control_policy_revision": "r1",
+        "control_proof_status": "verified",
+        "control_key_id": "did:mycelix:org-syn-01#control-key-1",
+        "control_key_status": "active",
+        "control_proof_ref": "org-control-proof-org-syn-01",
+        "control_valid_from": "2026-01-01",
+        "control_valid_until": "2027-12-31",
+        "authority_epoch": 8
+      },
+      "membership": {
+        "membership_id": "member-syn-01",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "role_id": "employer-wil-officer",
+        "status": "active",
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "evidence_status": "current",
+        "actor_key_status": "active"
+      },
+      "grant": {
+        "grant_id": "grant-syn-01",
+        "revision": "r1",
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "membership_id": "member-syn-01",
+        "role_id": "employer-wil-officer",
+        "actions": [
+          "wil.offer.create",
+          "wil.capacity.commit"
+        ],
+        "scope": {
+          "scope_mode": "enumerated",
+          "programme_ids": [
+            "artisan-wil"
+          ],
+          "task_scope_ids": [
+            "water-maintenance-v1"
+          ],
+          "qualification_route_ids": [
+            "artisan-water-v1"
+          ],
+          "site_ids": [
+            "site-gp-01"
+          ],
+          "regions": [
+            "Gauteng"
+          ]
+        },
+        "valid_from": "2026-01-01",
+        "valid_until": "2027-12-31",
+        "status": "active",
+        "issuer_control_proof": {
+          "organization_id": "org-syn-01",
+          "proof_ref": "control-proof-syn-01",
+          "status": "verified",
+          "issuer_key_id": "did:mycelix:org-syn-01#control-key-1",
+          "control_policy_id": "control-org-syn-01",
+          "control_policy_revision": "r1",
+          "authority_epoch": 7
+        },
+        "signature_status": "verified",
+        "sequence": 1,
+        "issuer_key_status": "active",
+        "signature_signer_key_id": "did:mycelix:org-syn-01#control-key-1"
+      },
+      "duplicate_grants": [],
+      "delegation": null,
+      "request": {
+        "organization_id": "org-syn-01",
+        "actor_did": "did:mycelix:agent-syn-01",
+        "actor_key_id": "did:mycelix:agent-syn-01#key-1",
+        "action": "wil.offer.create",
+        "scope": {
+          "programme_id": "artisan-wil",
+          "task_scope_id": "water-maintenance-v1",
+          "qualification_route_id": "artisan-water-v1",
+          "site_id": "site-gp-01",
+          "region": "Gauteng"
+        },
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "idempotency_key": "idem-oa-30"
+      },
+      "replay": {
+        "idempotency_key": "idem-oa-30",
+        "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_accepted_sequence": 0,
+        "prior_receipts": []
+      },
+      "expected": {
+        "disposition": "denied",
+        "reason": "authority_epoch_mismatch"
+      },
+      "delegated_membership": null
+    }
+  ]
+}

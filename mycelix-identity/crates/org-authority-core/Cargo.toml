@@ -1,0 +1,13 @@
+[package]
+name = "mycelix-org-authority-core"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Deterministic policy reference evaluator for organization-scoped Mycelix authority grants"
+
+[dependencies]
+serde = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

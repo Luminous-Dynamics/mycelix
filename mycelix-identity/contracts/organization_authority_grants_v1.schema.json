@@ -1,0 +1,793 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/mycelix-identity/contracts/organization_authority_grants_v1.schema.json",
+  "title": "Mycelix Identity organization authority grant synthetic fixture v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "fixture_id",
+    "evidence_class",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "fixture_id": {
+      "const": "organization-authority-grants-v1"
+    },
+    "evidence_class": {
+      "const": "SYNTHETIC_TEST_ONLY"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 30,
+      "maxItems": 30,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_mode",
+        "programme_ids",
+        "task_scope_ids",
+        "qualification_route_ids",
+        "site_ids",
+        "regions"
+      ],
+      "properties": {
+        "scope_mode": {
+          "enum": [
+            "enumerated",
+            "all_in_organization"
+          ]
+        },
+        "programme_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "task_scope_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "qualification_route_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "organization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id",
+        "authority_epoch",
+        "control_status",
+        "control_policy_id",
+        "control_policy_revision",
+        "control_proof_status",
+        "control_key_id",
+        "control_key_status",
+        "control_proof_ref",
+        "control_valid_from",
+        "control_valid_until"
+      ],
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "control_status": {
+          "enum": [
+            "confirmed",
+            "unknown",
+            "revoked",
+            "unestablished"
+          ]
+        },
+        "control_policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "control_policy_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "control_proof_status": {
+          "enum": [
+            "verified",
+            "unknown",
+            "invalid",
+            "expired",
+            "revoked"
+          ]
+        },
+        "control_key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "control_key_status": {
+          "enum": [
+            "active",
+            "expired",
+            "revoked",
+            "unknown"
+          ]
+        },
+        "control_proof_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "control_valid_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "control_valid_until": {
+          "type": "string",
+          "format": "date"
+        },
+        "authority_epoch": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "membership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "membership_id",
+        "organization_id",
+        "actor_did",
+        "actor_key_id",
+        "actor_key_status",
+        "role_id",
+        "status",
+        "valid_from",
+        "valid_until",
+        "evidence_status"
+      ],
+      "properties": {
+        "membership_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_did": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_key_status": {
+          "enum": [
+            "active",
+            "expired",
+            "revoked",
+            "unknown"
+          ]
+        },
+        "role_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "active",
+            "suspended",
+            "revoked",
+            "unknown"
+          ]
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date"
+        },
+        "evidence_status": {
+          "enum": [
+            "current",
+            "stale",
+            "conflicting",
+            "unknown",
+            "revoked"
+          ]
+        }
+      }
+    },
+    "grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grant_id",
+        "revision",
+        "organization_id",
+        "actor_did",
+        "actor_key_id",
+        "membership_id",
+        "role_id",
+        "actions",
+        "scope",
+        "valid_from",
+        "valid_until",
+        "status",
+        "issuer_control_proof",
+        "issuer_key_status",
+        "signature_status",
+        "sequence",
+        "signature_signer_key_id"
+      ],
+      "properties": {
+        "grant_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_did": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "membership_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "wil.offer.create",
+              "wil.offer.amend",
+              "wil.capacity.commit",
+              "wil.offer.suspend",
+              "wil.offer.revoke"
+            ]
+          }
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "suspended",
+            "revoked",
+            "superseded"
+          ]
+        },
+        "issuer_control_proof": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "organization_id",
+            "issuer_key_id",
+            "authority_epoch",
+            "control_policy_id",
+            "control_policy_revision",
+            "proof_ref",
+            "status"
+          ],
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "issuer_key_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "control_policy_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "control_policy_revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "proof_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "unknown",
+                "invalid",
+                "expired",
+                "revoked"
+              ]
+            },
+            "authority_epoch": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "issuer_key_status": {
+          "enum": [
+            "active",
+            "expired",
+            "revoked",
+            "unknown"
+          ]
+        },
+        "signature_status": {
+          "enum": [
+            "verified",
+            "invalid",
+            "unknown"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "signature_signer_key_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delegation_id",
+        "parent_grant_id",
+        "organization_id",
+        "delegator_did",
+        "delegator_key_id",
+        "delegatee_did",
+        "actions",
+        "scope",
+        "valid_from",
+        "valid_until",
+        "status",
+        "signature_status",
+        "delegatee_membership_id",
+        "delegatee_role_id",
+        "signature_signer_key_id"
+      ],
+      "properties": {
+        "delegation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parent_grant_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organization_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delegator_did": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delegator_key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delegatee_did": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "wil.offer.create",
+              "wil.offer.amend",
+              "wil.capacity.commit",
+              "wil.offer.suspend",
+              "wil.offer.revoke"
+            ]
+          }
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "suspended",
+            "revoked",
+            "unknown"
+          ]
+        },
+        "signature_status": {
+          "enum": [
+            "verified",
+            "invalid",
+            "unknown"
+          ]
+        },
+        "delegatee_membership_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delegatee_role_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_signer_key_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idempotency_key",
+        "payload_digest",
+        "last_accepted_sequence",
+        "prior_receipts"
+      ],
+      "properties": {
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payload_digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "last_accepted_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prior_receipts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "idempotency_key",
+              "payload_digest",
+              "sequence",
+              "organization_id",
+              "actor_did",
+              "action",
+              "actor_key_id",
+              "scope"
+            ],
+            "properties": {
+              "idempotency_key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "payload_digest": {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              },
+              "sequence": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "organization_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "actor_did": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "enum": [
+                  "wil.offer.create",
+                  "wil.offer.amend",
+                  "wil.capacity.commit",
+                  "wil.offer.suspend",
+                  "wil.offer.revoke"
+                ]
+              },
+              "actor_key_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "programme_id",
+                  "task_scope_id",
+                  "qualification_route_id",
+                  "site_id",
+                  "region"
+                ],
+                "properties": {
+                  "programme_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "task_scope_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "qualification_route_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "site_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "region": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id",
+        "actor_did",
+        "actor_key_id",
+        "action",
+        "scope",
+        "payload_digest",
+        "sequence",
+        "idempotency_key"
+      ],
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_did": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "enum": [
+            "wil.offer.create",
+            "wil.offer.amend",
+            "wil.capacity.commit",
+            "wil.offer.suspend",
+            "wil.offer.revoke"
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "programme_id",
+            "task_scope_id",
+            "qualification_route_id",
+            "site_id",
+            "region"
+          ],
+          "properties": {
+            "programme_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "task_scope_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "qualification_route_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "region": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "payload_digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "as_of",
+        "source_status",
+        "organization",
+        "membership",
+        "grant",
+        "duplicate_grants",
+        "delegation",
+        "request",
+        "replay",
+        "expected",
+        "delegated_membership"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date"
+        },
+        "source_status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "conflicting"
+          ]
+        },
+        "organization": {
+          "$ref": "#/$defs/organization"
+        },
+        "membership": {
+          "$ref": "#/$defs/membership"
+        },
+        "grant": {
+          "$ref": "#/$defs/grant"
+        },
+        "duplicate_grants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/grant"
+          }
+        },
+        "delegation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/delegation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request": {
+          "$ref": "#/$defs/request"
+        },
+        "replay": {
+          "$ref": "#/$defs/replay"
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "disposition",
+            "reason"
+          ],
+          "properties": {
+            "disposition": {
+              "enum": [
+                "authorized",
+                "denied",
+                "expired",
+                "revoked",
+                "suspended",
+                "scope_mismatch",
+                "invalid_delegation",
+                "idempotent_replay",
+                "replay_conflict",
+                "sequence_conflict",
+                "indeterminate"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "delegated_membership": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/membership"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
