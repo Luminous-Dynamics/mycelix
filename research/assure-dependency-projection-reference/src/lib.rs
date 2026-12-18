@@ -2568,6 +2568,11 @@ mod tests {
         ).unwrap();
         let mut inconsistent = receipt.clone();
         inconsistent.bindings[0].closure_node_ids.push("unreachable".into());
+        inconsistent.selected_nodes.push(node(
+            "unreachable",
+            FaultDomainDimension::Runtime,
+            '6',
+        ));
 
         assert_eq!(
             crate::witness_dag::WitnessCircuit::build_from_projection(
