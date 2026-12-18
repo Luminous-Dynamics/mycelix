@@ -175,7 +175,79 @@ Compare with existing WMS/TMS/ERP, carrier and procurement workflows, plus appro
 
 For infrastructure capital, distinguish financing return, asset ownership, operating concession, community stewardship, service affordability and maintenance reserve. Never count an ownership transfer or funding commitment as a delivered service outcome.
 
-## 6. Existing South African integration path — compose, do not duplicate
+## 6. First E1 integration benchmark: CityMaker #647
+
+The recommended first cross-owner integration test is not a new CCA water schema. It is the existing [CITY-COMPOSED-REFERENCE-SCENARIO-001 #647](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/647), a synthetic Highveld Keep panel/service/repair/change case under CityMaker #615.
+
+It already identifies the owner-native slices to compose:
+
+- Sol-Atlas #623/#624 common scope and owner envelope;
+- Sol-Atlas #606 exact owner schema/contract registration;
+- Sol-Atlas #500/#637 exact source payload bytes and digest reports;
+- Sol-Atlas #625 / PR #638 temporal state and intervention feedback projection;
+- Sol-Atlas #639 / PR #646 repair/restoration feasibility;
+- Sol-Atlas #643 / PR #644 change-impact and selective requalification;
+- Sol-Atlas #574 service continuity and stable restoration;
+- Sol-Atlas #633 in-use outcomes and post-occupancy evidence;
+- Symtropy #3773 panel-cell production, #3605 accepted output/full-workflow labour and #4043 inspection/repair/re-verification;
+- Symthaea #6036/#6040 openBIM and design-to-as-built/workcell evidence;
+- Mycelix #4814 production/supply facts and #5149 lot/custody/inspection/correction/revocation.
+
+### Why this is the correct integration gap
+
+The existing independent slices already share a synthetic scope digest, but #647 explicitly notes that their corpus cases still differ in subjects, events, functional units and time horizons. **A matching scope ID or digest does not establish a common scenario.**
+
+The E1 integration case must pin and reuse one set of synthetic identities:
+- scope and scenario;
+- asset/component and installation location;
+- design and geometry revision;
+- product and BOM revision;
+- material lot/batch and custody chain;
+- work package, tool/robot/fixture where applicable;
+- service requirement and affected-service ID;
+- change-event sequence and event/record/ingestion time;
+- inspection, commissioning and continuity receipt IDs.
+
+Functional units remain owner-specific. A kg of material, accepted panel, repair job, service-hour and thermal-service year are not interchangeable merely because they share a district scope.
+
+### End-to-end sequence
+
+`common scope → current asset state → design/BOM change → impact report → claim revalidation → repair feasibility → authorized work → accepted output → inspection → commissioning → stable service → measured outcome`
+
+Each arrow requires an exact owner receipt. A valid child receipt does not discharge a dependent decision. Plan feasibility is not work execution; work execution is not accepted output; commissioning is not stable service; one adequate sample is not a stability window.
+
+### Minimum conformance corpus
+
+Reuse the 20 challenge families already specified in #647:
+- positive end-to-end case;
+- scope, subject, revision or digest mismatch;
+- stale state and late correction / as-known-time replay;
+- revoked material lot or unsupported custody;
+- dependent claim not revalidated after design change;
+- unrelated sibling claim wrongly invalidated;
+- missing spare, unaccepted lot or crew/tool/window conflict;
+- feasible plan incorrectly promoted to started/completed work;
+- completion without acceptance/inspection;
+- failed inspection or missing commissioning;
+- commissioning incorrectly promoted to restored service;
+- one good sample incorrectly promoted to stable service;
+- a complete chain that remains only eligible for human review.
+
+### Matched baselines and measures
+
+Compare:
+1. disconnected siloed owner reports;
+2. manual cross-domain review;
+3. full recomputation/revalidation after every change;
+4. the evidence-linked selective-requalification composition.
+
+Report false integrated-ready rate, missed invalidation, over-invalidation, claim-promotion errors, unresolved evidence/blocker localization, human review time, revalidation effort, end-to-end latency and independently accepted-work outcomes. Match source coverage and rights. Preserve every failed/unknown result.
+
+**Proposed E1 gates from #647:** 100% agreement with independently authored cross-owner known answers; zero false-ready outcomes on wrong-scope, stale, revoked, missing or mismatched-revision controls; zero dependent-decision discharge from a child receipt alone; zero promotion from feasibility to execution, acceptance, commissioning or restored service; deterministic replay for pinned inputs.
+
+E1 only proves that synthetic receipts compose under the declared contract. It is not a structural panel qualification, building approval, real supplier or worker qualification, municipal service finding, or authority to construct or operate.
+
+## 7. Existing South African integration path — compose, do not duplicate
 
 The repository already has a much more concrete and properly owned route than a new generic maintenance-to-paid-work workstream. Use these existing programmes as the canonical sequence:
 
@@ -220,7 +292,7 @@ Use the existing CRAFT-WATER and workforce fixtures to test whether a fault can 
 
 Do not infer that training caused employment or that SME participation caused service improvement from synthetic fixtures, aggregate targets, or a before/after chart. The payer, lawful funding/procurement route, worker protection, data permissions, denominator and evaluation design must be explicit.
 
-## 7. Falsification and stop criteria
+## 8. Falsification and stop criteria
 
 The cross-project Atlas proposition is not useful if:
 - it creates another schema/graph that owners must maintain;
@@ -235,7 +307,7 @@ The cross-project Atlas proposition is not useful if:
 
 An incumbent win, negative result, abstention or NOT_ESTIMABLE disposition is valid and must be retained.
 
-## 8. External evidence anchors
+## 9. External evidence anchors
 
 - WHO/UNICEF JMP: https://washdata.org/reports/jmp-2025-wash-households
 - WHO Guidelines for Drinking-water Quality, 2026 addenda: https://www.who.int/publications/i/item/9789240121225
