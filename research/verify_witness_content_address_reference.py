@@ -18,7 +18,7 @@ from typing import Iterable
 GATE_DOMAIN = b"MYCELIX-ASSURE-WITNESS-GATE\0"
 SCOPE_DOMAIN = b"MYCELIX-ASSURE-WITNESS-SCOPE\0"
 CANONICAL_VERSION = 1
-SCOPE_ENCODING_VERSION = 2
+SCOPE_ENCODING_VERSION = 3
 HASH_LABEL = b"sha-256\0"
 
 # Golden outputs are fixed so a simultaneous change to the encoder and its
@@ -29,7 +29,7 @@ GOLDEN = {
     "extend_a": "0ff626e6f165c6c30c1ac09a5413333fe61f497ee1a7420bd787788cfaa82955",
     "extend_b": "42ec7d06dc0134624cec914a5494da1436fbf09639e8b52868daf1664d329ad8",
     "choice": "d77acc6b4a9f177d981facfa52ef99b2a6a925f8ede1ec9d6d593a2d68fb7deb",
-    "scope": "89ffe6f5f2aa3b4402dfc9f97116be89334581ea9db07b3bf5824dd0daa63aa9",
+    "scope": "06faa0ee0f463fd53fd0de49dfe7ced5802459fea853bd85c59d5cb913c0f2fc",
 }
 
 
@@ -100,6 +100,7 @@ class Scope:
     graph_snapshot_sha256: str
     relation_policy_sha256: str
     relation_policy_record_sha256: str
+    projection_records_sha256: str
     as_of_valid_time_unix: int
     snapshot_transaction_time_unix: int
 
@@ -120,6 +121,7 @@ def scope_bytes(scope: Scope, roots: Iterable[tuple[str, bytes]]) -> bytes:
         + digest32(scope.graph_snapshot_sha256)
         + digest32(scope.relation_policy_sha256)
         + digest32(scope.relation_policy_record_sha256)
+        + digest32(scope.projection_records_sha256)
         + u64(scope.as_of_valid_time_unix)
         + u64(scope.snapshot_transaction_time_unix)
         + u32(len(root_items))
@@ -157,6 +159,7 @@ def main() -> None:
         graph_snapshot_sha256="b" * 64,
         relation_policy_sha256="c" * 64,
         relation_policy_record_sha256="e" * 64,
+        projection_records_sha256="f" * 64,
         as_of_valid_time_unix=100,
         snapshot_transaction_time_unix=120,
     )
@@ -171,6 +174,7 @@ def main() -> None:
         replace(baseline, graph_snapshot_sha256="e" * 64),
         replace(baseline, relation_policy_sha256="f" * 64),
         replace(baseline, relation_policy_record_sha256="f" * 64),
+        replace(baseline, projection_records_sha256="0" * 64),
         replace(baseline, as_of_valid_time_unix=101),
         replace(baseline, snapshot_transaction_time_unix=121),
     ):
@@ -217,7 +221,7 @@ def main() -> None:
         "model": "independent canonical-encoding reference; not Rust execution",
         "canonical_version": CANONICAL_VERSION,
         "golden_vectors": len(GOLDEN),
-        "scope_dimensions_mutated": 8,
+        "scope_dimensions_mutated": 9,
         "path_gate_vectors": 3,
         "negative_controls": [
             "domain separation",
