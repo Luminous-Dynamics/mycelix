@@ -4674,10 +4674,116 @@
         ]
       },
       "expected": {
-        "error": "OrphanNode",
-        "disposition": null,
-        "bindings": [],
-        "selected_node_ids": [],
+        "error": null,
+        "disposition": "budget_exceeded",
+        "bindings": [
+          {
+            "binding_id": "binding-a",
+            "disposition": "budget_exceeded",
+            "closure_node_ids": [
+              "root"
+            ],
+            "closure_edge_ids": [],
+            "correlation_edge_ids": [],
+            "independence_evidence_edge_ids": [],
+            "blocked_node_ids": [],
+            "blocked_edge_ids": [],
+            "witnesses": [
+              {
+                "root_node_id": "root",
+                "terminal_node_id": "root",
+                "ordered_node_ids": [
+                  "root"
+                ],
+                "ordered_edge_ids": []
+              }
+            ],
+            "inventories": [
+              {
+                "dimension": "evaluator_identity",
+                "identity_sha256s": [
+                  "1111111111111111111111111111111111111111111111111111111111111111"
+                ],
+                "completeness": "partial_known_with_unknown_remainder"
+              },
+              {
+                "dimension": "evaluator_profile_identity",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "implementation_lineage",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "specification_lineage",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "expected_answer_lineage",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "test_corpus_lineage",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "source_evidence_lineage",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "toolchain_distribution",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "repository_control",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "execution_provider",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "runner_image",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "runtime",
+                "identity_sha256s": [
+                  "6666666666666666666666666666666666666666666666666666666666666666"
+                ],
+                "completeness": "partial_known_with_unknown_remainder"
+              },
+              {
+                "dimension": "input_acquisition",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "operator_control",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "trust_root",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              }
+            ]
+          }
+        ],
+        "selected_node_ids": [
+          "root"
+        ],
         "selected_edge_ids": []
       }
     },
