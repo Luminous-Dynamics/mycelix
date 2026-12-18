@@ -18,7 +18,7 @@
       "consumed_artifact": "GameDefinition + source/configuration digest",
       "required_state": "EXACT_HEAD_QUALIFIED",
       "current_state": "EXACT_HEAD_HARNESS_QUALIFIED",
-      "reason": "Latest PR #6814 exact head 4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a passed production formatting, isolated dependency resolution, 31 exact-source tests and strict Clippy in workflow #50196295903. This qualifies the additive finite-game validator/pure-strategy analysis only within the declared isolated harness and finite normal-form scope.",
+      "reason": "Latest exact PR #6814 head 70ac4d36053b7173b187390ebf47babd10d58ee9 passed production formatting, committed Cargo.lock verification using cargo metadata --locked, 31 exact-source tests and strict Clippy in workflow #50197712036.",
       "verified_test_result": {
         "workflow_run": 50194740377,
         "head": "9571836740df3b28bc588bcb76467ee75178f000",
@@ -42,15 +42,17 @@
         "status": "QUEUED",
         "exact_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8"
       },
-      "qualified_at_head": "4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a",
+      "qualified_at_head": "70ac4d36053b7173b187390ebf47babd10d58ee9",
       "qualification_workflow": {
-        "workflow_id": 50196295903,
+        "workflow_id": 50197712036,
         "status": "SUCCESS",
-        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50196295903",
-        "artifact_id": 17180899500,
-        "artifact_sha256": "7f725b3f56cdff35ec6b035fd99a40b6b0ef19a40c59c2abcfb3d49c825333c5",
+        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50197712036",
+        "artifact_id": 17183721129,
+        "artifact_sha256": "51e6ceb552c3d7c3109e3a271cf11b54bc666234d88ef01b83b84448a83d7a1f",
         "rustc": "1.96.1 (31fca3adb 2026-06-26)",
         "exact_source_format": "PASS",
+        "committed_cargo_lock": "PASS",
+        "cargo_metadata_locked": "PASS",
         "tests": {
           "passed": 31,
           "failed": 0,
@@ -84,7 +86,7 @@
       "consumed_artifact": "GameValidationReport",
       "required_state": "EXACT_HEAD_QUALIFIED",
       "current_state": "EXACT_HEAD_HARNESS_QUALIFIED",
-      "reason": "Latest PR #6814 exact head 4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a passed production formatting, isolated dependency resolution, 31 exact-source tests and strict Clippy in workflow #50196295903. This qualifies the additive finite-game validator/pure-strategy analysis only within the declared isolated harness and finite normal-form scope.",
+      "reason": "Latest exact PR #6814 head 70ac4d36053b7173b187390ebf47babd10d58ee9 passed production formatting, committed Cargo.lock verification using cargo metadata --locked, 31 exact-source tests and strict Clippy in workflow #50197712036.",
       "verified_test_result": {
         "workflow_run": 50194740377,
         "head": "9571836740df3b28bc588bcb76467ee75178f000",
@@ -108,15 +110,17 @@
         "status": "QUEUED",
         "exact_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8"
       },
-      "qualified_at_head": "4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a",
+      "qualified_at_head": "70ac4d36053b7173b187390ebf47babd10d58ee9",
       "qualification_workflow": {
-        "workflow_id": 50196295903,
+        "workflow_id": 50197712036,
         "status": "SUCCESS",
-        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50196295903",
-        "artifact_id": 17180899500,
-        "artifact_sha256": "7f725b3f56cdff35ec6b035fd99a40b6b0ef19a40c59c2abcfb3d49c825333c5",
+        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50197712036",
+        "artifact_id": 17183721129,
+        "artifact_sha256": "51e6ceb552c3d7c3109e3a271cf11b54bc666234d88ef01b83b84448a83d7a1f",
         "rustc": "1.96.1 (31fca3adb 2026-06-26)",
         "exact_source_format": "PASS",
+        "committed_cargo_lock": "PASS",
+        "cargo_metadata_locked": "PASS",
         "tests": {
           "passed": 31,
           "failed": 0,
@@ -150,7 +154,7 @@
       "consumed_artifact": "PureEquilibriumAnalysis + per-player BestResponseEvidence",
       "required_state": "EXACT_HEAD_QUALIFIED",
       "current_state": "EXACT_HEAD_HARNESS_QUALIFIED",
-      "reason": "Latest PR #6814 exact head 4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a passed production formatting, isolated dependency resolution, 31 exact-source tests and strict Clippy in workflow #50196295903. This qualifies the additive finite-game validator/pure-strategy analysis only within the declared isolated harness and finite normal-form scope.",
+      "reason": "Latest exact PR #6814 head 70ac4d36053b7173b187390ebf47babd10d58ee9 passed production formatting, committed Cargo.lock verification using cargo metadata --locked, 31 exact-source tests and strict Clippy in workflow #50197712036.",
       "verified_test_result": {
         "workflow_run": 50194740377,
         "head": "9571836740df3b28bc588bcb76467ee75178f000",
@@ -174,15 +178,17 @@
         "status": "QUEUED",
         "exact_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8"
       },
-      "qualified_at_head": "4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a",
+      "qualified_at_head": "70ac4d36053b7173b187390ebf47babd10d58ee9",
       "qualification_workflow": {
-        "workflow_id": 50196295903,
+        "workflow_id": 50197712036,
         "status": "SUCCESS",
-        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50196295903",
-        "artifact_id": 17180899500,
-        "artifact_sha256": "7f725b3f56cdff35ec6b035fd99a40b6b0ef19a40c59c2abcfb3d49c825333c5",
+        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50197712036",
+        "artifact_id": 17183721129,
+        "artifact_sha256": "51e6ceb552c3d7c3109e3a271cf11b54bc666234d88ef01b83b84448a83d7a1f",
         "rustc": "1.96.1 (31fca3adb 2026-06-26)",
         "exact_source_format": "PASS",
+        "committed_cargo_lock": "PASS",
+        "cargo_metadata_locked": "PASS",
         "tests": {
           "passed": 31,
           "failed": 0,
@@ -325,7 +331,7 @@
       "consumed_artifact": "Nashpy 0.0.43 support-enumeration reference receipt for four canonical payoff tables",
       "required_state": "RUST_SOLVER_EXACT_HEAD_MATCHED_TO_INDEPENDENT_COMPARATOR",
       "current_state": "NASHpy_4_OF_4_FIXTURE_LABELS_MATCH_PLUS_RUST_EXACT_HEAD_PASS",
-      "reason": "Nashpy 0.0.43 independently matched all four canonical pure-equilibrium label sets; current PR #6814 exact head 4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a also passed 31 exact-source tests and strict Clippy. Gambit/OpenSpiel comparisons remain NOT_RUN."
+      "reason": "Nashpy 0.0.43 independently matched all four canonical pure-equilibrium label sets; current PR #6814 head 70ac4d36053b7173b187390ebf47babd10d58ee9 also passed 31 exact-source tests, strict Clippy and committed lock verification. Gambit/OpenSpiel comparisons remain NOT_RUN."
     },
     {
       "id": "watersearch_release_snapshot_replay",
