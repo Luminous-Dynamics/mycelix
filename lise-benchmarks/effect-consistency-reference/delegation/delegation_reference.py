@@ -178,7 +178,8 @@ def _delegation_claim_violations(tokens: list[dict[str, Any]]) -> list[str]:
         errors.add("E_DELEGATION_DEPTH_INVALID")
     if not isinstance(root_max_depth, int) or isinstance(root_max_depth, bool) or root_max_depth <= 0:
         errors.add("E_DELEGATION_DEPTH_LIMIT_INVALID")
-    if len(tokens) - 1 >= (root_max_depth if isinstance(root_max_depth, int) else 0):
+    effective_max_depth = root_max_depth if isinstance(root_max_depth, int) and not isinstance(root_max_depth, bool) else 0
+    if len(tokens) - 1 >= effective_max_depth:
         errors.add("E_CHAIN_MAX_DEPTH_EXCEEDED")
     for index, token in enumerate(tokens):
         if token.get("del_depth") != index:
@@ -189,9 +190,21 @@ def _delegation_claim_violations(tokens: list[dict[str, Any]]) -> list[str]:
             parent = tokens[index - 1]
             if token.get("exp", 0) > parent.get("exp", -1):
                 errors.add("E_EXPIRY_NOT_MONOTONIC")
-            child_max = token.get("del_max_depth", root_max_depth)
-            if isinstance(root_max_depth, int) and isinstance(child_max, int) and child_max > root_max_depth:
+            # Children may omit the root-only claim, in which case they inherit
+            # their parent's effective ceiling. Any explicit child value must
+            # not widen the immediate parent's effective depth restriction.
+            parent_max = effective_max_depth
+            child_max = token.get("del_max_depth", parent_max)
+            if (
+                not isinstance(child_max, int)
+                or isinstance(child_max, bool)
+                or child_max <= 0
+            ):
+                errors.add("E_DELEGATION_DEPTH_LIMIT_INVALID")
+            elif child_max > parent_max:
                 errors.add("E_DELEGATION_DEPTH_LIMIT_AMPLIFICATION")
+            else:
+                effective_max_depth = child_max
     return sorted(errors)
 
 def evaluate_history(history: dict[str, Any]) -> dict[str, Any]:
