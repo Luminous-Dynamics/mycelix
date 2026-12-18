@@ -26,6 +26,15 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
       - name: Tests
+        env:
+          LISE_PROCESS_HISTORY_OUT: ${{ runner.temp }}/lise-process-race-history.json
         run: cargo test --all-targets
+      - name: Upload shared-journal process-race history
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lise-shared-journal-process-race
+          path: ${{ runner.temp }}/lise-process-race-history.json
+          if-no-files-found: ignore
       - name: Check
         run: cargo check --all-targets
