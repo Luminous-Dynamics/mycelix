@@ -1533,13 +1533,8 @@ mod tests {
         }
     }
 
-    fn canonicalize_test_policy(receipt: &mut ProjectionReceipt) {
-        let sha = crate::record_commitment::relation_policy_sha256(
-            &receipt.relation_policy,
-            &ProjectionTestDigest,
-        ).unwrap();
-        receipt.relation_policy.sha256 = sha.clone();
-        receipt.header.relation_policy_sha256 = sha;
+    fn align_test_policy_header(receipt: &mut ProjectionReceipt) {
+        receipt.header.relation_policy_sha256 = receipt.relation_policy.sha256.clone();
     }
 
     fn witness_context(receipt: &ProjectionReceipt, binding_id: &str) -> CircuitContext {
@@ -1553,6 +1548,7 @@ mod tests {
             role_root_node_ids: binding.role_binding.root_node_ids.clone(),
             graph_snapshot_sha256: receipt.header.graph_snapshot_sha256.clone(),
             relation_policy_sha256: receipt.relation_policy.sha256.clone(),
+            relation_policy_record_sha256: d('3'),
             as_of_valid_time_unix: receipt.header.as_of_valid_time_unix,
             snapshot_transaction_time_unix: receipt.header.snapshot_transaction_time_unix,
         }
@@ -1574,7 +1570,7 @@ mod tests {
                 edge("e-b-sink", "branch-b", "sink"),
             ],
         )).unwrap();
-        canonicalize_test_policy(&mut receipt);
+        align_test_policy_header(&mut receipt);
 
         let circuit = WitnessCircuit::build_from_projection_with_digest(
             &receipt,
@@ -1619,7 +1615,7 @@ mod tests {
         );
         g.header.max_witnesses_per_binding = 1;
         let mut receipt = project(&g).unwrap();
-        canonicalize_test_policy(&mut receipt);
+        align_test_policy_header(&mut receipt);
         assert_ne!(receipt.bindings[0].disposition, ProjectionDisposition::Complete);
 
         assert_eq!(
@@ -1641,7 +1637,7 @@ mod tests {
             ],
             vec![edge("e1", "root", "source")],
         )).unwrap();
-        canonicalize_test_policy(&mut receipt);
+        align_test_policy_header(&mut receipt);
         let rule = receipt.relation_policy.rules.iter_mut()
             .find(|rule| rule.relation == RelationKind::DerivedFrom)
             .unwrap();
@@ -1653,7 +1649,7 @@ mod tests {
                 "binding-a",
                 &ProjectionTestDigest,
             ),
-            Err(CircuitError::InvalidProjectionCommitment),
+            Err(CircuitError::ProjectionRelationNotAdmitted),
         );
     }
 
