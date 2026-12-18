@@ -21,7 +21,8 @@
     "defeaters",
     "dependency_claim_ids",
     "completeness",
-    "review"
+    "review",
+    "missing_prerequisites"
   ],
   "properties": {
     "schema_version": {
@@ -141,12 +142,25 @@
             "maxItems": 0
           },
           "authority_refs": {
-            "minItems": 1
+            "items": {
+              "properties": {
+                "review_status": {
+                  "const": "approved"
+                }
+              }
+            }
           },
           "review": {
             "properties": {
               "disposition": {
                 "const": "approved"
+              }
+            }
+          },
+          "completeness": {
+            "properties": {
+              "inventory_status": {
+                "const": "complete_within_scope"
               }
             }
           }
