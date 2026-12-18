@@ -1,0 +1,13 @@
+[package]
+name = "itops-observer-resilience-adapter"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "ITOPS adapter that keeps evidence recovery plans separate from qualified evidence and action authority"
+
+[dependencies]
+evidence-recovery-reference = { path = "../evidence-recovery-reference" }
+
+[workspace]
+resolver = "2"
