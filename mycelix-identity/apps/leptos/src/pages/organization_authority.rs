@@ -70,10 +70,15 @@ fn remediation_guidance(case_id: &str, disposition: Disposition) -> (&'static st
             "Retry after source recovery",
             "The evaluator cannot establish current authority because its source is unavailable. This is a transient evidence/availability condition, not a request for new authority. Keep the operation uncommitted and re-evaluate after an authoritative source view is available.",
         ),
-        Disposition::Indeterminate if case_id == "OA-16" || case_id == "OA-29" => (
+        Disposition::Indeterminate if case_id == "OA-16" => (
             "Conflicting authorization records",
             "Resolve the conflict; do not request approval",
-            "Conflicting grant or receipt records require source reconciliation and an auditable resolution. A human approval must not choose which signed record is authoritative or erase the conflict.",
+            "Conflicting grant content requires source reconciliation and an auditable resolution. A human approval must not choose which signed record is authoritative or erase the conflict.",
+        ),
+        Disposition::ReplayConflict if case_id == "OA-29" => (
+            "Conflicting prior receipts",
+            "Reconcile the complete receipt set; do not retry or request approval",
+            "Two prior receipts use the same idempotency key but bind conflicting effective scopes. The evaluator must inspect the complete receipt set and preserve the collision as ReplayConflict; it must not select the first receipt or turn a duplicate-effect conflict into a new access request.",
         ),
         Disposition::Indeterminate => (
             "Required identity or control evidence is unresolved",
@@ -384,7 +389,6 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                                     <dt>"Delegation ID"</dt><dd>{delegation.delegation_id}</dd>
                                                     <dt>"Parent grant"</dt><dd>{delegation.parent_grant_id}</dd>
                                                     <dt>"Delegator"</dt><dd>{delegation.delegator_did}</dd>
-                                                    <dt>"Delegator key"</dt><dd>{delegation.delegator_key_id}</dd>
                                                     <dt>"Delegatee"</dt><dd>{delegation.delegatee_did}</dd>
                                                     <dt>"Status / signature"</dt><dd>{format!("{:?}", delegation.status)} · {format!("{:?}", delegation.signature_status)}</dd>
                                                     <dt>"Reported delegation signer key"</dt><dd>{delegation.signature_signer_key_id}</dd>
