@@ -167,6 +167,51 @@ Use a time-expanded flow model with separate states for:
 
 A vacancy does not prove a skills shortage. A course registration does not prove a worker. A credential does not prove current capacity. A placement does not prove paid work. A paid job does not prove a repaired service. Test adversarial cases where the true blocker is missing funding, parts, tools, access, authority, logistics, wage conditions or rework—not training.
 
+### South African work-integrated learning (WIL): committed capacity, not advertised slots
+
+**Owners:** Sol-Atlas #1026 (aggregate cohort/stage flow), #1030 (analytical offer qualification), #1032 (non-allocating demand/supply comparability), #1034 (read-only aggregate Craft projection), #1036 (multi-cohort queue/recovery), #267 (bottleneck diagnosis), #276/#282 (outcomes and evidence-chain conformance); Mycelix Craft #7032 / PR #7033 (canonical employer offers, commitments, individual agreements and placement events); Mycelix Identity #7042 / PR #7045 (organization-scoped authorization); Symtropy #2731 (observed-history rolling-horizon recourse); Sol-Atlas #214 (sole portfolio/shared-resource allocator).
+
+**Why this is timely:** In its 14 December 2026 statement, DHET reports that colleges identified about 29,000 N6 / NC(V) Level 4 completers who need workplace placements to graduate or progress. It invites employers, municipalities, SOEs and public institutions to state how many learners they can host, in which occupations and locations, from when and with what support. DHET plans a national WIL engagement for March 2027 and has started work on “One Learner, One Record”. This is a strong reason to make the existing owner chain interoperable. It does not imply that those 29,000 people are all placement-ready for every employer offer, that 29,000 usable places exist, or that Luminous has authority to access learner records.
+
+Primary source: [DHET closing-2026 / planning-2027 statement, 14 December 2026](https://www.dhet.gov.za/SiteAssets/Media%20Advisory%20and%20Statement%202026/CLOSING%20THE%202026%20ACADEMIC%20YEAR%20AND%20PLANS%20FOR%20THE%202027%20ACADEMIC%20YEAR.pdf).
+
+**Paradigm shift:** From vacancies, enrolments and advertised slots to *time-bounded, supervised, funded, safe and scope-compatible capacity that can actually carry a learner through a complete workplace-learning period*. Model the full flow:
+
+training cohort and task/qualification route → placement-ready demand → employer-authored offer → verified employer authority → qualified offer → committed capacity → resource conflict resolution → privacy-preserving aggregate projection → accepted agreement → actual start → active full-duration supervision/equipment occupancy → interruption/recovery → completion → competent-authority assessment/qualification → paid-work start → retention.
+
+The capacity and quality rules should preserve these distinctions:
+- an expression of interest or generic job posting is not a WIL offer;
+- an offer is not a commitment, and a commitment is not a reservation;
+- a reservation is not an accepted agreement or actual start;
+- headcount is not usable capacity if supervision, equipment, safe task scope, support funding, duration or hours constraints do not fit;
+- a placement consumes mentor/supervisor/workshop capacity for its full duration, not only on its start date;
+- completed WIL, assessment, qualification, paid work and retention are separate outcomes and denominators;
+- learner identity and detailed progress remain with DHET/college/learner record owners; aggregate planning projection must not include learner PII;
+- shared supervisor/equipment pools cannot be double-counted; #214 alone owns cross-portfolio allocation;
+- future shocks and future source revisions must not leak into decisions made from an earlier observed event prefix.
+
+**External quality and interoperability anchors:**
+- DHET's “One Learner, One Record” is an external source-of-truth initiative to interoperate with, not replicate.
+- The ILO's [Recommendation No. 208 on Quality Apprenticeships (2023)](https://www.ilo.org/dyn/normlex/en/f?p=NORMLEXPUB:12100:0::NO::P12100_ILO_CODE:R208) provides a worker-protection design reference: qualified supervision, appropriate apprentice/worker balance, remuneration or other compensation, occupational safety and health, written agreements, complaints/dispute mechanisms and personal-data protection. It does not replace South African law or competent authorities.
+- [1EdTech Comprehensive Learner Record (CLR) 2.0](https://standards.1edtech.org/clr/) is a published interoperable learner-achievement record standard; W3C VC 2.0 can provide a credential transport/security model. Neither automatically establishes current practical competence, scope fit, legal authorization or employer capacity.
+- [Aptem Apprentice](https://www.aptem.co.uk/apprentice/) is an established apprenticeship-management platform with onboarding, learning/ePortfolio, progress, compliance, funding, employer engagement, reporting and APIs. Treat it as an incumbent or integration partner in its domain, not as a missing LMS to recreate.
+
+**Matched baselines:** documented provider/employer process when a real partner supplies it; annual headcount and raw advertised-slot totals (negative controls); stage-only flow (#1026); static eligible-offer sum (#1032); first-come-first-served and nearest-site heuristics; transparent age-aware queue policy; exact exhaustive/dynamic-programming oracle for tiny time-expanded cases; Symtropy #2731 observed-history recourse with the same visible prefix and compute budget; MILP/CP-SAT only where identical cohort, duration, resource and event semantics are encoded. Do not compare WIL to factory tardiness unless the state/action/objective semantics are genuinely equivalent.
+
+**Hard targets proposed by the existing owners (not achieved results):**
+- zero expressions/submitted/expired/revoked offers treated as committed capacity;
+- zero duplicated offer lineage, double-counted shared supervisors, equipment or worksite capacity;
+- zero false starts without current employer authority, accepted agreement, safe scope and prerequisites;
+- zero capacity overrun across the complete placement duration;
+- zero start while required safety or support funding is unknown/failed;
+- zero future-information leakage under event-prefix controls;
+- 100% exact arithmetic/stock-flow agreement with independent tiny-instance oracles;
+- 100% deterministic replay for canonical pinned event sequences and input-order invariance;
+- zero learner-level PII or person ranking in aggregate model inputs/outputs;
+- no synthetic result promoted to actual employer capacity, placement, qualification or paid work.
+
+Report p50/p90/p95 waiting time from placement-ready to start, queue age/starvation, accepted-to-start and start-to-completion transitions, supervisor/workshop utilization, capacity expiry/cancellation, interruptions, payment delay, safety/access holds, qualification and paid-work outcomes, 6/12-month retention where consented, review burden, plan churn and recovery regret separately. A placement-start throughput win that worsens worker safety, compensation, supervision or completion quality is a failure, not an optimization.
+
 ### Logistics, housing and capital
 
 **Owners:** Mycelix LOG-COMMONS #4900 and MYC-CAP-002 #912; Sol-Atlas SOL-ATLAS-009 #106, CityMaker #596; Mycelix production network #4814.
@@ -355,5 +400,9 @@ An incumbent win, negative result, abstention or NOT_ESTIMABLE disposition is va
 - BattLeDIM: https://battledim.ucy.ac.cy/
 - ASCE/University of Kentucky water distribution database: https://uknowledge.uky.edu/wdst/
 - OGC SensorThings API: https://www.ogc.org/standards/sensorthings/
+- DHET, Closing the 2026 Academic Year and Plans for 2027 (14 Dec 2026): https://www.dhet.gov.za/SiteAssets/Media%20Advisory%20and%20Statement%202026/CLOSING%20THE%202026%20ACADEMIC%20YEAR%20AND%20PLANS%20FOR%20THE%202027%20ACADEMIC%20YEAR.pdf
+- ILO Recommendation No. 208 on Quality Apprenticeships (2023): https://www.ilo.org/dyn/normlex/en/f?p=NORMLEXPUB:12100:0::NO::P12100_ILO_CODE:R208
+- 1EdTech CLR 2.0: https://standards.1edtech.org/clr/
+- Aptem Apprentice: https://www.aptem.co.uk/apprentice/
 - W3C PROV-O: https://www.w3.org/TR/prov-o/
 - W3C DCAT 3: https://www.w3.org/TR/vocab-dcat/
