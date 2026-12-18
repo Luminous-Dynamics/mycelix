@@ -21,7 +21,7 @@ Version 0.2 corrects an important abstraction gap: provider state and the author
 9. While an owner outcome is unknown, new operation admission and generation handoff are blocked.
 10. Provider-side generation is checked at the modeled effect transition, not just when a capability is issued.
 
-The model includes two actors, two operation IDs, two fingerprints, generations 1-3, and at most one outstanding handoff. The state relation preserves an unresolved request and prevents supersession; it does **not** currently model each API response disposition as a separate action. The explicit `ALREADY_REQUESTED` and `ACTIVATION_ACK_PENDING` response semantics remain qualified by the frozen Python H49-H59 histories.
+The model includes two actors, two operation IDs, two fingerprints, generations 1-3, one capability per operation ID per generation, and at most one outstanding handoff. Actor and fingerprint are chosen nondeterministically for each operation-generation capability. This bounds token multiplicity while preserving the stale-generation, cross-generation retry and fingerprint dimensions. The state relation preserves an unresolved request and prevents supersession; it does **not** currently model each API response disposition as a separate action. The explicit `ALREADY_REQUESTED` and `ACTIVATION_ACK_PENDING` response semantics remain qualified by the frozen Python H49-H59 histories.
 
 ## Negative controls
 
