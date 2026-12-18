@@ -225,7 +225,7 @@ NoEntryWithoutQuorum ==
 NoEntryBeforeDelay ==
   phase = "in_force" => day >= quorumDay + 30
 
-OnlyPartiesBind ==
+AccessionMembershipConsistent ==
   accessions \subseteq parties
 
 NoAccessionBeforeEntry ==
@@ -248,7 +248,7 @@ Safety ==
   /\ TypeOK
   /\ NoEntryWithoutQuorum
   /\ NoEntryBeforeDelay
-  /\ OnlyPartiesBind
+  /\ AccessionMembershipConsistent
   /\ NoAccessionBeforeEntry
   /\ NoSubmissionWithoutNoticeAndDelay
   /\ NoAdoptionWithoutThreshold
