@@ -21,7 +21,7 @@ Version 0.2 corrects an important abstraction gap: provider state and the author
 9. While an owner outcome is unknown, new operation admission and generation handoff are blocked.
 10. Provider-side generation is checked at the modeled effect transition, not just when a capability is issued.
 
-The model includes two actors, two operation IDs, two fingerprints, generations 1-3, and at most one outstanding handoff. Exact activation retries are modeled as idempotent no-ops at the state-machine boundary; the frozen Python histories retain the explicit response dispositions such as `ALREADY_REQUESTED` and `ACTIVATION_ACK_PENDING`.
+The model includes two actors, two operation IDs, two fingerprints, generations 1-3, and at most one outstanding handoff. The state relation preserves an unresolved request and prevents supersession; it does **not** currently model each API response disposition as a separate action. The explicit `ALREADY_REQUESTED` and `ACTIVATION_ACK_PENDING` response semantics remain qualified by the frozen Python H49-H59 histories.
 
 ## Negative controls
 
@@ -54,6 +54,10 @@ java -cp tla2tools.jar tlc2.TLC -workers 1 -config ProviderFencing.cfg ProviderF
 ```
 
 The workflow also runs each negative configuration. A negative-control run is accepted only when TLC emits the specific expected invariant violation. A generic nonzero exit, parser error or timeout is not a passing negative control.
+
+## Refinement mapping
+
+See [REFINEMENT_MAP_V0_1.md](REFINEMENT_MAP_V0_1.md) for a reviewable correspondence table across this TLA+ model, #7023 provider histories, #6970 Rust `ResourceOwnerV1`, #6972 same-host durable sandbox, and #6971 concurrent real-time history checker. The document explicitly records state mismatches and the obligations before any refinement claim. It is a mapping proposal, not a refinement proof.
 
 ## Properties and claim ceiling
 
