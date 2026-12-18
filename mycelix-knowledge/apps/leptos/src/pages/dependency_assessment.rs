@@ -32,14 +32,7 @@ const EXPECTED_FIXTURE: &str = include_str!(
 
 #[derive(Clone, Debug, Deserialize)]
 struct ExpectedFixture {
-    fixture_id: String,
-    graph_ref: String,
-    evaluated_at: u64,
     cases: Vec<ExpectedCase>,
-    supporting_origin_ids: Vec<String>,
-    authenticated_support_upper_bound: Option<usize>,
-    oirb_minimum_supporting_origins: usize,
-    oirb_verifier_profile_ref: String,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -155,14 +148,14 @@ pub fn DependencyAssessmentPage() -> impl IntoView {
 
     let initial_node_count = graph_for_view.nodes.len();
     let initial_edge_count = graph_for_view.edges.len();
-    let fixture_id = expected_for_view.fixture_id.clone();
+    let fixture_id = "shared-availability-gateway.v0.1";
     let claim_digest = graph_for_view.claim_digest.clone();
     let graph_ref = graph_for_view.graph_ref.clone();
     let verifier_ref = graph_for_view.verifier_profile_ref.clone();
-    let supporting_ids = expected_for_view.supporting_origin_ids.join(", ");
-    let evaluation_instant = expected_for_view.evaluated_at;
-    let base_threshold = expected_for_view.oirb_minimum_supporting_origins;
-    let base_upper_bound = format_optional(expected_for_view.authenticated_support_upper_bound);
+    let supporting_ids = inputs.base.canonical_supporting_origin_ids.join(", ");
+    let evaluation_instant = graph_for_view.evaluated_at;
+    let base_threshold = inputs.base.minimum_supporting_origins;
+    let base_upper_bound = format_optional(inputs.base.possible_supporting_origins_upper_bound);
 
     view! {
         <div class="page orse-page">
