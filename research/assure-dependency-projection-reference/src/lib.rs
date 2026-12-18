@@ -2091,6 +2091,114 @@ mod tests {
     }
 
     #[test]
+    fn owner_projection_never_promotes_ten_thousand_adversarial_mutations_to_complete() {
+        fn next(state: &mut u64) -> u64 {
+            *state ^= *state << 13;
+            *state ^= *state >> 7;
+            *state ^= *state << 17;
+            *state
+        }
+
+        let mut state = 0xD1B5_4A32_D192_ED03_u64;
+        for case_index in 0..10_000usize {
+            let mutation = case_index % 32;
+            let noise = next(&mut state);
+            let mut g = graph(
+                vec![
+                    node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                    node("source", FaultDomainDimension::TrustRoot, '2'),
+                ],
+                vec![edge("e1", "root", "source")],
+            );
+
+            match mutation {
+                0..=3 => {
+                    g.nodes[1].currentness = [
+                        Currentness::Stale,
+                        Currentness::Revoked,
+                        Currentness::Superseded,
+                        Currentness::Unknown,
+                    ][mutation];
+                }
+                4..=7 => {
+                    g.edges[0].currentness = [
+                        Currentness::Stale,
+                        Currentness::Revoked,
+                        Currentness::Superseded,
+                        Currentness::Unknown,
+                    ][mutation - 4];
+                }
+                8 => g.header.time_quality = TimeQuality::Bounded,
+                9 => g.header.time_quality = TimeQuality::Unknown,
+                10 => g.edges[0].relation = RelationKind::DependencyUnknown,
+                11 => {
+                    g.relation_policy.rules.iter_mut()
+                        .find(|rule| rule.relation == RelationKind::DerivedFrom)
+                        .unwrap().disposition = RelationDisposition::Unknown;
+                }
+                12 => {
+                    g.relation_policy.rules.iter_mut()
+                        .find(|rule| rule.relation == RelationKind::DerivedFrom)
+                        .unwrap().disposition = RelationDisposition::Unsupported;
+                }
+                13 => {
+                    g.coverage.iter_mut()
+                        .find(|item| item.dimension == FaultDomainDimension::TrustRoot)
+                        .unwrap().disposition = CoverageDisposition::PartialKnownWithUnknownRemainder {
+                            rationale: format!("generated unresolved remainder {noise}"),
+                        };
+                }
+                14 => {
+                    g.coverage.iter_mut()
+                        .find(|item| item.dimension == FaultDomainDimension::TrustRoot)
+                        .unwrap().disposition = CoverageDisposition::Unknown {
+                            rationale: format!("generated unknown coverage {noise}"),
+                        };
+                }
+                15 => g.nodes[1].valid_time.until_unix_exclusive = Some(100),
+                16 => g.edges[0].valid_time.until_unix_exclusive = Some(100),
+                17 => g.nodes[1].recorded_time.until_unix_exclusive = Some(100),
+                18 => g.edges[0].recorded_time.until_unix_exclusive = Some(100),
+                19 => g.nodes[1].source_evidence.clear(),
+                20 => g.edges[0].source_evidence.clear(),
+                21 => g.header.max_witnesses_per_binding = 0,
+                22 => g.header.max_depth = 0,
+                23 => g.edges.push(edge("cycle", "source", "root")),
+                24 => g.edges.push(edge("dangling", "root", "missing")),
+                25 => g.role_bindings[0].currentness = Currentness::Revoked,
+                26 => g.role_bindings[0].valid_time.until_unix_exclusive = Some(100),
+                27 => g.role_bindings[0].recorded_time.until_unix_exclusive = Some(100),
+                28 => g.role_bindings[0].root_node_ids.push("root".into()),
+                29 => g.relation_policy.sha256 = d('f'),
+                30 => g.header.relation_policy_sha256 = d('f'),
+                31 => {
+                    g.relation_policy.rules.iter_mut()
+                        .find(|rule| rule.relation == RelationKind::SameTrustRoot)
+                        .unwrap().disposition = RelationDisposition::Unknown;
+                }
+                _ => unreachable!(),
+            }
+
+            match project(&g) {
+                Err(_) => {}
+                Ok(receipt) => {
+                    assert_ne!(
+                        receipt.disposition,
+                        ProjectionDisposition::Complete,
+                        "mutation case {case_index} ({mutation}) reached top-level Complete"
+                    );
+                    assert!(
+                        receipt.bindings.iter().all(|binding| {
+                            binding.disposition != ProjectionDisposition::Complete
+                        }),
+                        "mutation case {case_index} ({mutation}) retained a Complete binding"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn source_authentication_and_cut_sets_are_explicitly_not_performed() {
         let g = graph(vec![node("root", FaultDomainDimension::EvaluatorIdentity, '1')], vec![]);
         let receipt = project(&g).unwrap();
