@@ -1653,6 +1653,16 @@ mod tests {
     }
 
     #[test]
+    fn duplicate_role_binding_roots_are_rejected_by_owner() {
+        let mut g = graph(
+            vec![node("root", FaultDomainDimension::EvaluatorIdentity, '1')],
+            vec![],
+        );
+        g.role_bindings[0].root_node_ids.push("root".into());
+        assert_eq!(project(&g), Err(ProjectionError::DuplicateRoot));
+    }
+
+    #[test]
     fn exports_exact_root_to_source_path_and_source_records() {
         let receipt = project(&graph(
             vec![
