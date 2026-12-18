@@ -100,7 +100,6 @@ struct ProcessAttemptEventV1 {
 struct ProviderApplyCommandV1 {
     idempotency_key: String,
     request: EffectRequestV1,
-    requested_monotonic_ns: u128,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -530,6 +529,7 @@ const CHILD_START_PATH: &str = "LISE_DURABLE_SANDBOX_START_PATH";
 const CHILD_LOSER_DONE_PATH: &str = "LISE_DURABLE_SANDBOX_LOSER_DONE_PATH";
 const CHILD_RETRY_PATH: &str = "LISE_DURABLE_SANDBOX_RETRY_PATH";
 const CHILD_PROVIDER_REQUEST_PATH: &str = "LISE_DURABLE_SANDBOX_PROVIDER_REQUEST_PATH";
+const CHILD_PROVIDER_START_PATH: &str = "LISE_DURABLE_SANDBOX_PROVIDER_START_PATH";
 const CHILD_PROVIDER_APPLIED_PATH: &str = "LISE_DURABLE_SANDBOX_PROVIDER_APPLIED_PATH";
 const CHILD_PROVIDER_ACK_PATH: &str = "LISE_DURABLE_SANDBOX_PROVIDER_ACK_PATH";
 const CHILD_NODE_ID: &str = "LISE_DURABLE_SANDBOX_NODE_ID";
@@ -557,6 +557,7 @@ fn child_process_for_shared_race(
     loser_done_path: &Path,
     retry_path: &Path,
     provider_request_path: &Path,
+    provider_start_path: &Path,
     provider_applied_path: &Path,
     provider_ack_path: &Path,
     node_id: &str,
@@ -573,6 +574,7 @@ fn child_process_for_shared_race(
         .env(CHILD_LOSER_DONE_PATH, loser_done_path)
         .env(CHILD_RETRY_PATH, retry_path)
         .env(CHILD_PROVIDER_REQUEST_PATH, provider_request_path)
+        .env(CHILD_PROVIDER_START_PATH, provider_start_path)
         .env(CHILD_PROVIDER_APPLIED_PATH, provider_applied_path)
         .env(CHILD_PROVIDER_ACK_PATH, provider_ack_path)
         .env(CHILD_NODE_ID, node_id)
@@ -586,6 +588,7 @@ fn child_process_for_fake_provider(
     owner_path: &Path,
     provider_path: &Path,
     request_path: &Path,
+    provider_start_path: &Path,
     applied_path: &Path,
 ) -> Child {
     let executable = std::env::current_exe().expect("test executable path");
@@ -597,6 +600,7 @@ fn child_process_for_fake_provider(
         .env(CHILD_OWNER_PATH, owner_path)
         .env(CHILD_PROVIDER_PATH, provider_path)
         .env(CHILD_PROVIDER_REQUEST_PATH, request_path)
+        .env(CHILD_PROVIDER_START_PATH, provider_start_path)
         .env(CHILD_PROVIDER_APPLIED_PATH, applied_path)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -654,9 +658,13 @@ fn subprocess_fault_hook() {
             let request_path = PathBuf::from(
                 std::env::var(CHILD_PROVIDER_REQUEST_PATH).expect("provider request path"),
             );
+            let provider_start_path = PathBuf::from(
+                std::env::var(CHILD_PROVIDER_START_PATH).expect("provider start path"),
+            );
             let applied_path = PathBuf::from(
                 std::env::var(CHILD_PROVIDER_APPLIED_PATH).expect("provider applied marker path"),
             );
+            wait_for_file(&provider_start_path, "requester's provider-dispatch barrier");
             wait_for_file(&request_path, "provider apply request");
             let command: ProviderApplyCommandV1 =
                 serde_json::from_slice(&fs::read(&request_path).unwrap())
@@ -748,7 +756,6 @@ fn subprocess_fault_hook() {
                         idempotency_key:
                             "cap-shared-race|op-shared-race|digest-shared-race".into(),
                         request: operation.clone(),
-                        requested_monotonic_ns: monotonic_timestamp_ns(),
                     };
                     fs::write(
                         &provider_request_path,
@@ -769,11 +776,20 @@ fn subprocess_fault_hook() {
                         outcome: "PROVIDER_REQUEST_SENT".into(),
                     };
                     emit_process_event(&request_event);
+                    let provider_start_path = PathBuf::from(
+                        std::env::var(CHILD_PROVIDER_START_PATH)
+                            .expect("provider start path"),
+                    );
+                    fs::write(&provider_start_path, b"dispatch\n")
+                        .expect("provider dispatch barrier must be released");
 
                     // The independent provider process applies and persists the
                     // effect, but its response is fault-dropped. This requester
                     // remains blocked until the parent kills it at that boundary.
-                    wait_for_file(&provider_ack_path, "provider acknowledgement deliberately withheld");
+                    wait_for_file(
+                        &provider_ack_path,
+                        "provider acknowledgement deliberately withheld",
+                    );
                 }
                 Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
                     // This is an internal retry wait, not a completed call. The
@@ -938,6 +954,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
     let loser_done_path = area.file("loser-done");
     let retry_path = area.file("retry");
     let provider_request_path = area.file("provider-request.json");
+    let provider_start_path = area.file("provider-start");
     let provider_applied_path = area.file("provider-applied.json");
     let provider_ack_path = area.file("provider-ack-deliberately-withheld");
 
@@ -945,6 +962,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         &owner_path,
         &provider_path,
         &provider_request_path,
+        &provider_start_path,
         &provider_applied_path,
     );
 
@@ -956,6 +974,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         &loser_done_path,
         &retry_path,
         &provider_request_path,
+        &provider_start_path,
         &provider_applied_path,
         &provider_ack_path,
         "worker-a",
@@ -968,6 +987,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         &loser_done_path,
         &retry_path,
         &provider_request_path,
+        &provider_start_path,
         &provider_applied_path,
         &provider_ack_path,
         "worker-b",
