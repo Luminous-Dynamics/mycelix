@@ -1,0 +1,109 @@
+{
+  "schema": "luminous.ipb-s16-owner-handoff-manifest",
+  "version": "0.1.0",
+  "snapshot_date": "2026-12-18",
+  "parent": {
+    "programme": "LISE/IPB",
+    "pr": 6108,
+    "integration_issue": 6113,
+    "s16_issue": 7054,
+    "s16_pr": 7056
+  },
+  "claim_ceiling": "COMPOSITION_CONTRACT_ONLY",
+  "components": [
+    {
+      "id": "finite_game_definition",
+      "owner": "mycelix#6813",
+      "implementation_pr": "mycelix#6814",
+      "consumed_artifact": "GameDefinition + source/configuration digest",
+      "required_state": "EXACT_HEAD_QUALIFIED",
+      "current_state": "NOT_QUALIFIED",
+      "reason": "Latest exact-head workflow failed production-source formatting in agentic/mod.rs; compile/tests/Clippy were skipped."
+    },
+    {
+      "id": "finite_game_validation",
+      "owner": "mycelix#6813",
+      "implementation_pr": "mycelix#6814",
+      "consumed_artifact": "GameValidationReport",
+      "required_state": "EXACT_HEAD_QUALIFIED",
+      "current_state": "NOT_QUALIFIED",
+      "reason": "Additive validation module exists, but exact-head qualification did not reach tests."
+    },
+    {
+      "id": "pure_nash_analysis",
+      "owner": "mycelix#6813",
+      "implementation_pr": "mycelix#6814",
+      "consumed_artifact": "PureEquilibriumAnalysis + per-player BestResponseEvidence",
+      "required_state": "EXACT_HEAD_QUALIFIED",
+      "current_state": "NOT_QUALIFIED",
+      "reason": "Additive solver exists, but exact-head tests and strict Clippy were skipped."
+    },
+    {
+      "id": "budget_balance",
+      "owner": "mycelix#6820",
+      "consumed_artifact": "Property-specific transfer-ledger evidence with accounting-boundary digest",
+      "required_state": "INDEPENDENT_PROPERTY_QUALIFIED",
+      "current_state": "SPECIFICATION_ONLY",
+      "reason": "Issue defines semantics and fixtures; no implementation/qualification result consumed by S16."
+    },
+    {
+      "id": "individual_rationality",
+      "owner": "mycelix#6820",
+      "consumed_artifact": "Property-specific per-participant outside-option evidence",
+      "required_state": "INDEPENDENT_PROPERTY_QUALIFIED",
+      "current_state": "SPECIFICATION_ONLY",
+      "reason": "Issue defines semantics and fixtures; no implementation/qualification result consumed by S16."
+    },
+    {
+      "id": "decision_integrity",
+      "owner": "mycelix#6207",
+      "consumed_artifact": "Frozen episode manifest + independent oracle + E0/E1/E2 lane",
+      "required_state": "OWNER_NATIVE_EPISODE_REFERENCE",
+      "current_state": "SPECIFICATION_OWNER"
+    },
+    {
+      "id": "evidence_acquisition",
+      "owner": "mycelix#6252",
+      "consumed_artifact": "Admissible acquisition plan / explicit abstention",
+      "required_state": "OWNER_NATIVE_PLAN_REFERENCE",
+      "current_state": "SPECIFICATION_OWNER"
+    },
+    {
+      "id": "external_effect_evidence",
+      "owner": "mycelix#6140",
+      "consumed_artifact": "Evidence kind + source dependency + temporal coverage + outcome assertion",
+      "required_state": "OWNER_NATIVE_EVIDENCE_REFERENCE",
+      "current_state": "SPECIFICATION_OWNER"
+    },
+    {
+      "id": "historical_reconstruction",
+      "owner": "mycelix#6069 and mycelix#3126",
+      "consumed_artifact": "As-known-at view + contested/unknown claims",
+      "required_state": "OWNER_NATIVE_RECONSTRUCTION_REFERENCE",
+      "current_state": "SPECIFICATION_OWNER"
+    },
+    {
+      "id": "authority_and_execution",
+      "owner": "mycelix#2953 and mycelix#3117",
+      "consumed_artifact": "Decision, authority, attempt, observation and outcome references",
+      "required_state": "OWNER_NATIVE_LIFECYCLE_REFERENCE",
+      "current_state": "SPECIFICATION_OWNER"
+    },
+    {
+      "id": "evaluator_independence",
+      "owner": "mycelix#4835 and mycelix#6031",
+      "consumed_artifact": "Independent evaluator identity + sealed challenge custody",
+      "required_state": "OWNER_NATIVE_EVALUATOR_REFERENCE",
+      "current_state": "SPECIFICATION_OWNER"
+    }
+  ],
+  "non_promotion_rules": [
+    "Pure Nash equilibrium does not prove budget balance, individual rationality, DSIC, BIC, Sybil resistance, collusion resistance, fairness or legitimacy.",
+    "Game input validation is a preflight condition, not a mechanism-property proof.",
+    "Legacy EquilibriumFinder, IncentiveAnalyzer and validate_mechanism outputs remain outside the certificate path until migrated and qualified.",
+    "A provider report or acknowledgment is not independent physical-effect observation.",
+    "An acquisition plan is not evidence; acquired evidence still requires owner-native qualification.",
+    "Simulation and benchmark results do not create authority or authorize execution.",
+    "Missing, skipped, queued, failed or unrun checks are not passes."
+  ]
+}
