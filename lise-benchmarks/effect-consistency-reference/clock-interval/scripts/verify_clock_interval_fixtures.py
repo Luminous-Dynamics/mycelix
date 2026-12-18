@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build three frozen LISE histories and evaluate them with pinned #6971 checker."""
+"""Build frozen LISE histories from JSON fixture bytes and evaluate with pinned #6971 checker."""
 from __future__ import annotations
 import argparse
 import importlib.util
@@ -17,7 +17,8 @@ def event(event_id,call_id,host,seq,mono,wall,uncertainty,kind):
         "monotonic_time_ns":mono,"utc_time_ns":wall,"utc_uncertainty_ns":uncertainty,
         "clock_profile_digest":"sha256:"+"a"*64,"causal_parent_ids":[]}
 
-def make_history(name,times,expected):
+def make_history(case):
+    name=case["fixture_id"]; times=case["intervals"]; expected=case["expected_decision"]
     events=[]; calls=[]; reservations=[]; abstract_events=[]
     for index,(invoke,invoke_unc,response,response_unc) in enumerate(times):
         call_id=f"call-{index+1}"; host=f"host-{index+1}"; replica=f"r{index+1}"
@@ -80,21 +81,24 @@ def main():
     parser.add_argument("--checker",required=True,type=Path)
     parser.add_argument("--report",type=Path,default=ROOT/"reports"/"independent-checker-results.json")
     args=parser.parse_args()
+    fixture_path=ROOT/"fixtures"/"clock-interval-cases.v1.json"
+    fixture=json.loads(fixture_path.read_text())
+    schema=json.loads((ROOT/"schemas"/"clock-interval-fixtures.schema.v1.json").read_text())
+    import jsonschema
+    jsonschema.Draft202012Validator.check_schema(schema)
+    jsonschema.validate(fixture,schema)
+    if len({x["fixture_id"] for x in fixture["cases"]})!=len(fixture["cases"]):
+        raise SystemExit("duplicate fixture ID")
     spec=importlib.util.spec_from_file_location("lise_6971_pinned_checker",args.checker)
     if spec is None or spec.loader is None: raise SystemExit("could not load pinned checker")
     module=importlib.util.module_from_spec(spec); sys.modules[spec.name]=module; spec.loader.exec_module(module)
-    fixtures=[
-        ("robust-grant-before-existing",[(100,1,110,1),(130,1,140,1)],"ROBUST_PASS_WITHIN_CLOCK_INTERVALS"),
-        ("uncertain-cross-host-order",[(110,20,150,30),(120,30,150,30)],"CLOCK_ORDER_UNCERTAIN"),
-        ("nonlinearizable-existing-before-grant",[(130,1,140,1),(100,1,110,1)],"DEFINITE_NON_LINEARIZABLE"),
-    ]
     rows=[]
-    for name,times,expected in fixtures:
-        result=evaluate(make_history(name,times,expected),module.check_history)
-        row={"fixture":name,"expected":expected,**result}; rows.append(row)
-        print(f"{name}: {result['decision']} (expected {expected})")
-        if result["decision"]!=expected: raise SystemExit(f"fixture mismatch: {name}: {result}")
+    for case in fixture["cases"]:
+        result=evaluate(make_history(case),module.check_history)
+        row={"fixture":case["fixture_id"],"expected":case["expected_decision"],**result}; rows.append(row)
+        print(f"{case['fixture_id']}: {result['decision']} (expected {case['expected_decision']})")
+        if result["decision"]!=case["expected_decision"]: raise SystemExit(f"fixture mismatch: {case['fixture_id']}: {result}")
     args.report.parent.mkdir(parents=True,exist_ok=True)
     args.report.write_text(json.dumps({"schema":"LISE-CLOCK-INTERVAL-CHECK-RESULTS-1","fixtures":rows},indent=2)+"\n")
-    print(f"PASS: {len(rows)} frozen clock histories checked with pinned #6971 oracle")
+    print(f"PASS: {len(rows)} frozen clock histories from fixture JSON checked with pinned #6971 oracle")
 if __name__=="__main__": main()
