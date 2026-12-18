@@ -65,6 +65,22 @@ jobs:
           test "$status" -ne 0
           grep -Eq "invariant[[:space:]]+ProviderGenerationNeverRegresses[[:space:]]+is violated" "$log"
 
+      - name: Require stale capability effect after provider register rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/provider-rollback-stale-effect.log"
+          set +e
+          java -Xmx3g -cp tla2tools.jar tlc2.TLC \
+            -workers 1 \
+            -config ProviderRollbackStaleEffectCounterexample.cfg \
+            ProviderFencing.tla >"$log" 2>&1
+          status=$?
+          set -e
+          cat "$log"
+          test "$status" -ne 0
+          grep -Eq "invariant[[:space:]]+EffectsUseProviderHighWaterGeneration[[:space:]]+is violated" "$log"
+
       - name: Require duplicate-effect counterexample after idempotency rollback
         shell: bash
         run: |
