@@ -980,6 +980,12 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
     let checker_history = serde_json::json!({
         "schema": "lise-effect-history-v1",
         "id": "H-runtime-two-process-shared-journal-race",
+        "runtime_mapping": {
+            "replica_labels": "worker-a and worker-b are same-host process labels mapped to r1/r2 only for the #6971 checker input; no leader election is implemented",
+            "term_and_fencing_token": "constant value 1 for the single-writer reference trace; not a measured consensus term or provider-enforced fencing token",
+            "dispatch_event": "test-harness fake-provider call after a durable owner reservation; not a production dispatch authorization adapter",
+            "provider_reconciliation": "read-only query of the fake provider's separate durable idempotency journal; not independent physical settlement observation"
+        },
         "initial": {
             "now": 120,
             "owner_epoch": 7,
@@ -1110,6 +1116,9 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
             "Checks overlapping invocation/response intervals using Linux CLOCK_MONOTONIC on the same kernel.".into(),
             "Exercises abrupt process death after durable fake-provider application and recovery by a second contender and a third process.".into(),
             "The generated concurrent history must pass the pinned independent #6971 checker.".into(),
+            "The checker adapter uses replica labels r1/r2 and fixed term/fencing_token=1 as single-writer fixture constants; it does not measure consensus leadership or provider-side generation fencing.".into(),
+            "The dispatch event maps the test harness fake-provider call after reservation; production dispatch authorization is not exercised.".into(),
+            "Provider reconciliation is a read-only query of the fake provider's separate journal, not external settlement or physical observation.".into(),
             "Does not establish separate physical hosts, network partitions, distributed consensus, NFS semantics, power-loss durability, or real-provider behavior.".into(),
         ],
     };
