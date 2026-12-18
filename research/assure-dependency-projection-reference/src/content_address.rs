@@ -248,6 +248,8 @@ fn canonical_scope_bytes(
     output.extend_from_slice(&CANONICAL_VERSION.to_be_bytes());
     output.extend_from_slice(b"sha-256\0");
     append_string(&mut output, &context.binding_id)?;
+    append_hex_digest(&mut output, &context.snapshot_header_sha256)?;
+    append_hex_digest(&mut output, &context.role_binding_sha256)?;
     append_hex_digest(&mut output, &context.graph_snapshot_sha256)?;
     append_hex_digest(&mut output, &context.relation_policy_sha256)?;
     output.extend_from_slice(&context.as_of_valid_time_unix.to_be_bytes());
@@ -364,6 +366,8 @@ mod tests {
         WitnessCircuit::build(
             CircuitContext {
                 binding_id: "binding-1".into(),
+                snapshot_header_sha256: snapshot_digest.into(),
+                role_binding_sha256: "d".repeat(64),
                 graph_snapshot_sha256: snapshot_digest.into(),
                 relation_policy_sha256: "b".repeat(64),
                 as_of_valid_time_unix: 100,
