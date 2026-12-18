@@ -116,20 +116,23 @@ fn emit_process_event(event: &ProcessAttemptEventV1) {
 
 fn read_process_event(reader: &mut std::io::BufReader<ChildStdout>) -> ProcessAttemptEventV1 {
     use std::io::BufRead;
-    let mut line = String::new();
-    assert!(
-        reader.read_line(&mut line).expect("read process event") > 0,
-        "child exited before emitting its process event"
-    );
     let marker = "LISE_PROCESS_EVENT ";
-    let marker_offset = line
-        .find(marker)
-        .expect("child output must contain LISE_PROCESS_EVENT");
-    let payload = &line[marker_offset + marker.len()..];
-    let json_end = payload
-        .find('}')
-        .expect("process event JSON must have a closing brace");
-    serde_json::from_str(&payload[..=json_end]).expect("process event must be valid JSON")
+    loop {
+        let mut line = String::new();
+        assert!(
+            reader.read_line(&mut line).expect("read process event") > 0,
+            "child exited before emitting its process event"
+        );
+        let Some(marker_offset) = line.find(marker) else {
+            continue;
+        };
+        let payload = &line[marker_offset + marker.len()..];
+        let json_end = payload
+            .find('}')
+            .expect("process event JSON must have a closing brace");
+        return serde_json::from_str(&payload[..=json_end])
+            .expect("process event must be valid JSON");
+    }
 }
 
 fn wait_for_file(path: &Path, description: &str) {
