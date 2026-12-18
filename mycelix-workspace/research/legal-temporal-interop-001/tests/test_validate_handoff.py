@@ -37,8 +37,11 @@ def baseline_case() -> dict:
             "source_sha256": digest("a"),
         },
         "interpretation": {
-            "receipt": receipt("#7076", "interpretation/999", "c"),
+            "receipt": receipt("SYNTHETIC_LEGAL_REVIEWER_FIXTURE", "interpretation/999", "c"),
             "status": "HUMAN_REVIEWED",
+            "source_sha256": digest("a"),
+            "provision_ref": "urn:example:synthetic-water#section-1",
+            "jurisdiction": "ZA",
         },
         "jurisdiction_profile": {
             "receipt": receipt("#6998", "jurisdiction/999", "d"),
@@ -53,11 +56,14 @@ def baseline_case() -> dict:
             "coverage": "COMPLETE",
             "late_event_recorded_at": None,
             "late_event_excluded": True,
+            "valid_at": "2025-06-06T00:00:00Z",
+            "known_at": "2025-06-07T00:00:00Z",
         },
         "invalidation_receipt": {
             "receipt": receipt("#6219", "invalidation/999", "f"),
             "status": "CURRENT",
             "coverage": "COMPLETE",
+            "source_sha256": digest("a"),
         },
         "obligation_binding": {
             "receipt": receipt("#6998", "obligation/999", "1"),
@@ -67,6 +73,8 @@ def baseline_case() -> dict:
             "profile_sha256": profile_hash,
             "binding_status": "EXACT",
             "evaluator_invoked": False,
+            "source_sha256": digest("a"),
+            "provision_ref": "urn:example:synthetic-water#section-1",
         },
         "foreign_evidence_status": "NOT_APPLICABLE",
         "expected_disposition": "HANDOFF_READY",
@@ -197,6 +205,42 @@ class HandoffContractTests(unittest.TestCase):
         manifest["cases"].append(duplicate)
         with self.assertRaises(ContractError):
             validate_manifest(manifest)
+
+
+    def test_interpretation_source_digest_mismatch_rejected(self):
+        case = baseline_case()
+        case["interpretation"]["source_sha256"] = digest("9")
+        self.assertEqual(classify_case(case), "REJECTED")
+
+    def test_interpretation_provision_mismatch_rejected(self):
+        case = baseline_case()
+        case["interpretation"]["provision_ref"] = "urn:example:other#section-9"
+        self.assertEqual(classify_case(case), "REJECTED")
+
+    def test_interpretation_jurisdiction_mismatch_rejected(self):
+        case = baseline_case()
+        case["interpretation"]["jurisdiction"] = "BW"
+        self.assertEqual(classify_case(case), "REJECTED")
+
+    def test_temporal_receipt_cutoff_mismatch_rejected(self):
+        case = baseline_case()
+        case["temporal_receipt"]["known_at"] = "2025-06-08T00:00:00Z"
+        self.assertEqual(classify_case(case), "REJECTED")
+
+    def test_invalidation_receipt_source_mismatch_rejected(self):
+        case = baseline_case()
+        case["invalidation_receipt"]["source_sha256"] = digest("9")
+        self.assertEqual(classify_case(case), "REJECTED")
+
+    def test_obligation_provision_mapping_mismatch_rejected(self):
+        case = baseline_case()
+        case["obligation_binding"]["provision_ref"] = "urn:example:other#section-9"
+        self.assertEqual(classify_case(case), "REJECTED")
+
+    def test_obligation_source_digest_mismatch_rejected(self):
+        case = baseline_case()
+        case["obligation_binding"]["source_sha256"] = digest("9")
+        self.assertEqual(classify_case(case), "REJECTED")
 
     def test_unsupported_top_level_field_rejected(self):
         case = baseline_case()
