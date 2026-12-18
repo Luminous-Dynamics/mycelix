@@ -108,6 +108,7 @@ pub struct OrganizationPrincipalV1 {
     pub control_status: ControlStatus,
     pub control_policy_id: String,
     pub control_policy_revision: String,
+    pub authority_epoch: u64,
     pub control_key_id: String,
     pub control_key_status: KeyStatus,
     pub control_proof_ref: String,
@@ -138,6 +139,7 @@ pub struct IssuerControlProof {
     pub issuer_key_id: String,
     pub control_policy_id: String,
     pub control_policy_revision: String,
+    pub authority_epoch: u64,
     pub proof_ref: String,
     pub status: ProofStatus,
 }
@@ -449,6 +451,8 @@ pub fn evaluate_case(case: &AuthorityCase) -> AuthorizationDecision {
         || grant.issuer_control_proof.control_policy_id != case.organization.control_policy_id
         || grant.issuer_control_proof.control_policy_revision
             != case.organization.control_policy_revision
+        || grant.issuer_control_proof.authority_epoch
+            != case.organization.authority_epoch
         || grant.membership_id != case.membership.membership_id
         || grant.actor_did != case.membership.actor_did
         || grant.actor_key_id != case.membership.actor_key_id
@@ -645,7 +649,7 @@ mod tests {
         assert_eq!(fixture.schema_version, "1.0.0");
         assert_eq!(fixture.fixture_id, "organization-authority-grants-v1");
         assert_eq!(fixture.evidence_class, "SYNTHETIC_TEST_ONLY");
-        assert_eq!(fixture.cases.len(), 29);
+        assert_eq!(fixture.cases.len(), 30);
         for item in &fixture.cases {
             assert_eq!(
                 evaluate_case(item).disposition,
@@ -742,6 +746,15 @@ mod tests {
         let fixture = fixture();
         assert_eq!(
             evaluate_case(find_case(&fixture, "OA-23")).disposition,
+            Disposition::Denied
+        );
+    }
+
+    #[test]
+    fn organization_authority_epoch_must_match_current_control_snapshot() {
+        let fixture = fixture();
+        assert_eq!(
+            evaluate_case(find_case(&fixture, "OA-30")).disposition,
             Disposition::Denied
         );
     }
