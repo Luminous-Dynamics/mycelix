@@ -1,0 +1,33 @@
+name: Governance transition finality reference model
+
+on:
+  pull_request:
+    paths:
+      - "governance-assurance/mga-010/**"
+      - ".github/workflows/governance-transition-finality-mga010.yml"
+  push:
+    branches:
+      - "research/governance-transition-finality-mga010-20261218"
+    paths:
+      - "governance-assurance/mga-010/**"
+      - ".github/workflows/governance-transition-finality-mga010.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  reference-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: governance-assurance/mga-010
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Compile reference model
+        run: python -m py_compile transition_model.py tests/test_transition_model.py
+      - name: Run bounded transition and quorum checks
+        run: python -m unittest discover -s tests -v
