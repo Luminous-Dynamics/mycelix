@@ -1,0 +1,1585 @@
+#![forbid(unsafe_code)]
+//! Owner-side reference exporter for ASSURE-DEPENDENCY-PROJECTION-001.
+//!
+//! This crate validates a caller-supplied, immutable graph snapshot and emits
+//! role-bound dependency closure, ordered path witnesses, and exact
+//! multi-valued fault-domain inventories. It does not authenticate source
+//! bytes, infer relation semantics, or calculate common-cause cut sets.
+//!
+//! Edge direction is always dependent -> dependency. A closure policy must
+//! explicitly classify every relation as a dependency edge, correlation-only
+//! evidence, independence evidence, unknown, or unsupported.
+
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+pub const SCHEMA_ID: &str = "mycelix.assure-dependency-projection";
+pub const SCHEMA_VERSION: &str = "0.1.0";
+
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum FaultDomainDimension {
+    EvaluatorIdentity,
+    EvaluatorProfileIdentity,
+    ImplementationLineage,
+    SpecificationLineage,
+    ExpectedAnswerLineage,
+    TestCorpusLineage,
+    SourceEvidenceLineage,
+    ToolchainDistribution,
+    RepositoryControl,
+    ExecutionProvider,
+    RunnerImage,
+    Runtime,
+    InputAcquisition,
+    OperatorControl,
+    TrustRoot,
+}
+
+impl FaultDomainDimension {
+    pub const ALL: [Self; 15] = [
+        Self::EvaluatorIdentity,
+        Self::EvaluatorProfileIdentity,
+        Self::ImplementationLineage,
+        Self::SpecificationLineage,
+        Self::ExpectedAnswerLineage,
+        Self::TestCorpusLineage,
+        Self::SourceEvidenceLineage,
+        Self::ToolchainDistribution,
+        Self::RepositoryControl,
+        Self::ExecutionProvider,
+        Self::RunnerImage,
+        Self::Runtime,
+        Self::InputAcquisition,
+        Self::OperatorControl,
+        Self::TrustRoot,
+    ];
+}
+
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct CanonicalIdentity {
+    pub dimension: FaultDomainDimension,
+    pub identity_sha256: String,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DependencyEffect {
+    ClaimCritical,
+    EvidentiaryLineage,
+    Optional,
+    RedundantOrFallback,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Currentness {
+    Current,
+    Stale,
+    Revoked,
+    Superseded,
+    Unknown,
+}
+
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub enum RelationKind {
+    SameArtifact,
+    SameIssuer,
+    SameTrustRoot,
+    SameOperator,
+    SameUpstreamData,
+    DerivedFrom,
+    MirrorOrRepublish,
+    PotentiallyCorrelated,
+    DependencyUnknown,
+    IndependenceEstablishedForProfile,
+    OperatedBy,
+    ControlledBy,
+    VerifiedBy,
+    TrustedBy,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RelationDisposition {
+    FollowAsDependency,
+    CorrelationOnly,
+    IndependenceEvidence,
+    Unknown,
+    Unsupported,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TimeQuality {
+    Exact,
+    Bounded,
+    Unknown,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DisclosureMode {
+    OpaqueCommitments,
+    AuthorizedIdentifiers,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TimeInterval {
+    /// Inclusive Unix seconds.
+    pub from_unix: u64,
+    /// Exclusive Unix seconds; None means unbounded.
+    pub until_unix_exclusive: Option<u64>,
+}
+
+impl TimeInterval {
+    pub fn contains(&self, time: u64) -> bool {
+        time >= self.from_unix
+            && self.until_unix_exclusive.is_none_or(|until| time < until)
+    }
+
+    fn validate(&self) -> Result<(), ProjectionError> {
+        if self.until_unix_exclusive.is_some_and(|until| until <= self.from_unix) {
+            return Err(ProjectionError::InvalidTimeInterval);
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct SourceEvidence {
+    pub id: String,
+    pub sha256: String,
+    pub registry_id: String,
+    pub registry_version: String,
+    pub record_version: String,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SnapshotHeader {
+    pub schema_id: String,
+    pub schema_version: String,
+    pub graph_id: String,
+    pub graph_schema_version: String,
+    pub graph_snapshot_id: String,
+    pub graph_snapshot_sha256: String,
+    pub source_registry_id: String,
+    pub source_registry_version: String,
+    pub claim_id: String,
+    pub profile_id: String,
+    pub profile_version: String,
+    pub profile_sha256: String,
+    pub subject_id: String,
+    pub subject_sha256: String,
+    pub policy_sha256: String,
+    pub relation_policy_sha256: String,
+    pub snapshot_transaction_time_unix: u64,
+    pub as_of_valid_time_unix: u64,
+    pub time_quality: TimeQuality,
+    pub closure_policy_id: String,
+    pub closure_policy_version: String,
+    pub disclosure_mode: DisclosureMode,
+    pub max_depth: usize,
+    pub max_nodes_per_binding: usize,
+    pub max_edges_per_binding: usize,
+    pub max_witnesses_per_binding: usize,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RoleBinding {
+    pub binding_id: String,
+    pub role_id: String,
+    pub root_node_ids: Vec<String>,
+    pub currentness: Currentness,
+    pub valid_time: TimeInterval,
+    pub recorded_time: TimeInterval,
+    pub source_evidence: Vec<SourceEvidence>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DependencyNode {
+    pub node_id: String,
+    /// Namespaced, graph-owner node type. Consumers must not equate this with
+    /// their own domain-specific dependency categories.
+    pub node_type: String,
+    pub identities: Vec<CanonicalIdentity>,
+    pub effect: DependencyEffect,
+    pub currentness: Currentness,
+    pub valid_time: TimeInterval,
+    pub recorded_time: TimeInterval,
+    pub source_evidence: Vec<SourceEvidence>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DependencyEdge {
+    pub edge_id: String,
+    pub edge_version: String,
+    /// Edge direction is dependent -> dependency.
+    pub dependent_node_id: String,
+    pub dependency_node_id: String,
+    pub relation: RelationKind,
+    /// This classification is governed by relation_policy_sha256 in the
+    /// snapshot header. The exporter never guesses it from the relation name.
+    pub disposition: RelationDisposition,
+    pub currentness: Currentness,
+    pub valid_time: TimeInterval,
+    pub recorded_time: TimeInterval,
+    pub source_evidence: Vec<SourceEvidence>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum CoverageDisposition {
+    Complete,
+    PartialKnownWithUnknownRemainder { rationale: String },
+    Unknown { rationale: String },
+    NotApplicable { rationale: String },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RoleDimensionCoverage {
+    pub binding_id: String,
+    pub dimension: FaultDomainDimension,
+    pub disposition: CoverageDisposition,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct GraphSnapshot {
+    pub header: SnapshotHeader,
+    pub role_bindings: Vec<RoleBinding>,
+    pub nodes: Vec<DependencyNode>,
+    pub edges: Vec<DependencyEdge>,
+    pub coverage: Vec<RoleDimensionCoverage>,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ProjectionDisposition {
+    Complete,
+    Incomplete,
+    Unsupported,
+    BudgetExceeded,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ProjectionIssueCode {
+    BindingNotCurrent,
+    BindingOutsideSnapshot,
+    RootNotCurrent,
+    RootOutsideSnapshot,
+    NodeNotCurrent,
+    NodeOutsideSnapshot,
+    EdgeNotCurrent,
+    EdgeOutsideSnapshot,
+    UnknownRelation,
+    UnsupportedRelation,
+    UnknownDependencyRemainder,
+    DepthBudgetExceeded,
+    NodeBudgetExceeded,
+    EdgeBudgetExceeded,
+    WitnessBudgetExceeded,
+    IncompleteDeclaredCoverage,
+    UnknownTimeQuality,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ProjectionIssue {
+    pub code: ProjectionIssueCode,
+    pub binding_id: String,
+    pub node_id: Option<String>,
+    pub edge_id: Option<String>,
+    pub dimension: Option<FaultDomainDimension>,
+    pub detail: String,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum WitnessStatus {
+    StructurallyConsistent,
+    ContainsUnresolvedDependency,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PathWitness {
+    pub witness_id: String,
+    pub binding_id: String,
+    pub role_id: String,
+    pub root_node_id: String,
+    pub terminal_node_id: String,
+    pub ordered_node_ids: Vec<String>,
+    pub ordered_edge_ids: Vec<String>,
+    pub source_evidence: Vec<SourceEvidence>,
+    pub status: WitnessStatus,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct IdentityInventoryEntry {
+    pub identity_sha256: String,
+    pub effect_classes: Vec<DependencyEffect>,
+    pub source_node_ids: Vec<String>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RoleDimensionInventory {
+    pub binding_id: String,
+    pub role_id: String,
+    pub dimension: FaultDomainDimension,
+    pub identities: Vec<IdentityInventoryEntry>,
+    pub completeness: CoverageDisposition,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct BindingProjection {
+    pub binding_id: String,
+    pub role_id: String,
+    pub closure_node_ids: Vec<String>,
+    pub closure_edge_ids: Vec<String>,
+    pub correlation_edge_ids: Vec<String>,
+    pub independence_evidence_edge_ids: Vec<String>,
+    pub witnesses: Vec<PathWitness>,
+    pub inventories: Vec<RoleDimensionInventory>,
+    pub disposition: ProjectionDisposition,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ProjectionReceipt {
+    pub header: SnapshotHeader,
+    pub disposition: ProjectionDisposition,
+    pub bindings: Vec<BindingProjection>,
+    pub closure_nodes: Vec<DependencyNode>,
+    pub closure_edges: Vec<DependencyEdge>,
+    pub issues: Vec<ProjectionIssue>,
+    pub source_authentication_performed: bool,
+    pub cut_set_analysis_performed: bool,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ProjectionError {
+    InvalidHeader,
+    InvalidIdentifier,
+    InvalidDigest,
+    InvalidTimeInterval,
+    DuplicateBinding,
+    DuplicateNode,
+    DuplicateEdge,
+    DuplicateCoverage,
+    DanglingEdge,
+    DanglingRoot,
+    MissingRoleCoverage,
+    InvalidCoverage,
+    NotApplicableHasIdentity,
+    EmptyEvidence,
+    InvalidEvidence,
+    DependencyCycle,
+    OrphanNode,
+    ZeroBudget,
+}
+
+#[derive(Clone, Debug)]
+struct PathState {
+    root: String,
+    nodes: Vec<String>,
+    edges: Vec<String>,
+}
+
+fn valid_id(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 256
+        && value.bytes().all(|b| {
+            b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'-' | b'/')
+        })
+}
+
+fn valid_digest(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn validate_evidence(items: &[SourceEvidence]) -> Result<(), ProjectionError> {
+    if items.is_empty() {
+        return Err(ProjectionError::EmptyEvidence);
+    }
+    for item in items {
+        if !valid_id(&item.id)
+            || !valid_id(&item.registry_id)
+            || !valid_id(&item.registry_version)
+            || !valid_id(&item.record_version)
+        {
+            return Err(ProjectionError::InvalidEvidence);
+        }
+        if !valid_digest(&item.sha256) {
+            return Err(ProjectionError::InvalidEvidence);
+        }
+    }
+    Ok(())
+}
+
+fn validate_header(header: &SnapshotHeader) -> Result<(), ProjectionError> {
+    for id in [
+        &header.schema_id,
+        &header.schema_version,
+        &header.graph_id,
+        &header.graph_schema_version,
+        &header.graph_snapshot_id,
+        &header.source_registry_id,
+        &header.source_registry_version,
+        &header.claim_id,
+        &header.profile_id,
+        &header.profile_version,
+        &header.subject_id,
+        &header.closure_policy_id,
+        &header.closure_policy_version,
+    ] {
+        if !valid_id(id) {
+            return Err(ProjectionError::InvalidHeader);
+        }
+    }
+    for digest in [
+        &header.graph_snapshot_sha256,
+        &header.profile_sha256,
+        &header.subject_sha256,
+        &header.policy_sha256,
+        &header.relation_policy_sha256,
+    ] {
+        if !valid_digest(digest) {
+            return Err(ProjectionError::InvalidDigest);
+        }
+    }
+    if header.schema_id != SCHEMA_ID || header.schema_version != SCHEMA_VERSION {
+        return Err(ProjectionError::InvalidHeader);
+    }
+    if header.max_depth == 0
+        || header.max_nodes_per_binding == 0
+        || header.max_edges_per_binding == 0
+        || header.max_witnesses_per_binding == 0
+    {
+        return Err(ProjectionError::ZeroBudget);
+    }
+    Ok(())
+}
+
+fn active(valid: &TimeInterval, recorded: &TimeInterval, header: &SnapshotHeader) -> bool {
+    valid.contains(header.as_of_valid_time_unix)
+        && recorded.contains(header.snapshot_transaction_time_unix)
+}
+
+fn validate_snapshot(graph: &GraphSnapshot) -> Result<(), ProjectionError> {
+    validate_header(&graph.header)?;
+
+    let mut bindings = BTreeSet::new();
+    for binding in &graph.role_bindings {
+        if !valid_id(&binding.binding_id)
+            || !valid_id(&binding.role_id)
+            || binding.root_node_ids.is_empty()
+            || binding.root_node_ids.iter().any(|id| !valid_id(id))
+        {
+            return Err(ProjectionError::InvalidIdentifier);
+        }
+        if !bindings.insert(binding.binding_id.as_str()) {
+            return Err(ProjectionError::DuplicateBinding);
+        }
+        binding.valid_time.validate()?;
+        binding.recorded_time.validate()?;
+        validate_evidence(&binding.source_evidence)?;
+    }
+
+    let mut nodes = BTreeSet::new();
+    for node in &graph.nodes {
+        if !valid_id(&node.node_id) || !valid_id(&node.node_type) {
+            return Err(ProjectionError::InvalidIdentifier);
+        }
+        if !nodes.insert(node.node_id.as_str()) {
+            return Err(ProjectionError::DuplicateNode);
+        }
+        node.valid_time.validate()?;
+        node.recorded_time.validate()?;
+        validate_evidence(&node.source_evidence)?;
+        let mut identity_keys = BTreeSet::new();
+        for identity in &node.identities {
+            if !valid_digest(&identity.identity_sha256) {
+                return Err(ProjectionError::InvalidDigest);
+            }
+            if !identity_keys.insert((identity.dimension, identity.identity_sha256.as_str())) {
+                return Err(ProjectionError::DuplicateNode);
+            }
+        }
+    }
+
+    let node_ids: BTreeSet<_> = graph.nodes.iter().map(|n| n.node_id.as_str()).collect();
+    let mut edges = BTreeSet::new();
+    for edge in &graph.edges {
+        if !valid_id(&edge.edge_id)
+            || !valid_id(&edge.edge_version)
+            || !node_ids.contains(edge.dependent_node_id.as_str())
+            || !node_ids.contains(edge.dependency_node_id.as_str())
+        {
+            return Err(ProjectionError::DanglingEdge);
+        }
+        if !edges.insert(edge.edge_id.as_str()) {
+            return Err(ProjectionError::DuplicateEdge);
+        }
+        edge.valid_time.validate()?;
+        edge.recorded_time.validate()?;
+        validate_evidence(&edge.source_evidence)?;
+    }
+
+    let mut coverage = BTreeSet::new();
+    for item in &graph.coverage {
+        if !bindings.contains(item.binding_id.as_str()) {
+            return Err(ProjectionError::MissingRoleCoverage);
+        }
+        if !coverage.insert((item.binding_id.as_str(), item.dimension)) {
+            return Err(ProjectionError::DuplicateCoverage);
+        }
+        match &item.disposition {
+            CoverageDisposition::PartialKnownWithUnknownRemainder { rationale }
+            | CoverageDisposition::Unknown { rationale }
+            | CoverageDisposition::NotApplicable { rationale } => {
+                if rationale.trim().is_empty()
+                    || rationale.len() > 2048
+                    || rationale.chars().any(char::is_control)
+                {
+                    return Err(ProjectionError::InvalidCoverage);
+                }
+            }
+            CoverageDisposition::Complete => {}
+        }
+    }
+    for binding in &graph.role_bindings {
+        for dimension in FaultDomainDimension::ALL {
+            if !coverage.contains(&(binding.binding_id.as_str(), dimension)) {
+                return Err(ProjectionError::MissingRoleCoverage);
+            }
+        }
+        for root in &binding.root_node_ids {
+            if !node_ids.contains(root.as_str()) {
+                return Err(ProjectionError::DanglingRoot);
+            }
+        }
+    }
+    Ok(())
+}
+
+fn is_acyclic(
+    nodes: &BTreeMap<&str, &DependencyNode>,
+    edges: &[&DependencyEdge],
+    header: &SnapshotHeader,
+) -> bool {
+    let mut adjacency: BTreeMap<&str, Vec<&str>> =
+        nodes.keys().map(|id| (*id, Vec::new())).collect();
+    let mut indegree: BTreeMap<&str, usize> = nodes.keys().map(|id| (*id, 0)).collect();
+
+    for edge in edges {
+        if edge.disposition != RelationDisposition::FollowAsDependency
+            || edge.currentness != Currentness::Current
+            || !active(&edge.valid_time, &edge.recorded_time, header)
+        {
+            continue;
+        }
+        adjacency
+            .entry(edge.dependent_node_id.as_str())
+            .or_default()
+            .push(edge.dependency_node_id.as_str());
+        *indegree.entry(edge.dependency_node_id.as_str()).or_default() += 1;
+    }
+
+    let mut ready: BTreeSet<&str> = indegree
+        .iter()
+        .filter_map(|(id, degree)| (*degree == 0).then_some(*id))
+        .collect();
+    let mut visited = 0usize;
+    while let Some(node) = ready.pop_first() {
+        visited += 1;
+        if let Some(next) = adjacency.get(node) {
+            for target in next {
+                let degree = indegree.get_mut(target).expect("target node was validated");
+                *degree -= 1;
+                if *degree == 0 {
+                    ready.insert(target);
+                }
+            }
+        }
+    }
+    visited == nodes.len()
+}
+
+fn issue(
+    issues: &mut Vec<ProjectionIssue>,
+    code: ProjectionIssueCode,
+    binding: &str,
+    node: Option<&str>,
+    edge: Option<&str>,
+    dimension: Option<FaultDomainDimension>,
+    detail: &str,
+) {
+    issues.push(ProjectionIssue {
+        code,
+        binding_id: binding.to_owned(),
+        node_id: node.map(str::to_owned),
+        edge_id: edge.map(str::to_owned),
+        dimension,
+        detail: detail.to_owned(),
+    });
+}
+
+fn path_witness_id(binding_id: &str, ordinal: usize) -> String {
+    format!("witness-{}-{ordinal:08}", binding_id)
+}
+
+fn merge_evidence(
+    nodes: &[&DependencyNode],
+    edges: &[&DependencyEdge],
+    binding: &RoleBinding,
+) -> Vec<SourceEvidence> {
+    let mut refs = BTreeSet::new();
+    refs.extend(binding.source_evidence.iter().cloned());
+    for node in nodes {
+        refs.extend(node.source_evidence.iter().cloned());
+    }
+    for edge in edges {
+        refs.extend(edge.source_evidence.iter().cloned());
+    }
+    refs.into_iter().collect()
+}
+
+fn make_inventories(
+    binding: &RoleBinding,
+    reached_nodes: &BTreeSet<String>,
+    node_map: &BTreeMap<&str, &DependencyNode>,
+    coverage_map: &BTreeMap<(String, FaultDomainDimension), CoverageDisposition>,
+    uncertain_dimensions: &BTreeSet<FaultDomainDimension>,
+) -> Result<Vec<RoleDimensionInventory>, ProjectionError> {
+    let mut by_dimension: BTreeMap<
+        FaultDomainDimension,
+        BTreeMap<String, (BTreeSet<DependencyEffect>, BTreeSet<String>)>,
+    > = BTreeMap::new();
+
+    for node_id in reached_nodes {
+        let node = node_map
+            .get(node_id.as_str())
+            .ok_or(ProjectionError::DanglingRoot)?;
+        for identity in &node.identities {
+            let entry = by_dimension
+                .entry(identity.dimension)
+                .or_default()
+                .entry(identity.identity_sha256.clone())
+                .or_default();
+            entry.0.insert(node.effect);
+            entry.1.insert(node.node_id.clone());
+        }
+    }
+
+    let mut inventories = Vec::with_capacity(FaultDomainDimension::ALL.len());
+    for dimension in FaultDomainDimension::ALL {
+        let identity_map = by_dimension.remove(&dimension).unwrap_or_default();
+        let identity_set: BTreeSet<_> = identity_map.keys().cloned().collect();
+        let declared = coverage_map
+            .get(&(binding.binding_id.clone(), dimension))
+            .ok_or(ProjectionError::MissingRoleCoverage)?;
+
+        let mut completeness = declared.clone();
+        if uncertain_dimensions.contains(&dimension) {
+            completeness = if identity_set.is_empty() {
+                CoverageDisposition::Unknown {
+                    rationale: "Owner closure contains an unresolved dependency path; no identity is promoted as complete.".into(),
+                }
+            } else {
+                CoverageDisposition::PartialKnownWithUnknownRemainder {
+                    rationale: "Known identities are retained; an unresolved owner path may add further identities.".into(),
+                }
+            };
+        }
+
+        match &completeness {
+            CoverageDisposition::Complete if identity_set.is_empty() => {
+                return Err(ProjectionError::InvalidCoverage);
+            }
+            CoverageDisposition::PartialKnownWithUnknownRemainder { .. }
+                if identity_set.is_empty() =>
+            {
+                return Err(ProjectionError::InvalidCoverage);
+            }
+            CoverageDisposition::Unknown { .. } if !identity_set.is_empty() => {
+                return Err(ProjectionError::InvalidCoverage);
+            }
+            CoverageDisposition::NotApplicable { .. } if !identity_set.is_empty() => {
+                return Err(ProjectionError::NotApplicableHasIdentity);
+            }
+            _ => {}
+        }
+
+        let identities = identity_map
+            .into_iter()
+            .map(|(identity_sha256, (effects, node_ids))| IdentityInventoryEntry {
+                identity_sha256,
+                effect_classes: effects.into_iter().collect(),
+                source_node_ids: node_ids.into_iter().collect(),
+            })
+            .collect();
+
+        inventories.push(RoleDimensionInventory {
+            binding_id: binding.binding_id.clone(),
+            role_id: binding.role_id.clone(),
+            dimension,
+            identities,
+            completeness,
+        });
+    }
+    Ok(inventories)
+}
+
+fn disposition_from_issues(issues: &[ProjectionIssue]) -> ProjectionDisposition {
+    if issues.iter().any(|i| i.code == ProjectionIssueCode::UnsupportedRelation) {
+        ProjectionDisposition::Unsupported
+    } else if issues.iter().any(|i| matches!(
+        i.code,
+        ProjectionIssueCode::DepthBudgetExceeded
+            | ProjectionIssueCode::NodeBudgetExceeded
+            | ProjectionIssueCode::EdgeBudgetExceeded
+            | ProjectionIssueCode::WitnessBudgetExceeded
+    )) {
+        ProjectionDisposition::BudgetExceeded
+    } else if issues.is_empty() {
+        ProjectionDisposition::Complete
+    } else {
+        ProjectionDisposition::Incomplete
+    }
+}
+
+/// Project one exact bitemporal graph snapshot to role-bound closure records.
+/// All intervals are half-open. The exporter preserves every encountered path
+/// up to explicit depth/node/edge/witness budgets. If a budget is reached, it
+/// returns the known prefix with a non-PASS disposition and downgrades affected
+/// inventories rather than presenting a partial closure as complete.
+pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionError> {
+    validate_snapshot(graph)?;
+
+    let header = graph.header.clone();
+    let node_map: BTreeMap<&str, &DependencyNode> = graph
+        .nodes
+        .iter()
+        .map(|n| (n.node_id.as_str(), n))
+        .collect();
+    let edge_map: BTreeMap<&str, &DependencyEdge> = graph
+        .edges
+        .iter()
+        .map(|e| (e.edge_id.as_str(), e))
+        .collect();
+
+    let active_nodes: BTreeMap<&str, &DependencyNode> = graph
+        .nodes
+        .iter()
+        .filter(|n| active(&n.valid_time, &n.recorded_time, &header))
+        .map(|n| (n.node_id.as_str(), n))
+        .collect();
+
+    let mut adjacency: BTreeMap<&str, Vec<&DependencyEdge>> = BTreeMap::new();
+    for edge in &graph.edges {
+        if active(&edge.valid_time, &edge.recorded_time, &header) {
+            adjacency
+                .entry(edge.dependent_node_id.as_str())
+                .or_default()
+                .push(edge);
+        }
+    }
+    for outgoing in adjacency.values_mut() {
+        outgoing.sort_by(|a, b| a.edge_id.cmp(&b.edge_id));
+    }
+
+    let active_edges: Vec<_> = graph
+        .edges
+        .iter()
+        .filter(|e| active(&e.valid_time, &e.recorded_time, &header))
+        .collect();
+    if !is_acyclic(&active_nodes, &active_edges, &header) {
+        return Err(ProjectionError::DependencyCycle);
+    }
+
+    let mut coverage_map = BTreeMap::new();
+    for item in &graph.coverage {
+        coverage_map.insert(
+            (item.binding_id.clone(), item.dimension),
+            item.disposition.clone(),
+        );
+    }
+
+    let mut issues = Vec::new();
+    let mut binding_projections = Vec::new();
+    let mut all_closure_nodes = BTreeSet::new();
+    let mut all_closure_edges = BTreeSet::new();
+
+    let mut bindings = graph.role_bindings.iter().collect::<Vec<_>>();
+    bindings.sort_by(|a, b| a.binding_id.cmp(&b.binding_id));
+
+    if header.time_quality == TimeQuality::Unknown {
+        for binding in &bindings {
+            issue(
+                &mut issues,
+                ProjectionIssueCode::UnknownTimeQuality,
+                &binding.binding_id,
+                None,
+                None,
+                None,
+                "Snapshot/as-of time quality is unknown; temporal completeness cannot be claimed.",
+            );
+        }
+    }
+
+    for binding in bindings {
+        let mut local_issues = Vec::new();
+        let binding_active = active(&binding.valid_time, &binding.recorded_time, &header);
+        if !binding_active || binding.currentness != Currentness::Current {
+            let code = if !binding_active {
+                ProjectionIssueCode::BindingOutsideSnapshot
+            } else {
+                ProjectionIssueCode::BindingNotCurrent
+            };
+            issue(
+                &mut local_issues,
+                code,
+                &binding.binding_id,
+                None,
+                None,
+                None,
+                "Role binding is outside the selected bitemporal snapshot or not current.",
+            );
+        }
+
+        let mut reached_nodes = BTreeSet::new();
+        let mut used_edges = BTreeSet::new();
+        let mut correlation_edges = BTreeSet::new();
+        let mut independence_edges = BTreeSet::new();
+        let mut witnesses = Vec::new();
+        let mut uncertain_dimensions = BTreeSet::new();
+        let mut unsupported = false;
+        let mut budget_exceeded = false;
+
+        if binding_active && binding.currentness == Currentness::Current {
+            let mut roots = binding.root_node_ids.clone();
+            roots.sort();
+            roots.dedup();
+
+            'roots: for root in roots {
+                let Some(root_node) = active_nodes.get(root.as_str()).copied() else {
+                    issue(
+                        &mut local_issues,
+                        ProjectionIssueCode::RootOutsideSnapshot,
+                        &binding.binding_id,
+                        Some(&root),
+                        None,
+                        None,
+                        "Root node is not present in the selected bitemporal snapshot.",
+                    );
+                    continue;
+                };
+                if root_node.currentness != Currentness::Current {
+                    issue(
+                        &mut local_issues,
+                        ProjectionIssueCode::RootNotCurrent,
+                        &binding.binding_id,
+                        Some(&root),
+                        None,
+                        None,
+                        "Root node is stale, revoked, superseded or unknown.",
+                    );
+                    for id in &root_node.identities {
+                        uncertain_dimensions.insert(id.dimension);
+                    }
+                    continue;
+                }
+
+                let mut stack = vec![PathState {
+                    root: root.clone(),
+                    nodes: vec![root.clone()],
+                    edges: Vec::new(),
+                }];
+
+                while let Some(path) = stack.pop() {
+                    if witnesses.len() >= header.max_witnesses_per_binding {
+                        issue(
+                            &mut local_issues,
+                            ProjectionIssueCode::WitnessBudgetExceeded,
+                            &binding.binding_id,
+                            path.nodes.last().map(String::as_str),
+                            path.edges.last().map(String::as_str),
+                            None,
+                            "Path-witness budget exhausted; emitted witnesses are not a complete closure.",
+                        );
+                        budget_exceeded = true;
+                        break 'roots;
+                    }
+
+                    let terminal = path.nodes.last().expect("path always contains its root").clone();
+                    let path_nodes = path
+                        .nodes
+                        .iter()
+                        .filter_map(|id| node_map.get(id.as_str()).copied())
+                        .collect::<Vec<_>>();
+                    let path_edges = path
+                        .edges
+                        .iter()
+                        .filter_map(|id| edge_map.get(id.as_str()).copied())
+                        .collect::<Vec<_>>();
+                    let evidence = merge_evidence(&path_nodes, &path_edges, binding);
+
+                    let ordinal = witnesses.len() + 1;
+                    witnesses.push(PathWitness {
+                        witness_id: path_witness_id(&binding.binding_id, ordinal),
+                        binding_id: binding.binding_id.clone(),
+                        role_id: binding.role_id.clone(),
+                        root_node_id: path.root.clone(),
+                        terminal_node_id: terminal.clone(),
+                        ordered_node_ids: path.nodes.clone(),
+                        ordered_edge_ids: path.edges.clone(),
+                        source_evidence: evidence,
+                        status: WitnessStatus::StructurallyConsistent,
+                    });
+                    reached_nodes.insert(terminal.clone());
+
+                    if reached_nodes.len() > header.max_nodes_per_binding {
+                        issue(
+                            &mut local_issues,
+                            ProjectionIssueCode::NodeBudgetExceeded,
+                            &binding.binding_id,
+                            Some(&terminal),
+                            None,
+                            None,
+                            "Unique-node budget exhausted; closure is incomplete.",
+                        );
+                        budget_exceeded = true;
+                        break 'roots;
+                    }
+
+                    let outgoing = adjacency.get(terminal.as_str()).cloned().unwrap_or_default();
+                    let mut push_paths = Vec::new();
+
+                    for edge in outgoing {
+                        match edge.disposition {
+                            RelationDisposition::CorrelationOnly => {
+                                if edge.currentness == Currentness::Current {
+                                    correlation_edges.insert(edge.edge_id.clone());
+                                } else {
+                                    issue(
+                                        &mut local_issues,
+                                        ProjectionIssueCode::EdgeNotCurrent,
+                                        &binding.binding_id,
+                                        Some(&terminal),
+                                        Some(&edge.edge_id),
+                                        None,
+                                        "Correlation edge is not current in the selected snapshot.",
+                                    );
+                                }
+                                continue;
+                            }
+                            RelationDisposition::IndependenceEvidence => {
+                                if edge.currentness == Currentness::Current {
+                                    independence_edges.insert(edge.edge_id.clone());
+                                } else {
+                                    issue(
+                                        &mut local_issues,
+                                        ProjectionIssueCode::EdgeNotCurrent,
+                                        &binding.binding_id,
+                                        Some(&terminal),
+                                        Some(&edge.edge_id),
+                                        None,
+                                        "Independence evidence is not current in the selected snapshot.",
+                                    );
+                                }
+                                continue;
+                            }
+                            RelationDisposition::Unknown => {
+                                issue(
+                                    &mut local_issues,
+                                    ProjectionIssueCode::UnknownRelation,
+                                    &binding.binding_id,
+                                    Some(&terminal),
+                                    Some(&edge.edge_id),
+                                    None,
+                                    "Relation semantics are unresolved by the pinned relation policy.",
+                                );
+                                uncertain_dimensions.extend(FaultDomainDimension::ALL);
+                                continue;
+                            }
+                            RelationDisposition::Unsupported => {
+                                issue(
+                                    &mut local_issues,
+                                    ProjectionIssueCode::UnsupportedRelation,
+                                    &binding.binding_id,
+                                    Some(&terminal),
+                                    Some(&edge.edge_id),
+                                    None,
+                                    "Relation is outside this projection version's supported policy.",
+                                );
+                                unsupported = true;
+                                uncertain_dimensions.extend(FaultDomainDimension::ALL);
+                                continue;
+                            }
+                            RelationDisposition::FollowAsDependency => {}
+                        }
+
+                        if edge.currentness != Currentness::Current {
+                            issue(
+                                &mut local_issues,
+                                ProjectionIssueCode::EdgeNotCurrent,
+                                &binding.binding_id,
+                                Some(&terminal),
+                                Some(&edge.edge_id),
+                                None,
+                                "Dependency edge is stale, revoked, superseded or unknown.",
+                            );
+                            if let Some(target) = node_map.get(edge.dependency_node_id.as_str()) {
+                                for id in &target.identities {
+                                    uncertain_dimensions.insert(id.dimension);
+                                }
+                            } else {
+                                uncertain_dimensions.extend(FaultDomainDimension::ALL);
+                            }
+                            continue;
+                        }
+
+                        let Some(target) = active_nodes.get(edge.dependency_node_id.as_str()).copied() else {
+                            issue(
+                                &mut local_issues,
+                                ProjectionIssueCode::NodeOutsideSnapshot,
+                                &binding.binding_id,
+                                Some(&edge.dependency_node_id),
+                                Some(&edge.edge_id),
+                                None,
+                                "Dependency node is outside the selected bitemporal snapshot.",
+                            );
+                            uncertain_dimensions.extend(FaultDomainDimension::ALL);
+                            continue;
+                        };
+                        if target.currentness != Currentness::Current {
+                            issue(
+                                &mut local_issues,
+                                ProjectionIssueCode::NodeNotCurrent,
+                                &binding.binding_id,
+                                Some(&target.node_id),
+                                Some(&edge.edge_id),
+                                None,
+                                "Dependency node is stale, revoked, superseded or unknown.",
+                            );
+                            for id in &target.identities {
+                                uncertain_dimensions.insert(id.dimension);
+                            }
+                            continue;
+                        }
+
+                        if path.nodes.contains(&target.node_id) {
+                            return Err(ProjectionError::DependencyCycle);
+                        }
+                        if path.edges.len() >= header.max_depth {
+                            issue(
+                                &mut local_issues,
+                                ProjectionIssueCode::DepthBudgetExceeded,
+                                &binding.binding_id,
+                                Some(&terminal),
+                                Some(&edge.edge_id),
+                                None,
+                                "Maximum closure depth reached before dependency edge was traversed.",
+                            );
+                            budget_exceeded = true;
+                            continue;
+                        }
+                        if used_edges.len() >= header.max_edges_per_binding {
+                            issue(
+                                &mut local_issues,
+                                ProjectionIssueCode::EdgeBudgetExceeded,
+                                &binding.binding_id,
+                                Some(&terminal),
+                                Some(&edge.edge_id),
+                                None,
+                                "Unique-edge budget exhausted; closure is incomplete.",
+                            );
+                            budget_exceeded = true;
+                            continue;
+                        }
+
+                        used_edges.insert(edge.edge_id.clone());
+                        let mut next = path.clone();
+                        next.nodes.push(target.node_id.clone());
+                        next.edges.push(edge.edge_id.clone());
+                        push_paths.push(next);
+                    }
+
+                    for next in push_paths.into_iter().rev() {
+                        stack.push(next);
+                    }
+                    if budget_exceeded {
+                        break 'roots;
+                    }
+                }
+            }
+        }
+
+        all_closure_nodes.extend(reached_nodes.iter().cloned());
+        all_closure_edges.extend(used_edges.iter().cloned());
+
+        let inventories = make_inventories(
+            binding,
+            &reached_nodes,
+            &node_map,
+            &coverage_map,
+            &uncertain_dimensions,
+        )?;
+
+        if inventories.iter().any(|item| !matches!(item.completeness, CoverageDisposition::Complete | CoverageDisposition::NotApplicable { .. })) {
+            issue(
+                &mut local_issues,
+                ProjectionIssueCode::IncompleteDeclaredCoverage,
+                &binding.binding_id,
+                None,
+                None,
+                None,
+                "One or more role/dimension inventories are partial or unknown.",
+            );
+        }
+
+        let local_disposition = disposition_from_issues(&local_issues);
+        issues.extend(local_issues);
+
+        binding_projections.push(BindingProjection {
+            binding_id: binding.binding_id.clone(),
+            role_id: binding.role_id.clone(),
+            closure_node_ids: reached_nodes.into_iter().collect(),
+            closure_edge_ids: used_edges.into_iter().collect(),
+            correlation_edge_ids: correlation_edges.into_iter().collect(),
+            independence_evidence_edge_ids: independence_edges.into_iter().collect(),
+            witnesses,
+            inventories,
+            disposition: if unsupported {
+                ProjectionDisposition::Unsupported
+            } else if budget_exceeded {
+                ProjectionDisposition::BudgetExceeded
+            } else {
+                local_disposition
+            },
+        });
+    }
+
+    // An input snapshot for a bounded projection must be the exact relevant
+    // subgraph, not a bag containing silently ignored active nodes.
+    let referenced: BTreeSet<String> = graph
+        .edges
+        .iter()
+        .filter(|e| active(&e.valid_time, &e.recorded_time, &header))
+        .flat_map(|e| [e.dependent_node_id.clone(), e.dependency_node_id.clone()])
+        .chain(
+            graph
+                .role_bindings
+                .iter()
+                .flat_map(|b| b.root_node_ids.iter().cloned()),
+        )
+        .collect();
+    let orphaned: Vec<_> = active_nodes
+        .keys()
+        .filter(|id| !referenced.contains(**id))
+        .filter(|id| !all_closure_nodes.contains(**id))
+        .copied()
+        .collect();
+    if !orphaned.is_empty() {
+        return Err(ProjectionError::OrphanNode);
+    }
+
+    let closure_nodes = all_closure_nodes
+        .iter()
+        .filter_map(|id| node_map.get(id.as_str()).map(|node| (*node).clone()))
+        .collect::<Vec<_>>();
+    let closure_edges = all_closure_edges
+        .iter()
+        .filter_map(|id| edge_map.get(id.as_str()).map(|edge| (*edge).clone()))
+        .collect::<Vec<_>>();
+
+    let disposition = disposition_from_issues(&issues);
+    Ok(ProjectionReceipt {
+        header,
+        disposition,
+        bindings: binding_projections,
+        closure_nodes,
+        closure_edges,
+        issues,
+        source_authentication_performed: false,
+        cut_set_analysis_performed: false,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn d(c: char) -> String {
+        std::iter::repeat_n(c, 64).collect()
+    }
+
+    fn evidence(id: &str, c: char) -> SourceEvidence {
+        SourceEvidence {
+            id: id.into(),
+            sha256: d(c),
+            registry_id: "lexnet-registry".into(),
+            registry_version: "v1".into(),
+            record_version: "1".into(),
+        }
+    }
+
+    fn interval() -> TimeInterval {
+        TimeInterval { from_unix: 0, until_unix_exclusive: None }
+    }
+
+    fn header() -> SnapshotHeader {
+        SnapshotHeader {
+            schema_id: SCHEMA_ID.into(),
+            schema_version: SCHEMA_VERSION.into(),
+            graph_id: "graph-1".into(),
+            graph_schema_version: "lexnet-030-v1".into(),
+            graph_snapshot_id: "snapshot-1".into(),
+            graph_snapshot_sha256: d('a'),
+            source_registry_id: "lexnet-registry".into(),
+            source_registry_version: "v1".into(),
+            claim_id: "claim-1".into(),
+            profile_id: "profile-1".into(),
+            profile_version: "1".into(),
+            profile_sha256: d('b'),
+            subject_id: "subject-1".into(),
+            subject_sha256: d('c'),
+            policy_sha256: d('d'),
+            relation_policy_sha256: d('e'),
+            snapshot_transaction_time_unix: 100,
+            as_of_valid_time_unix: 100,
+            time_quality: TimeQuality::Exact,
+            closure_policy_id: "closure-policy-1".into(),
+            closure_policy_version: "1".into(),
+            disclosure_mode: DisclosureMode::OpaqueCommitments,
+            max_depth: 32,
+            max_nodes_per_binding: 100,
+            max_edges_per_binding: 100,
+            max_witnesses_per_binding: 1000,
+        }
+    }
+
+    fn node(id: &str, dim: FaultDomainDimension, identity: char) -> DependencyNode {
+        DependencyNode {
+            node_id: id.into(),
+            node_type: "lexnet:evidence-source".into(),
+            identities: vec![CanonicalIdentity { dimension: dim, identity_sha256: d(identity) }],
+            effect: DependencyEffect::ClaimCritical,
+            currentness: Currentness::Current,
+            valid_time: interval(),
+            recorded_time: interval(),
+            source_evidence: vec![evidence(&format!("source-{id}"), 'f')],
+        }
+    }
+
+    fn edge(id: &str, dependent: &str, dependency: &str) -> DependencyEdge {
+        DependencyEdge {
+            edge_id: id.into(),
+            edge_version: "1".into(),
+            dependent_node_id: dependent.into(),
+            dependency_node_id: dependency.into(),
+            relation: RelationKind::DerivedFrom,
+            disposition: RelationDisposition::FollowAsDependency,
+            currentness: Currentness::Current,
+            valid_time: interval(),
+            recorded_time: interval(),
+            source_evidence: vec![evidence(&format!("edge-{id}"), '9')],
+        }
+    }
+
+    fn binding() -> RoleBinding {
+        RoleBinding {
+            binding_id: "binding-a".into(),
+            role_id: "verifier-a".into(),
+            root_node_ids: vec!["root".into()],
+            currentness: Currentness::Current,
+            valid_time: interval(),
+            recorded_time: interval(),
+            source_evidence: vec![evidence("binding-source", '8')],
+        }
+    }
+
+    fn graph(nodes: Vec<DependencyNode>, edges: Vec<DependencyEdge>) -> GraphSnapshot {
+        let binding = binding();
+        let coverage = FaultDomainDimension::ALL
+            .into_iter()
+            .map(|dimension| RoleDimensionCoverage {
+                binding_id: binding.binding_id.clone(),
+                dimension,
+                disposition: if dimension == FaultDomainDimension::EvaluatorIdentity {
+                    CoverageDisposition::Complete
+                } else {
+                    CoverageDisposition::NotApplicable {
+                        rationale: "Excluded by this exact claim profile.".into(),
+                    }
+                },
+            })
+            .collect();
+        GraphSnapshot { header: header(), role_bindings: vec![binding], nodes, edges, coverage }
+    }
+
+    #[test]
+    fn exports_exact_root_to_source_path_and_source_records() {
+        let receipt = project(&graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![edge("e1", "root", "source")],
+        )).unwrap();
+        assert_eq!(receipt.disposition, ProjectionDisposition::Complete);
+        let witness = receipt.bindings[0].witnesses.iter()
+            .find(|w| w.terminal_node_id == "source").unwrap();
+        assert_eq!(witness.ordered_node_ids, vec!["root", "source"]);
+        assert_eq!(witness.ordered_edge_ids, vec!["e1"]);
+        assert!(witness.source_evidence.iter().any(|e| e.id == "edge-e1"));
+        assert!(witness.source_evidence.iter().any(|e| e.id == "source-source"));
+        assert!(!receipt.source_authentication_performed);
+    }
+
+    #[test]
+    fn multiple_identities_in_one_dimension_survive_without_composite_digest() {
+        let mut source_b = node("source-b", FaultDomainDimension::TrustRoot, '3');
+        source_b.identities.push(CanonicalIdentity {
+            dimension: FaultDomainDimension::ExecutionProvider,
+            identity_sha256: d('4'),
+        });
+        let mut source_a = node("source-a", FaultDomainDimension::TrustRoot, '2');
+        source_a.identities.push(CanonicalIdentity {
+            dimension: FaultDomainDimension::ExecutionProvider,
+            identity_sha256: d('5'),
+        });
+        let mut g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                source_a,
+                source_b,
+            ],
+            vec![edge("e-a", "root", "source-a"), edge("e-b", "root", "source-b")],
+        );
+        g.coverage.push(RoleDimensionCoverage {
+            binding_id: "binding-a".into(),
+            dimension: FaultDomainDimension::ExecutionProvider,
+            disposition: CoverageDisposition::Complete,
+        });
+        let receipt = project(&g).unwrap();
+        let inventory = receipt.bindings[0].inventories.iter()
+            .find(|i| i.dimension == FaultDomainDimension::ExecutionProvider).unwrap();
+        assert_eq!(inventory.identities.len(), 2);
+    }
+
+    #[test]
+    fn alias_paths_remain_visible_but_identity_is_deduplicated() {
+        let g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("alias-a", FaultDomainDimension::Runtime, '2'),
+                node("alias-b", FaultDomainDimension::Runtime, '2'),
+            ],
+            vec![edge("e-a", "root", "alias-a"), edge("e-b", "root", "alias-b")],
+        );
+        let receipt = project(&g).unwrap();
+        let runtime = receipt.bindings[0].inventories.iter()
+            .find(|i| i.dimension == FaultDomainDimension::Runtime).unwrap();
+        assert_eq!(runtime.identities.len(), 1);
+        assert_eq!(runtime.identities[0].source_node_ids.len(), 2);
+        let paths = receipt.bindings[0].witnesses.iter()
+            .filter(|w| w.terminal_node_id.starts_with("alias-")).count();
+        assert_eq!(paths, 2);
+    }
+
+    #[test]
+    fn same_digest_in_different_dimensions_remains_distinct() {
+        let mut g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![edge("e1", "root", "source")],
+        );
+        let s = g.nodes.iter_mut().find(|n| n.node_id == "source").unwrap();
+        s.identities.push(CanonicalIdentity {
+            dimension: FaultDomainDimension::Runtime,
+            identity_sha256: d('2'),
+        });
+        g.coverage.push(RoleDimensionCoverage {
+            binding_id: "binding-a".into(),
+            dimension: FaultDomainDimension::Runtime,
+            disposition: CoverageDisposition::Complete,
+        });
+        let receipt = project(&g).unwrap();
+        let a = receipt.bindings[0].inventories.iter()
+            .find(|i| i.dimension == FaultDomainDimension::TrustRoot).unwrap();
+        let b = receipt.bindings[0].inventories.iter()
+            .find(|i| i.dimension == FaultDomainDimension::Runtime).unwrap();
+        assert_eq!(a.identities[0].identity_sha256, b.identities[0].identity_sha256);
+    }
+
+    #[test]
+    fn known_identity_plus_unknown_remainder_cannot_pass() {
+        let mut g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![edge("e1", "root", "source")],
+        );
+        g.coverage.push(RoleDimensionCoverage {
+            binding_id: "binding-a".into(),
+            dimension: FaultDomainDimension::TrustRoot,
+            disposition: CoverageDisposition::PartialKnownWithUnknownRemainder {
+                rationale: "Unresolved upstream trust-root relationship.".into(),
+            },
+        });
+        let receipt = project(&g).unwrap();
+        assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
+        let inv = receipt.bindings[0].inventories.iter()
+            .find(|i| i.dimension == FaultDomainDimension::TrustRoot).unwrap();
+        assert!(matches!(inv.completeness, CoverageDisposition::PartialKnownWithUnknownRemainder { .. }));
+        assert_eq!(inv.identities.len(), 1);
+    }
+
+    #[test]
+    fn stale_dependency_edge_is_reported_and_inventory_abstains() {
+        let mut e = edge("e1", "root", "source");
+        e.currentness = Currentness::Stale;
+        let mut g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![e],
+        );
+        g.coverage.push(RoleDimensionCoverage {
+            binding_id: "binding-a".into(),
+            dimension: FaultDomainDimension::TrustRoot,
+            disposition: CoverageDisposition::Complete,
+        });
+        let receipt = project(&g).unwrap();
+        assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
+        assert!(receipt.issues.iter().any(|i| i.code == ProjectionIssueCode::EdgeNotCurrent));
+    }
+
+    #[test]
+    fn bitemporal_selection_uses_both_valid_and_transaction_time() {
+        let mut old = edge("old", "root", "old-source");
+        old.valid_time.until_unix_exclusive = Some(50);
+        let mut g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("old-source", FaultDomainDimension::TrustRoot, '2'),
+                node("new-source", FaultDomainDimension::TrustRoot, '3'),
+            ],
+            vec![old, edge("new", "root", "new-source")],
+        );
+        g.header.as_of_valid_time_unix = 100;
+        g.header.snapshot_transaction_time_unix = 100;
+        g.coverage.push(RoleDimensionCoverage {
+            binding_id: "binding-a".into(),
+            dimension: FaultDomainDimension::TrustRoot,
+            disposition: CoverageDisposition::Complete,
+        });
+        let receipt = project(&g).unwrap();
+        let inv = receipt.bindings[0].inventories.iter()
+            .find(|i| i.dimension == FaultDomainDimension::TrustRoot).unwrap();
+        assert_eq!(inv.identities.len(), 1);
+        assert_eq!(inv.identities[0].identity_sha256, d('3'));
+    }
+
+    #[test]
+    fn unknown_relation_policy_downgrades_coverage() {
+        let mut e = edge("e1", "root", "source");
+        e.disposition = RelationDisposition::Unknown;
+        let g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![e],
+        );
+        let receipt = project(&g).unwrap();
+        assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
+        assert!(receipt.issues.iter().any(|i| i.code == ProjectionIssueCode::UnknownRelation));
+    }
+
+    #[test]
+    fn correlation_edge_is_not_silently_traversed_as_a_dependency() {
+        let mut e = edge("e1", "root", "source");
+        e.disposition = RelationDisposition::CorrelationOnly;
+        let g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![e],
+        );
+        let receipt = project(&g).unwrap();
+        assert_eq!(receipt.disposition, ProjectionDisposition::Complete);
+        assert!(receipt.bindings[0].closure_node_ids.contains(&"root".into()));
+        assert!(!receipt.bindings[0].closure_node_ids.contains(&"source".into()));
+        assert_eq!(receipt.bindings[0].correlation_edge_ids, vec!["e1"]);
+    }
+
+    #[test]
+    fn cycle_and_dangling_edges_fail_closed() {
+        let g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![edge("e1", "root", "source"), edge("e2", "source", "root")],
+        );
+        assert_eq!(project(&g), Err(ProjectionError::DependencyCycle));
+
+        let mut bad = graph(vec![node("root", FaultDomainDimension::EvaluatorIdentity, '1')], vec![]);
+        bad.edges.push(edge("missing", "root", "absent"));
+        assert_eq!(project(&bad), Err(ProjectionError::DanglingEdge));
+    }
+
+    #[test]
+    fn witness_budget_never_publishes_complete_inventory() {
+        let mut g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("a", FaultDomainDimension::Runtime, '2'),
+                node("b", FaultDomainDimension::Runtime, '3'),
+            ],
+            vec![edge("e-a", "root", "a"), edge("e-b", "root", "b")],
+        );
+        g.coverage.push(RoleDimensionCoverage {
+            binding_id: "binding-a".into(),
+            dimension: FaultDomainDimension::Runtime,
+            disposition: CoverageDisposition::Complete,
+        });
+        g.header.max_witnesses_per_binding = 1;
+        let receipt = project(&g).unwrap();
+        assert_eq!(receipt.disposition, ProjectionDisposition::BudgetExceeded);
+        let inv = receipt.bindings[0].inventories.iter()
+            .find(|i| i.dimension == FaultDomainDimension::Runtime).unwrap();
+        assert!(matches!(inv.completeness, CoverageDisposition::PartialKnownWithUnknownRemainder { .. }));
+    }
+
+    #[test]
+    fn input_order_does_not_change_projection_semantics() {
+        let mut g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("a", FaultDomainDimension::Runtime, '2'),
+                node("b", FaultDomainDimension::TrustRoot, '3'),
+            ],
+            vec![edge("e-a", "root", "a"), edge("e-b", "root", "b")],
+        );
+        g.coverage.push(RoleDimensionCoverage {
+            binding_id: "binding-a".into(),
+            dimension: FaultDomainDimension::Runtime,
+            disposition: CoverageDisposition::Complete,
+        });
+        g.coverage.push(RoleDimensionCoverage {
+            binding_id: "binding-a".into(),
+            dimension: FaultDomainDimension::TrustRoot,
+            disposition: CoverageDisposition::Complete,
+        });
+        let first = project(&g).unwrap();
+        g.nodes.reverse();
+        g.edges.reverse();
+        g.role_bindings.reverse();
+        g.coverage.reverse();
+        let second = project(&g).unwrap();
+        assert_eq!(first, second);
+    }
+
+    #[test]
+    fn source_authentication_and_cut_sets_are_explicitly_not_performed() {
+        let g = graph(vec![node("root", FaultDomainDimension::EvaluatorIdentity, '1')], vec![]);
+        let receipt = project(&g).unwrap();
+        assert!(!receipt.source_authentication_performed);
+        assert!(!receipt.cut_set_analysis_performed);
+    }
+}
