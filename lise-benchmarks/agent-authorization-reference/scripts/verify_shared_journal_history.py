@@ -25,7 +25,7 @@ def main() -> int:
     if not isinstance(history, dict) or history.get("schema") != "lise-effect-history-v1":
         raise SystemExit("runtime history is missing the #6971 checker input")
 
-    mapping = history.get("runtime_mapping", {})
+    mapping = captured.get("runtime_mapping", {})
     required_mapping_fields = {
         "replica_labels",
         "term_and_fencing_token",
