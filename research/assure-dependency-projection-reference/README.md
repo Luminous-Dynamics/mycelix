@@ -129,7 +129,7 @@ Ultimately, success should be measured by the time, cost, energy and evidence re
 
 ## Frozen reference corpus
 
-The first committed corpus contains 13 cases:
+The first committed corpus contains 14 cases:
 
 1. Single source path with exact edge and node evidence.
 2. Multiple identities in one canonical dimension.
