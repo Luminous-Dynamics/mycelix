@@ -17,8 +17,8 @@
       "implementation_pr": "mycelix#6814",
       "consumed_artifact": "GameDefinition + source/configuration digest",
       "required_state": "EXACT_HEAD_QUALIFIED",
-      "current_state": "NOT_QUALIFIED",
-      "reason": "Latest exact-head workflow failed production-source formatting in agentic/mod.rs; compile/tests/Clippy were skipped."
+      "current_state": "FORMAT_CORRECTION_COMMITTED_AWAITING_EXACT_HEAD_CI",
+      "reason": "Workflow #50193828335 on pre-correction head 939c05eb6f6e8564a69f9127bbaf3e9348a6874d failed rustfmt with 43 hunks across game_theory_validation.rs, game_theory_verified.rs and agentic/mod.rs; all hunks were applied as formatting-only commits. Current branch head db578a4587f92bfa45b99abfec512f28da04dc79 awaits its own exact-head workflow; tests and Clippy remain unverified."
     },
     {
       "id": "finite_game_validation",
@@ -26,8 +26,8 @@
       "implementation_pr": "mycelix#6814",
       "consumed_artifact": "GameValidationReport",
       "required_state": "EXACT_HEAD_QUALIFIED",
-      "current_state": "NOT_QUALIFIED",
-      "reason": "Additive validation module exists, but exact-head qualification did not reach tests."
+      "current_state": "FORMAT_CORRECTION_COMMITTED_AWAITING_EXACT_HEAD_CI",
+      "reason": "Workflow #50193828335 on pre-correction head 939c05eb6f6e8564a69f9127bbaf3e9348a6874d failed rustfmt with 43 hunks across game_theory_validation.rs, game_theory_verified.rs and agentic/mod.rs; all hunks were applied as formatting-only commits. Current branch head db578a4587f92bfa45b99abfec512f28da04dc79 awaits its own exact-head workflow; tests and Clippy remain unverified."
     },
     {
       "id": "pure_nash_analysis",
@@ -35,8 +35,8 @@
       "implementation_pr": "mycelix#6814",
       "consumed_artifact": "PureEquilibriumAnalysis + per-player BestResponseEvidence",
       "required_state": "EXACT_HEAD_QUALIFIED",
-      "current_state": "NOT_QUALIFIED",
-      "reason": "Additive solver exists, but exact-head tests and strict Clippy were skipped."
+      "current_state": "FORMAT_CORRECTION_COMMITTED_AWAITING_EXACT_HEAD_CI",
+      "reason": "Workflow #50193828335 on pre-correction head 939c05eb6f6e8564a69f9127bbaf3e9348a6874d failed rustfmt with 43 hunks across game_theory_validation.rs, game_theory_verified.rs and agentic/mod.rs; all hunks were applied as formatting-only commits. Current branch head db578a4587f92bfa45b99abfec512f28da04dc79 awaits its own exact-head workflow; tests and Clippy remain unverified."
     },
     {
       "id": "budget_balance",
@@ -143,7 +143,7 @@
       "consumed_artifact": "Nashpy 0.0.43 support-enumeration reference receipt for four canonical payoff tables",
       "required_state": "RUST_SOLVER_EXACT_HEAD_MATCHED_TO_INDEPENDENT_COMPARATOR",
       "current_state": "FIXTURE_LABELS_MATCH_RUST_SOLVER_NOT_RUN",
-      "reason": "Four expected pure-equilibrium label sets matched independently; the Mycelix Rust solver was not executed because exact-source formatting failed before tests/Clippy. Gambit/OpenSpiel remain NOT_RUN."
+      "reason": "Nashpy 0.0.43 independently matched the four canonical fixture expected pure-equilibrium sets. This is not an execution of Mycelix Rust; exact-head compile/tests/Clippy remain pending after the formatting correction."
     }
   ],
   "non_promotion_rules": [
