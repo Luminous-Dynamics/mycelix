@@ -1708,3 +1708,57 @@ body {
     .org-auth-facts dd { margin-bottom: var(--space-sm); }
 }
 
+
+
+/* AuthZEN requestability boundary — distinguish missing authority from missing evidence. */
+.org-auth-remediation-panel {
+    padding: var(--space-xl);
+    margin: var(--space-lg) 0;
+    border: 1px solid var(--border-visible);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+}
+.org-auth-remediation-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin-bottom: var(--space-md);
+}
+.org-auth-remediation-heading h2 {
+    margin-top: 3px;
+    color: var(--text-primary);
+    font-size: var(--text-lg);
+    font-weight: 600;
+}
+.org-auth-remediation-title {
+    display: block;
+    margin-bottom: var(--space-xs);
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+}
+.org-auth-remediation-panel > p {
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    line-height: var(--leading-relaxed);
+}
+.org-auth-remediation-rule {
+    margin: var(--space-md) 0;
+    padding: var(--space-md);
+    border-left: 2px solid var(--warning);
+    background: var(--bg-surface);
+}
+.org-auth-remediation-rule strong {
+    color: var(--text-primary);
+    font-size: var(--text-xs);
+}
+.org-auth-remediation-rule p {
+    margin-top: var(--space-xs);
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    line-height: var(--leading-relaxed);
+}
+@media (max-width: 560px) {
+    .org-auth-remediation-panel { padding: var(--space-md); }
+    .org-auth-remediation-heading { flex-direction: column; }
+}
