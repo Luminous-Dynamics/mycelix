@@ -786,6 +786,10 @@
               "type": "null"
             }
           ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
         }
       }
     }
