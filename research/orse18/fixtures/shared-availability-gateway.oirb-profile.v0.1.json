@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "claim_digest": "sha256:claim-pump-temperature-001",
+  "minimum_supporting_origins": 2,
+  "verified_independent_origins_lower_bound": 2,
+  "possible_supporting_origins_upper_bound": 2,
+  "upper_bound_status": "Verified",
+  "decision": "Sufficient",
+  "lineage_coverage": "Complete",
+  "canonical_supporting_origin_ids": [
+    "origin-a",
+    "origin-b"
+  ],
+  "canonical_refuting_origin_ids": [],
+  "canonical_mixed_origin_ids": [],
+  "canonical_contextual_origin_ids": [],
+  "canonical_unclear_origin_ids": [],
+  "evidence_assertions": [
+    {
+      "assertion_id": "assert-origin-a",
+      "asserted_origin_id": "origin-a",
+      "evidence_ref": "urn:example:evidence:origin-a",
+      "lineage_proof_ref": "urn:example:lineage:origin-a",
+      "verification_status": "Verified",
+      "canonical_origin_id": "origin-a",
+      "relation": "Supports"
+    },
+    {
+      "assertion_id": "assert-origin-b",
+      "asserted_origin_id": "origin-b",
+      "evidence_ref": "urn:example:evidence:origin-b",
+      "lineage_proof_ref": "urn:example:lineage:origin-b",
+      "verification_status": "Verified",
+      "canonical_origin_id": "origin-b",
+      "relation": "Supports"
+    }
+  ],
+  "verifier_profile_ref": "urn:verifier:unit",
+  "policy_profile_ref": "urn:example:oirb-profile:shared-availability-gateway",
+  "unverified_assertion_count": 0,
+  "invalid_assertion_count": 0,
+  "unclear_relation_assertion_count": 0,
+  "duplicate_assertion_count": 0
+}
