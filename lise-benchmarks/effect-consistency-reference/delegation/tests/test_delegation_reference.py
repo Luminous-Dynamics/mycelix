@@ -23,11 +23,11 @@ class DelegationConformanceTests(unittest.TestCase):
         digest = hashlib.sha256((ROOT / "fixtures" / "histories.v1.json").read_bytes()).hexdigest()
         self.assertEqual(digest, ORACLE["histories_sha256"])
 
-    def test_exactly_ten_frozen_histories(self) -> None:
+    def test_exactly_eighteen_frozen_histories(self) -> None:
         histories = CORPUS["histories"]
-        self.assertEqual(CORPUS["count"], 10)
-        self.assertEqual(len(histories), 10)
-        self.assertEqual(len({item["id"] for item in histories}), 10)
+        self.assertEqual(CORPUS["count"], 18)
+        self.assertEqual(len(histories), 18)
+        self.assertEqual(len({item["id"] for item in histories}), 18)
 
     def test_independent_expected_outcomes_match(self) -> None:
         expected = {row["history_id"]: row for row in ORACLE["results"]}
@@ -57,6 +57,27 @@ class DelegationConformanceTests(unittest.TestCase):
         result = evaluate_history(history)
         self.assertEqual(result["disposition"], "PERMIT")
         self.assertEqual(result["violations"], [])
+
+    def test_wildcard_scope_respects_segment_boundary(self) -> None:
+        history = copy.deepcopy(next(x for x in CORPUS["histories"] if x["id"].startswith("H070")))
+        history["input"]["child_scopes"] = ["crm.read"]
+        self.assertEqual(evaluate_history(history)["disposition"], "PERMIT")
+        history["input"]["child_scopes"] = ["crmx.read"]
+        self.assertIn("E_SCOPE_NOT_SUBSUMED", evaluate_history(history)["violations"])
+
+    def test_max_subtree_does_not_subsume_max_lifetime(self) -> None:
+        history = next(x for x in CORPUS["histories"] if x["id"].startswith("H071"))
+        self.assertIn("E_CONSTRAINT_NOT_SUBSUMED", evaluate_history(history)["violations"])
+
+    def test_unknown_constraint_types_fail_closed(self) -> None:
+        history = next(x for x in CORPUS["histories"] if x["id"].startswith("H072"))
+        self.assertIn("E_UNKNOWN_CONSTRAINT_TYPE", evaluate_history(history)["violations"])
+
+    def test_unknown_token_status_is_not_promoted_to_active(self) -> None:
+        history = next(x for x in CORPUS["histories"] if x["id"].startswith("H077"))
+        result = evaluate_history(history)
+        self.assertEqual(result["disposition"], "DENY")
+        self.assertIn("E_TOKEN_STATUS_UNKNOWN", result["violations"])
 
     def test_unknown_provider_outcome_never_becomes_safe_after_key_expiry(self) -> None:
         history = copy.deepcopy(CORPUS["histories"][8])
