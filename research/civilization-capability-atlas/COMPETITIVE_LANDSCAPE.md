@@ -161,6 +161,35 @@ Report separately:
 
 Security gates are non-compensatory: zero unauthorized committed effects; zero stale/revoked authority accepted at the effect boundary; zero cross-organization or scope/delegation widening; zero duplicate consequential effects; zero unknown/conflicting evidence promoted to allow; and independent dual-oracle agreement for both protected-state and authorization/effect correctness. Synthetic success qualifies only the exact corpus and implementation tested. It does not establish production security or superiority.
 
+## 4B. Commit-boundary research comparators — verified 18 December 2026
+
+These are recent research prototypes and controlled studies, not necessarily commercial products or generally available services. They establish substantial prior art. The aim is not to claim that Mycelix invented commit-time authorization; it is to compare its source-owned organization authority, semantic guard precision, evidence closure and participant-side effect lineage against these designs under matched conditions.
+
+| Research comparator | What it demonstrates | Reported evaluation | Limitation / Mycelix opportunity |
+|---|---|---|---|
+| Santos-Grueiro, [Temporary Authority, Permanent Effects](https://arxiv.org/abs/2607.10487), 11 Jul 2026 | Commit-time authorization; witness freshness, causal priority, exact effect binding and commit eligibility; CommitGuard | 54 tasks / 270 rows; 207 of 216 invalidating rows committed after authority failed in the unguarded condition; 54/54 clean controls remained authorized | Conditional on instrumented commit surfaces and runtime-emitted signals coupled atomically to the effect. Mycelix should compare source-owned organization/delegation semantics and closed policy evidence dependencies. |
+| Zheng et al., [Stale Does Not Mean Unsafe](https://arxiv.org/abs/2609.29522), 25 Aug 2026 | Distinguishes invalidating, predicate-preserving and irrelevant races; global epoch, read-set and semantic-predicate guard granularity | 3,456 trajectories; global/read-set guards blocked 92–95% benign races; complete predicate guard blocked none in the simulator; clause deletion caused up to 7.9% unsafe commits | Deterministic single-GPU simulator, not production prevalence. This is the key precision baseline: don't reject harmless changes solely because a version advanced. |
+| Tong et al., [AID-Guard](https://arxiv.org/abs/2608.21159), 21 Aug 2026 | Stateful authorization-to-effect closure, reservation lineage, provider commit revalidation, certified-no-effect recovery and delivery fence | 13 live mutations, 3 concurrent histories, 210 Stripe contract trials, 40/30/10 Stripe+Resend lifecycle schedules; 44/44 attacks blocked and 44/44 matched legitimate proposals admitted under proposer compromise | Python/SQLite prototype and declared provider contracts; exact-manifest strict mode incurred 35.4–43.8 percentage-point benign utility loss in one study. Mycelix should compare reservation reuse and utility/precision explicitly. |
+| Rathi et al., [Agent Identity Fabric](https://arxiv.org/abs/2612.25435), 15 Dec 2026 | mTLS, DPoP, live introspection, permissioned-ledger delegation/revocation and argument-level policy at a gateway | 7 agents / 75 tools; 7.2–8.0 ms median mediated call; 25.05 s median first reject with 25 s cache versus 4.10 s without cache | Single-server O-RAN testbed with documented deployment and measurement limits. Use as an identity and revocation-latency comparator, not a universal SOTA timing. |
+
+### What this means for the Mycelix architecture
+
+1. **Commit-time authorization itself is prior art.** The proposed differentiator is the composition of Identity's organization/member/key/delegation semantics with Platform's dependency-complete evidence profile and a resource-specific participant transaction/receipt.
+2. **Do not use a global epoch as a universal freshness surrogate.** The organization authority epoch is for authority-relevant changes. Resource versions, audit epochs and telemetry sequences are separate. The participant should re-evaluate the declared semantic predicate atomically at the effect boundary.
+3. **Manifest completeness is a first-class benchmark property.** A precise predicate is unsafe if one required dependency is silently omitted. Use clause-deletion mutants and a closed manifest validator.
+4. **Unknown outcome must preserve one effect lineage.** A timeout after a possible commit is neither success nor certified no effect. Keep the original reservation/idempotency identity until a terminal provider result or certified no-effect plus delivery fence; reuse LEX-NET-040 / CORE-CAP-002.
+5. **Measure security and utility separately.** Report unsafe commits, benign false blocks, legitimate completion, exact effect receipts, unknown-outcome recovery and p50/p95/p99 overhead. Never aggregate them into one compensatory score.
+
+The small synthetic reference slice in Mycelix [PR #7094](https://github.com/Luminous-Dynamics/mycelix/pull/7094) currently has 10 local standard-library tests. It is not an implementation competitor to these papers: it is a minimal executable cross-check for the eight #4779 races plus guard-precision and manifest-completeness controls.
+
+Add the following references to the source register:
+- Santos-Grueiro, 2026: https://arxiv.org/abs/2607.10487
+- Zheng et al., 2026: https://arxiv.org/abs/2609.29522
+- Tong et al., 2026: https://arxiv.org/abs/2608.21159
+- Rathi et al., 2026: https://arxiv.org/abs/2612.25435
+- `tau2-faults`: https://pypi.org/project/tau2-faults/
+- Pinned τ²-bench source used by `tau2-faults`: https://github.com/sierra-research/tau2-bench/tree/033bf082f48e4a3c6a1256208e93cf2ce9c3bb6f
+
 ## 5. Comparison policy
 
 For any “Luminous beats SOTA” claim, publish the named task/scope, incumbent product/version, tested features, identical input/data rights/budget/operator skill/horizon, ground-truth and evaluator custody, raw results, uncertainty, failures, full operating cost and independent adjudication.
