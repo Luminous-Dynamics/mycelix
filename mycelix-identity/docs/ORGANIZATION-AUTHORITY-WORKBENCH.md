@@ -30,6 +30,7 @@ The browser is not a PEP and must never be trusted to enforce the decision. PR #
 - Direct rendering of actual evaluate_case output.
 - Explicit expected-versus-actual disposition.
 - Organization-controller, membership, membership-key, grant, delegation/delegator-key and replay evidence panels.
+- Side-by-side current organization authority epoch and issuer-proof epoch, with an explicit match/mismatch indicator and OA-30 remediation.
 - Scope visibility across programme, task scope, qualification route, site and region.
 - Source status and evaluation instant.
 - Explicit synthetic/non-mutating boundary.
@@ -204,3 +205,10 @@ Measure time-to-resolution and false-denial separately from decision latency. Ne
 
 - OpenID Foundation, [Authorization API 1.0 Final](https://openid.net/specs/authorization-api-1_0-final.html), published 11 January 2026.
 - OpenID AuthZEN, [Access Request and Approval Profile — Draft 1](https://openid.github.io/authzen/authzen-access-request-approval-profile-1_0.html), published 16 December 2026.
+
+
+## OA-30 — stale authority epoch binding
+
+OA-30 presents an otherwise verified issuer-control proof whose `authority_epoch` is 7 while the current organization control snapshot is at epoch 8. The reference evaluator returns `Denied`. The workbench displays both epoch values and an explicit stale/mismatch indicator, then advises obtaining a fresh source-owned control proof. The UI must not synthesize, increment or rewrite authority epochs. The evaluator only checks equality; trusted Identity source issuance and destination-side commit fencing remain separate responsibilities.
+
+This vector is synthetic and does not demonstrate monotonic epoch generation, cryptographic proof verification or atomic participant enforcement.
