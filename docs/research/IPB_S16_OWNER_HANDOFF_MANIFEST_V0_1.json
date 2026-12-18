@@ -18,7 +18,7 @@
       "consumed_artifact": "GameDefinition + source/configuration digest",
       "required_state": "EXACT_HEAD_QUALIFIED",
       "current_state": "EXACT_HEAD_HARNESS_QUALIFIED",
-      "reason": "Exact PR-head source formatting, isolated dependency lock, 31 exact-source tests and strict Clippy passed on commit 5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8. This qualifies the additive finite-game validator/pure-strategy analysis only within the declared harness and input domain.",
+      "reason": "Latest PR #6814 exact head 4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a passed production formatting, isolated dependency resolution, 31 exact-source tests and strict Clippy in workflow #50196295903. This qualifies the additive finite-game validator/pure-strategy analysis only within the declared isolated harness and finite normal-form scope.",
       "verified_test_result": {
         "workflow_run": 50194740377,
         "head": "9571836740df3b28bc588bcb76467ee75178f000",
@@ -42,13 +42,13 @@
         "status": "QUEUED",
         "exact_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8"
       },
-      "qualified_at_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8",
+      "qualified_at_head": "4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a",
       "qualification_workflow": {
-        "workflow_id": 50195042254,
+        "workflow_id": 50196295903,
         "status": "SUCCESS",
-        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50195042254",
-        "artifact_id": 17181198905,
-        "artifact_sha256": "34fb6c403195186c801f2647ea8853432997dfc912c925ffa81ce6e1db414162",
+        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50196295903",
+        "artifact_id": 17180899500,
+        "artifact_sha256": "7f725b3f56cdff35ec6b035fd99a40b6b0ef19a40c59c2abcfb3d49c825333c5",
         "rustc": "1.96.1 (31fca3adb 2026-06-26)",
         "exact_source_format": "PASS",
         "tests": {
@@ -62,7 +62,8 @@
         "solver_blob": "331756b13cf957af5281c85d15dae5ca9ae51865",
         "fixtures_sha256": "0474863bca2db6aa44963b7076a5efc3929c253df040d6ba45c1ab974c245c34",
         "cargo_lock_sha256": "60898d4e1e10d46abae9e8e6977b1e37f817b89f4d18df1eaeb1b5e8fbcf4034",
-        "scope": "Isolated exact-source finite-game harness; not full Mycelix SDK/Holochain workspace or production governance"
+        "scope": "Isolated exact-source finite-game harness; not full Mycelix SDK/Holochain workspace or production governance",
+        "exact_pr_head": true
       },
       "exhaustive_differential_test": {
         "game_space": "two players × two actions",
@@ -83,7 +84,7 @@
       "consumed_artifact": "GameValidationReport",
       "required_state": "EXACT_HEAD_QUALIFIED",
       "current_state": "EXACT_HEAD_HARNESS_QUALIFIED",
-      "reason": "Exact PR-head source formatting, isolated dependency lock, 31 exact-source tests and strict Clippy passed on commit 5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8. This qualifies the additive finite-game validator/pure-strategy analysis only within the declared harness and input domain.",
+      "reason": "Latest PR #6814 exact head 4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a passed production formatting, isolated dependency resolution, 31 exact-source tests and strict Clippy in workflow #50196295903. This qualifies the additive finite-game validator/pure-strategy analysis only within the declared isolated harness and finite normal-form scope.",
       "verified_test_result": {
         "workflow_run": 50194740377,
         "head": "9571836740df3b28bc588bcb76467ee75178f000",
@@ -107,13 +108,13 @@
         "status": "QUEUED",
         "exact_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8"
       },
-      "qualified_at_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8",
+      "qualified_at_head": "4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a",
       "qualification_workflow": {
-        "workflow_id": 50195042254,
+        "workflow_id": 50196295903,
         "status": "SUCCESS",
-        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50195042254",
-        "artifact_id": 17181198905,
-        "artifact_sha256": "34fb6c403195186c801f2647ea8853432997dfc912c925ffa81ce6e1db414162",
+        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50196295903",
+        "artifact_id": 17180899500,
+        "artifact_sha256": "7f725b3f56cdff35ec6b035fd99a40b6b0ef19a40c59c2abcfb3d49c825333c5",
         "rustc": "1.96.1 (31fca3adb 2026-06-26)",
         "exact_source_format": "PASS",
         "tests": {
@@ -127,7 +128,8 @@
         "solver_blob": "331756b13cf957af5281c85d15dae5ca9ae51865",
         "fixtures_sha256": "0474863bca2db6aa44963b7076a5efc3929c253df040d6ba45c1ab974c245c34",
         "cargo_lock_sha256": "60898d4e1e10d46abae9e8e6977b1e37f817b89f4d18df1eaeb1b5e8fbcf4034",
-        "scope": "Isolated exact-source finite-game harness; not full Mycelix SDK/Holochain workspace or production governance"
+        "scope": "Isolated exact-source finite-game harness; not full Mycelix SDK/Holochain workspace or production governance",
+        "exact_pr_head": true
       },
       "exhaustive_differential_test": {
         "game_space": "two players × two actions",
@@ -148,7 +150,7 @@
       "consumed_artifact": "PureEquilibriumAnalysis + per-player BestResponseEvidence",
       "required_state": "EXACT_HEAD_QUALIFIED",
       "current_state": "EXACT_HEAD_HARNESS_QUALIFIED",
-      "reason": "Exact PR-head source formatting, isolated dependency lock, 31 exact-source tests and strict Clippy passed on commit 5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8. This qualifies the additive finite-game validator/pure-strategy analysis only within the declared harness and input domain.",
+      "reason": "Latest PR #6814 exact head 4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a passed production formatting, isolated dependency resolution, 31 exact-source tests and strict Clippy in workflow #50196295903. This qualifies the additive finite-game validator/pure-strategy analysis only within the declared isolated harness and finite normal-form scope.",
       "verified_test_result": {
         "workflow_run": 50194740377,
         "head": "9571836740df3b28bc588bcb76467ee75178f000",
@@ -172,13 +174,13 @@
         "status": "QUEUED",
         "exact_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8"
       },
-      "qualified_at_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8",
+      "qualified_at_head": "4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a",
       "qualification_workflow": {
-        "workflow_id": 50195042254,
+        "workflow_id": 50196295903,
         "status": "SUCCESS",
-        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50195042254",
-        "artifact_id": 17181198905,
-        "artifact_sha256": "34fb6c403195186c801f2647ea8853432997dfc912c925ffa81ce6e1db414162",
+        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50196295903",
+        "artifact_id": 17180899500,
+        "artifact_sha256": "7f725b3f56cdff35ec6b035fd99a40b6b0ef19a40c59c2abcfb3d49c825333c5",
         "rustc": "1.96.1 (31fca3adb 2026-06-26)",
         "exact_source_format": "PASS",
         "tests": {
@@ -192,7 +194,8 @@
         "solver_blob": "331756b13cf957af5281c85d15dae5ca9ae51865",
         "fixtures_sha256": "0474863bca2db6aa44963b7076a5efc3929c253df040d6ba45c1ab974c245c34",
         "cargo_lock_sha256": "60898d4e1e10d46abae9e8e6977b1e37f817b89f4d18df1eaeb1b5e8fbcf4034",
-        "scope": "Isolated exact-source finite-game harness; not full Mycelix SDK/Holochain workspace or production governance"
+        "scope": "Isolated exact-source finite-game harness; not full Mycelix SDK/Holochain workspace or production governance",
+        "exact_pr_head": true
       },
       "exhaustive_differential_test": {
         "game_space": "two players × two actions",
@@ -322,7 +325,7 @@
       "consumed_artifact": "Nashpy 0.0.43 support-enumeration reference receipt for four canonical payoff tables",
       "required_state": "RUST_SOLVER_EXACT_HEAD_MATCHED_TO_INDEPENDENT_COMPARATOR",
       "current_state": "NASHpy_4_OF_4_FIXTURE_LABELS_MATCH_PLUS_RUST_EXACT_HEAD_PASS",
-      "reason": "Nashpy 0.0.43 independently matched the four expected pure-equilibrium fixture label sets; the Mycelix exact-source solver harness separately passed 31 tests and strict Clippy on 5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8. Gambit/OpenSpiel comparisons remain NOT_RUN."
+      "reason": "Nashpy 0.0.43 independently matched all four canonical pure-equilibrium label sets; current PR #6814 exact head 4ec7b4b46fba63076fc6662f56ddcfdd7fa08e9a also passed 31 exact-source tests and strict Clippy. Gambit/OpenSpiel comparisons remain NOT_RUN."
     },
     {
       "id": "watersearch_release_snapshot_replay",
