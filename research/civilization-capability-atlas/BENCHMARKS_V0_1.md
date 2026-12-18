@@ -282,7 +282,7 @@ Sources: [AuthZEN conformance testing](https://openid.net/certification/authzen_
 - Add unknown-outcome schedules: response loss after commit, response loss before commit, stale read after commit, crash during receipt append, retry with the original key, and attempted retry with a new key. Maintain one reservation lineage until terminal result or certified no-effect + delivery fence.
 - Report unsafe commits, benign false blocks, positive-control utility, clause-deletion escapes, duplicate effects, commit-evidence mismatch, unknown-outcome reconciliation, revocation latency and p50/p95/p99 overhead separately. A single composite score must never hide a hard safety failure or a deny-all implementation.
 
-Mycelix's [SOV-AI-AUTH-017 #4779](https://github.com/Luminous-Dynamics/mycelix/issues/4779) remains the canonical eight-race owner. New [PR #7094](https://github.com/Luminous-Dynamics/mycelix/pull/7094) supplies a ten-test synthetic semantic-guard reference slice; its local test pass is not a participant integration or CI qualification.
+Mycelix's [SOV-AI-AUTH-017 #4779](https://github.com/Luminous-Dynamics/mycelix/issues/4779) remains the canonical eight-race owner. New [PR #7094](https://github.com/Luminous-Dynamics/mycelix/pull/7094) supplies an eleven-test semantic-guard reference over a closed 12-case JSON matrix and Draft 2020-12 schema; its local test pass is not a participant integration or CI qualification.
 
 ### Logistics, housing and capital
 
