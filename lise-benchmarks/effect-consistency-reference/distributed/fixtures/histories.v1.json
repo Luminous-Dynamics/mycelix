@@ -1,0 +1,394 @@
+{
+  "schema": "LISE-CROSS-HOST-HISTORIES-1",
+  "count": 13,
+  "assumptions": {
+    "replicas": [
+      "r1",
+      "r2",
+      "r3"
+    ],
+    "quorum_size": 2,
+    "provider_generation_monotonic": true,
+    "provider_idempotency_durable": true
+  },
+  "histories": [
+    {
+      "id": "H080-concurrent-cross-host-one-shot-consumption",
+      "events": [
+        {
+          "kind": "reserve",
+          "replica": "r1",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        },
+        {
+          "kind": "reserve",
+          "replica": "r2",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-a"
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-a"
+        }
+      ]
+    },
+    {
+      "id": "H081-minority-partition-fails-closed-readonly-available",
+      "events": [
+        {
+          "kind": "set_quorum",
+          "members": [
+            "r3"
+          ]
+        },
+        {
+          "kind": "reserve",
+          "replica": "r3",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        },
+        {
+          "kind": "read_only_reconcile"
+        }
+      ]
+    },
+    {
+      "id": "H082-stale-leader-outbox-after-quorum-epoch-advance",
+      "events": [
+        {
+          "kind": "reserve",
+          "replica": "r1",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        },
+        {
+          "kind": "elect_leader",
+          "replica": "r2",
+          "generation": 2
+        },
+        {
+          "kind": "activate_provider",
+          "replica": "r2",
+          "generation": 2,
+          "ack_lost": false
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-a"
+        }
+      ]
+    },
+    {
+      "id": "H083-minority-cannot-commit-second-leader-epoch",
+      "events": [
+        {
+          "kind": "set_quorum",
+          "members": [
+            "r3"
+          ]
+        },
+        {
+          "kind": "elect_leader",
+          "replica": "r3",
+          "generation": 2
+        },
+        {
+          "kind": "reserve",
+          "replica": "r3",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        }
+      ]
+    },
+    {
+      "id": "H084-restored-stale-replica-cannot-reserve",
+      "events": [
+        {
+          "kind": "restore_replica_snapshot",
+          "replica": "r3",
+          "generation": 0
+        },
+        {
+          "kind": "reserve",
+          "replica": "r3",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        },
+        {
+          "kind": "read_only_reconcile"
+        }
+      ]
+    },
+    {
+      "id": "H085-provider-active-ack-lost-requires-reconcile",
+      "events": [
+        {
+          "kind": "reserve",
+          "replica": "r1",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        },
+        {
+          "kind": "elect_leader",
+          "replica": "r2",
+          "generation": 2
+        },
+        {
+          "kind": "activate_provider",
+          "replica": "r2",
+          "generation": 2,
+          "ack_lost": true
+        },
+        {
+          "kind": "reserve",
+          "replica": "r2",
+          "capability_id": "cap-b",
+          "operation_id": "op-b",
+          "fingerprint": "fp-b",
+          "generation": 2
+        },
+        {
+          "kind": "reconcile_generation"
+        },
+        {
+          "kind": "reserve",
+          "replica": "r2",
+          "capability_id": "cap-b",
+          "operation_id": "op-b",
+          "fingerprint": "fp-b",
+          "generation": 2
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-b"
+        }
+      ]
+    },
+    {
+      "id": "H086-exact-delayed-outbox-retry-after-epoch-advance",
+      "events": [
+        {
+          "kind": "reserve",
+          "replica": "r1",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-a"
+        },
+        {
+          "kind": "elect_leader",
+          "replica": "r2",
+          "generation": 2
+        },
+        {
+          "kind": "activate_provider",
+          "replica": "r2",
+          "generation": 2,
+          "ack_lost": false
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-a"
+        }
+      ]
+    },
+    {
+      "id": "H087-changed-fingerprint-conflict-cross-generation",
+      "events": [
+        {
+          "kind": "reserve",
+          "replica": "r1",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        },
+        {
+          "kind": "elect_leader",
+          "replica": "r2",
+          "generation": 2
+        },
+        {
+          "kind": "activate_provider",
+          "replica": "r2",
+          "generation": 2,
+          "ack_lost": false
+        },
+        {
+          "kind": "reserve",
+          "replica": "r2",
+          "capability_id": "cap-b",
+          "operation_id": "op-a",
+          "fingerprint": "fp-different",
+          "generation": 2
+        }
+      ]
+    },
+    {
+      "id": "H088-negative-local-wal-split-brain-counterexample",
+      "events": [
+        {
+          "kind": "set_quorum",
+          "members": [
+            "r1"
+          ]
+        },
+        {
+          "kind": "unsafe_local_reserve",
+          "replica": "r1",
+          "capability_id": "cap-z",
+          "operation_id": "op-z",
+          "fingerprint": "fp-z",
+          "generation": 1
+        },
+        {
+          "kind": "unsafe_local_reserve",
+          "replica": "r2",
+          "capability_id": "cap-z",
+          "operation_id": "op-z",
+          "fingerprint": "fp-z",
+          "generation": 1
+        }
+      ]
+    },
+    {
+      "id": "H089-committed-reservation-may-finish-after-partition",
+      "events": [
+        {
+          "kind": "reserve",
+          "replica": "r1",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        },
+        {
+          "kind": "set_quorum",
+          "members": [
+            "r1"
+          ]
+        },
+        {
+          "kind": "set_mutations_paused",
+          "paused": true
+        },
+        {
+          "kind": "reserve",
+          "replica": "r1",
+          "capability_id": "cap-b",
+          "operation_id": "op-b",
+          "fingerprint": "fp-b",
+          "generation": 1
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-a"
+        }
+      ]
+    },
+    {
+      "id": "H090-provider-fence-rejects-resumed-stale-leader",
+      "events": [
+        {
+          "kind": "reserve",
+          "replica": "r1",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        },
+        {
+          "kind": "elect_leader",
+          "replica": "r2",
+          "generation": 2
+        },
+        {
+          "kind": "activate_provider",
+          "replica": "r2",
+          "generation": 2,
+          "ack_lost": false
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-a",
+          "local_lease_valid": true
+        }
+      ]
+    },
+    {
+      "id": "H091-readonly-reconciliation-during-mutation-pause",
+      "events": [
+        {
+          "kind": "set_mutations_paused",
+          "paused": true
+        },
+        {
+          "kind": "reserve",
+          "replica": "r1",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        },
+        {
+          "kind": "read_only_reconcile"
+        }
+      ]
+    },
+    {
+      "id": "H092-provider-generation-register-rollback-negative-control",
+      "events": [
+        {
+          "kind": "reserve",
+          "replica": "r1",
+          "capability_id": "cap-a",
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1
+        },
+        {
+          "kind": "elect_leader",
+          "replica": "r2",
+          "generation": 2
+        },
+        {
+          "kind": "activate_provider",
+          "replica": "r2",
+          "generation": 2,
+          "ack_lost": false
+        },
+        {
+          "kind": "unsafe_provider_rollback",
+          "generation": 1
+        },
+        {
+          "kind": "dispatch",
+          "capability_id": "cap-a"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,402 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.org/schemas/lise/provider-capability-declaration-v1.json",
+  "title": "LISE Provider Capability Declaration v1",
+  "description": "Evidence-scoped declaration of provider adapter guarantees. Unknown is not a safety guarantee.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "provider",
+    "adapter",
+    "evaluated_at",
+    "capabilities",
+    "evidence",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema": {
+      "const": "LISE-PROVIDER-CAPABILITY-1"
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "product",
+        "api_version",
+        "region_scope"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product": {
+          "type": "string",
+          "minLength": 1
+        },
+        "api_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "account_scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "build_digest"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "build_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(sha256:)?[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idempotency",
+        "fencing",
+        "reconciliation",
+        "outcome_evidence",
+        "route_coverage",
+        "budget_reservation"
+      ],
+      "properties": {
+        "idempotency": {
+          "$ref": "#/$defs/idempotency"
+        },
+        "fencing": {
+          "$ref": "#/$defs/fencing"
+        },
+        "reconciliation": {
+          "$ref": "#/$defs/reconciliation"
+        },
+        "outcome_evidence": {
+          "$ref": "#/$defs/outcomeEvidence"
+        },
+        "route_coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "mutation_route_inventory",
+            "direct_route_tested"
+          ],
+          "properties": {
+            "status": {
+              "$ref": "#/$defs/status"
+            },
+            "mutation_route_inventory": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "direct_route_tested": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "budget_reservation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reservation_atomicity",
+            "amount_representation",
+            "concurrency_scope",
+            "cross_process_sharing",
+            "unknown_outcome_hold",
+            "cancellation_or_compensation"
+          ],
+          "properties": {
+            "reservation_atomicity": {
+              "$ref": "#/$defs/statusValue"
+            },
+            "amount_representation": {
+              "$ref": "#/$defs/statusValue"
+            },
+            "concurrency_scope": {
+              "$ref": "#/$defs/statusValue"
+            },
+            "cross_process_sharing": {
+              "$ref": "#/$defs/statusValue"
+            },
+            "unknown_outcome_hold": {
+              "$ref": "#/$defs/statusValue"
+            },
+            "cancellation_or_compensation": {
+              "$ref": "#/$defs/statusValue"
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "uri",
+          "retrieved_at",
+          "scope",
+          "digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "provider_documentation",
+              "provider_test",
+              "sandbox_fault_injection",
+              "production_fault_injection",
+              "independent_observation"
+            ]
+          },
+          "uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(sha256:)?[a-fA-F0-9]{64}$"
+          }
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "residual_risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "status": {
+      "enum": [
+        "DOCUMENTED",
+        "TESTED",
+        "UNSUPPORTED",
+        "UNKNOWN"
+      ]
+    },
+    "statusValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "value"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "value": {},
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "idempotency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "post_requests",
+        "key_max_length",
+        "key_scope",
+        "retention_days",
+        "cross_region_deduplication",
+        "changed_payload_conflict",
+        "concurrent_duplicate",
+        "response_key_echo",
+        "lookup_by_key_after_timeout",
+        "outage_semantics"
+      ],
+      "properties": {
+        "post_requests": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "key_max_length": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "key_scope": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "retention_days": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "cross_region_deduplication": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "changed_payload_conflict": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "concurrent_duplicate": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "response_key_echo": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "lookup_by_key_after_timeout": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "outage_semantics": {
+          "$ref": "#/$defs/statusValue"
+        }
+      }
+    },
+    "fencing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_generation_enforcement",
+        "monotonic_high_water",
+        "activation_acknowledgement",
+        "read_only_generation_query",
+        "backup_restore_rollback_protection"
+      ],
+      "properties": {
+        "provider_generation_enforcement": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "monotonic_high_water": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "activation_acknowledgement": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "read_only_generation_query": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "backup_restore_rollback_protection": {
+          "$ref": "#/$defs/statusValue"
+        }
+      }
+    },
+    "reconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query_original_operation",
+        "outcome_states",
+        "visibility_delay",
+        "webhook_semantics"
+      ],
+      "properties": {
+        "query_original_operation": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "outcome_states": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "visibility_delay": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "webhook_semantics": {
+          "$ref": "#/$defs/statusValue"
+        }
+      }
+    },
+    "outcomeEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_report",
+        "independent_observation",
+        "partial_effect_semantics",
+        "external_finality"
+      ],
+      "properties": {
+        "provider_report": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "independent_observation": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "partial_effect_semantics": {
+          "$ref": "#/$defs/statusValue"
+        },
+        "external_finality": {
+          "$ref": "#/$defs/statusValue"
+        }
+      }
+    }
+  }
+}
