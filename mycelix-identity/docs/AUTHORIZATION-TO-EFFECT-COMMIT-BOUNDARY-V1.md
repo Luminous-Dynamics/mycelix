@@ -45,6 +45,8 @@ The current Rust reference core returns a policy disposition; it does **not** mi
 
 The policy revision identifies the semantics/configuration; `authority_epoch` is the monotonic fencing token. They are separate fields and MUST NOT be substituted for one another.
 
+The Identity reference evaluator checks that the issuer-control proof's epoch exactly equals the epoch in the current organization snapshot. It does not generate the epoch, prove that it increased monotonically, or make a remote preflight/participant write atomic. The trusted Identity source must issue a monotonic epoch on authority-relevant changes; the participant must independently read/revalidate the current epoch and enforce it at the same linearization boundary as the resource mutation.
+
 ### 3.2 Commit-time revalidation
 
 Immediately before the resource effect, the participant MUST re-evaluate every mutable condition relevant to the action:
