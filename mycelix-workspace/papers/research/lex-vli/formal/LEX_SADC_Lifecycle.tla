@@ -2,10 +2,10 @@
 EXTENDS Naturals, FiniteSets
 
 (*
-  Abstract, bounded model of a protocol lifecycle.
-  This is a research model, not a legal interpretation.
-  Legal counsel must approve the encoded rules and denominator universe.
-  Constants are finite model-checking inputs supplied in a TLC configuration.
+  Abstract finite-state research model of selected SADC Protocol lifecycle
+  gates. This is not a legal interpretation or a complete model of the Treaty.
+  Legal counsel must approve the encoded rules, date semantics, and universes.
+  TLC configuration must provide finite CONSTANT sets and MaxDay.
 *)
 
 CONSTANTS
@@ -20,33 +20,23 @@ ASSUME /\ MemberStates # {}
        /\ MaxDay \in Nat
 
 VARIABLES
-  day,
-  phase,
-  deposits,
-  quorumDay,
-  parties,
-  accessions,
-  notices,
-  noticeStartDay,
-  amendmentRosterSnapshot,
-  amendmentVotes,
-  amendmentSubmitted,
-  amendmentAdopted,
-  inventoryComplete,
-  disputedRoster,
-  recordedKnowledgeDay
+  day, phase, deposits, quorumDay, parties, accessions,
+  notices, noticeCompleteDay, noticeRosterAtSubmission,
+  amendmentSubmitted, amendmentRosterSnapshot, amendmentVotes,
+  amendmentAdopted, inventoryComplete, disputedRoster
 
 vars ==
   <<day, phase, deposits, quorumDay, parties, accessions,
-    notices, noticeStartDay, amendmentRosterSnapshot, amendmentVotes,
-    amendmentSubmitted, amendmentAdopted,
-    inventoryComplete, disputedRoster, recordedKnowledgeDay>>
+    notices, noticeCompleteDay, noticeRosterAtSubmission,
+    amendmentSubmitted, amendmentRosterSnapshot, amendmentVotes,
+    amendmentAdopted, inventoryComplete, disputedRoster>>
 
 TwoThirdsReached(S) ==
   Cardinality(S) * 3 >= Cardinality(MemberStates) * 2
 
 ThreeQuartersReached(S, Roster) ==
-  Cardinality(S) * 4 >= Cardinality(Roster) * 3
+  /\ Roster # {}
+  /\ Cardinality(S) * 4 >= Cardinality(Roster) * 3
 
 Init ==
   /\ day = 0
@@ -56,22 +46,23 @@ Init ==
   /\ parties = InitialProtocolParties
   /\ accessions = {}
   /\ notices = {}
-  /\ noticeStartDay = 0
+  /\ noticeCompleteDay = 0
+  /\ noticeRosterAtSubmission = {}
+  /\ amendmentSubmitted = FALSE
   /\ amendmentRosterSnapshot = {}
   /\ amendmentVotes = {}
-  /\ amendmentSubmitted = FALSE
   /\ amendmentAdopted = FALSE
   /\ inventoryComplete = TRUE
   /\ disputedRoster = FALSE
-  /\ recordedKnowledgeDay = 0
 
 Tick ==
   /\ day < MaxDay
   /\ day' = day + 1
-  /\ recordedKnowledgeDay' = day + 1
   /\ UNCHANGED <<phase, deposits, quorumDay, parties, accessions,
-                 notices, noticeStartDay, amendmentRosterSnapshot, amendmentVotes,
-                 amendmentSubmitted, amendmentAdopted, inventoryComplete, disputedRoster>>
+                 notices, noticeCompleteDay, noticeRosterAtSubmission,
+                 amendmentSubmitted, amendmentRosterSnapshot,
+                 amendmentVotes, amendmentAdopted,
+                 inventoryComplete, disputedRoster>>
 
 RecordDeposit(s) ==
   /\ s \in MemberStates
@@ -85,9 +76,10 @@ RecordDeposit(s) ==
              /\ quorumDay' = day
         ELSE /\ phase' = phase
              /\ quorumDay' = quorumDay
-  /\ UNCHANGED <<day, parties, accessions, notices, noticeStartDay,
-                 amendmentVotes, amendmentAdopted, inventoryComplete,
-                 disputedRoster, recordedKnowledgeDay>>
+  /\ UNCHANGED <<day, parties, accessions, notices, noticeCompleteDay,
+                 noticeRosterAtSubmission, amendmentSubmitted,
+                 amendmentRosterSnapshot, amendmentVotes,
+                 amendmentAdopted, inventoryComplete, disputedRoster>>
 
 EnterIntoForce ==
   /\ phase = "quorum_reached"
@@ -96,9 +88,10 @@ EnterIntoForce ==
   /\ ~disputedRoster
   /\ phase' = "in_force"
   /\ UNCHANGED <<day, deposits, quorumDay, parties, accessions,
-                 notices, noticeStartDay, amendmentVotes,
-                 amendmentAdopted, inventoryComplete, disputedRoster,
-                 recordedKnowledgeDay>>
+                 notices, noticeCompleteDay, noticeRosterAtSubmission,
+                 amendmentSubmitted, amendmentRosterSnapshot,
+                 amendmentVotes, amendmentAdopted,
+                 inventoryComplete, disputedRoster>>
 
 Accede(s) ==
   /\ phase = "in_force"
@@ -109,9 +102,10 @@ Accede(s) ==
   /\ parties' = parties \cup {s}
   /\ accessions' = accessions \cup {s}
   /\ UNCHANGED <<day, phase, deposits, quorumDay, notices,
-                 noticeStartDay, amendmentRosterSnapshot, amendmentVotes,
-                 amendmentSubmitted, amendmentAdopted,
-                 inventoryComplete, disputedRoster, recordedKnowledgeDay>>
+                 noticeCompleteDay, noticeRosterAtSubmission,
+                 amendmentSubmitted, amendmentRosterSnapshot,
+                 amendmentVotes, amendmentAdopted,
+                 inventoryComplete, disputedRoster>>
 
 Notify(p) ==
   /\ phase = "in_force"
@@ -120,34 +114,12 @@ Notify(p) ==
   /\ inventoryComplete
   /\ ~disputedRoster
   /\ notices' = notices \cup {p}
-  /\ noticeStartDay' = IF notices = {} THEN day ELSE noticeStartDay
+  /\ noticeCompleteDay' =
+       IF notices' = parties THEN day ELSE noticeCompleteDay
   /\ UNCHANGED <<day, phase, deposits, quorumDay, parties, accessions,
-                 amendmentVotes, amendmentAdopted, inventoryComplete,
-                 disputedRoster, recordedKnowledgeDay>>
-
-BeginAmendmentVote ==
-  /\ phase = "in_force"
-  /\ amendmentRosterSnapshot = {}
-  /\ inventoryComplete
-  /\ ~disputedRoster
-  /\ amendmentRosterSnapshot' = parties
-  /\ UNCHANGED <<day, phase, deposits, quorumDay, parties, accessions,
-                 notices, noticeStartDay, amendmentVotes, amendmentSubmitted,
-                 amendmentAdopted, inventoryComplete, disputedRoster,
-                 recordedKnowledgeDay>>
-
-RecordAmendmentVote(p) ==
-  /\ phase = "in_force"
-  /\ amendmentRosterSnapshot # {}
-  /\ p \in amendmentRosterSnapshot
-  /\ p \notin amendmentVotes
-  /\ inventoryComplete
-  /\ ~disputedRoster
-  /\ amendmentVotes' = amendmentVotes \cup {p}
-  /\ UNCHANGED <<day, phase, deposits, quorumDay, parties, accessions,
-                 notices, noticeStartDay, amendmentRosterSnapshot,
-                 amendmentSubmitted, amendmentAdopted,
-                 inventoryComplete, disputedRoster, recordedKnowledgeDay>>
+                 noticeRosterAtSubmission, amendmentSubmitted,
+                 amendmentRosterSnapshot, amendmentVotes,
+                 amendmentAdopted, inventoryComplete, disputedRoster>>
 
 SubmitAmendment ==
   /\ phase = "in_force"
@@ -155,12 +127,37 @@ SubmitAmendment ==
   /\ inventoryComplete
   /\ ~disputedRoster
   /\ notices = parties
-  /\ day >= noticeStartDay + RequiredNoticeDays
+  /\ noticeCompleteDay > 0
+  /\ day >= noticeCompleteDay + RequiredNoticeDays
   /\ amendmentSubmitted' = TRUE
+  /\ noticeRosterAtSubmission' = parties
   /\ UNCHANGED <<day, phase, deposits, quorumDay, parties, accessions,
-                 notices, noticeStartDay, amendmentRosterSnapshot,
-                 amendmentVotes, amendmentAdopted, inventoryComplete,
-                 disputedRoster, recordedKnowledgeDay>>
+                 notices, noticeCompleteDay, amendmentRosterSnapshot,
+                 amendmentVotes, amendmentAdopted,
+                 inventoryComplete, disputedRoster>>
+
+BeginAmendmentVote ==
+  /\ amendmentSubmitted
+  /\ amendmentRosterSnapshot = {}
+  /\ inventoryComplete
+  /\ ~disputedRoster
+  /\ amendmentRosterSnapshot' = parties
+  /\ UNCHANGED <<day, phase, deposits, quorumDay, parties, accessions,
+                 notices, noticeCompleteDay, noticeRosterAtSubmission,
+                 amendmentSubmitted, amendmentVotes, amendmentAdopted,
+                 inventoryComplete, disputedRoster>>
+
+RecordAmendmentVote(p) ==
+  /\ amendmentRosterSnapshot # {}
+  /\ p \in amendmentRosterSnapshot
+  /\ p \notin amendmentVotes
+  /\ inventoryComplete
+  /\ ~disputedRoster
+  /\ amendmentVotes' = amendmentVotes \cup {p}
+  /\ UNCHANGED <<day, phase, deposits, quorumDay, parties, accessions,
+                 notices, noticeCompleteDay, noticeRosterAtSubmission,
+                 amendmentSubmitted, amendmentRosterSnapshot,
+                 amendmentAdopted, inventoryComplete, disputedRoster>>
 
 AdoptAmendment ==
   /\ phase = "in_force"
@@ -172,22 +169,25 @@ AdoptAmendment ==
   /\ ThreeQuartersReached(amendmentVotes, amendmentRosterSnapshot)
   /\ amendmentAdopted' = TRUE
   /\ UNCHANGED <<day, phase, deposits, quorumDay, parties, accessions,
-                 notices, noticeStartDay, amendmentRosterSnapshot,
-                 amendmentVotes, amendmentSubmitted, inventoryComplete, disputedRoster, recordedKnowledgeDay>>
+                 notices, noticeCompleteDay, noticeRosterAtSubmission,
+                 amendmentSubmitted, amendmentRosterSnapshot,
+                 amendmentVotes, inventoryComplete, disputedRoster>>
 
 MarkInventoryIncomplete ==
   /\ inventoryComplete
   /\ inventoryComplete' = FALSE
   /\ UNCHANGED <<day, phase, deposits, quorumDay, parties, accessions,
-                 notices, noticeStartDay, amendmentVotes,
-                 amendmentAdopted, disputedRoster, recordedKnowledgeDay>>
+                 notices, noticeCompleteDay, noticeRosterAtSubmission,
+                 amendmentSubmitted, amendmentRosterSnapshot,
+                 amendmentVotes, amendmentAdopted, disputedRoster>>
 
 MarkRosterDisputed ==
   /\ ~disputedRoster
   /\ disputedRoster' = TRUE
   /\ UNCHANGED <<day, phase, deposits, quorumDay, parties, accessions,
-                 notices, noticeStartDay, amendmentVotes,
-                 amendmentAdopted, inventoryComplete, recordedKnowledgeDay>>
+                 notices, noticeCompleteDay, noticeRosterAtSubmission,
+                 amendmentSubmitted, amendmentRosterSnapshot,
+                 amendmentVotes, amendmentAdopted, inventoryComplete>>
 
 Next ==
   \/ Tick
@@ -195,9 +195,9 @@ Next ==
   \/ EnterIntoForce
   \/ \E s \in MemberStates : Accede(s)
   \/ \E p \in parties : Notify(p)
+  \/ SubmitAmendment
   \/ BeginAmendmentVote
   \/ \E p \in amendmentRosterSnapshot : RecordAmendmentVote(p)
-  \/ SubmitAmendment
   \/ AdoptAmendment
   \/ MarkInventoryIncomplete
   \/ MarkRosterDisputed
@@ -208,15 +208,16 @@ TypeOK ==
   /\ deposits \subseteq MemberStates
   /\ quorumDay \in Nat
   /\ parties \subseteq MemberStates
-  /\ accessions \subseteq MemberStates
+  /\ accessions \subseteq parties
   /\ notices \subseteq parties
+  /\ noticeCompleteDay \in Nat
+  /\ noticeRosterAtSubmission \subseteq notices
+  /\ amendmentSubmitted \in BOOLEAN
   /\ amendmentRosterSnapshot \subseteq parties
   /\ amendmentVotes \subseteq amendmentRosterSnapshot
-  /\ amendmentSubmitted \in BOOLEAN
   /\ amendmentAdopted \in BOOLEAN
   /\ inventoryComplete \in BOOLEAN
   /\ disputedRoster \in BOOLEAN
-  /\ recordedKnowledgeDay \in Nat
 
 NoEntryWithoutQuorum ==
   phase \in {"quorum_reached", "in_force"} => TwoThirdsReached(deposits)
@@ -230,17 +231,18 @@ OnlyPartiesBind ==
 NoAccessionBeforeEntry ==
   accessions # {} => phase = "in_force"
 
-NoAdoptionWithoutThreshold ==
-  amendmentAdopted => ThreeQuartersReached(amendmentVotes, amendmentRosterSnapshot)
-
 NoSubmissionWithoutNoticeAndDelay ==
-  amendmentSubmitted => notices = parties /\ day >= noticeStartDay + RequiredNoticeDays
+  amendmentSubmitted =>
+    /\ noticeRosterAtSubmission # {}
+    /\ noticeRosterAtSubmission \subseteq notices
+    /\ day >= noticeCompleteDay + RequiredNoticeDays
+
+NoAdoptionWithoutThreshold ==
+  amendmentAdopted =>
+    ThreeQuartersReached(amendmentVotes, amendmentRosterSnapshot)
 
 NoAdoptionWithIncompleteOrDisputedInventory ==
   amendmentAdopted => inventoryComplete /\ ~disputedRoster
-
-Spec ==
-  Init /\ [][Next]_vars
 
 Safety ==
   /\ TypeOK
@@ -248,7 +250,11 @@ Safety ==
   /\ NoEntryBeforeDelay
   /\ OnlyPartiesBind
   /\ NoAccessionBeforeEntry
+  /\ NoSubmissionWithoutNoticeAndDelay
   /\ NoAdoptionWithoutThreshold
   /\ NoAdoptionWithIncompleteOrDisputedInventory
+
+Spec ==
+  Init /\ [][Next]_vars
 
 =============================================================================
