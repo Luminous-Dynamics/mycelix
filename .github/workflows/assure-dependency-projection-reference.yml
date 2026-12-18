@@ -10,6 +10,7 @@ on:
       - 'research/verify_assure_dependency_projection_cases.py'
       - 'research/benchmark_witness_dag_reference.py'
       - 'research/verify_witness_content_address_reference.py'
+      - 'research/verify_assure_witness_dag_reference.py'
       - '.github/workflows/assure-dependency-projection-reference.yml'
   push:
     branches:
@@ -21,6 +22,7 @@ on:
       - 'research/verify_assure_dependency_projection_cases.py'
       - 'research/benchmark_witness_dag_reference.py'
       - 'research/verify_witness_content_address_reference.py'
+      - 'research/verify_assure_witness_dag_reference.py'
       - '.github/workflows/assure-dependency-projection-reference.yml'
 
 jobs:
@@ -125,6 +127,7 @@ jobs:
           python "$ORACLE" "$FIXTURE"
           python research/benchmark_witness_dag_reference.py
           python research/verify_witness_content_address_reference.py
+          python research/verify_assure_witness_dag_reference.py
       - name: Check locked Rust targets
         run: cargo check --locked --all-targets --manifest-path "$MANIFEST"
       - name: Run locked Rust tests
