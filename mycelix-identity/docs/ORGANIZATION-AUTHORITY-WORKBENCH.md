@@ -12,6 +12,8 @@ This is a **synthetic reference workbench**. The core consumes structured verifi
 
 The 30 vectors are marked SYNTHETIC_TEST_ONLY. An “Authorized” result means only that the pure reference evaluator returns the fixture's expected disposition for those synthetic inputs. It is not a production authorization, legal employer verification or permission receipt.
 
+**Fixture/schema discipline:** the case schema remains closed-world (`additionalProperties: false`) and is aligned with the Rust `AuthorityCase` type's `deny_unknown_fields`. Do not add descriptive or presentation-only properties to fixture records. Put narrative explanations in these docs; when a new semantic field is required, update the Rust type, Draft 2020-12 schema, fixture, strict validator and independent oracle together.
+
 ## Architecture: separate decision from enforcement
 
 The intended production seam is:
