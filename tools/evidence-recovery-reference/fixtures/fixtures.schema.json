@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/tools/evidence-recovery-reference/fixtures.schema.json",
+  "title": "Evidence Recovery Known-Answer Fixtures v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "cases"
+  ],
+  "properties": {
+    "schema": {
+      "const": "mycelix.evidence-recovery-fixtures.v0.1"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "case_id",
+          "decision_id",
+          "obligation_plan_digest",
+          "claim_set_digest",
+          "binding",
+          "failure_scenario_id",
+          "failure_graph_digest",
+          "failed_domains",
+          "obligations",
+          "independence_rules",
+          "candidates",
+          "resource_budget",
+          "search_limits"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string"
+          },
+          "decision_id": {
+            "type": "string"
+          },
+          "obligation_plan_digest": {
+            "type": "string"
+          },
+          "claim_set_digest": {
+            "type": "string"
+          },
+          "failure_graph_digest": {
+            "type": "string"
+          },
+          "candidates": {
+            "type": "array"
+          }
+        }
+      }
+    }
+  }
+}

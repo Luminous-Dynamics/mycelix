@@ -1,0 +1,118 @@
+{
+  "schema": "mycelix.evidence-recovery-expected.v0.1",
+  "oracle_method": "independently_authored_exhaustive_subset_enumeration",
+  "cases": [
+    {
+      "case_id": "REC-001",
+      "status": "OPTIMAL_RECOVERY_PLANS",
+      "minimum_acquisition_cost_minor": 25,
+      "minimum_cost_sets": [
+        [
+          "mirror-b",
+          "physical-c"
+        ]
+      ],
+      "minimum_cardinality": 2,
+      "minimum_cardinality_sets": [
+        [
+          "mirror-b",
+          "physical-c"
+        ],
+        [
+          "physical-c",
+          "sensor-a"
+        ]
+      ],
+      "plan_disposition": "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
+    },
+    {
+      "case_id": "REC-002",
+      "status": "NO_ADMISSIBLE_RECOVERY_PLAN",
+      "reason": "two candidate labels share one failure domain and cannot form two independent sources",
+      "minimum_cost_sets": [],
+      "minimum_cardinality_sets": [],
+      "plan_disposition": "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
+    },
+    {
+      "case_id": "REC-003",
+      "status": "OPTIMAL_RECOVERY_PLANS",
+      "minimum_acquisition_cost_minor": 5,
+      "minimum_cost_sets": [
+        [
+          "record",
+          "sensor"
+        ]
+      ],
+      "minimum_cardinality": 2,
+      "minimum_cardinality_sets": [
+        [
+          "record",
+          "sensor"
+        ]
+      ],
+      "plan_disposition": "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
+    },
+    {
+      "case_id": "REC-004",
+      "status": "OPTIMAL_RECOVERY_PLANS",
+      "minimum_acquisition_cost_minor": 3,
+      "minimum_cost_sets": [
+        [
+          "authority",
+          "record"
+        ]
+      ],
+      "minimum_cardinality": 2,
+      "minimum_cardinality_sets": [
+        [
+          "authority",
+          "direct"
+        ],
+        [
+          "authority",
+          "record"
+        ]
+      ],
+      "plan_disposition": "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
+    },
+    {
+      "case_id": "REC-005",
+      "status": "OPTIMAL_RECOVERY_PLANS",
+      "minimum_acquisition_cost_minor": 5,
+      "minimum_cost_sets": [
+        [
+          "tie-a"
+        ],
+        [
+          "tie-b"
+        ]
+      ],
+      "minimum_cardinality": 1,
+      "minimum_cardinality_sets": [
+        [
+          "tie-a"
+        ],
+        [
+          "tie-b"
+        ]
+      ],
+      "plan_disposition": "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
+    },
+    {
+      "case_id": "REC-006",
+      "status": "NO_ADMISSIBLE_RECOVERY_PLAN",
+      "reason": "two observer identities share the same provenance root despite distinct failure domains",
+      "minimum_cost_sets": [],
+      "minimum_cardinality_sets": [],
+      "plan_disposition": "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
+    },
+    {
+      "case_id": "REC-007",
+      "status": "NO_ADMISSIBLE_RECOVERY_PLAN",
+      "reason": "the required source class is present only on a candidate that cannot belong to any size-two independent witness",
+      "minimum_cost_sets": [],
+      "minimum_cardinality_sets": [],
+      "plan_disposition": "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
+    }
+  ]
+}
