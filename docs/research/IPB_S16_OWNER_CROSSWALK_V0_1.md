@@ -43,3 +43,14 @@ A missing owner artifact remains missing/unknown; S16 must not synthesize it. A 
 - An initial adverse finding is not final settlement; appeal/remedy states remain explicit.
 - Model output cannot autonomously mutate policy or authorize field action.
 - Rights, service, safety, privacy and due-process constraints are non-compensatory.
+
+## Finite-game and mechanism-property qualification state — 18 December 2026
+
+The current composition gate is deliberately conservative:
+
+- Mycelix #6813 / draft PR #6814 adds an additive finite-game validator and pure-strategy Nash analysis module. The latest inspected exact-head workflow failed the production-source formatting step in `mycelix-workspace/sdk/src/agentic/mod.rs`; exact-source tests and strict Clippy were skipped. Treat the modules as **not yet qualified** until a fresh exact-head run completes.
+- The legacy `EquilibriumFinder`, `IncentiveAnalyzer` and `validate_mechanism` APIs remain unchanged and are not admissible as property certificates.
+- Mycelix #6820 currently specifies budget-balance and individual-rationality evidence; it does not yet provide a qualified property implementation for S16 to consume.
+
+See [IPB-S16 Formal Composition Bridge](IPB_S16_FORMAL_COMPOSITION_BRIDGE_V0_1.md) and [owner handoff manifest](IPB_S16_OWNER_HANDOFF_MANIFEST_V0_1.json) for exact result mappings and promotion rules.
+
