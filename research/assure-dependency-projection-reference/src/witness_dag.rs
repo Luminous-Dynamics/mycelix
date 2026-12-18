@@ -84,6 +84,7 @@ pub enum CircuitError {
     ProjectionContextMismatch,
     ProjectionRecordMismatch,
     ProjectionRelationNotAdmitted,
+    InvalidProjectionCommitment,
     ProjectionCycle,
     EmptyProjection,
     EmptyRoots,
@@ -270,6 +271,23 @@ impl WitnessCircuit {
         }
 
         Ok(circuit)
+    }
+
+    /// Derive the complete header/role/policy commitments from the exact
+    /// receipt using an injected SHA-256 provider, then build the circuit.
+    /// The provider must be vetted; hashing is not source authentication.
+    pub fn build_from_projection_with_digest<D: crate::content_address::Sha256Digest>(
+        receipt: &crate::ProjectionReceipt,
+        binding_id: &str,
+        digest: &D,
+    ) -> Result<Self, CircuitError> {
+        let context = crate::record_commitment::circuit_context_from_projection(
+            receipt,
+            binding_id,
+            digest,
+        )
+        .map_err(|_| CircuitError::InvalidProjectionCommitment)?;
+        Self::build_from_projection(receipt, binding_id, context)
     }
 
     /// Build a compressed circuit only from an owner-produced, complete
