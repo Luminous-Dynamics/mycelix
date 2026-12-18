@@ -17,8 +17,31 @@
       "implementation_pr": "mycelix#6814",
       "consumed_artifact": "GameDefinition + source/configuration digest",
       "required_state": "EXACT_HEAD_QUALIFIED",
-      "current_state": "HARNESS_PATH_FIX_COMMITTED_AWAITING_EXACT_HEAD_CI",
-      "reason": "Formatting correction passed exact-source format and dependency-lock steps, but workflow #50194348564 failed test compilation with E0753 because inner module doc comments were injected via include!. Harness was changed to #[path] modules, preserving exact source. New head 9571836740df3b28bc588bcb76467ee75178f000 has workflow #50194740377 queued; tests and Clippy remain unverified."
+      "current_state": "RUST_TESTS_PASS_CLIPPY_FIX_COMMITTED_AWAITING_EXACT_HEAD_RERUN",
+      "reason": "Exact-source formatting and 31 Rust tests passed on 957183...; strict Clippy found five lints. All five were corrected without suppressions. New exact-head run 50195042254 is queued; no pass is claimed for that corrected head yet.",
+      "verified_test_result": {
+        "workflow_run": 50194740377,
+        "head": "9571836740df3b28bc588bcb76467ee75178f000",
+        "result": "PASS",
+        "tests_passed": 31,
+        "tests_failed": 0,
+        "details": "30 unit tests + 1 canonical fixture integration test"
+      },
+      "last_clippy_result": {
+        "workflow_run": 50194740377,
+        "result": "FAIL",
+        "findings": [
+          "collapsible_if",
+          "derivable_impls",
+          "three needless_range_loop findings in the exhaustive 2x2 test oracle"
+        ]
+      },
+      "current_source_head_after_fixes": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8",
+      "current_workflow": {
+        "run_id": 50195042254,
+        "status": "QUEUED",
+        "exact_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8"
+      }
     },
     {
       "id": "finite_game_validation",
@@ -26,8 +49,31 @@
       "implementation_pr": "mycelix#6814",
       "consumed_artifact": "GameValidationReport",
       "required_state": "EXACT_HEAD_QUALIFIED",
-      "current_state": "HARNESS_PATH_FIX_COMMITTED_AWAITING_EXACT_HEAD_CI",
-      "reason": "Formatting correction passed exact-source format and dependency-lock steps, but workflow #50194348564 failed test compilation with E0753 because inner module doc comments were injected via include!. Harness was changed to #[path] modules, preserving exact source. New head 9571836740df3b28bc588bcb76467ee75178f000 has workflow #50194740377 queued; tests and Clippy remain unverified."
+      "current_state": "RUST_TESTS_PASS_CLIPPY_FIX_COMMITTED_AWAITING_EXACT_HEAD_RERUN",
+      "reason": "Exact-source formatting and 31 Rust tests passed on 957183...; strict Clippy found five lints. All five were corrected without suppressions. New exact-head run 50195042254 is queued; no pass is claimed for that corrected head yet.",
+      "verified_test_result": {
+        "workflow_run": 50194740377,
+        "head": "9571836740df3b28bc588bcb76467ee75178f000",
+        "result": "PASS",
+        "tests_passed": 31,
+        "tests_failed": 0,
+        "details": "30 unit tests + 1 canonical fixture integration test"
+      },
+      "last_clippy_result": {
+        "workflow_run": 50194740377,
+        "result": "FAIL",
+        "findings": [
+          "collapsible_if",
+          "derivable_impls",
+          "three needless_range_loop findings in the exhaustive 2x2 test oracle"
+        ]
+      },
+      "current_source_head_after_fixes": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8",
+      "current_workflow": {
+        "run_id": 50195042254,
+        "status": "QUEUED",
+        "exact_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8"
+      }
     },
     {
       "id": "pure_nash_analysis",
@@ -35,8 +81,31 @@
       "implementation_pr": "mycelix#6814",
       "consumed_artifact": "PureEquilibriumAnalysis + per-player BestResponseEvidence",
       "required_state": "EXACT_HEAD_QUALIFIED",
-      "current_state": "HARNESS_PATH_FIX_COMMITTED_AWAITING_EXACT_HEAD_CI",
-      "reason": "Formatting correction passed exact-source format and dependency-lock steps, but workflow #50194348564 failed test compilation with E0753 because inner module doc comments were injected via include!. Harness was changed to #[path] modules, preserving exact source. New head 9571836740df3b28bc588bcb76467ee75178f000 has workflow #50194740377 queued; tests and Clippy remain unverified."
+      "current_state": "RUST_TESTS_PASS_CLIPPY_FIX_COMMITTED_AWAITING_EXACT_HEAD_RERUN",
+      "reason": "Exact-source formatting and 31 Rust tests passed on 957183...; strict Clippy found five lints. All five were corrected without suppressions. New exact-head run 50195042254 is queued; no pass is claimed for that corrected head yet.",
+      "verified_test_result": {
+        "workflow_run": 50194740377,
+        "head": "9571836740df3b28bc588bcb76467ee75178f000",
+        "result": "PASS",
+        "tests_passed": 31,
+        "tests_failed": 0,
+        "details": "30 unit tests + 1 canonical fixture integration test"
+      },
+      "last_clippy_result": {
+        "workflow_run": 50194740377,
+        "result": "FAIL",
+        "findings": [
+          "collapsible_if",
+          "derivable_impls",
+          "three needless_range_loop findings in the exhaustive 2x2 test oracle"
+        ]
+      },
+      "current_source_head_after_fixes": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8",
+      "current_workflow": {
+        "run_id": 50195042254,
+        "status": "QUEUED",
+        "exact_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8"
+      }
     },
     {
       "id": "budget_balance",
@@ -143,7 +212,7 @@
       "consumed_artifact": "Nashpy 0.0.43 support-enumeration reference receipt for four canonical payoff tables",
       "required_state": "RUST_SOLVER_EXACT_HEAD_MATCHED_TO_INDEPENDENT_COMPARATOR",
       "current_state": "FIXTURE_LABELS_MATCH_RUST_SOLVER_NOT_RUN",
-      "reason": "Nashpy 0.0.43 independently matched the four canonical fixture expected pure-equilibrium sets. This is not an execution of Mycelix Rust; exact-head compile/tests/Clippy remain pending after the formatting correction."
+      "reason": "Independent Nashpy 0.0.43 matched all four canonical pure-equilibrium labels. Mycelix exact-source Rust path separately has 31 tests passed on a prior head; the corrected current head awaits Clippy rerun. This comparator receipt is not a replacement for Rust qualification."
     }
   ],
   "non_promotion_rules": [
