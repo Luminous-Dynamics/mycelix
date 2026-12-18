@@ -151,6 +151,7 @@
         "territory",
         "grant",
         "terms_current",
+        "content_sha256",
         "content_sha256"
       ],
       "properties": {
@@ -216,6 +217,7 @@
             "permitted_territories",
             "valid_from",
             "valid_until",
+            "content_sha256",
             "content_sha256"
           ],
           "properties": {
@@ -314,6 +316,7 @@
         "asserted_legal_equivalence",
         "asserted_authority_equivalence",
         "mapping_implemented",
+        "target_profile_sha256",
         "target_profile_sha256"
       ],
       "properties": {
@@ -472,6 +475,8 @@
         "matter_applicability",
         "claimed_in_force",
         "claimed_matter_applies",
+        "status_source_sha256",
+        "instrument_sha256",
         "status_source_sha256",
         "instrument_sha256"
       ],
