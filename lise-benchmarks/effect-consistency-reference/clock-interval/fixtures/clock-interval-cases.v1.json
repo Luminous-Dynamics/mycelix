@@ -1,45 +1,60 @@
 {
-  "robust": [
-    [
-      100,
-      1,
-      110,
-      1
-    ],
-    [
-      130,
-      1,
-      140,
-      1
-    ]
+  "schema": "LISE-CLOCK-INTERVAL-FIXTURES-1",
+  "cases": [
+    {
+      "fixture_id": "robust-grant-before-existing",
+      "intervals": [
+        [
+          100,
+          1,
+          110,
+          1
+        ],
+        [
+          130,
+          1,
+          140,
+          1
+        ]
+      ],
+      "expected_decision": "ROBUST_PASS_WITHIN_CLOCK_INTERVALS"
+    },
+    {
+      "fixture_id": "uncertain-cross-host-order",
+      "intervals": [
+        [
+          110,
+          20,
+          150,
+          30
+        ],
+        [
+          120,
+          30,
+          150,
+          30
+        ]
+      ],
+      "expected_decision": "CLOCK_ORDER_UNCERTAIN"
+    },
+    {
+      "fixture_id": "nonlinearizable-existing-before-grant",
+      "intervals": [
+        [
+          130,
+          1,
+          140,
+          1
+        ],
+        [
+          100,
+          1,
+          110,
+          1
+        ]
+      ],
+      "expected_decision": "DEFINITE_NON_LINEARIZABLE"
+    }
   ],
-  "uncertain": [
-    [
-      110,
-      20,
-      150,
-      30
-    ],
-    [
-      120,
-      30,
-      150,
-      30
-    ]
-  ],
-  "nonlinearizable": [
-    [
-      130,
-      1,
-      140,
-      1
-    ],
-    [
-      100,
-      1,
-      110,
-      1
-    ]
-  ],
-  "note": "Synthetic intervals; construct full checker_history using the pinned #6971 schema in CI."
+  "note": "Synthetic clock intervals. Full LISE checker histories are assembled by the runner. No physical clocks or external effects are observed."
 }
