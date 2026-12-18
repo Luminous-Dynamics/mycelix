@@ -869,6 +869,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
 
     for binding in bindings {
         let mut local_issues = Vec::new();
+        let mut uncertain_dimensions = BTreeSet::new();
         let binding_active = active(&binding.valid_time, &binding.recorded_time, &header);
         if !binding_active || binding.currentness != Currentness::Current {
             uncertain_dimensions.extend(FaultDomainDimension::ALL);
@@ -893,7 +894,6 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         let mut correlation_edges = BTreeSet::new();
         let mut independence_edges = BTreeSet::new();
         let mut witnesses = Vec::new();
-        let mut uncertain_dimensions = BTreeSet::new();
         let mut unsupported = false;
         let mut budget_exceeded = false;
 
