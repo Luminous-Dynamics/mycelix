@@ -32,6 +32,15 @@ jobs:
           python - <<'PY'
           import json, jsonschema
           from pathlib import Path
+          schema=json.loads(Path('schemas/clock-interval-fixtures.schema.v1.json').read_text())
+          fixture=json.loads(Path('fixtures/clock-interval-cases.v1.json').read_text())
+          jsonschema.Draft202012Validator.check_schema(schema)
+          jsonschema.validate(fixture,schema)
+          print('PASS: clock interval fixture schema')
+          PY
+          python - <<'PY'
+          import json, jsonschema
+          from pathlib import Path
           schema=json.loads(Path("benchmarks/scenarios.schema.v1.json").read_text())
           fixture=json.loads(Path("benchmarks/scenarios.v1.json").read_text())
           jsonschema.Draft202012Validator.check_schema(schema)
