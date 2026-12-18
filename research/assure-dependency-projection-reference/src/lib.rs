@@ -1,5 +1,3 @@
-pub mod witness_dag;
-
 #![forbid(unsafe_code)]
 //! Owner-side reference exporter for ASSURE-DEPENDENCY-PROJECTION-001.
 //!
@@ -11,6 +9,8 @@ pub mod witness_dag;
 //! Edge direction is always dependent -> dependency. A closure policy must
 //! explicitly classify every relation as a dependency edge, correlation-only
 //! evidence, independence evidence, unknown, or unsupported.
+
+pub mod witness_dag;
 
 use std::collections::{BTreeMap, BTreeSet};
 
