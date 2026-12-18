@@ -111,9 +111,10 @@ This is adjacent research, not an attempt to relabel existing work.
 
 | System / result | Relevant capability | What v0.2 should learn or test |
 |---|---|---|
-| ProvSQL (v1.3.0, May 2026) | PostgreSQL provenance circuits with gate UUIDs, semiring/probability/Shapley evaluation, where/aggregate provenance, data-modification tracking and temporal-query functions. v1.3.0 adds lazy input-gate creation and per-database circuit storage. | Do not claim circuits, gate identifiers or temporal provenance as novel. Compare graph-specific exact dependency closure, role/header-scope binding, fail-closed completeness, correlated fault domains and incremental invalidation. Reuse ProvSQL where the problem is relational-query lineage. |
+| ProvSQL 1.14.1 (3 Dec 2026) | PostgreSQL provenance circuits, semiring evaluation, regular-path-query provenance, temporal interval-union evaluation, persistent circuit storage, canonical circuit-structure reuse for compiled d-DNNFs, independent-component folding, bounded evaluation and cancellation. 1.14.1 reports `add_provenance` about 3× faster on one 500k-row/two-index workload. | Treat canonical-structure reuse, temporal provenance and circuit persistence as established capabilities. Benchmark our exact graph circuit against ProvSQL's canonical-form cache, independent-component fold and 64 MiB/session LRU, including misses and evictions. Our possible differentiator is the owner-native role binding, explicit unknown-remainder status, fault-domain interpretation and evidence/scope rules—not graph circuits or caching. |
 | SPARQLcirc (2026 preprint) | Content-addressed Boolean provenance circuits with shared subexpressions for SPARQL query answers; exact probability via weighted model counting | Content addressing and subexpression sharing are directly relevant. Our v0.2 uses circuits for exact path provenance, not probabilistic tuple truth. |
 | SPARSECALIB (2026) | Query-oriented, lossless provenance graph storage for POI, forward and backward tracing. Reports average storage reductions of 64.8% vs Dehydrator and 97.2% vs Neo4j, plus 63.3% derived process-parallel construction-makespan reduction vs Dehydrator. | Treat it as a serious compact-storage/query baseline. Its evaluation uses five graphs from one CADETS file family; its ratios are not transferable to other graph distributions or assurance semantics. Our circuit must be compared on identical inputs and queries, with complete source/evidence bytes included in the storage accounting. |
+| IMP / Incremental Maintenance of Provenance Sketches (EDBT 2026) | Incrementally maintains compact over-approximating provenance sketches under updates; sketches can become stale when source data changes. | Compare update cost and stale-sketch detection, but do not equate safe data-skipping sketches with exact path witnesses. Our circuit update must preserve exact witness semantics and requalify claims whose inputs or scope changed. |
 | ProGQL (2025/2026 preprint/publication) | Domain-specific cyber-investigation graph language, incremental graph search and database-backed retrieval without full in-memory graph materialization. | Incremental graph search is not itself novel. Our test must measure exact invalidation/reuse while preserving bitemporal scope and false-COMPLETE invariants. Its workloads are attack investigation, not preservation assurance. |
 | LEONARD / Dehydrator | Learned/compressed provenance graph storage | Compare compactness and exact reconstruction, but do not adopt a learned resolver for a normative proof path unless every mapping is exactly corrected and verifiable. |
 | Semiring provenance over graph databases | Computes provenance for regular path queries, with algorithmic trade-offs over semiring properties | Use as the closest theoretical baseline for graph-path provenance. Compare algorithms only under matching query, graph and algebra assumptions. |
@@ -123,6 +124,9 @@ This is adjacent research, not an attempt to relabel existing work.
 
 Sources:
 - ProvSQL overview: https://provsql.org/overview/
+- ProvSQL releases, including 1.14.0/1.14.1: https://provsql.org/releases/
+- IMP / EDBT 2026 extended paper: https://arxiv.org/abs/2505.20683
+- IMP project/acceptance note: https://www.cs.uic.edu/~bglavic/dbgroup/2025/06/04/EDBT-incremental.html
 - ProvSQL provenance-circuit documentation: https://provsql.org/docs/user/introduction.html
 - ProvSQL system paper (2025): https://arxiv.org/abs/2504.12058
 - ProvSQL v1.3.0 software release (4 May 2026): https://zenodo.org/records/20025688
@@ -160,6 +164,12 @@ The v0.2 circuit is not an archive format, preservation-metadata vocabulary, cer
 6. **Sustainability and operational cost:** include energy, storage amplification, migration/repair labor and long-term format/toolchain burden alongside latency and compression.
 
 No superiority claim is supported yet. ProvSQL and other provenance systems establish that compact provenance circuits and gate identifiers are known techniques. The proposed differentiator is the combination of role-bound and bitemporal assurance scope, evidence-owner separation, fail-closed completeness, correlated fault domains and independently tested incremental invalidation. The matched benchmark below is required to determine whether that combination is faster, smaller or safer in practice.
+
+### Matched baseline configuration required by current SOTA
+
+The ProvSQL baseline must be configured from the current release rather than approximated as a plain provenance DAG. Record PostgreSQL and ProvSQL versions, enabled semirings, \`provsql.prob_cache\` and \`provsql.prob_cache_size\`, canonical circuit forms, independent-component folding (\`provsql.idp_fold\`), cache hit/miss/eviction statistics, external compiler budgets, and whether each measurement includes query rewriting and provenance persistence. ProvSQL 1.14.0 reuses compiled d-DNNFs for circuits with the same canonical structure even when input tuples/probabilities differ; 1.14.1 improves shared-circuit d-tree evaluation and bounded interruption behavior. A fair benchmark includes cold-cache and warm-cache runs, memory pressure beyond the default 64 MiB/session cache, repeated structures with different tuple IDs, and structures changed by one edge.
+
+IMP is an update-heavy baseline, but its provenance sketches are deliberately coarse over-approximations used for safe data skipping. A compact sketch is not a materialized exact witness set. Measure sketch maintenance, query-result preservation and staleness detection separately from exact circuit update and witness-set agreement.
 
 ## 7. Matched benchmark protocol
 
