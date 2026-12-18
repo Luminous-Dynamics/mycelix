@@ -180,7 +180,8 @@ References:
 26. prior receipt has the same idempotency key and digest but a different effective resource scope (replay conflict);
 27. grant signature is marked verified but names a signer key different from the organization-authorized issuer key (denied);
 28. delegation signature is marked verified but names a signer key different from the parent-authorized delegator key (invalid delegation);
-29. two prior receipts share an idempotency key but conflict in effective scope (replay conflict).
+29. two prior receipts share an idempotency key but conflict in effective scope (replay conflict); and
+30. a verified issuer-control proof whose authority epoch is older than the current organization control snapshot (denied).
 
 All identities and values are synthetic.
 
@@ -189,10 +190,11 @@ All identities and values are synthetic.
 - 0 unauthorized actions admitted in the frozen negative corpus.
 - 0 cross-organization, cross-role or cross-action escalation.
 - 0 out-of-scope or expired grants accepted.
+- 0 stale or mismatched issuer-control authority epochs accepted.
 - 0 revoked/suspended keys, memberships or parent grants treated as active.
 - 0 replayed state mutations under concurrent identical requests.
 - 100% correct replay/idempotency decision on frozen vectors.
-- 100% exact organization / actor / role / action / scope / revision traceability in receipts.
+- 100% exact organization / actor / role / action / scope / policy revision / authority epoch traceability in receipts.
 - 100% deterministic replay for identical canonical inputs and state.
 - 100% agreement with an independent tiny-vector oracle.
 - Report p50/p95 verification and receipt latency on named hardware; do not set a target before a reproducible baseline.
