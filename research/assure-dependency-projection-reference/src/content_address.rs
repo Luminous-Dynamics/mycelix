@@ -33,14 +33,33 @@ impl ContentId {
     }
 
     pub fn to_hex(self) -> String {
-        const HEX: &[u8; 16] = b"0123456789abcdef";
-        let mut output = String::with_capacity(64);
-        for byte in self.0 {
-            output.push(HEX[(byte >> 4) as usize] as char);
-            output.push(HEX[(byte & 0x0f) as usize] as char);
-        }
-        output
+        hex_digest(self.0)
     }
+}
+
+/// Separate type for an attestation-scope commitment. It cannot be passed
+/// where a structural gate ContentId is expected.
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct ScopeId(pub [u8; 32]);
+
+impl ScopeId {
+    pub fn as_bytes(&self) -> &[u8; 32] {
+        &self.0
+    }
+
+    pub fn to_hex(self) -> String {
+        hex_digest(self.0)
+    }
+}
+
+fn hex_digest(bytes: [u8; 32]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut output = String::with_capacity(64);
+    for byte in bytes {
+        output.push(HEX[(byte >> 4) as usize] as char);
+        output.push(HEX[(byte & 0x0f) as usize] as char);
+    }
+    output
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -61,12 +80,12 @@ pub enum ContentAddressError {
 /// claim that the expression belongs to a particular snapshot or role.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct WitnessReference {
-    scope_id: ContentId,
+    scope_id: ScopeId,
     expression_id: ContentId,
 }
 
 impl WitnessReference {
-    pub fn scope_id(&self) -> ContentId { self.scope_id }
+    pub fn scope_id(&self) -> ScopeId { self.scope_id }
     pub fn expression_id(&self) -> ContentId { self.expression_id }
 }
 
@@ -76,7 +95,7 @@ impl WitnessReference {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ContentAddressedWitnessCircuit {
     binding_id: String,
-    scope_id: ContentId,
+    scope_id: ScopeId,
     expression_ids: Vec<ContentId>,
     terminal_ids: BTreeMap<(String, String), ContentId>,
 }
@@ -84,7 +103,7 @@ pub struct ContentAddressedWitnessCircuit {
 impl ContentAddressedWitnessCircuit {
     pub fn binding_id(&self) -> &str { &self.binding_id }
 
-    pub fn scope_id(&self) -> ContentId { self.scope_id }
+    pub fn scope_id(&self) -> ScopeId { self.scope_id }
 
     pub fn expression_ids(&self) -> &[ContentId] {
         &self.expression_ids
@@ -162,7 +181,7 @@ impl WitnessCircuit {
             return Err(ContentAddressError::ContextMismatch);
         }
         let scope_bytes = canonical_scope_bytes(self.context(), &root_commitments)?;
-        let scope_id = ContentId(digest.sha256(&scope_bytes));
+        let scope_id = ScopeId(digest.sha256(&scope_bytes));
 
         let mut terminal_ids = BTreeMap::new();
         for ((root, terminal), expression_id) in self.terminal_expressions() {
