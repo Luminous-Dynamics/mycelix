@@ -695,7 +695,7 @@ fn subprocess_fault_hook() {
                         ),
                         DurableReserveOutcome::AlreadyReserved
                     ));
-                    let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
+                    let provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
                     assert_eq!(
                         provider.query_once("owner-1", &operation).unwrap(),
                         ProviderQueryOutcome::ConfirmedApplied
@@ -731,7 +731,7 @@ fn subprocess_fault_hook() {
                 ),
                 DurableReserveOutcome::AlreadyReserved
             ));
-            let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
+            let provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
             assert_eq!(
                 provider
                     .query_once(
@@ -1154,6 +1154,38 @@ fn abrupt_process_death_after_provider_apply_before_ack_retries_by_same_key() {
             .apply_once("owner-1", &request("op-1", "digest-1"))
             .unwrap(),
         ProviderApplyOutcome::AlreadyApplied
+    );
+    assert_eq!(provider.effect_count(), 1);
+}
+
+#[test]
+fn provider_read_only_lookup_distinguishes_absent_match_and_changed_fingerprint() {
+    let area = TempArea::new("provider-read-only-query");
+    let mut provider = IdempotentFakeProviderV1::open(&area.file("provider.wal")).unwrap();
+
+    assert_eq!(
+        provider
+            .query_once("owner-1", &request("op-query", "digest-query"))
+            .unwrap(),
+        ProviderQueryOutcome::NotFound
+    );
+    assert_eq!(
+        provider
+            .apply_once("owner-1", &request("op-query", "digest-query"))
+            .unwrap(),
+        ProviderApplyOutcome::Applied
+    );
+    assert_eq!(
+        provider
+            .query_once("owner-1", &request("op-query", "digest-query"))
+            .unwrap(),
+        ProviderQueryOutcome::ConfirmedApplied
+    );
+    assert_eq!(
+        provider
+            .query_once("owner-1", &request("op-query", "different-digest"))
+            .unwrap(),
+        ProviderQueryOutcome::Conflict
     );
     assert_eq!(provider.effect_count(), 1);
 }
