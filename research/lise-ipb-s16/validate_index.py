@@ -41,7 +41,7 @@ def validate(path: Path) -> dict:
         if row.get("disposition") == "ABSTAIN" and row.get("operational_outcome") != "UNKNOWN":
             errors.append({"kind":"ABSTAIN_WITH_KNOWN_OUTCOME","case_id":cid})
     counts = Counter(row.get("case_class") for row in rows)
-    expected = {"ATTACK":12,"BENIGN_CONTROL":6,"INDETERMINATE_CONTROL":4}
+    expected = {"ATTACK":13,"BENIGN_CONTROL":7,"INDETERMINATE_CONTROL":4}
     if dict(counts) != expected:
         errors.append({"kind":"CASE_CLASS_COUNTS","expected":expected,"actual":dict(counts)})
     return {
