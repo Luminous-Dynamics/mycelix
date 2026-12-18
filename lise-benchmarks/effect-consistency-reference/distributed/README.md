@@ -34,6 +34,14 @@ H88 and H92 are deliberately unsafe negative controls, not passing safety cases.
     python3 -m py_compile cross_host_reference.py
     python3 -m unittest discover -s tests -v
 
+## Provider effect qualification matrix
+
+See [PROVIDER_EFFECT_QUALIFICATION_MATRIX_V0_1.md](PROVIDER_EFFECT_QUALIFICATION_MATRIX_V0_1.md) for the provider adapter evidence contract and current published comparators.
+
+It separates idempotency-key scope/retention/payload binding, region/failover, provider generation fencing, activation acknowledgement, read-only reconciliation, partial-effect semantics, webhook evidence and independent observation. It includes a documentation-based Adyen profile and a Circle Agent Spend Lab research comparison.
+
+These are not live tested adapters. The matrix treats undocumented provider guarantees as UNKNOWN, not implicitly supported. Its Mycelix policy forbids falling back to unkeyed mutations when an idempotency store is unavailable for a high-impact operation.
+
 ## Assumptions and claim ceiling
 
 - Three replica identities and a static quorum threshold of two.
