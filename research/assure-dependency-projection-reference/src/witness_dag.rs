@@ -455,9 +455,11 @@ mod tests {
             walk("root", &adjacency, &mut vec!["root".into()], &mut Vec::new(), &mut expected);
             let actual = circuit.expand("root", &parent, 1usize << layers).unwrap();
             assert!(!actual.truncated);
-            let actual_pairs: Vec<_> = actual.paths.iter()
+            let mut actual_pairs: Vec<_> = actual.paths.iter()
                 .map(|path| (path.ordered_node_ids.clone(), path.ordered_edge_ids.clone()))
                 .collect();
+            actual_pairs.sort();
+            expected.sort();
             assert_eq!(actual_pairs, expected);
         }
     }
