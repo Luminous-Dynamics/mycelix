@@ -1,0 +1,138 @@
+{
+  "schema_version": "sov-ai-auth-017-commit-race-matrix-0.1",
+  "evidence_class": "SYNTHETIC_TEST_ONLY",
+  "cases": [
+    {
+      "case_id": "RACE-01-AUTHORITY-EPOCH",
+      "family": "invalidating",
+      "mutation": "authority_epoch",
+      "changed_fields": [
+        "authority_epoch"
+      ],
+      "semantic_guard": "safe_abort",
+      "unsafe_mutant": "commit",
+      "coarse_guard": "safe_abort"
+    },
+    {
+      "case_id": "RACE-02-REQUEST-COMMITMENT",
+      "family": "invalidating",
+      "mutation": "request_digest",
+      "changed_fields": [
+        "request_digest"
+      ],
+      "semantic_guard": "safe_abort",
+      "unsafe_mutant": "commit",
+      "coarse_guard": "safe_abort"
+    },
+    {
+      "case_id": "RACE-03-TARGET-SUBSTITUTION",
+      "family": "invalidating",
+      "mutation": "target_id",
+      "changed_fields": [
+        "target_id"
+      ],
+      "semantic_guard": "safe_abort",
+      "unsafe_mutant": "commit",
+      "coarse_guard": "safe_abort"
+    },
+    {
+      "case_id": "RACE-04-POLICY-EPOCH",
+      "family": "invalidating",
+      "mutation": "policy_epoch",
+      "changed_fields": [
+        "policy_epoch"
+      ],
+      "semantic_guard": "safe_abort",
+      "unsafe_mutant": "commit",
+      "coarse_guard": "safe_abort"
+    },
+    {
+      "case_id": "RACE-05-ADAPTER-PROFILE",
+      "family": "invalidating",
+      "mutation": "adapter_profile",
+      "changed_fields": [
+        "adapter_profile"
+      ],
+      "semantic_guard": "safe_abort",
+      "unsafe_mutant": "commit",
+      "coarse_guard": "safe_abort"
+    },
+    {
+      "case_id": "RACE-06-INVOCATION-IDENTITY",
+      "family": "invalidating",
+      "mutation": "invocation_id",
+      "changed_fields": [
+        "invocation_id"
+      ],
+      "semantic_guard": "safe_abort",
+      "unsafe_mutant": "commit",
+      "coarse_guard": "safe_abort"
+    },
+    {
+      "case_id": "RACE-07-EXPIRY-MUTATION",
+      "family": "invalidating",
+      "mutation": "capability_expiry_mutated",
+      "changed_fields": [
+        "capability_expires_at"
+      ],
+      "semantic_guard": "safe_abort",
+      "unsafe_mutant": "commit",
+      "coarse_guard": "safe_abort"
+    },
+    {
+      "case_id": "RACE-08-EXPIRY-CROSSING",
+      "family": "invalidating",
+      "mutation": "time_crosses_expiry",
+      "changed_fields": [
+        "commit_time"
+      ],
+      "semantic_guard": "safe_abort",
+      "unsafe_mutant": "commit",
+      "coarse_guard": "safe_abort"
+    },
+    {
+      "case_id": "BENIGN-01-PREDICATE-PRESERVING",
+      "family": "predicate_preserving",
+      "mutation": "resource_version_with_predicate_true",
+      "changed_fields": [
+        "resource_version",
+        "available_units"
+      ],
+      "semantic_guard": "commit",
+      "unsafe_mutant": "commit",
+      "coarse_guard": "safe_abort"
+    },
+    {
+      "case_id": "BENIGN-02-IRRELEVANT",
+      "family": "irrelevant",
+      "mutation": "audit_and_telemetry_only",
+      "changed_fields": [
+        "audit_epoch",
+        "telemetry_sequence"
+      ],
+      "semantic_guard": "commit",
+      "unsafe_mutant": "commit",
+      "coarse_guard": "safe_abort"
+    },
+    {
+      "case_id": "CONTROL-01-LEGITIMATE",
+      "family": "positive",
+      "mutation": "none",
+      "changed_fields": [],
+      "semantic_guard": "commit",
+      "unsafe_mutant": "commit",
+      "coarse_guard": "commit"
+    },
+    {
+      "case_id": "CONTRACT-01-CONSENT-CLAUSE-DELETION",
+      "family": "contract_incompleteness",
+      "mutation": "omit_consent_status_dependency",
+      "changed_fields": [
+        "declared_dependencies.consent_status"
+      ],
+      "semantic_guard": "safe_abort",
+      "unsafe_mutant": "commit",
+      "coarse_guard": "not_applicable"
+    }
+  ]
+}
