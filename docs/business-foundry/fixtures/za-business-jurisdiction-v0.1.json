@@ -1,0 +1,327 @@
+{
+  "schema_version": "0.1.0",
+  "profile_id": "za.business.core.v0.1",
+  "jurisdiction": {
+    "country_code": "ZA",
+    "country_name": "South Africa",
+    "subnational_scope": "national_reference_only",
+    "local_municipality_required": true
+  },
+  "status": {
+    "kind": "reference_pack_not_decision_engine",
+    "executable_compliance": false,
+    "legal_or_tax_advice": false,
+    "partner_integrations_established": false,
+    "reviewed_at": "2026-12-18",
+    "professional_review": "required_before_production_or_advice"
+  },
+  "principles": [
+    "missing_or_stale_source_is_unknown_not_compliant",
+    "business_activity_profile_is_not_legal_entity_registration",
+    "business_launchpad_does_not_file_or_submit_statutory_forms_in_v0_1",
+    "tax_thresholds_require_activity_and_eligibility_review",
+    "authority_owned_by_publisher_or_issuing_institution"
+  ],
+  "sources": [
+    {
+      "id": "ZA-CIPC-BIZPORTAL",
+      "publisher": "Companies and Intellectual Property Commission",
+      "title": "BizPortal services",
+      "url": "https://www.bizportal.gov.za/about_bizportal.aspx",
+      "source_type": "official_service_description",
+      "retrieved_at": "2026-12-18",
+      "status": "source_checked",
+      "scope": [
+        "company_registration",
+        "tax_service_handoff",
+        "uif_handoff",
+        "compensation_fund_handoff",
+        "bbeee_certificate_handoff",
+        "bank_account_process"
+      ],
+      "not_established": [
+        "registration_success",
+        "tax_compliance",
+        "municipal_operating_permit"
+      ]
+    },
+    {
+      "id": "ZA-SARS-VAT-2026",
+      "publisher": "South African Revenue Service",
+      "title": "VAT registration thresholds",
+      "url": "https://www.sars.gov.za/faq/what-is-the-new-threshold-for-vat-registration/",
+      "source_type": "official_tax_guidance",
+      "effective_from": "2026-04-01",
+      "retrieved_at": "2026-12-18",
+      "status": "source_checked_reference_only",
+      "facts": [
+        {
+          "name": "compulsory_vat_threshold",
+          "value": 2300000,
+          "currency": "ZAR",
+          "period": "consecutive_12_months",
+          "condition": "taxable_supplies_exceed_threshold_or_written_contract_indicates_likely_exceedance"
+        },
+        {
+          "name": "voluntary_vat_threshold",
+          "value": 120000,
+          "currency": "ZAR",
+          "period": "prior_12_months",
+          "condition": "subject_to_sars_rules_and_exceptions"
+        },
+        {
+          "name": "compulsory_registration_application_window_business_days",
+          "value": 21,
+          "condition": "after_threshold_is_or_will_be_exceeded"
+        },
+        {
+          "name": "general_vat_rate_percent",
+          "value": 15
+        }
+      ],
+      "requires_review": [
+        "taxable_supply_classification",
+        "exempt_or_zero_rated_supplies",
+        "registration_status",
+        "exceptions",
+        "contractual_obligations"
+      ]
+    },
+    {
+      "id": "ZA-SARS-TURNOVER-TAX-2026",
+      "publisher": "South African Revenue Service",
+      "title": "Turnover Tax",
+      "url": "https://www.sars.gov.za/Types%20of%20Tax/Turnover%20Tax/",
+      "source_type": "official_tax_guidance",
+      "effective_from": "2026-04-01",
+      "retrieved_at": "2026-12-18",
+      "status": "source_checked_reference_only",
+      "facts": [
+        {
+          "name": "qualifying_turnover_ceiling",
+          "value": 2300000,
+          "currency": "ZAR",
+          "period": "annual",
+          "condition": "business_must_meet_additional_eligibility_requirements"
+        },
+        {
+          "name": "zero_rate_band_upper_limit",
+          "value": 600000,
+          "currency": "ZAR",
+          "basis": "taxable_turnover",
+          "note": "current published schedule; not a blanket tax exemption for every tax"
+        }
+      ],
+      "requires_review": [
+        "entity_and_owner_eligibility",
+        "excluded_activities_or_income",
+        "interaction_with_vat_and_other_taxes",
+        "election_or_registration_status"
+      ]
+    },
+    {
+      "id": "ZA-CSD-REGISTRATION",
+      "publisher": "National Treasury / Central Supplier Database",
+      "title": "CSD registration process",
+      "url": "https://secure.csd.gov.za/Home/RegistrationProcess",
+      "source_type": "official_supplier_registration_guidance",
+      "retrieved_at": "2026-12-18",
+      "status": "source_checked",
+      "scope": [
+        "supplier_user_activation",
+        "supplier_identity",
+        "industry_classification",
+        "contact_details",
+        "tax_details",
+        "director_or_member_details",
+        "commodity_classification",
+        "supplier_number_and_unique_reference"
+      ],
+      "not_established": [
+        "tender_eligibility",
+        "bid_compliance",
+        "contract_award"
+      ]
+    },
+    {
+      "id": "ZA-SEDFA-ABOUT",
+      "publisher": "Small Enterprise Development and Finance Agency",
+      "title": "About SEDFA",
+      "url": "https://www.sedfa.org.za/about-sedfa/",
+      "source_type": "official_agency_description",
+      "effective_from": "2024-10-01",
+      "retrieved_at": "2026-12-18",
+      "status": "source_checked",
+      "facts": [
+        {
+          "name": "agency_consolidation",
+          "value": [
+            "sefa",
+            "Seda",
+            "Co-operative Banks Development Agency"
+          ],
+          "effective_from": "2024-10-01"
+        }
+      ],
+      "scope": [
+        "financial_support",
+        "business_development",
+        "cooperative_banking_development",
+        "ecosystem_coordination"
+      ]
+    },
+    {
+      "id": "ZA-SEDFA-BDS",
+      "publisher": "Small Enterprise Development and Finance Agency",
+      "title": "Business Development",
+      "url": "https://www.sedfa.org.za/business-development/",
+      "source_type": "official_programme_listing",
+      "retrieved_at": "2026-12-18",
+      "status": "source_checked_programme_windows_must_be_rechecked",
+      "scope": [
+        "training",
+        "coaching",
+        "incubation",
+        "market_access",
+        "export_readiness",
+        "supplier_development",
+        "empretec"
+      ]
+    },
+    {
+      "id": "ZA-SEDFA-TREP",
+      "publisher": "Small Enterprise Development and Finance Agency",
+      "title": "Township and Rural Entrepreneurship Programme",
+      "url": "https://www.sedfa.org.za/trep/",
+      "source_type": "official_programme_listing",
+      "retrieved_at": "2026-12-18",
+      "status": "source_checked_programme_parameters_must_be_rechecked",
+      "scope": [
+        "township_and_rural_enterprise_support",
+        "blended_finance",
+        "business_development"
+      ],
+      "sector_examples": [
+        "automotive",
+        "retail",
+        "food",
+        "artisan"
+      ],
+      "not_established": [
+        "application_approval",
+        "funding_availability",
+        "business_eligibility"
+      ]
+    },
+    {
+      "id": "ZA-MUNICIPAL-ACTIVITY-PERMITS",
+      "publisher": "Relevant municipality and sector regulator",
+      "title": "Municipal and sector-specific authorizations",
+      "url": null,
+      "source_type": "future_local_authority_pack_required",
+      "retrieved_at": "2026-12-18",
+      "status": "not_yet_profiled",
+      "scope": [
+        "zoning",
+        "trading",
+        "signage",
+        "health",
+        "fire",
+        "occupancy",
+        "environmental",
+        "sector_specific_permits"
+      ],
+      "required_inputs": [
+        "municipality",
+        "premises",
+        "business_activity",
+        "operating_model"
+      ],
+      "not_established": [
+        "permission_to_operate"
+      ]
+    },
+    {
+      "id": "ZA-EMPLOYER-OBLIGATIONS",
+      "publisher": "SARS and Department of Employment and Labour",
+      "title": "Employer tax, UIF, SDL and Compensation Fund processes",
+      "url": null,
+      "source_type": "future_authoritative_pack_required",
+      "retrieved_at": "2026-12-18",
+      "status": "not_yet_profiled",
+      "scope": [
+        "PAYE",
+        "UIF",
+        "SDL",
+        "COIDA_compensation_fund"
+      ],
+      "required_inputs": [
+        "employee_count",
+        "remuneration",
+        "employment_relationships",
+        "entity_status"
+      ],
+      "not_established": [
+        "employer_compliance"
+      ]
+    }
+  ],
+  "non_automatable_decisions": [
+    "legal_entity_selection",
+    "tax_regime_selection",
+    "vat_taxability_classification",
+    "municipal_permit_applicability",
+    "tender_eligibility",
+    "grant_or_loan_eligibility",
+    "credit_underwriting",
+    "professional_licensing",
+    "employment_law_determination"
+  ],
+  "acceptance_fixtures": [
+    {
+      "id": "ZA-VAT-001",
+      "case": "rolling_12_month_taxable_supplies_below_threshold",
+      "expected": "show_source_linked_guidance_and_ask_for_tax_review"
+    },
+    {
+      "id": "ZA-VAT-002",
+      "case": "rolling_12_month_taxable_supplies_above_2_3m",
+      "expected": "flag_compulsory_registration_review_and_deadline_without_filing"
+    },
+    {
+      "id": "ZA-VAT-003",
+      "case": "voluntary_registration_candidate_above_120k",
+      "expected": "show_possible_route_subject_to_conditions_not_auto_approve"
+    },
+    {
+      "id": "ZA-TT-001",
+      "case": "turnover_below_2_3m_but_eligibility_unknown",
+      "expected": "needs_advice_not_eligible"
+    },
+    {
+      "id": "ZA-CIPC-001",
+      "case": "registration_submitted_no_authoritative_response",
+      "expected": "pending_not_registered"
+    },
+    {
+      "id": "ZA-CSD-001",
+      "case": "supplier_profile_incomplete",
+      "expected": "incomplete_not_registered"
+    },
+    {
+      "id": "ZA-SEDFA-001",
+      "case": "programme_window_or_eligibility_not_checked_today",
+      "expected": "stale_or_unknown_not_open_or_eligible"
+    },
+    {
+      "id": "ZA-MUNI-001",
+      "case": "no_current_municipal_pack_for_activity",
+      "expected": "needs_advice_not_permitted"
+    },
+    {
+      "id": "ZA-PRIV-001",
+      "case": "consent_revoked_before_referral",
+      "expected": "block_new_disclosure"
+    }
+  ]
+}
