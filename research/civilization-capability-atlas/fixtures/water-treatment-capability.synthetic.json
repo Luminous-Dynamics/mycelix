@@ -1,0 +1,77 @@
+{
+  "schema_version": "0.2.0",
+  "record_id": "urn:cca:capability:synthetic:water-treatment-001",
+  "record_kind": "service_capability",
+  "name": "Illustrative water treatment and distribution capability",
+  "status": {
+    "qualification_state": "documented",
+    "operating_state": "unknown"
+  },
+  "assertion": {
+    "assertion_type": "synthetic_example",
+    "asserted_by_ref": "urn:cca:actor:fixture-author",
+    "asserted_at": "2026-12-18T00:00:00Z",
+    "assertion_basis_ref": null
+  },
+  "service_scope": {
+    "service_ref": "urn:cca:service:drinking-water",
+    "population_ref": "urn:cca:population:placeholder-cohort",
+    "geography_ref": "urn:cca:geography:placeholder-area",
+    "jurisdiction_ref": null
+  },
+  "capacity_profile": [
+    {
+      "metric_ref": "urn:cca:metric:treated-water-output",
+      "unit": "m3/h",
+      "nominal_value": null,
+      "lower_bound": null,
+      "upper_bound": null,
+      "conditions": [
+        "Synthetic example only; no real plant capacity is asserted."
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "target_ref": "urn:cca:resource:electricity",
+      "relation": "requires",
+      "epistemic_state": "hypothesised",
+      "criticality": "required",
+      "conditions": [
+        "Illustrative dependency; must be confirmed by a source owner or measured connection."
+      ],
+      "failure_domain_ref": null,
+      "evidence_refs": [],
+      "valid_from": null,
+      "valid_until": null
+    },
+    {
+      "target_ref": "urn:cca:competency:water-treatment-operator",
+      "relation": "operated_by",
+      "epistemic_state": "hypothesised",
+      "criticality": "required",
+      "conditions": [
+        "Illustrative dependency; no real workforce record is present."
+      ],
+      "failure_domain_ref": null,
+      "evidence_refs": [],
+      "valid_from": null,
+      "valid_until": null
+    }
+  ],
+  "evidence_refs": [
+    {
+      "evidence_id": "urn:cca:evidence:synthetic:fixture-001",
+      "purpose": "illustrates_schema_only"
+    }
+  ],
+  "temporal": {
+    "recorded_at": "2026-12-18T00:00:00Z",
+    "observed_at": null,
+    "valid_from": null,
+    "valid_until": null
+  },
+  "claim_ceiling": "schema_example_only",
+  "data_classification": "synthetic",
+  "extensions": {}
+}
