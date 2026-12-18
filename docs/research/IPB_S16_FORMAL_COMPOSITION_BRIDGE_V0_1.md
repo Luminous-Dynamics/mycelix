@@ -101,6 +101,12 @@ The five Clippy findings from the preceding run were corrected without lint supp
 
 The legacy `EquilibriumFinder`, `IncentiveAnalyzer` and `validate_mechanism` APIs in `game_theory.rs` remain unchanged by #6814. They must not be consumed as proofs or certificates. In particular, legacy missing-profile-to-zero behavior and heuristic mechanism booleans remain outside S16's admissible evidence set.
 
+### 4.2B Exhaustive bounded differential test
+
+The exact-head Rust test suite includes a deterministic exhaustive differential test over **6,561** two-player/two-action normal-form games: all eight payoff entries independently range over `{0,1,2}`, giving `3^8` possible payoff tables. For every table, the test compares the complete pure-equilibrium set from the production solver against a direct matrix-inequality test oracle that does not call the production payoff-lookup or best-response helpers.
+
+This is a strong E0 result for that finite domain and implementation revision. It does not qualify games with more players/actions, mixed/Bayesian/repeated/extensive form, empirical payoff validity, strategic human behavior or mechanism properties. The validator's profile-space cap and typed invalid/incomplete outcomes remain part of the input claim boundary.
+
 ### 4.2A Independent canonical-fixture reference check
 
 On 18 December 2026, the four canonical two-player fixture payoff tables in PR #6814 were independently checked with Nashpy 0.0.43 `support_enumeration`. The four published expected pure-equilibrium sets matched: Prisoner's Dilemma, Matching Pennies (no pure equilibrium), Stag Hunt (two pure equilibria) and asymmetric legal action sets (one pure equilibrium).
