@@ -87,6 +87,7 @@ struct ProcessAttemptEventV1 {
     schema: String,
     node_id: String,
     process_id: u32,
+    capability_id: String,
     operation_id: String,
     fingerprint: String,
     invocation_monotonic_ns: u128,
@@ -629,7 +630,7 @@ fn subprocess_fault_hook() {
                     assert!(matches!(
                         owner.reserve(
                             &capability(
-                                "nonce-shared-race",
+                                "cap-shared-race",
                                 "op-shared-race",
                                 "digest-shared-race",
                             ),
@@ -647,6 +648,7 @@ fn subprocess_fault_hook() {
                         schema: "LISE-PROCESS-ATTEMPT-1".into(),
                         node_id: node_id.clone(),
                         process_id: std::process::id(),
+                        capability_id: "cap-shared-race".into(),
                         operation_id: "op-shared-race".into(),
                         fingerprint: "digest-shared-race".into(),
                         invocation_monotonic_ns,
@@ -669,6 +671,7 @@ fn subprocess_fault_hook() {
                         schema: "LISE-PROCESS-ATTEMPT-1".into(),
                         node_id,
                         process_id: std::process::id(),
+                        capability_id: "cap-shared-race".into(),
                         operation_id: "op-shared-race".into(),
                         fingerprint: "digest-shared-race".into(),
                         invocation_monotonic_ns,
@@ -693,6 +696,7 @@ fn subprocess_fault_hook() {
                         schema: "LISE-PROCESS-ATTEMPT-1".into(),
                         node_id: node_id.clone(),
                         process_id: std::process::id(),
+                        capability_id: "cap-shared-race".into(),
                         operation_id: "op-shared-race".into(),
                         fingerprint: "digest-shared-race".into(),
                         invocation_monotonic_ns,
@@ -707,7 +711,7 @@ fn subprocess_fault_hook() {
                     assert!(matches!(
                         owner.reserve(
                             &capability(
-                                "nonce-shared-race",
+                                "cap-shared-race",
                                 "op-shared-race",
                                 "digest-shared-race",
                             ),
@@ -730,6 +734,7 @@ fn subprocess_fault_hook() {
                         schema: "LISE-PROCESS-ATTEMPT-1".into(),
                         node_id,
                         process_id: std::process::id(),
+                        capability_id: "cap-shared-race".into(),
                         operation_id: "op-shared-race".into(),
                         fingerprint: "digest-shared-race".into(),
                         invocation_monotonic_ns,
@@ -748,7 +753,7 @@ fn subprocess_fault_hook() {
             assert!(matches!(
                 owner.reserve(
                     &capability(
-                        "nonce-shared-race",
+                        "cap-shared-race",
                         "op-shared-race",
                         "digest-shared-race",
                     ),
@@ -771,6 +776,7 @@ fn subprocess_fault_hook() {
                 schema: "LISE-PROCESS-ATTEMPT-1".into(),
                 node_id,
                 process_id: std::process::id(),
+                capability_id: "cap-shared-race".into(),
                 operation_id: "op-shared-race".into(),
                 fingerprint: "digest-shared-race".into(),
                 invocation_monotonic_ns,
