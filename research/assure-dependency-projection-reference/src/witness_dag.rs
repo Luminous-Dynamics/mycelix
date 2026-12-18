@@ -342,7 +342,7 @@ impl WitnessCircuit {
     ///
     /// The caller still supplies canonical SnapshotHeader and RoleBinding
     /// digests. Their authentication is not performed by this adapter.
-    pub fn build_from_projection(
+    pub(crate) fn build_from_projection(
         receipt: &crate::ProjectionReceipt,
         binding_id: &str,
         context: CircuitContext,
