@@ -920,7 +920,45 @@ mod tests {
             blocked_node_ids: Vec::new(),
             blocked_edge_ids: Vec::new(),
             witnesses: Vec::new(),
-            inventories: Vec::new(),
+            inventories: FaultDomainDimension::ALL
+                .into_iter()
+                .map(|dimension| {
+                    let identities = if dimension == FaultDomainDimension::TrustRoot {
+                        vec![
+                            IdentityInventoryEntry {
+                                identity_sha256: "1".repeat(64),
+                                effect_classes: vec![DependencyEffect::ClaimCritical],
+                                source_node_ids: vec!["root".into()],
+                            },
+                            IdentityInventoryEntry {
+                                identity_sha256: "2".repeat(64),
+                                effect_classes: vec![DependencyEffect::ClaimCritical],
+                                source_node_ids: vec!["source-a".into()],
+                            },
+                            IdentityInventoryEntry {
+                                identity_sha256: "3".repeat(64),
+                                effect_classes: vec![DependencyEffect::ClaimCritical],
+                                source_node_ids: vec!["source-b".into()],
+                            },
+                        ]
+                    } else {
+                        Vec::new()
+                    };
+                    RoleDimensionInventory {
+                        binding_id: "binding-1".into(),
+                        role_id: "role-1".into(),
+                        dimension,
+                        identities,
+                        completeness: if dimension == FaultDomainDimension::TrustRoot {
+                            CoverageDisposition::Complete
+                        } else {
+                            CoverageDisposition::NotApplicable {
+                                rationale: "Excluded in canonical-record unit fixture.".into(),
+                            }
+                        },
+                    }
+                })
+                .collect(),
             disposition: ProjectionDisposition::Complete,
         }
     }
