@@ -40,9 +40,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -81,7 +83,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -101,7 +104,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -143,9 +148,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -184,7 +191,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -204,7 +212,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "DENIED",
@@ -247,9 +257,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -288,7 +300,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -308,7 +321,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "INDETERMINATE",
@@ -351,9 +366,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -392,7 +409,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -412,7 +430,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "REJECTED",
@@ -455,9 +475,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -496,7 +518,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -516,7 +539,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "REJECTED",
@@ -559,9 +584,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -600,7 +627,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -620,7 +648,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "REJECTED",
@@ -663,9 +693,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -704,7 +736,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -724,7 +757,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "REJECTED",
@@ -767,9 +802,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -808,7 +845,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -828,7 +866,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "REJECTED",
@@ -871,9 +911,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -912,7 +954,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -932,7 +975,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "REJECTED",
@@ -975,9 +1020,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -1016,7 +1063,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -1036,7 +1084,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "REJECTED",
@@ -1079,9 +1129,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -1120,7 +1172,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -1140,7 +1193,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "REJECTED",
@@ -1183,9 +1238,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": false
+        "terms_current": false,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -1224,7 +1281,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -1244,7 +1302,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "REVIEW_REQUIRED",
@@ -1287,9 +1347,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -1328,7 +1390,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -1348,7 +1411,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "REJECTED",
@@ -1388,9 +1453,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -1429,7 +1496,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -1449,7 +1517,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "REJECTED",
@@ -1492,9 +1562,11 @@
             "BW"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -1533,7 +1605,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -1553,7 +1626,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "REJECTED",
@@ -1596,9 +1671,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -1637,7 +1714,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -1657,7 +1735,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -1700,9 +1780,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -1742,7 +1824,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -1762,7 +1845,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -1805,9 +1890,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -1847,7 +1934,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -1867,7 +1955,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -1910,9 +2000,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -1952,7 +2044,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -1972,7 +2065,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -2015,9 +2110,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -2057,7 +2154,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -2077,7 +2175,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -2120,9 +2220,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -2162,7 +2264,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -2182,7 +2285,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -2225,9 +2330,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -2266,7 +2373,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -2286,7 +2394,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -2329,9 +2439,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -2371,7 +2483,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -2391,7 +2504,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -2434,9 +2549,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -2475,7 +2592,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -2495,7 +2613,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -2538,9 +2658,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -2579,7 +2701,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -2599,7 +2722,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -2642,9 +2767,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -2683,7 +2810,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -2703,7 +2831,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -2746,9 +2876,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -2787,7 +2919,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -2807,7 +2940,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -2850,9 +2985,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -2891,7 +3028,8 @@
         "invented_mapping": true,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -2911,7 +3049,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -2954,9 +3094,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -2995,7 +3137,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": true,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -3015,7 +3158,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -3058,9 +3203,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -3099,7 +3246,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": true,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -3119,7 +3267,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -3162,9 +3312,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -3202,7 +3354,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -3222,7 +3375,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -3265,9 +3420,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -3308,7 +3465,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -3328,7 +3486,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -3371,9 +3531,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -3412,7 +3574,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -3432,7 +3595,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -3475,9 +3640,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -3516,7 +3683,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "SECONDARY",
@@ -3536,7 +3704,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -3579,9 +3749,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -3620,7 +3792,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "UNKNOWN",
@@ -3640,7 +3813,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -3683,9 +3858,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -3724,7 +3901,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -3744,7 +3922,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -3787,9 +3967,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -3828,7 +4010,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -3848,7 +4031,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": true,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -3891,9 +4076,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -3932,7 +4119,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -3952,7 +4140,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -3995,9 +4185,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -4036,7 +4228,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -4056,7 +4249,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -4099,9 +4294,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -4140,7 +4337,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -4160,7 +4358,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -4203,9 +4403,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -4244,7 +4446,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -4264,7 +4467,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -4307,9 +4512,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -4348,7 +4555,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -4368,7 +4576,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -4411,9 +4621,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -4452,7 +4664,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -4472,7 +4685,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -4515,9 +4730,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -4556,7 +4773,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -4576,7 +4794,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "APPLIES",
         "claimed_in_force": false,
-        "claimed_matter_applies": true
+        "claimed_matter_applies": true,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -4619,9 +4839,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -4660,7 +4882,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -4680,7 +4903,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -4723,9 +4948,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -4764,7 +4991,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -4784,7 +5012,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -4827,9 +5057,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -4868,7 +5100,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -4888,7 +5121,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -4931,9 +5166,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -4972,7 +5209,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "UNKNOWN",
@@ -4992,7 +5230,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": true,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -5035,9 +5275,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -5076,7 +5318,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -5096,7 +5339,9 @@
         "territorial_extension_recorded": true,
         "matter_applicability": "NOT_ASSESSED",
         "claimed_in_force": false,
-        "claimed_matter_applies": false
+        "claimed_matter_applies": false,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
@@ -5139,9 +5384,11 @@
             "ZA"
           ],
           "valid_from": "2026-01-01T00:00:00Z",
-          "valid_until": "2027-01-01T00:00:00Z"
+          "valid_until": "2027-01-01T00:00:00Z",
+          "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
         },
-        "terms_current": true
+        "terms_current": true,
+        "content_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "translation": {
         "source_profile": "AKN-3.1",
@@ -5180,7 +5427,8 @@
         "invented_mapping": false,
         "asserted_legal_equivalence": false,
         "asserted_authority_equivalence": false,
-        "mapping_implemented": true
+        "mapping_implemented": true,
+        "target_profile_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5"
       },
       "authority": {
         "source_authority": "OFFICIAL",
@@ -5200,7 +5448,9 @@
         "territorial_extension_recorded": false,
         "matter_applicability": "APPLIES",
         "claimed_in_force": false,
-        "claimed_matter_applies": true
+        "claimed_matter_applies": true,
+        "status_source_sha256": "505b66717c87929da8b3bec9d4dfeaf5000b16212c37424d58636e79848f9aa5",
+        "instrument_sha256": "3d48535e69747f8a95a0abb6c1ccd7e2edf8030e19242f3a45505b66717c8792"
       },
       "expected": {
         "permission": "PERMITTED_FOR_DECLARED_OPERATION",
