@@ -95,6 +95,23 @@
       "consumed_artifact": "Independent evaluator identity + sealed challenge custody",
       "required_state": "OWNER_NATIVE_EVALUATOR_REFERENCE",
       "current_state": "SPECIFICATION_OWNER"
+    },
+    {
+      "id": "watersearch_derived_status_history",
+      "owner": "mycelix#6270 (composes #6110/#6111/#6112)",
+      "consumed_artifact": "Release-bound derived supply-status history with original JW source references and explicit missingness/segmentation semantics",
+      "required_state": "BYTE_PINNED_AND_INDEPENDENTLY_REPLAYED",
+      "current_state": "METADATA_ONLY_NOT_BYTE_PINNED",
+      "current_release_observed": "2026-12-17-41991fa1",
+      "reason": "Current release endpoint identifies the release, but direct raw-response byte capture was not completed in this execution; bulk downloads are listed but currently marked Not built here yet. Compilation shares JW-origin source facts and is not independent physical evidence."
+    },
+    {
+      "id": "water_service_m1b_admission",
+      "owner": "mycelix#6143",
+      "consumed_artifact": "Authorized retrospective snapshot + independent outcome baseline + incumbent workflow comparator + sealed evaluation",
+      "required_state": "OWNER_PERMISSION_AND_INDEPENDENT_BASELINE",
+      "current_state": "ADMISSION_NOT_ESTABLISHED",
+      "reason": "A public derived supply-status compilation is not a substitute for owner permission, customer/service outcome evidence, independent adjudication or the incumbent configured SCADA/GIS/EAM/APM baseline."
     }
   ],
   "non_promotion_rules": [
