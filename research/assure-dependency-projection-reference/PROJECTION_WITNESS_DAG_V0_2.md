@@ -111,20 +111,27 @@ This is adjacent research, not an attempt to relabel existing work.
 
 | System / result | Relevant capability | What v0.2 should learn or test |
 |---|---|---|
-| ProvSQL | Semiring provenance represented as circuits; SQL query rewriting; alternatives/combinations and richer provenance evaluation | Reuse compact circuit thinking, but bind exact graph-edge versions, role roots and temporal snapshot. Keep assurance semantics separate from probability/uncertainty extensions. |
+| ProvSQL (v1.3.0, May 2026) | PostgreSQL provenance circuits with gate UUIDs, semiring/probability/Shapley evaluation, where/aggregate provenance, data-modification tracking and temporal-query functions. v1.3.0 adds lazy input-gate creation and per-database circuit storage. | Do not claim circuits, gate identifiers or temporal provenance as novel. Compare graph-specific exact dependency closure, role/header-scope binding, fail-closed completeness, correlated fault domains and incremental invalidation. Reuse ProvSQL where the problem is relational-query lineage. |
 | SPARQLcirc (2026 preprint) | Content-addressed Boolean provenance circuits with shared subexpressions for SPARQL query answers; exact probability via weighted model counting | Content addressing and subexpression sharing are directly relevant. Our v0.2 uses circuits for exact path provenance, not probabilistic tuple truth. |
-| SPARSECALIB (2026) | Query-oriented, lossless provenance graph storage organized for POI, forward and backward tracing; reports storage and latency gains on five CADETS graphs | Co-design representation with actual audit queries. Its current evaluation is five graphs from one CADETS file family, with explicit static/warm-workload limitations; reproduce on broader data before generalizing its ratios. |
-| ProGQL (2025/2026 publication) | Domain-specific graph search language, incremental search and database-backed retrieval; reports materially lower memory than an in-memory provenance-analysis baseline in cyberattack workloads | Avoid whole-graph materialization for consumers; separate query planning/selected projection from retained full graph. The workload is cyberattack investigation, not preservation assurance. |
+| SPARSECALIB (2026) | Query-oriented, lossless provenance graph storage for POI, forward and backward tracing. Reports average storage reductions of 64.8% vs Dehydrator and 97.2% vs Neo4j, plus 63.3% derived process-parallel construction-makespan reduction vs Dehydrator. | Treat it as a serious compact-storage/query baseline. Its evaluation uses five graphs from one CADETS file family; its ratios are not transferable to other graph distributions or assurance semantics. Our circuit must be compared on identical inputs and queries, with complete source/evidence bytes included in the storage accounting. |
+| ProGQL (2025/2026 preprint/publication) | Domain-specific cyber-investigation graph language, incremental graph search and database-backed retrieval without full in-memory graph materialization. | Incremental graph search is not itself novel. Our test must measure exact invalidation/reuse while preserving bitemporal scope and false-COMPLETE invariants. Its workloads are attack investigation, not preservation assurance. |
 | LEONARD / Dehydrator | Learned/compressed provenance graph storage | Compare compactness and exact reconstruction, but do not adopt a learned resolver for a normative proof path unless every mapping is exactly corrected and verifiable. |
 | Semiring provenance over graph databases | Computes provenance for regular path queries, with algorithmic trade-offs over semiring properties | Use as the closest theoretical baseline for graph-path provenance. Compare algorithms only under matching query, graph and algebra assumptions. |
+
+
+**Measured comparison caveat:** SPARSECALIB's reported storage and construction-makespan ratios are meaningful only for its five CADETS-derived graphs and defined workload. Its paper also reports (for example) 0.09 s for D1 POI filtering at batch size 10,000 and a 0.147 s mean backward-tracing latency at batch size 2,000 across its five graphs; these are specific resident query measurements, not directly comparable with our path expansion or projection construction. The published Dehydrator paper reports an 84.55% storage-space reduction across seven datasets containing more than one billion log entries. Before comparison, normalize the graph, edge semantics, source/evidence payloads, query shapes, cache state, output bytes, hardware and ingestion/training cost. A smaller index that omits source evidence is not a smaller equivalent assurance record.
 
 Sources:
 - ProvSQL overview: https://provsql.org/overview/
 - ProvSQL provenance-circuit documentation: https://provsql.org/docs/user/introduction.html
 - ProvSQL system paper (2025): https://arxiv.org/abs/2504.12058
+- ProvSQL v1.3.0 software release (4 May 2026): https://zenodo.org/records/20025688
+- ProvSQL temporal/provenance functions: https://provsql.org/docs/user/querying.html
+- SPARSECALIB (2026): https://link.springer.com/article/10.1007/s44443-026-01439-2
 - SPARQLcirc (29 October 2026 preprint): https://arxiv.org/abs/2611.00128
 - SPARSECALIB (published 19 November 2026): https://doi.org/10.1007/s44443-026-01439-2
 - ProGQL (2025 preprint): https://arxiv.org/abs/2510.22400
+- Dehydrator (2025 preprint): https://arxiv.org/abs/2501.00446
 - LEONARD / USENIX Security 2023: https://www.usenix.org/conference/usenixsecurity23/presentation/ding-hailun-provenance
 - Semiring Provenance over Graph Databases / TaPP 2018: https://www.usenix.org/conference/tapp2018/presentation/ramusat
 
