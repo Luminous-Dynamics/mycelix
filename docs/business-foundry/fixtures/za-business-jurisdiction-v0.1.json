@@ -195,7 +195,7 @@
       "url": "https://www.sedfa.org.za/trep/",
       "source_type": "official_programme_listing",
       "retrieved_at": "2026-12-18",
-      "status": "source_checked_programme_parameters_must_be_rechecked",
+      "status": "public_terms_snapshot_as_of_2026-12-18_eligibility_and_availability_unverified",
       "scope": [
         "township_and_rural_enterprise_support",
         "blended_finance",
@@ -205,12 +205,60 @@
         "automotive",
         "retail",
         "food",
-        "artisan"
+        "artisan",
+        "digital",
+        "green_economy",
+        "creative",
+        "tourism"
       ],
       "not_established": [
         "application_approval",
         "funding_availability",
-        "business_eligibility"
+        "business_eligibility",
+        "final_facility_amount",
+        "final_interest_rate",
+        "grant_portion",
+        "individual_repayment_terms"
+      ],
+      "facts": [
+        {
+          "name": "maximum_advertised_programme_finance_per_business",
+          "value": 3000000,
+          "currency": "ZAR",
+          "condition": "up_to_subject_to_eligibility_and_approval"
+        },
+        {
+          "name": "fixed_debt_rate_up_to_R1m_percent",
+          "value": 5,
+          "basis": "fixed_annual_rate_as_advertised",
+          "condition": "loan_amount_up_to_1m_ZAR"
+        },
+        {
+          "name": "fixed_debt_rate_above_R1m_to_R3m_percent",
+          "value": 8,
+          "basis": "fixed_annual_rate_as_advertised",
+          "condition": "facility_amount_above_1m_and_up_to_3m_ZAR"
+        },
+        {
+          "name": "maximum_repayment_term_months",
+          "value": 60,
+          "condition": "up_to"
+        },
+        {
+          "name": "maximum_moratorium_months",
+          "value": 6,
+          "condition": "up_to_and_subject_to_cash_flow"
+        },
+        {
+          "name": "blended_loan_share_percent",
+          "value": 60,
+          "condition": "advertised_blended_finance_model"
+        },
+        {
+          "name": "grant_share_percent",
+          "value": 40,
+          "condition": "up_to_and_determined_by_SEDFA_Grant_Scorecard"
+        }
       ]
     },
     {
