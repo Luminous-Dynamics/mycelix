@@ -78,9 +78,11 @@ Need/service floor → owner-native capability and evidence → diagnosis of the
 
 A missing receipt remains Unknown or Blocked. Matching a scope identifier alone is not enough; subject, revisions, functional unit, time, source bytes, consent and rights must also match. Response/arrival, repair completion, observed restoration, water-quality result and official closure remain separate events.
 
-### P2 — connect Johannesburg without inventing data
+### P2 — connect Johannesburg and workforce systems without inventing data
 
-Use existing Johannesburg source-readiness work, Civic Resilience #2006, CRAFT-WATER-RELIABILITY-PILOT #6771 and the SA workforce portfolio. Any utility retrospective study must first pass Mycelix FSRE #6143 admission: willing authority, written permission or verified licence, immutable source snapshots, reconciled denominators, independent outcomes, matched incumbent, temporal holdout, independent evaluator, privacy/retention and operator decision rights. No partnership, data access, municipality adoption, service condition or field outcome is assumed.
+Use existing Johannesburg source-readiness work, Civic Resilience #2006, CRAFT-WATER-RELIABILITY-PILOT #6771 and the existing SA WIL owner chain: Sol-Atlas #1026/#1030/#1032/#1034/#1036 and Mycelix Craft #7032, with Identity organization authority #7042. Interoperate with DHET's “One Learner, One Record”; do not create a competing national learner identity/record. DHET's 14 December 2026 statement reports approximately 29,000 N6/NC(V) Level 4 completers needing workplace placements and plans a national WIL engagement in March 2027. This is a public, minister-reported aggregate and a reason to prepare interoperable capacity evidence—not a verified Luminous placement demand, partner commitment or grant of data access.
+
+Any utility retrospective study must first pass Mycelix FSRE #6143 admission: willing authority, written permission or verified licence, immutable source snapshots, reconciled denominators, independent outcomes, matched incumbent, temporal holdout, independent evaluator, privacy/retention and operator decision rights. No partnership, data access, municipality adoption, service condition or field outcome is assumed.
 
 ### P3 — test incremental value
 
