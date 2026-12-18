@@ -30,7 +30,7 @@ python tools/validate_handoff.py
 python -m unittest discover -s tests -v
 ```
 
-Expected fixture summary: 14 cases; 1 HANDOFF_READY, 4 REVIEW_REQUIRED, 4 INDETERMINATE, 5 REJECTED. All owner receipts and content digests are synthetic placeholders at reserved example.invalid URIs; they are not actual receipts from the referenced Mycelix issues.
+Expected fixture summary: 15 cases; 2 HANDOFF_READY, 5 REVIEW_REQUIRED, 3 INDETERMINATE, 5 REJECTED. All owner receipts and content digests are synthetic placeholders at reserved example.invalid URIs; they are not actual receipts from the referenced Mycelix issues.
 
 ## Key safety boundary
 
