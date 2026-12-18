@@ -222,6 +222,9 @@ Report p50/p90/p95 waiting time from placement-ready to start, queue age/starvat
 
 A successful PDP evaluation is not a durable capability to bypass later revocation, policy change, resource drift or evidence expiry. A successful final-state check is not enough: if the state was reached through an unauthorized path, the run fails. Identity owns authority semantics; each destination remains responsible for enforcement.
 
+**Current reference-core increment (18 December 2026):** Mycelix Identity PR #7045 now carries 30 synthetic authority vectors, including OA-30: an otherwise verified issuer-control proof at epoch 7 is denied against the current organization control snapshot at epoch 8. The Draft 2020-12 schema requires the epoch on both records; the Rust evaluator checks exact equality; the Rust unit test, strict Python validator and independent Python oracle all include the case (30 dispositions plus 12 metamorphic controls). This proves only reference-policy equality on synthetic inputs. It does **not** prove the epoch source is monotonically generated, cryptographically anchored or atomically fenced with the destination mutation. Those remain source-owner and participant-boundary obligations. Parent exact-head workflow was queued at last verification; no pass is claimed.
+
+
 **Minimum adversarial integration corpus:**
 1. Grant is valid at preflight but revoked or suspended before commit.
 2. Membership or signing key is revoked/rotated between preflight and commit.
