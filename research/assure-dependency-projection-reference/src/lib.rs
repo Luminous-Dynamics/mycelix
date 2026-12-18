@@ -1615,6 +1615,9 @@ mod tests {
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
         assert!(receipt.issues.iter().any(|i| i.code == ProjectionIssueCode::EdgeNotCurrent));
+        assert_eq!(receipt.bindings[0].blocked_node_ids, vec!["source"]);
+        assert_eq!(receipt.bindings[0].blocked_edge_ids, vec!["e1"]);
+        assert!(receipt.selected_edges.iter().any(|e| e.edge_id == "e1"));
     }
 
     #[test]
@@ -1679,6 +1682,8 @@ mod tests {
         assert!(receipt.bindings[0].closure_node_ids.contains(&"root".into()));
         assert!(!receipt.bindings[0].closure_node_ids.contains(&"source".into()));
         assert_eq!(receipt.bindings[0].correlation_edge_ids, vec!["e1"]);
+        assert!(receipt.selected_edges.iter().any(|edge| edge.edge_id == "e1"));
+        assert!(receipt.selected_nodes.iter().any(|node| node.node_id == "source"));
     }
 
     #[test]
@@ -1716,6 +1721,9 @@ mod tests {
         g.header.max_witnesses_per_binding = 1;
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::BudgetExceeded);
+        assert_eq!(receipt.bindings[0].closure_node_ids, vec!["root"]);
+        assert_eq!(receipt.bindings[0].witnesses.len(), 1);
+        assert!(receipt.issues.iter().any(|issue| issue.code == ProjectionIssueCode::UnknownDependencyRemainder));
         let inv = receipt.bindings[0].inventories.iter()
             .find(|i| i.dimension == FaultDomainDimension::Runtime).unwrap();
         assert!(matches!(inv.completeness, CoverageDisposition::PartialKnownWithUnknownRemainder { .. }));
@@ -1740,6 +1748,64 @@ mod tests {
         g.coverage.reverse();
         let second = project(&g).unwrap();
         assert_eq!(first, second);
+    }
+
+    #[test]
+    fn bounded_or_unknown_time_cannot_produce_complete_projection() {
+        let mut g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![edge("e1", "root", "source")],
+        );
+        g.header.time_quality = TimeQuality::Bounded;
+        let receipt = project(&g).unwrap();
+        assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
+        assert_eq!(receipt.bindings[0].disposition, ProjectionDisposition::Incomplete);
+        assert!(receipt.issues.iter().any(|issue| issue.code == ProjectionIssueCode::UnknownTimeQuality));
+    }
+
+    #[test]
+    fn unsupported_relation_is_retained_but_never_promoted() {
+        let mut e = edge("e1", "root", "source");
+        e.relation = RelationKind::MirrorOrRepublish;
+        let mut g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![e],
+        );
+        g.relation_policy.rules.iter_mut()
+            .find(|rule| rule.relation == RelationKind::MirrorOrRepublish)
+            .unwrap()
+            .disposition = RelationDisposition::Unsupported;
+        g.header.relation_policy_sha256 = d('6');
+        g.relation_policy.sha256 = d('6');
+        let receipt = project(&g).unwrap();
+        assert_eq!(receipt.disposition, ProjectionDisposition::Unsupported);
+        assert!(receipt.bindings[0].blocked_edge_ids.contains(&"e1".to_owned()));
+        assert!(receipt.selected_edges.iter().any(|edge| edge.edge_id == "e1"));
+    }
+
+    #[test]
+    fn unreferenced_node_fails_when_projection_is_otherwise_complete() {
+        let g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("orphan", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![],
+        );
+        assert_eq!(project(&g), Err(ProjectionError::OrphanNode));
+    }
+
+    #[test]
+    fn input_budget_limits_reject_unbounded_policy_before_walk() {
+        let mut g = graph(vec![node("root", FaultDomainDimension::EvaluatorIdentity, '1')], vec![]);
+        g.header.max_depth = 4_097;
+        assert_eq!(project(&g), Err(ProjectionError::InputGraphTooLarge));
     }
 
     #[test]
