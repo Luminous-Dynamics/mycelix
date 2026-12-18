@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.network/schemas/lise-clock-interval-fixtures-v1.json",
+  "title": "LISE Clock Interval Fixture Corpus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "cases"
+  ],
+  "properties": {
+    "schema": {
+      "const": "LISE-CLOCK-INTERVAL-FIXTURES-1"
+    },
+    "note": {
+      "type": "string"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fixture_id",
+          "intervals",
+          "expected_decision"
+        ],
+        "properties": {
+          "fixture_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "intervals": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 5,
+            "items": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ],
+              "items": false
+            }
+          },
+          "expected_decision": {
+            "enum": [
+              "ROBUST_PASS_WITHIN_CLOCK_INTERVALS",
+              "CLOCK_ORDER_UNCERTAIN",
+              "DEFINITE_NON_LINEARIZABLE"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
