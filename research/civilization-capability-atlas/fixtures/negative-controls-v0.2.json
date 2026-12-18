@@ -1,0 +1,53 @@
+{
+  "benchmark_id": "CCA-CONTRACT-NEGATIVE-CONTROLS-0.2",
+  "status": "public-development-only",
+  "fixture_base": "water-treatment-capability.synthetic.json",
+  "controls": [
+    {
+      "control_id": "available-without-qualified-observation",
+      "path": "status.operating_state",
+      "value": "available",
+      "must_reject": true,
+      "reason": "An available/degraded state requires admissible non-synthetic evidence that specifically supports operating state."
+    },
+    {
+      "control_id": "operationally-qualified-without-independent-reproduction",
+      "path": "status.qualification_state",
+      "value": "operationally_qualified",
+      "must_reject": true,
+      "reason": "Operational qualification requires a separately referenced, independently reproduced qualification item; a synthetic fixture cannot qualify it."
+    },
+    {
+      "control_id": "negative-nominal-capacity",
+      "path": "capacity_profile.0.nominal_value",
+      "value": -1,
+      "must_reject": true,
+      "reason": "Capacity cannot be negative."
+    },
+    {
+      "control_id": "inverted-validity-window",
+      "path": "temporal.valid_from",
+      "value": "2026-12-20T00:00:00Z",
+      "secondary_mutation": {
+        "path": "temporal.valid_until",
+        "value": "2026-12-19T00:00:00Z"
+      },
+      "must_reject": true,
+      "reason": "A non-null validity end must be later than its validity start."
+    },
+    {
+      "control_id": "directly-observed-dependency-without-measurement-evidence",
+      "path": "dependencies.0.epistemic_state",
+      "value": "directly_observed",
+      "must_reject": true,
+      "reason": "A directly observed dependency requires admissible observation/measurement evidence attached to that dependency."
+    },
+    {
+      "control_id": "dangling-evidence-reference",
+      "path": "evidence_refs.0.evidence_id",
+      "value": "urn:cca:evidence:does-not-exist",
+      "must_reject": true,
+      "reason": "Every evidence reference must resolve to an evidence record in the supplied bundle."
+    }
+  ]
+}
