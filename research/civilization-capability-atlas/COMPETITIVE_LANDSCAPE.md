@@ -1,191 +1,87 @@
-# Civilization Capability Atlas — Competitive Landscape v0.1
+# Civilization Capability Atlas — external landscape and interoperability
 
-**Status:** Research comparison; vendor descriptions are based on public documentation  
+**Status:** Research crosswalk; not a claim of superiority  
 **Date:** 2026-12-18  
-**Parent:** [CCA research RFC](./README.md)  
-**Purpose:** Define the real competitive boundary and prevent novelty claims that are already covered by industry systems or standards.
+**Parent:** [CCA research index](./README.md)
 
-## 1. Executive assessment
+## 1. Existing SOTA owners
 
-There is no single product that can fairly be called the state of the art for "rebuilding civilization." The problem spans urban GIS, infrastructure digital twins, asset and product lifecycle management, operational data platforms, knowledge graphs, restoration optimisation, public-service measurement and local economic development.
+There is no single industry product for “rebuilding civilization”. The problem spans urban GIS, BIM, infrastructure twins, operational ontologies, water engineering, scientific modelling, industrial production, institutions and public-service assurance.
 
-The strongest products and standards already solve important subsets. CCA should not attempt to replace them. It should integrate them through open data contracts and test whether the combined workflow produces better evidence and service outcomes.
+Luminous already has dedicated incumbent-comparison programmes:
+- [CityMaker industry crosswalk #600](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/600) owns the AEC design-to-operations comparison.
+- [CityMaker industry/assurance comparison #502](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/502) is a relevant infrastructure/BIM/twin/ontology comparison.
+- [CIVDYN engine comparison #3787](https://github.com/Luminous-Dynamics/symtropy/issues/3787) owns fair agent-based modelling runtime/interoperability comparisons.
+- [CIV-IMPACT #5046](https://github.com/Luminous-Dynamics/mycelix/issues/5046) owns the incremental value of composed decision systems.
+- [LISE Global Water #7017](https://github.com/Luminous-Dynamics/mycelix/issues/7017) owns global water-service assurance crosswalks.
 
-The closest conceptual competitor is not a conventional encyclopedia. It is an operational ontology platform such as Palantir Foundry, combined with specialist infrastructure and GIS tools. This comparison must be taken seriously.
+CCA should index these, not launch parallel vendor comparisons.
 
-## 2. Industry comparison
+## 2. Relevant incumbents
 
-### 2.1 City spatial planning — City of Johannesburg ISDP / SPMS and Esri ArcGIS Urban
+### Spatial and urban planning
+- City of Johannesburg ISDP/SPMS: the City announced its integrated spatial data and planning systems on 29 August 2025. CCA/CityMaker should use permitted spatial references and metadata rather than imply the municipal data landscape is empty.
+- Esri ArcGIS Urban: urban planning, zoning, 3D planning, impact analysis and scenario comparison.
+- OGC CityGML 3.0: semantic 3D city-model exchange; consume spatial references without creating a competing geometry system.
 
-Esri documents ArcGIS Urban as a web-based GIS urban-planning solution for plan creation, impact analysis, visualization of citywide projects, 3D scenario comparison, zoning, metrics and public engagement.
+### Infrastructure and enterprise twins
+- Bentley iTwin: infrastructure engineering, reality and IoT data integration and lifecycle twins.
+- Palantir Foundry Ontology: objects, links, properties, actions/functions, security and operational workflows. This is a serious conceptual competitor. An ontology or graph is not itself a differentiator.
+- IFC and buildingSMART IDS: built-asset semantic and information-requirement interoperability. IDS does not establish physical geometry or engineering correctness.
+- OPC UA: industrial equipment and information-model interoperability.
 
-Johannesburg announced its Integrated Spatial Data Platform (ISDP) and Spatial Plan Management System (SPMS) on 29 August 2025. The City describes the ISDP as consolidating spatial information from City departments and municipal entities into an integrated repository, with spatial analysis and dynamic reporting.
+### Water and public-service assurance
+- EPANET and WNTR: reference hydraulic/network modelling and analysis.
+- REWET and BattLeDIM: specialised restoration and leakage/detection research comparators where the task fits.
+- WHO/UNICEF JMP: household service ladder, accessibility and lived experience.
+- WHO GDWQ: risk management, water safety planning, sampling and surveillance.
+- ISO 24510/24512: water-service user and utility management/assessment guidance; not universal numeric thresholds.
+- IBNET/IWA water balance: operational and utility-level indicators. Network/system metrics must not substitute for household-level availability, quality, sufficiency or accessibility.
 
-**What CCA should do:**
-- Treat the City system as an upstream data and institutional boundary.
-- Use OGC-compatible spatial identifiers and exchange formats.
-- Attach service, evidence and dependency semantics to permitted references.
-- Avoid rebuilding a generic GIS or municipal spatial-plan manager.
+### Civilizational and agent-based modelling
+CIVDYN #3787 already identifies Agents.jl, Mesa, NetLogo and other ABM ecosystems for matched workload tests. CCA should focus on domain-specific scientific adequacy, empirical calibration, outcome distribution and cross-owner integration—not assume a Rust runtime is inherently more correct or faster.
 
-**What to measure:** time to connect a permitted spatial feature to a qualified service capability; correct handling of spatial resolution, stale data and unknown network relationships; and whether a resulting service-gap analysis is more complete than the GIS-only baseline.
+## 3. Competitive differentiation to test
 
-Sources:
-- https://doc.esri.com/en/arcgis-urban/latest/get-started/get-started-what-is-urban.html
-- https://www.esri.com/en-us/arcgis/products/arcgis-urban/overview
-- https://www.joburg.org.za/newsroom/joburg-launches-sas-first-integrated-spatial-data-and-planning-system-2/
+The candidate differentiator is not a larger knowledge graph, new ontology, globe, digital twin, general simulator, or AI that writes plans. Those categories are already served by industry and open systems.
 
-### 2.2 Infrastructure digital twins — Bentley iTwin
+The hypothesis worth testing is an evidence-preserving, federated design-to-service-to-outcome loop across independent source owners:
 
-Bentley describes iTwin as an open, scalable platform with APIs and services for infrastructure digital-twin applications. It integrates engineering data from diverse tools with reality data and operational sources such as IoT sensors and drones, across infrastructure asset lifecycles.
+Need/service floor → owner-native evidence → model/design → feasible plan → legitimate human authorization → accepted work → measured service → correction and learning.
 
-**What CCA should do:**
-- Reuse engineering and asset models rather than create another 3D geometry system.
-- Link asset identities to service populations, operational constraints, evidence, maintenance capability and recovery portfolios.
-- Preserve model/source version and validity; distinguish modelled state from observed state.
+The platform must preserve each owner's semantics, scope, data rights, time, units, uncertainty, authority and claim ceiling. If it merely moves data or increases dashboards, it has not created meaningful superiority.
 
-**What to measure:** completeness and correctness of service dependencies that cross the asset-model boundary; time to reconcile asset, observation and maintenance records; and recovery-plan quality under owner-qualified constraints.
+A fair comparison requires the strongest specialist tools, human workflows, siloed-but-competent integration, partial-stack and leave-one-component-out baselines, and the full composition—under identical source data, rights, staffing, compute, budget, horizon and safety constraints. Include integration, training, review and recovery costs. Preserve failed, unknown, invalid and abstained runs.
 
-Source: https://developer.bentley.com/itwinplatform/
+## 4. Standards currency and interoperability
 
-### 2.3 Operational ontology and action layer — Palantir Foundry
+Use exact published editions and distinguish approved standards from drafts.
 
-Palantir describes Foundry's Ontology as an operational layer connecting datasets and models to real-world entities, with object types, properties, links, actions, functions and dynamic security. Its data integration documentation also describes lineage, versioning and granular security.
+- W3C [PROV-O](https://www.w3.org/TR/prov-o/) for provenance relations.
+- W3C [DCAT 3](https://www.w3.org/TR/vocab-dcat/) for dataset catalogues and distributions.
+- OGC [CityGML 3.0](https://www.ogc.org/standards/citygml/) for semantic city models.
+- OGC [SensorThings API 2.0](https://www.ogc.org/standards/sensorthings/) for sensor observations and Things; version 2.0 was published in November 2026. Check actual implementation support and conformance before assuming interoperability.
+- buildingSMART [IFC](https://www.buildingsmart.org/standards/bsi-standards/industry-foundation-classes/) and [IDS](https://www.buildingsmart.org/standards/bsi-standards/information-delivery-specification-ids/).
+- [OPC UA](https://reference.opcfoundation.org/specs/OPC-10000-1/4) for industrial interoperability.
+- ISO 24510:2024 and ISO 24512:2024 for water-service frameworks.
+- ISO 37120:2018 remains the published edition in this research snapshot; ISO/DIS 37120 Edition 3 remains draft/enquiry-stage and must not be represented as a published replacement.
+- ISO 37123:2019 and ISO 37124:2024 for resilience/smart-city guidance.
 
-This is the closest analogy to the broad "civilization capability operating system" framing. CCA must assume that a capable commercial platform can already integrate organizational data, represent real-world objects and relationships, and support governed workflows.
+## 5. Comparison policy
 
-**What CCA should do differently:**
-- Make the public-service obligation and cohort denominator first-class domain objects, not just business KPIs.
-- Keep capability relationships separate from evidence that qualifies each relationship.
-- Preserve source-owner authority and uncertainty as machine-checkable data.
-- Use interoperable standards and portable evidence packages, not a proprietary ontology as the only source of truth.
-- Support federated participation among independent municipalities, operators, businesses, laboratories and community organizations.
-- Make local productive capability and repair/recovery pathways part of the same traceable workflow.
+For any “Luminous beats SOTA” claim, publish the named task/scope, incumbent product/version, tested features, identical input/data rights/budget/operator skill/horizon, ground-truth and evaluator custody, raw results, uncertainty, failures, full operating cost and independent adjudication.
 
-**What to measure:** whether CCA reduces unsupported claims, false "available" states, denominator errors, invalid action proposals and end-to-end service restoration cost/time compared with an equivalent Foundry-style workflow or a human-led baseline. The comparison must use identical source data, permissions, tasks, hardware and review time.
+A competitor feature that was not tested or documented is Unknown, not absent. A standard is not conformance. A synthetic oracle is not a field benchmark.
 
-Sources:
-- https://www.palantir.com/docs/foundry/ontology
-- https://www.palantir.com/docs/foundry/data-integration
-- https://www.palantir.com/platforms/foundry/digital-twin
+## 6. Source register
 
-### 2.4 Engineering and manufacturing digital thread
-
-The standards landscape is substantial:
-- IFC 4.3 is an open, machine-interpretable description of built assets.
-- SysML v2 and KerML provide a systems-modelling foundation and API.
-- OPC UA supplies information, communication, transport, security and conformance models for industrial data exchange.
-- CityGML 3.0 provides an interoperable conceptual model for 3D urban objects.
-- SensorThings provides geospatial sensor-data interoperability.
-
-**What CCA should do:** map these systems into service capability and evidence records. A qualified manufacturing capability requires more than a product listing: process, machine, materials, skill, capacity, quality method, safety scope, lead time and current availability must be known.
-
-**What to measure:** correct translation of interfaces and units, preservation of source identity and revision, manufacturing feasibility under explicit constraints, and measured quality of an actual produced part.
-
-### 2.5 Knowledge graphs and GraphRAG
-
-Graph retrieval and LLM-assisted knowledge-graph construction are active research areas. GraphRAG-Bench (2025) evaluates multi-hop domain reasoning across graph construction, retrieval and answer generation. LLM-KG-Bench (2026) provides an extensible task framework and reports an evaluation across more than 40 contemporary models and 26 tasks.
-
-These provide useful external reference points, but CCA needs an additional domain-specific evaluation:
-- Does each cited source actually support the claim?
-- Was it valid at the time being asked about?
-- Does the evidence cover the relevant service cohort and geography?
-- Is the answer distinguishing observed, owner-declared, simulated and hypothesised information?
-- Does the system abstain when the expected denominator or evidence is incomplete?
-- Does the recommendation preserve authority and human review?
-
-Sources:
-- https://arxiv.org/abs/2506.02404
-- https://journals.sagepub.com/doi/10.1177/22104968261461351
-
-## 3. What is genuinely differentiating for CCA?
-
-The following is a research hypothesis, not a novelty or performance claim.
-
-| Candidate differentiator | Existing market coverage | CCA hypothesis to test |
-|---|---|---|
-| City spatial information | Strong: municipal GIS, Esri, OGC | Reuse spatial data while adding service and evidence semantics |
-| Infrastructure digital twin | Strong: Bentley, IFC, CityGML, sensor platforms | Connect assets to public service floors and recovery outcomes |
-| Operational ontology | Strong: Palantir and enterprise platforms | Federated, cross-organization and source-owner-controlled capability/evidence model |
-| Knowledge graph retrieval | Strong and rapidly evolving | Evidence-entailment, temporal validity, abstention and claim-ceiling controls for civic/engineering decisions |
-| Restoration optimisation | Established operations research and specialist tools | Couple candidate schedules to owner-qualified evidence, time validity, cohort service floors and local repair capacity |
-| Public-service indicators | Established: ISO 37120/37122/37123 and regulatory metrics | Trace each indicator to its raw denominator, evidence, uncertainty and source owner |
-| Local productive capacity | Fragmented among supplier, procurement, skills and manufacturing systems | Connect a verified service gap to qualified local repair, production, training and procurement options |
-| Community governance | Existing civic platforms and institutional workflows | Separate decision rights and consent from epistemic verification; preserve challenge and correction |
-
-CCA's strongest possible advantage is **the end-to-end traceability of service capability**:
-
-`service floor → denominator → evidence → dependency → recovery option → qualified provider → observed outcome`
-
-Most importantly, this chain should be portable across institutions and should not require a single vendor, AI model or central authority to become the owner of all source data.
-
-## 4. Where not to compete
-
-Do not:
-- build a replacement municipal GIS or 3D city modeller;
-- build a replacement BIM authoring or infrastructure engineering suite;
-- replace industrial control protocols or operational historians;
-- claim a novel universal ontology;
-- write a new general-purpose optimiser before benchmarking specialist solvers;
-- build a new graph-retrieval system without testing against current GraphRAG/KG baselines;
-- treat Holochain consensus, token reputation or model confidence as physical evidence;
-- infer local supplier capability from a directory listing alone.
-
-Integrate first. Replace a specialist subsystem only when a reproducible benchmark demonstrates a measurable advantage and migration costs are justified.
-
-## 5. How to prove that CCA does better
-
-The first head-to-head programme should use three bounded demonstrations.
-
-### A. Evidence-grounded service assessment
-
-Input: a frozen set of water-service obligations, expected household/sample/incident rosters and measurement records.
-
-Compare: existing source reports, LISE evaluator, a human analyst and CCA.
-
-Measure: denominator correctness, missingness treatment, sample/measurement provenance, unsupported assertions, time to complete an audit-ready report and independent reviewer agreement.
-
-### B. Multi-period restoration
-
-Input: an identical water-service scenario with power, chemical, pump, staffing, stock, delivery, laboratory and access constraints.
-
-Compare: an exact oracle on small instances, transparent heuristic, specialist restoration solver, FSRE baseline and CCA workflow.
-
-Measure: feasibility, optimality gap, resource conservation, service-floor exposure by cohort, stable recovery time, cost and sensitivity to unknown evidence.
-
-### C. Local productive-capability matching
-
-Input: a verified infrastructure need and an owner-validated roster of workshops, laboratories, suppliers and qualified workers.
-
-Compare: ordinary category search, human-curated procurement list and CCA.
-
-Measure: false supplier claims, top-k precision/recall, quote accuracy, lead time, qualification fit, actual procurement success and verified local participation.
-
-All three need sealed holdout cases, pre-registered measures and independent adjudication.
-
-## 6. Strategic position
-
-CCA should be positioned as an **open service-capability and evidence interoperability layer**, not a universal replacement for existing software.
-
-A realistic competitive strategy is:
-
-1. Integrate with municipal spatial data and published service indicators.
-2. Connect asset/engineering models and observations through open standards.
-3. Qualify the evidence and denominator behind service claims.
-4. Evaluate interdependent service trajectories and recovery options.
-5. Connect viable gaps to real local suppliers, skills and manufacturing.
-6. Measure whether the workflow improves outcomes.
-
-The Book remains a strong knowledge-preservation and educational product. Esri, Bentley and Palantir are serious specialist/platform competitors. The Atlas will only deserve a claim of being better after it demonstrates an independently measured advantage on an agreed task.
-
-## 7. Source register
-
-- OGC CityGML: https://www.ogc.org/standards/citygml/
-- OGC SensorThings: https://www.ogc.org/standards/sensorthings/
-- W3C DCAT 3: https://www.w3.org/TR/vocab-dcat/
-- W3C PROV-O: https://www.w3.org/TR/prov-o/
-- buildingSMART IFC: https://www.buildingsmart.org/standards/bsi-standards/industry-foundation-classes/
-- OMG SysML v2 final adoption: https://www.omg.org/news/releases/pr2025/07-21-25.htm
-- OPC UA: https://reference.opcfoundation.org/specs/OPC-10000-1/4
-- ISO 37124:2024: https://www.iso.org/standard/80290.html
 - City of Johannesburg ISDP/SPMS announcement (29 August 2025): https://www.joburg.org.za/newsroom/joburg-launches-sas-first-integrated-spatial-data-and-planning-system-2/
-- Johannesburg Opportunity Centres: https://joburg.org.za/joburg-for-business/opportunity-centers/
+- Esri ArcGIS Urban: https://www.esri.com/en-us/arcgis/products/arcgis-urban/overview
+- Bentley iTwin: https://developer.bentley.com/itwinplatform/
+- Palantir Foundry Ontology: https://www.palantir.com/docs/foundry/ontology
+- EPA EPANET: https://www.epa.gov/water-research/epanet
+- BattLeDIM: https://battledim.ucy.ac.cy/
+- WHO/UNICEF JMP: https://washdata.org/
+- WHO GDWQ 2026: https://www.who.int/publications/i/item/9789240121225
+- OGC SensorThings: https://www.ogc.org/standards/sensorthings/
+- ISO: https://www.iso.org/
