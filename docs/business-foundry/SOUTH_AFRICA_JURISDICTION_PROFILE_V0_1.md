@@ -93,11 +93,11 @@ Sources:
 
 On 1 October 2024, sefa, Seda and the Co-operative Banks Development Agency were combined into the Small Enterprise Development and Finance Agency (SEDFA). Its published mandate combines financial and non-financial support for MSMEs and co-operatives.
 
-SEDFA describes non-financial support such as training, coaching, incubation, market access and export readiness, plus supplier development and Empretec. Its Township and Rural Entrepreneurship Programme (TREP) publishes blended finance and business-development support for eligible township/rural enterprises, including automotive, retail, repair, food and artisan sectors. Programme limits, rates, eligibility and funding windows can change; do not cache them as evergreen facts.
+SEDFA describes non-financial support such as training, coaching, incubation, market access and export readiness, plus supplier development and Empretec. Its TREP page currently advertises finance of up to R3 million per business; fixed-rate debt pricing of 5% for loans up to R1 million and 8% for facilities above R1 million up to R3 million; terms up to 60 months; a moratorium of up to 6 months subject to cash flow; and a blended structure of 60% loan with a grant of up to 40% determined by SEDFA's grant scorecard. The page lists township/rural sectors including automotive, retail, food and artisan enterprises and also describes wider access including digital, green-economy, creative and tourism sectors. This is a dated public-programme snapshot, not a funding offer: actual eligibility, programme availability, approved amount, final rate, grant portion and conditions remain SEDFA decisions. Programme limits, rates and windows can change; do not cache them as evergreen facts.
 
 Launchpad behaviour:
 - route by actual business stage and constraint;
-- show current eligibility criteria, source date, required documents, application window and official application link;
+- show current eligibility criteria, source date, required documents, application window, public programme terms and official application link;
 - distinguish referral, application, acknowledgement, decision, approval, contract and disbursement;
 - never promise a grant or loan; do not create a parallel credit decision;
 - obtain consent before sharing data with SEDFA or another provider.
