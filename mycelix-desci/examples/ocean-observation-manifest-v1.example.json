@@ -131,7 +131,7 @@
       "media_type": "application/json",
       "digest": {
         "algorithm": "sha-256",
-        "value": "b689aff9666ff37b2170f8bfb4f1c2f74adabf07749709a8494229a49b1fb281"
+        "value": "9e05ee2574965b9f40506f178a361b8605613d012b72e36c01ba1075a5e68f84"
       }
     },
     "source_record_id": "synthetic-record-001",
