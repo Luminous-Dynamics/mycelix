@@ -24,10 +24,10 @@ The tests check that:
 4. A torn owner WAL tail cannot be interpreted as an empty or valid journal.
 5. A provider idempotency key cannot be reused with a changed operation fingerprint.
 6. Two replicas with separate local journals can both reserve the same nonce. This is a deliberate KNOWN COUNTEREXAMPLE, not a passing distributed-safety result.
-7. Two independently spawned contender processes are released from one start barrier against the same owner WAL. Exactly one acquires the process lock and reaches the fake provider; the other fails closed with OWNER_LOCK_HELD. The test records invocation/response intervals using the host's Linux CLOCK_MONOTONIC clock and requires the two calls to overlap.
-8. The winning process is killed after the fake provider has durably applied the operation but before its caller-visible acknowledgement. A third process reopens the same owner/provider journals: the owner returns AlreadyReserved and the provider returns AlreadyApplied. The final observed reservation and fake-provider effect counts are both one.
+7. Two independently spawned contender processes are released from one start barrier against the same owner WAL. One reserves durably; the other encounters the held writer lock and keeps the same logical request open until the winner dies. The winning reservation response and the losing retry response have overlapping invocation/response intervals recorded with Linux CLOCK_MONOTONIC.
+8. The winner applies exactly one fake-provider effect and is killed before the caller receives the provider acknowledgement. The waiting contender reopens the owner journal, receives AlreadyReserved for the same operation identity, and performs a read-only provider-journal query that confirms the original effect. A third fresh process independently repeats the read-only owner/provider queries. The final observed reservation and fake-provider effect counts are both one; no second provider mutation is sent after UNKNOWN.
 
-The process-race test can emit a machine-readable LISE-PROCESS-RACE-HISTORY-1 JSON artifact when LISE_PROCESS_HISTORY_OUT is set. The CI workflow uploads this artifact for inspection and later conversion into an independently checked concurrent-history corpus.
+The process-race test emits a machine-readable LISE-PROCESS-RACE-HISTORY-1 JSON artifact when LISE_PROCESS_HISTORY_OUT is set. It includes the raw process events plus a native lise-effect-history-v1 history that is run through the exact pinned #6971 independent checker in CI.
 
 ## Semantics and claim ceiling
 
@@ -42,15 +42,19 @@ The harness is compiled only under cfg(test). It is not a production storage ada
 
 ## Multi-process shared-journal race extension
 
-The multi-process test is a deliberately intermediate qualification between the previous single-writer crash test and a true distributed deployment. Two separately spawned Rust test processes race for the same owner journal after a parent-controlled barrier. The journal's process lock prevents both from becoming writers. The winner performs the durable owner reservation and fake-provider apply; it waits for the rejected contender to finish so their observed call intervals overlap. The parent then kills the winner before the acknowledgement boundary and starts a third recovery process.
+The multi-process test is a deliberately intermediate qualification between the previous single-writer crash test and a true distributed deployment. Two separately spawned Rust test processes race for the same owner journal after a parent-controlled barrier. The journal's process lock prevents both from becoming writers. The winner performs the durable owner reservation and fake-provider apply; it waits for the other process to invoke the same logical request and encounter the held lock. The waiting process keeps that request open. The parent then kills the winner before the provider acknowledgement boundary, releases the waiting process to retry the same reservation identity and read-only query the provider journal, and starts a third independent verification process.
 
 Expected evidence:
 
-- one contender response: PROVIDER_APPLIED_BEFORE_ACK;
-- one contender response: OWNER_LOCK_HELD;
-- third-process recovery: RECOVERED_ALREADY_RESERVED_AND_ALREADY_APPLIED;
+- one reservation response: RESERVATION_GRANTED;
+- one initial lock-wait event: OWNER_LOCK_WAITING_FOR_RETRY (not treated as a completed API response);
+- one provider event: PROVIDER_APPLIED_BEFORE_ACK;
+- waiting contender response after recovery: RESERVATION_EXISTING_AND_PROVIDER_RECONCILED_APPLIED;
+- third-process read-only verification: RECOVERED_ALREADY_RESERVED_AND_PROVIDER_RECONCILED_APPLIED;
 - one durable owner reservation and one fake-provider effect;
 - no replacement operation ID or new idempotency key after uncertainty.
+
+The waiting contender does not blind-retry the provider mutation. It reopens the owner journal to confirm the same reservation and calls the fake provider's new read-only `query_once` method, which reads the original provider idempotency record without appending or changing provider state. The third process also uses only read-only queries.
 
 The test embeds an exact `lise-effect-history-v1` checker input in the emitted `LISE-PROCESS-RACE-HISTORY-1` artifact. The GitHub workflow fetches the #6971 checker source from immutable commit `4b5709a132043461df0ab6f1fa150b0411e59cff`, verifies SHA-256 `1587ba5aad55ffaaa684547ad7b62b8445ad39fee26edda0a1627a5b6a10f86b`, and executes `check_history` on the captured concurrent reservation and effect history. The helper also checks that the two invocation/response intervals overlap and that exactly one call is `granted` while the exact retry is `existing`.
 
