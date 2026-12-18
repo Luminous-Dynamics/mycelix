@@ -223,7 +223,7 @@ The owner receipt adapter is an integration boundary after project(), not a repl
 
 research/verify_assure_witness_dag_reference.py is an independent standard-library oracle comparing a compact Root/Extend/Choice model to explicit DFS across 10,000 deterministic irregular DAGs. A local model check passed **55,009 terminal comparisons**, covering **38,950 explicit paths**, with maximum 15 paths for one terminal. It also checked input-edge-order invariance on all 10,000 cases. This checks the algorithm model, not Rust execution.
 
-The Rust suite contains a matching authored 10,000-DAG differential test. It has **not been executed** in this authoring runtime. The exact-hosted workflow remains the qualification gate.
+The Rust suite contains a matching authored 10,000-DAG differential test. It also contains a 10,000-case owner-projection mutation test cycling through 32 fail-closed mutations: stale/revoked/superseded/unknown nodes and edges, bounded/unknown time, expired intervals, unknown/unsupported/correlation-only relations, partial/unknown coverage, missing evidence, invalid budgets, cycles, dangling edges, revoked/expired bindings, duplicate roots and owner-policy digest mismatches. Each case must be rejected or remain non-Complete. These Rust tests have **not been executed** in this authoring runtime. The exact-hosted workflow remains the qualification gate.
 
 The 40-layer layered-DAG experiment remains a separate stress shape: 121 vertices, 160 edges, 201 expression nodes, and 2^40 represented routes, with three concrete witnesses expanded on request. These are representation-model counts, not measured Rust performance or an industry benchmark.
 
@@ -236,7 +236,7 @@ research/verify_witness_content_address_reference.py checks fixed Root/Extend/Ch
 - Caller/source authentication, signature verification and trust in the receipt producer are not implemented. Valid-looking digests do not establish source authenticity.
 - The circuit adapter rejects incomplete bindings. It does not compute cut sets, probabilities, independence claims, authorization decisions or recovery evidence.
 
-The current crate contains **59 authored Rust unit tests**: 25 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing and 10 canonical-record tests. Authored tests are not executed.
+The current crate contains **60 authored Rust unit tests**: 26 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing and 10 canonical-record tests. Authored tests are not executed.
 
 ## Evidence ceiling
 
