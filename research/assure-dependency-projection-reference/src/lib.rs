@@ -1308,7 +1308,27 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         .copied()
         .collect();
     if !orphaned.is_empty() {
-        return Err(ProjectionError::OrphanNode);
+        if binding_projections.iter().all(|binding| binding.disposition == ProjectionDisposition::Complete) {
+            return Err(ProjectionError::OrphanNode);
+        }
+        // An incomplete/unsupported/budget-limited binding can leave a
+        // downstream remainder outside the emitted prefix. Preserve that
+        // remainder as an explicit non-PASS issue rather than converting
+        // budget exhaustion into a malformed-input error.
+        for binding in binding_projections.iter_mut().filter(|binding| {
+            binding.disposition != ProjectionDisposition::Complete
+        }) {
+            for node_id in &orphaned {
+                issues.push(ProjectionIssue {
+                    code: ProjectionIssueCode::UnknownDependencyRemainder,
+                    binding_id: binding.binding_id.clone(),
+                    node_id: Some((*node_id).to_owned()),
+                    edge_id: None,
+                    dimension: None,
+                    detail: "Active graph nodes remain outside the emitted closure prefix because this binding is incomplete, unsupported or budget-limited.".into(),
+                });
+            }
+        }
     }
 
     let selected_nodes = selected_node_ids
