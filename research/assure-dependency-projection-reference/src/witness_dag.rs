@@ -122,10 +122,6 @@ impl WitnessCircuit {
         edges: &[InputEdge],
     ) -> Result<Self, CircuitError> {
         if !valid_id(&context.binding_id)
-            || !valid_digest(&context.snapshot_header_sha256)
-            || !valid_digest(&context.role_binding_sha256)
-            || !valid_digest(&context.graph_snapshot_sha256)
-            || !valid_digest(&context.relation_policy_sha256)
             || roots.iter().any(|value| !valid_id(value))
             || topological_nodes.iter().any(|value| !valid_id(value))
             || edges.iter().any(|edge| {
@@ -136,6 +132,13 @@ impl WitnessCircuit {
             })
         {
             return Err(CircuitError::InvalidIdentifier);
+        }
+        if !valid_digest(&context.snapshot_header_sha256)
+            || !valid_digest(&context.role_binding_sha256)
+            || !valid_digest(&context.graph_snapshot_sha256)
+            || !valid_digest(&context.relation_policy_sha256)
+        {
+            return Err(CircuitError::InvalidContextDigest);
         }
         if topological_nodes.is_empty() {
             return Err(CircuitError::EmptyTopology);
