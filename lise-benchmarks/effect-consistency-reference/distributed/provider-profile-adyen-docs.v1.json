@@ -217,6 +217,56 @@
       "status": "UNKNOWN",
       "mutation_route_inventory": null,
       "direct_route_tested": null
+    },
+    "budget_reservation": {
+      "reservation_atomicity": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "The cited API idempotency page does not define an application-level budget reservation ledger."
+      },
+      "amount_representation": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Currency minor-unit representation must be specified by the selected payment API operation, not inferred from the idempotency page."
+      },
+      "concurrency_scope": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "No shared budget concurrency model is established by the cited page."
+      },
+      "cross_process_sharing": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "No application budget ledger is established by the cited page."
+      },
+      "unknown_outcome_hold": {
+        "status": "DOCUMENTED",
+        "value": "Provider transient-error header and 503/703 behavior are documented; caller-side high-impact hold is a LISE policy",
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "This does not imply a provider-side budget reservation."
+      },
+      "cancellation_or_compensation": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "The cited idempotency page does not establish a general cancellation/compensation contract."
+      }
     }
   },
   "evidence": [
