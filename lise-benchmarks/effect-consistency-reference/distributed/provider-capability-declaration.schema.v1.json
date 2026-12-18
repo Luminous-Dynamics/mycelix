@@ -11,7 +11,6 @@
     "adapter",
     "evaluated_at",
     "capabilities",
-    "budget_reservation",
     "evidence",
     "claim_ceiling"
   ],
@@ -93,7 +92,8 @@
         "fencing",
         "reconciliation",
         "outcome_evidence",
-        "route_coverage"
+        "route_coverage",
+        "budget_reservation"
       ],
       "properties": {
         "idempotency": {
@@ -134,6 +134,38 @@
                 "boolean",
                 "null"
               ]
+            }
+          }
+        },
+        "budget_reservation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reservation_atomicity",
+            "amount_representation",
+            "concurrency_scope",
+            "cross_process_sharing",
+            "unknown_outcome_hold",
+            "cancellation_or_compensation"
+          ],
+          "properties": {
+            "reservation_atomicity": {
+              "$ref": "#/$defs/statusValue"
+            },
+            "amount_representation": {
+              "$ref": "#/$defs/statusValue"
+            },
+            "concurrency_scope": {
+              "$ref": "#/$defs/statusValue"
+            },
+            "cross_process_sharing": {
+              "$ref": "#/$defs/statusValue"
+            },
+            "unknown_outcome_hold": {
+              "$ref": "#/$defs/statusValue"
+            },
+            "cancellation_or_compensation": {
+              "$ref": "#/$defs/statusValue"
             }
           }
         }
@@ -204,38 +236,6 @@
       "type": "array",
       "items": {
         "type": "string"
-      }
-    },
-    "budget_reservation": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "reservation_atomicity",
-        "amount_representation",
-        "concurrency_scope",
-        "cross_process_sharing",
-        "unknown_outcome_hold",
-        "cancellation_or_compensation"
-      ],
-      "properties": {
-        "reservation_atomicity": {
-          "$ref": "#/$defs/statusValue"
-        },
-        "amount_representation": {
-          "$ref": "#/$defs/statusValue"
-        },
-        "concurrency_scope": {
-          "$ref": "#/$defs/statusValue"
-        },
-        "cross_process_sharing": {
-          "$ref": "#/$defs/statusValue"
-        },
-        "unknown_outcome_hold": {
-          "$ref": "#/$defs/statusValue"
-        },
-        "cancellation_or_compensation": {
-          "$ref": "#/$defs/statusValue"
-        }
       }
     }
   },
