@@ -8,15 +8,5 @@
 pub mod independence;
 pub mod dependency_graph;
 
-pub use dependency_graph::{
-    assess_typed_dependencies, ConflictPair, DependencyAttestation, DependencyEdge,
-    DependencyNode, DependencyNodeKind, DependencyRelation, DependencyUncertainty,
-    DependencyValidity, DependencyVerificationStatus, FailureMode,
-    FailureModeCoverage, IndependentSetSearch, OriginDependencyRecord,
-    SharedDependency, TypedDependencyAssessment, TypedDependencyDecision,
-    TypedDependencyError, TypedDependencyGraph, TypedDependencyPolicy,
-};
-pub use independence::{
-    AssertionVerificationStatus, EvidenceAssertionReceipt, EvidenceIndependenceProfile,
-    EvidenceRelation, IndependenceDecision, LineageCoverage, UpperBoundStatus,
-};
+pub use dependency_graph::*;
+pub use independence::*;
