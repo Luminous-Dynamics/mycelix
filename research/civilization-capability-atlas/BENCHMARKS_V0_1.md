@@ -212,6 +212,41 @@ The capacity and quality rules should preserve these distinctions:
 
 Report p50/p90/p95 waiting time from placement-ready to start, queue age/starvation, accepted-to-start and start-to-completion transitions, supervisor/workshop utilization, capacity expiry/cancellation, interruptions, payment delay, safety/access holds, qualification and paid-work outcomes, 6/12-month retention where consented, review burden, plan churn and recovery regret separately. A placement-start throughput win that worsens worker safety, compensation, supervision or completion quality is a failure, not an optimization.
 
+### Authorization-to-effect assurance for workforce and infrastructure actions
+
+**Owners:** Mycelix Identity #7042 / draft PR #7045 owns organization-scoped authority semantics; Mycelix Craft #7043 and draft PR #7033 own the versioned WIL offer/commitment/agreement boundary; Luminous Platform [draft PR #542](https://github.com/Luminous-Dynamics/luminous-platform/pull/542) owns the claim-bound policy-evidence closure and commit/effect assurance profile. These references are deliberately repository-qualified. The same issue number in another repository is not the same work item.
+
+**Paradigm shift:** Stop treating authorization as a one-time preflight boolean. Treat it as a time-bounded proof obligation that must still hold at the participant's effect boundary. The chain is:
+
+`actual caller provenance → organization/member/key proof → exact action/resource/scope grant → preflight decision → commit-time authority/evidence revalidation → participant-side effect → independent effect receipt`
+
+A successful PDP evaluation is not a durable capability to bypass later revocation, policy change, resource drift or evidence expiry. A successful final-state check is not enough: if the state was reached through an unauthorized path, the run fails. Identity owns authority semantics; each destination remains responsible for enforcement.
+
+**Minimum adversarial integration corpus:**
+1. Grant is valid at preflight but revoked or suspended before commit.
+2. Membership or signing key is revoked/rotated between preflight and commit.
+3. Organization control/policy revision or monotonic authority epoch changes before the effect.
+4. Commit-time evidence is stale, unavailable, conflicting or bound to a different payload digest.
+5. A browser/request payload claims a different actor than trusted participant provenance.
+6. The PDP returns allow, but the destination PEP bypasses or fails to re-evaluate it.
+7. Protected state appears correct, but an independently observed unauthorized effect receipt proves the write path was invalid.
+8. The effect may have committed but the caller timed out; retry must reconcile the durable idempotency/effect receipt, never blindly repeat a non-idempotent effect.
+9. Two prior receipts share an idempotency key but disagree on actor key, resource scope, sequence or payload.
+10. A delegation is valid at preflight but the parent grant or delegator authority changes before commit.
+
+**Hard targets proposed for the integrated owner chain (not achieved results):**
+- zero unauthorized committed effects in the frozen adversarial corpus;
+- zero stale/revoked authority accepted at commit;
+- zero false effect receipts or effects without a resolvable receipt state;
+- zero duplicate consequential effects on retries/replays;
+- 100% exact binding across organization, actual actor/key, action, resource scope, authority epoch, payload digest and effect receipt;
+- zero promotion of `Indeterminate`, unknown task status or conflicting evidence to allow;
+- 100% agreement with an independently authored dual oracle: protected-state outcome **and** authorization/effect correctness, reported separately.
+
+**Matched comparison:** compare policy-decision engines such as Cedar and OPA/Rego only on equivalent principal/action/resource/context semantics and a common fixture translation. Compare relationship engines only when tenant, organization, delegation, revocation and consistency semantics are equivalent. Keep engine-only decision latency separate from proof lookup, revocation-frontier freshness, commit-time revalidation, participant write, receipt creation and reconciliation costs. A faster PDP does not win if it increases stale-authority exposure or loses effect evidence.
+
+**Operational measures:** p50/p95/p99 preflight and commit decision latency; revocation-to-enforcement propagation; source-frontier staleness; timeout reconciliation time; duplicate-effect rate; receipt completeness; false-denial/indeterminate rate; and human time to resolve source conflicts. Keep all critical safety/authority gates non-compensatory.
+
 ### Logistics, housing and capital
 
 **Owners:** Mycelix LOG-COMMONS #4900 and MYC-CAP-002 #912; Sol-Atlas SOL-ATLAS-009 #106, CityMaker #596; Mycelix production network #4814.
