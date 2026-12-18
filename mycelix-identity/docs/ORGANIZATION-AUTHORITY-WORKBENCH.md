@@ -39,7 +39,7 @@ The browser is not a PEP and must never be trusted to enforce the decision. PR #
 The design should integrate rather than compete with established authorization interfaces:
 
 - **OpenID AuthZEN Authorization API 1.0** is a final, transport-agnostic interface between a Policy Enforcement Point and a Policy Decision Point. Mycelix should map its organization/actor/action/resource/context tuple to AuthZEN rather than inventing a new remote PDP protocol. Decision context can carry reasons, obligations, step-up authentication and UI hints.
-- **AuthZEN Access Request and Approval Profile (ARAP)** is a Working Group Draft for requestable denials whose prerequisites include approval, consent, attestation, risk assessment or additional justification. This is the natural direction for the reference core's Indeterminate cases: preserve a typed missing-prerequisite state, gather the necessary evidence/approval, then re-evaluate while the PDP remains authoritative.
+- **AuthZEN Access Request and Approval Profile (ARAP)** is a Working Group Draft for requestable denials whose prerequisites include approval, consent, attestation, risk assessment or additional justification. Use ARAP only for explicitly requestable denials where an approval or other defined prerequisite can resolve the denial. The reference core's Indeterminate evidence states remain indeterminate by default: resolve unavailable, stale, unknown or conflicting source evidence, then re-evaluate; do not convert missing evidence into an access request.
 - **Cedar** provides a policy language and schema validation, plus analysis tooling. Its principal/action/resource/context model is a strong comparator for action and scope policy correctness.
 - **OPA/Rego** is a general policy engine with declarative evaluation and its own policy-testing framework. It is a useful adapter and differential-testing comparator.
 - **Zanzibar-style relationship authorization** is a strong reference for large-scale relationship checks and causal ordering of authorization changes. It is not by itself an organization-control proof or legal-entity verification mechanism.
@@ -126,7 +126,7 @@ OA-29 contains two prior receipts with the same idempotency key but different ef
 
 ## Requestable denials versus indeterminate evidence (AuthZEN ARAP)
 
-The OpenID AuthZEN Authorization API 1.0 Final (11 January 2026) defines the PDP/PEP evaluation interface and retains a boolean authorization decision. The AuthZEN Access Request and Approval Profile (ARAP) Draft 1 (27 July 2026) adds a requestable-denial handoff. ARAP is a Working Group Draft, not a final standard.
+The OpenID AuthZEN Authorization API 1.0 Final (11 January 2026) defines the PDP/PEP evaluation interface and retains a boolean authorization decision. The AuthZEN Access Request and Approval Profile (ARAP) Draft 1 (16 December 2026) adds a requestable-denial handoff. ARAP is a Working Group Draft, not a final standard.
 
 The distinction is critical for Mycelix:
 
@@ -175,4 +175,4 @@ Measure time-to-resolution and false-denial separately from decision latency. Ne
 ### Sources
 
 - OpenID Foundation, [Authorization API 1.0 Final](https://openid.net/specs/authorization-api-1_0-final.html), published 11 January 2026.
-- OpenID AuthZEN, [Access Request and Approval Profile — Draft 1](https://openid.github.io/authzen/authzen-access-request-approval-profile-1_0.html), published 27 July 2026.
+- OpenID AuthZEN, [Access Request and Approval Profile — Draft 1](https://openid.github.io/authzen/authzen-access-request-approval-profile-1_0.html), published 16 December 2026.
