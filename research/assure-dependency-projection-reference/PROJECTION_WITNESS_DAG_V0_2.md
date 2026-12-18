@@ -34,9 +34,9 @@ This represents appending one exact graph edge to every path represented by the 
 
 ### Choice
 
-`Choice(sorted_unique_child_expr_ids)`
+`Choice(sorted_unique_child_content_ids)`
 
-This represents alternative derivations of the same terminal node. It is an OR over path families, not an assertion of statistical independence. Children are sorted canonically and identical child IDs are deduplicated.
+This represents alternative derivations of the same terminal node. It is an OR over path families, not an assertion of statistical independence. Children are sorted canonically; duplicate content IDs are rejected rather than silently collapsed.
 
 A concrete route is obtained by choosing one child at each Choice and following its Extend chain to a Root. A route remains an ordered sequence of edge IDs and node IDs; it can be materialized exactly on demand.
 
@@ -71,11 +71,11 @@ The representation MUST keep the root binding in the circuit identity. It must n
 
 The prototype separates two identities that serve different purposes:
 
-- **Structural ContentId:** identifies a Root/Extend/Choice expression independent of the snapshot envelope. It is derived from a domain-separated, versioned canonical encoding. Extend references the parent's ContentId; Choice sorts its child ContentIds before encoding.
+- **Structural ContentId:** identifies a Root/Extend/Choice expression independent of the snapshot envelope. It is derived from a domain-separated, versioned canonical encoding. Extend references the parent's ContentId; Choice sorts its child ContentIds before encoding and rejects duplicate canonical alternatives.
 - **ScopeId:** binds the structural expression set to one role and one exact projection context. Its canonical envelope includes the binding ID, a caller-computed digest of the complete SnapshotHeader, a caller-computed digest of the complete RoleBinding, graph-snapshot and relation-policy digests, valid-time and transaction-time coordinates, and sorted root/structural-ID pairs.
 - **WitnessReference:** the only exportable terminal reference is the pair (ScopeId, ContentId). A ContentId without its ScopeId is not admissible evidence for a role, claim or historical snapshot.
 
-The header digest is expected to cover schema and graph identity/version, source registry/version, claim, profile/version, subject, policy, time quality, closure policy, disclosure mode and resource budgets. The role-binding digest is expected to cover role ID, roots, currentness, valid/recorded intervals and source-evidence references. The current reference validates digest shape and includes both digests; it does not authenticate their source bytes or prove that the caller hashed the complete records.
+The header digest is expected to cover schema and graph identity/version, source registry/version, claim, profile/version, subject, policy, time quality, closure policy, disclosure mode and resource budgets. The role-binding digest is expected to cover role ID, roots, currentness, valid/recorded intervals and source-evidence references. The current reference validates digest shape and includes both digests; it does not authenticate their source bytes or prove that the caller hashed the complete records. A standard-library Python oracle provides fixed Root/Extend/Choice/Scope SHA-256 vectors, verifies the published SHA-256 `abc` vector, and exercises seven independent scope mutations; it is a separate model, not a Rust runtime test.
 
 This split permits exact structural reuse when unchanged paths recur, without replaying a path into a different evidence context. A new snapshot should change ScopeId, while unchanged gate ContentIds can remain stable. Incremental cache lookup, dependency-cone invalidation and local rebuild are future work and require their own differential and adversarial tests.
 
