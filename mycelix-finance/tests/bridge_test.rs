@@ -24,7 +24,7 @@ use std::time::Duration;
 use finance_bridge_integrity::*;
 use finance_wire_types::{
     AssetType as WireAssetType, DepositCollateralInput, GetPaymentHistoryInput,
-    ProcessPaymentInput, RegisterCollateralInput,
+    ProcessPaymentInput, RegisterCollateralInput, VerifyPaymentStatusInput,
 };
 
 mod test_helpers {
@@ -327,6 +327,84 @@ mod cross_happ_payments {
         println!("Test 2.1 PASSED: Cross-hApp payment works");
     }
 
+    /// A failed transfer call is not proof that no debit committed. The stable
+    /// payment marker must remain Indeterminate and the same idempotency key
+    /// must never trigger an automatic second transfer.
+    #[tokio::test(flavor = "multi_thread")]
+    #[ignore]
+    async fn test_ambiguous_transfer_failure_is_indeterminate_and_non_retryable() {
+        let dna_path = std::path::PathBuf::from("../dna/mycelix_finance.dna");
+        let dna = SweetDnaFile::from_bundle(&dna_path)
+            .await
+            .expect("Load DNA");
+        let mut conductor = SweetConductor::from_standard_config().await;
+        let agents = SweetAgents::get(conductor.keystore(), 2).await;
+        let apps = conductor
+            .setup_app_for_agents("mycelix-finance", &agents, &[dna])
+            .await
+            .expect("Failed to install app");
+        let alice_cell = &apps[0].cells()[0];
+        let from_did = format!("did:mycelix:{}", agents[0]);
+        let to_did = format!("did:mycelix:{}", agents[1]);
+
+        // An initialized zero balance makes transfer_sap fail at the debit
+        // boundary. The bridge must still classify the returned call error
+        // conservatively as Indeterminate, not assume no external effect.
+        let _: Record = conductor
+            .call(
+                &alice_cell.zome("payments"),
+                "initialize_sap_balance",
+                from_did.clone(),
+            )
+            .await;
+
+        let input = ProcessPaymentInput {
+            source_happ: "mycelix-property".to_string(),
+            from_did: from_did.clone(),
+            to_did,
+            amount: 100,
+            currency: "SAP".to_string(),
+            reference: "indeterminate:debit-boundary:001".to_string(),
+        };
+        let first: Result<Record, _> = conductor
+            .call_fallible(&alice_cell.zome("finance_bridge"), "process_payment", input.clone())
+            .await;
+        assert!(first.is_err(), "zero-balance transfer should fail");
+
+        let lookup = VerifyPaymentStatusInput {
+            source_happ: input.source_happ.clone(),
+            reference: input.reference.clone(),
+        };
+        let record: Option<Record> = conductor
+            .call(&alice_cell.zome("finance_bridge"), "verify_payment_status", lookup.clone())
+            .await;
+        let record = record.expect("payment marker must remain queryable");
+        let payment: CrossHappPayment = record
+            .entry()
+            .to_app_option()
+            .expect("Deserialize payment")
+            .expect("Payment entry");
+        assert_eq!(payment.status, PaymentStatus::Indeterminate);
+        assert!(payment.completed_at.is_none());
+
+        let retry: Result<Record, _> = conductor
+            .call_fallible(&alice_cell.zome("finance_bridge"), "process_payment", input)
+            .await;
+        assert!(retry.is_err(), "Indeterminate reference must not auto-retry");
+
+        let after_retry: Option<Record> = conductor
+            .call(&alice_cell.zome("finance_bridge"), "verify_payment_status", lookup)
+            .await;
+        let after_retry = after_retry.expect("indeterminate marker must remain queryable");
+        let payment_after_retry: CrossHappPayment = after_retry
+            .entry()
+            .to_app_option()
+            .expect("Deserialize payment")
+            .expect("Payment entry");
+        assert_eq!(payment_after_retry.status, PaymentStatus::Indeterminate);
+        assert!(payment_after_retry.completed_at.is_none());
+    }
+
     /// Test 2.2: Non-SAP currency rejected for cross-hApp payment
     #[tokio::test(flavor = "multi_thread")]
     #[ignore]
@@ -468,6 +546,7 @@ mod unit_tests {
         let statuses = vec![
             PaymentStatus::Pending,
             PaymentStatus::Processing,
+            PaymentStatus::Indeterminate,
             PaymentStatus::Completed,
             PaymentStatus::Failed,
             PaymentStatus::Refunded,
