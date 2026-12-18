@@ -50,5 +50,13 @@ jobs:
         run: python mycelix-identity/scripts/check_org_authority_reference_oracle.py
       - name: Check formatting
         run: cargo fmt --manifest-path mycelix-identity/Cargo.toml --package mycelix-org-authority-core -- --check
+      - name: Diagnose Cargo lockfile drift (temporary, restores tracked lock)
+        run: |
+          cp mycelix-identity/Cargo.lock /tmp/identity-Cargo.lock.original
+          trap 'cp /tmp/identity-Cargo.lock.original mycelix-identity/Cargo.lock' EXIT
+          cargo metadata --manifest-path mycelix-identity/Cargo.toml --format-version 1 >/dev/null
+          echo "=== Cargo lockfile delta requested by current manifests ==="
+          git diff --stat -- mycelix-identity/Cargo.lock
+          git diff --unified=0 -- mycelix-identity/Cargo.lock
       - name: Run frozen authority tests
         run: cargo test --manifest-path mycelix-identity/Cargo.toml --package mycelix-org-authority-core --locked
