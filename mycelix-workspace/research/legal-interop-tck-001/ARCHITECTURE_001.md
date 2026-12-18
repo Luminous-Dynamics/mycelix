@@ -4,7 +4,7 @@
 
 ### A. Permission plane (#5215)
 
-The permission object binds:
+The permission object binds an exact source-content SHA-256 in addition to version and exact terms digest. The transformation input digest must equal the permission-bound content digest; a mapping cannot silently operate on a different source snapshot. The permission object also binds:
 - exact publisher/source/content identity and version;
 - exact terms version and digest;
 - requested operation, purpose, deployment class and territory;
@@ -33,7 +33,7 @@ The TCK prevents:
 
 ### C. Instrument-status plane (#1069)
 
-The status evidence binds:
+The status evidence binds an exact instrument-content digest and status-source digest in addition to the stable instrument identifier. A valid status record must have a coherent verified-at/currentness interval. The status evidence binds:
 - exact instrument identifier and class;
 - authoritative status source and jurisdiction;
 - signature/entry-into-force/enactment/expiry status;
