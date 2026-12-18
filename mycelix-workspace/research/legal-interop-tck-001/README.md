@@ -47,3 +47,5 @@ The strongest positive outputs are:
 - `STATUS_REVIEWED` — the synthetic status receipt is internally consistent and in scope.
 
 None is a legal opinion, licensing opinion, copyright conclusion, treaty applicability decision, legal equivalence statement, compliance certificate or authorization for external action.
+
+See [RECEIPT_GAP_MATRIX_001.md](RECEIPT_GAP_MATRIX_001.md) for the owner-by-owner distinction between v0.1 TCK coverage and the full #5215/#1112/#1069/#6140/#6069/#6219 integration contracts.
