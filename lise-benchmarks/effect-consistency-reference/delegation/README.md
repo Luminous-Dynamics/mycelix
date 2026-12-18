@@ -66,6 +66,14 @@ H79 explores both possible serial admission orders and requires a shared check-a
 
 These are selected conformance tests, not complete WIMSE conformance. Full coverage must include complete token/JCS parsing, all required claims, key rotation, revocation semantics, real DPoP proof verification, actual budget allocation/accounting, and parent-linked signature verification.
 
+## AuthZEN PEP-to-effect boundary panel H93-H101
+
+The AuthZEN profile and synthetic reference are in [AUTHZEN_EFFECT_BOUNDARY_PROFILE_V0_1.md](AUTHZEN_EFFECT_BOUNDARY_PROFILE_V0_1.md), with a read-only evaluator and separate frozen inputs/oracle under `authzen_pep_reference.py` and `fixtures/authzen_*.v1.json`.
+
+The nine cases cover: allow with provider-reported-only outcome; requestable deny remaining deny; mismatched PDP/PEP X-Request-ID; exact operation digest mismatch; authority epoch drift after allow; unsupported mandatory obligation; PDP transport error; provider fence behind the authorized generation; and provider outcome UNKNOWN after dispatch.
+
+This is a benchmark mapping profile over AuthZEN Authorization API 1.0, not a new policy protocol or effect service. It does not implement AuthZEN HTTP, OAuth/mTLS, PDP authentication, cryptographic signatures or real provider calls. The profile deliberately separates fresh AuthZEN evaluation request IDs from the stable Mycelix operation ID used for retry/idempotency.
+
 ## Industry frontier comparison
 
 See [FRONTIER_COMPARISON_V0_2.md](FRONTIER_COMPARISON_V0_2.md) for the 18 December 2026 comparison of Google Cloud Agent Identity, Microsoft Entra Agent ID, AWS AgentCore, OWASP ACS, the current WIMSE draft profiles, AuthorizationBench and ADB. It defines the proposed matched comparison arms, claim ladder and non-compensatory safety metrics. It is a research comparison, not a product ranking or a claim of superiority.
