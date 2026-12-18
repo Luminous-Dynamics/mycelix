@@ -105,7 +105,7 @@ The legacy `EquilibriumFinder`, `IncentiveAnalyzer` and `validate_mechanism` API
 
 On 18 December 2026, the four canonical two-player fixture payoff tables in PR #6814 were independently checked with Nashpy 0.0.43 `support_enumeration`. The four published expected pure-equilibrium sets matched: Prisoner's Dilemma, Matching Pennies (no pure equilibrium), Stag Hunt (two pure equilibria) and asymmetric legal action sets (one pure equilibrium).
 
-The receipt is recorded in PR #6814 at `research/agentic-game-qual-001/comparator-results/nashpy-canonical-fixtures-v0.1.json`. This is an independent reference check of the fixture labels, **not an execution of Mycelix's Rust solver**. Gambit/OpenSpiel comparisons remain NOT_RUN. The exact-source CI failure above still blocks implementation qualification.
+The receipt is recorded in PR #6814 at `research/agentic-game-qual-001/comparator-results/nashpy-canonical-fixtures-v0.1.json`. This is an independent reference check of the fixture labels, **not itself an execution of Mycelix's Rust solver**. The subsequent dedicated exact-source Rust harness passed on commit `5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8` (workflow #50195042254); Gambit/OpenSpiel comparisons remain NOT_RUN.
 
 ### 4.3 Mechanism properties remain independently unqualified
 
@@ -186,14 +186,11 @@ A comparator's result must be MATCH, MISMATCH, UNSUPPORTED or NOT_RUN with exact
 
 ## 9. Promotion gates
 
-S16 may only move a component from `NOT_QUALIFIED` to a stronger evidence state when all required owner-native gates are satisfied and independently verified. For the current finite-game path this means, at minimum:
-- fix source formatting or narrow the exact-source format check without weakening its coverage;
-- run exact-head compile and tests;
-- run strict Clippy;
-- preserve the exact toolchain, dependency lock and receipts;
-- complete the independent Gambit/OpenSpiel comparator where the game form matches;
-- complete independent review;
-- keep legacy heuristic APIs explicitly outside the certificate path until migrated.
+S16 may only move a component from `NOT_QUALIFIED` to a stronger evidence state when all required owner-native gates are satisfied and independently verified. For the current finite-game path:
+- **Completed:** exact production-source format, pinned Rust 1.96.1, isolated locked dependency resolution, 31 exact-source tests and strict Clippy on #6814 head `5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8` (workflow #50195042254).
+- **Still outstanding:** independent Gambit/OpenSpiel comparison where game form matches; independent reviewer approval; full SDK/Holochain workspace integration and migration of legacy consumers.
+- Keep legacy heuristic APIs explicitly outside the certificate path until migrated and qualified.
+- Preserve exact toolchain, source blobs, fixture digest, lock digest and workflow artifact for every subsequent revision.
 
 For BB/IR, require the #6820 owner implementation, complete assumptions, exact independent oracle, positive/negative/boundary/missing-evidence tests and exact-head validation.
 
