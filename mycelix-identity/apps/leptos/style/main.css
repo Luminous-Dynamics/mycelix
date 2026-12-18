@@ -1630,7 +1630,7 @@ body {
 }
 .org-auth-boundary code, .org-auth-facts dd { overflow-wrap: anywhere; }
 .org-auth-metrics {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-md); margin-bottom: var(--space-xl);
 }
 .org-auth-metric, .org-auth-panel, .org-auth-selector-panel, .org-auth-result-panel {
