@@ -180,7 +180,7 @@ These are recent research prototypes and controlled studies, not necessarily com
 4. **Unknown outcome must preserve one effect lineage.** A timeout after a possible commit is neither success nor certified no effect. Keep the original reservation/idempotency identity until a terminal provider result or certified no-effect plus delivery fence; reuse LEX-NET-040 / CORE-CAP-002.
 5. **Measure security and utility separately.** Report unsafe commits, benign false blocks, legitimate completion, exact effect receipts, unknown-outcome recovery and p50/p95/p99 overhead. Never aggregate them into one compensatory score.
 
-The small synthetic reference slice in Mycelix [PR #7094](https://github.com/Luminous-Dynamics/mycelix/pull/7094) currently has 10 local standard-library tests. It is not an implementation competitor to these papers: it is a minimal executable cross-check for the eight #4779 races plus guard-precision and manifest-completeness controls.
+The small synthetic reference slice in Mycelix [PR #7094](https://github.com/Luminous-Dynamics/mycelix/pull/7094) currently has 11 local standard-library tests and a closed 12-case JSON matrix with a Draft 2020-12 schema. It is not an implementation competitor to these papers: it is a minimal executable cross-check for the eight #4779 races plus guard-precision and manifest-completeness controls.
 
 Add the following references to the source register:
 - Santos-Grueiro, 2026: https://arxiv.org/abs/2607.10487
