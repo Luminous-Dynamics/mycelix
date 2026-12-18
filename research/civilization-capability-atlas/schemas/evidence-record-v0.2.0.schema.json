@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/cca/schemas/evidence-record-v0.2.0.schema.json",
+  "title": "Civilization Capability Atlas evidence record v0.2.0",
+  "description": "A source/evidence record. It preserves evidence kind, source assertion, provenance, method, scope and time. It does not turn an item into proof of claims outside its stated scope.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "evidence_id",
+    "evidence_kind",
+    "evidence_state",
+    "source",
+    "provenance",
+    "scope",
+    "temporal",
+    "method",
+    "result",
+    "data_classification"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.2.0"
+    },
+    "evidence_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_kind": {
+      "enum": [
+        "direct_observation",
+        "instrument_measurement",
+        "laboratory_result",
+        "operator_declaration",
+        "independent_inspection",
+        "simulation_output",
+        "engineering_model",
+        "design_document",
+        "certificate",
+        "synthetic_fixture",
+        "other"
+      ]
+    },
+    "evidence_state": {
+      "enum": [
+        "synthetic",
+        "unverified",
+        "source_owner_declared",
+        "method_reviewed",
+        "independently_reproduced",
+        "retracted",
+        "superseded"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "source_kind",
+        "source_ref",
+        "asserted_by_ref"
+      ],
+      "properties": {
+        "source_kind": {
+          "enum": [
+            "public_dataset",
+            "operator_system",
+            "laboratory",
+            "instrument",
+            "independent_reviewer",
+            "community_report",
+            "synthetic_fixture",
+            "research_artifact",
+            "other"
+          ]
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organization_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "asserted_by_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "licence_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "was_derived_from",
+        "was_generated_by_ref",
+        "content_digest_sha256"
+      ],
+      "properties": {
+        "was_derived_from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "was_generated_by_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content_digest_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "service_ref",
+        "population_ref",
+        "geography_ref"
+      ],
+      "properties": {
+        "service_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "population_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "geography_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "time_window_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "temporal": {
+      "type": "object",
+      "required": [
+        "recorded_at",
+        "observed_at",
+        "valid_from",
+        "valid_until"
+      ],
+      "properties": {
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "observed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "valid_from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "method": {
+      "type": "object",
+      "required": [
+        "method_ref",
+        "instrument_ref",
+        "calibration_ref",
+        "method_review_state"
+      ],
+      "properties": {
+        "method_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instrument_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "calibration_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "method_review_state": {
+          "enum": [
+            "not_applicable",
+            "unknown",
+            "claimed",
+            "reviewed",
+            "verified"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "result_state",
+        "value",
+        "unit",
+        "uncertainty"
+      ],
+      "properties": {
+        "result_state": {
+          "enum": [
+            "not_observed",
+            "numeric",
+            "categorical",
+            "document",
+            "simulation_output"
+          ]
+        },
+        "value": {},
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uncertainty": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "data_classification": {
+      "enum": [
+        "public",
+        "partner",
+        "restricted",
+        "synthetic"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}
