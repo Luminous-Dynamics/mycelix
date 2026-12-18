@@ -17,11 +17,11 @@ def d(ch):
 def baseline():
     p = {
         "decision": "ALLOWED", "source_id": "SYNTH-LEGAL-SOURCE-001",
-        "content_version": "v1", "terms_version": "terms-v1", "terms_sha256": d("1"),
+        "content_version": "v1", "content_sha256": d("2"), "terms_version": "terms-v1", "terms_sha256": d("1"),
         "operation": "manual_discovery", "purpose": "legal_research",
         "deployment_class": "research_sandbox", "territory": "ZA",
         "grant": {
-            "source_id": "SYNTH-LEGAL-SOURCE-001", "content_version": "v1",
+            "source_id": "SYNTH-LEGAL-SOURCE-001", "content_version": "v1", "content_sha256": d("2"),
             "terms_version": "terms-v1", "terms_sha256": d("1"),
             "permitted_operations": ["manual_discovery"],
             "permitted_purposes": ["legal_research"],
@@ -33,7 +33,7 @@ def baseline():
     t = {
         "source_profile": "AKN-3.1", "source_version": "3.1", "source_sha256": d("2"),
         "target_profile": "MYC-LEGAL-ENVELOPE", "target_version": "0.1",
-        "mapping_version": "map-v1", "mapping_sha256": d("3"),
+        "mapping_version": "map-v1", "mapping_sha256": d("3"), "target_profile_sha256": d("4"),
         "source_fields": ["provision_ref", "jurisdiction", "effective_time", "exception"],
         "preserved_fields": ["provision_ref", "jurisdiction", "effective_time", "exception"],
         "normalized_fields": [], "narrowed_fields": [], "widened_fields": [],
@@ -46,6 +46,7 @@ def baseline():
     }
     a = {
         "source_authority": "OFFICIAL", "status_source_profile": "SYNTH-OFFICIAL-STATUS",
+        "status_source_sha256": d("5"), "instrument_sha256": d("2"),
         "instrument_id": "SYNTH-INSTRUMENT-001", "status_instrument_id": "SYNTH-INSTRUMENT-001",
         "instrument_class": "DomesticEnactment", "jurisdiction": "ZA", "status_jurisdiction": "ZA",
         "instrument_status": "IN_FORCE", "local_enactment_status": "ENACTED",
@@ -274,6 +275,31 @@ class LegalInteropTCKTests(unittest.TestCase):
         c = baseline(); c["permission"]["decision"] = "UNKNOWN"
         self.assertEqual(classify_case(c)["permission"], "INDETERMINATE")
         self.assertEqual(classify_case(c)["translation"], "REPRESENTATION_ONLY")
+
+
+    def test_content_digest_mismatch_rejected(self):
+        c = baseline(); c["permission"]["content_sha256"] = d("9")
+        self.assertEqual(classify_case(c)["permission"], "REJECTED")
+
+    def test_permission_and_transform_must_reference_same_source_bytes(self):
+        c = baseline(); c["translation"]["source_sha256"] = d("9")
+        self.assertEqual(classify_case(c)["permission"], "PERMITTED_FOR_DECLARED_OPERATION")
+        self.assertEqual(classify_case(c)["translation"], "REJECTED")
+
+    def test_status_source_digest_must_be_present_and_non_placeholder(self):
+        c = baseline(); c["authority"]["status_source_sha256"] = "0" * 64
+        with self.assertRaises(ContractError):
+            validate_manifest(manifest(c))
+
+    def test_reversed_status_currentness_interval_rejected(self):
+        c = baseline(); c["authority"]["verified_at"] = "2026-12-20T00:00:00Z"
+        c["authority"]["currentness_valid_until"] = "2026-12-19T00:00:00Z"
+        self.assertEqual(classify_case(c)["authority"], "REJECTED")
+
+    def test_target_profile_digest_required(self):
+        c = baseline(); c["translation"]["target_profile_sha256"] = "0" * 64
+        with self.assertRaises(ContractError):
+            validate_manifest(manifest(c))
 
     def test_zero_digest_rejected(self):
         c = baseline(); c["translation"]["mapping_sha256"] = "0" * 64
