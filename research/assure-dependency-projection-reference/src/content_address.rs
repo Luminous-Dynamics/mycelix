@@ -375,7 +375,7 @@ mod tests {
                 binding_id: "binding-1".into(),
                 snapshot_header_sha256: snapshot_digest.into(),
                 role_binding_sha256: "d".repeat(64),
-                graph_snapshot_sha256: "a".repeat(64),
+                graph_snapshot_sha256: snapshot_digest.into(),
                 relation_policy_sha256: "b".repeat(64),
                 as_of_valid_time_unix: 100,
                 snapshot_transaction_time_unix: 120,
