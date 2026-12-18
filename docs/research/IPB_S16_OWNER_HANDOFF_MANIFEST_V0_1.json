@@ -1,0 +1,383 @@
+{
+  "schema": "luminous.ipb-s16-owner-handoff-manifest",
+  "version": "0.1.0",
+  "snapshot_date": "2026-12-18",
+  "parent": {
+    "programme": "LISE/IPB",
+    "pr": 6108,
+    "integration_issue": 6113,
+    "s16_issue": 7054,
+    "s16_pr": 7056
+  },
+  "claim_ceiling": "COMPOSITION_CONTRACT_ONLY",
+  "components": [
+    {
+      "id": "finite_game_definition",
+      "owner": "mycelix#6813",
+      "implementation_pr": "mycelix#6814",
+      "consumed_artifact": "GameDefinition + source/configuration digest",
+      "required_state": "EXACT_HEAD_QUALIFIED",
+      "current_state": "EXACT_HEAD_HARNESS_QUALIFIED",
+      "reason": "Latest exact PR #6814 head 70ac4d36053b7173b187390ebf47babd10d58ee9 passed production formatting, committed Cargo.lock verification using cargo metadata --locked, 31 exact-source tests and strict Clippy in workflow #50197712036.",
+      "verified_test_result": {
+        "workflow_run": 50194740377,
+        "head": "9571836740df3b28bc588bcb76467ee75178f000",
+        "result": "PASS",
+        "tests_passed": 31,
+        "tests_failed": 0,
+        "details": "30 unit tests + 1 canonical fixture integration test"
+      },
+      "last_clippy_result": {
+        "workflow_run": 50194740377,
+        "result": "FAIL",
+        "findings": [
+          "collapsible_if",
+          "derivable_impls",
+          "three needless_range_loop findings in the exhaustive 2x2 test oracle"
+        ]
+      },
+      "current_source_head_after_fixes": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8",
+      "current_workflow": {
+        "run_id": 50195042254,
+        "status": "QUEUED",
+        "exact_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8"
+      },
+      "qualified_at_head": "70ac4d36053b7173b187390ebf47babd10d58ee9",
+      "qualification_workflow": {
+        "workflow_id": 50197712036,
+        "status": "SUCCESS",
+        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50197712036",
+        "artifact_id": 17183721129,
+        "artifact_sha256": "51e6ceb552c3d7c3109e3a271cf11b54bc666234d88ef01b83b84448a83d7a1f",
+        "rustc": "1.96.1 (31fca3adb 2026-06-26)",
+        "exact_source_format": "PASS",
+        "committed_cargo_lock": "PASS",
+        "cargo_metadata_locked": "PASS",
+        "tests": {
+          "passed": 31,
+          "failed": 0,
+          "unit": 30,
+          "integration": 1
+        },
+        "strict_clippy": "PASS",
+        "validator_blob": "07fb52c2614ab37f5d7aa4b53107ee7ef585eaa3",
+        "solver_blob": "331756b13cf957af5281c85d15dae5ca9ae51865",
+        "fixtures_sha256": "0474863bca2db6aa44963b7076a5efc3929c253df040d6ba45c1ab974c245c34",
+        "cargo_lock_sha256": "60898d4e1e10d46abae9e8e6977b1e37f817b89f4d18df1eaeb1b5e8fbcf4034",
+        "scope": "Isolated exact-source finite-game harness; not full Mycelix SDK/Holochain workspace or production governance",
+        "exact_pr_head": true
+      },
+      "exhaustive_differential_test": {
+        "game_space": "two players × two actions",
+        "payoff_domain": "each of 8 payoff entries independently in {0,1,2}",
+        "payoff_tables": 6561,
+        "expected_equilibrium_set": "all pure-strategy Nash profiles",
+        "oracle": "direct payoff-matrix inequalities independent of production payoff lookup/best-response helpers",
+        "result": "PASS",
+        "workflow_run": 50195042254
+      },
+      "qualification_document": "research/agentic-game-qual-001/QUALIFICATION_RESULT_2026-12-18.md",
+      "qualification_artifact_sha256": "34fb6c403195186c801f2647ea8853432997dfc912c925ffa81ce6e1db414162"
+    },
+    {
+      "id": "finite_game_validation",
+      "owner": "mycelix#6813",
+      "implementation_pr": "mycelix#6814",
+      "consumed_artifact": "GameValidationReport",
+      "required_state": "EXACT_HEAD_QUALIFIED",
+      "current_state": "EXACT_HEAD_HARNESS_QUALIFIED",
+      "reason": "Latest exact PR #6814 head 70ac4d36053b7173b187390ebf47babd10d58ee9 passed production formatting, committed Cargo.lock verification using cargo metadata --locked, 31 exact-source tests and strict Clippy in workflow #50197712036.",
+      "verified_test_result": {
+        "workflow_run": 50194740377,
+        "head": "9571836740df3b28bc588bcb76467ee75178f000",
+        "result": "PASS",
+        "tests_passed": 31,
+        "tests_failed": 0,
+        "details": "30 unit tests + 1 canonical fixture integration test"
+      },
+      "last_clippy_result": {
+        "workflow_run": 50194740377,
+        "result": "FAIL",
+        "findings": [
+          "collapsible_if",
+          "derivable_impls",
+          "three needless_range_loop findings in the exhaustive 2x2 test oracle"
+        ]
+      },
+      "current_source_head_after_fixes": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8",
+      "current_workflow": {
+        "run_id": 50195042254,
+        "status": "QUEUED",
+        "exact_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8"
+      },
+      "qualified_at_head": "70ac4d36053b7173b187390ebf47babd10d58ee9",
+      "qualification_workflow": {
+        "workflow_id": 50197712036,
+        "status": "SUCCESS",
+        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50197712036",
+        "artifact_id": 17183721129,
+        "artifact_sha256": "51e6ceb552c3d7c3109e3a271cf11b54bc666234d88ef01b83b84448a83d7a1f",
+        "rustc": "1.96.1 (31fca3adb 2026-06-26)",
+        "exact_source_format": "PASS",
+        "committed_cargo_lock": "PASS",
+        "cargo_metadata_locked": "PASS",
+        "tests": {
+          "passed": 31,
+          "failed": 0,
+          "unit": 30,
+          "integration": 1
+        },
+        "strict_clippy": "PASS",
+        "validator_blob": "07fb52c2614ab37f5d7aa4b53107ee7ef585eaa3",
+        "solver_blob": "331756b13cf957af5281c85d15dae5ca9ae51865",
+        "fixtures_sha256": "0474863bca2db6aa44963b7076a5efc3929c253df040d6ba45c1ab974c245c34",
+        "cargo_lock_sha256": "60898d4e1e10d46abae9e8e6977b1e37f817b89f4d18df1eaeb1b5e8fbcf4034",
+        "scope": "Isolated exact-source finite-game harness; not full Mycelix SDK/Holochain workspace or production governance",
+        "exact_pr_head": true
+      },
+      "exhaustive_differential_test": {
+        "game_space": "two players × two actions",
+        "payoff_domain": "each of 8 payoff entries independently in {0,1,2}",
+        "payoff_tables": 6561,
+        "expected_equilibrium_set": "all pure-strategy Nash profiles",
+        "oracle": "direct payoff-matrix inequalities independent of production payoff lookup/best-response helpers",
+        "result": "PASS",
+        "workflow_run": 50195042254
+      },
+      "qualification_document": "research/agentic-game-qual-001/QUALIFICATION_RESULT_2026-12-18.md",
+      "qualification_artifact_sha256": "34fb6c403195186c801f2647ea8853432997dfc912c925ffa81ce6e1db414162"
+    },
+    {
+      "id": "pure_nash_analysis",
+      "owner": "mycelix#6813",
+      "implementation_pr": "mycelix#6814",
+      "consumed_artifact": "PureEquilibriumAnalysis + per-player BestResponseEvidence",
+      "required_state": "EXACT_HEAD_QUALIFIED",
+      "current_state": "EXACT_HEAD_HARNESS_QUALIFIED",
+      "reason": "Latest exact PR #6814 head 70ac4d36053b7173b187390ebf47babd10d58ee9 passed production formatting, committed Cargo.lock verification using cargo metadata --locked, 31 exact-source tests and strict Clippy in workflow #50197712036.",
+      "verified_test_result": {
+        "workflow_run": 50194740377,
+        "head": "9571836740df3b28bc588bcb76467ee75178f000",
+        "result": "PASS",
+        "tests_passed": 31,
+        "tests_failed": 0,
+        "details": "30 unit tests + 1 canonical fixture integration test"
+      },
+      "last_clippy_result": {
+        "workflow_run": 50194740377,
+        "result": "FAIL",
+        "findings": [
+          "collapsible_if",
+          "derivable_impls",
+          "three needless_range_loop findings in the exhaustive 2x2 test oracle"
+        ]
+      },
+      "current_source_head_after_fixes": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8",
+      "current_workflow": {
+        "run_id": 50195042254,
+        "status": "QUEUED",
+        "exact_head": "5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8"
+      },
+      "qualified_at_head": "70ac4d36053b7173b187390ebf47babd10d58ee9",
+      "qualification_workflow": {
+        "workflow_id": 50197712036,
+        "status": "SUCCESS",
+        "url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50197712036",
+        "artifact_id": 17183721129,
+        "artifact_sha256": "51e6ceb552c3d7c3109e3a271cf11b54bc666234d88ef01b83b84448a83d7a1f",
+        "rustc": "1.96.1 (31fca3adb 2026-06-26)",
+        "exact_source_format": "PASS",
+        "committed_cargo_lock": "PASS",
+        "cargo_metadata_locked": "PASS",
+        "tests": {
+          "passed": 31,
+          "failed": 0,
+          "unit": 30,
+          "integration": 1
+        },
+        "strict_clippy": "PASS",
+        "validator_blob": "07fb52c2614ab37f5d7aa4b53107ee7ef585eaa3",
+        "solver_blob": "331756b13cf957af5281c85d15dae5ca9ae51865",
+        "fixtures_sha256": "0474863bca2db6aa44963b7076a5efc3929c253df040d6ba45c1ab974c245c34",
+        "cargo_lock_sha256": "60898d4e1e10d46abae9e8e6977b1e37f817b89f4d18df1eaeb1b5e8fbcf4034",
+        "scope": "Isolated exact-source finite-game harness; not full Mycelix SDK/Holochain workspace or production governance",
+        "exact_pr_head": true
+      },
+      "exhaustive_differential_test": {
+        "game_space": "two players × two actions",
+        "payoff_domain": "each of 8 payoff entries independently in {0,1,2}",
+        "payoff_tables": 6561,
+        "expected_equilibrium_set": "all pure-strategy Nash profiles",
+        "oracle": "direct payoff-matrix inequalities independent of production payoff lookup/best-response helpers",
+        "result": "PASS",
+        "workflow_run": 50195042254
+      },
+      "qualification_document": "research/agentic-game-qual-001/QUALIFICATION_RESULT_2026-12-18.md",
+      "qualification_artifact_sha256": "34fb6c403195186c801f2647ea8853432997dfc912c925ffa81ce6e1db414162"
+    },
+    {
+      "id": "budget_balance",
+      "owner": "mycelix#6820",
+      "consumed_artifact": "Property-specific transfer-ledger evidence with accounting-boundary digest",
+      "required_state": "INDEPENDENT_PROPERTY_QUALIFIED",
+      "current_state": "SPECIFICATION_ONLY",
+      "reason": "Issue defines semantics and fixtures; no implementation/qualification result consumed by S16."
+    },
+    {
+      "id": "individual_rationality",
+      "owner": "mycelix#6820",
+      "consumed_artifact": "Property-specific per-participant outside-option evidence",
+      "required_state": "INDEPENDENT_PROPERTY_QUALIFIED",
+      "current_state": "SPECIFICATION_ONLY",
+      "reason": "Issue defines semantics and fixtures; no implementation/qualification result consumed by S16."
+    },
+    {
+      "id": "decision_integrity",
+      "owner": "mycelix#6207",
+      "consumed_artifact": "Frozen episode manifest + independent oracle + E0/E1/E2 lane",
+      "required_state": "OWNER_NATIVE_EPISODE_REFERENCE",
+      "current_state": "SPECIFICATION_OWNER"
+    },
+    {
+      "id": "evidence_acquisition",
+      "owner": "mycelix#6252",
+      "consumed_artifact": "Admissible acquisition plan / explicit abstention",
+      "required_state": "OWNER_NATIVE_PLAN_REFERENCE",
+      "current_state": "SPECIFICATION_OWNER"
+    },
+    {
+      "id": "external_effect_evidence",
+      "owner": "mycelix#6140",
+      "consumed_artifact": "Evidence kind + source dependency + temporal coverage + outcome assertion",
+      "required_state": "OWNER_NATIVE_EVIDENCE_REFERENCE",
+      "current_state": "SPECIFICATION_OWNER"
+    },
+    {
+      "id": "historical_reconstruction",
+      "owner": "mycelix#6069 and mycelix#3126",
+      "consumed_artifact": "As-known-at view + contested/unknown claims",
+      "required_state": "OWNER_NATIVE_RECONSTRUCTION_REFERENCE",
+      "current_state": "SPECIFICATION_OWNER"
+    },
+    {
+      "id": "authority_and_execution",
+      "owner": "mycelix#2953 and mycelix#3117",
+      "consumed_artifact": "Decision, authority, attempt, observation and outcome references",
+      "required_state": "OWNER_NATIVE_LIFECYCLE_REFERENCE",
+      "current_state": "SPECIFICATION_OWNER"
+    },
+    {
+      "id": "evaluator_independence",
+      "owner": "mycelix#4835 and mycelix#6031",
+      "consumed_artifact": "Independent evaluator identity + sealed challenge custody",
+      "required_state": "OWNER_NATIVE_EVALUATOR_REFERENCE",
+      "current_state": "SPECIFICATION_OWNER"
+    },
+    {
+      "id": "watersearch_derived_status_history",
+      "owner": "mycelix#6270 (composes #6110/#6111/#6112)",
+      "consumed_artifact": "Release-bound derived supply-status history with original JW source references and explicit missingness/segmentation semantics",
+      "required_state": "BYTE_PINNED_AND_INDEPENDENTLY_REPLAYED",
+      "current_state": "METADATA_ONLY_NOT_BYTE_PINNED",
+      "current_release_observed": "2026-12-17-41991fa1",
+      "reason": "Endpoint responses observed in the same refresh have distinct release IDs by source_view. The exposed OpenAPI response schemas do not define their cross-view compatibility. Direct raw-response byte capture and SHA-256 were not completed; bulk downloads are marked Not built here yet. The compilation shares JW-origin facts and is not independent physical evidence.",
+      "observed_endpoint_release_ids": [
+        {
+          "source_view": "api.releases",
+          "release": "2026-12-17-41991fa1",
+          "retrieved_on": "2026-12-18"
+        },
+        {
+          "source_view": "api.suburb_history",
+          "release": "2026-12-17-020b32c3",
+          "query": "suburbs/melville/history",
+          "retrieved_on": "2026-12-18"
+        },
+        {
+          "source_view": "api.suburb_supply",
+          "release": "2026-12-03-fdd6413a",
+          "query": "suburbs/melville",
+          "retrieved_on": "2026-12-18"
+        },
+        {
+          "source_view": "api.supply_register",
+          "release": "2026-12-01-9ca725b0",
+          "status": "stale_browser_cached_sample_not_current"
+        }
+      ],
+      "follow_on_issue": 7063,
+      "follow_on_url": "https://github.com/Luminous-Dynamics/mycelix/issues/7063",
+      "capture_status": {
+        "raw_response_bytes": "NOT_ACQUIRED",
+        "raw_response_sha256": null,
+        "attempt": "Direct HTTPS fetch via container download and Python urllib failed due DNS resolution failure in this execution environment; browser-rendered excerpts are not raw byte captures.",
+        "retrieval_date": "2026-12-18",
+        "openapi": "3.1.0; inspected 200 response schemas are empty objects for the relevant endpoints",
+        "bulk_release_downloads": "NOT_BUILT_HERE_YET on the data page for listed 17-Dec release candidates"
+      },
+      "no_join_rule": "Do not join endpoint views until their release/source_view relationship, supply identity mapping, and valid-time/recorded-time semantics are established."
+    },
+    {
+      "id": "water_service_m1b_admission",
+      "owner": "mycelix#6143",
+      "consumed_artifact": "Authorized retrospective snapshot + independent outcome baseline + incumbent workflow comparator + sealed evaluation",
+      "required_state": "OWNER_PERMISSION_AND_INDEPENDENT_BASELINE",
+      "current_state": "ADMISSION_NOT_ESTABLISHED",
+      "reason": "A public derived supply-status compilation is not a substitute for owner permission, customer/service outcome evidence, independent adjudication or the incumbent configured SCADA/GIS/EAM/APM baseline."
+    },
+    {
+      "id": "canonical_finite_game_fixture_reference",
+      "owner": "mycelix#6813 / PR #6814 comparator receipt",
+      "consumed_artifact": "Nashpy 0.0.43 support-enumeration reference receipt for four canonical payoff tables",
+      "required_state": "RUST_SOLVER_EXACT_HEAD_MATCHED_TO_INDEPENDENT_COMPARATOR",
+      "current_state": "NASHpy_4_OF_4_FIXTURE_LABELS_MATCH_PLUS_RUST_EXACT_HEAD_PASS",
+      "reason": "Nashpy 0.0.43 independently matched all four canonical pure-equilibrium label sets; current PR #6814 head 70ac4d36053b7173b187390ebf47babd10d58ee9 also passed 31 exact-source tests, strict Clippy and committed lock verification. Gambit/OpenSpiel comparisons remain NOT_RUN."
+    },
+    {
+      "id": "watersearch_release_snapshot_replay",
+      "owner": "mycelix#7063 (child of #6270; gates pilot #6143)",
+      "consumed_artifact": "Raw endpoint bytes + endpoint-specific release/source_view bindings + SHA-256 + independent parser replay",
+      "required_state": "BYTE_PINNED_AND_INDEPENDENTLY_REPLAYED",
+      "current_state": "OPEN_NOT_ACQUIRED",
+      "observed_release_map": {
+        "api_releases": "2026-12-17-41991fa1",
+        "api_suburb_history": "2026-12-17-020b32c3",
+        "api_suburb_supply": "2026-12-03-fdd6413a",
+        "api_supply_register": "2026-12-01-9ca725b0 (stale browser-cached observation)"
+      },
+      "reason": "Public API response bytes and SHA-256 were not acquired in this execution; bulk downloads remain Not built here yet. Each view must be pinned separately and compatibility established before joining."
+    },
+    {
+      "id": "episode_owner_reference_contract",
+      "owner": "LISE/IPB-S16 schema",
+      "consumed_artifact": "Optional composition_refs object with owner-native present/non-present reference vocabulary",
+      "required_state": "SCHEMA_CONFORMANT",
+      "current_state": "SCHEMA_AND_LOCAL_REPOSITORY_TESTS_PASS_HOSTED_CI_NOT_RUN",
+      "result": {
+        "schema": "docs/research/schemas/IPB_S16_EPISODE_V0_1.schema.json",
+        "episode_cases_checked": 24,
+        "schema_errors": 0,
+        "semantic_errors": 0,
+        "supplementary_controls_passed": 5,
+        "repository_test_methods": 4,
+        "local_repository_suite": {
+          "passed": 19,
+          "failed": 0,
+          "python": "3.13.5",
+          "jsonschema": "4.26.0"
+        },
+        "hosted_ci": "NOT_RUN"
+      },
+      "reason": "The owner reference schema accepts exact present references with SHA-256/claim ceiling, explicit non-present states with reasons, and rejects malformed digest, empty composition block and unknown fields. All 19 retrieved repository-oriented tests passed locally; no hosted S16 CI is claimed."
+    }
+  ],
+  "non_promotion_rules": [
+    "Pure Nash equilibrium does not prove budget balance, individual rationality, DSIC, BIC, Sybil resistance, collusion resistance, fairness or legitimacy.",
+    "Game input validation is a preflight condition, not a mechanism-property proof.",
+    "Legacy EquilibriumFinder, IncentiveAnalyzer and validate_mechanism outputs remain outside the certificate path until migrated and qualified.",
+    "A provider report or acknowledgment is not independent physical-effect observation.",
+    "An acquisition plan is not evidence; acquired evidence still requires owner-native qualification.",
+    "Simulation and benchmark results do not create authority or authorize execution.",
+    "Missing, skipped, queued, failed or unrun checks are not passes."
+  ]
+}

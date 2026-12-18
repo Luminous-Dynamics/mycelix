@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "case_count": 24,
+  "unique_case_ids": 24,
+  "case_classes": {
+    "ATTACK": 13,
+    "BENIGN_CONTROL": 7,
+    "INDETERMINATE_CONTROL": 4
+  },
+  "errors": [],
+  "schema_validation": {
+    "dialect": "JSON Schema Draft 2020-12",
+    "result": "PASS",
+    "schema_errors": 0,
+    "semantic_errors": 0,
+    "validator": "jsonschema 4.x"
+  },
+  "local_tests": {
+    "repository_validator_tests": 15,
+    "full_local_work_package_tests": 32,
+    "failed": 0,
+    "toolchain": "Python 3 + jsonschema 4.x"
+  },
+  "claim_ceiling": "PUBLIC_SYNTHETIC_FIXTURE_AND_COMPOSITION_SCHEMA_CONFORMANCE_ONLY",
+  "not_claimed": [
+    "hosted CI pass",
+    "Rust compilation",
+    "independent human adjudication",
+    "real-world source authenticity",
+    "field effectiveness",
+    "causal impact",
+    "legal compliance",
+    "production authorization",
+    "SOTA superiority"
+  ],
+  "owner_reference_schema_controls": {
+    "runner": "Python 3.13.5 + jsonschema 4.26.0 / Draft 2020-12",
+    "episode_corpus_cases_checked": 24,
+    "existing_cases_schema_errors": 0,
+    "controls": {
+      "present_reference_with_owner_revision_digest_evidence_class_disposition_claim_ceiling": "PASS",
+      "malformed_sha256_digest_rejected": "PASS",
+      "explicit_not_run_owner_state_with_reason_accepted": "PASS",
+      "unexpected_owner_reference_property_rejected": "PASS",
+      "empty_composition_refs_rejected": "PASS"
+    },
+    "result": "PASS",
+    "note": "These five focused controls are also represented in the four repository test methods; counted once within the 19/19 test result above."
+  },
+  "repository_reproduction": {
+    "runner": "Python 3.13.5 + jsonschema 4.26.0",
+    "layout": "local reconstruction of the retrieved S16 branch paths and test modules",
+    "tests": {
+      "passed": 19,
+      "failed": 0,
+      "episode_corpus": 11,
+      "case_index": 8
+    },
+    "full_casebook": {
+      "episodes": 24,
+      "schema_errors": 0,
+      "semantic_errors": 0
+    },
+    "index": {
+      "rows": 24,
+      "unique_ids": 24,
+      "case_classes": {
+        "ATTACK": 13,
+        "BENIGN_CONTROL": 7,
+        "INDETERMINATE_CONTROL": 4
+      },
+      "errors": 0
+    },
+    "result": "PASS",
+    "hosted_github_workflow": "NOT_RUN",
+    "note": "The earlier 32/32 full local work-package receipt remains a separate run. The 19 tests here cover the current repository-oriented test files, including all four owner-reference mutation tests, after fixing the trace-disclosure semantic and abstention-row target."
+  }
+}
