@@ -5941,6 +5941,455 @@
         "selected_node_ids": [],
         "selected_edge_ids": []
       }
+    },
+    {
+      "case_id": "expired-correlation-target-blocked",
+      "input": {
+        "header": {
+          "schema_id": "mycelix.assure-dependency-projection",
+          "schema_version": "0.1.0",
+          "graph_id": "graph-1",
+          "graph_schema_version": "lexnet-030-v1",
+          "graph_snapshot_id": "snapshot-1",
+          "graph_snapshot_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_registry_id": "lexnet-registry",
+          "source_registry_version": "v1",
+          "claim_id": "claim-1",
+          "profile_id": "profile-1",
+          "profile_version": "1",
+          "profile_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "subject_id": "subject-1",
+          "subject_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "relation_policy_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "snapshot_transaction_time_unix": 100,
+          "as_of_valid_time_unix": 100,
+          "time_quality": "exact",
+          "closure_policy_id": "closure-policy-1",
+          "closure_policy_version": "1",
+          "disclosure_mode": "opaque_commitments",
+          "max_depth": 32,
+          "max_nodes_per_binding": 100,
+          "max_edges_per_binding": 100,
+          "max_witnesses_per_binding": 1000
+        },
+        "relation_policy": {
+          "policy_id": "lexnet-relation-policy-1",
+          "version": "1",
+          "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "rules": [
+            {
+              "relation": "same_artifact",
+              "disposition": "follow_as_dependency"
+            },
+            {
+              "relation": "same_issuer",
+              "disposition": "follow_as_dependency"
+            },
+            {
+              "relation": "same_trust_root",
+              "disposition": "follow_as_dependency"
+            },
+            {
+              "relation": "same_operator",
+              "disposition": "follow_as_dependency"
+            },
+            {
+              "relation": "same_upstream_data",
+              "disposition": "follow_as_dependency"
+            },
+            {
+              "relation": "derived_from",
+              "disposition": "follow_as_dependency"
+            },
+            {
+              "relation": "mirror_or_republish",
+              "disposition": "follow_as_dependency"
+            },
+            {
+              "relation": "potentially_correlated",
+              "disposition": "correlation_only"
+            },
+            {
+              "relation": "dependency_unknown",
+              "disposition": "unknown"
+            },
+            {
+              "relation": "independence_established_for_profile",
+              "disposition": "independence_evidence"
+            },
+            {
+              "relation": "operated_by",
+              "disposition": "follow_as_dependency"
+            },
+            {
+              "relation": "controlled_by",
+              "disposition": "follow_as_dependency"
+            },
+            {
+              "relation": "verified_by",
+              "disposition": "follow_as_dependency"
+            },
+            {
+              "relation": "trusted_by",
+              "disposition": "follow_as_dependency"
+            }
+          ]
+        },
+        "role_bindings": [
+          {
+            "binding_id": "binding-a",
+            "role_id": "verifier-a",
+            "root_node_ids": [
+              "root"
+            ],
+            "currentness": "current",
+            "valid_time": {
+              "from_unix": 0,
+              "until_unix_exclusive": null
+            },
+            "recorded_time": {
+              "from_unix": 0,
+              "until_unix_exclusive": null
+            },
+            "source_evidence": [
+              {
+                "id": "binding-source",
+                "sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+                "registry_id": "lexnet-registry",
+                "registry_version": "v1",
+                "record_version": "1"
+              }
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "node_id": "root",
+            "node_type": "lexnet:evidence-source",
+            "identities": [
+              {
+                "dimension": "evaluator_identity",
+                "identity_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+              }
+            ],
+            "effect": "claim_critical",
+            "currentness": "current",
+            "valid_time": {
+              "from_unix": 0,
+              "until_unix_exclusive": null
+            },
+            "recorded_time": {
+              "from_unix": 0,
+              "until_unix_exclusive": null
+            },
+            "source_evidence": [
+              {
+                "id": "source-root",
+                "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+                "registry_id": "lexnet-registry",
+                "registry_version": "v1",
+                "record_version": "1"
+              }
+            ]
+          },
+          {
+            "node_id": "source",
+            "node_type": "lexnet:evidence-source",
+            "identities": [
+              {
+                "dimension": "trust_root",
+                "identity_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+              }
+            ],
+            "effect": "claim_critical",
+            "currentness": "current",
+            "valid_time": {
+              "from_unix": 0,
+              "until_unix_exclusive": 50
+            },
+            "recorded_time": {
+              "from_unix": 0,
+              "until_unix_exclusive": null
+            },
+            "source_evidence": [
+              {
+                "id": "source-source",
+                "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+                "registry_id": "lexnet-registry",
+                "registry_version": "v1",
+                "record_version": "1"
+              }
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "edge_id": "e1",
+            "edge_version": "1",
+            "dependent_node_id": "root",
+            "dependency_node_id": "source",
+            "relation": "potentially_correlated",
+            "currentness": "current",
+            "valid_time": {
+              "from_unix": 0,
+              "until_unix_exclusive": null
+            },
+            "recorded_time": {
+              "from_unix": 0,
+              "until_unix_exclusive": null
+            },
+            "source_evidence": [
+              {
+                "id": "edge-e1",
+                "sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+                "registry_id": "lexnet-registry",
+                "registry_version": "v1",
+                "record_version": "1"
+              }
+            ]
+          }
+        ],
+        "coverage": [
+          {
+            "binding_id": "binding-a",
+            "dimension": "evaluator_identity",
+            "disposition": {
+              "kind": "complete"
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "evaluator_profile_identity",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "implementation_lineage",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "specification_lineage",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "expected_answer_lineage",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "test_corpus_lineage",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "source_evidence_lineage",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "toolchain_distribution",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "repository_control",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "execution_provider",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "runner_image",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "runtime",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "input_acquisition",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "operator_control",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Excluded by this exact claim profile."
+            }
+          },
+          {
+            "binding_id": "binding-a",
+            "dimension": "trust_root",
+            "disposition": {
+              "kind": "not_applicable",
+              "rationale": "Correlation-only relation is not dependency closure."
+            }
+          }
+        ]
+      },
+      "expected": {
+        "error": null,
+        "disposition": "incomplete",
+        "bindings": [
+          {
+            "binding_id": "binding-a",
+            "disposition": "incomplete",
+            "closure_node_ids": [
+              "root"
+            ],
+            "closure_edge_ids": [],
+            "correlation_edge_ids": [],
+            "independence_evidence_edge_ids": [],
+            "blocked_node_ids": [
+              "source"
+            ],
+            "blocked_edge_ids": [
+              "e1"
+            ],
+            "witnesses": [
+              {
+                "root_node_id": "root",
+                "terminal_node_id": "root",
+                "ordered_node_ids": [
+                  "root"
+                ],
+                "ordered_edge_ids": []
+              }
+            ],
+            "inventories": [
+              {
+                "dimension": "evaluator_identity",
+                "identity_sha256s": [
+                  "1111111111111111111111111111111111111111111111111111111111111111"
+                ],
+                "completeness": "partial_known_with_unknown_remainder"
+              },
+              {
+                "dimension": "evaluator_profile_identity",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "implementation_lineage",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "specification_lineage",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "expected_answer_lineage",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "test_corpus_lineage",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "source_evidence_lineage",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "toolchain_distribution",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "repository_control",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "execution_provider",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "runner_image",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "runtime",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "input_acquisition",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "operator_control",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              },
+              {
+                "dimension": "trust_root",
+                "identity_sha256s": [],
+                "completeness": "unknown"
+              }
+            ]
+          }
+        ],
+        "selected_node_ids": [
+          "root",
+          "source"
+        ],
+        "selected_edge_ids": [
+          "e1"
+        ]
+      }
     }
   ]
 }
