@@ -161,7 +161,6 @@ pub use attack_detection::{
     TrustEventType as AttackEventType,
 };
 pub use calibration_engine::{
-    apply_calibration_to_agent,
     AgentCalibrationProfile,
     CalibratedAgent,
     CalibrationBin,
@@ -178,6 +177,7 @@ pub use calibration_engine::{
     KVectorCalibrationAdjustment,
     TemporalCalibrationCurve,
     TimestampedPrediction,
+    apply_calibration_to_agent,
 };
 pub use cascade_analysis::{
     AgentState,
@@ -204,14 +204,11 @@ pub use cascade_analysis::{
     TrustNetwork,
 };
 pub use coherence_bridge::{
-    check_coherence_for_action, coherence_to_kvector_dimension, measure_coherence,
-    output_to_vector, AgentCoherenceResult, CoherenceCheckResult, CoherenceHistory,
-    CoherenceMeasurementConfig, CoherenceState,
+    AgentCoherenceResult, CoherenceCheckResult, CoherenceHistory, CoherenceMeasurementConfig,
+    CoherenceState, check_coherence_for_action, coherence_to_kvector_dimension, measure_coherence,
+    output_to_vector,
 };
 pub use coherence_integration::{
-    check_coherence_gating,
-    cluster_agents_by_coherence,
-    measure_collective_coherence,
     CoherenceCluster,
     // Clustering
     CoherenceClusterResult,
@@ -226,13 +223,12 @@ pub use coherence_integration::{
     // Emergent behavior detection
     EmergentBehaviorType,
     StakesLevel,
+    check_coherence_gating,
+    cluster_agents_by_coherence,
+    measure_collective_coherence,
 };
-pub use constraints::{enforce_constraints, AgentClass, AgentConstraints};
+pub use constraints::{AgentClass, AgentConstraints, enforce_constraints};
 pub use cross_domain::{
-    analyze_domain_compatibility,
-    compute_domain_trust,
-    translate_path,
-    translate_trust,
     DimensionTranslation,
     // Compatibility analysis
     DomainCompatibility,
@@ -247,9 +243,12 @@ pub use cross_domain::{
     TranslationResult,
     // Domain types
     TrustDomain,
+    analyze_domain_compatibility,
+    compute_domain_trust,
+    translate_path,
+    translate_trust,
 };
 pub use dashboard::{
-    default_layout,
     AlertAction,
     AlertActionType,
     AlertCounts,
@@ -281,6 +280,7 @@ pub use dashboard::{
     WidgetPosition,
     WidgetSize,
     WidgetType,
+    default_layout,
 };
 pub use differential_privacy::{
     BudgetQuery,
@@ -327,9 +327,9 @@ pub use economics::{
     VoteReveal,
 };
 pub use epistemic_classifier::{
-    calculate_epistemic_weight, classify_output, create_classified_output, AgentOutput,
-    AgentOutputBuilder, AgreementScope, ClassificationHints, EpistemicStats, OutputContent,
-    RelevanceDuration,
+    AgentOutput, AgentOutputBuilder, AgreementScope, ClassificationHints, EpistemicStats,
+    OutputContent, RelevanceDuration, calculate_epistemic_weight, classify_output,
+    create_classified_output,
 };
 pub use federation::{
     AttestationEvidence,
@@ -357,14 +357,10 @@ pub use federation::{
     TrustTransfer,
 };
 pub use fl_bridge::{
-    apply_fl_feedback_to_agent, apply_fl_feedback_to_agents, delta_from_gradient_quality,
     FLAgentBridge, FLAgentBridgeConfig, FLAgentUpdateResult, FLRoundAgentImpact,
+    apply_fl_feedback_to_agent, apply_fl_feedback_to_agents, delta_from_gradient_quality,
 };
 pub use game_theory::{
-    // Pre-built games
-    trust_attestation_game,
-    validate_mechanism,
-    voting_game,
     ActionCondition,
     ActionType,
     EquilibriumFinder,
@@ -385,17 +381,24 @@ pub use game_theory::{
     ProfitableDeviation,
     Strategy,
     StrategyAction,
+    // Pre-built games
+    trust_attestation_game,
+    validate_mechanism,
+    voting_game,
 };
 pub use game_theory_validation::{
-    validate_game_definition, GameValidationConfig, GameValidationIssue, GameValidationReport,
+    GameValidationConfig, GameValidationIssue, GameValidationReport, validate_game_definition,
 };
 pub use game_theory_verified::{
-    analyze_pure_nash_equilibria, BestResponseEvidence, PayoffTolerance,
-    PureEquilibriumAnalysis, PureEquilibriumConfig, PureEquilibriumError,
-    PureEquilibriumStatus, PureNashCertificate,
+    BestResponseEvidence, PayoffTolerance, PureEquilibriumAnalysis, PureEquilibriumConfig,
+    PureEquilibriumError, PureEquilibriumStatus, PureNashCertificate, analyze_pure_nash_equilibria,
 };
-pub use kredit::{consume_kredit, KreditAllocation, SponsorCollateral};
+pub use kredit::{KreditAllocation, SponsorCollateral, consume_kredit};
 pub use kvector_bridge::{
+    BehaviorAnalysis,
+    // Epistemic-weighted K-Vector updates
+    EpistemicOutputAnalysis,
+    KVectorBridgeConfig,
     analyze_behavior,
     analyze_outputs,
     calculate_kredit_from_trust,
@@ -405,10 +408,6 @@ pub use kvector_bridge::{
     record_and_maybe_update,
     update_agent_kvector,
     update_agent_kvector_epistemic,
-    BehaviorAnalysis,
-    // Epistemic-weighted K-Vector updates
-    EpistemicOutputAnalysis,
-    KVectorBridgeConfig,
 };
 pub use lifecycle::{create_agent, revoke_agent, suspend_agent};
 pub use metabolism_engine::{
@@ -454,7 +453,6 @@ pub use monitoring::{
     TrustEventType,
 };
 pub use multi_agent::{
-    compute_consensus,
     // Reputation propagation
     AgentInteraction,
     // Trust-weighted consensus
@@ -474,6 +472,7 @@ pub use multi_agent::{
     InteractionType,
     ReputationPropagation,
     TaskContribution,
+    compute_consensus,
 };
 pub use persistence::{
     // Events
@@ -493,11 +492,6 @@ pub use persistence::{
     PersistenceResult,
 };
 pub use phi_consensus::{
-    compute_phi_contributions,
-    compute_phi_weighted_consensus,
-    get_recommendation as get_phi_recommendation,
-    // Helpers
-    should_proceed as phi_should_proceed,
     // Configuration
     PhiConsensusConfig,
     PhiConsensusRecommendation,
@@ -506,6 +500,11 @@ pub use phi_consensus::{
     PhiConsensusStatus,
     // Phi contribution analysis
     PhiContribution,
+    compute_phi_contributions,
+    compute_phi_weighted_consensus,
+    get_recommendation as get_phi_recommendation,
+    // Helpers
+    should_proceed as phi_should_proceed,
 };
 pub use provenance::{
     ChainBuilder,
@@ -600,8 +599,8 @@ pub use trust_portability::{
     VerificationResult as PortabilityVerificationResult,
 };
 pub use uncertainty::{
-    get_recommendations, maybe_escalate, should_proceed, EscalationRequest, MoralActionGuidance,
-    MoralUncertainty, MoralUncertaintyType, UncertainOutput, UncertaintyCalibration,
+    EscalationRequest, MoralActionGuidance, MoralUncertainty, MoralUncertaintyType,
+    UncertainOutput, UncertaintyCalibration, get_recommendations, maybe_escalate, should_proceed,
 };
 pub use verification::{
     Action,
@@ -640,7 +639,6 @@ pub use zk_coordination::{
     ZKCoordinationError,
 };
 pub use zk_trust::{
-    aggregate_proofs,
     AggregateStatement,
     // Aggregation
     AggregatedTrustProof,
@@ -659,11 +657,11 @@ pub use zk_trust::{
     TrustVerifier,
     VerificationError,
     VerificationResult,
+    aggregate_proofs,
 };
 
 #[cfg(feature = "parallel")]
 pub use parallel::{
-    benchmark_simulation,
     // Benchmarking
     BenchmarkResult,
     // Batch operations
@@ -677,6 +675,7 @@ pub use parallel::{
     SimAgent,
     SimAgentBehavior,
     TickAggregators,
+    benchmark_simulation,
 };
 
 pub use integration::{
