@@ -198,6 +198,7 @@ From the repository root, run the following checks:
 - cargo test --locked --all-targets --manifest-path research/assure-dependency-projection-reference/Cargo.toml
 - cargo clippy --locked --all-targets --manifest-path research/assure-dependency-projection-reference/Cargo.toml -- -D warnings
 - python3 research/verify_assure_dependency_projection_cases.py research/assure_dependency_projection_cases_v0_1.json
+- python3 research/benchmark_witness_dag_reference.py
 
 The crate has no third-party Rust dependencies and pins Rust 1.98.1. The workflow separately validates the fixture schema under JSON Schema Draft 2020-12.
 
@@ -214,6 +215,8 @@ A separate proposal and executable Rust prototype now explore a **compressed wit
 The prototype lives in `src/witness_dag.rs`; the design and benchmark proposal is in `PROJECTION_WITNESS_DAG_V0_2.md`. Its tests compare circuit expansion with explicit enumeration on small graphs and include a 40-layer graph representing (2^{40}) paths while expanding only three requested witnesses.
 
 **Prototype limit:** the current module interns structurally equal Rust expression nodes in a local ordered map and assigns per-build u64 IDs. It does not yet emit cryptographic content-addressed gate IDs or provide cross-snapshot incremental reuse. The circuit root also retains the valid-time and transaction-time coordinates so the expression cannot be silently reused for a different historical query. Those remain structural commitments; the caller must still authenticate the selected source records. Cryptographic gate IDs and cross-snapshot reuse remain follow-on work, not achieved features.
+
+The executable prototype binds each Root expression to the role binding, root node, graph-snapshot digest, relation-policy digest, valid-time instant and transaction-time snapshot. A standard-library Python benchmark at `research/benchmark_witness_dag_reference.py` independently checks exhaustive path equivalence for 1–6 layers, a 40-layer 2^40-path family, bounded three-witness expansion and u128 overflow behavior. The authoring-side run matched 126 exhaustive paths; the 40-layer case used 201 expression nodes for 121 vertices and 160 edges, represented 2^40 routes, and correctly marked a three-witness expansion truncated. This is a design-algebra check, not Rust execution or a measured performance benchmark.
 
 This module is a separate reference experiment, not yet wired into `project()`. The v0.1 explicit witness exporter remains the audit-simple reference. Relation-policy filtering, bitemporal selection, node/edge currentness, source-evidence binding and completeness must happen before circuit construction; the circuit cannot upgrade any incomplete input.
 
