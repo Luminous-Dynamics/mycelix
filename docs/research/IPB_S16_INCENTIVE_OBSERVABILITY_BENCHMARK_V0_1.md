@@ -129,6 +129,7 @@ E0/E1 success does not establish field impact, lawfulness, institutional legitim
 | Institutional feedback | #5698 | Lock-in, dependency, concentration and delayed effects |
 | Water semantics | #7018, #7021, #7026, #7037, #7050, #7052, #7053; Symtropy #3319 | Domain measurements, units and denominators |
 | Challenge custody | #6031 | Sealed confirmatory cases |
+| Watersearch endpoint snapshot replay | #7063 (child of #6270; pilot gate #6143) | Byte-pin per endpoint/view and independently replay derived reported-status history |
 
 Every imported artifact retains its owner, exact revision, evidence class and claim ceiling. S16 creates no second ledger, authority graph, source-use graph, water schema, measurement planner, simulator or game solver.
 
@@ -136,7 +137,7 @@ Every imported artifact retains its owner, exact revision, evidence class and cl
 
 S16 consumes only exact owner-native references for game definitions, validation reports, pure-equilibrium analyses and property-specific mechanism results. A valid complete finite payoff table is a preflight condition, not a mechanism certificate. A pure-strategy Nash equilibrium does not establish budget balance, individual rationality, DSIC/BIC, Sybil resistance, coalition resistance, fairness, legitimacy or legal enforceability.
 
-As of the 18 December 2026 repository audit, #6814's additive validator/solver modules are not yet exact-head qualified: the pre-correction workflow #50193828335 failed with 43 rustfmt hunks across `game_theory_validation.rs`, `game_theory_verified.rs` and `agentic/mod.rs`. Those hunks have since been applied as formatting-only commits. After converting the harness to #[path] source modules, exact head `9571836740df3b28bc588bcb76467ee75178f000` passed formatting, lock generation and 31/31 Rust tests; Clippy failed on five findings. The five lint findings were corrected without suppressions on `5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8`. Exact-head rerun #50195042254 is queued; no result is yet claimed for the corrected head. The legacy `EquilibriumFinder`, `IncentiveAnalyzer` and `validate_mechanism` APIs remain unchanged and are outside the admissible certificate path. #6820 still defines BB/IR property evidence at issue level; no qualified S16 result is consumed yet.
+As of 18 December 2026, Mycelix PR #6814's additive finite-game validator and pure-strategy Nash modules have passed dedicated exact-head formatting, isolated dependency resolution, 31 Rust tests and strict Clippy on commit `5fac693f3c91ef7f1f46c1abfa93e7fa8ca7b2a8` (workflow #50195042254). The exact-head receipt is uploaded as artifact 17181198905. This is scoped to the isolated exact-source harness, not the full SDK/Holochain workspace or production governance integration. Gambit/OpenSpiel comparisons remain NOT_RUN. The legacy `EquilibriumFinder`, `IncentiveAnalyzer` and `validate_mechanism` APIs remain unchanged and are outside the admissible certificate path. #6820 still defines BB/IR property evidence at issue level; no qualified S16 BB/IR result is consumed.
 
 Until the relevant owner implementation and exact-head evidence exist, S16 records each property as `NOT_QUALIFIED`, `UNDETERMINED` or `UNSUPPORTED`, never as a passing boolean or scalar score.
 
