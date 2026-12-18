@@ -54,11 +54,11 @@ def main() -> int:
         ROOT / "mycelix-workspace/sdk-ts/src/clients/finance/__tests__/finance.test.ts"
     )
 
-    enum_match = re.search(r"pub enum PaymentStatus\\s*\\{(?P<body>.*?)\\}", integrity, re.S)
+    enum_match = re.search(r"pub enum PaymentStatus\s*\{(?P<body>.*?)\}", integrity, re.S)
     require(enum_match is not None, "PaymentStatus enum not found")
     for variant in ("Pending", "Processing", "Indeterminate", "Completed", "Failed"):
         require(
-            re.search(rf"\\b{variant}\\b", enum_match.group("body")) is not None,
+            re.search(rf"\b{variant}\b", enum_match.group("body")) is not None,
             f"PaymentStatus missing {variant}",
         )
 
