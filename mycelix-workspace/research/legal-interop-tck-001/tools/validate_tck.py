@@ -121,7 +121,7 @@ def authority_result(a: dict[str, Any], as_of: datetime) -> str:
         return "REJECTED"
     if a["claimed_matter_applies"] or a["matter_applicability"] not in {"NOT_ASSESSED", "INDETERMINATE"}:
         return "REJECTED"
-    if a["claimed_in_force"] and a["instrument_status"] != "IN_FORCE":
+    if a["claimed_in_force"] and (a["instrument_status"] != "IN_FORCE" or a["source_authority"] != "OFFICIAL"):
         return "REJECTED"
     verified = timestamp(a["verified_at"], "authority.verified_at")
     until = timestamp(a["currentness_valid_until"], "authority.currentness_valid_until")
@@ -205,8 +205,9 @@ def validate_case(case: Any, seen: set[str]) -> dict[str, str]:
     timestamp(a["verified_at"], f"{case_id}.authority.verified_at")
     timestamp(a["currentness_valid_until"], f"{case_id}.authority.currentness_valid_until")
 
+    expected = obj(case["expected"], {"permission", "translation", "authority"}, f"{case_id}.expected")
     actual = classify_case(case)
-    if actual != case["expected"]:
+    if actual != expected:
         raise ContractError(f"{case_id}: expected {case['expected']}, actual {actual}")
     return actual
 
