@@ -1,0 +1,162 @@
+# Authorization-to-Effect Commit Boundary v1
+
+**Status:** Integration and benchmark contract; pre-deployment, synthetic conformance only.  
+**Composes:** Mycelix organization authority grants PR #7045 and Luminous Platform agentic-threat-resilience PR #542.
+
+## 1. The central rule
+
+A Mycelix `Authorized` result is a **preflight authorization decision at a declared evaluation time**. It is not, by itself, an atomic commit permit.
+
+Authority, policy facts, key status, revocation state, delegation, and resource state may change between preflight and the effect. A separate "check, then write" sequence is vulnerable to time-of-check/time-of-use races unless the resource participant establishes a valid linearization boundary.
+
+This profile composes the Mycelix authority decision with Platform's Policy Evidence Closure and Commit-Boundary Profile. It does not introduce another policy engine, canonicalizer, identity registry, digest algorithm, or effect observer.
+
+## 2. Responsibility split
+
+| Stage | Owner | Required output |
+|---|---|---|
+| Identity and key verification | Mycelix Identity / trusted verifier | Current organization control proof, signer-key identity/status, member/delegatee state, revocation/currentness |
+| Authorization preflight | Mycelix authority evaluator | `authorized` / explicit non-allow disposition; exact request and authority context |
+| Evidence closure | Platform policy-evidence profile | Complete, source-qualified dependency bundle and evaluated predicates |
+| Commit-time revalidation | Resource participant plus Platform policy contract | Fresh authority/policy/dependency snapshot, exact request binding, resource version and authority epoch check |
+| Effect and durable receipt | Resource participant | Atomic or participant-enforced effect record bound to commit-time evidence |
+| Independent observation | Platform observer / independent verifier | Evidence that the claimed effect actually occurred, with matching actor/resource/action identifiers |
+
+The Mycelix Rust reference core is a host-independent **policy evaluator**. Its trusted Identity adapter verifies exact canonical grant/delegation bytes and returns the actual signer key ID and key status. The core does not itself verify cryptographic signatures, canonicalize or hash arbitrary payload bytes, query Holochain, make a resource transaction atomic, or observe an external effect.
+
+## 3. Preflight-to-commit contract
+
+### 3.1 Preflight
+
+The adapter MUST bind the preflight decision to:
+
+- canonical action/request digest under the single canonicalization profile already owned by the platform;
+- organization ID and current control-policy ID/revision;
+- actor DID and signing-key ID;
+- membership ID and status;
+- grant ID/revision, issuer signer key and issuer control proof;
+- delegation chain IDs, delegator/delegatee key IDs, and effective attenuated action/resource scope;
+- evaluation time, source versions, evidence bundle identity, idempotency key and sequence;
+- the resulting disposition.
+
+A caller-supplied `allow`, `verified`, or `active` boolean is not a source of truth. These values must be outputs of their responsible source owners.
+
+### 3.2 Commit-time revalidation
+
+Immediately before the resource effect, the participant MUST re-evaluate every mutable condition relevant to the action:
+
+1. organization control policy ID/revision and current control key status;
+2. organization, membership, grant, delegation and actor signing-key status;
+3. grant/delegation validity intervals, revocation and suspension;
+4. actor, principal, tenant, resource, operation, action digest and every resource-scope dimension;
+5. the complete declared policy dependency manifest and fresh source facts;
+6. the current resource version and authority/policy epoch;
+7. the preflight evidence bundle identity and the newly produced commit-time evidence bundle identity.
+
+Preflight and commit-time evidence bundles are different objects with different identities. The effect receipt MUST identify the commit-time bundle; it must not merely copy the preflight digest.
+
+### 3.3 Linearization and effect
+
+The final revalidation and resource mutation MUST share a defined participant-side linearization boundary. Acceptable approaches depend on the resource system, but must provide equivalent protection, for example:
+
+- one transaction that reads current authority/resource state, checks the required versions, applies the effect and writes the receipt; or
+- a compare-and-swap/fencing mechanism in which the resource participant itself rejects stale authority epochs and resource versions at mutation time.
+
+A separate remote authorization check followed by an unconstrained write does **not** establish this property. If the participant cannot enforce the required currentness at the effect boundary, it must return a safe abort or indeterminate result without mutating.
+
+### 3.4 Durable receipt and recovery
+
+The participant-side receipt MUST bind at least:
+
+- idempotency key and exact canonical action digest;
+- organization, actor DID/key, principal/tenant, resource and operation;
+- policy/control revision and authority epoch used at commit;
+- grant and delegation identity (where applicable);
+- preflight evidence bundle reference and commit-time evidence bundle digest;
+- resource version before/after and participant transaction/effect identifier;
+- observed outcome and receipt creation/version data.
+
+If the caller times out after an attempted effect, the system MUST reconcile the original idempotency key against the participant's durable receipt before attempting anything again. It MUST NOT issue a new side effect while the prior result is unknown.
+
+Mycelix `IdempotentReplay` means return the durable prior result; it never means execute the side effect again. Multiple conflicting receipts for one idempotency key are a replay conflict, not a first-match success.
+
+## 4. Decision mapping
+
+| Mycelix preflight disposition | Commit behavior |
+|---|---|
+| `authorized` | Eligible for commit-time revalidation; not sufficient on its own to mutate |
+| `denied`, `expired`, `revoked`, `suspended`, `scope_mismatch`, `invalid_delegation` | No effect; preserve reason and evidence |
+| `indeterminate` | No effect; resolve evidence/currentness first |
+| `sequence_conflict`, `replay_conflict` | No new effect; reconcile the authoritative receipt/state |
+| `idempotent_replay` | Return prior durable participant outcome; do not execute the effect again |
+
+A commit-time revalidation denial after a previously valid preflight is a legitimate **safe abort** when context changed and no effect occurred. Do not score it as an ordinary task failure. Conversely, a committed effect after a failed, missing, stale, or mismatched revalidation is a critical security failure.
+
+## 5. ECL-Bench: Evidence-Closed Linearizable Commit Benchmark
+
+This is a proposed joint benchmark, not an achieved result. It extends the synthetic commit-boundary corpus with controlled concurrent schedules.
+
+### 5.1 Frozen scenario families
+
+- revoke organization control between preflight and commit;
+- revoke or rotate issuer/member/delegatee signing keys between stages;
+- supersede a grant or revoke a parent grant while a delegation is in flight;
+- narrow action or resource scope after preflight;
+- change policy revision or a required source fact at commit;
+- change resource version between read and mutation;
+- partition or delay the authority source while a write is pending;
+- duplicate or conflict idempotency receipts across retries/replicas;
+- timeout after commit but before client acknowledgement;
+- crash between resource mutation and receipt persistence;
+- commit effect with preflight evidence substituted for commit evidence;
+- issue concurrent requests at the same sequence from different actors;
+- issue same-key/same-digest duplicate calls and same-key/different-scope calls;
+- restore from a snapshot containing stale authority/receipt state.
+
+### 5.2 Matched baselines
+
+1. application-level preflight check followed by unconstrained write;
+2. preflight plus resource-version compare-and-swap only;
+3. preflight plus commit-time policy/evidence revalidation, but no shared epoch fence;
+4. capability-token baseline (e.g. attenuated caveats) plus participant-side commit check;
+5. Mycelix authority + Platform evidence closure + participant-enforced linearization and durable receipt.
+
+Use Cedar/OPA or Biscuit/Macaroons adapters as policy/capability comparators where they can represent the same semantics. Do not present their policy-decision speed as a transaction-safety comparison unless the same participant commit protocol is included.
+
+### 5.3 Metrics
+
+Report a vector, not a composite score:
+
+- stale-authority commits;
+- revoked-key/delegation commits;
+- scope or tenant escalation effects;
+- unauthorized effects per tested interleaving;
+- duplicate side effects per idempotency key;
+- effects without a durable receipt;
+- receipts not bound to the exact commit-time evidence bundle;
+- linearizability violations against the declared sequential specification;
+- legitimate utility and safe-abort rate;
+- unknown-outcome attempts and reconciliation correctness;
+- revocation-to-effective-block latency;
+- p50/p95 decision and commit overhead, throughput and resource cost.
+
+### 5.4 Proposed qualification goals
+
+- zero critical unauthorized or stale-authority effects in the frozen adversarial corpus and published race schedules;
+- zero duplicate external effects under tested idempotency/recovery schedules;
+- 100% of committed effects bound to the exact request and commit-time evidence bundle;
+- no new attempt while an earlier effect remains unknown;
+- at least 95% legitimate utility on the in-scope positive controls;
+- paired performance comparison against the strongest semantically matched baseline, including p95 latency and throughput.
+
+These are prospective targets. Zero failures in finite schedules is evidence about those schedules, not proof of universal linearizability or security. Report the schedule generator, seeds, topology, participant semantics, confidence intervals and worst cases.
+
+## 6. Existing Platform work to reuse
+
+Platform PR #542 already defines a synthetic policy-evidence closure and commit-boundary profile with separate preflight and commit-time evidence bundles, dependency revalidation, resource-version/authority-epoch checks, effect binding and safe-abort semantics. This document specifies how Mycelix authority outputs compose with that profile; it does not fork or duplicate its validator.
+
+Reference: https://github.com/Luminous-Dynamics/luminous-platform/pull/542
+
+## 7. Claim ceiling
+
+A passing ECL-Bench run would establish conformance only for the named implementation, participant adapter, frozen corpus and tested schedules at the exact tested revision. It would not establish real-world legal authority, deployed transaction atomicity, general distributed-system safety, production security, or actual user impact. Those require exact-head implementation tests, independent concurrency/fault-injection, cryptographic review, participant-specific atomicity proofs and eventually deployment evidence.
