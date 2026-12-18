@@ -329,7 +329,7 @@ No CCA component may dispatch crews, change valves, switch power, ration water, 
 
 ## 8. Benchmark programme
 
-The benchmark programme is specified separately in [BENCHMARKS_V0_1.md](./BENCHMARKS_V0_1.md). It should evaluate:
+The benchmark programme is specified in [BENCHMARKS_V0_1.md](./BENCHMARKS_V0_1.md). The competitive boundaries and vendor comparisons are documented in [COMPETITIVE_LANDSCAPE.md](./COMPETITIVE_LANDSCAPE.md). The benchmark programme should evaluate:
 
 1. Evidence integrity and denominator correctness.
 2. Capability and dependency graph accuracy.
