@@ -25,6 +25,20 @@ def main() -> int:
     if not isinstance(history, dict) or history.get("schema") != "lise-effect-history-v1":
         raise SystemExit("runtime history is missing the #6971 checker input")
 
+    mapping = history.get("runtime_mapping", {})
+    required_mapping_fields = {
+        "replica_labels",
+        "term_and_fencing_token",
+        "dispatch_event",
+        "provider_reconciliation",
+    }
+    if not required_mapping_fields.issubset(mapping):
+        raise SystemExit("checker history is missing its runtime-mapping claim limits")
+    if "not a measured" not in mapping["term_and_fencing_token"]:
+        raise SystemExit("fencing-token mapping must be labeled as an unmeasured fixture constant")
+    if "not a production" not in mapping["dispatch_event"]:
+        raise SystemExit("dispatch mapping must disclose the test-harness claim ceiling")
+
     runtime_events = captured.get("events", [])
     outcomes = [event.get("outcome") for event in runtime_events]
     required_runtime_outcomes = {
