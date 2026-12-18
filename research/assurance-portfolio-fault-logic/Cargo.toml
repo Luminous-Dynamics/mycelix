@@ -1,0 +1,10 @@
+[package]
+name = "assurance-portfolio-fault-logic"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-or-later"
+description = "Independent monotone fault-logic reference for ALL-OF, ANY-OF and K-OF-N assurance dependencies"
+
+[lib]
+path = "src/lib.rs"

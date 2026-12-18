@@ -1,0 +1,128 @@
+{
+  "profile": "mycelix.assurance-portfolio-fault-logic.known-answers.v0.1",
+  "cases": [
+    {
+      "id": "FL-001",
+      "gate": "ATOM(x)",
+      "minimal_cut_sets": [
+        [
+          "x"
+        ]
+      ]
+    },
+    {
+      "id": "FL-002",
+      "gate": "ALL_OF(a,b)",
+      "minimal_cut_sets": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": "FL-003",
+      "gate": "ANY_OF(a,b)",
+      "minimal_cut_sets": [
+        [
+          "a",
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": "FL-004",
+      "gate": "AT_LEAST(2,a,b,c)",
+      "minimal_cut_sets": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "a",
+          "c"
+        ],
+        [
+          "b",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "FL-005",
+      "gate": "AT_LEAST(1,a,b,c)",
+      "minimal_cut_sets": [
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "FL-006",
+      "gate": "ALL_OF(ANY_OF(a,b),c)",
+      "minimal_cut_sets": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "FL-007",
+      "gate": "ANY_OF(ALL_OF(a,x),ALL_OF(b,x)) with shared x",
+      "minimal_cut_sets": [
+        [
+          "x"
+        ],
+        [
+          "a",
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": "FL-008",
+      "gate": "ANY_OF(two aliases of same dimension-qualified key)",
+      "minimal_cut_sets": [
+        [
+          "x"
+        ]
+      ]
+    },
+    {
+      "id": "FL-009",
+      "gate": "ANY_OF(same digest under two dimensions)",
+      "minimal_cut_sets": [
+        [
+          "x@dimension-1",
+          "x@dimension-2"
+        ]
+      ]
+    },
+    {
+      "id": "FL-010",
+      "gate": "unknown currentness",
+      "disposition": "INCOMPLETE",
+      "minimal_cut_sets": []
+    },
+    {
+      "id": "FL-011",
+      "gate": "incomplete source inventory",
+      "disposition": "INCOMPLETE",
+      "minimal_cut_sets": []
+    },
+    {
+      "id": "FL-012",
+      "gate": "candidate expansion over budget",
+      "disposition": "BUDGET_EXCEEDED",
+      "minimal_cut_sets": []
+    }
+  ]
+}
