@@ -73,3 +73,8 @@ is exclusive. Tests cover the exact expiry boundary and the not-before boundary.
 ## Durable process-fault sandbox
 
 See [DURABLE_EFFECT_SANDBOX_V0_1.md](DURABLE_EFFECT_SANDBOX_V0_1.md). A test-only filesystem-backed harness now wraps the actual ResourceOwnerV1 admission path with a synced owner WAL, same-host writer exclusion, child-process termination at two effect boundaries, and a durable idempotent fake provider. It also preserves a deliberate two-isolated-journal split-brain counterexample. The tests also qualify a two-contender, same-host shared-journal race with real child processes, a killed writer after provider apply, and third-process recovery. CI preserves a machine-readable process history artifact. These results still do not establish separate physical hosts, network partitions, distributed consensus, power-loss durability, or real-provider guarantees.
+
+
+## Two-host qualification protocol
+
+See [TWO_HOST_FAULT_INJECTION_PROTOCOL_V0_1.md](TWO_HOST_FAULT_INJECTION_PROTOCOL_V0_1.md) for the exact topology, fault schedule, event schema, clock-ordering requirements, hard safety gates and claim ceiling for a future independent-host experiment. It is a protocol only; no two-host run is claimed.
