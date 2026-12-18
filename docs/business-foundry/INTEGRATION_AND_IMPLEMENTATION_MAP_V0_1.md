@@ -85,6 +85,8 @@ Exit: exact source/evidence map, golden-vector/idempotency tests, full export ro
 
 ### WP5 — capability and supplier network
 
+The Foundry-side composition profile is specified in [FEDERATED_SME_WORK_PACKAGE_V0_1.md](FEDERATED_SME_WORK_PACKAGE_V0_1.md), with a synthetic-only Alexandra-style case in `fixtures/federated-repair-work-package-v0.1.json` and a strict schema under `schemas/`. Implementation tracking is [#7069 — BUS-FND-COMPOSE-001](https://github.com/Luminous-Dynamics/mycelix/issues/7069).
+
 - compose #6715 / #6733 need-first project formation; use Craft requirement-level dispositions rather than importing or rebuilding its project/team algorithm;
 - consume #6694 / #6910 evidence-grounded matching and missingness/explanation work; suppress any unqualified universal match percentage and preserve a non-ranked discovery route;
 - consume typed Manufacturing process/capability/resource-offer refs from #6531 / #6533; never infer bookable capacity from a provider-declared offer or a static calendar pointer;
