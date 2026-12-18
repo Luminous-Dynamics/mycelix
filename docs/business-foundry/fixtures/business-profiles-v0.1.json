@@ -77,7 +77,12 @@
         "credential_references",
         "fleet_customer_contracts",
         "warranty_records",
-        "shared_facility_operations"
+        "shared_facility_operations",
+        "need_first_federated_repair_projects",
+        "requirement_level_skill_coverage",
+        "development_paths_for_missing_evidence",
+        "typed_process_and_resource_offer_refs",
+        "owner_approved_shared_equipment_reservations"
       ],
       "required_inputs": [
         "service_categories",
@@ -157,7 +162,10 @@
         "cidb_or_seta_credential_reference",
         "safety_document_tracking",
         "boq",
-        "equipment_reservations"
+        "equipment_reservations",
+        "multi_SMME_work_package_consorita",
+        "member_consent_and_sub_obligation_refs",
+        "federated_buyer_proposal"
       ],
       "required_inputs": [
         "trade_categories",
@@ -321,6 +329,57 @@
       "hard_exclusions": [
         "ip_ownership_claim_without_agreement",
         "professional_license_claim_without_issuer_verification"
+      ]
+    },
+    {
+      "id": "federated-delivery-group",
+      "display_name": "Federated SME delivery group or consortium",
+      "stages": [
+        "forming",
+        "need_discovered",
+        "proposal_prepared",
+        "buyer_accepted",
+        "delivery_in_progress",
+        "closed_or_disputed"
+      ],
+      "capabilities": [
+        "lead_member_reference",
+        "member_consent",
+        "work_package_decomposition",
+        "sub_obligation_references",
+        "requirement_level_capability_evidence",
+        "resource_offer_references",
+        "owner_approved_reservations",
+        "buyer_agreement_references",
+        "delivery_and_acceptance_evidence",
+        "dispute_and_correction_references",
+        "portable_export"
+      ],
+      "optional_capabilities": [
+        "shared_equipment_access",
+        "joint_quote",
+        "multi_party_contract",
+        "cross_member_learning",
+        "federated_inventory_references",
+        "local_supplier_development"
+      ],
+      "required_inputs": [
+        "buyer_or_community_need",
+        "member_business_references",
+        "work_package_definitions",
+        "acceptance_criteria",
+        "member_authority_and_consent",
+        "capability_and_evidence_requirements",
+        "resource_offer_and_capacity_evidence",
+        "obligation_and_settlement_owner_mapping"
+      ],
+      "hard_exclusions": [
+        "federation_profile_is_not_a_new_legal_entity",
+        "lead_member_does_not_gain_universal_member_authority",
+        "declared_resource_offer_is_not_a_reservation",
+        "work_completion_is_not_payment_settlement",
+        "tender_matching_is_not_tender_award",
+        "no_public_member_roster_or_private_business_data_without_consent"
       ]
     }
   ]
