@@ -14,6 +14,7 @@ use std::collections::BTreeMap;
 const DOMAIN: &[u8] = b"MYCELIX-ASSURE-WITNESS-GATE\0";
 const SCOPE_DOMAIN: &[u8] = b"MYCELIX-ASSURE-WITNESS-SCOPE\0";
 const CANONICAL_VERSION: u16 = 1;
+const SCOPE_ENCODING_VERSION: u16 = 2;
 
 /// Adapter for a vetted SHA-256 implementation.
 ///
@@ -267,13 +268,14 @@ fn canonical_scope_bytes(
 ) -> Result<Vec<u8>, ContentAddressError> {
     let mut output = Vec::with_capacity(192 + roots.len() * 40);
     output.extend_from_slice(SCOPE_DOMAIN);
-    output.extend_from_slice(&CANONICAL_VERSION.to_be_bytes());
+    output.extend_from_slice(&SCOPE_ENCODING_VERSION.to_be_bytes());
     output.extend_from_slice(b"sha-256\0");
     append_string(&mut output, &context.binding_id)?;
     append_hex_digest(&mut output, &context.snapshot_header_sha256)?;
     append_hex_digest(&mut output, &context.role_binding_sha256)?;
     append_hex_digest(&mut output, &context.graph_snapshot_sha256)?;
     append_hex_digest(&mut output, &context.relation_policy_sha256)?;
+    append_hex_digest(&mut output, &context.relation_policy_record_sha256)?;
     output.extend_from_slice(&context.as_of_valid_time_unix.to_be_bytes());
     output.extend_from_slice(&context.snapshot_transaction_time_unix.to_be_bytes());
     let count = u32::try_from(roots.len())
@@ -381,6 +383,7 @@ mod tests {
                 role_root_node_ids: vec!["root".into()],
                 graph_snapshot_sha256: snapshot_digest.into(),
                 relation_policy_sha256: "b".repeat(64),
+            relation_policy_record_sha256: "e".repeat(64),
                 as_of_valid_time_unix: 100,
                 snapshot_transaction_time_unix: 120,
             },
@@ -447,6 +450,7 @@ mod tests {
             role_root_node_ids: vec!["root".into()],
             graph_snapshot_sha256: "b".repeat(64),
             relation_policy_sha256: "c".repeat(64),
+            relation_policy_record_sha256: "e".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 120,
         };
@@ -482,6 +486,7 @@ mod tests {
             root_node_id: "root".into(),
             graph_snapshot_sha256: "a".repeat(64),
             relation_policy_sha256: "b".repeat(64),
+            relation_policy_record_sha256: "e".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 120,
         };
@@ -548,6 +553,7 @@ mod tests {
             role_root_node_ids: vec!["root".into()],
             graph_snapshot_sha256: "b".repeat(64),
             relation_policy_sha256: "c".repeat(64),
+            relation_policy_record_sha256: "e".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 120,
         };
@@ -593,6 +599,7 @@ mod tests {
                 role_root_node_ids: vec!["root".into()],
                 graph_snapshot_sha256: "c".repeat(64),
                 relation_policy_sha256: "d".repeat(64),
+            relation_policy_record_sha256: "e".repeat(64),
                 as_of_valid_time_unix: 100,
                 snapshot_transaction_time_unix: 120,
             },
