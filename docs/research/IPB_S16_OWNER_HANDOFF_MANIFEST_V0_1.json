@@ -351,9 +351,11 @@
         "schema": "docs/research/schemas/IPB_S16_EPISODE_V0_1.schema.json",
         "episode_cases_checked": 24,
         "schema_errors": 0,
-        "supplementary_controls_passed": 4,
-        "repository_test_methods_added": 3,
-        "repository_test_methods_executed": false
+        "supplementary_controls_passed": 5,
+        "repository_test_methods_added": 4,
+        "repository_test_methods_executed": false,
+        "sha256_pattern": "^sha256:[a-f0-9]{64}$",
+        "empty_reference_block": "REJECTED"
       },
       "reason": "A present reference requires owner, artifact URI, exact revision, sha256 content digest, evidence class, disposition and claim ceiling. Missing/NOT_RUN/unsupported/indeterminate/not-applicable states require owner and reason. Digests are not truth or authority."
     }
