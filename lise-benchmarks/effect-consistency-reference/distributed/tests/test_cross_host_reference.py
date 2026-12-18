@@ -30,9 +30,9 @@ class CrossHostQualificationTests(unittest.TestCase):
         self.assertEqual(r["results"][1],"NO_QUORUM"); self.assertEqual(r["results"][2],"READ_ONLY_AVAILABLE")
     def test_stale_epoch_is_rejected_at_provider(self):
         r=check_history(next(h for h in CORPUS["histories"] if h["id"].startswith("H082")))
-        self.assertEqual(r["results"][-1],"APPLIED")
-        self.assertEqual(r["effect_count"],1)
-        self.assertEqual(r["effects"][0]["generation"],2); self.assertEqual(r["effect_count"],0)
+        self.assertEqual(r["results"][-1],"FENCED_STALE_GENERATION")
+        self.assertEqual(r["effect_count"],0)
+        self.assertEqual(r["effects"],[])
     def test_minority_cannot_commit_new_leader_epoch(self):
         r=check_history(next(h for h in CORPUS["histories"] if h["id"].startswith("H083")))
         self.assertEqual(r["results"][1:3],["NO_QUORUM","NO_QUORUM"])
@@ -42,7 +42,11 @@ class CrossHostQualificationTests(unittest.TestCase):
     def test_lost_provider_activation_ack_requires_readonly_reconcile(self):
         r=check_history(next(h for h in CORPUS["histories"] if h["id"].startswith("H085")))
         self.assertEqual(r["results"][3:6],["ACTIVATION_ACK_PENDING","GENERATION_ACK_RECONCILED","RESERVED"])
-        self.assertEqual(r["results"][-1],"FENCED_STALE_GENERATION")
+        self.assertEqual(r["results"][-1],"APPLIED")
+        self.assertEqual(r["effect_count"],1)
+        self.assertEqual(r["effects"][0]["generation"],2)
+        self.assertEqual(r["effects"][0]["provider_generation"],2)
+
     def test_exact_outbox_retry_after_fence_is_read_only(self):
         r=check_history(next(h for h in CORPUS["histories"] if h["id"].startswith("H086")))
         self.assertEqual(r["results"][-1],"ALREADY_APPLIED"); self.assertEqual(r["effect_count"],1)
