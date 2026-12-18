@@ -130,7 +130,7 @@
             "profile_version": {"type": "string", "minLength": 1},
             "profile_sha256": {"$ref": "#/$defs/digest"},
             "binding_status": {"enum": ["EXACT", "STALE", "MISMATCHED", "MISSING", "NOT_RUN"]},
-            "evaluator_invoked": {"const": false}
+            "evaluator_invoked": {"type": "boolean"}
           }
         },
         "foreign_evidence_status": {"enum": ["NOT_APPLICABLE", "RECOGNIZED", "AUTHENTICATED_UNRECOGNIZED"]},
