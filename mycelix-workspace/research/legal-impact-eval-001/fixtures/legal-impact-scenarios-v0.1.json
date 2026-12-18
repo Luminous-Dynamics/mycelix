@@ -1,0 +1,1610 @@
+{
+  "profile": {
+    "id": "LEGAL-IMPACT-EVAL-001",
+    "version": "0.1",
+    "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+  },
+  "notice": "SYNTHETIC_SCENARIOS_NO_REAL_LEGAL_OR_OPERATIONAL_OUTCOMES",
+  "scenarios": [
+    {
+      "scenario_id": "LEGAL-IMPACT-001",
+      "family": "baseline",
+      "description": "Reviewed current obligation, exact owner bindings and a qualified water model.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "SCENARIO_ADMISSIBLE",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-002",
+      "family": "hypothetical",
+      "description": "Hypothetical policy option is evaluated without claiming that it is current law.",
+      "scenario_mode": "HYPOTHETICAL_ONLY",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "NOT_CLAIMED",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "SCENARIO_ADMISSIBLE",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-003",
+      "family": "unreviewed",
+      "description": "Unreviewed interpretation cannot be used as an authoritative obligation basis.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "UNREVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "REVIEW_REQUIRED",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-004",
+      "family": "stale-obligation",
+      "description": "Stale jurisdiction obligation profile digest is rejected.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "STALE",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-005",
+      "family": "wrong-jurisdiction",
+      "description": "Obligation binding is for a different jurisdiction from the legal source.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "BW",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-006",
+      "family": "model-out-of-scope",
+      "description": "Domain model is not qualified for the declared population.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "OUT_OF_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "INDETERMINATE",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-007",
+      "family": "incomplete-evidence",
+      "description": "Evidence frontier coverage is incomplete.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "INCOMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "INDETERMINATE",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-008",
+      "family": "rights-floor",
+      "description": "Candidate breaches the declared minimum-service floor; the breach remains visible as a non-compensatory finding.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "BREACHED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "SCENARIO_ADMISSIBLE",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-009",
+      "family": "hindsight-leakage",
+      "description": "Later-recorded evidence is improperly included in an earlier knowledge frontier.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": "2025-06-08T00:00:00Z",
+        "late_event_included": true,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-010",
+      "family": "self-reported-outcome",
+      "description": "Provider self-report cannot qualify an independent ex-post outcome claim.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "PROVIDER_SELF_REPORT",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "REVIEW_REQUIRED",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-011",
+      "family": "causal-overclaim",
+      "description": "A predictive scenario is labelled causal without an identification strategy.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "CAUSAL",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-012",
+      "family": "model-revision",
+      "description": "A changed model build requires model-scope requalification.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "REVIEW_REQUIRED",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "REVIEW_REQUIRED",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-013",
+      "family": "population-mismatch",
+      "description": "Obligation, model and forecast population references do not match.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:other",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-014",
+      "family": "non-applicable-current-law",
+      "description": "Current-law scenario asserts a provision the legal owner says does not apply.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "DOES_NOT_APPLY",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-015",
+      "family": "invalid-uncertainty",
+      "description": "Forecast quantile interval is inverted.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.9,
+          "p50": 0.8,
+          "p90": 0.7
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-016",
+      "family": "independent-outcome",
+      "description": "Independent outcome observation has exact receipt provenance.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "INDEPENDENT",
+        "observation_receipt_sha256": "8fa0b1c2d3e4f5061728394a5b6c7d8e9fb0c1d2e3f405162738495a6b7c8d9e",
+        "independent_observation": true
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "SCENARIO_ADMISSIBLE",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-017",
+      "family": "causal-identified",
+      "description": "Causal label is supported by a declared estimand, identification strategy, pretrend check and independent outcome receipt.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "INDEPENDENT",
+        "observation_receipt_sha256": "acbdcedff00112233445566778899aabbccddeef00112233445566778899aabb",
+        "independent_observation": true
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "CAUSAL",
+        "estimand_ref": "urn:mycelix:synthetic-estimand:1",
+        "identification_strategy_ref": "urn:mycelix:synthetic-identification:1",
+        "pretrend_check": "PASS",
+        "independent_outcome": true
+      },
+      "expected_disposition": "SCENARIO_ADMISSIBLE",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-018",
+      "family": "unknown-obligation",
+      "description": "Owner-native obligation binding is unknown and must remain indeterminate.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "UNKNOWN",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "INDETERMINATE",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-019",
+      "family": "missing-observation-receipt",
+      "description": "An observation is labelled independent without an exact receipt digest.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "OFFICIAL"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "INDEPENDENT",
+        "observation_receipt_sha256": null,
+        "independent_observation": true
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "REJECTED",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    },
+    {
+      "scenario_id": "LEGAL-IMPACT-020",
+      "family": "secondary-authority",
+      "description": "Secondary source is not sufficient for a current-obligation scenario.",
+      "scenario_mode": "CURRENT_OBLIGATION",
+      "query": {
+        "valid_at": "2025-06-06T00:00:00Z",
+        "known_at": "2025-06-07T00:00:00Z",
+        "evaluation_as_of": "2026-12-18T00:00:00Z"
+      },
+      "legal_basis": {
+        "instrument_ref": "urn:mycelix:synthetic-instrument:water-001",
+        "provision_ref": "urn:mycelix:synthetic-instrument:water-001#reg-4",
+        "jurisdiction": "ZA",
+        "source_sha256": "2435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233",
+        "interpretation_status": "HUMAN_REVIEWED",
+        "applicability_disposition": "APPLIES",
+        "source_status": "SECONDARY"
+      },
+      "obligation_binding": {
+        "owner_ref": "#6998",
+        "obligation_id": "SYNTH-WATER-OBLIGATION-4",
+        "jurisdiction": "ZA",
+        "profile_version": "synthetic-water-v0.3",
+        "profile_sha256": "415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f50",
+        "binding_status": "EXACT",
+        "unit": "litre_per_person_per_day",
+        "denominator": "served_population_persons",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a"
+      },
+      "domain_model": {
+        "owner_ref": "Symtropy:#4963",
+        "model_id": "SYNTH-WATER-SYSTEM-MODEL",
+        "build_sha256": "5e6f8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d",
+        "scope_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "calibration_status": "QUALIFIED_FOR_DECLARED_SCOPE",
+        "population_scope": "urban-cohort-a",
+        "model_revision": "synthetic-model-r1"
+      },
+      "evidence": {
+        "frontier_status": "COMPLETE",
+        "coverage": "COMPLETE",
+        "late_event_recorded_at": null,
+        "late_event_included": false,
+        "observation_status": "NOT_OBSERVED",
+        "observation_receipt_sha256": null,
+        "independent_observation": false
+      },
+      "forecast": {
+        "metric": "household_service_availability_fraction",
+        "unit": "fraction",
+        "baseline": {
+          "p10": 0.7,
+          "p50": 0.76,
+          "p90": 0.82
+        },
+        "candidate": {
+          "p10": 0.75,
+          "p50": 0.81,
+          "p90": 0.87
+        },
+        "population_ref": "urn:mycelix:synthetic-population:urban-cohort-a",
+        "horizon_days": 365
+      },
+      "constraints": {
+        "rights_review": "PASS",
+        "safety_floor": "PRESERVED",
+        "minimum_service_floor": "PRESERVED",
+        "worst_decile_change": -0.01
+      },
+      "causal_claim": {
+        "class": "PREDICTIVE",
+        "estimand_ref": null,
+        "identification_strategy_ref": null,
+        "pretrend_check": "NOT_APPLICABLE",
+        "independent_outcome": false
+      },
+      "expected_disposition": "REVIEW_REQUIRED",
+      "claim_ceiling": "SCENARIO_COMPOSITION_ONLY"
+    }
+  ]
+}
