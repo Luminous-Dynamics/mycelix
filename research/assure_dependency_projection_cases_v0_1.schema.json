@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/mycelix/research/assure_dependency_projection_cases_v0_1.schema.json",
+  "title": "ASSURE Dependency Projection Reference Cases v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "cases"],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[A-Za-z0-9._:/-]+$"},
+    "digest": {"type": "string", "pattern": "^[A-Fa-f0-9]{64}$"},
+    "dimension": {"enum": [
+      "evaluator_identity", "evaluator_profile_identity", "implementation_lineage",
+      "specification_lineage", "expected_answer_lineage", "test_corpus_lineage",
+      "source_evidence_lineage", "toolchain_distribution", "repository_control",
+      "execution_provider", "runner_image", "runtime", "input_acquisition",
+      "operator_control", "trust_root"
+    ]},
+    "currentness": {"enum": ["current", "stale", "revoked", "superseded", "unknown"]},
+    "effect": {"enum": ["claim_critical", "evidentiary_lineage", "optional", "redundant_or_fallback"]},
+    "relation": {"enum": [
+      "same_artifact", "same_issuer", "same_trust_root", "same_operator",
+      "same_upstream_data", "derived_from", "mirror_or_republish",
+      "potentially_correlated", "dependency_unknown",
+      "independence_established_for_profile", "operated_by", "controlled_by",
+      "verified_by", "trusted_by"
+    ]},
+    "relation_disposition": {"enum": [
+      "follow_as_dependency", "correlation_only", "independence_evidence",
+      "unknown", "unsupported"
+    ]},
+    "time_interval": {
+      "type": "object", "additionalProperties": false,
+      "required": ["from_unix", "until_unix_exclusive"],
+      "properties": {
+        "from_unix": {"type": "integer", "minimum": 0},
+        "until_unix_exclusive": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "sha256", "registry_id", "registry_version", "record_version"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "sha256": {"$ref": "#/$defs/digest"},
+        "registry_id": {"$ref": "#/$defs/id"},
+        "registry_version": {"$ref": "#/$defs/id"},
+        "record_version": {"$ref": "#/$defs/id"}
+      }
+    },
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dimension", "identity_sha256"],
+      "properties": {"dimension": {"$ref": "#/$defs/dimension"}, "identity_sha256": {"$ref": "#/$defs/digest"}}
+    },
+    "header": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "schema_id", "schema_version", "graph_id", "graph_schema_version",
+        "graph_snapshot_id", "graph_snapshot_sha256", "source_registry_id",
+        "source_registry_version", "claim_id", "profile_id", "profile_version",
+        "profile_sha256", "subject_id", "subject_sha256", "policy_sha256",
+        "relation_policy_sha256", "snapshot_transaction_time_unix",
+        "as_of_valid_time_unix", "time_quality", "closure_policy_id",
+        "closure_policy_version", "disclosure_mode", "max_depth",
+        "max_nodes_per_binding", "max_edges_per_binding", "max_witnesses_per_binding"
+      ],
+      "properties": {
+        "schema_id": {"const": "mycelix.assure-dependency-projection"},
+        "schema_version": {"const": "0.1.0"},
+        "graph_id": {"$ref": "#/$defs/id"},
+        "graph_schema_version": {"$ref": "#/$defs/id"},
+        "graph_snapshot_id": {"$ref": "#/$defs/id"},
+        "graph_snapshot_sha256": {"$ref": "#/$defs/digest"},
+        "source_registry_id": {"$ref": "#/$defs/id"},
+        "source_registry_version": {"$ref": "#/$defs/id"},
+        "claim_id": {"$ref": "#/$defs/id"},
+        "profile_id": {"$ref": "#/$defs/id"},
+        "profile_version": {"$ref": "#/$defs/id"},
+        "profile_sha256": {"$ref": "#/$defs/digest"},
+        "subject_id": {"$ref": "#/$defs/id"},
+        "subject_sha256": {"$ref": "#/$defs/digest"},
+        "policy_sha256": {"$ref": "#/$defs/digest"},
+        "relation_policy_sha256": {"$ref": "#/$defs/digest"},
+        "snapshot_transaction_time_unix": {"type": "integer", "minimum": 0},
+        "as_of_valid_time_unix": {"type": "integer", "minimum": 0},
+        "time_quality": {"enum": ["exact", "bounded", "unknown"]},
+        "closure_policy_id": {"$ref": "#/$defs/id"},
+        "closure_policy_version": {"$ref": "#/$defs/id"},
+        "disclosure_mode": {"enum": ["opaque_commitments", "authorized_identifiers"]},
+        "max_depth": {"type": "integer", "minimum": 1},
+        "max_nodes_per_binding": {"type": "integer", "minimum": 1},
+        "max_edges_per_binding": {"type": "integer", "minimum": 1},
+        "max_witnesses_per_binding": {"type": "integer", "minimum": 1}
+      }
+    },
+    "role_binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["binding_id", "role_id", "root_node_ids", "currentness", "valid_time", "recorded_time", "source_evidence"],
+      "properties": {
+        "binding_id": {"$ref": "#/$defs/id"},
+        "role_id": {"$ref": "#/$defs/id"},
+        "root_node_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "currentness": {"$ref": "#/$defs/currentness"},
+        "valid_time": {"$ref": "#/$defs/time_interval"},
+        "recorded_time": {"$ref": "#/$defs/time_interval"},
+        "source_evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}}
+      }
+    },
+    "node": {
+      "type": "object", "additionalProperties": false,
+      "required": ["node_id", "node_type", "identities", "effect", "currentness", "valid_time", "recorded_time", "source_evidence"],
+      "properties": {
+        "node_id": {"$ref": "#/$defs/id"},
+        "node_type": {"$ref": "#/$defs/id"},
+        "identities": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/identity"}},
+        "effect": {"$ref": "#/$defs/effect"},
+        "currentness": {"$ref": "#/$defs/currentness"},
+        "valid_time": {"$ref": "#/$defs/time_interval"},
+        "recorded_time": {"$ref": "#/$defs/time_interval"},
+        "source_evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}}
+      }
+    },
+    "edge": {
+      "type": "object", "additionalProperties": false,
+      "required": ["edge_id", "edge_version", "dependent_node_id", "dependency_node_id", "relation", "currentness", "valid_time", "recorded_time", "source_evidence"],
+      "properties": {
+        "edge_id": {"$ref": "#/$defs/id"},
+        "edge_version": {"$ref": "#/$defs/id"},
+        "dependent_node_id": {"$ref": "#/$defs/id"},
+        "dependency_node_id": {"$ref": "#/$defs/id"},
+        "relation": {"$ref": "#/$defs/relation"},
+        "currentness": {"$ref": "#/$defs/currentness"},
+        "valid_time": {"$ref": "#/$defs/time_interval"},
+        "recorded_time": {"$ref": "#/$defs/time_interval"},
+        "source_evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}}
+      }
+    },
+    "relation_rule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["relation", "disposition"],
+      "properties": {"relation": {"$ref": "#/$defs/relation"}, "disposition": {"$ref": "#/$defs/relation_disposition"}}
+    },
+    "relation_policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policy_id", "version", "sha256", "rules"],
+      "properties": {
+        "policy_id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/id"},
+        "sha256": {"$ref": "#/$defs/digest"},
+        "rules": {
+          "type": "array", "minItems": 0, "maxItems": 14,
+          "description": "Fixture-shape constraint only. Negative cases intentionally omit rules; owner validation must still require exactly one rule for each of the 14 RelationKind values and reject missing, duplicate, or unknown entries.",
+          "items": {"$ref": "#/$defs/relation_rule"}
+        }
+      }
+    },
+    "coverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["binding_id", "dimension", "disposition"],
+      "properties": {
+        "binding_id": {"$ref": "#/$defs/id"},
+        "dimension": {"$ref": "#/$defs/dimension"},
+        "disposition": {
+          "oneOf": [
+            {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {"kind": {"const": "complete"}}},
+            {"type": "object", "additionalProperties": false, "required": ["kind", "rationale"], "properties": {"kind": {"const": "partial_known_with_unknown_remainder"}, "rationale": {"type": "string", "minLength": 1, "maxLength": 2048}}},
+            {"type": "object", "additionalProperties": false, "required": ["kind", "rationale"], "properties": {"kind": {"const": "unknown"}, "rationale": {"type": "string", "minLength": 1, "maxLength": 2048}}},
+            {"type": "object", "additionalProperties": false, "required": ["kind", "rationale"], "properties": {"kind": {"const": "not_applicable"}, "rationale": {"type": "string", "minLength": 1, "maxLength": 2048}}}
+          ]
+        }
+      }
+    },
+    "graph": {
+      "type": "object", "additionalProperties": false,
+      "required": ["header", "relation_policy", "role_bindings", "nodes", "edges", "coverage"],
+      "properties": {
+        "header": {"$ref": "#/$defs/header"},
+        "relation_policy": {"$ref": "#/$defs/relation_policy"},
+        "role_bindings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/role_binding"}},
+        "nodes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/node"}},
+        "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+        "coverage": {"type": "array", "minItems": 15, "items": {"$ref": "#/$defs/coverage"}}
+      }
+    },
+    "expected_binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["binding_id", "disposition", "closure_node_ids", "closure_edge_ids", "correlation_edge_ids", "independence_evidence_edge_ids", "blocked_node_ids", "blocked_edge_ids", "witnesses", "inventories"],
+      "properties": {
+        "binding_id": {"$ref": "#/$defs/id"},
+        "disposition": {"enum": ["complete", "incomplete", "unsupported", "budget_exceeded"]},
+        "closure_node_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "closure_edge_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "correlation_edge_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "independence_evidence_edge_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "blocked_node_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "blocked_edge_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "witnesses": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["root_node_id", "terminal_node_id", "ordered_node_ids", "ordered_edge_ids"],
+          "properties": {
+            "root_node_id": {"$ref": "#/$defs/id"},
+            "terminal_node_id": {"$ref": "#/$defs/id"},
+            "ordered_node_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+            "ordered_edge_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}}
+          }
+        }},
+        "inventories": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["dimension", "identity_sha256s", "completeness"],
+          "properties": {
+            "dimension": {"$ref": "#/$defs/dimension"},
+            "identity_sha256s": {"type": "array", "items": {"$ref": "#/$defs/digest"}},
+            "completeness": {"enum": ["complete", "partial_known_with_unknown_remainder", "unknown", "not_applicable"]}
+          }
+        }}
+      }
+    },
+    "case": {
+      "type": "object", "additionalProperties": false,
+      "required": ["case_id", "input", "expected"],
+      "properties": {
+        "case_id": {"$ref": "#/$defs/id"},
+        "input": {"$ref": "#/$defs/graph"},
+        "expected": {
+          "type": "object", "additionalProperties": false,
+          "required": ["error", "disposition", "bindings", "selected_node_ids", "selected_edge_ids"],
+          "properties": {
+            "error": {"type": ["string", "null"]},
+            "disposition": {"type": ["string", "null"], "enum": ["complete", "incomplete", "unsupported", "budget_exceeded", null]},
+            "bindings": {"type": "array", "items": {"$ref": "#/$defs/expected_binding"}},
+            "selected_node_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+            "selected_edge_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}}
+          }
+        }
+      }
+    }
+  }
+}
