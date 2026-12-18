@@ -55,6 +55,12 @@ The declaration keeps idempotency key scope/retention/payload binding, region/fa
 
 The Adyen profile is derived from published API idempotency documentation; no live merchant account or transaction was tested. The Circle profile describes a research sample application, not all Circle Wallet or Arc provider behavior. Its README explicitly scopes local budget/replay protection to one process and says its payment adapter does not independently verify settlement.
 
+## Provider retry/outcome reference P01-P13
+
+See [PROVIDER_CONTRACT_REFERENCE_P01_P13.md](PROVIDER_CONTRACT_REFERENCE_P01_P13.md) and [provider_effect_reference.py](provider_effect_reference.py). P01-P13 encode provider key expiry, regional idempotency scope, in-flight duplicate responses, explicit transient-error handling, idempotency-store outage, changed payload, Circle's process-local budget boundary, uncertain-payment reservation, provider-reported-only settlement, partial financial effect, unkeyed fallback prohibition and stable logical operation identity after provider-key expiry.
+
+The frozen inputs and expected outcomes are separate files under fixtures and are pinned in SHA256SUMS. The dedicated workflow parses both files, compiles both reference sources and runs the full test directory. These are synthetic protocol mappings, not live provider tests.
+
 ## Assumptions and claim ceiling
 
 - Three replica identities and a static quorum threshold of two.
