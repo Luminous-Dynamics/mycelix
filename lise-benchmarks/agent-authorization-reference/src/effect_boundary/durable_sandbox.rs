@@ -507,6 +507,10 @@ impl TempArea {
             "lise-effect-boundary-{label}-{}-{id}",
             std::process::id()
         ));
+        // A prior abruptly terminated test may have left this PID-scoped path
+        // behind. Remove it before creating files so stale markers (especially
+        // the deliberately absent provider-ack path) cannot affect the next run.
+        let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).expect("temporary test directory must be created");
         Self { path }
     }
