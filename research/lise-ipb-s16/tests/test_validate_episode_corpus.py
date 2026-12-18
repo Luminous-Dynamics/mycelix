@@ -62,7 +62,7 @@ class EpisodeCorpusTests(unittest.TestCase):
     def validate_one_case(self, case):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/"one.jsonl"
-            path.write_text(json.dumps(case)+"\\n",encoding="utf-8")
+            path.write_text(json.dumps(case)+"\n",encoding="utf-8")
             return validate(path,SCHEMA)
 
     def test_present_owner_reference_requires_digest_revision_and_claim_ceiling(self):
