@@ -154,15 +154,18 @@ def main() -> int:
         "SDK finance type barrel exports missing",
     )
 
-    required_tests = (
+    required_integrity_tests = (
         "test_payment_allows_processing_to_indeterminate_without_completion_time",
         "test_payment_rejects_indeterminate_to_completed_without_reconciliation",
         "test_payment_rejects_indeterminate_to_failed_without_reconciliation",
         "test_payment_rejects_pending_to_indeterminate",
-        "test_ambiguous_transfer_failure_is_indeterminate_and_non_retryable",
     )
-    for test_name in required_tests:
-        require(test_name in tests, f"Rust regression test missing: {test_name}")
+    for test_name in required_integrity_tests:
+        require(test_name in integrity, f"Rust integrity regression test missing: {test_name}")
+    require(
+        "test_ambiguous_transfer_failure_is_indeterminate_and_non_retryable" in tests,
+        "Rust bridge integration regression test missing",
+    )
     require(
         "verifyPaymentStatus reads and preserves an Indeterminate payment" in sdk_tests
         and "verifyPaymentStatus returns null for an unknown reference" in sdk_tests,
