@@ -72,7 +72,7 @@ Initial profiles:
 
 Profiles turn on task templates, relevant fields, connector options and jurisdiction checklists. They do not own identity, payment, accounting, inventory, procurement award, tax or qualification truth. A profile must state which capabilities are implemented, mocked, external, unavailable or under qualification.
 
-See fixtures/business-profiles-v0.1.json and schemas/business-profiles-v0.1.schema.json. The South African source pack is fixtures/za-business-jurisdiction-v0.1.json with schema schemas/za-business-jurisdiction-v0.1.schema.json. These are reference/contract artifacts, not runtime validators.
+See fixtures/business-profiles-v0.1.json and schemas/business-profiles-v0.1.schema.json. The South African source pack is fixtures/za-business-jurisdiction-v0.1.json with schema schemas/za-business-jurisdiction-v0.1.schema.json. The federated SME / repair work-package composition profile is documented in FEDERATED_SME_WORK_PACKAGE_V0_1.md, with a synthetic-only case and schema at fixtures/federated-repair-work-package-v0.1.json and schemas/federated-repair-work-package-v0.1.schema.json. These are reference/contract artifacts, not runtime validators or live offers.
 
 ## 6. Initial programme participants
 
