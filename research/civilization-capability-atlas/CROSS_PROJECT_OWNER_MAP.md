@@ -108,7 +108,31 @@ Do not subtract this approximately 29,000 placement need from other annual WIL s
 
 This is a candidate integration experiment, not proof that a real utility, employer, training provider, SMME or municipality is participating.
 
-## 7. Status and claim discipline
+## 7. Integration maturity snapshot — 18 December 2026
+
+This table prevents an open draft from being mistaken for a merged or end-to-end qualified capability.
+
+| Workstream | Current public state | Interpretation |
+|---|---|---|
+| CityMaker composed reference case #647 | Open issue; E1 case contract specifies 20 cross-owner challenge families | Composition target is defined; this does not mean the scenario is implemented or owner payloads are all joined. |
+| CityMaker scope/envelope PR #624 | Open, draft | Scope binder reference implementation is separate from the other owner artifacts. |
+| CityMaker temporal state PR #638 | Open, draft | Temporal-state reference oracle exists as a proposal; not merged into main. |
+| CityMaker change-impact PR #644 | Open, draft | Selective change-impact projection is separately proposed. |
+| CityMaker restoration PR #646 | Open, draft | Restoration feasibility oracle is separately proposed. |
+| CRAFT water repair benchmark PR #6772 | Open, non-draft, not merged | 16 synthetic WSR cases are published in a PR; no municipal integration or field outcome. |
+| WIL training pipeline PR #1028 | Open, draft | Aggregate time-expanded pipeline contract; not a live national learner record or forecast. |
+| WIL offer qualification PR #1031 | Open, draft | Synthetic offer-qualification contract; not the authoritative employer registry. |
+| WIL demand/supply comparison PR #1033 | Open, draft | Non-allocating synthetic comparability receipt; not placement allocation. |
+| WIL aggregate projection PR #1035 | Open, draft | Read-only projection contract; no live Craft-to-Sol-Atlas integration. |
+| WIL queue/recovery PR #1037 | Open, draft | Synthetic queue and event-prefix recovery benchmark; no solver/runtime qualification claimed in its PR. |
+| Craft employer WIL offer PR #7033 | Open, draft | Pure-Rust reference core is proposed; no Rust build/CI or Holochain production integration claimed in PR body. |
+| Identity organization authority PR #7045 | Open, draft | Organization-scoped authority reference core is proposed; no production cryptographic/Holochain authority integration claimed in PR body. |
+| Business Foundry PR #7065 | Open, draft | Synthetic SME work-package composition; offers remain non-authoritative until source owners confirm them. |
+| CCA PR #7078 | Open, draft, 35 commits at the current snapshot | Documentation/index only; not merged and not a software capability. |
+
+**Integration implication:** CityMaker's component oracles and the WIL owner chain must be composed from exact, version-pinned artifacts and evaluated together. An open PR, locally reviewed fixture, or separate synthetic pass is not an integration receipt. Any future end-to-end claim must identify exact owner commits, contract/schema versions, payload digests, workflow results and the independent scenario evaluator.
+
+## 8. Status and claim discipline
 
 - An open issue is planned or active research, not a deployed capability.
 - A draft PR is not merged.
