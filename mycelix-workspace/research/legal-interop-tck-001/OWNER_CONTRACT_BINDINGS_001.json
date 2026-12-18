@@ -1,0 +1,22 @@
+{
+  "profile_id": "LEGAL-INTEROP-TCK-001",
+  "version": "0.2-owner-adapter",
+  "owner_issue": "#5215",
+  "owner_pull_request": "https://github.com/Luminous-Dynamics/mycelix/pull/5219",
+  "owner_branch": "legal-data-001-source-permissions",
+  "owner_commit_sha": "c5ba03094215b2a6837d6a14e38b778db090085e",
+  "package_path": "crates/legal-source-permission-core",
+  "profile_schema": "schemas/source-use-profile-v0.1.schema.json",
+  "request_schema": "schemas/source-use-request-v0.1.schema.json",
+  "receipt_schema": "schemas/source-use-receipt-v0.1.schema.json",
+  "profile_fixture": "fixtures/fictional-source-profile-v0.1.json",
+  "request_fixtures": [
+    "fixtures/benchmark-evaluation-allowed-v0.1.json",
+    "fixtures/cache-denied-v0.1.json",
+    "fixtures/indexing-unknown-v0.1.json",
+    "fixtures/retrieval-retention-exceeded-v0.1.json",
+    "fixtures/benchmark-terms-mismatch-v0.1.json"
+  ],
+  "receipt_authentication": "UNSIGNED_JSON_RECEIPT",
+  "claim_ceiling": "OPERATION_SCOPED_ADMISSION_ONLY"
+}
