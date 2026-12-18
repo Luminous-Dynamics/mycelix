@@ -19,3 +19,9 @@ The validators check case identity, class/domain/disposition vocabulary, synthet
 Selective verifiability is not blanket secrecy: investigative paths may be restricted during a declared window while authorization, custody, outcomes, reasons and post-window review remain auditable. This composes with Mycelix #6687 and #6089; S16 does not create a separate disclosure or privacy engine.
 
 Claim ceiling: public synthetic fixture/index conformance only.
+
+## Owner-native composition references
+
+Confirmatory episodes should populate the optional `composition_refs` block in the episode schema. Present references bind owner, URI, exact revision, SHA-256 content digest, evidence class, disposition and claim ceiling. Missing/NOT_RUN/unsupported/indeterminate/not-applicable references must remain typed and include a reason. A content digest is not proof of source truth or authority.
+
+Local Draft 2020-12 smoke controls passed for a valid present reference, malformed digest rejection, explicit NOT_RUN reference and rejection of unexpected fields. Three matching repository test methods have been added; they are not counted in the earlier 32/32 local package test receipt until executed.
