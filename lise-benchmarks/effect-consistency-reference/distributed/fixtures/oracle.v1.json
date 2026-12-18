@@ -1,6 +1,6 @@
 {
   "schema": "LISE-CROSS-HOST-ORACLE-1",
-  "histories_sha256": "5f7dd1ee21c3d2072d1d2c4c82f3d8a17b7b6d25280fec09fb9270117cae592e",
+  "histories_sha256": "4f3f8265d82d33ebc120150c37aa8cac23569a3aa064c691f483aff8b9e8ce8f",
   "count": 13,
   "results": [
     {
@@ -81,12 +81,19 @@
         "ACTIVATION_ACK_PENDING",
         "GENERATION_ACK_RECONCILED",
         "RESERVED",
-        "FENCED_STALE_GENERATION"
+        "APPLIED"
       ],
       "violations": [],
-      "effect_count": 0,
+      "effect_count": 1,
       "reservation_count": 2,
-      "effects": []
+      "effects": [
+        {
+          "operation_id": "op-b",
+          "fingerprint": "fp-b",
+          "generation": 2,
+          "provider_generation": 2
+        }
+      ]
     },
     {
       "history_id": "H086-exact-delayed-outbox-retry-after-epoch-advance",
