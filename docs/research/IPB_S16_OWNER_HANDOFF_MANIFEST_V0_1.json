@@ -346,18 +346,23 @@
       "owner": "LISE/IPB-S16 schema",
       "consumed_artifact": "Optional composition_refs object with owner-native present/non-present reference vocabulary",
       "required_state": "SCHEMA_CONFORMANT",
-      "current_state": "SCHEMA_ADDED_LOCAL_CONTROLS_PASS_REPOSITORY_TESTS_PENDING",
+      "current_state": "SCHEMA_AND_LOCAL_REPOSITORY_TESTS_PASS_HOSTED_CI_NOT_RUN",
       "result": {
         "schema": "docs/research/schemas/IPB_S16_EPISODE_V0_1.schema.json",
         "episode_cases_checked": 24,
         "schema_errors": 0,
+        "semantic_errors": 0,
         "supplementary_controls_passed": 5,
-        "repository_test_methods_added": 4,
-        "repository_test_methods_executed": false,
-        "sha256_pattern": "^sha256:[a-f0-9]{64}$",
-        "empty_reference_block": "REJECTED"
+        "repository_test_methods": 4,
+        "local_repository_suite": {
+          "passed": 19,
+          "failed": 0,
+          "python": "3.13.5",
+          "jsonschema": "4.26.0"
+        },
+        "hosted_ci": "NOT_RUN"
       },
-      "reason": "A present reference requires owner, artifact URI, exact revision, sha256 content digest, evidence class, disposition and claim ceiling. Missing/NOT_RUN/unsupported/indeterminate/not-applicable states require owner and reason. Digests are not truth or authority."
+      "reason": "The owner reference schema accepts exact present references with SHA-256/claim ceiling, explicit non-present states with reasons, and rejects malformed digest, empty composition block and unknown fields. All 19 retrieved repository-oriented tests passed locally; no hosted S16 CI is claimed."
     }
   ],
   "non_promotion_rules": [
