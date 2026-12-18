@@ -169,12 +169,14 @@ pub struct TimeInterval {
 
 impl TimeInterval {
     pub fn contains(&self, time: u64) -> bool {
-        time >= self.from_unix
-            && self.until_unix_exclusive.is_none_or(|until| time < until)
+        time >= self.from_unix && self.until_unix_exclusive.is_none_or(|until| time < until)
     }
 
     fn validate(&self) -> Result<(), ProjectionError> {
-        if self.until_unix_exclusive.is_some_and(|until| until <= self.from_unix) {
+        if self
+            .until_unix_exclusive
+            .is_some_and(|until| until <= self.from_unix)
+        {
             return Err(ProjectionError::InvalidTimeInterval);
         }
         Ok(())
@@ -431,9 +433,9 @@ struct PathState {
 fn valid_id(value: &str) -> bool {
     !value.is_empty()
         && value.len() <= 256
-        && value.bytes().all(|b| {
-            b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'-' | b'/')
-        })
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'-' | b'/'))
 }
 
 fn valid_digest(value: &str) -> bool {
@@ -539,7 +541,9 @@ fn validate_snapshot(graph: &GraphSnapshot) -> Result<(), ProjectionError> {
         }
     }
     if relation_rules.len() != RelationKind::ALL.len()
-        || RelationKind::ALL.iter().any(|kind| !relation_rules.contains(kind))
+        || RelationKind::ALL
+            .iter()
+            .any(|kind| !relation_rules.contains(kind))
     {
         return Err(ProjectionError::InvalidHeader);
     }
@@ -666,9 +670,11 @@ fn is_acyclic(
     let mut indegree: BTreeMap<&str, usize> = nodes.keys().map(|id| (*id, 0)).collect();
 
     for edge in edges {
-        let endpoints_current = nodes.get(edge.dependent_node_id.as_str())
+        let endpoints_current = nodes
+            .get(edge.dependent_node_id.as_str())
             .is_some_and(|node| node.currentness == Currentness::Current)
-            && nodes.get(edge.dependency_node_id.as_str())
+            && nodes
+                .get(edge.dependency_node_id.as_str())
                 .is_some_and(|node| node.currentness == Currentness::Current);
         if relation_policy.get(&edge.relation) != Some(&RelationDisposition::FollowAsDependency)
             || edge.currentness != Currentness::Current
@@ -681,7 +687,9 @@ fn is_acyclic(
             .entry(edge.dependent_node_id.as_str())
             .or_default()
             .push(edge.dependency_node_id.as_str());
-        *indegree.entry(edge.dependency_node_id.as_str()).or_default() += 1;
+        *indegree
+            .entry(edge.dependency_node_id.as_str())
+            .or_default() += 1;
     }
 
     let mut ready: BTreeSet<&str> = indegree
@@ -811,11 +819,13 @@ fn make_inventories(
 
         let identities = identity_map
             .into_iter()
-            .map(|(identity_sha256, (effects, node_ids))| IdentityInventoryEntry {
-                identity_sha256,
-                effect_classes: effects.into_iter().collect(),
-                source_node_ids: node_ids.into_iter().collect(),
-            })
+            .map(
+                |(identity_sha256, (effects, node_ids))| IdentityInventoryEntry {
+                    identity_sha256,
+                    effect_classes: effects.into_iter().collect(),
+                    source_node_ids: node_ids.into_iter().collect(),
+                },
+            )
             .collect();
 
         inventories.push(RoleDimensionInventory {
@@ -830,15 +840,20 @@ fn make_inventories(
 }
 
 fn disposition_from_issues(issues: &[ProjectionIssue]) -> ProjectionDisposition {
-    if issues.iter().any(|i| i.code == ProjectionIssueCode::UnsupportedRelation) {
+    if issues
+        .iter()
+        .any(|i| i.code == ProjectionIssueCode::UnsupportedRelation)
+    {
         ProjectionDisposition::Unsupported
-    } else if issues.iter().any(|i| matches!(
-        i.code,
-        ProjectionIssueCode::DepthBudgetExceeded
-            | ProjectionIssueCode::NodeBudgetExceeded
-            | ProjectionIssueCode::EdgeBudgetExceeded
-            | ProjectionIssueCode::WitnessBudgetExceeded
-    )) {
+    } else if issues.iter().any(|i| {
+        matches!(
+            i.code,
+            ProjectionIssueCode::DepthBudgetExceeded
+                | ProjectionIssueCode::NodeBudgetExceeded
+                | ProjectionIssueCode::EdgeBudgetExceeded
+                | ProjectionIssueCode::WitnessBudgetExceeded
+        )
+    }) {
         ProjectionDisposition::BudgetExceeded
     } else if issues.is_empty() {
         ProjectionDisposition::Complete
@@ -887,7 +902,10 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         outgoing.sort_by(|a, b| a.edge_id.cmp(&b.edge_id));
     }
 
-    let relation_policy: BTreeMap<_, _> = graph.relation_policy.rules.iter()
+    let relation_policy: BTreeMap<_, _> = graph
+        .relation_policy
+        .rules
+        .iter()
         .map(|rule| (rule.relation, rule.disposition))
         .collect();
     let active_edges: Vec<_> = graph
@@ -1026,7 +1044,11 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                         break 'roots;
                     }
 
-                    let terminal = path.nodes.last().expect("path always contains its root").clone();
+                    let terminal = path
+                        .nodes
+                        .last()
+                        .expect("path always contains its root")
+                        .clone();
                     if !reached_nodes.contains(&terminal)
                         && reached_nodes.len() >= header.max_nodes_per_binding
                     {
@@ -1069,11 +1091,17 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                         status: WitnessStatus::StructurallyConsistent,
                     });
                     reached_nodes.insert(terminal.clone());
-                    if node_map.get(terminal.as_str()).is_some_and(|n| n.identities.is_empty()) {
+                    if node_map
+                        .get(terminal.as_str())
+                        .is_some_and(|n| n.identities.is_empty())
+                    {
                         uncertain_dimensions.extend(FaultDomainDimension::ALL);
                     }
 
-                    let outgoing = adjacency.get(terminal.as_str()).cloned().unwrap_or_default();
+                    let outgoing = adjacency
+                        .get(terminal.as_str())
+                        .cloned()
+                        .unwrap_or_default();
                     let mut push_paths = Vec::new();
 
                     for edge in outgoing {
@@ -1084,9 +1112,11 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                         match edge_disposition {
                             RelationDisposition::CorrelationOnly
                             | RelationDisposition::IndependenceEvidence => {
-                                let target = active_nodes.get(edge.dependency_node_id.as_str()).copied();
+                                let target =
+                                    active_nodes.get(edge.dependency_node_id.as_str()).copied();
                                 let edge_is_current = edge.currentness == Currentness::Current;
-                                let target_is_current = target.is_some_and(|node| node.currentness == Currentness::Current);
+                                let target_is_current = target
+                                    .is_some_and(|node| node.currentness == Currentness::Current);
                                 if edge_is_current && target_is_current {
                                     if edge_disposition == RelationDisposition::CorrelationOnly {
                                         correlation_edges.insert(edge.edge_id.clone());
@@ -1099,7 +1129,12 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                                     blocked_edge_ids.insert(edge.edge_id.clone());
                                     blocked_node_ids.insert(edge.dependency_node_id.clone());
                                     if let Some(target_node) = target {
-                                        uncertain_dimensions.extend(target_node.identities.iter().map(|identity| identity.dimension));
+                                        uncertain_dimensions.extend(
+                                            target_node
+                                                .identities
+                                                .iter()
+                                                .map(|identity| identity.dimension),
+                                        );
                                     } else {
                                         uncertain_dimensions.extend(FaultDomainDimension::ALL);
                                     }
@@ -1187,7 +1222,9 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                             continue;
                         }
 
-                        let Some(target) = active_nodes.get(edge.dependency_node_id.as_str()).copied() else {
+                        let Some(target) =
+                            active_nodes.get(edge.dependency_node_id.as_str()).copied()
+                        else {
                             blocked_edge_ids.insert(edge.edge_id.clone());
                             blocked_node_ids.insert(edge.dependency_node_id.clone());
                             issue(
@@ -1287,7 +1324,12 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
             &uncertain_dimensions,
         )?;
 
-        if inventories.iter().any(|item| !matches!(item.completeness, CoverageDisposition::Complete | CoverageDisposition::NotApplicable { .. })) {
+        if inventories.iter().any(|item| {
+            !matches!(
+                item.completeness,
+                CoverageDisposition::Complete | CoverageDisposition::NotApplicable { .. }
+            )
+        }) {
             issue(
                 &mut local_issues,
                 ProjectionIssueCode::IncompleteDeclaredCoverage,
@@ -1334,16 +1376,20 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         .copied()
         .collect();
     if !orphaned.is_empty() {
-        if binding_projections.iter().all(|binding| binding.disposition == ProjectionDisposition::Complete) {
+        if binding_projections
+            .iter()
+            .all(|binding| binding.disposition == ProjectionDisposition::Complete)
+        {
             return Err(ProjectionError::OrphanNode);
         }
         // An incomplete/unsupported/budget-limited binding can leave a
         // downstream remainder outside the emitted prefix. Preserve that
         // remainder as an explicit non-PASS issue rather than converting
         // budget exhaustion into a malformed-input error.
-        for binding in binding_projections.iter_mut().filter(|binding| {
-            binding.disposition != ProjectionDisposition::Complete
-        }) {
+        for binding in binding_projections
+            .iter_mut()
+            .filter(|binding| binding.disposition != ProjectionDisposition::Complete)
+        {
             for node_id in &orphaned {
                 issues.push(ProjectionIssue {
                     code: ProjectionIssueCode::UnknownDependencyRemainder,
@@ -1407,7 +1453,10 @@ mod tests {
     }
 
     fn interval() -> TimeInterval {
-        TimeInterval { from_unix: 0, until_unix_exclusive: None }
+        TimeInterval {
+            from_unix: 0,
+            until_unix_exclusive: None,
+        }
     }
 
     fn header() -> SnapshotHeader {
@@ -1445,7 +1494,10 @@ mod tests {
         DependencyNode {
             node_id: id.into(),
             node_type: "lexnet:evidence-source".into(),
-            identities: vec![CanonicalIdentity { dimension: dim, identity_sha256: d(identity) }],
+            identities: vec![CanonicalIdentity {
+                dimension: dim,
+                identity_sha256: d(identity),
+            }],
             effect: DependencyEffect::ClaimCritical,
             currentness: Currentness::Current,
             valid_time: interval(),
@@ -1504,17 +1556,29 @@ mod tests {
             policy_id: "lexnet-relation-policy-1".into(),
             version: "1".into(),
             sha256: d('e'),
-            rules: RelationKind::ALL.into_iter().map(|relation| RelationRule {
-                relation,
-                disposition: match relation {
-                    RelationKind::PotentiallyCorrelated => RelationDisposition::CorrelationOnly,
-                    RelationKind::IndependenceEstablishedForProfile => RelationDisposition::IndependenceEvidence,
-                    RelationKind::DependencyUnknown => RelationDisposition::Unknown,
-                    _ => RelationDisposition::FollowAsDependency,
-                },
-            }).collect(),
+            rules: RelationKind::ALL
+                .into_iter()
+                .map(|relation| RelationRule {
+                    relation,
+                    disposition: match relation {
+                        RelationKind::PotentiallyCorrelated => RelationDisposition::CorrelationOnly,
+                        RelationKind::IndependenceEstablishedForProfile => {
+                            RelationDisposition::IndependenceEvidence
+                        }
+                        RelationKind::DependencyUnknown => RelationDisposition::Unknown,
+                        _ => RelationDisposition::FollowAsDependency,
+                    },
+                })
+                .collect(),
         };
-        GraphSnapshot { header: header(), relation_policy, role_bindings: vec![binding], nodes, edges, coverage }
+        GraphSnapshot {
+            header: header(),
+            relation_policy,
+            role_bindings: vec![binding],
+            nodes,
+            edges,
+            coverage,
+        }
     }
 
     struct ProjectionTestDigest;
@@ -1538,7 +1602,9 @@ mod tests {
     }
 
     fn witness_context(receipt: &ProjectionReceipt, binding_id: &str) -> CircuitContext {
-        let binding = receipt.bindings.iter()
+        let binding = receipt
+            .bindings
+            .iter()
             .find(|item| item.binding_id == binding_id)
             .expect("test binding exists");
         CircuitContext {
@@ -1570,34 +1636,48 @@ mod tests {
                 edge("e-a-sink", "branch-a", "sink"),
                 edge("e-b-sink", "branch-b", "sink"),
             ],
-        )).unwrap();
+        ))
+        .unwrap();
         align_test_policy_header(&mut receipt);
 
         let circuit = WitnessCircuit::build_from_projection_with_digest(
             &receipt,
             "binding-a",
             &ProjectionTestDigest,
-        ).unwrap();
+        )
+        .unwrap();
 
         assert_eq!(
             circuit.represented_path_count("root", "sink").unwrap(),
-            crate::witness_dag::PathCount { value: 2, overflowed: false },
+            crate::witness_dag::PathCount {
+                value: 2,
+                overflowed: false
+            },
         );
         let expanded = circuit.expand("root", "sink", 8).unwrap();
         assert!(!expanded.truncated);
-        let actual: BTreeSet<_> = expanded.paths.iter()
+        let actual: BTreeSet<_> = expanded
+            .paths
+            .iter()
             .map(|path| (path.ordered_node_ids.clone(), path.ordered_edge_ids.clone()))
             .collect();
-        let expected: BTreeSet<_> = receipt.bindings[0].witnesses.iter()
+        let expected: BTreeSet<_> = receipt.bindings[0]
+            .witnesses
+            .iter()
             .filter(|witness| witness.terminal_node_id == "sink")
-            .map(|witness| (
-                witness.ordered_node_ids.clone(),
-                witness.ordered_edge_ids.clone(),
-            ))
+            .map(|witness| {
+                (
+                    witness.ordered_node_ids.clone(),
+                    witness.ordered_edge_ids.clone(),
+                )
+            })
             .collect();
         assert_eq!(actual, expected);
         assert_eq!(receipt.bindings[0].role_binding.root_node_ids, vec!["root"]);
-        assert_eq!(receipt.relation_policy.sha256, receipt.header.relation_policy_sha256);
+        assert_eq!(
+            receipt.relation_policy.sha256,
+            receipt.header.relation_policy_sha256
+        );
         assert!(!receipt.source_authentication_performed);
     }
 
@@ -1609,17 +1689,21 @@ mod tests {
                 node("source", FaultDomainDimension::TrustRoot, '2'),
             ],
             vec![edge("e1", "root", "source")],
-        )).unwrap();
+        ))
+        .unwrap();
         align_test_policy_header(&mut receipt);
 
         let first = WitnessCircuit::build_from_projection_with_digest(
             &receipt,
             "binding-a",
             &ProjectionTestDigest,
-        ).unwrap();
+        )
+        .unwrap();
 
         let mut changed = receipt.clone();
-        changed.selected_nodes.iter_mut()
+        changed
+            .selected_nodes
+            .iter_mut()
             .find(|item| item.node_id == "source")
             .unwrap()
             .node_type = "lexnet:changed-source-type".into();
@@ -1628,11 +1712,18 @@ mod tests {
             &changed,
             "binding-a",
             &ProjectionTestDigest,
-        ).unwrap();
+        )
+        .unwrap();
 
         assert_eq!(first.expression_nodes(), second.expression_nodes());
-        let first_scope = first.content_addressed(&ProjectionTestDigest).unwrap().scope_id();
-        let second_scope = second.content_addressed(&ProjectionTestDigest).unwrap().scope_id();
+        let first_scope = first
+            .content_addressed(&ProjectionTestDigest)
+            .unwrap()
+            .scope_id();
+        let second_scope = second
+            .content_addressed(&ProjectionTestDigest)
+            .unwrap()
+            .scope_id();
         assert_ne!(first_scope, second_scope);
     }
 
@@ -1652,7 +1743,10 @@ mod tests {
         g.header.max_witnesses_per_binding = 1;
         let mut receipt = project(&g).unwrap();
         align_test_policy_header(&mut receipt);
-        assert_ne!(receipt.bindings[0].disposition, ProjectionDisposition::Complete);
+        assert_ne!(
+            receipt.bindings[0].disposition,
+            ProjectionDisposition::Complete
+        );
 
         assert_eq!(
             WitnessCircuit::build_from_projection_with_digest(
@@ -1672,9 +1766,13 @@ mod tests {
                 node("source", FaultDomainDimension::TrustRoot, '2'),
             ],
             vec![edge("e1", "root", "source")],
-        )).unwrap();
+        ))
+        .unwrap();
         align_test_policy_header(&mut receipt);
-        let rule = receipt.relation_policy.rules.iter_mut()
+        let rule = receipt
+            .relation_policy
+            .rules
+            .iter_mut()
             .find(|rule| rule.relation == RelationKind::DerivedFrom)
             .unwrap();
         rule.disposition = RelationDisposition::CorrelationOnly;
@@ -1697,7 +1795,8 @@ mod tests {
                 node("source", FaultDomainDimension::TrustRoot, '2'),
             ],
             vec![edge("e1", "root", "source")],
-        )).unwrap();
+        ))
+        .unwrap();
         receipt.header.relation_policy_sha256 = d('f');
 
         assert_eq!(
@@ -1718,7 +1817,8 @@ mod tests {
                 node("source", FaultDomainDimension::TrustRoot, '2'),
             ],
             vec![edge("e1", "root", "source")],
-        )).unwrap();
+        ))
+        .unwrap();
         let mut wrong_snapshot = witness_context(&receipt, "binding-a");
         wrong_snapshot.as_of_valid_time_unix += 1;
         assert_eq!(
@@ -1752,14 +1852,23 @@ mod tests {
                 node("source", FaultDomainDimension::TrustRoot, '2'),
             ],
             vec![edge("e1", "root", "source")],
-        )).unwrap();
+        ))
+        .unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::Complete);
-        let witness = receipt.bindings[0].witnesses.iter()
-            .find(|w| w.terminal_node_id == "source").unwrap();
+        let witness = receipt.bindings[0]
+            .witnesses
+            .iter()
+            .find(|w| w.terminal_node_id == "source")
+            .unwrap();
         assert_eq!(witness.ordered_node_ids, vec!["root", "source"]);
         assert_eq!(witness.ordered_edge_ids, vec!["e1"]);
         assert!(witness.source_evidence.iter().any(|e| e.id == "edge-e1"));
-        assert!(witness.source_evidence.iter().any(|e| e.id == "source-source"));
+        assert!(
+            witness
+                .source_evidence
+                .iter()
+                .any(|e| e.id == "source-source")
+        );
         assert!(!receipt.source_authentication_performed);
     }
 
@@ -1781,12 +1890,18 @@ mod tests {
                 source_a,
                 source_b,
             ],
-            vec![edge("e-a", "root", "source-a"), edge("e-b", "root", "source-b")],
+            vec![
+                edge("e-a", "root", "source-a"),
+                edge("e-b", "root", "source-b"),
+            ],
         );
 
         let receipt = project(&g).unwrap();
-        let inventory = receipt.bindings[0].inventories.iter()
-            .find(|i| i.dimension == FaultDomainDimension::ExecutionProvider).unwrap();
+        let inventory = receipt.bindings[0]
+            .inventories
+            .iter()
+            .find(|i| i.dimension == FaultDomainDimension::ExecutionProvider)
+            .unwrap();
         assert_eq!(inventory.identities.len(), 2);
     }
 
@@ -1798,15 +1913,24 @@ mod tests {
                 node("alias-a", FaultDomainDimension::Runtime, '2'),
                 node("alias-b", FaultDomainDimension::Runtime, '2'),
             ],
-            vec![edge("e-a", "root", "alias-a"), edge("e-b", "root", "alias-b")],
+            vec![
+                edge("e-a", "root", "alias-a"),
+                edge("e-b", "root", "alias-b"),
+            ],
         );
         let receipt = project(&g).unwrap();
-        let runtime = receipt.bindings[0].inventories.iter()
-            .find(|i| i.dimension == FaultDomainDimension::Runtime).unwrap();
+        let runtime = receipt.bindings[0]
+            .inventories
+            .iter()
+            .find(|i| i.dimension == FaultDomainDimension::Runtime)
+            .unwrap();
         assert_eq!(runtime.identities.len(), 1);
         assert_eq!(runtime.identities[0].source_node_ids.len(), 2);
-        let paths = receipt.bindings[0].witnesses.iter()
-            .filter(|w| w.terminal_node_id.starts_with("alias-")).count();
+        let paths = receipt.bindings[0]
+            .witnesses
+            .iter()
+            .filter(|w| w.terminal_node_id.starts_with("alias-"))
+            .count();
         assert_eq!(paths, 2);
     }
 
@@ -1826,11 +1950,20 @@ mod tests {
         });
 
         let receipt = project(&g).unwrap();
-        let a = receipt.bindings[0].inventories.iter()
-            .find(|i| i.dimension == FaultDomainDimension::TrustRoot).unwrap();
-        let b = receipt.bindings[0].inventories.iter()
-            .find(|i| i.dimension == FaultDomainDimension::Runtime).unwrap();
-        assert_eq!(a.identities[0].identity_sha256, b.identities[0].identity_sha256);
+        let a = receipt.bindings[0]
+            .inventories
+            .iter()
+            .find(|i| i.dimension == FaultDomainDimension::TrustRoot)
+            .unwrap();
+        let b = receipt.bindings[0]
+            .inventories
+            .iter()
+            .find(|i| i.dimension == FaultDomainDimension::Runtime)
+            .unwrap();
+        assert_eq!(
+            a.identities[0].identity_sha256,
+            b.identities[0].identity_sha256
+        );
     }
 
     #[test]
@@ -1842,17 +1975,24 @@ mod tests {
             ],
             vec![edge("e1", "root", "source")],
         );
-        g.coverage.iter_mut()
+        g.coverage
+            .iter_mut()
             .find(|item| item.dimension == FaultDomainDimension::TrustRoot)
             .unwrap()
             .disposition = CoverageDisposition::PartialKnownWithUnknownRemainder {
-                rationale: "Unresolved upstream trust-root relationship.".into(),
-            };
+            rationale: "Unresolved upstream trust-root relationship.".into(),
+        };
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
-        let inv = receipt.bindings[0].inventories.iter()
-            .find(|i| i.dimension == FaultDomainDimension::TrustRoot).unwrap();
-        assert!(matches!(inv.completeness, CoverageDisposition::PartialKnownWithUnknownRemainder { .. }));
+        let inv = receipt.bindings[0]
+            .inventories
+            .iter()
+            .find(|i| i.dimension == FaultDomainDimension::TrustRoot)
+            .unwrap();
+        assert!(matches!(
+            inv.completeness,
+            CoverageDisposition::PartialKnownWithUnknownRemainder { .. }
+        ));
         assert_eq!(inv.identities.len(), 1);
     }
 
@@ -1870,7 +2010,12 @@ mod tests {
 
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
-        assert!(receipt.issues.iter().any(|i| i.code == ProjectionIssueCode::EdgeNotCurrent));
+        assert!(
+            receipt
+                .issues
+                .iter()
+                .any(|i| i.code == ProjectionIssueCode::EdgeNotCurrent)
+        );
         assert_eq!(receipt.bindings[0].blocked_node_ids, vec!["source"]);
         assert_eq!(receipt.bindings[0].blocked_edge_ids, vec!["e1"]);
         assert!(receipt.selected_edges.iter().any(|e| e.edge_id == "e1"));
@@ -1894,8 +2039,11 @@ mod tests {
         g.header.snapshot_transaction_time_unix = 100;
 
         let receipt = project(&g).unwrap();
-        let inv = receipt.bindings[0].inventories.iter()
-            .find(|i| i.dimension == FaultDomainDimension::TrustRoot).unwrap();
+        let inv = receipt.bindings[0]
+            .inventories
+            .iter()
+            .find(|i| i.dimension == FaultDomainDimension::TrustRoot)
+            .unwrap();
         assert_eq!(inv.identities.len(), 1);
         assert_eq!(inv.identities[0].identity_sha256, d('3'));
     }
@@ -1913,7 +2061,12 @@ mod tests {
         );
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
-        assert!(receipt.issues.iter().any(|i| i.code == ProjectionIssueCode::UnknownRelation));
+        assert!(
+            receipt
+                .issues
+                .iter()
+                .any(|i| i.code == ProjectionIssueCode::UnknownRelation)
+        );
     }
 
     #[test]
@@ -1927,19 +2080,38 @@ mod tests {
             ],
             vec![e],
         );
-        g.coverage.iter_mut()
+        g.coverage
+            .iter_mut()
             .find(|item| item.dimension == FaultDomainDimension::TrustRoot)
             .unwrap()
             .disposition = CoverageDisposition::NotApplicable {
-                rationale: "Correlation-only edges are not dependency closure.".into(),
-            };
+            rationale: "Correlation-only edges are not dependency closure.".into(),
+        };
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::Complete);
-        assert!(receipt.bindings[0].closure_node_ids.contains(&"root".into()));
-        assert!(!receipt.bindings[0].closure_node_ids.contains(&"source".into()));
+        assert!(
+            receipt.bindings[0]
+                .closure_node_ids
+                .contains(&"root".into())
+        );
+        assert!(
+            !receipt.bindings[0]
+                .closure_node_ids
+                .contains(&"source".into())
+        );
         assert_eq!(receipt.bindings[0].correlation_edge_ids, vec!["e1"]);
-        assert!(receipt.selected_edges.iter().any(|edge| edge.edge_id == "e1"));
-        assert!(receipt.selected_nodes.iter().any(|node| node.node_id == "source"));
+        assert!(
+            receipt
+                .selected_edges
+                .iter()
+                .any(|edge| edge.edge_id == "e1")
+        );
+        assert!(
+            receipt
+                .selected_nodes
+                .iter()
+                .any(|node| node.node_id == "source")
+        );
     }
 
     #[test]
@@ -1955,17 +2127,23 @@ mod tests {
             ],
             vec![e],
         );
-        g.coverage.iter_mut()
+        g.coverage
+            .iter_mut()
             .find(|item| item.dimension == FaultDomainDimension::TrustRoot)
             .unwrap()
             .disposition = CoverageDisposition::NotApplicable {
-                rationale: "Correlation target is not an active dependency.".into(),
-            };
+            rationale: "Correlation target is not an active dependency.".into(),
+        };
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
         assert_eq!(receipt.bindings[0].blocked_edge_ids, vec!["e1"]);
         assert_eq!(receipt.bindings[0].blocked_node_ids, vec!["source"]);
-        assert!(receipt.selected_edges.iter().any(|edge| edge.edge_id == "e1"));
+        assert!(
+            receipt
+                .selected_edges
+                .iter()
+                .any(|edge| edge.edge_id == "e1")
+        );
     }
 
     #[test]
@@ -1979,7 +2157,10 @@ mod tests {
         );
         assert_eq!(project(&g), Err(ProjectionError::DependencyCycle));
 
-        let mut bad = graph(vec![node("root", FaultDomainDimension::EvaluatorIdentity, '1')], vec![]);
+        let mut bad = graph(
+            vec![node("root", FaultDomainDimension::EvaluatorIdentity, '1')],
+            vec![],
+        );
         bad.edges.push(edge("missing", "root", "absent"));
         assert_eq!(project(&bad), Err(ProjectionError::DanglingEdge));
     }
@@ -2005,10 +2186,21 @@ mod tests {
         assert_eq!(receipt.disposition, ProjectionDisposition::BudgetExceeded);
         assert_eq!(receipt.bindings[0].closure_node_ids, vec!["root"]);
         assert_eq!(receipt.bindings[0].witnesses.len(), 1);
-        assert!(receipt.issues.iter().any(|issue| issue.code == ProjectionIssueCode::UnknownDependencyRemainder));
-        let inv = receipt.bindings[0].inventories.iter()
-            .find(|i| i.dimension == FaultDomainDimension::Runtime).unwrap();
-        assert!(matches!(inv.completeness, CoverageDisposition::PartialKnownWithUnknownRemainder { .. }));
+        assert!(
+            receipt
+                .issues
+                .iter()
+                .any(|issue| issue.code == ProjectionIssueCode::UnknownDependencyRemainder)
+        );
+        let inv = receipt.bindings[0]
+            .inventories
+            .iter()
+            .find(|i| i.dimension == FaultDomainDimension::Runtime)
+            .unwrap();
+        assert!(matches!(
+            inv.completeness,
+            CoverageDisposition::PartialKnownWithUnknownRemainder { .. }
+        ));
     }
 
     #[test]
@@ -2021,7 +2213,6 @@ mod tests {
             ],
             vec![edge("e-a", "root", "a"), edge("e-b", "root", "b")],
         );
-
 
         let first = project(&g).unwrap();
         g.nodes.reverse();
@@ -2044,8 +2235,16 @@ mod tests {
         g.header.time_quality = TimeQuality::Bounded;
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::Incomplete);
-        assert_eq!(receipt.bindings[0].disposition, ProjectionDisposition::Incomplete);
-        assert!(receipt.issues.iter().any(|issue| issue.code == ProjectionIssueCode::UnknownTimeQuality));
+        assert_eq!(
+            receipt.bindings[0].disposition,
+            ProjectionDisposition::Incomplete
+        );
+        assert!(
+            receipt
+                .issues
+                .iter()
+                .any(|issue| issue.code == ProjectionIssueCode::UnknownTimeQuality)
+        );
     }
 
     #[test]
@@ -2059,7 +2258,9 @@ mod tests {
             ],
             vec![e],
         );
-        g.relation_policy.rules.iter_mut()
+        g.relation_policy
+            .rules
+            .iter_mut()
             .find(|rule| rule.relation == RelationKind::MirrorOrRepublish)
             .unwrap()
             .disposition = RelationDisposition::Unsupported;
@@ -2067,8 +2268,17 @@ mod tests {
         g.relation_policy.sha256 = d('6');
         let receipt = project(&g).unwrap();
         assert_eq!(receipt.disposition, ProjectionDisposition::Unsupported);
-        assert!(receipt.bindings[0].blocked_edge_ids.contains(&"e1".to_owned()));
-        assert!(receipt.selected_edges.iter().any(|edge| edge.edge_id == "e1"));
+        assert!(
+            receipt.bindings[0]
+                .blocked_edge_ids
+                .contains(&"e1".to_owned())
+        );
+        assert!(
+            receipt
+                .selected_edges
+                .iter()
+                .any(|edge| edge.edge_id == "e1")
+        );
     }
 
     #[test]
@@ -2085,7 +2295,10 @@ mod tests {
 
     #[test]
     fn input_budget_limits_reject_unbounded_policy_before_walk() {
-        let mut g = graph(vec![node("root", FaultDomainDimension::EvaluatorIdentity, '1')], vec![]);
+        let mut g = graph(
+            vec![node("root", FaultDomainDimension::EvaluatorIdentity, '1')],
+            vec![],
+        );
         g.header.max_depth = 4_097;
         assert_eq!(project(&g), Err(ProjectionError::InputGraphTooLarge));
     }
@@ -2132,28 +2345,38 @@ mod tests {
                 9 => g.header.time_quality = TimeQuality::Unknown,
                 10 => g.edges[0].relation = RelationKind::DependencyUnknown,
                 11 => {
-                    g.relation_policy.rules.iter_mut()
+                    g.relation_policy
+                        .rules
+                        .iter_mut()
                         .find(|rule| rule.relation == RelationKind::DerivedFrom)
-                        .unwrap().disposition = RelationDisposition::Unknown;
+                        .unwrap()
+                        .disposition = RelationDisposition::Unknown;
                 }
                 12 => {
-                    g.relation_policy.rules.iter_mut()
+                    g.relation_policy
+                        .rules
+                        .iter_mut()
                         .find(|rule| rule.relation == RelationKind::DerivedFrom)
-                        .unwrap().disposition = RelationDisposition::Unsupported;
+                        .unwrap()
+                        .disposition = RelationDisposition::Unsupported;
                 }
                 13 => {
-                    g.coverage.iter_mut()
+                    g.coverage
+                        .iter_mut()
                         .find(|item| item.dimension == FaultDomainDimension::TrustRoot)
-                        .unwrap().disposition = CoverageDisposition::PartialKnownWithUnknownRemainder {
-                            rationale: format!("generated unresolved remainder {noise}"),
-                        };
+                        .unwrap()
+                        .disposition = CoverageDisposition::PartialKnownWithUnknownRemainder {
+                        rationale: format!("generated unresolved remainder {noise}"),
+                    };
                 }
                 14 => {
-                    g.coverage.iter_mut()
+                    g.coverage
+                        .iter_mut()
                         .find(|item| item.dimension == FaultDomainDimension::TrustRoot)
-                        .unwrap().disposition = CoverageDisposition::Unknown {
-                            rationale: format!("generated unknown coverage {noise}"),
-                        };
+                        .unwrap()
+                        .disposition = CoverageDisposition::Unknown {
+                        rationale: format!("generated unknown coverage {noise}"),
+                    };
                 }
                 15 => g.nodes[1].valid_time.until_unix_exclusive = Some(100),
                 16 => g.edges[0].valid_time.until_unix_exclusive = Some(100),
@@ -2172,9 +2395,12 @@ mod tests {
                 29 => g.relation_policy.sha256 = d('f'),
                 30 => g.header.relation_policy_sha256 = d('f'),
                 31 => {
-                    g.relation_policy.rules.iter_mut()
+                    g.relation_policy
+                        .rules
+                        .iter_mut()
                         .find(|rule| rule.relation == RelationKind::DerivedFrom)
-                        .unwrap().disposition = RelationDisposition::CorrelationOnly;
+                        .unwrap()
+                        .disposition = RelationDisposition::CorrelationOnly;
                 }
                 _ => unreachable!(),
             }
@@ -2200,7 +2426,10 @@ mod tests {
 
     #[test]
     fn source_authentication_and_cut_sets_are_explicitly_not_performed() {
-        let g = graph(vec![node("root", FaultDomainDimension::EvaluatorIdentity, '1')], vec![]);
+        let g = graph(
+            vec![node("root", FaultDomainDimension::EvaluatorIdentity, '1')],
+            vec![],
+        );
         let receipt = project(&g).unwrap();
         assert!(!receipt.source_authentication_performed);
         assert!(!receipt.cut_set_analysis_performed);

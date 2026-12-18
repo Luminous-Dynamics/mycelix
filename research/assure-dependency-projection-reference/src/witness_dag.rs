@@ -25,7 +25,9 @@ pub enum ExprNode {
         edge_version: String,
         target_node_id: String,
     },
-    Choice { alternatives: Vec<ExprId> },
+    Choice {
+        alternatives: Vec<ExprId>,
+    },
 }
 
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -54,13 +56,22 @@ pub struct PathCount {
 
 impl PathCount {
     fn one() -> Self {
-        Self { value: 1, overflowed: false }
+        Self {
+            value: 1,
+            overflowed: false,
+        }
     }
 
     fn add(self, other: Self) -> Self {
         match self.value.checked_add(other.value) {
-            Some(value) => Self { value, overflowed: self.overflowed || other.overflowed },
-            None => Self { value: u128::MAX, overflowed: true },
+            Some(value) => Self {
+                value,
+                overflowed: self.overflowed || other.overflowed,
+            },
+            None => Self {
+                value: u128::MAX,
+                overflowed: true,
+            },
         }
     }
 }
@@ -157,7 +168,10 @@ impl WitnessCircuit {
         }
         if !valid_digest(&context.snapshot_header_sha256)
             || !valid_digest(&context.role_binding_sha256)
-            || context.role_root_node_ids.iter().any(|value| !valid_id(value))
+            || context
+                .role_root_node_ids
+                .iter()
+                .any(|value| !valid_id(value))
             || !valid_digest(&context.graph_snapshot_sha256)
             || !valid_digest(&context.relation_policy_sha256)
             || !valid_digest(&context.relation_policy_record_sha256)
@@ -208,20 +222,29 @@ impl WitnessCircuit {
         if declared_role_roots.is_empty() {
             return Err(CircuitError::EmptyRoleRoots);
         }
-        if declared_role_roots.windows(2).any(|pair| pair[0] == pair[1]) {
+        if declared_role_roots
+            .windows(2)
+            .any(|pair| pair[0] == pair[1])
+        {
             return Err(CircuitError::DuplicateRoleRoot);
         }
         if normalized_roots != declared_role_roots {
             return Err(CircuitError::RoleRootSetMismatch);
         }
 
-        if normalized_roots.iter().any(|root| !positions.contains_key(root.as_str())) {
+        if normalized_roots
+            .iter()
+            .any(|root| !positions.contains_key(root.as_str()))
+        {
             return Err(CircuitError::MissingRoot);
         }
 
         let mut outgoing: BTreeMap<&str, Vec<&InputEdge>> = BTreeMap::new();
         for edge in edges {
-            outgoing.entry(edge.dependent_node_id.as_str()).or_default().push(edge);
+            outgoing
+                .entry(edge.dependent_node_id.as_str())
+                .or_default()
+                .push(edge);
         }
         for items in outgoing.values_mut() {
             items.sort_by(|left, right| left.edge_id.cmp(&right.edge_id));
@@ -255,14 +278,15 @@ impl WitnessCircuit {
                     match candidates.as_slice() {
                         [] => continue,
                         [single] => *single,
-                        _ => circuit.intern(ExprNode::Choice { alternatives: candidates })?,
+                        _ => circuit.intern(ExprNode::Choice {
+                            alternatives: candidates,
+                        })?,
                     }
                 };
 
-                circuit.terminal_expressions.insert(
-                    (root.clone(), node_id.clone()),
-                    expression,
-                );
+                circuit
+                    .terminal_expressions
+                    .insert((root.clone(), node_id.clone()), expression);
 
                 if let Some(outgoing_edges) = outgoing.get(node_id.as_str()) {
                     for edge in outgoing_edges {
@@ -272,7 +296,10 @@ impl WitnessCircuit {
                             edge_version: edge.edge_version.clone(),
                             target_node_id: edge.dependency_node_id.clone(),
                         })?;
-                        incoming.entry(edge.dependency_node_id.clone()).or_default().push(extended);
+                        incoming
+                            .entry(edge.dependency_node_id.clone())
+                            .or_default()
+                            .push(extended);
                     }
                 }
             }
@@ -289,12 +316,9 @@ impl WitnessCircuit {
         binding_id: &str,
         digest: &D,
     ) -> Result<Self, CircuitError> {
-        let context = crate::record_commitment::circuit_context_from_projection(
-            receipt,
-            binding_id,
-            digest,
-        )
-        .map_err(|_| CircuitError::InvalidProjectionCommitment)?;
+        let context =
+            crate::record_commitment::circuit_context_from_projection(receipt, binding_id, digest)
+                .map_err(|_| CircuitError::InvalidProjectionCommitment)?;
         Self::build_from_projection(receipt, binding_id, context)
     }
 
@@ -331,8 +355,12 @@ impl WitnessCircuit {
             || binding.role_binding.binding_id != binding.binding_id
             || binding.role_binding.role_id != binding.role_id
             || binding.role_binding.currentness != crate::Currentness::Current
-            || !binding.role_binding.valid_time.contains(receipt.header.as_of_valid_time_unix)
-            || !binding.role_binding
+            || !binding
+                .role_binding
+                .valid_time
+                .contains(receipt.header.as_of_valid_time_unix)
+            || !binding
+                .role_binding
                 .recorded_time
                 .contains(receipt.header.snapshot_transaction_time_unix)
         {
@@ -347,8 +375,7 @@ impl WitnessCircuit {
             return Err(CircuitError::RoleRootSetMismatch);
         }
 
-        let closure_nodes: BTreeSet<String> =
-            binding.closure_node_ids.iter().cloned().collect();
+        let closure_nodes: BTreeSet<String> = binding.closure_node_ids.iter().cloned().collect();
         if closure_nodes.is_empty() {
             return Err(CircuitError::EmptyProjection);
         }
@@ -372,7 +399,9 @@ impl WitnessCircuit {
                 .get(node_id.as_str())
                 .ok_or(CircuitError::ProjectionRecordMismatch)?;
             if node.currentness != crate::Currentness::Current
-                || !node.valid_time.contains(receipt.header.as_of_valid_time_unix)
+                || !node
+                    .valid_time
+                    .contains(receipt.header.as_of_valid_time_unix)
                 || !node
                     .recorded_time
                     .contains(receipt.header.snapshot_transaction_time_unix)
@@ -388,13 +417,14 @@ impl WitnessCircuit {
             }
         }
         if rules.len() != crate::RelationKind::ALL.len()
-            || crate::RelationKind::ALL.iter().any(|kind| !rules.contains_key(kind))
+            || crate::RelationKind::ALL
+                .iter()
+                .any(|kind| !rules.contains_key(kind))
         {
             return Err(CircuitError::ProjectionRelationNotAdmitted);
         }
 
-        let closure_edge_ids: BTreeSet<String> =
-            binding.closure_edge_ids.iter().cloned().collect();
+        let closure_edge_ids: BTreeSet<String> = binding.closure_edge_ids.iter().cloned().collect();
         if closure_edge_ids.len() != binding.closure_edge_ids.len() {
             return Err(CircuitError::DuplicateEdge);
         }
@@ -424,7 +454,9 @@ impl WitnessCircuit {
                 return Err(CircuitError::ProjectionRelationNotAdmitted);
             }
             if edge.currentness != crate::Currentness::Current
-                || !edge.valid_time.contains(receipt.header.as_of_valid_time_unix)
+                || !edge
+                    .valid_time
+                    .contains(receipt.header.as_of_valid_time_unix)
                 || !edge
                     .recorded_time
                     .contains(receipt.header.snapshot_transaction_time_unix)
@@ -508,24 +540,40 @@ impl WitnessCircuit {
         Ok(id)
     }
 
-    pub fn binding_id(&self) -> &str { &self.context.binding_id }
+    pub fn binding_id(&self) -> &str {
+        &self.context.binding_id
+    }
 
-    pub fn context(&self) -> &CircuitContext { &self.context }
+    pub fn context(&self) -> &CircuitContext {
+        &self.context
+    }
 
     pub fn terminal_expressions(&self) -> &BTreeMap<(String, String), ExprId> {
         &self.terminal_expressions
     }
 
-    pub fn expression_count(&self) -> usize { self.expressions.len() }
-
-    pub fn expression_nodes(&self) -> &[ExprNode] { &self.expressions }
-
-    pub fn expression_for(&self, root: &str, terminal: &str) -> Option<ExprId> {
-        self.terminal_expressions.get(&(root.to_owned(), terminal.to_owned())).copied()
+    pub fn expression_count(&self) -> usize {
+        self.expressions.len()
     }
 
-    pub fn represented_path_count(&self, root: &str, terminal: &str) -> Result<PathCount, CircuitError> {
-        let expression = self.expression_for(root, terminal).ok_or(CircuitError::UnknownExpression)?;
+    pub fn expression_nodes(&self) -> &[ExprNode] {
+        &self.expressions
+    }
+
+    pub fn expression_for(&self, root: &str, terminal: &str) -> Option<ExprId> {
+        self.terminal_expressions
+            .get(&(root.to_owned(), terminal.to_owned()))
+            .copied()
+    }
+
+    pub fn represented_path_count(
+        &self,
+        root: &str,
+        terminal: &str,
+    ) -> Result<PathCount, CircuitError> {
+        let expression = self
+            .expression_for(root, terminal)
+            .ok_or(CircuitError::UnknownExpression)?;
         self.count_from(expression, &mut BTreeMap::new())
     }
 
@@ -534,14 +582,24 @@ impl WitnessCircuit {
         expression: ExprId,
         memo: &mut BTreeMap<ExprId, PathCount>,
     ) -> Result<PathCount, CircuitError> {
-        if let Some(value) = memo.get(&expression) { return Ok(*value); }
-        let node = self.expressions.get(expression as usize).ok_or(CircuitError::UnknownExpression)?;
+        if let Some(value) = memo.get(&expression) {
+            return Ok(*value);
+        }
+        let node = self
+            .expressions
+            .get(expression as usize)
+            .ok_or(CircuitError::UnknownExpression)?;
         let count = match node {
             ExprNode::Root { .. } => PathCount::one(),
             ExprNode::Extend { parent, .. } => self.count_from(*parent, memo)?,
             ExprNode::Choice { alternatives } => {
-                let mut total = PathCount { value: 0, overflowed: false };
-                for child in alternatives { total = total.add(self.count_from(*child, memo)?); }
+                let mut total = PathCount {
+                    value: 0,
+                    overflowed: false,
+                };
+                for child in alternatives {
+                    total = total.add(self.count_from(*child, memo)?);
+                }
                 total
             }
         };
@@ -557,8 +615,12 @@ impl WitnessCircuit {
         terminal: &str,
         limit: usize,
     ) -> Result<Expansion, CircuitError> {
-        if limit == 0 { return Err(CircuitError::ZeroBudget); }
-        let expression = self.expression_for(root, terminal).ok_or(CircuitError::UnknownExpression)?;
+        if limit == 0 {
+            return Err(CircuitError::ZeroBudget);
+        }
+        let expression = self
+            .expression_for(root, terminal)
+            .ok_or(CircuitError::UnknownExpression)?;
         let mut paths = Vec::new();
         let truncated = self.expand_from(expression, limit, &mut paths)?;
         Ok(Expansion { paths, truncated })
@@ -570,11 +632,20 @@ impl WitnessCircuit {
         limit: usize,
         output: &mut Vec<ConcretePath>,
     ) -> Result<bool, CircuitError> {
-        if output.len() >= limit { return Ok(true); }
-        let node = self.expressions.get(expression as usize)
-            .ok_or(CircuitError::UnknownExpression)?.clone();
+        if output.len() >= limit {
+            return Ok(true);
+        }
+        let node = self
+            .expressions
+            .get(expression as usize)
+            .ok_or(CircuitError::UnknownExpression)?
+            .clone();
         match node {
-            ExprNode::Root { binding_id, root_node_id, .. } => {
+            ExprNode::Root {
+                binding_id,
+                root_node_id,
+                ..
+            } => {
                 output.push(ConcretePath {
                     binding_id,
                     root_node_id: root_node_id.clone(),
@@ -584,7 +655,12 @@ impl WitnessCircuit {
                 });
                 Ok(false)
             }
-            ExprNode::Extend { parent, edge_id, edge_version, target_node_id } => {
+            ExprNode::Extend {
+                parent,
+                edge_id,
+                edge_version,
+                target_node_id,
+            } => {
                 let start = output.len();
                 let truncated = self.expand_from(parent, limit, output)?;
                 for path in &mut output[start..] {
@@ -597,9 +673,13 @@ impl WitnessCircuit {
             ExprNode::Choice { alternatives } => {
                 let mut truncated = false;
                 for (index, alternative) in alternatives.iter().enumerate() {
-                    if output.len() >= limit { return Ok(true); }
+                    if output.len() >= limit {
+                        return Ok(true);
+                    }
                     truncated |= self.expand_from(*alternative, limit, output)?;
-                    if output.len() >= limit && index + 1 < alternatives.len() { return Ok(true); }
+                    if output.len() >= limit && index + 1 < alternatives.len() {
+                        return Ok(true);
+                    }
                 }
                 Ok(truncated)
             }
@@ -612,9 +692,11 @@ fn valid_digest(value: &str) -> bool {
 }
 
 fn valid_id(value: &str) -> bool {
-    !value.is_empty() && value.len() <= 256 && value.bytes().all(|byte| {
-        byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b':' | b'-' | b'/')
-    })
+    !value.is_empty()
+        && value.len() <= 256
+        && value.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b':' | b'-' | b'/')
+        })
 }
 
 #[cfg(test)]
@@ -622,8 +704,12 @@ mod tests {
     use super::*;
 
     fn edge(id: &str, from: &str, to: &str) -> InputEdge {
-        InputEdge { edge_id: id.into(), edge_version: "1".into(),
-            dependent_node_id: from.into(), dependency_node_id: to.into() }
+        InputEdge {
+            edge_id: id.into(),
+            edge_version: "1".into(),
+            dependent_node_id: from.into(),
+            dependency_node_id: to.into(),
+        }
     }
 
     fn build(
@@ -652,17 +738,35 @@ mod tests {
 
     #[test]
     fn expands_all_paths_exactly_for_a_small_diamond() {
-        let graph = build(&["root".into()],
+        let graph = build(
+            &["root".into()],
             &["root".into(), "a".into(), "b".into(), "sink".into()],
-            &[edge("e-root-a", "root", "a"), edge("e-root-b", "root", "b"),
-              edge("e-a-sink", "a", "sink"), edge("e-b-sink", "b", "sink")]).unwrap();
-        assert_eq!(graph.represented_path_count("root", "sink").unwrap(),
-            PathCount { value: 2, overflowed: false });
+            &[
+                edge("e-root-a", "root", "a"),
+                edge("e-root-b", "root", "b"),
+                edge("e-a-sink", "a", "sink"),
+                edge("e-b-sink", "b", "sink"),
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            graph.represented_path_count("root", "sink").unwrap(),
+            PathCount {
+                value: 2,
+                overflowed: false
+            }
+        );
         let expanded = graph.expand("root", "sink", 10).unwrap();
         assert!(!expanded.truncated);
         assert_eq!(expanded.paths.len(), 2);
-        assert_eq!(expanded.paths[0].ordered_node_ids, vec!["root", "a", "sink"]);
-        assert_eq!(expanded.paths[1].ordered_node_ids, vec!["root", "b", "sink"]);
+        assert_eq!(
+            expanded.paths[0].ordered_node_ids,
+            vec!["root", "a", "sink"]
+        );
+        assert_eq!(
+            expanded.paths[1].ordered_node_ids,
+            vec!["root", "b", "sink"]
+        );
     }
 
     #[test]
@@ -684,7 +788,13 @@ mod tests {
         }
         let circuit = build(&["root".into()], &nodes, &edges).unwrap();
         let count = circuit.represented_path_count("root", &parent).unwrap();
-        assert_eq!(count, PathCount { value: 1u128 << layers, overflowed: false });
+        assert_eq!(
+            count,
+            PathCount {
+                value: 1u128 << layers,
+                overflowed: false
+            }
+        );
         assert!(circuit.expression_count() <= 8 * (nodes.len() + edges.len()));
         let expansion = circuit.expand("root", &parent, 3).unwrap();
         assert_eq!(expansion.paths.len(), 3);
@@ -693,9 +803,15 @@ mod tests {
 
     #[test]
     fn roots_are_never_merged_across_bindings() {
-        let circuit = build(&["root-a".into(), "root-b".into()],
+        let circuit = build(
+            &["root-a".into(), "root-b".into()],
             &["root-a".into(), "root-b".into(), "sink".into()],
-            &[edge("a-sink", "root-a", "sink"), edge("b-sink", "root-b", "sink")]).unwrap();
+            &[
+                edge("a-sink", "root-a", "sink"),
+                edge("b-sink", "root-b", "sink"),
+            ],
+        )
+        .unwrap();
         let from_a = circuit.expand("root-a", "sink", 10).unwrap();
         let from_b = circuit.expand("root-b", "sink", 10).unwrap();
         assert_eq!(from_a.paths[0].root_node_id, "root-a");
@@ -707,10 +823,21 @@ mod tests {
     #[test]
     fn deterministic_under_edge_and_root_input_order() {
         let roots = vec!["root-a".into(), "root-b".into()];
-        let nodes = vec!["root-a".into(), "root-b".into(), "a".into(), "b".into(), "sink".into()];
-        let edges = vec![edge("a-a", "root-a", "a"), edge("a-b", "root-a", "b"),
-            edge("b-a", "root-b", "a"), edge("b-b", "root-b", "b"),
-            edge("a-s", "a", "sink"), edge("b-s", "b", "sink")];
+        let nodes = vec![
+            "root-a".into(),
+            "root-b".into(),
+            "a".into(),
+            "b".into(),
+            "sink".into(),
+        ];
+        let edges = vec![
+            edge("a-a", "root-a", "a"),
+            edge("a-b", "root-a", "b"),
+            edge("b-a", "root-b", "a"),
+            edge("b-b", "root-b", "b"),
+            edge("a-s", "a", "sink"),
+            edge("b-s", "b", "sink"),
+        ];
         let first = build(&roots, &nodes, &edges).unwrap();
         let mut reversed = edges.clone();
         reversed.reverse();
@@ -737,8 +864,8 @@ mod tests {
             role_root_node_ids: vec!["root".into()],
             graph_snapshot_sha256: "a".repeat(64),
             relation_policy_sha256: "b".repeat(64),
-                relation_policy_record_sha256: "e".repeat(64),
-                projection_records_sha256: "f".repeat(64),
+            relation_policy_record_sha256: "e".repeat(64),
+            projection_records_sha256: "f".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 100,
         };
@@ -763,19 +890,14 @@ mod tests {
             role_root_node_ids: vec!["root".into(), "root".into()],
             graph_snapshot_sha256: "a".repeat(64),
             relation_policy_sha256: "b".repeat(64),
-                relation_policy_record_sha256: "e".repeat(64),
-                projection_records_sha256: "f".repeat(64),
+            relation_policy_record_sha256: "e".repeat(64),
+            projection_records_sha256: "f".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 100,
         };
 
         assert_eq!(
-            WitnessCircuit::build(
-                context,
-                &["root".into()],
-                &["root".into()],
-                &[],
-            ),
+            WitnessCircuit::build(context, &["root".into()], &["root".into()], &[],),
             Err(CircuitError::DuplicateRoleRoot)
         );
     }
@@ -783,21 +905,29 @@ mod tests {
     #[test]
     fn duplicate_projection_roots_are_rejected() {
         assert_eq!(
-            build(
-                &["root".into(), "root".into()],
-                &["root".into()],
-                &[],
-            ),
+            build(&["root".into(), "root".into()], &["root".into()], &[],),
             Err(CircuitError::DuplicateRoot)
         );
     }
 
     #[test]
     fn incomplete_or_invalid_topology_is_rejected() {
-        assert_eq!(build(&["root".into()], &["root".into()],
-            &[edge("e", "root", "missing")]), Err(CircuitError::DanglingEdge));
-        assert_eq!(build(&["root".into()], &["root".into(), "dep".into()],
-            &[edge("e", "dep", "root")]), Err(CircuitError::EdgeNotTopological));
+        assert_eq!(
+            build(
+                &["root".into()],
+                &["root".into()],
+                &[edge("e", "root", "missing")]
+            ),
+            Err(CircuitError::DanglingEdge)
+        );
+        assert_eq!(
+            build(
+                &["root".into()],
+                &["root".into(), "dep".into()],
+                &[edge("e", "dep", "root")]
+            ),
+            Err(CircuitError::EdgeNotTopological)
+        );
     }
 
     #[test]
@@ -840,16 +970,27 @@ mod tests {
             let circuit = build(&["root".into()], &nodes, &edges).unwrap();
             let mut adjacency: BTreeMap<String, Vec<InputEdge>> = BTreeMap::new();
             for item in &edges {
-                adjacency.entry(item.dependent_node_id.clone()).or_default().push(item.clone());
+                adjacency
+                    .entry(item.dependent_node_id.clone())
+                    .or_default()
+                    .push(item.clone());
             }
             for outgoing in adjacency.values_mut() {
                 outgoing.sort_by(|a, b| a.edge_id.cmp(&b.edge_id));
             }
             let mut expected = Vec::new();
-            walk("root", &adjacency, &mut vec!["root".into()], &mut Vec::new(), &mut expected);
+            walk(
+                "root",
+                &adjacency,
+                &mut vec!["root".into()],
+                &mut Vec::new(),
+                &mut expected,
+            );
             let actual = circuit.expand("root", &parent, 1usize << layers).unwrap();
             assert!(!actual.truncated);
-            let mut actual_pairs: Vec<_> = actual.paths.iter()
+            let mut actual_pairs: Vec<_> = actual
+                .paths
+                .iter()
                 .map(|path| (path.ordered_node_ids.clone(), path.ordered_edge_ids.clone()))
                 .collect();
             actual_pairs.sort();
@@ -959,10 +1100,7 @@ mod tests {
                 let actual_paths: BTreeSet<_> = actual
                     .paths
                     .iter()
-                    .map(|path| (
-                        path.ordered_node_ids.clone(),
-                        path.ordered_edge_ids.clone(),
-                    ))
+                    .map(|path| (path.ordered_node_ids.clone(), path.ordered_edge_ids.clone()))
                     .collect();
 
                 assert_eq!(
@@ -970,7 +1108,10 @@ mod tests {
                     "case {case_index}, target {target}, nodes={nodes:?}, edges={edges:?}"
                 );
                 assert_eq!(
-                    circuit.represented_path_count(&nodes[0], target).unwrap().value as usize,
+                    circuit
+                        .represented_path_count(&nodes[0], target)
+                        .unwrap()
+                        .value as usize,
                     expected.len(),
                     "case {case_index}, path count for {target}"
                 );
@@ -998,19 +1139,35 @@ mod tests {
         let circuit = build(&["root".into()], &nodes, &edges).unwrap();
         assert_eq!(
             circuit.represented_path_count("root", &parent).unwrap(),
-            PathCount { value: u128::MAX, overflowed: true }
+            PathCount {
+                value: u128::MAX,
+                overflowed: true
+            }
         );
     }
 
     #[test]
     fn expansion_budget_does_not_claim_completeness() {
-        let circuit = build(&["root".into()],
+        let circuit = build(
+            &["root".into()],
             &["root".into(), "a".into(), "b".into(), "sink".into()],
-            &[edge("e-root-a", "root", "a"), edge("e-root-b", "root", "b"),
-              edge("e-a-sink", "a", "sink"), edge("e-b-sink", "b", "sink")]).unwrap();
+            &[
+                edge("e-root-a", "root", "a"),
+                edge("e-root-b", "root", "b"),
+                edge("e-a-sink", "a", "sink"),
+                edge("e-b-sink", "b", "sink"),
+            ],
+        )
+        .unwrap();
         let expansion = circuit.expand("root", "sink", 1).unwrap();
         assert_eq!(expansion.paths.len(), 1);
         assert!(expansion.truncated);
-        assert_eq!(circuit.represented_path_count("root", "sink").unwrap().value, 2);
+        assert_eq!(
+            circuit
+                .represented_path_count("root", "sink")
+                .unwrap()
+                .value,
+            2
+        );
     }
 }

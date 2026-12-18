@@ -86,8 +86,12 @@ pub struct WitnessReference {
 }
 
 impl WitnessReference {
-    pub fn scope_id(&self) -> ScopeId { self.scope_id }
-    pub fn expression_id(&self) -> ContentId { self.expression_id }
+    pub fn scope_id(&self) -> ScopeId {
+        self.scope_id
+    }
+    pub fn expression_id(&self) -> ContentId {
+        self.expression_id
+    }
 }
 
 /// A reproducible, content-addressed view of a locally built witness circuit.
@@ -102,9 +106,13 @@ pub struct ContentAddressedWitnessCircuit {
 }
 
 impl ContentAddressedWitnessCircuit {
-    pub fn binding_id(&self) -> &str { &self.binding_id }
+    pub fn binding_id(&self) -> &str {
+        &self.binding_id
+    }
 
-    pub fn scope_id(&self) -> ScopeId { self.scope_id }
+    pub fn scope_id(&self) -> ScopeId {
+        self.scope_id
+    }
 
     pub fn expression_ids(&self) -> &[ContentId] {
         &self.expression_ids
@@ -117,10 +125,11 @@ impl ContentAddressedWitnessCircuit {
     }
 
     pub fn terminal_reference(&self, root: &str, terminal: &str) -> Option<WitnessReference> {
-        self.terminal_content_id(root, terminal).map(|expression_id| WitnessReference {
-            scope_id: self.scope_id,
-            expression_id,
-        })
+        self.terminal_content_id(root, terminal)
+            .map(|expression_id| WitnessReference {
+                scope_id: self.scope_id,
+                expression_id,
+            })
     }
 }
 
@@ -178,7 +187,10 @@ impl WitnessCircuit {
             return Err(ContentAddressError::EmptyRootSet);
         }
         root_commitments.sort_by(|left, right| left.0.cmp(&right.0));
-        if root_commitments.windows(2).any(|pair| pair[0].0 == pair[1].0) {
+        if root_commitments
+            .windows(2)
+            .any(|pair| pair[0].0 == pair[1].0)
+        {
             return Err(ContentAddressError::ContextMismatch);
         }
         let scope_bytes = canonical_scope_bytes(self.context(), &root_commitments)?;
@@ -279,8 +291,8 @@ fn canonical_scope_bytes(
     append_hex_digest(&mut output, &context.projection_records_sha256)?;
     output.extend_from_slice(&context.as_of_valid_time_unix.to_be_bytes());
     output.extend_from_slice(&context.snapshot_transaction_time_unix.to_be_bytes());
-    let count = u32::try_from(roots.len())
-        .map_err(|_| ContentAddressError::CanonicalFieldTooLong)?;
+    let count =
+        u32::try_from(roots.len()).map_err(|_| ContentAddressError::CanonicalFieldTooLong)?;
     output.extend_from_slice(&count.to_be_bytes());
     for (root_node_id, root_content_id) in roots {
         append_string(&mut output, root_node_id)?;
@@ -294,8 +306,8 @@ fn prior_id(
     current_index: usize,
     prior_ids: &[ContentId],
 ) -> Result<&ContentId, ContentAddressError> {
-    let index = usize::try_from(expression_id)
-        .map_err(|_| ContentAddressError::UnknownExpression)?;
+    let index =
+        usize::try_from(expression_id).map_err(|_| ContentAddressError::UnknownExpression)?;
     if index >= current_index {
         return Err(ContentAddressError::NonTopologicalReference);
     }
@@ -305,8 +317,8 @@ fn prior_id(
 }
 
 fn append_string(output: &mut Vec<u8>, value: &str) -> Result<(), ContentAddressError> {
-    let length = u32::try_from(value.len())
-        .map_err(|_| ContentAddressError::CanonicalFieldTooLong)?;
+    let length =
+        u32::try_from(value.len()).map_err(|_| ContentAddressError::CanonicalFieldTooLong)?;
     output.extend_from_slice(&length.to_be_bytes());
     output.extend_from_slice(value.as_bytes());
     Ok(())
@@ -384,8 +396,8 @@ mod tests {
                 role_root_node_ids: vec!["root".into()],
                 graph_snapshot_sha256: snapshot_digest.into(),
                 relation_policy_sha256: "b".repeat(64),
-            relation_policy_record_sha256: "e".repeat(64),
-            projection_records_sha256: "f".repeat(64),
+                relation_policy_record_sha256: "e".repeat(64),
+                projection_records_sha256: "f".repeat(64),
                 as_of_valid_time_unix: 100,
                 snapshot_transaction_time_unix: 120,
             },
@@ -395,7 +407,12 @@ mod tests {
 
     fn build_with_context(context: CircuitContext, reverse: bool) -> WitnessCircuit {
         let roots = vec!["root".to_owned()];
-        let nodes = vec!["root".to_owned(), "a".to_owned(), "b".to_owned(), "sink".to_owned()];
+        let nodes = vec![
+            "root".to_owned(),
+            "a".to_owned(),
+            "b".to_owned(),
+            "sink".to_owned(),
+        ];
         let mut edges = vec![
             edge("root-a", "root", "a"),
             edge("root-b", "root", "b"),
@@ -439,7 +456,10 @@ mod tests {
         assert_ne!(first.scope_id(), second.scope_id());
         let first_reference = first.terminal_reference("root", "sink").unwrap();
         let second_reference = second.terminal_reference("root", "sink").unwrap();
-        assert_eq!(first_reference.expression_id(), second_reference.expression_id());
+        assert_eq!(
+            first_reference.expression_id(),
+            second_reference.expression_id()
+        );
         assert_ne!(first_reference.scope_id(), second_reference.scope_id());
     }
 
@@ -487,7 +507,10 @@ mod tests {
         assert_eq!(base_ids.expression_ids(), role_ids.expression_ids());
         assert_ne!(base_ids.scope_id(), header_ids.scope_id());
         assert_ne!(base_ids.scope_id(), role_ids.scope_id());
-        assert_eq!(base_ids.expression_ids(), policy_record_ids.expression_ids());
+        assert_eq!(
+            base_ids.expression_ids(),
+            policy_record_ids.expression_ids()
+        );
         assert_ne!(base_ids.scope_id(), policy_record_ids.scope_id());
     }
 
@@ -516,7 +539,11 @@ mod tests {
 
     #[test]
     fn extend_gate_bytes_match_canonical_v1_vector() {
-        let parent = ContentId([0x70, 0x94, 0x0c, 0xc5, 0x08, 0x76, 0x85, 0x38, 0xd6, 0x4b, 0x82, 0xbd, 0xf1, 0x55, 0x70, 0x38, 0xb1, 0xf6, 0x74, 0x41, 0x02, 0x08, 0xe7, 0x17, 0xa4, 0x90, 0x2e, 0x01, 0x39, 0x1d, 0x6f, 0xd1]);
+        let parent = ContentId([
+            0x70, 0x94, 0x0c, 0xc5, 0x08, 0x76, 0x85, 0x38, 0xd6, 0x4b, 0x82, 0xbd, 0xf1, 0x55,
+            0x70, 0x38, 0xb1, 0xf6, 0x74, 0x41, 0x02, 0x08, 0xe7, 0x17, 0xa4, 0x90, 0x2e, 0x01,
+            0x39, 0x1d, 0x6f, 0xd1,
+        ]);
         let extend = ExprNode::Extend {
             parent: 0,
             edge_id: "edge-a".into(),
@@ -529,7 +556,11 @@ mod tests {
         expected.extend_from_slice(&1u16.to_be_bytes());
         expected.extend_from_slice(b"sha-256\0");
         expected.push(0x02);
-        expected.extend_from_slice(&[0x70, 0x94, 0x0c, 0xc5, 0x08, 0x76, 0x85, 0x38, 0xd6, 0x4b, 0x82, 0xbd, 0xf1, 0x55, 0x70, 0x38, 0xb1, 0xf6, 0x74, 0x41, 0x02, 0x08, 0xe7, 0x17, 0xa4, 0x90, 0x2e, 0x01, 0x39, 0x1d, 0x6f, 0xd1]);
+        expected.extend_from_slice(&[
+            0x70, 0x94, 0x0c, 0xc5, 0x08, 0x76, 0x85, 0x38, 0xd6, 0x4b, 0x82, 0xbd, 0xf1, 0x55,
+            0x70, 0x38, 0xb1, 0xf6, 0x74, 0x41, 0x02, 0x08, 0xe7, 0x17, 0xa4, 0x90, 0x2e, 0x01,
+            0x39, 0x1d, 0x6f, 0xd1,
+        ]);
         expected.extend_from_slice(&6u32.to_be_bytes());
         expected.extend_from_slice(b"edge-a");
         expected.extend_from_slice(&1u32.to_be_bytes());
@@ -544,7 +575,18 @@ mod tests {
         let choice = ExprNode::Choice {
             alternatives: vec![0, 1],
         };
-        let prior_ids = [ContentId([0x42, 0xec, 0x7d, 0x06, 0xdc, 0x01, 0x34, 0x62, 0x4c, 0xec, 0x91, 0x4a, 0x54, 0x94, 0xda, 0x14, 0x36, 0xfb, 0xf0, 0x96, 0x39, 0xe8, 0xb5, 0x28, 0x68, 0xda, 0xf1, 0x66, 0x4d, 0x32, 0x9a, 0xd8]), ContentId([0x0f, 0xf6, 0x26, 0xe6, 0xf1, 0x65, 0xc6, 0xc3, 0x0c, 0x1a, 0xc0, 0x9a, 0x54, 0x13, 0x33, 0x3f, 0xe6, 0x1f, 0x49, 0x7e, 0xe1, 0xa7, 0x42, 0x0b, 0xd7, 0x87, 0x78, 0x8c, 0xfa, 0xa8, 0x29, 0x55])];
+        let prior_ids = [
+            ContentId([
+                0x42, 0xec, 0x7d, 0x06, 0xdc, 0x01, 0x34, 0x62, 0x4c, 0xec, 0x91, 0x4a, 0x54, 0x94,
+                0xda, 0x14, 0x36, 0xfb, 0xf0, 0x96, 0x39, 0xe8, 0xb5, 0x28, 0x68, 0xda, 0xf1, 0x66,
+                0x4d, 0x32, 0x9a, 0xd8,
+            ]),
+            ContentId([
+                0x0f, 0xf6, 0x26, 0xe6, 0xf1, 0x65, 0xc6, 0xc3, 0x0c, 0x1a, 0xc0, 0x9a, 0x54, 0x13,
+                0x33, 0x3f, 0xe6, 0x1f, 0x49, 0x7e, 0xe1, 0xa7, 0x42, 0x0b, 0xd7, 0x87, 0x78, 0x8c,
+                0xfa, 0xa8, 0x29, 0x55,
+            ]),
+        ];
 
         let actual = canonical_gate_bytes(&choice, 2, &prior_ids).unwrap();
         let mut expected = b"MYCELIX-ASSURE-WITNESS-GATE\0".to_vec();
@@ -552,8 +594,16 @@ mod tests {
         expected.extend_from_slice(b"sha-256\0");
         expected.push(0x03);
         expected.extend_from_slice(&2u32.to_be_bytes());
-        expected.extend_from_slice(&[0x0f, 0xf6, 0x26, 0xe6, 0xf1, 0x65, 0xc6, 0xc3, 0x0c, 0x1a, 0xc0, 0x9a, 0x54, 0x13, 0x33, 0x3f, 0xe6, 0x1f, 0x49, 0x7e, 0xe1, 0xa7, 0x42, 0x0b, 0xd7, 0x87, 0x78, 0x8c, 0xfa, 0xa8, 0x29, 0x55]);
-        expected.extend_from_slice(&[0x42, 0xec, 0x7d, 0x06, 0xdc, 0x01, 0x34, 0x62, 0x4c, 0xec, 0x91, 0x4a, 0x54, 0x94, 0xda, 0x14, 0x36, 0xfb, 0xf0, 0x96, 0x39, 0xe8, 0xb5, 0x28, 0x68, 0xda, 0xf1, 0x66, 0x4d, 0x32, 0x9a, 0xd8]);
+        expected.extend_from_slice(&[
+            0x0f, 0xf6, 0x26, 0xe6, 0xf1, 0x65, 0xc6, 0xc3, 0x0c, 0x1a, 0xc0, 0x9a, 0x54, 0x13,
+            0x33, 0x3f, 0xe6, 0x1f, 0x49, 0x7e, 0xe1, 0xa7, 0x42, 0x0b, 0xd7, 0x87, 0x78, 0x8c,
+            0xfa, 0xa8, 0x29, 0x55,
+        ]);
+        expected.extend_from_slice(&[
+            0x42, 0xec, 0x7d, 0x06, 0xdc, 0x01, 0x34, 0x62, 0x4c, 0xec, 0x91, 0x4a, 0x54, 0x94,
+            0xda, 0x14, 0x36, 0xfb, 0xf0, 0x96, 0x39, 0xe8, 0xb5, 0x28, 0x68, 0xda, 0xf1, 0x66,
+            0x4d, 0x32, 0x9a, 0xd8,
+        ]);
         assert_eq!(actual, expected);
     }
 
@@ -571,7 +621,14 @@ mod tests {
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 120,
         };
-        let roots = vec![("root".to_owned(), ContentId([0x70, 0x94, 0x0c, 0xc5, 0x08, 0x76, 0x85, 0x38, 0xd6, 0x4b, 0x82, 0xbd, 0xf1, 0x55, 0x70, 0x38, 0xb1, 0xf6, 0x74, 0x41, 0x02, 0x08, 0xe7, 0x17, 0xa4, 0x90, 0x2e, 0x01, 0x39, 0x1d, 0x6f, 0xd1]))];
+        let roots = vec![(
+            "root".to_owned(),
+            ContentId([
+                0x70, 0x94, 0x0c, 0xc5, 0x08, 0x76, 0x85, 0x38, 0xd6, 0x4b, 0x82, 0xbd, 0xf1, 0x55,
+                0x70, 0x38, 0xb1, 0xf6, 0x74, 0x41, 0x02, 0x08, 0xe7, 0x17, 0xa4, 0x90, 0x2e, 0x01,
+                0x39, 0x1d, 0x6f, 0xd1,
+            ]),
+        )];
 
         let actual = canonical_scope_bytes(&context, &roots).unwrap();
         let mut expected = b"MYCELIX-ASSURE-WITNESS-SCOPE\0".to_vec();
@@ -590,7 +647,11 @@ mod tests {
         expected.extend_from_slice(&1u32.to_be_bytes());
         expected.extend_from_slice(&4u32.to_be_bytes());
         expected.extend_from_slice(b"root");
-        expected.extend_from_slice(&[0x70, 0x94, 0x0c, 0xc5, 0x08, 0x76, 0x85, 0x38, 0xd6, 0x4b, 0x82, 0xbd, 0xf1, 0x55, 0x70, 0x38, 0xb1, 0xf6, 0x74, 0x41, 0x02, 0x08, 0xe7, 0x17, 0xa4, 0x90, 0x2e, 0x01, 0x39, 0x1d, 0x6f, 0xd1]);
+        expected.extend_from_slice(&[
+            0x70, 0x94, 0x0c, 0xc5, 0x08, 0x76, 0x85, 0x38, 0xd6, 0x4b, 0x82, 0xbd, 0xf1, 0x55,
+            0x70, 0x38, 0xb1, 0xf6, 0x74, 0x41, 0x02, 0x08, 0xe7, 0x17, 0xa4, 0x90, 0x2e, 0x01,
+            0x39, 0x1d, 0x6f, 0xd1,
+        ]);
         assert_eq!(actual, expected);
     }
 
@@ -615,8 +676,8 @@ mod tests {
                 role_root_node_ids: vec!["root".into()],
                 graph_snapshot_sha256: "c".repeat(64),
                 relation_policy_sha256: "d".repeat(64),
-            relation_policy_record_sha256: "e".repeat(64),
-            projection_records_sha256: "f".repeat(64),
+                relation_policy_record_sha256: "e".repeat(64),
+                projection_records_sha256: "f".repeat(64),
                 as_of_valid_time_unix: 100,
                 snapshot_transaction_time_unix: 120,
             },

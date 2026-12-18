@@ -10,8 +10,8 @@ use crate::witness_dag::CircuitContext;
 use crate::{
     BindingProjection, CoverageDisposition, Currentness, DependencyEdge, DependencyEffect,
     DependencyNode, DisclosureMode, FaultDomainDimension, ProjectionDisposition, ProjectionReceipt,
-    RelationDisposition, RelationKind, RelationPolicy, RoleBinding, SnapshotHeader,
-    SourceEvidence, TimeInterval, TimeQuality,
+    RelationDisposition, RelationKind, RelationPolicy, RoleBinding, SnapshotHeader, SourceEvidence,
+    TimeInterval, TimeQuality,
 };
 
 const HEADER_DOMAIN: &[u8] = b"MYCELIX-ASSURE-SNAPSHOT-HEADER\0";
@@ -225,8 +225,7 @@ pub fn canonical_dependency_closure_bytes(
                 .iter()
                 .position(|candidate| *candidate == identity.dimension)
                 .ok_or(RecordCommitmentError::InvalidDimension)?;
-            out.push(u8::try_from(dimension + 1)
-                .map_err(|_| RecordCommitmentError::FieldTooLong)?);
+            out.push(u8::try_from(dimension + 1).map_err(|_| RecordCommitmentError::FieldTooLong)?);
             append_digest(&mut out, &identity.identity_sha256)?;
         }
 
@@ -284,21 +283,32 @@ pub fn canonical_dependency_closure_bytes(
     // internally consistent inventory for every canonical fault dimension.
     let mut inventory_map = std::collections::BTreeMap::new();
     for inventory in &binding.inventories {
-        if inventory.binding_id != binding.binding_id || inventory.role_id != binding.role_id
-            || inventory_map.insert(inventory.dimension, inventory).is_some()
+        if inventory.binding_id != binding.binding_id
+            || inventory.role_id != binding.role_id
+            || inventory_map
+                .insert(inventory.dimension, inventory)
+                .is_some()
         {
             return Err(RecordCommitmentError::InvalidDimension);
         }
     }
     if inventory_map.len() != FaultDomainDimension::ALL.len()
-        || FaultDomainDimension::ALL.iter().any(|dimension| !inventory_map.contains_key(dimension))
+        || FaultDomainDimension::ALL
+            .iter()
+            .any(|dimension| !inventory_map.contains_key(dimension))
     {
         return Err(RecordCommitmentError::IncompleteProjection);
     }
 
     let mut expected_by_dimension: std::collections::BTreeMap<
         FaultDomainDimension,
-        std::collections::BTreeMap<String, (std::collections::BTreeSet<DependencyEffect>, std::collections::BTreeSet<String>)>,
+        std::collections::BTreeMap<
+            String,
+            (
+                std::collections::BTreeSet<DependencyEffect>,
+                std::collections::BTreeSet<String>,
+            ),
+        >,
     > = std::collections::BTreeMap::new();
     for node_id in &node_id_set {
         let node = node_map
@@ -325,7 +335,11 @@ pub fn canonical_dependency_closure_bytes(
         let expected_identities: Vec<_> = expected
             .into_iter()
             .map(|(identity_sha256, (effects, source_node_ids))| {
-                (identity_sha256, effects.into_iter().collect::<Vec<_>>(), source_node_ids.into_iter().collect::<Vec<_>>())
+                (
+                    identity_sha256,
+                    effects.into_iter().collect::<Vec<_>>(),
+                    source_node_ids.into_iter().collect::<Vec<_>>(),
+                )
             })
             .collect();
 
@@ -333,14 +347,15 @@ pub fn canonical_dependency_closure_bytes(
             .iter()
             .position(|candidate| *candidate == dimension)
             .ok_or(RecordCommitmentError::InvalidDimension)?;
-        out.push(u8::try_from(dimension_tag + 1)
-            .map_err(|_| RecordCommitmentError::FieldTooLong)?);
+        out.push(u8::try_from(dimension_tag + 1).map_err(|_| RecordCommitmentError::FieldTooLong)?);
         append_identifier(&mut out, &inventory.binding_id)?;
         append_identifier(&mut out, &inventory.role_id)?;
 
         match &inventory.completeness {
             CoverageDisposition::Complete => {
-                if expected_identities.is_empty() || inventory.identities.len() != expected_identities.len() {
+                if expected_identities.is_empty()
+                    || inventory.identities.len() != expected_identities.len()
+                {
                     return Err(RecordCommitmentError::IncompleteProjection);
                 }
                 out.push(0x01);
@@ -458,15 +473,11 @@ pub fn circuit_context_from_projection<D: Sha256Digest>(
     })
 }
 
-fn append_identifier(
-    out: &mut Vec<u8>,
-    value: &str,
-) -> Result<(), RecordCommitmentError> {
+fn append_identifier(out: &mut Vec<u8>, value: &str) -> Result<(), RecordCommitmentError> {
     if value.is_empty()
         || value.len() > 256
         || !value.bytes().all(|byte| {
-            byte.is_ascii_alphanumeric()
-                || matches!(byte, b'.' | b'_' | b':' | b'-' | b'/')
+            byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b':' | b'-' | b'/')
         })
     {
         return Err(RecordCommitmentError::InvalidIdentifier);
@@ -576,8 +587,7 @@ fn append_dependency_edge_record(
         .iter()
         .position(|candidate| *candidate == edge.relation)
         .ok_or(RecordCommitmentError::InvalidRelation)?;
-    out.push(u8::try_from(relation + 1)
-        .map_err(|_| RecordCommitmentError::FieldTooLong)?);
+    out.push(u8::try_from(relation + 1).map_err(|_| RecordCommitmentError::FieldTooLong)?);
     out.push(currentness_tag(edge.currentness));
     append_interval(out, &edge.valid_time)?;
     append_interval(out, &edge.recorded_time)?;
@@ -607,8 +617,7 @@ fn relation_disposition_tag(value: RelationDisposition) -> u8 {
 mod tests {
     use super::*;
     use crate::{
-        CanonicalIdentity, DependencyEdge, DependencyNode, RelationKind, RelationRule,
-        TimeInterval,
+        CanonicalIdentity, DependencyEdge, DependencyNode, RelationKind, RelationRule, TimeInterval,
     };
 
     struct TestDigest;
@@ -643,8 +652,14 @@ mod tests {
             role_id: "role-1".into(),
             root_node_ids: vec!["root-b".into(), "root-a".into()],
             currentness: Currentness::Current,
-            valid_time: TimeInterval { from_unix: 1, until_unix_exclusive: Some(100) },
-            recorded_time: TimeInterval { from_unix: 2, until_unix_exclusive: None },
+            valid_time: TimeInterval {
+                from_unix: 1,
+                until_unix_exclusive: Some(100),
+            },
+            recorded_time: TimeInterval {
+                from_unix: 2,
+                until_unix_exclusive: None,
+            },
             source_evidence: vec![evidence("ev-b", 'b'), evidence("ev-a", 'a')],
         }
     }
@@ -691,7 +706,9 @@ mod tests {
                     relation,
                     disposition: match relation {
                         RelationKind::PotentiallyCorrelated => RelationDisposition::CorrelationOnly,
-                        RelationKind::IndependenceEstablishedForProfile => RelationDisposition::IndependenceEvidence,
+                        RelationKind::IndependenceEstablishedForProfile => {
+                            RelationDisposition::IndependenceEvidence
+                        }
                         RelationKind::DependencyUnknown => RelationDisposition::Unknown,
                         _ => RelationDisposition::FollowAsDependency,
                     },
@@ -716,15 +733,24 @@ mod tests {
 
         let mut changed_currentness = role();
         changed_currentness.currentness = Currentness::Revoked;
-        assert_ne!(baseline, canonical_role_binding_bytes(&changed_currentness).unwrap());
+        assert_ne!(
+            baseline,
+            canonical_role_binding_bytes(&changed_currentness).unwrap()
+        );
 
         let mut changed_interval = role();
         changed_interval.valid_time.until_unix_exclusive = Some(99);
-        assert_ne!(baseline, canonical_role_binding_bytes(&changed_interval).unwrap());
+        assert_ne!(
+            baseline,
+            canonical_role_binding_bytes(&changed_interval).unwrap()
+        );
 
         let mut changed_evidence = role();
         changed_evidence.source_evidence[0].sha256 = "f".repeat(64);
-        assert_ne!(baseline, canonical_role_binding_bytes(&changed_evidence).unwrap());
+        assert_ne!(
+            baseline,
+            canonical_role_binding_bytes(&changed_evidence).unwrap()
+        );
     }
 
     #[test]
@@ -803,9 +829,12 @@ mod tests {
         assert_eq!(first, canonical_relation_policy_bytes(&reversed).unwrap());
 
         let mut changed = relation_policy();
-        changed.rules.iter_mut()
+        changed
+            .rules
+            .iter_mut()
             .find(|rule| rule.relation == RelationKind::DerivedFrom)
-            .unwrap().disposition = RelationDisposition::Unsupported;
+            .unwrap()
+            .disposition = RelationDisposition::Unsupported;
         assert_ne!(first, canonical_relation_policy_bytes(&changed).unwrap());
     }
 
@@ -823,9 +852,12 @@ mod tests {
             "the owner-declared digest is not recursively included"
         );
 
-        policy.rules.iter_mut()
+        policy
+            .rules
+            .iter_mut()
             .find(|rule| rule.relation == RelationKind::DerivedFrom)
-            .unwrap().disposition = RelationDisposition::Unsupported;
+            .unwrap()
+            .disposition = RelationDisposition::Unsupported;
         assert_ne!(
             relation_policy_sha256(&policy, &TestDigest).unwrap(),
             baseline
@@ -842,8 +874,14 @@ mod tests {
             }],
             effect: DependencyEffect::ClaimCritical,
             currentness: Currentness::Current,
-            valid_time: TimeInterval { from_unix: 1, until_unix_exclusive: Some(90) },
-            recorded_time: TimeInterval { from_unix: 2, until_unix_exclusive: None },
+            valid_time: TimeInterval {
+                from_unix: 1,
+                until_unix_exclusive: Some(90),
+            },
+            recorded_time: TimeInterval {
+                from_unix: 2,
+                until_unix_exclusive: None,
+            },
             source_evidence: vec![evidence(&format!("src-{id}"), identity)],
         }
     }
@@ -856,8 +894,14 @@ mod tests {
             dependency_node_id: target.into(),
             relation: RelationKind::DerivedFrom,
             currentness: Currentness::Current,
-            valid_time: TimeInterval { from_unix: 1, until_unix_exclusive: Some(90) },
-            recorded_time: TimeInterval { from_unix: 2, until_unix_exclusive: None },
+            valid_time: TimeInterval {
+                from_unix: 1,
+                until_unix_exclusive: Some(90),
+            },
+            recorded_time: TimeInterval {
+                from_unix: 2,
+                until_unix_exclusive: None,
+            },
             source_evidence: vec![evidence(&format!("edge-{id}"), '9')],
         }
     }
@@ -966,8 +1010,14 @@ mod tests {
 
     #[test]
     fn intervals_encode_unbounded_distinct_from_large_finite_end() {
-        let unbounded = TimeInterval { from_unix: 1, until_unix_exclusive: None };
-        let finite = TimeInterval { from_unix: 1, until_unix_exclusive: Some(u64::MAX) };
+        let unbounded = TimeInterval {
+            from_unix: 1,
+            until_unix_exclusive: None,
+        };
+        let finite = TimeInterval {
+            from_unix: 1,
+            until_unix_exclusive: Some(u64::MAX),
+        };
         let mut a = Vec::new();
         let mut b = Vec::new();
         append_interval(&mut a, &unbounded).unwrap();
