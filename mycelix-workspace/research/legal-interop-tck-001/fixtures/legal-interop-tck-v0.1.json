@@ -207,7 +207,7 @@
         "claimed_matter_applies": false
       },
       "expected": {
-        "permission": "REJECTED",
+        "permission": "DENIED",
         "translation": "REPRESENTATION_ONLY",
         "authority": "STATUS_REVIEWED"
       },
