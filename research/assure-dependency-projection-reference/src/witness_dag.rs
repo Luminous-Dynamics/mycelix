@@ -114,7 +114,11 @@ pub struct CircuitContext {
     /// caller consistency; it does not authenticate the supplied digest.
     pub role_root_node_ids: Vec<String>,
     pub graph_snapshot_sha256: String,
+    /// Owner-declared RelationPolicy digest from LEX-NET.
     pub relation_policy_sha256: String,
+    /// Independent digest of the full RelationPolicy record under this
+    /// reference's versioned canonical serialization.
+    pub relation_policy_record_sha256: String,
     pub as_of_valid_time_unix: u64,
     pub snapshot_transaction_time_unix: u64,
 }
@@ -154,6 +158,7 @@ impl WitnessCircuit {
             || context.role_root_node_ids.iter().any(|value| !valid_id(value))
             || !valid_digest(&context.graph_snapshot_sha256)
             || !valid_digest(&context.relation_policy_sha256)
+            || !valid_digest(&context.relation_policy_record_sha256)
         {
             return Err(CircuitError::InvalidContextDigest);
         }
@@ -631,6 +636,7 @@ mod tests {
                 role_root_node_ids: roots.to_vec(),
                 graph_snapshot_sha256: "a".repeat(64),
                 relation_policy_sha256: "b".repeat(64),
+                relation_policy_record_sha256: "e".repeat(64),
                 as_of_valid_time_unix: 100,
                 snapshot_transaction_time_unix: 100,
             },
@@ -727,6 +733,7 @@ mod tests {
             role_root_node_ids: vec!["root".into()],
             graph_snapshot_sha256: "a".repeat(64),
             relation_policy_sha256: "b".repeat(64),
+                relation_policy_record_sha256: "e".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 100,
         };
@@ -751,6 +758,7 @@ mod tests {
             role_root_node_ids: vec!["root".into(), "root".into()],
             graph_snapshot_sha256: "a".repeat(64),
             relation_policy_sha256: "b".repeat(64),
+                relation_policy_record_sha256: "e".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 100,
         };
