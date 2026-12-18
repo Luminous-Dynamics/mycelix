@@ -221,9 +221,7 @@ pub fn validate_game_definition(
     if game.rounds == 0 {
         issues.push(GameValidationIssue::ZeroRounds);
     }
-    if !game.discount_factor.is_finite()
-        || !(0.0..=1.0).contains(&game.discount_factor)
-    {
+    if !game.discount_factor.is_finite() || !(0.0..=1.0).contains(&game.discount_factor) {
         issues.push(GameValidationIssue::InvalidDiscountFactor);
     }
 
@@ -482,7 +480,9 @@ fn validate_strategy(strategy: &Strategy, issues: &mut Vec<GameValidationIssue>)
                 | ActionCondition::OthersCooperating(value) => {
                     value.is_finite() && (0.0..=1.0).contains(value)
                 }
-                ActionCondition::KreditAbove(_) | ActionCondition::RoundAfter(_) | ActionCondition::Always => true,
+                ActionCondition::KreditAbove(_)
+                | ActionCondition::RoundAfter(_)
+                | ActionCondition::Always => true,
             };
 
             if !valid {
@@ -584,10 +584,8 @@ mod tests {
 
     #[test]
     fn complete_payoff_table_is_accepted() {
-        let report = validate_game_definition(
-            &complete_two_player_game(),
-            GameValidationConfig::default(),
-        );
+        let report =
+            validate_game_definition(&complete_two_player_game(), GameValidationConfig::default());
 
         assert!(report.is_valid, "{:?}", report.issues);
         assert_eq!(report.expected_profile_count, Some(4));
@@ -617,10 +615,12 @@ mod tests {
         let report = validate_game_definition(&game, GameValidationConfig::default());
 
         assert!(!report.is_valid);
-        assert!(report.issues.iter().any(|issue| matches!(
-            issue,
-            GameValidationIssue::DuplicatePayoffProfile { .. }
-        )));
+        assert!(
+            report
+                .issues
+                .iter()
+                .any(|issue| matches!(issue, GameValidationIssue::DuplicatePayoffProfile { .. }))
+        );
     }
 
     #[test]
@@ -732,9 +732,11 @@ mod tests {
         assert!(!report.is_valid);
         assert_eq!(report.expected_profile_count, None);
         assert!(!report.profile_enumeration_complete);
-        assert!(report
-            .issues
-            .contains(&GameValidationIssue::ProfileCountOverflow));
+        assert!(
+            report
+                .issues
+                .contains(&GameValidationIssue::ProfileCountOverflow)
+        );
     }
 
     #[test]
@@ -763,13 +765,17 @@ mod tests {
         let report = validate_game_definition(&game, GameValidationConfig::default());
 
         assert!(!report.is_valid);
-        assert!(report.issues.iter().any(|issue| matches!(
-            issue,
-            GameValidationIssue::InvalidActionProbability { .. }
-        )));
-        assert!(report
-            .issues
-            .contains(&GameValidationIssue::InvalidDiscountFactor));
+        assert!(
+            report
+                .issues
+                .iter()
+                .any(|issue| matches!(issue, GameValidationIssue::InvalidActionProbability { .. }))
+        );
+        assert!(
+            report
+                .issues
+                .contains(&GameValidationIssue::InvalidDiscountFactor)
+        );
     }
 
     #[test]
@@ -781,10 +787,14 @@ mod tests {
 
         assert!(!report.is_valid);
         assert!(!report.profile_enumeration_complete);
-        assert!(report.issues.contains(&GameValidationIssue::ProfileSpaceTooLarge {
-            expected: 4,
-            maximum: 3,
-        }));
+        assert!(
+            report
+                .issues
+                .contains(&GameValidationIssue::ProfileSpaceTooLarge {
+                    expected: 4,
+                    maximum: 3,
+                })
+        );
     }
 
     #[test]
