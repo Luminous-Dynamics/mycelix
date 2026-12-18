@@ -210,11 +210,11 @@ The compressed witness-DAG prototype now has an owner-receipt adapter. It consum
 
 - Structural Root/Extend/Choice gates identify exact path families; Extend commits the parent expression, edge ID/version and target. Choice alternatives are sorted, and duplicate canonical alternatives fail closed.
 - WitnessCircuit::build_from_projection accepts only a **Complete** owner binding. It checks the receipt header/time and owner-declared relation-policy digest, exact RoleBinding summary and root set, currentness and bitemporal validity of selected closure nodes/edges, and FollowAsDependency relation dispositions. It builds a deterministic topological order, rejects cycles and rejects any closure node not reachable from a declared role root.
-- The receipt retains the complete RoleBinding record and the complete RelationPolicy used by the owner. It retains the selected node and edge records as before; a circuit cannot replace their source-evidence payloads.
+- The receipt retains the complete RoleBinding record and the complete RelationPolicy used by the owner. The selected closure records are independently canonicalized with node identities/effect/currentness/intervals/evidence and edge IDs/versions/endpoints/relations/currentness/intervals/evidence; correlation and independence edges remain separate from dependency closure. A circuit cannot replace these source-evidence payloads.
 - A higher-level build_from_projection_with_digest helper derives the circuit context from the receipt using an injected SHA-256 provider and the canonical record serializers below. It never verifies a signature or authenticates source bytes.
 - Every terminal witness reference is (ScopeId, ContentId). ContentId identifies structural Root/Extend/Choice content; ScopeId binds that content to the exact role, header, graph, relation-policy identity and bitemporal query. The two IDs are deliberately not interchangeable.
 - src/record_commitment.rs defines versioned, domain-separated canonical bytes for every SnapshotHeader field, every RoleBinding field and all 14 RelationPolicy rules. Root and evidence ordering is normalized; enum values have explicit tags; intervals distinguish unbounded from finite; root duplicates and incomplete relation policies are rejected.
-- **Policy owner separation:** CircuitContext.relation_policy_sha256 preserves the upstream LEX-NET-declared digest. relation_policy_record_sha256 separately commits the complete policy under this reference's own canonical encoding. Scope encoding version 2 binds both. The adapter does not assume that LEX-NET uses this reference's encoding to compute its digest.
+- **Policy and record owner separation:** CircuitContext.relation_policy_sha256 preserves the upstream LEX-NET-declared digest. relation_policy_record_sha256 separately commits the complete policy under this reference's own canonical encoding. projection_records_sha256 commits the exact selected closure node/edge records. Scope encoding version 3 binds all three values. The adapter checks that the owner-declared digest agrees with the SnapshotHeader but does not assume that LEX-NET uses this reference's canonical encoding.
 - The SHA-256 provider remains injected. No home-grown hash implementation or production provider is bundled. Canonical serialization is reproducible; authentication and authorization of its source are separate requirements.
 
 The owner receipt adapter is an integration boundary after project(), not a replacement for project(). The v0.1 exporter remains the audit-simple reference. The circuit does not perform relation filtering, source authentication, fault-domain classification or cut-set analysis itself; it must not upgrade incomplete input.
@@ -227,7 +227,7 @@ The Rust suite contains a matching authored 10,000-DAG differential test. It has
 
 The 40-layer layered-DAG experiment remains a separate stress shape: 121 vertices, 160 edges, 201 expression nodes, and 2^40 represented routes, with three concrete witnesses expanded on request. These are representation-model counts, not measured Rust performance or an industry benchmark.
 
-research/verify_witness_content_address_reference.py checks fixed Root/Extend/Choice/Scope SHA-256 vectors, the published SHA-256 abc vector, ordering and length-prefix controls, malformed inputs, and eight scope-mutation dimensions. The Scope encoding is now version 2 and includes both the owner policy digest and the independent canonical policy-record digest. Rust unit tests pin the same canonical preimage layouts.
+research/verify_witness_content_address_reference.py checks fixed Root/Extend/Choice/Scope SHA-256 vectors, the published SHA-256 abc vector, ordering and length-prefix controls, malformed inputs, and nine scope-mutation dimensions. The Scope encoding is now version 3 and includes the owner policy digest, independent canonical policy-record digest and selected closure-record digest. Rust unit tests pin the same canonical preimage layouts.
 
 ### Current limits
 
@@ -236,7 +236,7 @@ research/verify_witness_content_address_reference.py checks fixed Root/Extend/Ch
 - Caller/source authentication, signature verification and trust in the receipt producer are not implemented. Valid-looking digests do not establish source authenticity.
 - The circuit adapter rejects incomplete bindings. It does not compute cut sets, probabilities, independence claims, authorization decisions or recovery evidence.
 
-The current crate contains **56 authored Rust unit tests**: 24 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing and 8 canonical-record tests. Authored tests are not executed.
+The current crate contains **59 authored Rust unit tests**: 25 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing and 10 canonical-record tests. Authored tests are not executed.
 
 ## Evidence ceiling
 
