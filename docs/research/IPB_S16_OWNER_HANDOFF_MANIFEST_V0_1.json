@@ -103,7 +103,31 @@
       "required_state": "BYTE_PINNED_AND_INDEPENDENTLY_REPLAYED",
       "current_state": "METADATA_ONLY_NOT_BYTE_PINNED",
       "current_release_observed": "2026-12-17-41991fa1",
-      "reason": "Current release endpoint identifies the release, but direct raw-response byte capture was not completed in this execution; bulk downloads are listed but currently marked Not built here yet. Compilation shares JW-origin source facts and is not independent physical evidence."
+      "reason": "Endpoint responses observed in the same refresh have distinct release IDs by source_view. The exposed OpenAPI response schemas do not define their cross-view compatibility. Direct raw-response byte capture and SHA-256 were not completed; bulk downloads are marked Not built here yet. The compilation shares JW-origin facts and is not independent physical evidence.",
+      "observed_endpoint_release_ids": [
+        {
+          "source_view": "api.releases",
+          "release": "2026-12-17-41991fa1",
+          "retrieved_on": "2026-12-18"
+        },
+        {
+          "source_view": "api.suburb_history",
+          "release": "2026-12-17-020b32c3",
+          "query": "suburbs/melville/history",
+          "retrieved_on": "2026-12-18"
+        },
+        {
+          "source_view": "api.suburb_supply",
+          "release": "2026-12-03-fdd6413a",
+          "query": "suburbs/melville",
+          "retrieved_on": "2026-12-18"
+        },
+        {
+          "source_view": "api.supply_register",
+          "release": "2026-12-01-9ca725b0",
+          "status": "stale_browser_cached_sample_not_current"
+        }
+      ]
     },
     {
       "id": "water_service_m1b_admission",
