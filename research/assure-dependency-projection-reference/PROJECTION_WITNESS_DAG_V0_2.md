@@ -56,8 +56,10 @@ The owner already validates a DAG and has a pinned bitemporal snapshot, relation
 4. For each root, create one Root expression.
 5. For each admitted dependency edge (u ightarrow v), create or reuse `Extend(expr[u], edge, v)`.
 6. For each target node (v), set its path expression to `Choice(all incoming Extend expressions)`. A root itself retains its Root expression.
-7. Intern expression nodes by canonical content digest. If an identical expression already exists, reuse it.
+7. Intern structurally equal expression nodes. For durable cross-snapshot identity, v0.2a should canonicalize gate encoding and derive content-addressed IDs from exact gate bytes plus versioned snapshot/policy binding.
 8. Emit one binding-scoped expression root for each reachable node, plus the immutable node/edge/evidence tables and existing completeness/issues.
+**Executable prototype status:** the first Rust slice uses structural interning with build-local u64 expression IDs. It is deterministic for the same supplied topological ordering, root set and edge ordering, but it does not yet compute or persist cryptographic gate digests. Incremental cross-snapshot reuse is a design target, not a current capability.
+
 9. Retain the explicit v0.1 witness endpoint as a bounded expansion API: enumerate zero, one, k, or all routes up to a caller budget. Any bounded expansion says exactly how many results were returned and whether more remain.
 
 Because a validated DAG is processed topologically, each edge contributes one Extend gate per distinct parent expression and target, and each node has at most one Choice gate per binding. With hash-consing, the expression representation should be O(V+E) for one root-binding over a graph with no duplicate semantic edge records; multiple roots scale with the number of distinct root-conditioned expression states. This is a design target to prove and measure, not an achieved bound for all possible policies or expression forms.
