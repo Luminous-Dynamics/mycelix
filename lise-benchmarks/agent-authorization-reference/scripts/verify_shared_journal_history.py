@@ -25,6 +25,30 @@ def main() -> int:
     if not isinstance(history, dict) or history.get("schema") != "lise-effect-history-v1":
         raise SystemExit("runtime history is missing the #6971 checker input")
 
+    runtime_events = captured.get("events", [])
+    outcomes = [event.get("outcome") for event in runtime_events]
+    required_runtime_outcomes = {
+        "RESERVATION_GRANTED",
+        "OWNER_LOCK_WAITING_FOR_RETRY",
+        "PROVIDER_APPLIED_BEFORE_ACK",
+        "RESERVATION_EXISTING_AND_PROVIDER_RECONCILED_APPLIED",
+        "RECOVERED_ALREADY_RESERVED_AND_PROVIDER_RECONCILED_APPLIED",
+    }
+    if not required_runtime_outcomes.issubset(set(outcomes)):
+        raise SystemExit(
+            "runtime trace is missing required reservation/provider/recovery events: "
+            f"{sorted(required_runtime_outcomes - set(outcomes))!r}"
+        )
+    contender_events = [
+        event for event in runtime_events
+        if event.get("outcome") in {
+            "RESERVATION_GRANTED",
+            "OWNER_LOCK_WAITING_FOR_RETRY",
+        }
+    ]
+    if len({event.get("process_id") for event in contender_events}) != 2:
+        raise SystemExit("the two contender events must come from distinct OS process IDs")
+
     calls = history.get("concurrent_reservations", [])
     if len(calls) != 2:
         raise SystemExit(f"expected exactly two concurrent reservation calls; got {len(calls)}")
