@@ -64,6 +64,10 @@ H79 explores both possible serial admission orders and requires a shared check-a
 
 These are selected conformance tests, not complete WIMSE conformance. Full coverage must include complete token/JCS parsing, all required claims, key rotation, revocation semantics, real DPoP proof verification, actual budget allocation/accounting, and parent-linked signature verification.
 
+## Industry frontier comparison
+
+See [FRONTIER_COMPARISON_V0_2.md](FRONTIER_COMPARISON_V0_2.md) for the 18 December 2026 comparison of Google Cloud Agent Identity, Microsoft Entra Agent ID, AWS AgentCore, OWASP ACS, the current WIMSE draft profiles, AuthorizationBench and ADB. It defines the proposed matched comparison arms, claim ladder and non-compensatory safety metrics. It is a research comparison, not a product ranking or a claim of superiority.
+
 ## Run locally
 
     sha256sum -c SHA256SUMS
