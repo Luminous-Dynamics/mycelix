@@ -175,6 +175,43 @@ Compare with existing WMS/TMS/ERP, carrier and procurement workflows, plus appro
 
 For infrastructure capital, distinguish financing return, asset ownership, operating concession, community stewardship, service affordability and maintenance reserve. Never count an ownership transfer or funding commitment as a delivered service outcome.
 
+### Manufacturing traceability and federated evidence interoperability
+
+**Owners:** Mycelix production network #4814, manufacturing lot/custody #5149, Business Foundry composition #7069, and domain Manufacturing owners.
+
+**External baseline:** NIST IR 8536 and its [open reference implementation](https://github.com/usnistgov/ir8536-reference-implementation), released December 16, 2026. The reference implementation is explicitly an early-stage research artifact, not production-grade software. Use it as a concrete interoperability baseline, not an assumed winner or a production-ready standard implementation.
+
+Also map to:
+- ISO 23247-6:2026 for integrated, unified and federated digital-twin composition;
+- IETF RFC 9943 / SCITT for signed-statement transparency;
+- W3C Verifiable Credentials 2.0 for portable issuer/holder/verifier claims;
+- GS1 EPCIS/CBV 2.0 where physical supply-chain event vocabularies and exchange semantics fit the tested use case.
+
+**Matched test scenario:** use a synthetic multi-ecosystem product chain with manufacturer, integrator and acquirer roles. Bind exact item/product identity, material lot, source owner, event type, event time, record time, evidence bytes/digest, custody transfer, issuer, authorization purpose, correction/revocation and consumer query.
+
+**Baseline set:**
+1. NIST IR 8536 public reference implementation at a pinned commit;
+2. owner-native Mycelix Manufacturing / Production Network chain;
+3. a standards-conforming GS1 EPCIS/CBV adapter for equivalent events, where the exact task fits;
+4. a manual audit of the frozen event set;
+5. a deliberately minimal “flat manifest” baseline without cross-ecosystem links.
+
+**Adversarial cases:** duplicated event, missing Make/Ship/Receive/Assemble/Employ edge, conflicting product identity, wrong material lot, owner mismatch, timestamp inversion, stale/revoked credential, valid signature but unauthorized claim scope, transparency receipt with false underlying statement, partial cross-ecosystem disclosure, missing correction lineage, and query that silently traverses a revoked or superseded relationship.
+
+**Measures:**
+- event and relationship precision/recall against the frozen known-answer corpus;
+- end-to-end lineage completeness and correct cross-ecosystem identity binding;
+- detection rate for missing, stale, revoked, conflicting and scope-incompatible records;
+- false acceptance of an incorrect provenance or custody chain;
+- preservation of owner boundaries and selective disclosure;
+- query completeness, latency and computational cost under equal data/compute settings;
+- correction, revocation and historical as-known-at-time replay correctness;
+- integration effort and cost to add a new independent ecosystem.
+
+Do not conflate: a digest proves byte identity relative to an input; a signature identifies an issuer's statement; a SCITT receipt proves registration; a verifiable credential expresses claims from an issuer; none independently proves physical product condition, source truth, legal compliance, actual delivery or safety. Those still require the responsible owner, method and independent measurement.
+
+**Proposed conformance gates:** 100% golden-case agreement; zero false chain acceptance on frozen hard negatives; zero silent record omission; complete preservation of correction/revocation history; deterministic query results for pinned inputs where the implementation claims determinism. Any comparative performance claim requires identical event corpus, event semantics, hardware, query set, tuning budget, privacy rules and evaluator.
+
 ## 6. First E1 integration benchmark: CityMaker #647
 
 The recommended first cross-owner integration test is not a new CCA water schema. It is the existing [CITY-COMPOSED-REFERENCE-SCENARIO-001 #647](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/647), a synthetic Highveld Keep panel/service/repair/change case under CityMaker #615.
