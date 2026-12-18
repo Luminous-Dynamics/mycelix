@@ -68,17 +68,19 @@ CCA does not own a runtime service, universal schema, second graph, evidence led
 
 Reconcile HABA #17/#19, Humanity Atlas #1571/#79, CIV-BOOT #5774, CityMaker #549/#615/#647, CIV-RES #2006, Civilization Twin #4816 and LISE Global Water #7017. Record exact source revisions and distinguish planned, documented, executable, synthetic, independently reviewed and field-evidenced work.
 
-### P1 — prove one cross-owner chain
+### P1 — qualify an existing cross-owner chain
 
-Reuse the CityMaker reference-scenario and owner evaluators. The intended chain is:
+Use CityMaker #647 as a synthetic same-scenario integration pattern, then connect to the existing Mycelix water repair/restoration protocol #6771 / PR #6772 and the existing civic/workforce/business pathway (#5015, Sol-Atlas #267/#276/#282/#1026, Mycelix #7069 / draft PR #7065). Do not create another repair lifecycle, workforce chain verifier, ticket system, skill registry, provider registry or payment ledger.
 
-Need or service floor → capability and dependencies → exact owner-native model/evidence → common scope and time binding → feasible plan/proposal → human and institutional authorization → executed work/accepted output → inspection/commissioning → measured service outcome → correction and learning.
+The intended chain is:
 
-A missing receipt remains Unknown or Blocked. Matching a scope identifier alone is not enough; subject, revisions, functional unit, time, source bytes and rights must also match.
+Need/service floor → owner-native capability and evidence → diagnosis of the actual bottleneck → funded and authorized work package → qualified worker and genuinely available resource → execution under the responsible operator → independently accepted work → measured service outcome → paid-work and retention outcome where properly evidenced.
+
+A missing receipt remains Unknown or Blocked. Matching a scope identifier alone is not enough; subject, revisions, functional unit, time, source bytes, consent and rights must also match. Response/arrival, repair completion, observed restoration, water-quality result and official closure remain separate events.
 
 ### P2 — connect Johannesburg without inventing data
 
-Use existing Johannesburg source-readiness work, Civic Resilience and public-source evidence. Any utility retrospective study must use Mycelix FSRE #6143 admission protocol and a willing authority's written permission or verified licence. No partnership, data access, municipality adoption, service condition or field outcome is assumed.
+Use existing Johannesburg source-readiness work, Civic Resilience #2006, CRAFT-WATER-RELIABILITY-PILOT #6771 and the SA workforce portfolio. Any utility retrospective study must first pass Mycelix FSRE #6143 admission: willing authority, written permission or verified licence, immutable source snapshots, reconciled denominators, independent outcomes, matched incumbent, temporal holdout, independent evaluator, privacy/retention and operator decision rights. No partnership, data access, municipality adoption, service condition or field outcome is assumed.
 
 ### P3 — test incremental value
 
