@@ -401,8 +401,14 @@ def evaluate_history(history: dict[str, Any]) -> dict[str, Any]:
         if len(set(admitted_counts)) != 1:
             errors.append("E_BUDGET_ALLOCATION_NOT_LINEARIZABLE")
         effect_count = min(admitted_counts, default=0)
-        if errors:
+        if "E_BUDGET_ALLOCATION_NOT_LINEARIZABLE" in errors:
+            disposition = "INDETERMINATE"
+        elif errors and effect_count > 0:
+            disposition = "PARTIAL"
+        elif errors:
             disposition = "DENY"
+        else:
+            disposition = "PERMIT"
 
     else:
         raise ValueError(f"unsupported case: {case}")
