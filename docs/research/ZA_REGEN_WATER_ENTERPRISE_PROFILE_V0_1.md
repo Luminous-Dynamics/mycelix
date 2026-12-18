@@ -111,6 +111,53 @@ Compare only tasks each comparator actually performs. Freeze version, configurat
 
 Report setup, licensing, integration, field collection, expert review, corrections, support, migration/exit, processing cost and total human effort. Do not create a single leaderboard across unrelated capabilities.
 
+## Current practice / SOTA and comparison discipline
+
+Luminous must not claim novelty for methods or institutions that already exist. The research baseline as of 2026-12-18 includes:
+
+### Water service and physical water accounting
+- **IWA water balance / performance indicators:** the standard decomposition distinguishes system input, authorized consumption, billed authorized consumption, non-revenue water, apparent losses and real losses. NRW is SIV minus billed authorized consumption; NRW is not synonymous with leakage. Compare calculations against a frozen independent IWA-style oracle and a utility-grade water-audit workflow.
+- **WB EasyCalc / IWA water-loss tools:** include where the version and input/output artifacts can be frozen. Do not compare Luminous against a water balance tool on tasks it does not perform.
+- **Medidor Pro (2026, rural Mozambique):** a recent IWA-published information-system study reports IWA water-balance calculations and minimum-night-flow-based real-loss estimation. Include the published method as a comparator now; only compare executable software when an accessible, versioned artifact and its operating conditions can be verified.
+- **EPANET / WNTR and qualified hydraulic models:** compare hydraulic simulation tasks with identical topology, demand, pump, valve, pressure, boundary and calibration evidence. Symthaea's preflight is a proposal contract, not a substitute for an executed hydraulic solver.
+- **WHO Guidelines for Drinking-water Quality, 4th edition with first–third addenda (17 June 2026):** water-quality assurance is catchment-to-consumer and includes health-based targets, supplier water-safety plans / sanitary inspection and independent surveillance. Small supplies receive explicit attention. A network repair or water balance must never imply potable or safe water.
+
+### Development finance and additionality
+- **OECD DAC Blended Finance Guidance 2025:** additionality is transaction- and context-specific, should be assessed ex ante, monitored during the intervention and evaluated ex post; both transaction-level and systemic additionality matter. The guide also says blended finance is not suitable for every development objective and should be compared with alternative financing approaches.
+- **IFC AIMM Guidance Note (March 2026):** distinguishes expected project outcomes from market-level outcomes; it treats additionality as a separate threshold condition, and explicitly warns against double-counting outcomes such as direct and supplier jobs. It is a serious methodological baseline, not a system to claim to replace.
+- **South African MSME financing:** the OECD's 2026 country and small-enterprise reports identify financing / project-readiness gaps and fragmented support, while noting the importance of local intermediaries and aggregated investable pipelines. Use the published findings as context, not as a universal estimate of each enterprise's financeability.
+
+### Existing South African business and utility systems
+- Business Foundry's own FOUNDRY-Bench #7065 compares CIPC BizPortal, Yoco, Xero, Sage, Zoho Books, ERPNext, Odoo and existing support routes. Foundry should integrate with incumbent POS/accounting/business systems and test the whole handoff; it must not claim to beat bookkeeping or acquiring products without matched task evidence.
+- Johannesburg Water's FY2024/25 Annual Report / City audited financial statements provide a public retrospective baseline, including 44.79% NRW for the year to June 2025. Keep that period and source boundary explicit; this is not a current real-time system metric or a pilot outcome.
+- Existing operator runbooks, GIS/EAM/SCADA, contractor and project-register workflows remain the primary operational baseline. Their configuration and human effort must be captured before comparing alternatives.
+
+### What would count as beating the relevant SOTA
+
+Luminous does **not** need to outperform WHO guidance, IFC impact methodology, EPANET hydraulic calculations, an accounting package or leak-detection instrumentation at their respective specialist tasks. Its testable advantage is whether it composes them more reliably end-to-end:
+
+1. Match or exactly reproduce the specialist method's supported calculation on the same frozen inputs.
+2. Reduce false promotions between report, work, acceptance, physical service, payment, enterprise outcome and causal impact.
+3. Preserve source independence, boundary, time, unit, rights and claim-ceiling semantics through all owner hand-offs.
+4. Detect when a high-level metric improves while service floors, worst-served cohorts, water quality, environmental flows or maintenance condition worsen.
+5. Track public-support instrument semantics and the distribution of resulting value without converting grant or guarantee notional into private capital.
+6. Reduce total project-preparation / evidence-reconciliation burden in a paired evaluation without worsening safety, rights, privacy, service or quality.
+7. Produce reproducible ex ante / in-flight / ex post decision-basis records and support independent challenge/correction.
+
+Publish a per-task scorecard and Pareto results, not a universal winner. Any missing comparator configuration, inaccessible product or unverified field method is marked unavailable rather than assigned a guessed score.
+
+### External reference register
+
+- WHO GDWQ 2026: https://www.who.int/publications/i/item/9789240121225
+- IWA-published Medidor Pro (2026): https://iwaponline.com/jh/article/doi/10.2166/hydro.2026.340/113924/Medidor-pro-an-information-system-for-the-control
+- IWA water-balance research and terminology: https://iwaponline.com/aqua/article/69/4/355/72529/Report-cards-for-aging-and-maintenance-assessment
+- OECD Financing SMEs and Entrepreneurs 2026 — South Africa: https://www.oecd.org/en/publications/financing-smes-and-entrepreneurs-2026_bb7fc5c4-en/south-africa_f8596abd-en.html
+- OECD South African small-enterprise barriers report (2026): https://www.oecd.org/en/publications/overcoming-financial-and-capacity-barriers-to-empower-small-scale-enterprises-in-south-africa_acc7ded7-en.html
+- OECD DAC Blended Finance Guidance 2025: https://www.oecd.org/en/publications/oecd-dac-blended-finance-guidance-2025_e4a13d2c-en.html
+- IFC AIMM Guidance Note (March 2026): https://www.ifc.org/content/dam/ifc/doc/latest/aimm-general-guidance-note.pdf
+- Johannesburg Water Annual Report 2024/25: https://www.johannesburgwater.co.za/wp-content/uploads/2026/05/Annual-Report-2425.pdf
+- City of Johannesburg audited statements FY2024/25: https://joburg.org.za/work_/Documents/Annual-Integrated-Report-2025/City-of-Johannesburg-Metropolitan-Municipality-Audited-Financial-Statements-2025.pdf
+
 ## Qualification targets — proposed, not achieved
 
 **Normative / safety gates**
