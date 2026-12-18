@@ -1,0 +1,43 @@
+name: LISE clock-interval linearizability adapter
+
+on:
+  pull_request:
+    branches:
+      - research/lise-shared-journal-multiprocess-race-v0.1-20261218
+    paths:
+      - "lise-benchmarks/effect-consistency-reference/clock-interval/**"
+      - ".github/workflows/lise-clock-interval-linearizability.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  clock-interval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lise-benchmarks/effect-consistency-reference/clock-interval
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Unit and interval-oracle qualification
+        run: |
+          python -m unittest discover -s tests -v
+          python scripts/run_interval_relation_exhaustion.py
+      - name: Fetch immutable #6971 checker
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/Luminous-Dynamics/mycelix/4b5709a132043461df0ab6f1fa150b0411e59cff/lise-benchmarks/effect-consistency-reference/checker.py.gz \
+            --output "$RUNNER_TEMP/lise-6971-checker.py.gz"
+          echo "1587ba5aad55ffaaa684547ad7b62b8445ad39fee26edda0a1627a5b6a10f86b  $RUNNER_TEMP/lise-6971-checker.py.gz" | sha256sum --check
+          gzip --decompress --stdout "$RUNNER_TEMP/lise-6971-checker.py.gz" > "$RUNNER_TEMP/lise-6971-checker.py"
+      - name: Verify frozen clock histories with independent oracle
+        run: |
+          python scripts/verify_clock_interval_fixtures.py \
+            --checker "$RUNNER_TEMP/lise-6971-checker.py" \
+            --report reports/independent-checker-fixture-results.v1.json
