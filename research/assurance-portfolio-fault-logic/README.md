@@ -32,9 +32,9 @@ The model computes minimal failure cut sets over canonical `(dimension_id, ident
 
 ## Validation
 
-The Python oracle suite contains 13 focused tests, including 240 deterministic generated formulas compared with a separately evaluated exhaustive Boolean truth-table oracle. Frozen known-answer examples are included.
+The Python oracle suite contains 14 focused tests, including 240 deterministic generated formulas compared with a separately evaluated exhaustive Boolean truth-table oracle. Frozen known-answer examples are included.
 
-The dependency-free Rust reference contains 10 unit-test functions. Rust formatting, compilation, tests and Clippy are executed by the exact-head GitHub Actions workflow; no Rust pass is claimed until that workflow reports success.
+The dependency-free Rust reference contains 11 unit-test functions. Rust formatting, compilation, tests and Clippy are executed by the exact-head GitHub Actions workflow; no Rust pass is claimed until that workflow reports success.
 
 Run local Python checks:
 
