@@ -1197,28 +1197,29 @@ fn abrupt_process_death_after_provider_apply_before_ack_retries_by_same_key() {
 fn provider_read_only_lookup_distinguishes_absent_match_and_changed_fingerprint() {
     let area = TempArea::new("provider-read-only-query");
     let mut provider = IdempotentFakeProviderV1::open(&area.file("provider.wal")).unwrap();
+    let provider_key = "cap-query|op-query|digest-query";
 
     assert_eq!(
         provider
-            .query_once("owner-1", &request("op-query", "digest-query"))
+            .query_once_with_key(provider_key, &request("op-query", "digest-query"))
             .unwrap(),
         ProviderQueryOutcome::NotFound
     );
     assert_eq!(
         provider
-            .apply_once("owner-1", &request("op-query", "digest-query"))
+            .apply_once_with_key(provider_key, &request("op-query", "digest-query"))
             .unwrap(),
         ProviderApplyOutcome::Applied
     );
     assert_eq!(
         provider
-            .query_once("owner-1", &request("op-query", "digest-query"))
+            .query_once_with_key(provider_key, &request("op-query", "digest-query"))
             .unwrap(),
         ProviderQueryOutcome::ConfirmedApplied
     );
     assert_eq!(
         provider
-            .query_once("owner-1", &request("op-query", "different-digest"))
+            .query_once_with_key(provider_key, &request("op-query", "different-digest"))
             .unwrap(),
         ProviderQueryOutcome::Conflict
     );
