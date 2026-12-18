@@ -70,3 +70,12 @@ The current endpoint observations also carry different `release` fields by `sour
 
 The endpoint-byte capture and independent replay subtask is tracked in [#7063](https://github.com/Luminous-Dynamics/mycelix/issues/7063). The M1b study gate remains #6143. A Watersearch history alone does not satisfy independent outcome baseline, authority permission, an incumbent configured workflow comparator, privacy/withdrawal controls or sealed adjudication. No real-data pilot or field-effect claim is promoted by this crosswalk.
 
+
+
+## Episode-level owner reference contract
+
+The episode schema now has an optional `composition_refs` object for owner-native artifacts. A present reference binds owner, artifact URI, exact revision, SHA-256 content digest, evidence class, disposition and claim ceiling. Non-present references use explicit `MISSING`, `NOT_RUN`, `UNSUPPORTED`, `INDETERMINATE` or `NOT_APPLICABLE` states with a reason.
+
+The schema does not create a second evidence ledger or qualify the referenced artifact. A digest proves byte identity only. Public smoke cases may omit the block; confirmatory episodes must populate each required owner slot or state why it is unavailable.
+
+Local Draft 2020-12 checks: all 24 cases pass; valid-present, malformed-digest, explicit-NOT_RUN and unexpected-property controls pass. Three corresponding repository test methods have been added and await execution in the repository test harness.
