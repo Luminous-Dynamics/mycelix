@@ -1,0 +1,45 @@
+{
+  "robust": [
+    [
+      100,
+      1,
+      110,
+      1
+    ],
+    [
+      130,
+      1,
+      140,
+      1
+    ]
+  ],
+  "uncertain": [
+    [
+      110,
+      20,
+      150,
+      30
+    ],
+    [
+      120,
+      30,
+      150,
+      30
+    ]
+  ],
+  "nonlinearizable": [
+    [
+      130,
+      1,
+      140,
+      1
+    ],
+    [
+      100,
+      1,
+      110,
+      1
+    ]
+  ],
+  "note": "Synthetic intervals; construct full checker_history using the pinned #6971 schema in CI."
+}
