@@ -462,6 +462,10 @@ mod tests {
             role_binding_sha256: "f".repeat(64),
             ..base.clone()
         };
+        let alternate_policy_record = CircuitContext {
+            relation_policy_record_sha256: "f".repeat(64),
+            ..base.clone()
+        };
 
         let base_ids = build_with_context(base, false)
             .content_addressed(&TestDigest)
@@ -472,11 +476,16 @@ mod tests {
         let role_ids = build_with_context(alternate_role, false)
             .content_addressed(&TestDigest)
             .unwrap();
+        let policy_record_ids = build_with_context(alternate_policy_record, false)
+            .content_addressed(&TestDigest)
+            .unwrap();
 
         assert_eq!(base_ids.expression_ids(), header_ids.expression_ids());
         assert_eq!(base_ids.expression_ids(), role_ids.expression_ids());
         assert_ne!(base_ids.scope_id(), header_ids.scope_id());
         assert_ne!(base_ids.scope_id(), role_ids.scope_id());
+        assert_eq!(base_ids.expression_ids(), policy_record_ids.expression_ids());
+        assert_ne!(base_ids.scope_id(), policy_record_ids.scope_id());
     }
 
     #[test]
@@ -561,7 +570,7 @@ mod tests {
 
         let actual = canonical_scope_bytes(&context, &roots).unwrap();
         let mut expected = b"MYCELIX-ASSURE-WITNESS-SCOPE\0".to_vec();
-        expected.extend_from_slice(&1u16.to_be_bytes());
+        expected.extend_from_slice(&2u16.to_be_bytes());
         expected.extend_from_slice(b"sha-256\0");
         expected.extend_from_slice(&9u32.to_be_bytes());
         expected.extend_from_slice(b"binding-1");
@@ -569,6 +578,7 @@ mod tests {
         expected.extend_from_slice(&[0xdd; 32]);
         expected.extend_from_slice(&[0xbb; 32]);
         expected.extend_from_slice(&[0xcc; 32]);
+        expected.extend_from_slice(&[0xee; 32]);
         expected.extend_from_slice(&100u64.to_be_bytes());
         expected.extend_from_slice(&120u64.to_be_bytes());
         expected.extend_from_slice(&1u32.to_be_bytes());
