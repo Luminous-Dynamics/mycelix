@@ -27,6 +27,7 @@ def main() -> int:
 
     mapping = captured.get("runtime_mapping", {})
     required_mapping_fields = {
+        "capability_identity",
         "replica_labels",
         "term_and_fencing_token",
         "dispatch_event",
@@ -36,6 +37,8 @@ def main() -> int:
         raise SystemExit("checker history is missing its runtime-mapping claim limits")
     if "not a measured" not in mapping["term_and_fencing_token"]:
         raise SystemExit("fencing-token mapping must be labeled as an unmeasured fixture constant")
+    if "test-only one-shot nonce" not in mapping["capability_identity"] or "no signed" not in mapping["capability_identity"]:
+        raise SystemExit("capability mapping must disclose that the key is a test-only nonce, not an authenticated token")
     if "not a production" not in mapping["dispatch_event"]:
         raise SystemExit("dispatch mapping must disclose the test-harness claim ceiling")
 
