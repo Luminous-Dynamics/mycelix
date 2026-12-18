@@ -128,6 +128,32 @@ Sources:
 - LEONARD / USENIX Security 2023: https://www.usenix.org/conference/usenixsecurity23/presentation/ding-hailun-provenance
 - Semiring Provenance over Graph Databases / TaPP 2018: https://www.usenix.org/conference/tapp2018/presentation/ramusat
 
+### Digital-preservation industry baseline — complementary layers
+
+The v0.2 circuit is not an archive format, preservation-metadata vocabulary, certification scheme or replica-repair protocol. The closest practical baseline is a layered stack:
+
+| Standard / system | What it already does | Gap this owner-side projection could complement |
+|---|---|---|
+| [OAIS / ISO 14721:2025](https://www.iso.org/standard/87471.html) | Reference model for organizational and system responsibilities across ingest, archival storage, data management, access, dissemination and migration; defines the Designated Community and preservation responsibilities. | Exact machine-readable cross-owner dependency closure and role/time-scoped path evidence for a particular preservation claim. It must not be presented as OAIS conformance. |
+| [OCFL 1.1](https://ocfl.io/1.1/spec/) | Application-independent object-at-rest layout with completeness, parsability, versioning, robustness, fixity, storage diversity and repository rebuildability. | Cross-object dependency graph, shared fault-domain/correlation projection, source-role binding and bitemporal assurance. OCFL inventories and fixity records remain first-class inputs, not something to replace. |
+| [PREMIS 3.0](https://www.loc.gov/standards/premis/v3/) | Preservation metadata model for Intellectual Entities, Objects, Events, Rights and Agents, including environment and preservation-action context. | Deterministic graph traversal and compact path-provenance representation across records owned by multiple systems. PREMIS events should remain the source of preservation-action evidence. |
+| [LOCKSS](https://www.lockss.org/use-lockss/how-lockss-works) | Distributed peer comparison, periodic audits and repair of missing or damaged content under a cryptographic protocol and repair thresholds. | Cross-domain dependency and common-cause analysis that explains whether replicas are genuinely independent; it does not substitute for LOCKSS audits or its repair protocol. |
+| [NDSA Levels v2.1](https://www.ndsa.org/publications/levels-of-digital-preservation/) | Organizational program-maturity assessment across preservation functional areas; v2.1 adds environmental sustainability guidance. | More precise, reproducible technical evidence for selected assertions. It must not collapse a maturity assessment into a binary code-level proof. |
+| [ISO 16363 / TRAC](https://www.lockss.org/use-lockss/industry-standards) | Audit and certification criteria for trustworthy digital repositories, informed by OAIS and organizational/process controls. | A technical evidence generator can help assemble traceable evidence, but cannot certify governance, staffing, finances, risk management or the repository as a whole. |
+
+**Positioning:** the value proposition is not “replace OAIS/OCFL/PREMIS/LOCKSS.” It is a portable assurance projection connecting preservation object inventories, PREMIS events, repository/system dependencies, role-bound source evidence and correlated failure domains to explicit, replayable claims. A restore claim remains unproven until a separate restore drill succeeds and the Designated Community can use the result.
+
+### What would constitute a genuine improvement over the current frontier?
+
+1. **Correctness before compression:** exact differential agreement with explicit enumeration, with no false COMPLETE under mutation.
+2. **Reusable structure without evidence replay:** structural ContentIds may be shared, but all use is scope-bound by the full header and role commitments; changed scope cannot silently reuse old authority.
+3. **Incremental proof of what changed:** dependency-cone invalidation identifies exactly which path expressions and claims must be rebuilt after an edge, source, policy or temporal correction. This is not yet implemented.
+4. **Restoration evidence, not proxy metrics:** distinguish byte fixity, successful object reconstruction, execution of required environments, semantic acceptance and designated-community usability. A passing hash audit does not establish those later layers.
+5. **Correlated failure, not replica count:** explicitly model common repositories, operators, execution providers, trust roots, source feeds and upstream data. Multiple copies or paths are not independent merely because identifiers differ.
+6. **Sustainability and operational cost:** include energy, storage amplification, migration/repair labor and long-term format/toolchain burden alongside latency and compression.
+
+No superiority claim is supported yet. ProvSQL and other provenance systems establish that compact provenance circuits and gate identifiers are known techniques. The proposed differentiator is the combination of role-bound and bitemporal assurance scope, evidence-owner separation, fail-closed completeness, correlated fault domains and independently tested incremental invalidation. The matched benchmark below is required to determine whether that combination is faster, smaller or safer in practice.
+
 ## 7. Matched benchmark protocol
 
 Do not compare headline numbers from unrelated datasets. Build one frozen graph corpus, and run all candidate representations over the same bytes, edge semantics, snapshots, roots and query set.
