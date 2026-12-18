@@ -1,0 +1,327 @@
+{
+  "schema_version": "0.1.0",
+  "status": "illustrative_configuration_fixtures_not_executable_profiles",
+  "jurisdiction_profile": "za.business.core.v0.1",
+  "design_rule": "Profiles compose capabilities and checklists; they do not create legal status, domain authority, or universal industry truth.",
+  "profiles": [
+    {
+      "id": "solo-service",
+      "display_name": "Solo or micro service business",
+      "stages": [
+        "idea",
+        "active_informal",
+        "registered",
+        "growing"
+      ],
+      "capabilities": [
+        "customers",
+        "offers",
+        "quotes",
+        "jobs",
+        "scheduling",
+        "expenses",
+        "invoice_handoff",
+        "payment_evidence",
+        "cash_scenario",
+        "export"
+      ],
+      "optional_capabilities": [
+        "skills_credentials",
+        "supplier_marketplace",
+        "workforce",
+        "booking_calendar"
+      ],
+      "required_inputs": [
+        "service_description",
+        "service_area",
+        "unit_of_work",
+        "price_assumption",
+        "variable_cost_assumption",
+        "fixed_cost_assumption"
+      ],
+      "hard_exclusions": [
+        "automatic_tax_return",
+        "autonomous_payment",
+        "credit_decision"
+      ]
+    },
+    {
+      "id": "automotive-workshop",
+      "display_name": "Automotive repair and workshop",
+      "stages": [
+        "idea",
+        "active_informal",
+        "registered",
+        "hub_participant",
+        "growing"
+      ],
+      "capabilities": [
+        "customers",
+        "vehicle_intake",
+        "diagnostics",
+        "quotes",
+        "customer_work_authorization",
+        "job_cards",
+        "labour_records",
+        "inspection",
+        "workshop_booking",
+        "equipment_booking",
+        "parts_observation",
+        "invoice_handoff",
+        "payment_evidence",
+        "supplier_discovery",
+        "export"
+      ],
+      "optional_capabilities": [
+        "apprenticeships",
+        "credential_references",
+        "fleet_customer_contracts",
+        "warranty_records",
+        "shared_facility_operations"
+      ],
+      "required_inputs": [
+        "service_categories",
+        "workshop_location",
+        "available_skills",
+        "equipment_access",
+        "safety_process"
+      ],
+      "hard_exclusions": [
+        "vehicle_roadworthiness_certification_unless_issued_by_authority",
+        "payment_settlement_claim_without_finance_reconciliation",
+        "unreviewed_safety_authorization"
+      ]
+    },
+    {
+      "id": "retail-food",
+      "display_name": "Retail, food stall or hospitality",
+      "stages": [
+        "idea",
+        "active_informal",
+        "registered",
+        "growing"
+      ],
+      "capabilities": [
+        "catalog",
+        "quotes_or_sales",
+        "supplier_orders",
+        "stock_observations",
+        "cash_up",
+        "expense_records",
+        "invoice_handoff",
+        "payment_evidence",
+        "export"
+      ],
+      "optional_capabilities": [
+        "external_pos_adapter",
+        "food_safety_checklist",
+        "waste_measurement",
+        "loyalty",
+        "delivery"
+      ],
+      "required_inputs": [
+        "product_or_menu",
+        "trading_location",
+        "price_and_cost_assumptions",
+        "stock_or_production_method"
+      ],
+      "hard_exclusions": [
+        "food_permit_claim_without_current_authoritative_evidence",
+        "inventory_truth_from_unreconciled_pos_import"
+      ]
+    },
+    {
+      "id": "contractor-artisan",
+      "display_name": "Construction contractor or artisan",
+      "stages": [
+        "idea",
+        "active_informal",
+        "registered",
+        "tender_ready",
+        "growing"
+      ],
+      "capabilities": [
+        "capability_profile",
+        "quotes",
+        "estimates",
+        "project_work",
+        "subcontractor_references",
+        "work_evidence",
+        "invoice_handoff",
+        "payment_evidence",
+        "supplier_discovery",
+        "export"
+      ],
+      "optional_capabilities": [
+        "csd_readiness",
+        "cidb_or_seta_credential_reference",
+        "safety_document_tracking",
+        "boq",
+        "equipment_reservations"
+      ],
+      "required_inputs": [
+        "trade_categories",
+        "service_area",
+        "equipment_and_skills",
+        "pricing_basis"
+      ],
+      "hard_exclusions": [
+        "tender_eligibility_claim_without_buyer_rules",
+        "public_procurement_award_authority"
+      ]
+    },
+    {
+      "id": "manufacturer-fabricator",
+      "display_name": "Manufacturer or fabricator",
+      "stages": [
+        "idea",
+        "prototype",
+        "active",
+        "registered",
+        "growing"
+      ],
+      "capabilities": [
+        "product_catalog",
+        "supplier_management",
+        "material_observations",
+        "production_jobs",
+        "quality_evidence",
+        "costing",
+        "invoice_handoff",
+        "delivery_evidence",
+        "export"
+      ],
+      "optional_capabilities": [
+        "bom",
+        "plm_digital_thread",
+        "material_passport",
+        "dpp",
+        "equipment_maintenance",
+        "shared_production_capacity"
+      ],
+      "required_inputs": [
+        "product_or_process",
+        "materials",
+        "production_capacity",
+        "quality_requirements"
+      ],
+      "hard_exclusions": [
+        "engineering_certification_from_simulation_only",
+        "material_origin_claim_without_provenance"
+      ]
+    },
+    {
+      "id": "agriculture-food-producer",
+      "display_name": "Agriculture or food producer",
+      "stages": [
+        "idea",
+        "smallholder_active",
+        "registered",
+        "cooperative_member",
+        "growing"
+      ],
+      "capabilities": [
+        "inputs",
+        "production_cycles",
+        "harvest_or_lot",
+        "buyers",
+        "supplier_orders",
+        "delivery_evidence",
+        "costing",
+        "export"
+      ],
+      "optional_capabilities": [
+        "cold_chain",
+        "traceability",
+        "shared_equipment",
+        "cooperative_distribution",
+        "food_quality"
+      ],
+      "required_inputs": [
+        "production_activity",
+        "location",
+        "season_or_cycle",
+        "input_assumptions",
+        "buyer_or_market_hypothesis"
+      ],
+      "hard_exclusions": [
+        "food_safety_certification_without_authority",
+        "yield_forecast_as_guarantee"
+      ]
+    },
+    {
+      "id": "cooperative-shared-enterprise",
+      "display_name": "Cooperative or shared enterprise",
+      "stages": [
+        "forming",
+        "registered_cooperative",
+        "active",
+        "growing"
+      ],
+      "capabilities": [
+        "member_references",
+        "governance_references",
+        "shared_asset_booking",
+        "joint_orders",
+        "sub_obligations",
+        "member_work_evidence",
+        "financial_evidence_refs",
+        "export"
+      ],
+      "optional_capabilities": [
+        "cooperative_bank_referral",
+        "shared_procurement",
+        "multi_business_contract",
+        "patronage_projection"
+      ],
+      "required_inputs": [
+        "purpose",
+        "member_governance_method",
+        "asset_or_capacity_pool",
+        "decision_authority"
+      ],
+      "hard_exclusions": [
+        "business_profile_as_cooperative_registration",
+        "business_layer_as_governance_authority",
+        "unqualified_mutual_credit_or_stored_value"
+      ]
+    },
+    {
+      "id": "digital-creative-professional",
+      "display_name": "Digital, creative or professional business",
+      "stages": [
+        "idea",
+        "freelance_activity",
+        "registered",
+        "growing"
+      ],
+      "capabilities": [
+        "portfolio",
+        "offers",
+        "proposals",
+        "contracts",
+        "milestones",
+        "work_evidence",
+        "invoice_handoff",
+        "payment_evidence",
+        "export"
+      ],
+      "optional_capabilities": [
+        "ip_rights_checklist",
+        "skills_credentials",
+        "marketplace_listing",
+        "collaborator_agreements"
+      ],
+      "required_inputs": [
+        "service_or_product",
+        "customer_segment",
+        "delivery_method",
+        "price_assumption"
+      ],
+      "hard_exclusions": [
+        "ip_ownership_claim_without_agreement",
+        "professional_license_claim_without_issuer_verification"
+      ]
+    }
+  ]
+}
