@@ -182,6 +182,9 @@ impl WitnessCircuit {
         }
         let scope_bytes = canonical_scope_bytes(self.context(), &root_commitments)?;
         let scope_id = ScopeId(digest.sha256(&scope_bytes));
+        if seen.contains_key(&ContentId(scope_id.0)) {
+            return Err(ContentAddressError::DigestCollision);
+        }
 
         let mut terminal_ids = BTreeMap::new();
         for ((root, terminal), expression_id) in self.terminal_expressions() {
@@ -569,6 +572,32 @@ mod tests {
     #[test]
     fn digest_collision_between_distinct_gates_fails_closed() {
         let graph = build(&"a".repeat(64), false);
+        assert_eq!(
+            graph.content_addressed(&ConstantDigest),
+            Err(ContentAddressError::DigestCollision)
+        );
+    }
+
+    #[test]
+    fn scope_gate_digest_collision_fails_closed() {
+        let roots = vec!["root".to_owned()];
+        let nodes = vec!["root".to_owned()];
+        let graph = WitnessCircuit::build(
+            CircuitContext {
+                binding_id: "binding-1".into(),
+                snapshot_header_sha256: "a".repeat(64),
+                role_binding_sha256: "b".repeat(64),
+                graph_snapshot_sha256: "c".repeat(64),
+                relation_policy_sha256: "d".repeat(64),
+                as_of_valid_time_unix: 100,
+                snapshot_transaction_time_unix: 120,
+            },
+            &roots,
+            &nodes,
+            &[],
+        )
+        .unwrap();
+
         assert_eq!(
             graph.content_addressed(&ConstantDigest),
             Err(ContentAddressError::DigestCollision)
