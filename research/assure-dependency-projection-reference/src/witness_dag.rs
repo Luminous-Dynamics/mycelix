@@ -79,6 +79,13 @@ pub enum CircuitError {
     DuplicateNode,
     DuplicateEdge,
     InvalidContextDigest,
+    ProjectionBindingNotFound,
+    ProjectionIncomplete,
+    ProjectionContextMismatch,
+    ProjectionRecordMismatch,
+    ProjectionRelationNotAdmitted,
+    ProjectionCycle,
+    EmptyProjection,
     EmptyRoots,
     EmptyRoleRoots,
     DuplicateRoot,
@@ -263,6 +270,190 @@ impl WitnessCircuit {
         }
 
         Ok(circuit)
+    }
+
+    /// Build a compressed circuit only from an owner-produced, complete
+    /// projection receipt. This adapter never re-traverses the source graph:
+    /// it consumes exactly the closure node/edge IDs emitted by `project()`,
+    /// checks the pinned relation policy and snapshot context, then derives a
+    /// deterministic dependent-before-dependency topological order.
+    ///
+    /// The caller still supplies canonical SnapshotHeader and RoleBinding
+    /// digests. Their authentication is not performed by this adapter.
+    pub fn build_from_projection(
+        receipt: &crate::ProjectionReceipt,
+        binding_id: &str,
+        context: CircuitContext,
+    ) -> Result<Self, CircuitError> {
+        let binding = receipt
+            .bindings
+            .iter()
+            .find(|item| item.binding_id == binding_id)
+            .ok_or(CircuitError::ProjectionBindingNotFound)?;
+
+        if binding.disposition != crate::ProjectionDisposition::Complete {
+            return Err(CircuitError::ProjectionIncomplete);
+        }
+        if context.binding_id != binding_id
+            || context.graph_snapshot_sha256 != receipt.header.graph_snapshot_sha256
+            || context.relation_policy_sha256 != receipt.header.relation_policy_sha256
+            || context.relation_policy_sha256 != receipt.relation_policy.sha256
+            || context.as_of_valid_time_unix != receipt.header.as_of_valid_time_unix
+            || context.snapshot_transaction_time_unix
+                != receipt.header.snapshot_transaction_time_unix
+            || receipt.relation_policy.sha256 != receipt.header.relation_policy_sha256
+            || binding.role_binding.binding_id != binding.binding_id
+            || binding.role_binding.role_id != binding.role_id
+            || binding.role_binding.currentness != crate::Currentness::Current
+            || !binding.role_binding.valid_time.contains(receipt.header.as_of_valid_time_unix)
+            || !binding.role_binding
+                .recorded_time
+                .contains(receipt.header.snapshot_transaction_time_unix)
+        {
+            return Err(CircuitError::ProjectionContextMismatch);
+        }
+
+        let mut roots = binding.role_binding.root_node_ids.clone();
+        roots.sort();
+        let mut context_roots = context.role_root_node_ids.clone();
+        context_roots.sort();
+        if roots.is_empty() || context_roots != roots {
+            return Err(CircuitError::RoleRootSetMismatch);
+        }
+
+        let closure_nodes: BTreeSet<String> =
+            binding.closure_node_ids.iter().cloned().collect();
+        if closure_nodes.is_empty() {
+            return Err(CircuitError::EmptyProjection);
+        }
+        if closure_nodes.len() != binding.closure_node_ids.len() {
+            return Err(CircuitError::DuplicateNode);
+        }
+        if roots.iter().any(|root| !closure_nodes.contains(root)) {
+            return Err(CircuitError::MissingRoot);
+        }
+
+        let selected_nodes: BTreeMap<&str, &crate::DependencyNode> = receipt
+            .selected_nodes
+            .iter()
+            .map(|node| (node.node_id.as_str(), node))
+            .collect();
+        if selected_nodes.len() != receipt.selected_nodes.len() {
+            return Err(CircuitError::DuplicateNode);
+        }
+        for node_id in &closure_nodes {
+            let node = selected_nodes
+                .get(node_id.as_str())
+                .ok_or(CircuitError::ProjectionRecordMismatch)?;
+            if node.currentness != crate::Currentness::Current
+                || !node.valid_time.contains(receipt.header.as_of_valid_time_unix)
+                || !node
+                    .recorded_time
+                    .contains(receipt.header.snapshot_transaction_time_unix)
+            {
+                return Err(CircuitError::ProjectionContextMismatch);
+            }
+        }
+
+        let mut rules = BTreeMap::new();
+        for rule in &receipt.relation_policy.rules {
+            if rules.insert(rule.relation, rule.disposition).is_some() {
+                return Err(CircuitError::ProjectionRelationNotAdmitted);
+            }
+        }
+        if rules.len() != crate::RelationKind::ALL.len()
+            || crate::RelationKind::ALL.iter().any(|kind| !rules.contains_key(kind))
+        {
+            return Err(CircuitError::ProjectionRelationNotAdmitted);
+        }
+
+        let closure_edge_ids: BTreeSet<String> =
+            binding.closure_edge_ids.iter().cloned().collect();
+        if closure_edge_ids.len() != binding.closure_edge_ids.len() {
+            return Err(CircuitError::DuplicateEdge);
+        }
+
+        let selected_edges: BTreeMap<&str, &crate::DependencyEdge> = receipt
+            .selected_edges
+            .iter()
+            .map(|edge| (edge.edge_id.as_str(), edge))
+            .collect();
+        if selected_edges.len() != receipt.selected_edges.len() {
+            return Err(CircuitError::DuplicateEdge);
+        }
+
+        let mut input_edges = Vec::with_capacity(closure_edge_ids.len());
+        let mut indegree: BTreeMap<String, usize> = closure_nodes
+            .iter()
+            .cloned()
+            .map(|node_id| (node_id, 0))
+            .collect();
+        let mut outgoing: BTreeMap<String, Vec<String>> = BTreeMap::new();
+
+        for edge_id in &closure_edge_ids {
+            let edge = selected_edges
+                .get(edge_id.as_str())
+                .ok_or(CircuitError::ProjectionRecordMismatch)?;
+            if rules.get(&edge.relation) != Some(&crate::RelationDisposition::FollowAsDependency) {
+                return Err(CircuitError::ProjectionRelationNotAdmitted);
+            }
+            if edge.currentness != crate::Currentness::Current
+                || !edge.valid_time.contains(receipt.header.as_of_valid_time_unix)
+                || !edge
+                    .recorded_time
+                    .contains(receipt.header.snapshot_transaction_time_unix)
+                || !closure_nodes.contains(&edge.dependent_node_id)
+                || !closure_nodes.contains(&edge.dependency_node_id)
+            {
+                return Err(CircuitError::ProjectionContextMismatch);
+            }
+
+            let target_indegree = indegree
+                .get_mut(&edge.dependency_node_id)
+                .ok_or(CircuitError::ProjectionRecordMismatch)?;
+            *target_indegree = target_indegree
+                .checked_add(1)
+                .ok_or(CircuitError::ProjectionRecordMismatch)?;
+            outgoing
+                .entry(edge.dependent_node_id.clone())
+                .or_default()
+                .push(edge.dependency_node_id.clone());
+            input_edges.push(InputEdge {
+                edge_id: edge.edge_id.clone(),
+                edge_version: edge.edge_version.clone(),
+                dependent_node_id: edge.dependent_node_id.clone(),
+                dependency_node_id: edge.dependency_node_id.clone(),
+            });
+        }
+
+        let mut ready: BTreeSet<String> = indegree
+            .iter()
+            .filter_map(|(node_id, degree)| (*degree == 0).then_some(node_id.clone()))
+            .collect();
+        let mut topological_nodes = Vec::with_capacity(closure_nodes.len());
+
+        while let Some(node_id) = ready.pop_first() {
+            topological_nodes.push(node_id.clone());
+            if let Some(dependencies) = outgoing.get(&node_id) {
+                for dependency in dependencies {
+                    let degree = indegree
+                        .get_mut(dependency)
+                        .ok_or(CircuitError::ProjectionRecordMismatch)?;
+                    *degree = degree
+                        .checked_sub(1)
+                        .ok_or(CircuitError::ProjectionRecordMismatch)?;
+                    if *degree == 0 {
+                        ready.insert(dependency.clone());
+                    }
+                }
+            }
+        }
+
+        if topological_nodes.len() != closure_nodes.len() {
+            return Err(CircuitError::ProjectionCycle);
+        }
+
+        Self::build(context, &roots, &topological_nodes, &input_edges)
     }
 
     fn intern(&mut self, node: ExprNode) -> Result<ExprId, CircuitError> {
