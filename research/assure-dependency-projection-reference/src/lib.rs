@@ -367,8 +367,12 @@ pub struct ProjectionReceipt {
     pub header: SnapshotHeader,
     pub disposition: ProjectionDisposition,
     pub bindings: Vec<BindingProjection>,
-    pub closure_nodes: Vec<DependencyNode>,
-    pub closure_edges: Vec<DependencyEdge>,
+    /// Nodes used by closure witnesses or referenced by admitted correlation/
+    /// independence-evidence edges. Consumers distinguish them via the
+    /// binding-level node/edge ID sets.
+    pub selected_nodes: Vec<DependencyNode>,
+    /// Dependency, correlation and independence-evidence edge records.
+    pub selected_edges: Vec<DependencyEdge>,
     pub issues: Vec<ProjectionIssue>,
     pub source_authentication_performed: bool,
     pub cut_set_analysis_performed: bool,
@@ -848,7 +852,10 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
     let mut issues = Vec::new();
     let mut binding_projections = Vec::new();
     let mut all_closure_nodes = BTreeSet::new();
+    let mut all_related_nodes = BTreeSet::new();
     let mut all_closure_edges = BTreeSet::new();
+    let mut all_correlation_edges = BTreeSet::new();
+    let mut all_independence_edges = BTreeSet::new();
 
     let mut bindings = graph.role_bindings.iter().collect::<Vec<_>>();
     bindings.sort_by(|a, b| a.binding_id.cmp(&b.binding_id));
@@ -891,8 +898,10 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
 
         let mut reached_nodes = BTreeSet::new();
         let mut used_edges = BTreeSet::new();
+        let mut discovered_edges = BTreeSet::new();
         let mut correlation_edges = BTreeSet::new();
         let mut independence_edges = BTreeSet::new();
+        let mut related_node_ids = BTreeSet::new();
         let mut witnesses = Vec::new();
         let mut unsupported = false;
         let mut budget_exceeded = false;
@@ -967,6 +976,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                         .filter_map(|id| edge_map.get(id.as_str()).copied())
                         .collect::<Vec<_>>();
                     let evidence = merge_evidence(&path_nodes, &path_edges, binding);
+                    used_edges.extend(path.edges.iter().cloned());
 
                     let ordinal = witnesses.len() + 1;
                     witnesses.push(PathWitness {
@@ -1012,6 +1022,8 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                             RelationDisposition::CorrelationOnly => {
                                 if edge.currentness == Currentness::Current {
                                     correlation_edges.insert(edge.edge_id.clone());
+                                    related_node_ids.insert(edge.dependent_node_id.clone());
+                                    related_node_ids.insert(edge.dependency_node_id.clone());
                                 } else {
                                     issue(
                                         &mut local_issues,
@@ -1028,6 +1040,8 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                             RelationDisposition::IndependenceEvidence => {
                                 if edge.currentness == Currentness::Current {
                                     independence_edges.insert(edge.edge_id.clone());
+                                    related_node_ids.insert(edge.dependent_node_id.clone());
+                                    related_node_ids.insert(edge.dependency_node_id.clone());
                                 } else {
                                     issue(
                                         &mut local_issues,
@@ -1137,7 +1151,9 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                             uncertain_dimensions.extend(FaultDomainDimension::ALL);
                             continue;
                         }
-                        if used_edges.len() >= header.max_edges_per_binding {
+                        if !discovered_edges.contains(&edge.edge_id)
+                            && discovered_edges.len() >= header.max_edges_per_binding
+                        {
                             issue(
                                 &mut local_issues,
                                 ProjectionIssueCode::EdgeBudgetExceeded,
@@ -1152,7 +1168,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                             continue;
                         }
 
-                        used_edges.insert(edge.edge_id.clone());
+                        discovered_edges.insert(edge.edge_id.clone());
                         let mut next = path.clone();
                         next.nodes.push(target.node_id.clone());
                         next.edges.push(edge.edge_id.clone());
@@ -1170,7 +1186,10 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         }
 
         all_closure_nodes.extend(reached_nodes.iter().cloned());
+        all_related_nodes.extend(related_node_ids.iter().cloned());
         all_closure_edges.extend(used_edges.iter().cloned());
+        all_correlation_edges.extend(correlation_edges.iter().cloned());
+        all_independence_edges.extend(independence_edges.iter().cloned());
 
         let inventories = make_inventories(
             binding,
@@ -1228,21 +1247,33 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                 .flat_map(|b| b.root_node_ids.iter().cloned()),
         )
         .collect();
+    let selected_node_ids: BTreeSet<_> = all_closure_nodes
+        .union(&all_related_nodes)
+        .cloned()
+        .collect();
     let orphaned: Vec<_> = active_nodes
         .keys()
-        .filter(|id| !referenced.contains(**id))
-        .filter(|id| !all_closure_nodes.contains(**id))
+        .filter(|id| !selected_node_ids.contains(**id))
         .copied()
         .collect();
     if !orphaned.is_empty() {
         return Err(ProjectionError::OrphanNode);
     }
 
-    let closure_nodes = all_closure_nodes
+    let selected_node_ids: BTreeSet<_> = all_closure_nodes
+        .union(&all_related_nodes)
+        .cloned()
+        .collect();
+    let selected_nodes = selected_node_ids
         .iter()
         .filter_map(|id| node_map.get(id.as_str()).map(|node| (*node).clone()))
         .collect::<Vec<_>>();
-    let closure_edges = all_closure_edges
+    let selected_edge_ids: BTreeSet<_> = all_closure_edges
+        .union(&all_correlation_edges)
+        .cloned()
+        .chain(all_independence_edges.iter().cloned())
+        .collect();
+    let selected_edges = selected_edge_ids
         .iter()
         .filter_map(|id| edge_map.get(id.as_str()).map(|edge| (*edge).clone()))
         .collect::<Vec<_>>();
@@ -1252,8 +1283,8 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         header,
         disposition,
         bindings: binding_projections,
-        closure_nodes,
-        closure_edges,
+        selected_nodes,
+        selected_edges,
         issues,
         source_authentication_performed: false,
         cut_set_analysis_performed: false,
