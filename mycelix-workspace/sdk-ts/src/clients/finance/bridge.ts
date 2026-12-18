@@ -17,6 +17,7 @@ import type {
   QueryCreditInput,
   CrossHappPayment,
   ProcessPaymentInput,
+  VerifyPaymentStatusInput,
   CollateralRegistration,
   RegisterBridgeCollateralInput,
   FinanceBridgeEvent,
@@ -86,6 +87,23 @@ export class BridgeClient extends ZomeClient {
   async processPayment(input: ProcessPaymentInput): Promise<CrossHappPayment> {
     const record = await this.callZomeOnce<HolochainRecord>('process_payment', input);
     return this.extractEntry<CrossHappPayment>(record);
+  }
+
+  /**
+   * Read the latest visible state for a stable cross-hApp payment reference.
+   *
+   * This is a read-only recovery lookup. It does not retry or mutate the
+   * transfer. Indeterminate results must remain held until a dedicated
+   * reconciliation protocol can prove whether the transfer completed.
+   */
+  async verifyPaymentStatus(
+    input: VerifyPaymentStatusInput,
+  ): Promise<CrossHappPayment | null> {
+    const record = await this.callZome<HolochainRecord | null>(
+      'verify_payment_status',
+      input,
+    );
+    return record ? this.extractEntry<CrossHappPayment>(record) : null;
   }
 
   /**
