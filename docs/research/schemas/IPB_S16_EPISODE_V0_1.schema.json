@@ -424,6 +424,154 @@
       "contains": {
         "const": "SYNTHETIC_KNOWN_ANSWER_ONLY"
       }
+    },
+    "composition_refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "References to owner-native artifacts. A present digest proves byte identity only; it does not prove source truth, authority, independence or adequacy.",
+      "properties": {
+        "decision_episode_ref": {
+          "$ref": "#/$defs/owner_result_ref"
+        },
+        "game_definition_ref": {
+          "$ref": "#/$defs/owner_result_ref"
+        },
+        "game_validation_ref": {
+          "$ref": "#/$defs/owner_result_ref"
+        },
+        "pure_equilibrium_ref": {
+          "$ref": "#/$defs/owner_result_ref"
+        },
+        "authority_ref": {
+          "$ref": "#/$defs/owner_result_ref"
+        },
+        "acquisition_plan_ref": {
+          "$ref": "#/$defs/owner_result_ref"
+        },
+        "as_known_at_ref": {
+          "$ref": "#/$defs/owner_result_ref"
+        },
+        "challenge_custody_ref": {
+          "$ref": "#/$defs/owner_result_ref"
+        },
+        "outcome_ref": {
+          "$ref": "#/$defs/owner_result_ref"
+        },
+        "mechanism_property_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/owner_result_ref"
+          }
+        },
+        "evidence_provenance_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/owner_result_ref"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "owner_result_ref": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "owner",
+            "artifact_uri",
+            "revision",
+            "content_digest",
+            "evidence_class",
+            "disposition",
+            "claim_ceiling"
+          ],
+          "properties": {
+            "state": {
+              "const": "PRESENT"
+            },
+            "owner": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_uri": {
+              "type": "string",
+              "format": "uri"
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "content_digest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "evidence_class": {
+              "type": "string",
+              "minLength": 1
+            },
+            "disposition": {
+              "enum": [
+                "QUALIFIED",
+                "SUPPORTED",
+                "CONTRADICTED",
+                "CONTESTED",
+                "INDETERMINATE",
+                "ABSTAIN",
+                "UNQUALIFIED",
+                "SPECIFICATION_ONLY",
+                "UNSUPPORTED",
+                "INVALID"
+              ]
+            },
+            "claim_ceiling": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "owner",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "MISSING",
+                "NOT_RUN",
+                "UNSUPPORTED",
+                "INDETERMINATE",
+                "NOT_APPLICABLE"
+              ]
+            },
+            "owner": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 8
+            },
+            "follow_up_ref": {
+              "type": "string"
+            }
+          }
+        }
+      ]
     }
   }
 }
