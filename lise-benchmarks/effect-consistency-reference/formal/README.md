@@ -1,70 +1,75 @@
 # LISE provider fencing: formal transition model
 
-**Status:** model draft. The specification and TLC configurations are committed for independent review. No TLC parser, state-space, liveness, or negative-control result is claimed by this increment.
+**Status:** TLA+ model draft, version 0.2. The source and model-checking configurations are committed. TLC execution is performed by the dedicated GitHub Actions workflow; a result must be read from an exact-head run before making a qualification claim.
 
 ## Purpose
 
-This model is an independent formalization of the provider-generation handoff and effect-idempotency contract used by the H49-H59 reference histories. It is deliberately separate from the Python history checker and its bounded interleaving explorer.
+This model formalizes the provider-generation handoff and effect-idempotency contract used by H49-H59. It is independent of the Python checker, frozen expected-outcome oracle, bounded Python explorer and Rust reference implementation.
 
-It makes these transitions explicit:
+Version 0.2 corrects an important abstraction gap: provider state and the authority's knowledge of provider state are separate. A provider can apply an operation while the authority still records its outcome as `UNKNOWN`. New mutation admission and generation handoffs are blocked until acknowledgement or read-only reconciliation resolves that uncertainty.
 
-1. Authority requests the next generation.
-2. The provider durably applies the generation.
-3. The authority acknowledgement may be delayed or lost; the applied-but-unacknowledged state remains reachable.
-4. Exact activation retries retain the existing request; a different generation cannot supersede it.
-5. New capabilities are issued only after the provider generation is acknowledged.
-6. Provider dispatch admits a new effect only for the currently active generation.
-7. An exact retry returns a prior idempotent outcome without creating another effect.
-8. Reconciliation is a read-only state query that can resolve a lost activation acknowledgement.
+## Modeled protocol
 
-Three separate fault transitions are excluded from the safe specification and included only in negative-control specifications:
+1. The authority requests exactly the next generation. A second generation cannot supersede an unresolved request.
+2. The provider applies the generation and advances its monotonic high-water register.
+3. Delivery of the activation acknowledgement and read-only reconciliation are distinct transitions. Either can resolve an acknowledgement gap.
+4. Capabilities are issued only while provider and acknowledged generations agree.
+5. A submitted operation becomes owner-side `UNKNOWN` before provider application.
+6. The provider either applies a new operation, returns the existing result for the same idempotency fingerprint, or rejects a changed fingerprint.
+7. Provider application and owner knowledge are separate: provider effect can precede the effect acknowledgement.
+8. Read-only reconciliation can resolve an applied-but-unacknowledged operation without creating another effect.
+9. While an owner outcome is unknown, new operation admission and generation handoff are blocked.
+10. Provider-side generation is checked at the modeled effect transition, not just when a capability is issued.
 
-- provider fencing-register rollback;
-- provider idempotency-history rollback;
-- direct-route dispatch that bypasses generation enforcement.
+The model includes two actors, two operation IDs, two fingerprints, generations 1-3, and at most one outstanding handoff. Exact activation retries are modeled as idempotent no-ops at the state-machine boundary; the frozen Python histories retain the explicit response dispositions such as `ALREADY_REQUESTED` and `ACTIVATION_ACK_PENDING`.
 
-## Run with TLC
+## Negative controls
 
-Use a locally installed, immutable/pinned TLA+ tools JAR. Set `TLA2TOOLS` to its path:
+The following transitions are excluded from the safe `Next` relation and enabled only in separate counterexample configurations:
+
+- **Provider register rollback:** moves the provider's active generation below its recorded high-water value. The expected violation is `ProviderGenerationNeverRegresses`. Retained old capabilities can then become acceptable again.
+- **Provider idempotency-history rollback:** after a real effect and a generation advance, the provider's deduplication record is lost. A simulated owner snapshot rollback permits a retry to be issued under the new generation. The expected violation is `AtMostOneProviderEffectPerOperation`.
+- **Direct-route bypass:** applies an old-generation capability without the modeled provider admission check. The expected violation is `EffectsUseProviderHighWaterGeneration`.
+
+The idempotency rollback configuration intentionally combines loss of the local operation record with loss of provider idempotency history. Local owner rollback alone is not expected to duplicate an effect when the provider's idempotency record remains intact.
+
+## Reproducible toolchain
+
+The dedicated workflow uses:
+
+- Java 21 (Temurin);
+- TLA+ tools 1.8.0, upstream commit `2ef2af8`;
+- immutable Microsoft TlaLink mirror asset:
+  `https://github.com/microsoft/tlalink/releases/download/tla2tools-2ef2af8/tla2tools.jar`;
+- pinned SHA-256:
+  `D15655EEAFF4B3F7B3D65C46B838BC0F35D131B2EF4B1E473689B62C98D4726F`.
+
+The mirror reference documents that the upstream v1.8.0 release asset is replaced in place and that its pinned mirror tag preserves the exact artifact bytes: https://github.com/microsoft/tlalink/blob/main/REFERENCE.md. A different TLC build requires an intentional pin update and new reviewed digest.
+
+Run the baseline locally with the same jar:
 
 ```sh
-: "${TLA2TOOLS:?Set TLA2TOOLS to a pinned tla2tools.jar}"
-java -jar "$TLA2TOOLS" -config ProviderFencing.cfg ProviderFencing.tla
+echo 'D15655EEAFF4B3F7B3D65C46B838BC0F35D131B2EF4B1E473689B62C98D4726F  tla2tools.jar' | sha256sum -c -
+java -cp tla2tools.jar tlc2.TLC -workers 1 -config ProviderFencing.cfg ProviderFencing.tla
 ```
 
-The baseline configuration checks type correctness, provider-generation monotonicity, capability issuance ordering, at-most-one effect per operation, idempotency/effect consistency, generation correctness at effect admission, and the handoff reconciliation temporal property.
+The workflow also runs each negative configuration. A negative-control run is accepted only when TLC emits the specific expected invariant violation. A generic nonzero exit, parser error or timeout is not a passing negative control.
 
-The negative-control configurations are expected to produce counterexamples:
+## Properties and claim ceiling
 
-```sh
-java -jar "$TLA2TOOLS" -config ProviderRollbackCounterexample.cfg ProviderFencing.tla
-java -jar "$TLA2TOOLS" -config IdempotencyRollbackCounterexample.cfg ProviderFencing.tla
-java -jar "$TLA2TOOLS" -config DirectRouteBypassCounterexample.cfg ProviderFencing.tla
-```
+The baseline checks:
 
-A nonzero exit from a negative-control run is not a passing safety result by itself. Review the trace and confirm that it reaches the intended fault and violates the intended invariant. The three configurations are not included in the baseline passing configuration.
+- type correctness;
+- provider generation never regresses;
+- capability issuance follows provider activation acknowledgement;
+- at most one provider effect per operation;
+- provider idempotency state agrees with effect existence;
+- effects use the provider high-water generation;
+- unresolved owner outcomes retain an in-flight operation identity;
+- handoff and unknown-outcome liveness under weak fairness of provider progress and reconciliation.
 
-## Bounds and assumptions
+Liveness assumes the provider and read-only reconciliation eventually make progress. This does not claim availability if the provider remains unavailable forever.
 
-The finite model uses:
+This is a finite model of one resource and one serialized authority. It does **not** model multi-replica consensus, Byzantine authorities, arbitrary cross-host partitions, real network delivery, clock uncertainty, signatures, WIMSE token validation, complete OS/API route inventory, provider-specific idempotency retention, real settlement, physical observation, or power-loss behavior. It does not establish exactly-once external effects and is not a refinement proof of the Rust implementation or Python checker.
 
-- one protected resource;
-- one serialized authority / handoff coordinator;
-- actors `agent-a` and `agent-b`;
-- generations 1 through 3;
-- operation ID `op-a`;
-- fingerprints `fp-a` and `fp-b`;
-- at most one unresolved generation handoff;
-- at most two modeled effects per operation, sufficient to expose a duplicate after idempotency rollback.
-
-The baseline liveness property assumes weak fairness of provider activation and read-only reconciliation. It does not claim progress while the provider is unavailable forever.
-
-The model does **not** represent multi-replica consensus, Byzantine authority replicas, real network transports, clock uncertainty, cryptographic token verification, provider-specific request signing, full mutation-route inventory, real provider APIs, external financial settlement, independent observation of the resulting world state, or durable implementation details. It does not prove exactly-once external effects.
-
-The provider high-water variable is an abstract trusted monotonic reference. The rollback negative control deliberately violates that assumption. The idempotency rollback negative control deliberately removes a record after an effect; the at-most-one-effect invariant should then find a second effect on retry.
-
-## Qualification boundary
-
-This model is an independent specification candidate, not a refinement proof of the Rust `ResourceOwnerV1` module, the Python checker, or a production provider. A passing TLC run would establish properties only for this finite transition system and its declared fairness assumptions. Next steps are to run and review the baseline and all three negative-control traces, reconcile the transition semantics with the frozen H49-H59 oracle, then build a refinement map from the Rust durable owner implementation once one exists.
-
-Tool versions must be pinned with immutable artifact digests before adding this model to required CI. Do not use a rolling/latest download in a reproducibility claim.
+A passing TLC run qualifies only this bounded transition system and its stated fairness assumptions. The next assurance step is to compare TLC traces against the frozen H49-H59 histories, then build an explicit refinement map to the durable Rust/fake-provider harness in #6972 and later to independently qualified provider adapters.
