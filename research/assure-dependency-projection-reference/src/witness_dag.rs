@@ -119,6 +119,8 @@ pub struct CircuitContext {
     /// Independent digest of the full RelationPolicy record under this
     /// reference's versioned canonical serialization.
     pub relation_policy_record_sha256: String,
+    /// Digest of the exact complete owner-projected closure node and edge records.
+    pub projection_records_sha256: String,
     pub as_of_valid_time_unix: u64,
     pub snapshot_transaction_time_unix: u64,
 }
@@ -159,6 +161,7 @@ impl WitnessCircuit {
             || !valid_digest(&context.graph_snapshot_sha256)
             || !valid_digest(&context.relation_policy_sha256)
             || !valid_digest(&context.relation_policy_record_sha256)
+            || !valid_digest(&context.projection_records_sha256)
         {
             return Err(CircuitError::InvalidContextDigest);
         }
@@ -637,6 +640,7 @@ mod tests {
                 graph_snapshot_sha256: "a".repeat(64),
                 relation_policy_sha256: "b".repeat(64),
                 relation_policy_record_sha256: "e".repeat(64),
+                projection_records_sha256: "f".repeat(64),
                 as_of_valid_time_unix: 100,
                 snapshot_transaction_time_unix: 100,
             },
@@ -734,6 +738,7 @@ mod tests {
             graph_snapshot_sha256: "a".repeat(64),
             relation_policy_sha256: "b".repeat(64),
                 relation_policy_record_sha256: "e".repeat(64),
+                projection_records_sha256: "f".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 100,
         };
@@ -759,6 +764,7 @@ mod tests {
             graph_snapshot_sha256: "a".repeat(64),
             relation_policy_sha256: "b".repeat(64),
                 relation_policy_record_sha256: "e".repeat(64),
+                projection_records_sha256: "f".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 100,
         };
