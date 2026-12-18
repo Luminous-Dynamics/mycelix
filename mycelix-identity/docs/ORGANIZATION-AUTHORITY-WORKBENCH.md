@@ -10,7 +10,7 @@ The UI shows the linked organization principal, controller-proof status, members
 
 This is a **synthetic reference workbench**. The core consumes structured verification statuses; it does not verify signatures, establish legal-entity status, query a live organization registry, or mutate Identity state. The page does not issue grants, change membership, approve a WIL offer, or authorize a Holochain call.
 
-The 29 vectors are marked SYNTHETIC_TEST_ONLY. An “Authorized” result means only that the pure reference evaluator returns the fixture's expected disposition for those synthetic inputs. It is not a production authorization, legal employer verification or permission receipt.
+The 30 vectors are marked SYNTHETIC_TEST_ONLY. An “Authorized” result means only that the pure reference evaluator returns the fixture's expected disposition for those synthetic inputs. It is not a production authorization, legal employer verification or permission receipt.
 
 ## Architecture: separate decision from enforcement
 
@@ -167,6 +167,7 @@ The local workbench now displays a per-case remediation classification. For the 
 - OA-14: unavailable authority source → keep the operation uncommitted; retry/re-evaluate after source recovery.
 - OA-16: conflicting grant-ID content → resolve the conflicting evidence; do not let an approver choose which signed record is authoritative.
 - OA-13, OA-19, OA-21 and OA-24: missing organization-control/member/issuer-key evidence → resolve or verify the evidence and re-evaluate; do not request additional authority by default.
+- OA-30: stale issuer-control authority epoch → deny the proof binding and obtain a current source-owned control snapshot; do not rewrite the epoch at the UI or silently retry with a caller-supplied value.
 
 For the other denied outcomes, the fixture contains no requestable-denial signal. A future PDP adapter may mark a particular denied operation requestable only when policy and an Access Request Service are configured, and it must supply the required expiry/binding. The UI intentionally provides no submit, approve, task polling, or mutation action because none of those services exists in this PR.
 
