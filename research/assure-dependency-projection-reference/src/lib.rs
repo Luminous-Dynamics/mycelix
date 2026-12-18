@@ -357,6 +357,8 @@ pub struct BindingProjection {
     pub closure_edge_ids: Vec<String>,
     pub correlation_edge_ids: Vec<String>,
     pub independence_evidence_edge_ids: Vec<String>,
+    pub blocked_node_ids: Vec<String>,
+    pub blocked_edge_ids: Vec<String>,
     pub witnesses: Vec<PathWitness>,
     pub inventories: Vec<RoleDimensionInventory>,
     pub disposition: ProjectionDisposition,
@@ -856,6 +858,8 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
     let mut all_closure_edges = BTreeSet::new();
     let mut all_correlation_edges = BTreeSet::new();
     let mut all_independence_edges = BTreeSet::new();
+    let mut all_blocked_nodes = BTreeSet::new();
+    let mut all_blocked_edges = BTreeSet::new();
 
     let mut bindings = graph.role_bindings.iter().collect::<Vec<_>>();
     bindings.sort_by(|a, b| a.binding_id.cmp(&b.binding_id));
@@ -902,6 +906,8 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         let mut correlation_edges = BTreeSet::new();
         let mut independence_edges = BTreeSet::new();
         let mut related_node_ids = BTreeSet::new();
+        let mut blocked_node_ids = BTreeSet::new();
+        let mut blocked_edge_ids = BTreeSet::new();
         let mut witnesses = Vec::new();
         let mut unsupported = false;
         let mut budget_exceeded = false;
@@ -926,6 +932,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                     continue;
                 };
                 if root_node.currentness != Currentness::Current {
+                    blocked_node_ids.insert(root_node.node_id.clone());
                     issue(
                         &mut local_issues,
                         ProjectionIssueCode::RootNotCurrent,
@@ -1056,6 +1063,8 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                                 continue;
                             }
                             RelationDisposition::Unknown => {
+                                blocked_edge_ids.insert(edge.edge_id.clone());
+                                blocked_node_ids.insert(edge.dependency_node_id.clone());
                                 issue(
                                     &mut local_issues,
                                     ProjectionIssueCode::UnknownRelation,
@@ -1069,6 +1078,8 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                                 continue;
                             }
                             RelationDisposition::Unsupported => {
+                                blocked_edge_ids.insert(edge.edge_id.clone());
+                                blocked_node_ids.insert(edge.dependency_node_id.clone());
                                 issue(
                                     &mut local_issues,
                                     ProjectionIssueCode::UnsupportedRelation,
@@ -1086,6 +1097,8 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                         }
 
                         if edge.currentness != Currentness::Current {
+                            blocked_edge_ids.insert(edge.edge_id.clone());
+                            blocked_node_ids.insert(edge.dependency_node_id.clone());
                             issue(
                                 &mut local_issues,
                                 ProjectionIssueCode::EdgeNotCurrent,
@@ -1106,6 +1119,8 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                         }
 
                         let Some(target) = active_nodes.get(edge.dependency_node_id.as_str()).copied() else {
+                            blocked_edge_ids.insert(edge.edge_id.clone());
+                            blocked_node_ids.insert(edge.dependency_node_id.clone());
                             issue(
                                 &mut local_issues,
                                 ProjectionIssueCode::NodeOutsideSnapshot,
@@ -1119,6 +1134,8 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                             continue;
                         };
                         if target.currentness != Currentness::Current {
+                            blocked_edge_ids.insert(edge.edge_id.clone());
+                            blocked_node_ids.insert(target.node_id.clone());
                             issue(
                                 &mut local_issues,
                                 ProjectionIssueCode::NodeNotCurrent,
@@ -1190,6 +1207,8 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         all_closure_edges.extend(used_edges.iter().cloned());
         all_correlation_edges.extend(correlation_edges.iter().cloned());
         all_independence_edges.extend(independence_edges.iter().cloned());
+        all_blocked_nodes.extend(blocked_node_ids.iter().cloned());
+        all_blocked_edges.extend(blocked_edge_ids.iter().cloned());
 
         let inventories = make_inventories(
             binding,
@@ -1221,6 +1240,8 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
             closure_edge_ids: used_edges.into_iter().collect(),
             correlation_edge_ids: correlation_edges.into_iter().collect(),
             independence_evidence_edge_ids: independence_edges.into_iter().collect(),
+            blocked_node_ids: blocked_node_ids.into_iter().collect(),
+            blocked_edge_ids: blocked_edge_ids.into_iter().collect(),
             witnesses,
             inventories,
             disposition: if unsupported {
@@ -1235,21 +1256,10 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
 
     // An input snapshot for a bounded projection must be the exact relevant
     // subgraph, not a bag containing silently ignored active nodes.
-    let referenced: BTreeSet<String> = graph
-        .edges
-        .iter()
-        .filter(|e| active(&e.valid_time, &e.recorded_time, &header))
-        .flat_map(|e| [e.dependent_node_id.clone(), e.dependency_node_id.clone()])
-        .chain(
-            graph
-                .role_bindings
-                .iter()
-                .flat_map(|b| b.root_node_ids.iter().cloned()),
-        )
-        .collect();
     let selected_node_ids: BTreeSet<_> = all_closure_nodes
         .union(&all_related_nodes)
         .cloned()
+        .chain(all_blocked_nodes.iter().cloned())
         .collect();
     let orphaned: Vec<_> = active_nodes
         .keys()
@@ -1263,6 +1273,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
     let selected_node_ids: BTreeSet<_> = all_closure_nodes
         .union(&all_related_nodes)
         .cloned()
+        .chain(all_blocked_nodes.iter().cloned())
         .collect();
     let selected_nodes = selected_node_ids
         .iter()
@@ -1272,6 +1283,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         .union(&all_correlation_edges)
         .cloned()
         .chain(all_independence_edges.iter().cloned())
+        .chain(all_blocked_edges.iter().cloned())
         .collect();
     let selected_edges = selected_edge_ids
         .iter()
