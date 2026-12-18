@@ -484,12 +484,7 @@ mod tests {
                 edges.push(edge(&format!("d{index}"), &right, &merge));
                 parent = merge;
             }
-            let circuit = WitnessCircuit::build(
-                "binding-1",
-                &["root".into()],
-                &nodes,
-                &edges,
-            ).unwrap();
+            let circuit = build(&["root".into()], &nodes, &edges).unwrap();
             let mut adjacency: BTreeMap<String, Vec<InputEdge>> = BTreeMap::new();
             for item in &edges {
                 adjacency.entry(item.dependent_node_id.clone()).or_default().push(item.clone());
