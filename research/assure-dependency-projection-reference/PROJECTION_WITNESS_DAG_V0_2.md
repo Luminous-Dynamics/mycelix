@@ -18,11 +18,11 @@ The proposed answer is a **root-bound, hash-consed witness DAG** (a provenance c
 
 ## 2. Proposed circuit algebra
 
-The circuit is a DAG of immutable, content-addressed expression nodes.
+The design target is a DAG of immutable, content-addressed expression nodes. The first executable slice uses structural interning and local IDs; content-addressed export remains a follow-on.
 
 ### Leaf
 
-`Root(binding_id, root_node_id, snapshot_digest, relation_policy_digest)`
+`Root(binding_id, root_node_id, graph_snapshot_digest, relation_policy_digest, as_of_valid_time, snapshot_transaction_time)`
 
 This is the provenance origin. A separate root leaf is created for every role binding and root node. The same source reached from two role roots must not lose its root association.
 
