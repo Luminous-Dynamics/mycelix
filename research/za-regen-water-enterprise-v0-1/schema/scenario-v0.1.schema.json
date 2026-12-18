@@ -243,7 +243,6 @@
             "required": [
               "id",
               "kind",
-              "amount_minor",
               "currency",
               "cash_contribution",
               "private_principal_treatment"
@@ -275,8 +274,54 @@
               },
               "private_principal_treatment": {
                 "type": "string"
+              },
+              "notional_minor": {
+                "type": "integer",
+                "minimum": 0
               }
-            }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "amount_minor"
+                ]
+              },
+              {
+                "required": [
+                  "notional_minor"
+                ]
+              }
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "grant"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "amount_minor"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "guarantee"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "notional_minor"
+                  ]
+                }
+              }
+            ]
           }
         }
       }
