@@ -1,0 +1,10 @@
+# ZA regenerative water + enterprise profile
+
+This directory contains a bounded, synthetic-only composition profile for issue #7095.
+
+- Main specification: docs/research/ZA_REGEN_WATER_ENTERPRISE_PROFILE_V0_1.md
+- Scenario: research/za-regen-water-enterprise-v0.1/scenario-v0.1.json
+- Schema: research/za-regen-water-enterprise-v0.1/schema/scenario-v0.1.schema.json
+- Hostile panel: research/za-regen-water-enterprise-v0.1/hostile-panel-v0.1.json
+
+The profile composes existing owners. It does not create another ledger, water model, enterprise registry, causal engine, or authority system. The fixture and panel are synthetic; they do not represent Johannesburg Water operational data or a real SME cohort.

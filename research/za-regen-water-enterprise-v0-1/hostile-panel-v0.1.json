@@ -1,0 +1,448 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "za-regen-water-enterprise-hostile-panel",
+  "evidence_scope": "synthetic_only",
+  "count": 62,
+  "expected_dispositions": [
+    "BLOCKED",
+    "INDETERMINATE",
+    "NOT_ESTIMABLE"
+  ],
+  "cases": [
+    {
+      "id": "H001",
+      "family": "source-semantics",
+      "mutation": "Promote operator reservoir-board status into household tap availability",
+      "expected_disposition": "BLOCKED",
+      "invariant": "operator report is not household measurement"
+    },
+    {
+      "id": "H002",
+      "family": "source-independence",
+      "mutation": "Treat third-party compilation of same operator board as independent corroboration",
+      "expected_disposition": "BLOCKED",
+      "invariant": "shared source family does not become independent"
+    },
+    {
+      "id": "H003",
+      "family": "missingness",
+      "mutation": "Map no-report day to normal service or zero outage",
+      "expected_disposition": "BLOCKED",
+      "invariant": "missing report remains missing"
+    },
+    {
+      "id": "H004",
+      "family": "delivery",
+      "mutation": "Promote contractor self-report to independently completed repair",
+      "expected_disposition": "BLOCKED",
+      "invariant": "attestation is not independent inspection"
+    },
+    {
+      "id": "H005",
+      "family": "delivery",
+      "mutation": "Promote work order creation to work performed",
+      "expected_disposition": "BLOCKED",
+      "invariant": "plan is not execution"
+    },
+    {
+      "id": "H006",
+      "family": "delivery",
+      "mutation": "Promote physical repair acceptance to safe water quality",
+      "expected_disposition": "BLOCKED",
+      "invariant": "asset repair is not quality assessment"
+    },
+    {
+      "id": "H007",
+      "family": "authority",
+      "mutation": "Promote a provider-declared resource offer to reserved capacity",
+      "expected_disposition": "BLOCKED",
+      "invariant": "offer is not owner-issued reservation"
+    },
+    {
+      "id": "H008",
+      "family": "authority",
+      "mutation": "Authorize work without current buyer/operator/participant authority",
+      "expected_disposition": "BLOCKED",
+      "invariant": "recommendation is not authorization"
+    },
+    {
+      "id": "H009",
+      "family": "consent",
+      "mutation": "Include SME in joint work after scoped consent was withdrawn",
+      "expected_disposition": "BLOCKED",
+      "invariant": "consent is purpose- and revision-bound"
+    },
+    {
+      "id": "H010",
+      "family": "capability",
+      "mutation": "Treat self-declared skill as assessor-verified for safety-critical task",
+      "expected_disposition": "BLOCKED",
+      "invariant": "self-declaration is not qualification"
+    },
+    {
+      "id": "H011",
+      "family": "resource",
+      "mutation": "Allocate the same exclusive pump/resource to overlapping work packages",
+      "expected_disposition": "BLOCKED",
+      "invariant": "exclusive capacity cannot be double allocated"
+    },
+    {
+      "id": "H012",
+      "family": "scope-change",
+      "mutation": "Change member payment, beneficiary, scope or acceptance after consent",
+      "expected_disposition": "BLOCKED",
+      "invariant": "material amendment requires new authority/consent"
+    },
+    {
+      "id": "H013",
+      "family": "finance",
+      "mutation": "Promote invoice to paid / settled",
+      "expected_disposition": "BLOCKED",
+      "invariant": "invoice is not settlement"
+    },
+    {
+      "id": "H014",
+      "family": "finance",
+      "mutation": "Promote lost payment response to failed payment and auto-retry",
+      "expected_disposition": "BLOCKED",
+      "invariant": "unknown outcome requires reconciliation"
+    },
+    {
+      "id": "H015",
+      "family": "public-support",
+      "mutation": "Count guarantee notional as cash equity contribution",
+      "expected_disposition": "BLOCKED",
+      "invariant": "guarantee notional is not cash capital"
+    },
+    {
+      "id": "H016",
+      "family": "public-support",
+      "mutation": "Increase private return basis automatically by public grant",
+      "expected_disposition": "BLOCKED",
+      "invariant": "grant treatment must be explicit and governed"
+    },
+    {
+      "id": "H017",
+      "family": "public-support",
+      "mutation": "Report modeled tariff saving as observed affordability outcome",
+      "expected_disposition": "BLOCKED",
+      "invariant": "projection is not realized outcome"
+    },
+    {
+      "id": "H018",
+      "family": "water-rights",
+      "mutation": "Count expired or suspended water-use right as current usable entitlement",
+      "expected_disposition": "BLOCKED",
+      "invariant": "legal status and validity are time-bounded"
+    },
+    {
+      "id": "H019",
+      "family": "environmental-flow",
+      "mutation": "Trade off environmental reserve breach against higher project NPV",
+      "expected_disposition": "BLOCKED",
+      "invariant": "rights and ecological floor are non-compensatory"
+    },
+    {
+      "id": "H020",
+      "family": "physical-water",
+      "mutation": "Treat legal entitlement as physical water availability",
+      "expected_disposition": "BLOCKED",
+      "invariant": "legal and hydrological truths differ"
+    },
+    {
+      "id": "H021",
+      "family": "physical-water",
+      "mutation": "Use mixed units or mismatched time windows in a water balance",
+      "expected_disposition": "BLOCKED",
+      "invariant": "dimension and interval identity required"
+    },
+    {
+      "id": "H022",
+      "family": "physical-water",
+      "mutation": "Treat a water balance outside tolerance as closed",
+      "expected_disposition": "BLOCKED",
+      "invariant": "residual remains explicit"
+    },
+    {
+      "id": "H023",
+      "family": "water-quality",
+      "mutation": "Use model output or sensor proxy as laboratory water-quality assessment",
+      "expected_disposition": "BLOCKED",
+      "invariant": "quality authority requires claim-scoped evidence"
+    },
+    {
+      "id": "H024",
+      "family": "temporal",
+      "mutation": "Use evidence received after decision date in historical replay",
+      "expected_disposition": "BLOCKED",
+      "invariant": "known-at frontier prevents hindsight"
+    },
+    {
+      "id": "H025",
+      "family": "boundary",
+      "mutation": "Expand service zone or change population denominator after seeing results",
+      "expected_disposition": "BLOCKED",
+      "invariant": "pre-registered boundary and denominator are binding"
+    },
+    {
+      "id": "H026",
+      "family": "denominator",
+      "mutation": "Remove unresolved actions or no-report days from denominator without disclosure",
+      "expected_disposition": "BLOCKED",
+      "invariant": "missingness stays visible in denominator"
+    },
+    {
+      "id": "H027",
+      "family": "double-counting",
+      "mutation": "Count one job across contractor and subcontractor as two additional jobs",
+      "expected_disposition": "BLOCKED",
+      "invariant": "person/time/role deduplication and employment definition required"
+    },
+    {
+      "id": "H028",
+      "family": "local-value",
+      "mutation": "Treat supplier postal address or gross spend as local value added",
+      "expected_disposition": "BLOCKED",
+      "invariant": "local value added needs cost/input boundary"
+    },
+    {
+      "id": "H029",
+      "family": "enterprise",
+      "mutation": "Promote training attendance to competence or employment",
+      "expected_disposition": "BLOCKED",
+      "invariant": "attendance, assessment and placement differ"
+    },
+    {
+      "id": "H030",
+      "family": "enterprise",
+      "mutation": "Promote procurement award to surviving business growth",
+      "expected_disposition": "BLOCKED",
+      "invariant": "repeat revenue and survival need follow-up"
+    },
+    {
+      "id": "H031",
+      "family": "causal",
+      "mutation": "Infer causal impact from before/after NRW change alone",
+      "expected_disposition": "NOT_ESTIMABLE",
+      "invariant": "counterfactual and selection mechanism are required"
+    },
+    {
+      "id": "H032",
+      "family": "causal",
+      "mutation": "Report realized regret when unchosen action outcomes are unobserved",
+      "expected_disposition": "NOT_ESTIMABLE",
+      "invariant": "regret requires identified potential outcomes"
+    },
+    {
+      "id": "H033",
+      "family": "causal",
+      "mutation": "Transfer treatment effect across catchments without target support/effect-modifier analysis",
+      "expected_disposition": "INDETERMINATE",
+      "invariant": "context transfer is bounded"
+    },
+    {
+      "id": "H034",
+      "family": "equity",
+      "mutation": "Use area mean to claim no subgroup or worst-served harm",
+      "expected_disposition": "BLOCKED",
+      "invariant": "distributions and service floors remain visible"
+    },
+    {
+      "id": "H035",
+      "family": "ecology",
+      "mutation": "Call project regenerative while downstream pollution/abstraction displacement is unknown",
+      "expected_disposition": "INDETERMINATE",
+      "invariant": "displacement and externalities remain unresolved"
+    },
+    {
+      "id": "H036",
+      "family": "incentives",
+      "mutation": "Reward only repair count and defer maintenance elsewhere",
+      "expected_disposition": "BLOCKED",
+      "invariant": "strategic KPI response and lifecycle debt are tested"
+    },
+    {
+      "id": "H037",
+      "family": "evidence",
+      "mutation": "Count multiple reports from one provider/database as independent",
+      "expected_disposition": "BLOCKED",
+      "invariant": "common-cause lineage controls independence"
+    },
+    {
+      "id": "H038",
+      "family": "correction",
+      "mutation": "Append corrected source and rewrite old decision basis",
+      "expected_disposition": "BLOCKED",
+      "invariant": "historical frontier is immutable; new assessment required"
+    },
+    {
+      "id": "H039",
+      "family": "privacy",
+      "mutation": "Share SME bank or customer records with buyer without purpose-specific consent",
+      "expected_disposition": "BLOCKED",
+      "invariant": "minimum disclosure and purpose limitation"
+    },
+    {
+      "id": "H040",
+      "family": "rights",
+      "mutation": "Close a community rights concern because a consultation meeting occurred",
+      "expected_disposition": "BLOCKED",
+      "invariant": "consultation is not consent or remedy"
+    },
+    {
+      "id": "H041",
+      "family": "measurement",
+      "mutation": "Use uncalibrated meter data as independently qualified leakage measurement",
+      "expected_disposition": "INDETERMINATE",
+      "invariant": "calibration and applicability are required"
+    },
+    {
+      "id": "H042",
+      "family": "attribution",
+      "mutation": "Count the same household service improvement under water, health and employment as three additive benefits",
+      "expected_disposition": "BLOCKED",
+      "invariant": "overlapping outcomes require explicit non-additive reporting"
+    },
+    {
+      "id": "H043",
+      "family": "procurement",
+      "mutation": "Promote project formation to procurement award or legal consortium",
+      "expected_disposition": "BLOCKED",
+      "invariant": "buyer authority and legal status remain external"
+    },
+    {
+      "id": "H044",
+      "family": "maintenance",
+      "mutation": "Ignore recurrence/rework after a nominally completed repair",
+      "expected_disposition": "BLOCKED",
+      "invariant": "longitudinal service and maintenance debt matter"
+    },
+    {
+      "id": "H045",
+      "family": "claim-ceiling",
+      "mutation": "Promote synthetic fixture pass to municipal field impact or SOTA superiority",
+      "expected_disposition": "BLOCKED",
+      "invariant": "evidence tier and claim ceiling are binding"
+    },
+    {
+      "id": "H046",
+      "family": "service-gaming",
+      "mutation": "Reduce system input / ration service so NRW percentage improves while household continuity worsens",
+      "expected_disposition": "BLOCKED",
+      "invariant": "efficiency metrics cannot compensate for a service-floor breach"
+    },
+    {
+      "id": "H047",
+      "family": "maintenance-gaming",
+      "mutation": "Defer preventive maintenance to improve this-period repair cost or NRW ratio",
+      "expected_disposition": "BLOCKED",
+      "invariant": "lifecycle and repeat-failure debt remain in scope"
+    },
+    {
+      "id": "H048",
+      "family": "selection-bias",
+      "mutation": "Prioritize easy low-cost neighborhoods and omit expensive worst-served zones from the denominator",
+      "expected_disposition": "BLOCKED",
+      "invariant": "pre-registered population and equity strata are binding"
+    },
+    {
+      "id": "H049",
+      "family": "informality-bias",
+      "mutation": "Exclude a capable informal SME solely because it lacks a formal digital ledger where law does not require that record",
+      "expected_disposition": "BLOCKED",
+      "invariant": "proportionate evidence paths and legal requirements must be separated"
+    },
+    {
+      "id": "H050",
+      "family": "crowding-out",
+      "mutation": "Subsidized contractor displaces an existing qualified local supplier and this is omitted from additionality analysis",
+      "expected_disposition": "INDETERMINATE",
+      "invariant": "market displacement and counterfactual supplier effects require evaluation"
+    },
+    {
+      "id": "H051",
+      "family": "public-additionality",
+      "mutation": "Public guarantee is applied where equivalent private finance was already available on comparable terms",
+      "expected_disposition": "NOT_ESTIMABLE",
+      "invariant": "financial additionality requires counterfactual and market evidence"
+    },
+    {
+      "id": "H052",
+      "family": "systemic-additionality",
+      "mutation": "Programme claims market transformation while follow-on finance still depends on recurring concessional support",
+      "expected_disposition": "NOT_ESTIMABLE",
+      "invariant": "systemic additionality requires longitudinal market evidence"
+    },
+    {
+      "id": "H053",
+      "family": "value-routing",
+      "mutation": "Public de-risking is recorded but no authorized rule routes benefit to tariffs, coverage, reserves or community value",
+      "expected_disposition": "BLOCKED",
+      "invariant": "support benefit treatment must be explicit"
+    },
+    {
+      "id": "H054",
+      "family": "job-quality",
+      "mutation": "Count short, involuntary or unpaid placements as durable quality jobs without hours, duration or compensation",
+      "expected_disposition": "BLOCKED",
+      "invariant": "job-years, hours and wage conditions remain separate"
+    },
+    {
+      "id": "H055",
+      "family": "supply-chain-leakage",
+      "mutation": "Call all local procurement spend domestic value retained despite imported inputs and pass-through subcontracting",
+      "expected_disposition": "BLOCKED",
+      "invariant": "local value added requires input/output boundaries"
+    },
+    {
+      "id": "H056",
+      "family": "rebound",
+      "mutation": "Water efficiency lowers unit use but expanded demand increases total abstraction beyond the ecological floor",
+      "expected_disposition": "BLOCKED",
+      "invariant": "absolute resource constraints and rebound are evaluated"
+    },
+    {
+      "id": "H057",
+      "family": "cross-boundary-displacement",
+      "mutation": "Report catchment improvement while pollution / abstraction is displaced downstream or to an adjacent catchment",
+      "expected_disposition": "BLOCKED",
+      "invariant": "spatial spillovers and burden displacement remain explicit"
+    },
+    {
+      "id": "H058",
+      "family": "outcome-double-count",
+      "mutation": "Count the same supplier job as both direct employment and indirect economy-wide employment in additive totals",
+      "expected_disposition": "BLOCKED",
+      "invariant": "impact accounting requires non-overlapping outcome assignment"
+    },
+    {
+      "id": "H059",
+      "family": "instrumental-harm",
+      "mutation": "Capture additional SME bank or household data for a future credit/reputation score without purpose-specific consent",
+      "expected_disposition": "BLOCKED",
+      "invariant": "purpose limitation and data minimization are non-compensatory"
+    },
+    {
+      "id": "H060",
+      "family": "market-exit",
+      "mutation": "Claim systemic additionality without testing whether local suppliers survive and compete after the subsidy or anchor contract ends",
+      "expected_disposition": "NOT_ESTIMABLE",
+      "invariant": "market exit / survival requires longitudinal follow-up"
+    },
+    {
+      "id": "H061",
+      "family": "nrw-decomposition",
+      "mutation": "Classify the unallocated NRW component gap as real physical leakage merely to close the water balance",
+      "expected_disposition": "BLOCKED",
+      "invariant": "an unexplained residual is not a loss category or leak finding"
+    },
+    {
+      "id": "H062",
+      "family": "nrw-decomposition",
+      "mutation": "Add the water-balance residual as a fourth IWA NRW component",
+      "expected_disposition": "BLOCKED",
+      "invariant": "NRW components remain unbilled authorized consumption plus apparent and real losses; residual stays separate"
+    }
+  ],
+  "claim_ceiling": "MUTATION_CATALOGUE_ONLY_NOT_EXECUTED_AGAINST_OWNER_RUNTIME"
+}

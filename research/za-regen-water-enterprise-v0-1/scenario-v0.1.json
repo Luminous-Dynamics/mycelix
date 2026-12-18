@@ -1,0 +1,266 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "za-regen-water-enterprise-scenario",
+  "profile_id": "za.regen.water-enterprise.v0.1",
+  "evidence_scope": "synthetic_only",
+  "case_id": "ZA-REW-001",
+  "jurisdiction_profile": {
+    "code": "ZA",
+    "status": "research_profile_only",
+    "legal_review": "not_performed"
+  },
+  "period": {
+    "start": "2026-01-01T00:00:00Z",
+    "end": "2026-06-30T00:00:00Z",
+    "known_at_cutoff": "2026-07-07T00:00:00Z"
+  },
+  "boundary": {
+    "service_area_id": "SYNTH-SERVICE-AREA-001",
+    "catchment_id": "SYNTH-CATCHMENT-001",
+    "project_id": "SYNTH-WATER-REPAIR-001",
+    "work_package_revision": "WP-REV-01",
+    "population_scope": "synthetic_service_connections",
+    "boundary_digest": "sha256:synthetic-boundary-digest-001"
+  },
+  "intervention": {
+    "need_status": "authorized_in_fixture_only",
+    "plan_revision": "PLAN-REV-01",
+    "action_denominator_id": "DENOM-PLAN-REV-01",
+    "actions": [
+      {
+        "id": "ACT-001",
+        "kind": "leak_detection",
+        "unit": "asset_inspection",
+        "planned_quantity": 12
+      },
+      {
+        "id": "ACT-002",
+        "kind": "pipe_repair",
+        "unit": "repair",
+        "planned_quantity": 3
+      },
+      {
+        "id": "ACT-003",
+        "kind": "pressure_verification",
+        "unit": "test",
+        "planned_quantity": 3
+      }
+    ],
+    "work_packages": [
+      {
+        "id": "WP-001",
+        "member_ref": "SME-001",
+        "scope": "leak_detection",
+        "status": "authorized_in_fixture_only"
+      },
+      {
+        "id": "WP-002",
+        "member_ref": "SME-002",
+        "scope": "pipe_repair",
+        "status": "authorized_in_fixture_only"
+      },
+      {
+        "id": "WP-003",
+        "member_ref": "SME-003",
+        "scope": "pressure_testing",
+        "status": "proposed_only"
+      }
+    ],
+    "participants": [
+      {
+        "id": "SME-001",
+        "consent": "fixture_only",
+        "capability_disposition": "assessor_verified_in_fixture"
+      },
+      {
+        "id": "SME-002",
+        "consent": "fixture_only",
+        "capability_disposition": "unknown"
+      },
+      {
+        "id": "SME-003",
+        "consent": "fixture_only",
+        "capability_disposition": "self_declared"
+      }
+    ],
+    "public_support": [
+      {
+        "id": "SUPPORT-GRANT-001",
+        "kind": "grant",
+        "amount_minor": 25000000,
+        "currency": "ZAR",
+        "cash_contribution": true,
+        "private_principal_treatment": "not_increased_by_default"
+      },
+      {
+        "id": "SUPPORT-GUARANTEE-001",
+        "kind": "guarantee",
+        "notional_minor": 40000000,
+        "currency": "ZAR",
+        "cash_contribution": false,
+        "private_principal_treatment": "not_cash_and_not_private_principal"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "SRC-OPERATOR-STATUS",
+      "class": "operator_reported",
+      "source_family": "operator-board",
+      "independence_group": "OPERATOR-01",
+      "claim_ceiling": "reported_supply_status_not_tap_measurement",
+      "valid_time": "2026-03-01T00:00:00Z/2026-03-02T00:00:00Z",
+      "known_at": "2026-03-02T06:00:00Z"
+    },
+    {
+      "id": "SRC-THIRD-PARTY-COMPILATION",
+      "class": "derived_compilation",
+      "source_family": "operator-board",
+      "independence_group": "OPERATOR-01",
+      "claim_ceiling": "derived_operator_report_not_independent_corroboration",
+      "valid_time": "2026-03-01T00:00:00Z/2026-03-02T00:00:00Z",
+      "known_at": "2026-03-03T06:00:00Z"
+    },
+    {
+      "id": "SRC-CONTRACTOR-REPORT",
+      "class": "contractor_attestation",
+      "source_family": "contractor",
+      "independence_group": "CONTRACTOR-01",
+      "claim_ceiling": "work_reported_not_independently_accepted",
+      "valid_time": "2026-04-02T00:00:00Z/2026-04-03T00:00:00Z",
+      "known_at": "2026-04-03T08:00:00Z"
+    },
+    {
+      "id": "SRC-FLOW-METER",
+      "class": "instrument_observation",
+      "source_family": "meter",
+      "independence_group": "METER-01",
+      "claim_ceiling": "meter_observation_pending_calibration_review",
+      "valid_time": "2026-04-01T00:00:00Z/2026-04-30T00:00:00Z",
+      "known_at": "2026-05-01T09:00:00Z"
+    }
+  ],
+  "water": {
+    "baseline": {
+      "metric_id": "synthetic_system_input_volume",
+      "value": 100000,
+      "unit": "m3",
+      "interval": "2026-03-01T00:00:00Z/2026-04-01T00:00:00Z",
+      "evidence_class": "synthetic",
+      "denominator_id": "WATER-DENOM-01"
+    },
+    "service_observation": {
+      "operator_status": "low_pressure_reported",
+      "household_tap_measurement": "not_available",
+      "quality_assessment": "not_performed",
+      "claim_ceiling": "reported_supply_status_only"
+    },
+    "physical_balance": {
+      "control_volume_id": "SYNTH-DISTRICT-METERED-AREA-001",
+      "method_id": "IWA_STYLE_DISTRIBUTION_WATER_BALANCE_SYNTHETIC_V0_1",
+      "interval": "2026-04-01T00:00:00Z/2026-05-01T00:00:00Z",
+      "system_input_volume_m3": 50000,
+      "billed_authorized_consumption_m3": 20000,
+      "unbilled_authorized_consumption_m3": 1000,
+      "apparent_losses_m3": 3000,
+      "real_losses_m3": 24000,
+      "water_balance_residual_m3": 2000,
+      "closure_tolerance_m3": 100,
+      "derived_non_revenue_water_m3": 30000,
+      "derived_non_revenue_water_percent": 60,
+      "meter_coverage_status": "synthetic_known_answer",
+      "meter_calibration_status": "not_applicable_synthetic",
+      "closure_status": "not_closed",
+      "claim_ceiling": "synthetic_water_balance_arithmetic_not_field_measurement_not_leakage_finding",
+      "accounted_nrw_components_m3": 28000,
+      "unallocated_nrw_component_gap_m3": 2000,
+      "residual_is_nrw_loss_component": false
+    }
+  },
+  "enterprise": {
+    "businesses": [
+      {
+        "id": "SME-001",
+        "registration_status": "not_assessed",
+        "formal_registration_required_for_this_fixture": false
+      },
+      {
+        "id": "SME-002",
+        "registration_status": "not_assessed",
+        "formal_registration_required_for_this_fixture": false
+      },
+      {
+        "id": "SME-003",
+        "registration_status": "not_assessed",
+        "formal_registration_required_for_this_fixture": false
+      }
+    ],
+    "contract_events": [
+      {
+        "id": "CONTRACT-001",
+        "event": "award_reported",
+        "evidence_class": "synthetic",
+        "not_a_procurement_authority_receipt": true
+      }
+    ],
+    "work_events": [
+      {
+        "id": "WORK-001",
+        "event": "contractor_reports_complete",
+        "independent_inspection": "incomplete",
+        "operator_acceptance": "unknown"
+      }
+    ],
+    "finance_events": [
+      {
+        "id": "FIN-001",
+        "event": "invoice_issued",
+        "amount_minor": 8000000,
+        "currency": "ZAR",
+        "settlement_status": "indeterminate"
+      }
+    ],
+    "outcomes": {
+      "realized_revenue_minor": null,
+      "settled_cash_minor": null,
+      "job_years": null,
+      "wage_quality": null,
+      "business_survival_followup": null,
+      "repeat_contracts": null,
+      "local_value_added": null,
+      "status": "not_estimable"
+    }
+  },
+  "ecological": {
+    "water_rights_status": "not_reviewed",
+    "environmental_flow_status": "not_reviewed",
+    "water_quality_status": "not_assessed",
+    "downstream_impacts": "unknown",
+    "material_rights_conflict": "not_assessed",
+    "restoration_claim": "not_estimable"
+  },
+  "evaluation": {
+    "primary_estimand": "incremental_change_in_verified_service_restoration_and_enterprise_outcomes_due_to_intervention",
+    "comparator": "not_available_in_synthetic_fixture",
+    "identification_status": "not_identified",
+    "claim_disposition": "NOT_ESTIMABLE",
+    "prohibited_inference": "before_after_change_or_programme_activity_is_not_causal_additionality",
+    "uncertainty": "not_quantified",
+    "evaluator_independence": "not_established"
+  },
+  "owner_refs": [
+    "mycelix:#6790",
+    "mycelix:#6143",
+    "mycelix:#6942",
+    "mycelix:#7065",
+    "mycelix:#7069",
+    "mycelix:#956",
+    "mycelix:#6270",
+    "mycelix:#7017",
+    "mycelix:#7084",
+    "symtropy:#8260",
+    "symtropy:#8239",
+    "symthaea:#14601"
+  ],
+  "claim_ceiling": "SYNTHETIC_CONTRACT_CONFORMANCE_ONLY_NO_FIELD_OUTCOME_NO_CAUSAL_IMPACT_NO_PARTNERSHIP"
+}
