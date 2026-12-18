@@ -298,15 +298,15 @@ pub fn validate_game_definition(
                 continue;
             };
 
-            if let Some(player) = game.players.get(player_index) {
-                if !strategy.applicable_types.contains(&player.player_type) {
-                    issues.push(GameValidationIssue::InapplicableStrategyInProfile {
-                        entry_index,
-                        player_index,
-                        strategy_id: strategy_id.clone(),
-                    });
-                    row_is_valid = false;
-                }
+            if let Some(player) = game.players.get(player_index)
+                && !strategy.applicable_types.contains(&player.player_type)
+            {
+                issues.push(GameValidationIssue::InapplicableStrategyInProfile {
+                    entry_index,
+                    player_index,
+                    strategy_id: strategy_id.clone(),
+                });
+                row_is_valid = false;
             }
         }
 
