@@ -132,6 +132,16 @@ E0/E1 success does not establish field impact, lawfulness, institutional legitim
 
 Every imported artifact retains its owner, exact revision, evidence class and claim ceiling. S16 creates no second ledger, authority graph, source-use graph, water schema, measurement planner, simulator or game solver.
 
+## 11A. Formal mechanism-evidence composition
+
+S16 consumes only exact owner-native references for game definitions, validation reports, pure-equilibrium analyses and property-specific mechanism results. A valid complete finite payoff table is a preflight condition, not a mechanism certificate. A pure-strategy Nash equilibrium does not establish budget balance, individual rationality, DSIC/BIC, Sybil resistance, coalition resistance, fairness, legitimacy or legal enforceability.
+
+As of the 18 December 2026 repository audit, #6814's additive validator/solver modules are not yet exact-head qualified: the latest workflow failed the production-source format check in `agentic/mod.rs`, and exact-source tests/Clippy were skipped. The legacy `EquilibriumFinder`, `IncentiveAnalyzer` and `validate_mechanism` APIs remain unchanged and are outside the admissible certificate path. #6820 still defines BB/IR property evidence at issue level; no qualified S16 result is consumed yet.
+
+Until the relevant owner implementation and exact-head evidence exist, S16 records each property as `NOT_QUALIFIED`, `UNDETERMINED` or `UNSUPPORTED`, never as a passing boolean or scalar score.
+
+See the [formal composition bridge](IPB_S16_FORMAL_COMPOSITION_BRIDGE_V0_1.md) and [machine-readable owner handoff manifest](IPB_S16_OWNER_HANDOFF_MANIFEST_V0_1.json).
+
 ## 12. First increment and limits
 
 The first implementation is a public synthetic case index and semantic conformance validator. It does not execute strategic games, estimate causal effects, authenticate source owners, adjudicate real disputes or authorize operations. The public v0.1 corpus is suitable for schema/semantic smoke tests only. A later sealed set must be independently authored, adjudicated and held under #6031.
