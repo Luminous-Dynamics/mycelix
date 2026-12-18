@@ -193,6 +193,6 @@ Platform PR #542 already defines a synthetic policy-evidence closure and commit-
 
 Reference: https://github.com/Luminous-Dynamics/luminous-platform/pull/542
 
-## 7. Claim ceiling
+## 8. Claim ceiling
 
 A passing ECL-Bench run would establish conformance only for the named implementation, participant adapter, frozen corpus and tested schedules at the exact tested revision. It would not establish real-world legal authority, deployed transaction atomicity, general distributed-system safety, production security, or actual user impact. Those require exact-head implementation tests, independent concurrency/fault-injection, cryptographic review, participant-specific atomicity proofs and eventually deployment evidence.
