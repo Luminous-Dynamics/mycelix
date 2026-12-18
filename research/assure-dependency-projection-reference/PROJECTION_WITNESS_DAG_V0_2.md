@@ -223,6 +223,25 @@ SPARSECALIB and ProGQL are useful storage/query-system baselines, but their work
 - Incremental rebuild cost after one edge/node/temporal update; percent of circuit nodes reused.
 - Bounded enumeration completeness indicator and deterministic order across input permutations.
 
+### Owner projection fail-closed mutation panel
+
+The Rust owner-side reference now contains an authored deterministic 10,000-case mutation property test. It cycles through 32 fault classes and requires each case to be rejected or retain a non-Complete top-level and per-binding disposition:
+
+- node currentness: Stale, Revoked, Superseded and Unknown;
+- edge currentness: Stale, Revoked, Superseded and Unknown;
+- non-exact time quality: Bounded and Unknown;
+- unknown/unsupported dependency relation and a relation-policy disposition changed to Unknown or CorrelationOnly;
+- PartialKnownWithUnknownRemainder and Unknown coverage;
+- node/edge valid-time and recorded-time expiration at the half-open boundary;
+- missing node/edge source evidence;
+- zero witness/depth budget;
+- dependency cycle and dangling edge;
+- revoked/expired role binding;
+- duplicate role root;
+- mismatch between owner-declared policy digest and the header.
+
+The property test is authored but **not executed**. It must not be reported as zero false-Complete achieved until the exact Rust test runs on the exact PR head and the fixture/adversarial oracle receives independent review. The 10,000-DAG witness differential test is a separate graph-algebra gate; it does not substitute for this projection-status mutation panel.
+
 ### Proposed acceptance targets (prospective, not achieved)
 
 - 100% exact witness-set equivalence on exhaustive small graphs and at least 10,000 deterministic generated DAGs.
