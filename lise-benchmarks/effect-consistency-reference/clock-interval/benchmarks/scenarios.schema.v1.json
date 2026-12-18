@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.network/schemas/lise-clock-interval-scenarios-v1.json",
+  "title": "LISE Clock Interval Scenario Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scenario_count",
+    "scenarios"
+  ],
+  "properties": {
+    "schema": {
+      "const": "LISE-CLOCK-INTERVAL-SCENARIOS-1"
+    },
+    "scenario_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "family",
+          "test_ref"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^CI-[0-9]{3}$"
+          },
+          "family": {
+            "enum": [
+              "ORDERING",
+              "UNCERTAINTY",
+              "LOCAL_CLOCK",
+              "CROSS_HOST_CLOCK",
+              "BOUNDARY",
+              "CALIBRATION",
+              "BINDING",
+              "CAUSALITY",
+              "BOUNDS",
+              "RELATION_ORACLE"
+            ]
+          },
+          "test_ref": {
+            "type": "string",
+            "pattern": "^test_[a-z0-9_]+$"
+          }
+        }
+      }
+    }
+  }
+}
