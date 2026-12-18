@@ -2,9 +2,9 @@
 
 ## Purpose
 
-The Identity app route /organization-authority is a review surface for the organization-scoped authority contract in PR #7045. It loads the frozen 29-case fixture from contracts/organization_authority_grants_v1.json at compile time and evaluates each case with mycelix-org-authority-core::evaluate_case.
+The Identity app route /organization-authority is a review surface for the organization-scoped authority contract in PR #7045. It loads the frozen 30-case fixture from contracts/organization_authority_grants_v1.json at compile time and evaluates each case with mycelix-org-authority-core::evaluate_case.
 
-The UI shows the linked organization principal, controller-proof status, membership, actor key and key state, role, scoped grant, delegation and delegator key binding, requested action/resource, payload digest, idempotency key, sequence, source status and prior-receipt context. It reports the reference evaluator's disposition alongside the fixture expectation. Case selection is local and does not make a zome call.
+The UI shows the linked organization principal, controller-proof status, membership, actor key and key state, role, scoped grant, delegation and delegator key binding, requested action/resource, payload digest, idempotency key, sequence, source status and prior-receipt context. It reports the reference evaluator's disposition alongside the fixture expectation. Its aggregate census separately reports actual authorized, blocked, indeterminate and idempotent-replay outcomes, plus whole-fixture expectation mismatches. An idempotent replay returns a durable prior result and must never repeat the consequential effect. Case selection is local and does not make a zome call.
 
 ## Critical boundary
 
@@ -26,7 +26,7 @@ The browser is not a PEP and must never be trusted to enforce the decision. PR #
 
 ## Current product capabilities
 
-- Fixture selection across 29 frozen synthetic vectors.
+- Fixture selection across 30 frozen synthetic vectors.
 - Direct rendering of actual evaluate_case output.
 - Explicit expected-versus-actual disposition.
 - Organization-controller, membership, membership-key, grant, delegation/delegator-key and replay evidence panels.
