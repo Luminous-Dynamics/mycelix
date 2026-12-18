@@ -33,7 +33,11 @@ jobs:
           python3 -m json.tool provider-capability-declaration.schema.v1.json > /dev/null
           python3 -m json.tool provider-profile-adyen-docs.v1.json > /dev/null
           python3 -m json.tool provider-profile-circle-agent-spend-lab.v1.json > /dev/null
-      - name: Compile reference source
-        run: python3 -m py_compile cross_host_reference.py
-      - name: Run independent history and metamorphic tests
+      - name: Parse provider contract fixtures
+        run: |
+          python3 -m json.tool fixtures/provider_contract_histories.v1.json > /dev/null
+          python3 -m json.tool fixtures/provider_contract_oracle.v1.json > /dev/null
+      - name: Compile reference sources
+        run: python3 -m py_compile cross_host_reference.py provider_effect_reference.py
+      - name: Run independent history and provider contract tests
         run: python3 -m unittest discover -s tests -v
