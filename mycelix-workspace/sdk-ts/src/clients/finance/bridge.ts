@@ -103,7 +103,7 @@ export class BridgeClient extends ZomeClient {
       'verify_payment_status',
       input,
     );
-    return record ? this.extractEntry<CrossHappPayment>(record) : null;
+    return this.extractEntryOrNull<CrossHappPayment>(record);
   }
 
   /**
