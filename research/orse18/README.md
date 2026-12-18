@@ -51,3 +51,18 @@ The Python script is an independent small-graph fixture oracle and JSON Schema m
 - Symthaea wire-contract integration and Symtropy E01/E03 cross-system fixtures.
 
 This branch is research implementation only. It does not claim a production OriginVerifier, industrial qualification, physical safety, or action authorization.
+
+
+## Knowledge frontend workbench
+
+The Knowledge Leptos app exposes `/dependencies`, a claim-profile switch over the shared-availability-gateway v0.1 fixture. It invokes `mycelix-orse18-core::assess_typed_dependencies`, the same host-independent evaluator re-exported by the SDK.
+
+The browser bundle consumes a small portable Rust crate at `mycelix-workspace/sdk/crates/orse18-dependency-core`; the SDK preserves its existing `mycelix_sdk::dkg` import paths through re-exports. This avoids pulling the full Holochain-specific SDK/runtime dependency tree into the Knowledge WASM bundle.
+
+The workbench demonstrates:
+- Static measurement: the shared gateway is outside the selected `measurement_value` failure profile; both evidence origins remain independent.
+- Availability resilience: the same gateway is in-scope for `availability`; the two origins form a conflict pair and the independent-origin lower bound falls to one.
+- `independently_replicated_under` is retained as contextual provenance and does not create a dependency when it has no failure mode.
+- OIRB base profile, graph and claim policy are separate typed inputs. The page displays exactness/lower-bound status and does not infer claim truth.
+
+All workbench data is synthetic. The browser consumes fixture verifier-status observations and does not verify signatures, resolve issuers or fetch source evidence. See [KNOWLEDGE-WORKBENCH.md](KNOWLEDGE-WORKBENCH.md) for the architecture, comparators and benchmark programme.
