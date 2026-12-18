@@ -42,6 +42,19 @@ It separates idempotency-key scope/retention/payload binding, region/failover, p
 
 These are not live tested adapters. The matrix treats undocumented provider guarantees as UNKNOWN, not implicitly supported. Its Mycelix policy forbids falling back to unkeyed mutations when an idempotency store is unavailable for a high-impact operation.
 
+## Provider adapter qualification
+
+See [PROVIDER_EFFECT_QUALIFICATION_MATRIX_V0_1.md](PROVIDER_EFFECT_QUALIFICATION_MATRIX_V0_1.md) for the provider capability and evidence matrix.
+
+Machine-readable declarations:
+- [Provider capability declaration schema](provider-capability-declaration.schema.v1.json)
+- [Adyen documentation-only capability profile](provider-profile-adyen-docs.v1.json)
+- [Circle Agent Spend Lab research-sample profile](provider-profile-circle-agent-spend-lab.v1.json)
+
+The declaration keeps idempotency key scope/retention/payload binding, region/failover, provider fencing, activation acknowledgement, read-only reconciliation, outcome evidence, route coverage and independent observation separate. Each item is DOCUMENTED, TESTED, UNSUPPORTED or UNKNOWN; unknown is not promoted to a safety guarantee.
+
+The Adyen profile is derived from published API idempotency documentation; no live merchant account or transaction was tested. The Circle profile describes a research sample application, not all Circle Wallet or Arc provider behavior. Its README explicitly scopes local budget/replay protection to one process and says its payment adapter does not independently verify settlement.
+
 ## Assumptions and claim ceiling
 
 - Three replica identities and a static quorum threshold of two.
