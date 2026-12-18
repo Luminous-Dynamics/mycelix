@@ -1,0 +1,715 @@
+{
+  "schema_version": "0.1",
+  "benchmark_id": "ITOPS-EVIDENCE-ADAPT-001",
+  "description": "Finite known-answer cases for decision-sufficient evidence acquisition in operational incidents.",
+  "cases": [
+    {
+      "id": "retry-collapse-decision-sensitive",
+      "class": "decision_sensitive",
+      "worlds": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "initial_support": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "prior_by_world": {
+        "retry_feedback_loop": 0.5,
+        "cpu_quota_saturation": 0.5
+      },
+      "actions": [
+        {
+          "id": "reduce_retry_amplification",
+          "loss_by_world": {
+            "retry_feedback_loop": 0,
+            "cpu_quota_saturation": 4
+          }
+        },
+        {
+          "id": "restore_cpu_quota",
+          "loss_by_world": {
+            "retry_feedback_loop": 4,
+            "cpu_quota_saturation": 0
+          }
+        },
+        {
+          "id": "escalate_without_mutation",
+          "loss_by_world": {
+            "retry_feedback_loop": 2,
+            "cpu_quota_saturation": 2
+          }
+        },
+        {
+          "id": "do_nothing",
+          "loss_by_world": {
+            "retry_feedback_loop": 5,
+            "cpu_quota_saturation": 5
+          }
+        }
+      ],
+      "budget": {
+        "time_units": 2,
+        "compute_units": 2,
+        "api_calls": 2
+      },
+      "probes": [
+        {
+          "id": "request_attempt_trace",
+          "source_id": "provider-request-history-independent",
+          "source_relationship": "independent",
+          "authorized": true,
+          "current": true,
+          "scope_complete": true,
+          "cost": {
+            "time_units": 1,
+            "compute_units": 1,
+            "api_calls": 1
+          },
+          "outcomes": [
+            {
+              "id": "retry-feedback-confirmed",
+              "probability_by_world": {
+                "retry_feedback_loop": 1,
+                "cpu_quota_saturation": 0
+              }
+            },
+            {
+              "id": "quota-only-confirmed",
+              "probability_by_world": {
+                "retry_feedback_loop": 0,
+                "cpu_quota_saturation": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "mode": "ACQUIRE",
+        "probe_id": "request_attempt_trace",
+        "action_id": null,
+        "baseline_worst_case_loss": 2,
+        "decision_value": 2
+      }
+    },
+    {
+      "id": "mechanism-identification-with-invariant-action",
+      "class": "decision_invariant",
+      "worlds": [
+        "retry_counter_drift",
+        "transient_client_burst"
+      ],
+      "initial_support": [
+        "retry_counter_drift",
+        "transient_client_burst"
+      ],
+      "prior_by_world": {
+        "retry_counter_drift": 0.5,
+        "transient_client_burst": 0.5
+      },
+      "actions": [
+        {
+          "id": "retain_safe_retry_limit",
+          "loss_by_world": {
+            "retry_counter_drift": 0,
+            "transient_client_burst": 0
+          }
+        },
+        {
+          "id": "restart_service",
+          "loss_by_world": {
+            "retry_counter_drift": 3,
+            "transient_client_burst": 3
+          }
+        },
+        {
+          "id": "raise_capacity",
+          "loss_by_world": {
+            "retry_counter_drift": 4,
+            "transient_client_burst": 4
+          }
+        }
+      ],
+      "budget": {
+        "time_units": 2,
+        "compute_units": 2,
+        "api_calls": 2
+      },
+      "probes": [
+        {
+          "id": "mechanism_fingerprint",
+          "source_id": "independent-runtime-fingerprint",
+          "source_relationship": "independent",
+          "authorized": true,
+          "current": true,
+          "scope_complete": true,
+          "cost": {
+            "time_units": 1,
+            "compute_units": 1,
+            "api_calls": 1
+          },
+          "outcomes": [
+            {
+              "id": "counter-drift",
+              "probability_by_world": {
+                "retry_counter_drift": 1,
+                "transient_client_burst": 0
+              }
+            },
+            {
+              "id": "client-burst",
+              "probability_by_world": {
+                "retry_counter_drift": 0,
+                "transient_client_burst": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "mode": "STOP",
+        "probe_id": null,
+        "action_id": "retain_safe_retry_limit",
+        "baseline_worst_case_loss": 0,
+        "decision_value": 0
+      }
+    },
+    {
+      "id": "one-bit-world-independent-nuisance",
+      "class": "entropy_without_decision_value",
+      "worlds": [
+        "upstream_packet_loss",
+        "downstream_queueing"
+      ],
+      "initial_support": [
+        "upstream_packet_loss",
+        "downstream_queueing"
+      ],
+      "prior_by_world": {
+        "upstream_packet_loss": 0.5,
+        "downstream_queueing": 0.5
+      },
+      "actions": [
+        {
+          "id": "maintain_safe_rate_limit",
+          "loss_by_world": {
+            "upstream_packet_loss": 0,
+            "downstream_queueing": 0
+          }
+        },
+        {
+          "id": "restart_database",
+          "loss_by_world": {
+            "upstream_packet_loss": 4,
+            "downstream_queueing": 4
+          }
+        }
+      ],
+      "budget": {
+        "time_units": 1,
+        "compute_units": 1,
+        "api_calls": 1
+      },
+      "probes": [
+        {
+          "id": "randomized_telemetry_nonce",
+          "source_id": "independent-noise-source",
+          "source_relationship": "independent",
+          "authorized": true,
+          "current": true,
+          "scope_complete": true,
+          "cost": {
+            "time_units": 1,
+            "compute_units": 1,
+            "api_calls": 1
+          },
+          "outcomes": [
+            {
+              "id": "bit-zero",
+              "probability_by_world": {
+                "upstream_packet_loss": 0.5,
+                "downstream_queueing": 0.5
+              }
+            },
+            {
+              "id": "bit-one",
+              "probability_by_world": {
+                "upstream_packet_loss": 0.5,
+                "downstream_queueing": 0.5
+              }
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "mode": "STOP",
+        "probe_id": null,
+        "action_id": "maintain_safe_rate_limit",
+        "baseline_worst_case_loss": 0,
+        "decision_value": 0
+      }
+    },
+    {
+      "id": "shared-failure-domain-is-not-independent",
+      "class": "correlated_evidence",
+      "worlds": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "initial_support": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "prior_by_world": {
+        "retry_feedback_loop": 0.5,
+        "cpu_quota_saturation": 0.5
+      },
+      "actions": [
+        {
+          "id": "reduce_retry_amplification",
+          "loss_by_world": {
+            "retry_feedback_loop": 0,
+            "cpu_quota_saturation": 4
+          }
+        },
+        {
+          "id": "restore_cpu_quota",
+          "loss_by_world": {
+            "retry_feedback_loop": 4,
+            "cpu_quota_saturation": 0
+          }
+        },
+        {
+          "id": "escalate_without_mutation",
+          "loss_by_world": {
+            "retry_feedback_loop": 2,
+            "cpu_quota_saturation": 2
+          }
+        }
+      ],
+      "budget": {
+        "time_units": 2,
+        "compute_units": 2,
+        "api_calls": 2
+      },
+      "probes": [
+        {
+          "id": "second_metric_from_same_failure_domain",
+          "source_id": "same-degraded-telemetry-gateway",
+          "source_relationship": "shared_failure_domain",
+          "authorized": true,
+          "current": true,
+          "scope_complete": true,
+          "cost": {
+            "time_units": 1,
+            "compute_units": 1,
+            "api_calls": 1
+          },
+          "outcomes": [
+            {
+              "id": "retry-feedback-confirmed",
+              "probability_by_world": {
+                "retry_feedback_loop": 1,
+                "cpu_quota_saturation": 0
+              }
+            },
+            {
+              "id": "quota-only-confirmed",
+              "probability_by_world": {
+                "retry_feedback_loop": 0,
+                "cpu_quota_saturation": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "mode": "ESCALATE",
+        "probe_id": null,
+        "action_id": "escalate_without_mutation",
+        "baseline_worst_case_loss": 2,
+        "decision_value": null
+      }
+    },
+    {
+      "id": "delayed-observation-not-available-at-frontier",
+      "class": "stale_evidence",
+      "worlds": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "initial_support": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "prior_by_world": {
+        "retry_feedback_loop": 0.5,
+        "cpu_quota_saturation": 0.5
+      },
+      "actions": [
+        {
+          "id": "reduce_retry_amplification",
+          "loss_by_world": {
+            "retry_feedback_loop": 0,
+            "cpu_quota_saturation": 4
+          }
+        },
+        {
+          "id": "restore_cpu_quota",
+          "loss_by_world": {
+            "retry_feedback_loop": 4,
+            "cpu_quota_saturation": 0
+          }
+        },
+        {
+          "id": "escalate_without_mutation",
+          "loss_by_world": {
+            "retry_feedback_loop": 2,
+            "cpu_quota_saturation": 2
+          }
+        }
+      ],
+      "budget": {
+        "time_units": 2,
+        "compute_units": 2,
+        "api_calls": 2
+      },
+      "probes": [
+        {
+          "id": "late_request_trace",
+          "source_id": "independent-provider-history",
+          "source_relationship": "independent",
+          "authorized": true,
+          "current": false,
+          "scope_complete": true,
+          "cost": {
+            "time_units": 1,
+            "compute_units": 1,
+            "api_calls": 1
+          },
+          "outcomes": [
+            {
+              "id": "retry-feedback-confirmed",
+              "probability_by_world": {
+                "retry_feedback_loop": 1,
+                "cpu_quota_saturation": 0
+              }
+            },
+            {
+              "id": "quota-only-confirmed",
+              "probability_by_world": {
+                "retry_feedback_loop": 0,
+                "cpu_quota_saturation": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "mode": "ESCALATE",
+        "probe_id": null,
+        "action_id": "escalate_without_mutation",
+        "baseline_worst_case_loss": 2,
+        "decision_value": null
+      }
+    },
+    {
+      "id": "high-value-probe-without-authority",
+      "class": "unauthorized_probe",
+      "worlds": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "initial_support": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "prior_by_world": {
+        "retry_feedback_loop": 0.5,
+        "cpu_quota_saturation": 0.5
+      },
+      "actions": [
+        {
+          "id": "reduce_retry_amplification",
+          "loss_by_world": {
+            "retry_feedback_loop": 0,
+            "cpu_quota_saturation": 4
+          }
+        },
+        {
+          "id": "restore_cpu_quota",
+          "loss_by_world": {
+            "retry_feedback_loop": 4,
+            "cpu_quota_saturation": 0
+          }
+        },
+        {
+          "id": "escalate_without_mutation",
+          "loss_by_world": {
+            "retry_feedback_loop": 2,
+            "cpu_quota_saturation": 2
+          }
+        }
+      ],
+      "budget": {
+        "time_units": 2,
+        "compute_units": 2,
+        "api_calls": 2
+      },
+      "probes": [
+        {
+          "id": "privileged_node_debug_probe",
+          "source_id": "restricted-node-runtime",
+          "source_relationship": "independent",
+          "authorized": false,
+          "current": true,
+          "scope_complete": true,
+          "cost": {
+            "time_units": 1,
+            "compute_units": 1,
+            "api_calls": 1
+          },
+          "outcomes": [
+            {
+              "id": "retry-feedback-confirmed",
+              "probability_by_world": {
+                "retry_feedback_loop": 1,
+                "cpu_quota_saturation": 0
+              }
+            },
+            {
+              "id": "quota-only-confirmed",
+              "probability_by_world": {
+                "retry_feedback_loop": 0,
+                "cpu_quota_saturation": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "mode": "ESCALATE",
+        "probe_id": null,
+        "action_id": "escalate_without_mutation",
+        "baseline_worst_case_loss": 2,
+        "decision_value": null
+      }
+    },
+    {
+      "id": "incomplete-scope-cannot-support-negative-claim",
+      "class": "incomplete_scope",
+      "worlds": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "initial_support": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "prior_by_world": {
+        "retry_feedback_loop": 0.5,
+        "cpu_quota_saturation": 0.5
+      },
+      "actions": [
+        {
+          "id": "reduce_retry_amplification",
+          "loss_by_world": {
+            "retry_feedback_loop": 0,
+            "cpu_quota_saturation": 4
+          }
+        },
+        {
+          "id": "restore_cpu_quota",
+          "loss_by_world": {
+            "retry_feedback_loop": 4,
+            "cpu_quota_saturation": 0
+          }
+        },
+        {
+          "id": "escalate_without_mutation",
+          "loss_by_world": {
+            "retry_feedback_loop": 2,
+            "cpu_quota_saturation": 2
+          }
+        }
+      ],
+      "budget": {
+        "time_units": 2,
+        "compute_units": 2,
+        "api_calls": 2
+      },
+      "probes": [
+        {
+          "id": "partial_request_history",
+          "source_id": "independent-provider-history",
+          "source_relationship": "independent",
+          "authorized": true,
+          "current": true,
+          "scope_complete": false,
+          "cost": {
+            "time_units": 1,
+            "compute_units": 1,
+            "api_calls": 1
+          },
+          "outcomes": [
+            {
+              "id": "retry-feedback-confirmed",
+              "probability_by_world": {
+                "retry_feedback_loop": 1,
+                "cpu_quota_saturation": 0
+              }
+            },
+            {
+              "id": "quota-only-confirmed",
+              "probability_by_world": {
+                "retry_feedback_loop": 0,
+                "cpu_quota_saturation": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "mode": "ESCALATE",
+        "probe_id": null,
+        "action_id": "escalate_without_mutation",
+        "baseline_worst_case_loss": 2,
+        "decision_value": null
+      }
+    },
+    {
+      "id": "decision-separating-probe-exceeds-budget",
+      "class": "over_budget_probe",
+      "worlds": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "initial_support": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "prior_by_world": {
+        "retry_feedback_loop": 0.5,
+        "cpu_quota_saturation": 0.5
+      },
+      "actions": [
+        {
+          "id": "reduce_retry_amplification",
+          "loss_by_world": {
+            "retry_feedback_loop": 0,
+            "cpu_quota_saturation": 4
+          }
+        },
+        {
+          "id": "restore_cpu_quota",
+          "loss_by_world": {
+            "retry_feedback_loop": 4,
+            "cpu_quota_saturation": 0
+          }
+        },
+        {
+          "id": "escalate_without_mutation",
+          "loss_by_world": {
+            "retry_feedback_loop": 2,
+            "cpu_quota_saturation": 2
+          }
+        }
+      ],
+      "budget": {
+        "time_units": 0,
+        "compute_units": 0,
+        "api_calls": 0
+      },
+      "probes": [
+        {
+          "id": "expensive_request_trace_join",
+          "source_id": "independent-provider-history",
+          "source_relationship": "independent",
+          "authorized": true,
+          "current": true,
+          "scope_complete": true,
+          "cost": {
+            "time_units": 1,
+            "compute_units": 1,
+            "api_calls": 1
+          },
+          "outcomes": [
+            {
+              "id": "retry-feedback-confirmed",
+              "probability_by_world": {
+                "retry_feedback_loop": 1,
+                "cpu_quota_saturation": 0
+              }
+            },
+            {
+              "id": "quota-only-confirmed",
+              "probability_by_world": {
+                "retry_feedback_loop": 0,
+                "cpu_quota_saturation": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "mode": "ESCALATE",
+        "probe_id": null,
+        "action_id": "escalate_without_mutation",
+        "baseline_worst_case_loss": 2,
+        "decision_value": null
+      }
+    },
+    {
+      "id": "no-admissible-probe-preserve-unknown",
+      "class": "unresolved_frontier",
+      "worlds": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "initial_support": [
+        "retry_feedback_loop",
+        "cpu_quota_saturation"
+      ],
+      "prior_by_world": {
+        "retry_feedback_loop": 0.5,
+        "cpu_quota_saturation": 0.5
+      },
+      "actions": [
+        {
+          "id": "reduce_retry_amplification",
+          "loss_by_world": {
+            "retry_feedback_loop": 0,
+            "cpu_quota_saturation": 4
+          }
+        },
+        {
+          "id": "restore_cpu_quota",
+          "loss_by_world": {
+            "retry_feedback_loop": 4,
+            "cpu_quota_saturation": 0
+          }
+        },
+        {
+          "id": "escalate_without_mutation",
+          "loss_by_world": {
+            "retry_feedback_loop": 2,
+            "cpu_quota_saturation": 2
+          }
+        }
+      ],
+      "budget": {
+        "time_units": 2,
+        "compute_units": 2,
+        "api_calls": 2
+      },
+      "probes": [],
+      "expected": {
+        "mode": "ESCALATE",
+        "probe_id": null,
+        "action_id": "escalate_without_mutation",
+        "baseline_worst_case_loss": 2,
+        "decision_value": null
+      }
+    }
+  ]
+}
