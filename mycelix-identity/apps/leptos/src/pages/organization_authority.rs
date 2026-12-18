@@ -146,6 +146,9 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
             let actual_indeterminate_count = actual_dispositions.iter()
                 .filter(|disposition| **disposition == Disposition::Indeterminate)
                 .count();
+            let actual_replay_count = actual_dispositions.iter()
+                .filter(|disposition| **disposition == Disposition::IdempotentReplay)
+                .count();
             let mismatch_count = cases.iter().zip(actual_dispositions.iter())
                 .filter(|(case, actual)| case.expected.disposition != **actual)
                 .count();
@@ -192,6 +195,10 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                         <div class="org-auth-metric">
                             <span class="org-auth-metric-value">{actual_indeterminate_count}</span>
                             <span class="org-auth-metric-label">"Actual indeterminate"</span>
+                        </div>
+                        <div class="org-auth-metric">
+                            <span class="org-auth-metric-value">{actual_replay_count}</span>
+                            <span class="org-auth-metric-label">"Actual idempotent replays"</span>
                         </div>
                         <div class="org-auth-metric">
                             <span class="org-auth-metric-value">{mismatch_count}</span>
