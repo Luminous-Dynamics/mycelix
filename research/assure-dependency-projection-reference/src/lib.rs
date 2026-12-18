@@ -1066,44 +1066,51 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
                             .copied()
                             .ok_or(ProjectionError::InvalidHeader)?;
                         match edge_disposition {
-                            RelationDisposition::CorrelationOnly => {
-                                if edge.currentness == Currentness::Current {
-                                    correlation_edges.insert(edge.edge_id.clone());
+                            RelationDisposition::CorrelationOnly
+                            | RelationDisposition::IndependenceEvidence => {
+                                let target = active_nodes.get(edge.dependency_node_id.as_str()).copied();
+                                let edge_is_current = edge.currentness == Currentness::Current;
+                                let target_is_current = target.is_some_and(|node| node.currentness == Currentness::Current);
+                                if edge_is_current && target_is_current {
+                                    if edge_disposition == RelationDisposition::CorrelationOnly {
+                                        correlation_edges.insert(edge.edge_id.clone());
+                                    } else {
+                                        independence_edges.insert(edge.edge_id.clone());
+                                    }
                                     related_node_ids.insert(edge.dependent_node_id.clone());
                                     related_node_ids.insert(edge.dependency_node_id.clone());
                                 } else {
                                     blocked_edge_ids.insert(edge.edge_id.clone());
                                     blocked_node_ids.insert(edge.dependency_node_id.clone());
-                                    uncertain_dimensions.extend(FaultDomainDimension::ALL);
+                                    if let Some(target_node) = target {
+                                        uncertain_dimensions.extend(target_node.identities.iter().map(|identity| identity.dimension));
+                                    } else {
+                                        uncertain_dimensions.extend(FaultDomainDimension::ALL);
+                                    }
+                                    let (code, detail) = if !edge_is_current {
+                                        (
+                                            ProjectionIssueCode::EdgeNotCurrent,
+                                            "Correlation/independence evidence edge is not current in the selected snapshot.",
+                                        )
+                                    } else if target.is_none() {
+                                        (
+                                            ProjectionIssueCode::NodeOutsideSnapshot,
+                                            "Correlation/independence target is outside the selected bitemporal snapshot.",
+                                        )
+                                    } else {
+                                        (
+                                            ProjectionIssueCode::NodeNotCurrent,
+                                            "Correlation/independence target is not current in the selected snapshot.",
+                                        )
+                                    };
                                     issue(
                                         &mut local_issues,
-                                        ProjectionIssueCode::EdgeNotCurrent,
+                                        code,
                                         &binding.binding_id,
                                         Some(&terminal),
                                         Some(&edge.edge_id),
                                         None,
-                                        "Correlation edge is not current in the selected snapshot.",
-                                    );
-                                }
-                                continue;
-                            }
-                            RelationDisposition::IndependenceEvidence => {
-                                if edge.currentness == Currentness::Current {
-                                    independence_edges.insert(edge.edge_id.clone());
-                                    related_node_ids.insert(edge.dependent_node_id.clone());
-                                    related_node_ids.insert(edge.dependency_node_id.clone());
-                                } else {
-                                    blocked_edge_ids.insert(edge.edge_id.clone());
-                                    blocked_node_ids.insert(edge.dependency_node_id.clone());
-                                    uncertain_dimensions.extend(FaultDomainDimension::ALL);
-                                    issue(
-                                        &mut local_issues,
-                                        ProjectionIssueCode::EdgeNotCurrent,
-                                        &binding.binding_id,
-                                        Some(&terminal),
-                                        Some(&edge.edge_id),
-                                        None,
-                                        "Independence evidence is not current in the selected snapshot.",
+                                        detail,
                                     );
                                 }
                                 continue;
