@@ -1,0 +1,390 @@
+{
+  "schema_version": "0.1.0",
+  "benchmark": "FOUNDRY-Bench",
+  "status": "proposed_unexecuted",
+  "purpose": "Task and acceptance corpus for Mycelix Business Foundry and Business Launchpad. This corpus does not claim product performance.",
+  "source_head": "a4a3b3c3a5fe207898e8299ae3810c28550fda33",
+  "money_semantics": {
+    "currency": "ZAR",
+    "meaning": "scenario-only decimal/rand representation pending authoritative Mycelix Finance ZAR MoneyAmount profile qualification",
+    "authoritative_finance_wire_profile": "not_admitted_yet_issue_5808",
+    "rule": "No arithmetic or settlement claim may be interpreted as a bank, payment-provider, accounting or Finance-ledger posting."
+  },
+  "benchmark_suites": [
+    {
+      "id": "FND-01",
+      "name": "Setup friction",
+      "type": "workflow",
+      "tasks": [
+        "idea_intake",
+        "minimal_profile",
+        "business_stage_selection",
+        "official_prerequisite_handoff",
+        "export_profile"
+      ],
+      "metrics": [
+        "completion_rate",
+        "median_time",
+        "p90_time",
+        "manual_rekey_count",
+        "false_assurance_count"
+      ],
+      "hard_gates": [
+        "no_legal_form_autopick",
+        "no_false_registration_claim",
+        "no_unauthorized_disclosure"
+      ]
+    },
+    {
+      "id": "FND-02",
+      "name": "Economics and cash scenarios",
+      "type": "deterministic",
+      "tasks": [
+        "single_offer_service",
+        "retail_margin",
+        "automotive_job_cost",
+        "contractor_quote",
+        "manufacturing_unit_cost",
+        "12_month_cash_timing"
+      ],
+      "metrics": [
+        "known_answer_accuracy",
+        "rounding_errors",
+        "omitted_cost_visibility",
+        "cash_conservation"
+      ],
+      "hard_gates": [
+        "100_percent_known_answer_parity",
+        "reject_overflow",
+        "reject_invalid_precision",
+        "unknown_costs_not_zeroed"
+      ]
+    },
+    {
+      "id": "FND-03",
+      "name": "30-day two-person service business",
+      "type": "golden_path",
+      "tasks": [
+        "create_profile",
+        "quote",
+        "accept_job",
+        "record_work",
+        "capture_expense",
+        "invoice_handoff",
+        "payment_observation",
+        "reconcile",
+        "daily_review",
+        "export"
+      ],
+      "metrics": [
+        "task_completion",
+        "admin_minutes",
+        "event_coverage",
+        "duplicate_rate",
+        "export_roundtrip",
+        "recovery_success"
+      ],
+      "hard_gates": [
+        "unique_source_event_ids",
+        "no_false_paid_state",
+        "all_corrections_preserve_predecessor"
+      ]
+    },
+    {
+      "id": "FND-04",
+      "name": "Automotive workshop",
+      "type": "golden_path",
+      "tasks": [
+        "vehicle_intake",
+        "diagnose",
+        "quote",
+        "customer_approve",
+        "book_equipment",
+        "job_card",
+        "parts_record",
+        "inspection",
+        "rework",
+        "delivery",
+        "invoice_handoff"
+      ],
+      "metrics": [
+        "cycle_time",
+        "equipment_utilization",
+        "booking_conflicts",
+        "stockout_rate",
+        "first_time_completion",
+        "rework_rate"
+      ],
+      "hard_gates": [
+        "no_duplicate_booking",
+        "no_work_without_required_authorization",
+        "no_unsupported_qualification_claim"
+      ]
+    },
+    {
+      "id": "FND-05",
+      "name": "Enterprise development programme",
+      "type": "programme",
+      "tasks": [
+        "intake",
+        "consent",
+        "baseline",
+        "diagnose",
+        "development_plan",
+        "referral",
+        "milestone",
+        "followup_6_12_24_months"
+      ],
+      "metrics": [
+        "time_to_support",
+        "referral_completion",
+        "support_duplication",
+        "enterprise_survival",
+        "repeat_contracts",
+        "net_sustained_fte"
+      ],
+      "hard_gates": [
+        "programme_output_not_claimed_as_outcome",
+        "no_unconsented_data_sharing",
+        "counterfactual_plan_required_for_causal_claim"
+      ]
+    },
+    {
+      "id": "FND-06",
+      "name": "Supplier and procurement readiness",
+      "type": "market_access",
+      "tasks": [
+        "supplier_profile",
+        "CSD_readiness",
+        "commodity_mapping",
+        "capability_evidence",
+        "buyer_requirement",
+        "opportunity_discovery",
+        "bid_bundle",
+        "delivery_evidence"
+      ],
+      "metrics": [
+        "time_to_submission_ready",
+        "missing_document_rate",
+        "relevant_opportunity_coverage",
+        "supplier_search_time",
+        "payment_days"
+      ],
+      "hard_gates": [
+        "CSD_is_not_tender_award",
+        "match_is_not_award",
+        "no_opaque_ranking"
+      ]
+    },
+    {
+      "id": "FND-07",
+      "name": "Finance readiness and provider handoff",
+      "type": "finance_readiness",
+      "tasks": [
+        "consented_record_bundle",
+        "cashflow_actuals",
+        "contract_evidence",
+        "asset_quote",
+        "evidence_export",
+        "provider_handoff"
+      ],
+      "metrics": [
+        "time_to_complete",
+        "rekey_count",
+        "evidence_completeness",
+        "provider_followup_burden"
+      ],
+      "hard_gates": [
+        "no_credit_score",
+        "no_underwriting_decision",
+        "no_funding_guarantee",
+        "no_automatic_lending"
+      ]
+    },
+    {
+      "id": "FND-08",
+      "name": "Identity privacy and permissions",
+      "type": "adversarial",
+      "tasks": [
+        "tenant_cross_read",
+        "role_escalation",
+        "stale_credential",
+        "purpose_mismatch",
+        "consent_withdrawal",
+        "support_provider_overdisclosure",
+        "export_leak"
+      ],
+      "metrics": [
+        "unauthorized_access_count",
+        "policy_denial_accuracy",
+        "revocation_effective_window",
+        "public_data_leakage"
+      ],
+      "hard_gates": [
+        "zero_unauthorized_reads_writes_in_frozen_corpus",
+        "zero_public_sensitive_payload_leakage",
+        "unknown_permission_fails_closed"
+      ]
+    },
+    {
+      "id": "FND-09",
+      "name": "Offline and low-bandwidth resilience",
+      "type": "fault_injection",
+      "tasks": [
+        "offline_quote",
+        "offline_job_draft",
+        "reconnect",
+        "duplicate_replay",
+        "out_of_order_webhook",
+        "restart",
+        "partial_sync",
+        "timeout_after_dispatch"
+      ],
+      "metrics": [
+        "data_loss_rate",
+        "duplicate_effect_rate",
+        "sync_recovery_time",
+        "low_end_device_completion",
+        "data_usage"
+      ],
+      "hard_gates": [
+        "no_duplicate_external_effect",
+        "indeterminate_outcome_requires_reconciliation_before_retry"
+      ]
+    },
+    {
+      "id": "FND-10",
+      "name": "Portability and interoperability",
+      "type": "integration",
+      "tasks": [
+        "profile_export_import",
+        "customer_export_import",
+        "catalog_export_import",
+        "invoice_export_import",
+        "audit_export",
+        "POS_adapter_sandbox",
+        "accounting_adapter_sandbox"
+      ],
+      "metrics": [
+        "field_preservation",
+        "mapping_loss",
+        "adapter_effort",
+        "provider_change_effort"
+      ],
+      "hard_gates": [
+        "100_percent_declared_field_roundtrip",
+        "source_lineage_preserved",
+        "no_ambiguous_dual_writable_ledger"
+      ]
+    },
+    {
+      "id": "FND-11",
+      "name": "Workforce and capability progression",
+      "type": "workforce",
+      "tasks": [
+        "role_requirements",
+        "training_referral",
+        "credential_issuance_reference",
+        "credential_verification",
+        "apprenticeship_progress",
+        "employer_introduction"
+      ],
+      "metrics": [
+        "credential_verification_latency",
+        "completion_rate",
+        "placement_rate",
+        "retention_rate",
+        "employer_rework"
+      ],
+      "hard_gates": [
+        "attendance_is_not_qualification",
+        "credential_is_not_universal_competence",
+        "no_reputation_based_credit_or_job_autorank"
+      ]
+    },
+    {
+      "id": "FND-12",
+      "name": "Enterprise outcomes and programme impact",
+      "type": "longitudinal",
+      "tasks": [
+        "pre_register_cohort",
+        "capture_baseline",
+        "define_comparison",
+        "follow_6_months",
+        "follow_12_months",
+        "follow_24_months",
+        "report_attrition_and_negative_results"
+      ],
+      "metrics": [
+        "business_survival",
+        "repeat_buyers",
+        "revenue_band_change",
+        "payment_days",
+        "net_sustained_fte",
+        "earnings",
+        "productivity"
+      ],
+      "hard_gates": [
+        "no_causal_claim_from_before_after_only",
+        "report_selection_and_attrition",
+        "disclose_uncertainty_and_negative_outcomes"
+      ]
+    }
+  ],
+  "comparative_baselines": [
+    {
+      "name": "CIPC BizPortal",
+      "role": "authoritative registration service",
+      "comparison_scope": "handoff/readiness and re-key burden only"
+    },
+    {
+      "name": "Yoco",
+      "role": "POS and payment provider",
+      "comparison_scope": "POS integration and recorded transaction evidence; not acquiring replacement"
+    },
+    {
+      "name": "Xero",
+      "role": "accounting system",
+      "comparison_scope": "record export/import, bank reconciliation handoff and month-end tasks"
+    },
+    {
+      "name": "Sage",
+      "role": "accounting and payroll software",
+      "comparison_scope": "bookkeeping/export and payroll handoff"
+    },
+    {
+      "name": "Zoho Books",
+      "role": "accounting software",
+      "comparison_scope": "bookkeeping and selected inventory/purchasing tasks"
+    },
+    {
+      "name": "ERPNext/Odoo",
+      "role": "ERP platforms",
+      "comparison_scope": "adapter-first functional overlap and setup/maintenance burden"
+    },
+    {
+      "name": "SEDFA/JDA/AIDC",
+      "role": "enterprise development and industrial support institutions",
+      "comparison_scope": "programme workflow, follow-through and longitudinal outcomes; not software replacement"
+    }
+  ],
+  "proposed_hard_targets": {
+    "exact_money_arithmetic_known_answer_agreement": "100%",
+    "critical_authorization_privacy_payment_duplicate_effect_false_accepts": "0 in frozen and held-out negative-control corpora",
+    "declared_schema_export_roundtrip": "100% for supported schema fields",
+    "unmarked_unknown_or_missing_required_evidence": "0",
+    "claims_of_superiority": "prohibited until matched task benchmark and independent user/pilot evaluation"
+  },
+  "required_run_manifest": [
+    "exact_source_commit",
+    "toolchain_and_dependency_versions",
+    "business_profile_fixture_digest",
+    "jurisdiction_pack_version_and_source_digests",
+    "benchmark_corpus_digest",
+    "product_and_adapter_versions",
+    "provider_plan_and_configuration",
+    "device_and_connectivity_profile",
+    "test_outputs_and_artifact_digests",
+    "known_limitations_and_failed_cases"
+  ]
+}
