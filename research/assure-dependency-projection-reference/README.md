@@ -199,6 +199,7 @@ From the repository root, run the following checks:
 - cargo clippy --locked --all-targets --manifest-path research/assure-dependency-projection-reference/Cargo.toml -- -D warnings
 - python3 research/verify_assure_dependency_projection_cases.py research/assure_dependency_projection_cases_v0_1.json
 - python3 research/benchmark_witness_dag_reference.py
+- python3 research/verify_witness_content_address_reference.py
 
 The crate has no third-party Rust dependencies and pins Rust 1.98.1. The workflow separately validates the fixture schema under JSON Schema Draft 2020-12.
 
