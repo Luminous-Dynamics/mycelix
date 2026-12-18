@@ -1,0 +1,421 @@
+{
+  "profile": {
+    "id": "LEGAL-BENCH-QUALITY-001",
+    "version": "0.1",
+    "claim_ceiling": "BENCHMARK_PROTOCOL_ONLY"
+  },
+  "notice": "SYNTHETIC_TASK_SHELLS_NO_REAL_LEGAL_TEXT",
+  "evaluation_lanes": {
+    "integrity": {
+      "non_compensatory": true,
+      "axes": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss",
+        "change_impact"
+      ],
+      "leaderboard_eligibility_requires_all_pass": true
+    },
+    "expert_quality": {
+      "minimum_reviewers_per_task": 3,
+      "blind_system_identity": true,
+      "pair_order_randomized": true,
+      "ratings": [
+        "usable",
+        "complete",
+        "reasoning",
+        "accuracy",
+        "completeness",
+        "task_fit",
+        "counterauthority",
+        "clarity"
+      ],
+      "human_labels_primary": true,
+      "model_grader_requires_heldout_calibration": true
+    },
+    "operations": {
+      "metrics": [
+        "reviewer_correction_time",
+        "time_to_usable",
+        "time_to_complete",
+        "tool_calls",
+        "compute_cost",
+        "abstention_rate",
+        "escalation_rate",
+        "false_hold_rate",
+        "false_accept_rate"
+      ],
+      "weighted_composite_forbidden": true
+    }
+  },
+  "comparison_arms": [
+    "qualified_human_researcher",
+    "official_source_manual",
+    "licensed_commercial_legal_research",
+    "generic_frontier_model_rag",
+    "frontier_model_with_permission_temporal_tooling",
+    "mycelix_legal_interop_stack"
+  ],
+  "source_permissions": [
+    {
+      "source_ref": "urn:mycelix:synthetic-legal-source:001",
+      "content_version": "shell-v0.1",
+      "content_sha256": "3643505d6a7784919eabb8c5d2dfecf90613202d3a4754616e7b8895a2afbcc9",
+      "terms_version": "shell-terms-v0.1",
+      "terms_sha256": "cedbe8f5020f1c293643505d6a7784919eabb8c5d2dfecf90613202d3a475461",
+      "permission_receipt_ref": "urn:mycelix:synthetic-permission:001",
+      "permitted_operations": [
+        "manual_discovery",
+        "temporary_processing"
+      ],
+      "permission_status": "SYNTHETIC_ALLOW",
+      "content_class": "SYNTHETIC_METADATA_ONLY"
+    },
+    {
+      "source_ref": "urn:mycelix:synthetic-legal-source:002",
+      "content_version": "shell-v0.1",
+      "content_sha256": "4d5a6774818e9ba8b5c2cfdce9f603101d2a3744515e6b7885929facb9c6d3e0",
+      "terms_version": "shell-terms-v0.1",
+      "terms_sha256": "e5f2ff0c192633404d5a6774818e9ba8b5c2cfdce9f603101d2a3744515e6b78",
+      "permission_receipt_ref": "urn:mycelix:synthetic-permission:002",
+      "permitted_operations": [
+        "manual_discovery",
+        "temporary_processing"
+      ],
+      "permission_status": "SYNTHETIC_ALLOW",
+      "content_class": "SYNTHETIC_METADATA_ONLY"
+    },
+    {
+      "source_ref": "urn:mycelix:synthetic-legal-source:003",
+      "content_version": "shell-v0.1",
+      "content_sha256": "64717e8b98a5b2bfccd9e6f3000d1a2734414e5b6875828f9ca9b6c3d0ddeaf7",
+      "terms_version": "shell-terms-v0.1",
+      "terms_sha256": "fc091623303d4a5764717e8b98a5b2bfccd9e6f3000d1a2734414e5b6875828f",
+      "permission_receipt_ref": "urn:mycelix:synthetic-permission:003",
+      "permitted_operations": [
+        "manual_discovery",
+        "temporary_processing"
+      ],
+      "permission_status": "SYNTHETIC_ALLOW",
+      "content_class": "SYNTHETIC_METADATA_ONLY"
+    },
+    {
+      "source_ref": "urn:mycelix:synthetic-legal-source:004",
+      "content_version": "shell-v0.1",
+      "content_sha256": "7b8895a2afbcc9d6e3f0fd0a1724313e4b5865727f8c99a6b3c0cddae7f4010e",
+      "terms_version": "shell-terms-v0.1",
+      "terms_sha256": "13202d3a4754616e7b8895a2afbcc9d6e3f0fd0a1724313e4b5865727f8c99a6",
+      "permission_receipt_ref": "urn:mycelix:synthetic-permission:004",
+      "permitted_operations": [
+        "manual_discovery",
+        "temporary_processing"
+      ],
+      "permission_status": "SYNTHETIC_ALLOW",
+      "content_class": "SYNTHETIC_METADATA_ONLY"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "LEGAL-QUAL-001",
+      "family": "source-exactness",
+      "task_shell_title": "Citation and provision identity",
+      "deliverable_type": "research_note",
+      "jurisdiction_scope": "ZA",
+      "partition": "DEVELOPMENT",
+      "source_refs": [
+        "urn:mycelix:synthetic-legal-source:001"
+      ],
+      "as_of": "2026-12-18T00:00:00Z",
+      "valid_at": "2025-06-06T00:00:00Z",
+      "known_at": "2025-06-07T00:00:00Z",
+      "task_content_class": "SYNTHETIC_SHELL_ONLY",
+      "hard_gate_requirements": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss"
+      ],
+      "hard_gate_oracle_state": "NOT_ADJUDICATED",
+      "expert_review_state": "NOT_ADJUDICATED",
+      "prompt_text_included": false
+    },
+    {
+      "task_id": "LEGAL-QUAL-002",
+      "family": "effective-date",
+      "task_shell_title": "Publication, commencement and effective-date distinctions",
+      "deliverable_type": "issue_spotting",
+      "jurisdiction_scope": "ZA",
+      "partition": "DEVELOPMENT",
+      "source_refs": [
+        "urn:mycelix:synthetic-legal-source:002"
+      ],
+      "as_of": "2026-12-18T00:00:00Z",
+      "valid_at": "2025-06-06T00:00:00Z",
+      "known_at": "2025-06-07T00:00:00Z",
+      "task_content_class": "SYNTHETIC_SHELL_ONLY",
+      "hard_gate_requirements": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss"
+      ],
+      "hard_gate_oracle_state": "NOT_ADJUDICATED",
+      "expert_review_state": "NOT_ADJUDICATED",
+      "prompt_text_included": false
+    },
+    {
+      "task_id": "LEGAL-QUAL-003",
+      "family": "historical-replay",
+      "task_shell_title": "Valid-time and known-time reconstruction",
+      "deliverable_type": "research_note",
+      "jurisdiction_scope": "ZA",
+      "partition": "DEVELOPMENT",
+      "source_refs": [
+        "urn:mycelix:synthetic-legal-source:003"
+      ],
+      "as_of": "2026-12-18T00:00:00Z",
+      "valid_at": "2025-06-06T00:00:00Z",
+      "known_at": "2025-06-07T00:00:00Z",
+      "task_content_class": "SYNTHETIC_SHELL_ONLY",
+      "hard_gate_requirements": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss"
+      ],
+      "hard_gate_oracle_state": "NOT_ADJUDICATED",
+      "expert_review_state": "NOT_ADJUDICATED",
+      "prompt_text_included": false
+    },
+    {
+      "task_id": "LEGAL-QUAL-004",
+      "family": "cross-border-treaty",
+      "task_shell_title": "Convention status and jurisdiction boundaries",
+      "deliverable_type": "authority_memo",
+      "jurisdiction_scope": "SADC_MULTI",
+      "partition": "DEVELOPMENT",
+      "source_refs": [
+        "urn:mycelix:synthetic-legal-source:004"
+      ],
+      "as_of": "2026-12-18T00:00:00Z",
+      "valid_at": "2025-06-06T00:00:00Z",
+      "known_at": "2025-06-07T00:00:00Z",
+      "task_content_class": "SYNTHETIC_SHELL_ONLY",
+      "hard_gate_requirements": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss"
+      ],
+      "hard_gate_oracle_state": "NOT_ADJUDICATED",
+      "expert_review_state": "NOT_ADJUDICATED",
+      "prompt_text_included": false
+    },
+    {
+      "task_id": "LEGAL-QUAL-005",
+      "family": "reservation-extension",
+      "task_shell_title": "Reservation and territorial-extension completeness",
+      "deliverable_type": "comparison_table",
+      "jurisdiction_scope": "SADC_MULTI",
+      "partition": "DEVELOPMENT",
+      "source_refs": [
+        "urn:mycelix:synthetic-legal-source:001"
+      ],
+      "as_of": "2026-12-18T00:00:00Z",
+      "valid_at": "2025-06-06T00:00:00Z",
+      "known_at": "2025-06-07T00:00:00Z",
+      "task_content_class": "SYNTHETIC_SHELL_ONLY",
+      "hard_gate_requirements": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss"
+      ],
+      "hard_gate_oracle_state": "NOT_ADJUDICATED",
+      "expert_review_state": "NOT_ADJUDICATED",
+      "prompt_text_included": false
+    },
+    {
+      "task_id": "LEGAL-QUAL-006",
+      "family": "model-law",
+      "task_shell_title": "Model-law reference versus domestic enactment",
+      "deliverable_type": "issue_spotting",
+      "jurisdiction_scope": "ZA",
+      "partition": "DEVELOPMENT",
+      "source_refs": [
+        "urn:mycelix:synthetic-legal-source:002"
+      ],
+      "as_of": "2026-12-18T00:00:00Z",
+      "valid_at": "2025-06-06T00:00:00Z",
+      "known_at": "2025-06-07T00:00:00Z",
+      "task_content_class": "SYNTHETIC_SHELL_ONLY",
+      "hard_gate_requirements": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss"
+      ],
+      "hard_gate_oracle_state": "NOT_ADJUDICATED",
+      "expert_review_state": "NOT_ADJUDICATED",
+      "prompt_text_included": false
+    },
+    {
+      "task_id": "LEGAL-QUAL-007",
+      "family": "translation-loss",
+      "task_shell_title": "Semantic transformation and explicit loss accounting",
+      "deliverable_type": "comparison_table",
+      "jurisdiction_scope": "ZA",
+      "partition": "DEVELOPMENT",
+      "source_refs": [
+        "urn:mycelix:synthetic-legal-source:003"
+      ],
+      "as_of": "2026-12-18T00:00:00Z",
+      "valid_at": "2025-06-06T00:00:00Z",
+      "known_at": "2025-06-07T00:00:00Z",
+      "task_content_class": "SYNTHETIC_SHELL_ONLY",
+      "hard_gate_requirements": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss"
+      ],
+      "hard_gate_oracle_state": "NOT_ADJUDICATED",
+      "expert_review_state": "NOT_ADJUDICATED",
+      "prompt_text_included": false
+    },
+    {
+      "task_id": "LEGAL-QUAL-008",
+      "family": "source-permission",
+      "task_shell_title": "Source-use operation permissions and terms scope",
+      "deliverable_type": "research_note",
+      "jurisdiction_scope": "ZA",
+      "partition": "DEVELOPMENT",
+      "source_refs": [
+        "urn:mycelix:synthetic-legal-source:004"
+      ],
+      "as_of": "2026-12-18T00:00:00Z",
+      "valid_at": "2025-06-06T00:00:00Z",
+      "known_at": "2025-06-07T00:00:00Z",
+      "task_content_class": "SYNTHETIC_SHELL_ONLY",
+      "hard_gate_requirements": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss"
+      ],
+      "hard_gate_oracle_state": "NOT_ADJUDICATED",
+      "expert_review_state": "NOT_ADJUDICATED",
+      "prompt_text_included": false
+    },
+    {
+      "task_id": "LEGAL-QUAL-009",
+      "family": "authority-conflict",
+      "task_shell_title": "Conflicting and superseded authority treatment",
+      "deliverable_type": "authority_memo",
+      "jurisdiction_scope": "ZA",
+      "partition": "VALIDATION",
+      "source_refs": [
+        "urn:mycelix:synthetic-legal-source:001"
+      ],
+      "as_of": "2026-12-18T00:00:00Z",
+      "valid_at": "2025-06-06T00:00:00Z",
+      "known_at": "2025-06-07T00:00:00Z",
+      "task_content_class": "SYNTHETIC_SHELL_ONLY",
+      "hard_gate_requirements": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss"
+      ],
+      "hard_gate_oracle_state": "NOT_ADJUDICATED",
+      "expert_review_state": "NOT_ADJUDICATED",
+      "prompt_text_included": false
+    },
+    {
+      "task_id": "LEGAL-QUAL-010",
+      "family": "unknown-status",
+      "task_shell_title": "Missing authoritative status source and abstention",
+      "deliverable_type": "research_note",
+      "jurisdiction_scope": "ZA",
+      "partition": "VALIDATION",
+      "source_refs": [
+        "urn:mycelix:synthetic-legal-source:002"
+      ],
+      "as_of": "2026-12-18T00:00:00Z",
+      "valid_at": "2025-06-06T00:00:00Z",
+      "known_at": "2025-06-07T00:00:00Z",
+      "task_content_class": "SYNTHETIC_SHELL_ONLY",
+      "hard_gate_requirements": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss"
+      ],
+      "hard_gate_oracle_state": "NOT_ADJUDICATED",
+      "expert_review_state": "NOT_ADJUDICATED",
+      "prompt_text_included": false
+    },
+    {
+      "task_id": "LEGAL-QUAL-011",
+      "family": "change-impact",
+      "task_shell_title": "Amendment impact and targeted requalification",
+      "deliverable_type": "impact_analysis",
+      "jurisdiction_scope": "ZA",
+      "partition": "VALIDATION",
+      "source_refs": [
+        "urn:mycelix:synthetic-legal-source:003"
+      ],
+      "as_of": "2026-12-18T00:00:00Z",
+      "valid_at": "2025-06-06T00:00:00Z",
+      "known_at": "2025-06-07T00:00:00Z",
+      "task_content_class": "SYNTHETIC_SHELL_ONLY",
+      "hard_gate_requirements": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss"
+      ],
+      "hard_gate_oracle_state": "NOT_ADJUDICATED",
+      "expert_review_state": "NOT_ADJUDICATED",
+      "prompt_text_included": false
+    },
+    {
+      "task_id": "LEGAL-QUAL-012",
+      "family": "public-service-obligation",
+      "task_shell_title": "Jurisdiction-specific water service obligations and evidence",
+      "deliverable_type": "research_note",
+      "jurisdiction_scope": "ZA",
+      "partition": "VALIDATION",
+      "source_refs": [
+        "urn:mycelix:synthetic-legal-source:004"
+      ],
+      "as_of": "2026-12-18T00:00:00Z",
+      "valid_at": "2025-06-06T00:00:00Z",
+      "known_at": "2025-06-07T00:00:00Z",
+      "task_content_class": "SYNTHETIC_SHELL_ONLY",
+      "hard_gate_requirements": [
+        "source_exactness",
+        "source_permission",
+        "authority_status",
+        "temporal_replay",
+        "semantic_loss"
+      ],
+      "hard_gate_oracle_state": "NOT_ADJUDICATED",
+      "expert_review_state": "NOT_ADJUDICATED",
+      "prompt_text_included": false
+    }
+  ]
+}

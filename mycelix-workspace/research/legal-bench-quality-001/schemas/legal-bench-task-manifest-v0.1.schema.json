@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/mycelix/legal-bench-task-manifest-v0.1.schema.json",
+  "title": "Legal Benchmark Quality Task Manifest v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile",
+    "notice",
+    "evaluation_lanes",
+    "comparison_arms",
+    "source_permissions",
+    "tasks"
+  ],
+  "properties": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "claim_ceiling"
+      ],
+      "properties": {
+        "id": {
+          "const": "LEGAL-BENCH-QUALITY-001"
+        },
+        "version": {
+          "const": "0.1"
+        },
+        "claim_ceiling": {
+          "const": "BENCHMARK_PROTOCOL_ONLY"
+        }
+      }
+    },
+    "notice": {
+      "const": "SYNTHETIC_TASK_SHELLS_NO_REAL_LEGAL_TEXT"
+    },
+    "evaluation_lanes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integrity",
+        "expert_quality",
+        "operations"
+      ],
+      "properties": {
+        "integrity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "non_compensatory",
+            "axes",
+            "leaderboard_eligibility_requires_all_pass"
+          ],
+          "properties": {
+            "non_compensatory": {
+              "const": true
+            },
+            "axes": {
+              "type": "array",
+              "minItems": 6,
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "leaderboard_eligibility_requires_all_pass": {
+              "const": true
+            }
+          }
+        },
+        "expert_quality": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "minimum_reviewers_per_task",
+            "blind_system_identity",
+            "pair_order_randomized",
+            "ratings",
+            "human_labels_primary",
+            "model_grader_requires_heldout_calibration"
+          ],
+          "properties": {
+            "minimum_reviewers_per_task": {
+              "type": "integer",
+              "minimum": 3
+            },
+            "blind_system_identity": {
+              "const": true
+            },
+            "pair_order_randomized": {
+              "const": true
+            },
+            "ratings": {
+              "type": "array",
+              "minItems": 6,
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "human_labels_primary": {
+              "const": true
+            },
+            "model_grader_requires_heldout_calibration": {
+              "const": true
+            }
+          }
+        },
+        "operations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "metrics",
+            "weighted_composite_forbidden"
+          ],
+          "properties": {
+            "metrics": {
+              "type": "array",
+              "minItems": 5,
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "weighted_composite_forbidden": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "comparison_arms": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "source_permissions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 12,
+      "items": {
+        "$ref": "#/$defs/task"
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_ref",
+        "content_version",
+        "content_sha256",
+        "terms_version",
+        "terms_sha256",
+        "permission_receipt_ref",
+        "permitted_operations",
+        "permission_status",
+        "content_class"
+      ],
+      "properties": {
+        "source_ref": {
+          "type": "string",
+          "minLength": 8
+        },
+        "content_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "terms_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terms_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "permission_receipt_ref": {
+          "type": "string",
+          "minLength": 8
+        },
+        "permitted_operations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "permission_status": {
+          "const": "SYNTHETIC_ALLOW"
+        },
+        "content_class": {
+          "const": "SYNTHETIC_METADATA_ONLY"
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "family",
+        "task_shell_title",
+        "deliverable_type",
+        "jurisdiction_scope",
+        "partition",
+        "source_refs",
+        "as_of",
+        "valid_at",
+        "known_at",
+        "task_content_class",
+        "hard_gate_requirements",
+        "hard_gate_oracle_state",
+        "expert_review_state",
+        "prompt_text_included"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "pattern": "^LEGAL-QUAL-[0-9]{3}$"
+        },
+        "family": {
+          "type": "string",
+          "minLength": 2
+        },
+        "task_shell_title": {
+          "type": "string",
+          "minLength": 8
+        },
+        "deliverable_type": {
+          "enum": [
+            "research_note",
+            "issue_spotting",
+            "authority_memo",
+            "comparison_table",
+            "impact_analysis"
+          ]
+        },
+        "jurisdiction_scope": {
+          "type": "string",
+          "minLength": 2
+        },
+        "partition": {
+          "enum": [
+            "DEVELOPMENT",
+            "VALIDATION",
+            "HOLDOUT"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "known_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "task_content_class": {
+          "const": "SYNTHETIC_SHELL_ONLY"
+        },
+        "hard_gate_requirements": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "hard_gate_oracle_state": {
+          "const": "NOT_ADJUDICATED"
+        },
+        "expert_review_state": {
+          "const": "NOT_ADJUDICATED"
+        },
+        "prompt_text_included": {
+          "const": false
+        }
+      }
+    }
+  }
+}

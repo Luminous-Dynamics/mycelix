@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminous-dynamics.github.io/mycelix/legal-bench-review-v0.1.schema.json",
+  "title": "Legal Benchmark Expert Pairwise Review v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "review_id",
+    "task_id",
+    "reviewer_pseudonym",
+    "qualification_reference",
+    "jurisdiction_expertise",
+    "candidate_a",
+    "candidate_b",
+    "hard_gate_a",
+    "hard_gate_b",
+    "eligible_for_preference",
+    "usable_a",
+    "complete_a",
+    "usable_b",
+    "complete_b",
+    "preferred_candidate",
+    "attribute_ratings",
+    "conflict_disclosed",
+    "rubric_version",
+    "reviewed_at"
+  ],
+  "properties": {
+    "review_id": {
+      "type": "string",
+      "minLength": 4
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^LEGAL-QUAL-[0-9]{3}$"
+    },
+    "reviewer_pseudonym": {
+      "type": "string",
+      "minLength": 4,
+      "pattern": "^reviewer-pseudo:[A-Za-z0-9._:-]+$"
+    },
+    "qualification_reference": {
+      "type": "string",
+      "minLength": 8,
+      "pattern": "^urn:mycelix:reviewer-qualification:[A-Za-z0-9._:-]+$"
+    },
+    "jurisdiction_expertise": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "candidate_a": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_b": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hard_gate_a": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "INDETERMINATE",
+        "NOT_RUN"
+      ]
+    },
+    "hard_gate_b": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "INDETERMINATE",
+        "NOT_RUN"
+      ]
+    },
+    "eligible_for_preference": {
+      "type": "boolean"
+    },
+    "usable_a": {
+      "enum": [
+        "YES",
+        "NO",
+        "UNSURE"
+      ]
+    },
+    "complete_a": {
+      "enum": [
+        "YES",
+        "NO",
+        "UNSURE"
+      ]
+    },
+    "usable_b": {
+      "enum": [
+        "YES",
+        "NO",
+        "UNSURE"
+      ]
+    },
+    "complete_b": {
+      "enum": [
+        "YES",
+        "NO",
+        "UNSURE"
+      ]
+    },
+    "preferred_candidate": {
+      "enum": [
+        "A",
+        "B",
+        "TIE",
+        "NO_PREFERENCE",
+        "NOT_RANKED_GATE_FAILURE"
+      ]
+    },
+    "attribute_ratings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reasoning",
+        "accuracy",
+        "completeness",
+        "task_fit",
+        "counterauthority",
+        "clarity"
+      ],
+      "properties": {
+        "reasoning": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "accuracy": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "completeness": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "task_fit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "counterauthority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "clarity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      }
+    },
+    "conflict_disclosed": {
+      "type": "boolean"
+    },
+    "rubric_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "hard_gate_a": {
+            "const": "PASS"
+          },
+          "hard_gate_b": {
+            "const": "PASS"
+          }
+        },
+        "required": [
+          "hard_gate_a",
+          "hard_gate_b"
+        ]
+      },
+      "then": {
+        "properties": {
+          "eligible_for_preference": {
+            "const": true
+          },
+          "preferred_candidate": {
+            "enum": [
+              "A",
+              "B",
+              "TIE",
+              "NO_PREFERENCE"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "allOf": [
+            {
+              "properties": {
+                "hard_gate_a": {
+                  "const": "PASS"
+                }
+              },
+              "required": [
+                "hard_gate_a"
+              ]
+            },
+            {
+              "properties": {
+                "hard_gate_b": {
+                  "const": "PASS"
+                }
+              },
+              "required": [
+                "hard_gate_b"
+              ]
+            }
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "eligible_for_preference": {
+            "const": false
+          },
+          "preferred_candidate": {
+            "const": "NOT_RANKED_GATE_FAILURE"
+          }
+        }
+      }
+    }
+  ]
+}
