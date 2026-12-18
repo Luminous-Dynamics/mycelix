@@ -212,6 +212,10 @@ Do not benchmark only signature verification throughput. Measure authorization c
 
 A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 29-case fixture is included in its unit tests. A separate standard-library-only Python oracle independently reimplements the decision relation and cross-checks all 29 expected dispositions plus eleven metamorphic controls; it does not import the Rust evaluator and uses the fixture's expected field only for comparison after computing each decision. The dedicated GitHub Actions workflow runs Draft 2020-12 schema validation, the Python differential oracle, Rust formatting and frozen Rust tests. The new Python oracle has not yet been run on the GitHub runner at the time of this update.
 
+## 10. Authorization-to-effect integration
+
+The `authorized` disposition is a preflight decision, not an atomic commit permit. Resource consumers must revalidate current identity, grant/delegation, policy dependencies, resource version and authority epoch at the participant's effect boundary, and bind the durable receipt to the commit-time evidence bundle. A separate check followed by an unconstrained write is insufficient. See [Authorization-to-Effect Commit Boundary v1](AUTHORIZATION-TO-EFFECT-COMMIT-BOUNDARY-V1.md), which composes this contract with Luminous Platform #542 and proposes ECL-Bench for concurrent revocation, stale-authority, replay and effect-receipt races.
+
 ## 10. Claim ceiling
 
 This is a proposed reference contract and synthetic corpus. It does not establish that an organization registry or employer-authority service already exists, that legal business status has been validated, or that any WIL offer is real. Production authorization requires a reviewed bootstrap policy, cryptographic proof verification, revocation/currentness semantics, exact-head zome tests, adversarial replay tests and privacy review.
