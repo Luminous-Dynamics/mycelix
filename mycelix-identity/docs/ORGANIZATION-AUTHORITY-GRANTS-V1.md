@@ -44,6 +44,7 @@ Minimum claims:
 - organization ID and namespace;
 - non-authoritative display metadata;
 - control-policy ID and revision;
+- a non-negative, monotonic `authority_epoch` for the current control snapshot, incremented whenever authority-relevant control/key/policy state changes; this fencing token is distinct from the descriptive policy revision;
 - controller key references, key-status evidence, proof reference, thresholds and validity intervals;
 - bootstrap evidence reference, issuer and trust basis;
 - active / suspended / revoked / disputed state and append-only history.
@@ -74,7 +75,7 @@ A grant binds:
 - explicit action set (e.g. `wil.offer.create`, `wil.offer.amend`, `wil.capacity.commit`, `wil.offer.suspend`, `wil.offer.revoke`);
 - explicit resource scope: programme IDs, task/occupation scopes, qualification routes, site IDs and regions;
 - validity interval and active / suspended / revoked / superseded state;
-- organization-control proof, explicit issuer signing-key ID, explicit grant-signature signer key ID, control-policy ID/revision, signature status and issuer-key validity/revocation; the verified grant signer key must equal the issuer key authorized by the current organization control snapshot;
+- organization-control proof, explicit issuer signing-key ID, explicit grant-signature signer key ID, control-policy ID/revision, the exact `authority_epoch` from the organization control snapshot, signature status and issuer-key validity/revocation; the verified grant signer key and proof epoch must equal the issuer key and epoch in the current organization control snapshot;
 - monotonic organization sequence, policy revision and source digest.
 
 An empty scope must not silently mean “all”. Use an explicit `all_in_organization` mode or enumerate the allowed scope. Default to least privilege.
@@ -101,7 +102,7 @@ Every consequential mutation should produce an append-only receipt binding:
 - canonical payload digest, offer revision and/or commitment ID;
 - complete replay binding across organization, actor DID, actor key, action, all resource-scope dimensions, digest and idempotency key;
 - authorized / denied / indeterminate / idempotent replay / conflict decision and reason;
-- policy ID/version and source-currentness snapshot;
+- policy ID/version, current authority epoch and source-currentness snapshot;
 - effective time, server-observed receipt time and monotonic organization sequence;
 - idempotency key and previous receipt digest;
 - receipt signature or verifiable issuer reference.
@@ -114,12 +115,12 @@ Cryptographic verification and canonicalization are adapter responsibilities, no
 
 At receipt time:
 1. Validate canonical payload, schema, digest and action/resource binding.
-2. Resolve organization principal and its current control-policy revision.
+2. Resolve the organization principal and its current control-policy revision and authority epoch; the epoch must come from the current trusted source snapshot.
 3. Verify actor key validity and signature.
 4. Verify membership in the exact organization and active state.
 5. Verify the role/action relation and every requested scope dimension.
 6. Verify delegation parentage, action/scope/time non-broadening, and parent status.
-7. Verify grant/key/credential expiry, revocation, suspension and source currentness.
+7. Verify grant/key/credential expiry, revocation, suspension, source currentness and exact issuer-proof/current-control authority-epoch equality. A stale/mismatched epoch is denied and must never be silently refreshed from an untrusted caller field.
 8. Enforce idempotency: a repeat is idempotent only when exactly one prior receipt matches the key and the digest, organization, actor DID, actor key, action and complete resource scope all match; duplicate records for one key are a replay conflict. An `idempotent_replay` returns the durable prior result and must never execute the side effect again.
 9. Enforce a monotonic organization sequence and append the authorization receipt.
 
@@ -150,7 +151,7 @@ References:
 
 ## 6. Frozen synthetic adversarial corpus
 
-`contracts/organization_authority_grants_v1.json` contains 29 cases:
+`contracts/organization_authority_grants_v1.json` contains 30 cases:
 1. active controller/member with exact scoped offer-create authority;
 2. actor belongs to Organization A but submits for Organization B;
 3. offer-create role attempts capacity-commit action;
@@ -210,7 +211,7 @@ Do not benchmark only signature verification throughput. Measure authorization c
 
 ## 9. Reference evaluator and verification
 
-A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 29-case fixture is included in its unit tests. A separate standard-library-only Python oracle independently reimplements the decision relation and cross-checks all 29 expected dispositions plus eleven metamorphic controls; it does not import the Rust evaluator and uses the fixture's expected field only for comparison after computing each decision. The dedicated GitHub Actions workflow runs Draft 2020-12 schema validation, the Python differential oracle, Rust formatting and frozen Rust tests. The new Python oracle has not yet been run on the GitHub runner at the time of this update.
+A standalone Rust reference core is under `crates/org-authority-core`. It consumes verifier outputs rather than authenticating signatures itself, and evaluates direct versus delegated authority, scope containment, membership, expiry, revocation, replay and sequence semantics. The 30-case fixture is included in its unit tests. OA-30 proves that a verified issuer-control proof with a stale authority epoch is denied. A separate standard-library-only Python oracle independently reimplements the decision relation and cross-checks all 30 expected dispositions plus twelve metamorphic controls; it does not import the Rust evaluator and uses the fixture's expected field only for comparison after computing each decision. The dedicated GitHub Actions workflow runs Draft 2020-12 schema validation, the Python differential oracle, Rust formatting and frozen Rust tests. The new Python oracle has not yet been run on the GitHub runner at the time of this update.
 
 ## 10. Authorization-to-effect integration
 
