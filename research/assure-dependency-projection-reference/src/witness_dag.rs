@@ -318,7 +318,19 @@ impl WitnessCircuit {
     ) -> Result<Self, CircuitError> {
         let context =
             crate::record_commitment::circuit_context_from_projection(receipt, binding_id, digest)
-                .map_err(|_| CircuitError::InvalidProjectionCommitment)?;
+                .map_err(|error| match error {
+                    crate::record_commitment::RecordCommitmentError::BindingNotFound => {
+                        CircuitError::ProjectionBindingNotFound
+                    }
+                    crate::record_commitment::RecordCommitmentError::IncompleteProjection => {
+                        CircuitError::ProjectionIncomplete
+                    }
+                    crate::record_commitment::RecordCommitmentError::BindingSummaryMismatch
+                    | crate::record_commitment::RecordCommitmentError::RelationPolicyDigestMismatch => {
+                        CircuitError::ProjectionContextMismatch
+                    }
+                    _ => CircuitError::InvalidProjectionCommitment,
+                })?;
         Self::build_from_projection(receipt, binding_id, context)
     }
 
