@@ -116,6 +116,45 @@ Use exact published editions and distinguish approved standards from drafts.
 - ISO 37120:2018 remains the published edition in this research snapshot; ISO/DIS 37120 Edition 3 remains draft/enquiry-stage and must not be represented as a published replacement.
 - ISO 37123:2019 and ISO 37124:2024 for resilience/smart-city guidance.
 
+## 4A. Authorization and commit-boundary comparators
+
+This comparison is deliberately separate from the supply-chain and credential standards above. Portable credentials and transparency receipts are not, by themselves, a complete authorization or commit/effect assurance system.
+
+### Interoperable policy decision interfaces
+
+- **OpenID AuthZEN Authorization API 1.0 Final** is the protocol-level baseline for interoperable Policy Enforcement Point (PEP) ↔ Policy Decision Point (PDP) evaluation. Mycelix should map its subject, resource, action and context into AuthZEN rather than invent a competing remote decision API. AuthZEN standardizes the decision exchange; it does not establish the truth of an organization-control proof or perform the destination's commit-time enforcement. Source: https://openid.net/specs/authorization-api-1_0-final.html
+- **AuthZEN Access Request and Approval Profile (ARAP), Draft 1**, published 16 December 2026, provides a requestable-denial handoff to an Access Request Service. It is a Working Group Draft, not a Final standard. A denial is requestable only when the PDP explicitly supplies the required access-request context; an approval result is not an access grant. The PEP must perform a new, bound PDP evaluation and enforce only a fresh allow. Bind the follow-up to the same subject, resource, action, authorization-relevant context, scope and expiry. Source: https://openid.github.io/authzen/authzen-access-request-approval-profile-1_0.html
+- **Cedar** is a strong policy-language / policy-schema validation comparator. Translate the same principal/action/resource/context cases and compare decision parity, schema errors, policy-analysis coverage and decision latency. Cedar's schema validation must not be mistaken for source proof verification, revocation freshness or participant-side effect evidence. Sources: https://docs.cedarpolicy.com/ and https://docs.cedarpolicy.com/validation.html
+- **Open Policy Agent (OPA) / Rego** is a strong general-purpose policy engine and policy-test comparator. Use an equivalent normalized input contract and preserve explicit tests, unknown/partial-input semantics and engine version. OPA evaluation alone does not establish organization control, current membership, valid delegation or the truth of a committed effect. Sources: https://www.openpolicyagent.org/docs/policy-language and https://www.openpolicyagent.org/docs/policy-testing
+- **Zanzibar-style relationship authorization** is a useful reference for relationship-based authorization, causal ordering and consistency under scale. Google's published system is a system paper, not a directly reproducible public benchmark corpus. Do not compare Mycelix to paper-reported production scale numbers as if they were an independently reproduced lab baseline. Match relationship semantics, consistency model, tenant boundaries, graph size, update/revocation load and freshness requirements before drawing performance conclusions. Source: https://www.usenix.org/conference/atc19/presentation/pang
+
+### What Mycelix must prove to be differentiated
+
+The candidate differentiator is not “another RBAC engine” or a claim to outperform Cedar, OPA or Zanzibar. It is the end-to-end composition of:
+1. source-owned organization control and member/key state;
+2. exact membership, role, action, resource scope, delegation and revocation;
+3. signer identity, idempotency, sequence and authority-epoch binding;
+4. fresh commit-time policy/evidence revalidation at the destination PEP/integrity boundary; and
+5. an independently resolvable participant-side effect receipt.
+
+Identity owns authority semantics. The destination owns enforcement. The participant/effect owner supplies the independent effect observation. A browser workbench or PDP reference result is not an enforcement point. A correct final state reached via an unauthorized write remains a failure.
+
+### Matched benchmark protocol
+
+For Cedar, OPA/Rego and a Zanzibar-style relationship reference, use the same frozen policy corpus, principal/resource/action inventory, source evidence, key/revocation events, workload distribution, hardware, concurrency, cache rules and resource budget. Publish the policy translation for every engine and report unsupported or non-equivalent cases rather than silently excluding them.
+
+Report separately:
+- pure PDP p50/p95/p99 latency and throughput;
+- policy load/compile time, memory and allocations;
+- source proof lookup and signature-verification cost;
+- revocation/update-to-enforcement propagation and observed frontier staleness;
+- commit-time revalidation cost;
+- participant write/effect and receipt latency;
+- timeout reconciliation, replay and duplicate-effect rate;
+- false allow, false deny, indeterminate, and coverage by evidence class.
+
+Security gates are non-compensatory: zero unauthorized committed effects; zero stale/revoked authority accepted at the effect boundary; zero cross-organization or scope/delegation widening; zero duplicate consequential effects; zero unknown/conflicting evidence promoted to allow; and independent dual-oracle agreement for both protected-state and authorization/effect correctness. Synthetic success qualifies only the exact corpus and implementation tested. It does not establish production security or superiority.
+
 ## 5. Comparison policy
 
 For any “Luminous beats SOTA” claim, publish the named task/scope, incumbent product/version, tested features, identical input/data rights/budget/operator skill/horizon, ground-truth and evaluator custody, raw results, uncertainty, failures, full operating cost and independent adjudication.
