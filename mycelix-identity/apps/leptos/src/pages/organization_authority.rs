@@ -80,6 +80,11 @@ fn remediation_guidance(case_id: &str, disposition: Disposition) -> (&'static st
             "Reconcile the complete receipt set; do not retry or request approval",
             "Two prior receipts use the same idempotency key but bind conflicting effective scopes. The evaluator must inspect the complete receipt set and preserve the collision as ReplayConflict; it must not select the first receipt or turn a duplicate-effect conflict into a new access request.",
         ),
+        Disposition::Denied if case_id == "OA-30" => (
+            "Issuer-control proof has a stale authority epoch",
+            "Resolve the current control snapshot; do not rewrite the epoch in the UI",
+            "The issuer-control proof epoch does not match the current organization control snapshot. Obtain a fresh source-owned proof and re-evaluate through the trusted Identity adapter. The reference evaluator compares the epochs; it does not generate or advance them.",
+        ),
         Disposition::Indeterminate => (
             "Required identity or control evidence is unresolved",
             "Resolve or verify evidence; do not request authority",
@@ -288,6 +293,8 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                         let delegation = case.delegation.clone();
                         let delegated_membership = case.delegated_membership.clone();
                         let duplicate_count = case.duplicate_grants.len();
+                        let authority_epoch_matches =
+                            grant.issuer_control_proof.authority_epoch == organization.authority_epoch;
                         let expected_reason = case.expected.reason.clone();
                         let case_id = case.case_id.clone();
                         let (remediation_title, remediation_route, remediation_detail) =
@@ -351,6 +358,7 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                         <dl class="org-auth-facts">
                                             <dt>"Organization ID"</dt><dd>{organization.organization_id}</dd>
                                             <dt>"Control policy"</dt><dd>{organization.control_policy_id} · {organization.control_policy_revision}</dd>
+                                            <dt>"Current authority epoch"</dt><dd>{organization.authority_epoch}</dd>
                                             <dt>"Control proof"</dt><dd>{format!("{:?}", organization.control_proof_status)} · {organization.control_proof_ref}</dd>
                                             <dt>"Controller key"</dt><dd>{organization.control_key_id}</dd>
                                             <dt>"Key state"</dt><dd>{format!("{:?}", organization.control_key_status)}</dd>
@@ -388,6 +396,8 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                                         <dt>"Resource scope"</dt><dd>{scope}</dd>
                                         <dt>"Grant validity"</dt><dd>{grant.valid_from} → {grant.valid_until}</dd>
                                         <dt>"Issuer proof"</dt><dd>{format!("{:?}", grant.issuer_control_proof.status)} · {grant.issuer_control_proof.proof_ref}</dd>
+                                        <dt>"Issuer proof authority epoch"</dt><dd>{grant.issuer_control_proof.authority_epoch}</dd>
+                                        <dt>"Epoch binding"</dt><dd>{if authority_epoch_matches { "Matches current organization epoch" } else { "STALE / MISMATCH" }}</dd>
                                         <dt>"Grant key / signature"</dt><dd>{format!("{:?}", grant.key_status)} · {format!("{:?}", grant.signature_status)}</dd>
                                         <dt>"Reported grant signer key"</dt><dd>{grant.signature_signer_key_id}</dd>
                                         <dt>"Authorized organization issuer key"</dt><dd>{grant.issuer_control_proof.issuer_key_id}</dd>
