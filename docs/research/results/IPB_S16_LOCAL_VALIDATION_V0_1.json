@@ -34,7 +34,7 @@
     "SOTA superiority"
   ],
   "owner_reference_schema_controls": {
-    "runner": "local Python jsonschema 4.x / Draft 2020-12",
+    "runner": "Python 3.13.5 + jsonschema 4.26.0 / Draft 2020-12",
     "episode_corpus_cases_checked": 24,
     "existing_cases_schema_errors": 0,
     "controls": {
@@ -45,6 +45,34 @@
       "empty_composition_refs_rejected": "PASS"
     },
     "result": "PASS",
-    "note": "Four repository mutation-test methods were added for these semantics after the previously recorded 32/32 work-package run. They are not included in that 32-test count; five supplementary schema controls were executed separately in the local Python/jsonschema harness."
+    "note": "These five focused controls are also represented in the four repository test methods; counted once within the 19/19 test result above."
+  },
+  "repository_reproduction": {
+    "runner": "Python 3.13.5 + jsonschema 4.26.0",
+    "layout": "local reconstruction of the retrieved S16 branch paths and test modules",
+    "tests": {
+      "passed": 19,
+      "failed": 0,
+      "episode_corpus": 11,
+      "case_index": 8
+    },
+    "full_casebook": {
+      "episodes": 24,
+      "schema_errors": 0,
+      "semantic_errors": 0
+    },
+    "index": {
+      "rows": 24,
+      "unique_ids": 24,
+      "case_classes": {
+        "ATTACK": 13,
+        "BENIGN_CONTROL": 7,
+        "INDETERMINATE_CONTROL": 4
+      },
+      "errors": 0
+    },
+    "result": "PASS",
+    "hosted_github_workflow": "NOT_RUN",
+    "note": "The earlier 32/32 full local work-package receipt remains a separate run. The 19 tests here cover the current repository-oriented test files, including all four owner-reference mutation tests, after fixing the trace-disclosure semantic and abstention-row target."
   }
 }
