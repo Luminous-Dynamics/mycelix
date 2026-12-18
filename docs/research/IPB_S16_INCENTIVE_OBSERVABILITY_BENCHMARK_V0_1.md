@@ -143,6 +143,16 @@ Until the relevant owner implementation and exact-head evidence exist, S16 recor
 
 See the [formal composition bridge](IPB_S16_FORMAL_COMPOSITION_BRIDGE_V0_1.md) and [machine-readable owner handoff manifest](IPB_S16_OWNER_HANDOFF_MANIFEST_V0_1.json).
 
+## 11B. Owner-native composition references
+
+The episode schema supports an optional `composition_refs` object. Each logical slot is a reference to an owner-native artifact, not a copied second authority or evidence store. Slots include decision episode, game definition, game validation, pure-equilibrium analysis, authority, acquisition plan, as-known-at reconstruction, challenge custody, outcome, mechanism-property reports and evidence-provenance reports.
+
+Each reference must be one of:
+- `PRESENT`: owner, artifact URI, exact revision, SHA-256 content digest, evidence class, disposition and claim ceiling are all required;
+- `MISSING`, `NOT_RUN`, `UNSUPPORTED`, `INDETERMINATE` or `NOT_APPLICABLE`: owner and a reason are required.
+
+A digest proves byte identity only. It does not prove publisher identity, source truth, authority, independence, completeness or adequacy. A `PRESENT` reference does not promote the referenced result beyond its own disposition or claim ceiling. Confirmatory E0/E1/E2 episodes must populate each required owner slot or record an explicit non-present state; public smoke fixtures may omit this optional block.
+
 ## 12. First increment and limits
 
 The first implementation is a public synthetic case index and semantic conformance validator. It does not execute strategic games, estimate causal effects, authenticate source owners, adjudicate real disputes or authorize operations. The public v0.1 corpus is suitable for schema/semantic smoke tests only. A later sealed set must be independently authored, adjudicated and held under #6031.
