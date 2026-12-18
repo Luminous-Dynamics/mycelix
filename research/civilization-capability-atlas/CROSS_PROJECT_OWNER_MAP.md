@@ -66,7 +66,35 @@
 | Regenerative resilience | Mycelix | [#940](https://github.com/Luminous-Dynamics/mycelix/issues/940) | Soil/food/biomass/nutrients/water/energy/repair/ecology/commons; no one-score system. |
 | External relations/federation | Mycelix | [#6978](https://github.com/Luminous-Dynamics/mycelix/issues/6978) | Engagement profile over identity, local authority, evidence recognition and remedy; not diplomatic authority. |
 
-## 6. Status and claim discipline
+## 6. Additional capability families: South Africa and local productive capacity
+
+| Domain | Owner | Anchor | Boundary |
+|---|---|---|---|
+| Johannesburg/Highveld food resilience | Sol-Atlas | [AGRO-CLIMATE-001 #107](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/107) | Data/readiness and evaluation profile; not an active crop-yield forecast. GAEZ/ERA5-Land/CHIRPS/SoilGrids are candidate inputs with scale/licence limits; local observations and validation remain required. |
+| Soil regeneration | Mycelix | [TERRA-FUNCTION-001 #5525](https://github.com/Luminous-Dynamics/mycelix/issues/5525) | Whole regenerative soil-system benchmark; distinguish measured modern functions from archaeological reconstruction. |
+| Controlled-environment food production | Symtropy | [CEA-FULL-BOUNDARY-001 #3957](https://github.com/Luminous-Dynamics/symtropy/issues/3957) | Full nutrition/service, resource and lifecycle boundary; not kilogram-per-square-metre output alone. |
+| Energy generation portfolios | Sol-Atlas | [ENERGY-GEN-PORTFOLIO-001 #293](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/293) | Source → converter → storage → network → useful service; net useful service is distinct from nameplate capacity. |
+| Grid-constrained dispatch | Sol-Atlas | [ENERGY-NETWORK-QUAL-001 #332](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/332) | Public PGLib-OPF and SimBench import/solver comparisons; AC/DC OPF, chronological dispatch and microgrid planning are different tasks. |
+| Power-system resilience and matched incumbents | Symtropy | [POWER-FABRIC-BENCH #5241](https://github.com/Luminous-Dynamics/symtropy/issues/5241), [#3418](https://github.com/Luminous-Dynamics/symtropy/issues/3418) | Grid restoration, black-start/islanding and network performance; do not claim grid operation from bounded dispatch fixtures. |
+| Workforce bottleneck diagnosis | Sol-Atlas | [SA-WORKFORCE-DIAG #267](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/267), [#271](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/271) | Distinguishes true skills shortages from funding, tools, materials, authority, transport, rework, wage and schedule barriers. |
+| Artisan/work-based-learning throughput | Sol-Atlas | [SA-TRAINING-PIPELINE #1026](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/1026) | Time-phased admissions → training → practical placement → assessment → qualification → paid work; does not create a new skills taxonomy or job allocator. |
+| Skill evidence | Mycelix | [EMB-SKILL-001 #3031](https://github.com/Luminous-Dynamics/mycelix/issues/3031) | Owner for skill/capability evidence semantics; no per-person employability score or second credential authority. |
+| Federated logistics | Mycelix | [LOG-COMMONS #4900](https://github.com/Luminous-Dynamics/mycelix/issues/4900) | Participant-owned logistics reference architecture; it explicitly does not claim Amazon/DLA scale operation. |
+| Logistics visualization | Sol-Atlas | [SOL-ATLAS-009 #106](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/106) | Read-only spatial/network projection, not a second logistics database or optimizer. |
+| Housing / capital-to-commons | Mycelix | [MYC-CAP-002 #912](https://github.com/Luminous-Dynamics/mycelix/issues/912), [OWNERSHIP-ACCESS #6947](https://github.com/Luminous-Dynamics/mycelix/issues/6947) | Capital recovery, asset stewardship, access and anti-capture; legal structures remain jurisdiction-specific and require counsel. |
+| Neighbourhood-scale housing and services | Sol-Atlas | [CITY-NEIGHBOURHOOD-REFERENCE #596](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/596) | Bounded neighbourhood demonstrator composing housing, service access, public realm and productive systems. |
+| Healthcare / humanitarian logistics | Sol-Atlas / Symtropy | [Healthcare access #266](https://github.com/Luminous-Dynamics/sol-atlas-leptos/issues/266), [medical logistics #5181](https://github.com/Luminous-Dynamics/symtropy/issues/5181), [facility service composition #8134](https://github.com/Luminous-Dynamics/symtropy/issues/8134) | Keep health/safety, facility service and logistics claims domain-scoped; no medical or operational certification from simulation. |
+| Sanitation and wastewater | Symtropy | [Whole-chain sanitation #4902](https://github.com/Luminous-Dynamics/symtropy/issues/4902) | Wastewater collection, treatment, discharge/reuse and downstream evidence; not inferred from a potable-water output. |
+
+### A high-value South African integration pathway
+
+A practical cross-domain chain is essential-maintenance work → verified task demand → bottleneck diagnosis → funded artisan/work-based-learning throughput → qualified worker and available tools/parts → authorized work → accepted repair → measured service restoration.
+
+Relevant owners already exist: CityMaker service/building needs; Symtropy physical/repair/service outcomes; Sol-Atlas SA-WORKFORCE-DIAG #267 and SA-TRAINING-PIPELINE #1026; Mycelix EMB-SKILL-001 #3031, production network #4814 and CIV-RES #2006.
+
+This is a candidate integration experiment, not proof that a real utility, training provider, SMME or municipality is participating. It must distinguish a funded vacancy, training registration, placement, completion, qualification, actual paid work and retained employment.
+
+## 7. Status and claim discipline
 
 - An open issue is planned or active research, not a deployed capability.
 - A draft PR is not merged.
