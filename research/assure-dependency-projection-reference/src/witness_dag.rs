@@ -80,6 +80,10 @@ pub enum CircuitError {
     DuplicateEdge,
     InvalidContextDigest,
     EmptyRoots,
+    EmptyRoleRoots,
+    DuplicateRoot,
+    DuplicateRoleRoot,
+    RoleRootSetMismatch,
     DanglingEdge,
     EdgeNotTopological,
     MissingRoot,
@@ -97,6 +101,10 @@ pub struct CircuitContext {
     /// Canonical SHA-256 of the complete RoleBinding, including role, roots,
     /// currentness, intervals and source-evidence references.
     pub role_binding_sha256: String,
+    /// Root node IDs decoded from that same RoleBinding. `build` requires
+    /// exact set equality with the roots it is asked to traverse. This checks
+    /// caller consistency; it does not authenticate the supplied digest.
+    pub role_root_node_ids: Vec<String>,
     pub graph_snapshot_sha256: String,
     pub relation_policy_sha256: String,
     pub as_of_valid_time_unix: u64,
@@ -135,6 +143,7 @@ impl WitnessCircuit {
         }
         if !valid_digest(&context.snapshot_header_sha256)
             || !valid_digest(&context.role_binding_sha256)
+            || context.role_root_node_ids.iter().any(|value| !valid_id(value))
             || !valid_digest(&context.graph_snapshot_sha256)
             || !valid_digest(&context.relation_policy_sha256)
         {
@@ -171,10 +180,25 @@ impl WitnessCircuit {
 
         let mut normalized_roots = roots.to_vec();
         normalized_roots.sort();
-        normalized_roots.dedup();
         if normalized_roots.is_empty() {
             return Err(CircuitError::EmptyRoots);
         }
+        if normalized_roots.windows(2).any(|pair| pair[0] == pair[1]) {
+            return Err(CircuitError::DuplicateRoot);
+        }
+
+        let mut declared_role_roots = context.role_root_node_ids.clone();
+        declared_role_roots.sort();
+        if declared_role_roots.is_empty() {
+            return Err(CircuitError::EmptyRoleRoots);
+        }
+        if declared_role_roots.windows(2).any(|pair| pair[0] == pair[1]) {
+            return Err(CircuitError::DuplicateRoleRoot);
+        }
+        if normalized_roots != declared_role_roots {
+            return Err(CircuitError::RoleRootSetMismatch);
+        }
+
         if normalized_roots.iter().any(|root| !positions.contains_key(root.as_str())) {
             return Err(CircuitError::MissingRoot);
         }
@@ -380,6 +404,7 @@ mod tests {
                 binding_id: "binding-1".into(),
                 snapshot_header_sha256: "c".repeat(64),
                 role_binding_sha256: "d".repeat(64),
+                role_root_node_ids: roots.to_vec(),
                 graph_snapshot_sha256: "a".repeat(64),
                 relation_policy_sha256: "b".repeat(64),
                 as_of_valid_time_unix: 100,
