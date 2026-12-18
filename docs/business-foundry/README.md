@@ -67,6 +67,7 @@ Initial profiles:
 - manufacturer / fabricator;
 - agriculture / food producer;
 - cooperative / shared enterprise;
+- federated SME delivery group / consortium (coordination profile, not a new legal entity);
 - digital / creative business.
 
 Profiles turn on task templates, relevant fields, connector options and jurisdiction checklists. They do not own identity, payment, accounting, inventory, procurement award, tax or qualification truth. A profile must state which capabilities are implemented, mocked, external, unavailable or under qualification.
