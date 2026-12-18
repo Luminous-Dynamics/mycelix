@@ -1388,6 +1388,7 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::witness_dag::{CircuitContext, CircuitError, WitnessCircuit};
 
     fn d(c: char) -> String {
         std::iter::repeat_n(c, 64).collect()
@@ -1512,6 +1513,143 @@ mod tests {
             }).collect(),
         };
         GraphSnapshot { header: header(), relation_policy, role_bindings: vec![binding], nodes, edges, coverage }
+    }
+
+    fn witness_context(receipt: &ProjectionReceipt, binding_id: &str) -> CircuitContext {
+        let binding = receipt.bindings.iter()
+            .find(|item| item.binding_id == binding_id)
+            .expect("test binding exists");
+        CircuitContext {
+            binding_id: binding_id.into(),
+            snapshot_header_sha256: d('1'),
+            role_binding_sha256: d('2'),
+            role_root_node_ids: binding.role_binding.root_node_ids.clone(),
+            graph_snapshot_sha256: receipt.header.graph_snapshot_sha256.clone(),
+            relation_policy_sha256: receipt.relation_policy.sha256.clone(),
+            as_of_valid_time_unix: receipt.header.as_of_valid_time_unix,
+            snapshot_transaction_time_unix: receipt.header.snapshot_transaction_time_unix,
+        }
+    }
+
+    #[test]
+    fn owner_projection_receipt_builds_exact_scoped_witness_circuit() {
+        let receipt = project(&graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("branch-a", FaultDomainDimension::Runtime, '2'),
+                node("branch-b", FaultDomainDimension::TrustRoot, '3'),
+                node("sink", FaultDomainDimension::ExecutionProvider, '4'),
+            ],
+            vec![
+                edge("e-root-a", "root", "branch-a"),
+                edge("e-root-b", "root", "branch-b"),
+                edge("e-a-sink", "branch-a", "sink"),
+                edge("e-b-sink", "branch-b", "sink"),
+            ],
+        )).unwrap();
+
+        let context = witness_context(&receipt, "binding-a");
+        let circuit = WitnessCircuit::build_from_projection(
+            &receipt,
+            "binding-a",
+            context,
+        ).unwrap();
+
+        assert_eq!(
+            circuit.represented_path_count("root", "sink").unwrap(),
+            crate::witness_dag::PathCount { value: 2, overflowed: false },
+        );
+        let expanded = circuit.expand("root", "sink", 8).unwrap();
+        assert!(!expanded.truncated);
+        let actual: BTreeSet<_> = expanded.paths.iter()
+            .map(|path| (path.ordered_node_ids.clone(), path.ordered_edge_ids.clone()))
+            .collect();
+        let expected: BTreeSet<_> = receipt.bindings[0].witnesses.iter()
+            .filter(|witness| witness.terminal_node_id == "sink")
+            .map(|witness| (
+                witness.ordered_node_ids.clone(),
+                witness.ordered_edge_ids.clone(),
+            ))
+            .collect();
+        assert_eq!(actual, expected);
+        assert_eq!(receipt.bindings[0].role_binding.root_node_ids, vec!["root"]);
+        assert_eq!(receipt.relation_policy.sha256, receipt.header.relation_policy_sha256);
+        assert!(!receipt.source_authentication_performed);
+    }
+
+    #[test]
+    fn circuit_adapter_rejects_incomplete_owner_projection() {
+        let mut g = graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("branch-a", FaultDomainDimension::Runtime, '2'),
+                node("branch-b", FaultDomainDimension::TrustRoot, '3'),
+            ],
+            vec![
+                edge("e-root-a", "root", "branch-a"),
+                edge("e-root-b", "root", "branch-b"),
+            ],
+        );
+        g.header.max_witnesses_per_binding = 1;
+        let receipt = project(&g).unwrap();
+        assert_ne!(receipt.bindings[0].disposition, ProjectionDisposition::Complete);
+
+        assert_eq!(
+            WitnessCircuit::build_from_projection(
+                &receipt,
+                "binding-a",
+                witness_context(&receipt, "binding-a"),
+            ),
+            Err(CircuitError::ProjectionIncomplete),
+        );
+    }
+
+    #[test]
+    fn circuit_adapter_rejects_relation_policy_laundering() {
+        let mut receipt = project(&graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![edge("e1", "root", "source")],
+        )).unwrap();
+        let rule = receipt.relation_policy.rules.iter_mut()
+            .find(|rule| rule.relation == RelationKind::DerivedFrom)
+            .unwrap();
+        rule.disposition = RelationDisposition::CorrelationOnly;
+
+        assert_eq!(
+            WitnessCircuit::build_from_projection(
+                &receipt,
+                "binding-a",
+                witness_context(&receipt, "binding-a"),
+            ),
+            Err(CircuitError::ProjectionRelationNotAdmitted),
+        );
+    }
+
+    #[test]
+    fn circuit_adapter_rejects_snapshot_and_role_scope_mismatches() {
+        let receipt = project(&graph(
+            vec![
+                node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
+                node("source", FaultDomainDimension::TrustRoot, '2'),
+            ],
+            vec![edge("e1", "root", "source")],
+        )).unwrap();
+        let mut wrong_snapshot = witness_context(&receipt, "binding-a");
+        wrong_snapshot.as_of_valid_time_unix += 1;
+        assert_eq!(
+            WitnessCircuit::build_from_projection(&receipt, "binding-a", wrong_snapshot),
+            Err(CircuitError::ProjectionContextMismatch),
+        );
+
+        let mut wrong_roots = witness_context(&receipt, "binding-a");
+        wrong_roots.role_root_node_ids = vec!["source".into()];
+        assert_eq!(
+            WitnessCircuit::build_from_projection(&receipt, "binding-a", wrong_roots),
+            Err(CircuitError::RoleRootSetMismatch),
+        );
     }
 
     #[test]
