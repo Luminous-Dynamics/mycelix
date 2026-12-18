@@ -59,5 +59,54 @@ class EpisodeCorpusTests(unittest.TestCase):
         case=next(item for item in self.cases if item["case_id"]=="S16-B07")
         self.assertEqual(semantic(case),[])
 
+    def validate_one_case(self, case):
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"one.jsonl"
+            path.write_text(json.dumps(case)+"\\n",encoding="utf-8")
+            return validate(path,SCHEMA)
+
+    def test_present_owner_reference_requires_digest_revision_and_claim_ceiling(self):
+        case=copy.deepcopy(self.cases[0])
+        case["composition_refs"]={
+            "game_validation_ref":{
+                "state":"PRESENT",
+                "owner":"mycelix#6813",
+                "artifact_uri":"https://github.com/Luminous-Dynamics/mycelix/blob/abc123/report.json",
+                "revision":"abc123",
+                "content_digest":"sha256:"+"a"*64,
+                "evidence_class":"FORMAL_FINITE",
+                "disposition":"QUALIFIED",
+                "claim_ceiling":["FINITE_NORMAL_FORM_VALIDATION_ONLY"]
+            }
+        }
+        self.assertEqual(self.validate_one_case(case)["status"],"PASS")
+
+    def test_present_owner_reference_rejects_malformed_digest(self):
+        case=copy.deepcopy(self.cases[0])
+        case["composition_refs"]={
+            "pure_equilibrium_ref":{
+                "state":"PRESENT",
+                "owner":"mycelix#6813",
+                "artifact_uri":"https://github.com/Luminous-Dynamics/mycelix/blob/abc123/equilibria.json",
+                "revision":"abc123",
+                "content_digest":"not-a-digest",
+                "evidence_class":"FORMAL_FINITE",
+                "disposition":"QUALIFIED",
+                "claim_ceiling":["FINITE_NORMAL_FORM_PURE_NASH_ONLY"]
+            }
+        }
+        self.assertEqual(self.validate_one_case(case)["status"],"FAIL")
+
+    def test_missing_owner_reference_requires_reason_not_fake_artifact(self):
+        case=copy.deepcopy(self.cases[0])
+        case["composition_refs"]={
+            "mechanism_property_refs":[{
+                "state":"NOT_RUN",
+                "owner":"mycelix#6820",
+                "reason":"The property-specific BB/IR implementation is not yet qualified."
+            }]
+        }
+        self.assertEqual(self.validate_one_case(case)["status"],"PASS")
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
