@@ -206,7 +206,7 @@ pub fn canonical_dependency_closure_bytes(
         node_ids.iter().map(String::as_str).collect();
     let mut out = Vec::with_capacity(1024);
     out.extend_from_slice(DEPENDENCY_CLOSURE_DOMAIN);
-    out.extend_from_slice(&RECORD_ENCODING_VERSION.to_be_bytes());
+    out.extend_from_slice(&CLOSURE_RECORD_ENCODING_VERSION.to_be_bytes());
     append_identifier(&mut out, &binding.binding_id)?;
     append_identifier(&mut out, &binding.role_id)?;
     out.push(0x01); // Complete projection only.
@@ -230,6 +230,18 @@ pub fn canonical_dependency_closure_bytes(
             return Err(RecordCommitmentError::MissingClosureRecord);
         }
         append_dependency_edge_record(&mut out, edge)?;
+    }
+
+    let mut committed_edge_ids: std::collections::BTreeSet<String> =
+        binding.closure_edge_ids.iter().cloned().collect();
+    for edge_id in binding
+        .correlation_edge_ids
+        .iter()
+        .chain(binding.independence_evidence_edge_ids.iter())
+    {
+        if !committed_edge_ids.insert(edge_id.clone()) {
+            return Err(RecordCommitmentError::DuplicateClosureRecord);
+        }
     }
 
     // Related endpoint nodes are committed separately from the dependency
