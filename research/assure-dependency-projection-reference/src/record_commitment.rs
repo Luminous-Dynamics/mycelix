@@ -19,6 +19,7 @@ const ROLE_DOMAIN: &[u8] = b"MYCELIX-ASSURE-ROLE-BINDING\0";
 const RELATION_POLICY_DOMAIN: &[u8] = b"MYCELIX-ASSURE-RELATION-POLICY\0";
 const DEPENDENCY_CLOSURE_DOMAIN: &[u8] = b"MYCELIX-ASSURE-DEPENDENCY-CLOSURE\0";
 const RECORD_ENCODING_VERSION: u16 = 1;
+const CLOSURE_RECORD_ENCODING_VERSION: u16 = 2;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RecordCommitmentError {
@@ -34,6 +35,7 @@ pub enum RecordCommitmentError {
     RelationPolicyDigestMismatch,
     IncompleteProjection,
     DuplicateClosureRecord,
+    DuplicateNodeIdentity,
     MissingClosureRecord,
     InvalidDimension,
     InvalidEffect,
@@ -214,26 +216,7 @@ pub fn canonical_dependency_closure_bytes(
         let node = node_map
             .get(node_id.as_str())
             .ok_or(RecordCommitmentError::MissingClosureRecord)?;
-        append_identifier(&mut out, &node.node_id)?;
-        append_identifier(&mut out, &node.node_type)?;
-
-        let mut identities = node.identities.clone();
-        identities.sort();
-        append_count(&mut out, identities.len())?;
-        for identity in identities {
-            let dimension = FaultDomainDimension::ALL
-                .iter()
-                .position(|candidate| *candidate == identity.dimension)
-                .ok_or(RecordCommitmentError::InvalidDimension)?;
-            out.push(u8::try_from(dimension + 1).map_err(|_| RecordCommitmentError::FieldTooLong)?);
-            append_digest(&mut out, &identity.identity_sha256)?;
-        }
-
-        out.push(dependency_effect_tag(node.effect));
-        out.push(currentness_tag(node.currentness));
-        append_interval(&mut out, &node.valid_time)?;
-        append_interval(&mut out, &node.recorded_time)?;
-        append_evidence_list(&mut out, &node.source_evidence)?;
+        append_dependency_node_record(&mut out, node)?;
     }
 
     append_count(&mut out, edge_ids.len())?;
@@ -247,6 +230,34 @@ pub fn canonical_dependency_closure_bytes(
             return Err(RecordCommitmentError::MissingClosureRecord);
         }
         append_dependency_edge_record(&mut out, edge)?;
+    }
+
+    // Related endpoint nodes are committed separately from the dependency
+    // closure. They support correlation/independence interpretation but are
+    // never promoted into the Root/Extend/Choice traversal graph.
+    let mut related_node_ids = std::collections::BTreeSet::new();
+    for relation_edge_ids in [
+        &binding.correlation_edge_ids,
+        &binding.independence_evidence_edge_ids,
+    ] {
+        for edge_id in relation_edge_ids {
+            let edge = edge_map
+                .get(edge_id.as_str())
+                .ok_or(RecordCommitmentError::MissingClosureRecord)?;
+            for endpoint in [&edge.dependent_node_id, &edge.dependency_node_id] {
+                if !node_id_set.contains(endpoint.as_str()) {
+                    related_node_ids.insert(endpoint.clone());
+                }
+            }
+        }
+    }
+    out.push(0x05); // Non-traversable correlation/independence endpoint records.
+    append_count(&mut out, related_node_ids.len())?;
+    for node_id in related_node_ids {
+        let node = node_map
+            .get(node_id.as_str())
+            .ok_or(RecordCommitmentError::MissingClosureRecord)?;
+        append_dependency_node_record(&mut out, node)?;
     }
 
     // Complete bindings must not contain blocked records. Correlation-only and
@@ -402,6 +413,40 @@ pub fn canonical_dependency_closure_bytes(
     }
 
     Ok(out)
+}
+
+/// Append one complete dependency-node record with deterministic ordering.
+fn append_dependency_node_record(
+    out: &mut Vec<u8>,
+    node: &DependencyNode,
+) -> Result<(), RecordCommitmentError> {
+    append_identifier(out, &node.node_id)?;
+    append_identifier(out, &node.node_type)?;
+
+    if node.identities.len() > crate::MAX_IDENTITIES_PER_NODE {
+        return Err(RecordCommitmentError::InvalidDimension);
+    }
+    let mut identities = node.identities.clone();
+    identities.sort();
+    if identities.windows(2).any(|pair| pair[0] == pair[1]) {
+        return Err(RecordCommitmentError::DuplicateNodeIdentity);
+    }
+    append_count(out, identities.len())?;
+    for identity in identities {
+        let dimension = FaultDomainDimension::ALL
+            .iter()
+            .position(|candidate| *candidate == identity.dimension)
+            .ok_or(RecordCommitmentError::InvalidDimension)?;
+        out.push(u8::try_from(dimension + 1).map_err(|_| RecordCommitmentError::FieldTooLong)?);
+        append_digest(out, &identity.identity_sha256)?;
+    }
+
+    out.push(dependency_effect_tag(node.effect));
+    out.push(currentness_tag(node.currentness));
+    append_interval(out, &node.valid_time)?;
+    append_interval(out, &node.recorded_time)?;
+    append_evidence_list(out, &node.source_evidence)?;
+    Ok(())
 }
 
 /// Canonical lowercase SHA-256 for the complete relation policy record.
