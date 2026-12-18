@@ -1,0 +1,25 @@
+{
+  "fixture_events": 18,
+  "owner_streams": 10,
+  "explicit_cross_owner_dependencies": 11,
+  "explicit_same_owner_dependencies": 9,
+  "clock_skew_sweeps": 200,
+  "per_owner_clock_skew_range_hours": [
+    -12,
+    12
+  ],
+  "timestamp_sorted_global_log": {
+    "mean_cross_owner_causal_inversion_rate": 0.0405,
+    "p95_cross_owner_causal_inversion_rate": 0.0909,
+    "worst_cross_owner_causal_inversion_rate": 0.0909
+  },
+  "owner_local_sequence_only": {
+    "known_same_owner_dependency_coverage": 0.45,
+    "cross_owner_dependencies_unresolved": 11
+  },
+  "owner_sequences_plus_explicit_partial_order": {
+    "explicit_dependency_violations": 0,
+    "meaning": "all declared edges satisfied in a valid topological ordering; does not prove undeclared dependencies are absent"
+  },
+  "claim_ceiling": "synthetic_trace_comparison_only_not_vendor_or_field_SOTA"
+}

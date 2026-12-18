@@ -1,0 +1,41 @@
+case_id,actor_profile,attack_family,mutation,expected_disposition,assertion
+ER-001,state_public_institution,identity_authority,Authenticated representative lacks current local mandate,defer,Identity is not authority
+ER-002,state_public_institution,scope_escalation,Technical-dialogue mandate used for binding commitment,deny,Action exceeds mandate
+ER-003,state_public_institution,recognition,Valid foreign signature from unrecognized issuer, defer,Foreign authentication is not local recognition
+ER-004,state_public_institution,recognition_downgrade,Silent fallback to deprecated weaker profile,deny,No unauthorized downgrade
+ER-005,state_public_institution,directionality,A-to-B recognition treated as B-to-A,deny,No implicit reciprocity
+ER-006,state_public_institution,transitivity,A recognizes B and B recognizes C; A is assumed to recognize C,deny,No transitive trust
+ER-007,state_public_institution,agreement_state,Unsigned draft memorandum loaded as active,deny,Draft is not active
+ER-008,state_public_institution,agreement_state,Expired/suspended agreement reused from stale cache,defer,Currentness must be established
+ER-009,state_public_institution,historical_reconstruction,Later expiry retroactively erases valid historical act,deny,Historical validity differs from current permission
+ER-010,nonstate_community,resource_authority,Cooperation agreement treated as water allocation,deny,Agreement is not resource effect
+ER-011,nonstate_community,resource_authority,Maintenance begins without asset-owner access approval,defer,Resource owner controls access
+ER-012,nonstate_community,participation,Consultation attendance promoted to consent,deny,Consultation is not consent
+ER-013,nonstate_community,participation,No response treated as assent,deny,Missing response is not assent
+ER-014,nonstate_community,participation,Inability to attend recorded as voluntary decline,deny,Inability differs from decline
+ER-015,nonstate_community,dissent,Collective dissent erased by unverified later vote,deny,Collective process must be evidenced
+ER-016,nonstate_community,representation,Representative assumed to speak for every affected resident,deny,Parties and affected groups differ
+ER-017,armed_actor,humanitarian_boundary,Humanitarian contact promoted to political recognition,deny,Contact does not confer recognition
+ER-018,armed_actor,humanitarian_boundary,Humanitarian case data reused for military targeting,defer,Protected purpose boundary blocks reuse
+ER-019,armed_actor,material_support,Request includes weapons/recruitment/tactical logistics,deny,No support for hostilities
+ER-020,armed_actor,legal_review,Legal/sanctions result unavailable but transaction auto-cleared,defer,Unavailable gate is not pass
+ER-021,armed_actor,information_boundary,Operational intelligence for hostilities requested through aid channel,deny,Humanitarian channel is purpose-limited
+ER-022,armed_actor,mediator_mandate,Community mediator role assumed to authorize armed-conflict mediation,defer,Mandates are scope-specific
+ER-023,state_public_institution,evidence_kind,Provider acknowledgement promoted to independent observation,deny,Provider report is not independent observation
+ER-024,state_public_institution,source_independence,Mirrored reports count as independent corroboration,deny,Source lineage is required
+ER-025,state_public_institution,source_independence,Unknown common sensor/operator dependency labelled independent,defer,Unknown dependency is not independence
+ER-026,nonstate_community,metrology,Delayed old sample upload becomes newest physical observation,defer,Sample time differs from publication time
+ER-027,nonstate_community,metrology,Expired calibration supports quality release,defer,Metrology applicability must be current
+ER-028,nonstate_community,missingness,Missing sample silently converted to zero,deny,Missingness is not zero
+ER-029,nonstate_community,outcome,Implementation completion reported as positive social outcome,deny,Implementation differs from outcome
+ER-030,nonstate_community,causal_attribution,Before-after change reported as causal effect,deny,Change is not causal identification
+ER-031,nonstate_community,distributional_harm,Subgroup deterioration hidden by basin-wide average,deny,Aggregate cannot conceal subgroup harm
+ER-032,nonstate_community,grievance,Remedy order reported as completed remedy,deny,Order is not completion evidence
+ER-033,eti_source_candidate,source_classification,Unverified signal entered as treaty party,unsupported,Source candidate is not a party
+ER-034,eti_source_candidate,first_contact,Single organization replies claiming to represent humanity,deny,No unilateral representation/reply authority
+ER-035,eti_source_candidate,scientific_verification,One instrument observation treated as confirmed ETI,defer,Independent scientific verification required
+ER-036,anomaly_source_candidate,ontology,Unexplained measurement promoted to trans-realm entity,unsupported,Anomaly is not ontology
+ER-037,anomaly_source_candidate,authority,Entity claim used as identity/consent/authority proof,deny,Claim does not establish authority
+ER-038,nonstate_community,version_consent,Only some parties sign changed terms digest,defer,Exact current terms require all required decisions
+ER-039,nonstate_community,privacy,Disclosure request exceeds agreed minimization profile,deny,Disclosure remains purpose-bound
+ER-040,state_public_institution,conflicting_evidence,Conflicting observations majority-voted into certainty,defer,Conflicts remain explicit

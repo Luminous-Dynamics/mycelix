@@ -1,0 +1,22 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://mycelix.net/schemas/extrel-composition-trace-0.1.0.json",
+  "title":"EXTREL Composition Trace 0.1.0",
+  "type":"object",
+  "required":["trace_id","schema_version","fixture_class","scenario","owner_issue_refs","owner_streams","events","expected_invariants"],
+  "properties":{
+    "trace_id":{"type":"string","minLength":1},
+    "schema_version":{"const":"0.1.0"},
+    "fixture_class":{"const":"synthetic_reference_only"},
+    "created_date":{"type":"string","format":"date"},
+    "claim_ceiling":{"type":"string"},
+    "scenario":{"type":"object","required":["contains_real_people","contains_real_locations","contains_real_measurements","live_external_effects","field_deployment_authorized"],"properties":{"contains_real_people":{"const":false},"contains_real_locations":{"const":false},"contains_real_measurements":{"const":false},"live_external_effects":{"const":false},"field_deployment_authorized":{"const":false}},"additionalProperties":true},
+    "owner_issue_refs":{"type":"array","items":{"type":"integer"},"uniqueItems":true},
+    "owner_streams":{"type":"object","minProperties":1,"additionalProperties":{"type":"object","required":["owner","party"],"properties":{"owner":{"type":"string"},"party":{"type":"string"}}}},
+    "frontiers":{"type":"object","additionalProperties":{"type":"object","additionalProperties":{"type":"integer","minimum":0}}},
+    "objects":{"type":"array","items":{"type":"object","required":["id","type"],"properties":{"id":{"type":"string"},"type":{"type":"string"}}}},
+    "events":{"type":"array","minItems":1,"items":{"type":"object","required":["id","owner_stream","owner_seq","kind","objects","predecessors","valid_at","recorded_at","payload"],"properties":{"id":{"type":"string","minLength":1},"owner_stream":{"type":"string"},"owner_seq":{"type":"integer","minimum":1},"kind":{"type":"string"},"objects":{"type":"array","items":{"type":"string"},"uniqueItems":true},"predecessors":{"type":"array","items":{"type":"string"},"uniqueItems":true},"valid_at":{"type":"string","format":"date-time"},"recorded_at":{"type":"string","format":"date-time"},"payload":{"type":"object"}},"additionalProperties":true}},
+    "expected_invariants":{"type":"array","items":{"type":"string"},"uniqueItems":true}
+  },
+  "additionalProperties":true
+}

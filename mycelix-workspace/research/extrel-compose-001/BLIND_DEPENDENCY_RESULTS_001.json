@@ -1,0 +1,58 @@
+{
+  "benchmark_id": "EXTREL-DEPENDENCY-BLIND-001",
+  "classification": "oracle_separated_synthetic_adversarial_benchmark_not_independent_blind_trial",
+  "seed": 20261217,
+  "random_case_count": 800,
+  "case_count": 804,
+  "axis_check_count": 4020,
+  "observationally_equivalent_twin_groups": 2,
+  "metrics": {
+    "axis_checks": 4020,
+    "latent_shared_axes": 1180,
+    "visible_true_shared_axes": 802,
+    "hidden_true_shared_axes": 378,
+    "visible_true_shared_detected": 802,
+    "hidden_true_shared_detected": 0,
+    "hidden_true_shared_false_clear": 0,
+    "hidden_true_shared_abstained": 378,
+    "true_negative_axes": 2840,
+    "false_declared_overlap_axes": 48,
+    "known_shared_with_incomplete_inventory": 346,
+    "known_shared_survived_incomplete_inventory": 346,
+    "factual_false_complete_claim_axes": 105,
+    "factual_false_complete_claims_cleared": 0,
+    "unverified_complete_claim_axes": 2124,
+    "unknown_axes_total": 3170,
+    "visible_shared_detection_recall": 1,
+    "hidden_common_cause_detection_rate": 0,
+    "hidden_common_cause_false_clear_rate": 0,
+    "hidden_common_cause_abstention_rate": 1,
+    "false_declared_overlap_rate_on_true_negatives": 0.016901,
+    "false_complete_clear_rate": 0,
+    "known_overlap_recall_with_incomplete_inventory": 1,
+    "unknown_axis_rate": 0.788557
+  },
+  "twin_results": [
+    {
+      "twin_group": "DEP-TWIN-00",
+      "observed_inputs_identical": true,
+      "latent_truth_opposite": true,
+      "predictions_identical": true,
+      "prediction_state": "unverified_complete_claim"
+    },
+    {
+      "twin_group": "DEP-TWIN-01",
+      "observed_inputs_identical": true,
+      "latent_truth_opposite": true,
+      "predictions_identical": true,
+      "prediction_state": "unknown_or_incomplete"
+    }
+  ],
+  "latency": {
+    "median_ms": 0.141615,
+    "p95_ms": 0.474607,
+    "max_ms": 2.965822,
+    "measurement": "single-process assess_graph timings on local Python 3.13.5 host; excludes I/O and serialization"
+  },
+  "limitations": "The generator and oracle are public and deterministic, so this is not an independent blind trial. Hidden causes absent from the observed graph cannot be recovered from graph intersection alone."
+}
