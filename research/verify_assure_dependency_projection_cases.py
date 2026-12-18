@@ -167,14 +167,23 @@ def project(graph):
                         relation = rules[edge["relation"]]
                         target_id = edge["dependency_node_id"]
                         if relation in ("correlation_only", "independence_evidence"):
-                            if edge["currentness"] == "current":
+                            related_target = active_nodes.get(target_id)
+                            if (edge["currentness"] == "current" and related_target is not None
+                                    and related_target["currentness"] == "current"):
                                 (corr if relation == "correlation_only" else indep).add(edge["edge_id"])
                                 related.update((edge["dependent_node_id"], target_id))
                             else:
-                                issues.append("EdgeNotCurrent")
                                 blocked_edges.add(edge["edge_id"])
                                 blocked_nodes.add(target_id)
-                                uncertain.update(DIMS)
+                                if edge["currentness"] != "current":
+                                    issues.append("EdgeNotCurrent")
+                                    uncertain.update(DIMS)
+                                elif related_target is None:
+                                    issues.append("NodeOutsideSnapshot")
+                                    uncertain.update(DIMS)
+                                else:
+                                    issues.append("NodeNotCurrent")
+                                    uncertain.update(identity["dimension"] for identity in related_target["identities"])
                             continue
                         if relation in ("unknown", "unsupported"):
                             issues.append("UnknownRelation" if relation == "unknown" else "UnsupportedRelation")
