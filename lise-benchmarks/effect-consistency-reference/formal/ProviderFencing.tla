@@ -426,4 +426,16 @@ UnknownEffectEventuallyResolved ==
     (ownerOutcome[op] = "UNKNOWN") ~>
       (ownerOutcome[op] # "UNKNOWN")
 
+(*
+  Deadlock checking is disabled in the finite 1..3 generation model because a
+  fully resolved generation-3 state is an intentional terminal state. This
+  temporal property prevents that setting from hiding a stuck protocol state:
+  any state with no enabled protocol transition must have no pending handoff
+  and no unresolved operation.
+*)
+BoundedTerminalIsResolved ==
+  [] (~ENABLED Next =>
+       /\ pendingGen = NoRequest
+       /\ \A op \in Operations : ownerOutcome[op] # "UNKNOWN")
+
 =============================================================================
