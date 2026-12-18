@@ -445,17 +445,69 @@ mod tests {
     #[test]
     fn snapshot_header_encoding_commits_every_header_field() {
         let baseline = canonical_snapshot_header_bytes(&header()).unwrap();
-        let mut changed = header();
-        changed.max_witnesses_per_binding += 1;
-        assert_ne!(baseline, canonical_snapshot_header_bytes(&changed).unwrap());
+        macro_rules! assert_header_field_changes {
+            ($field:ident, $value:expr) => {{
+                let mut changed = header();
+                changed.$field = $value;
+                assert_ne!(
+                    baseline,
+                    canonical_snapshot_header_bytes(&changed).unwrap(),
+                    stringify!($field),
+                );
+            }};
+        }
 
-        let mut changed = header();
-        changed.time_quality = TimeQuality::Bounded;
-        assert_ne!(baseline, canonical_snapshot_header_bytes(&changed).unwrap());
+        assert_header_field_changes!(schema_id, "other-schema".into());
+        assert_header_field_changes!(schema_version, "0.1.1".into());
+        assert_header_field_changes!(graph_id, "other-graph".into());
+        assert_header_field_changes!(graph_schema_version, "lexnet-030-v2".into());
+        assert_header_field_changes!(graph_snapshot_id, "snapshot-2".into());
+        assert_header_field_changes!(graph_snapshot_sha256, "f".repeat(64));
+        assert_header_field_changes!(source_registry_id, "other-registry".into());
+        assert_header_field_changes!(source_registry_version, "v2".into());
+        assert_header_field_changes!(claim_id, "claim-2".into());
+        assert_header_field_changes!(profile_id, "profile-2".into());
+        assert_header_field_changes!(profile_version, "v2".into());
+        assert_header_field_changes!(profile_sha256, "f".repeat(64));
+        assert_header_field_changes!(subject_id, "other-subject".into());
+        assert_header_field_changes!(subject_sha256, "f".repeat(64));
+        assert_header_field_changes!(policy_sha256, "f".repeat(64));
+        assert_header_field_changes!(relation_policy_sha256, "f".repeat(64));
+        assert_header_field_changes!(snapshot_transaction_time_unix, 11);
+        assert_header_field_changes!(as_of_valid_time_unix, 8);
+        assert_header_field_changes!(time_quality, TimeQuality::Bounded);
+        assert_header_field_changes!(closure_policy_id, "closure-2".into());
+        assert_header_field_changes!(closure_policy_version, "2".into());
+        assert_header_field_changes!(disclosure_mode, DisclosureMode::AuthorizedIdentifiers);
+        assert_header_field_changes!(max_depth, 31);
+        assert_header_field_changes!(max_nodes_per_binding, 99);
+        assert_header_field_changes!(max_edges_per_binding, 99);
+        assert_header_field_changes!(max_witnesses_per_binding, 999);
+    }
 
-        let mut changed = header();
-        changed.subject_id = "other-subject".into();
-        assert_ne!(baseline, canonical_snapshot_header_bytes(&changed).unwrap());
+    #[test]
+    fn role_binding_encoding_commits_identity_and_both_time_intervals() {
+        let baseline = canonical_role_binding_bytes(&role()).unwrap();
+
+        let mut changed = role();
+        changed.binding_id = "binding-2".into();
+        assert_ne!(baseline, canonical_role_binding_bytes(&changed).unwrap());
+
+        let mut changed = role();
+        changed.role_id = "role-2".into();
+        assert_ne!(baseline, canonical_role_binding_bytes(&changed).unwrap());
+
+        let mut changed = role();
+        changed.recorded_time.from_unix = 3;
+        assert_ne!(baseline, canonical_role_binding_bytes(&changed).unwrap());
+
+        let mut changed = role();
+        changed.source_evidence[0].registry_version = "v2".into();
+        assert_ne!(baseline, canonical_role_binding_bytes(&changed).unwrap());
+
+        let mut changed = role();
+        changed.source_evidence[0].record_version = "r2".into();
+        assert_ne!(baseline, canonical_role_binding_bytes(&changed).unwrap());
     }
 
     #[test]
