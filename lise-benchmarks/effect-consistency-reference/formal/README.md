@@ -23,7 +23,7 @@ Version 0.2 corrects an important abstraction gap: provider state and the author
 
 The model includes two actors, two operation IDs, two fingerprints, generations 1-3, one capability per operation ID per generation, and at most one outstanding handoff. Actor and fingerprint are chosen nondeterministically for each operation-generation capability. This bounds token multiplicity while preserving the stale-generation, cross-generation retry and fingerprint dimensions. The state relation preserves an unresolved request and prevents supersession; it does **not** currently model each API response disposition as a separate action.
 
-The generation domain is intentionally finite (1-3). Once generation 3 has been reached and all operation outcomes and handoffs have resolved, there are no further in-bound transitions. All five TLC configurations therefore set `CHECK_DEADLOCK FALSE` to permit this intentional bounded terminal state. This disables TLC's generic no-successor check only; the baseline still checks every listed invariant and both liveness properties. A failure to resolve an outstanding handoff or `UNKNOWN` outcome remains a liveness failure, not an accepted terminal state. The explicit `ALREADY_REQUESTED` and `ACTIVATION_ACK_PENDING` response semantics remain qualified by the frozen Python H49-H59 histories.
+The generation domain is intentionally finite (1-3). Once generation 3 has been reached and all operation outcomes and handoffs have resolved, there are no further in-bound transitions. All five TLC configurations therefore set `CHECK_DEADLOCK FALSE` to permit this intentional bounded terminal state. The baseline additionally checks the temporal property `BoundedTerminalIsResolved`: any state with no enabled protocol transition must have no pending generation handoff and no `UNKNOWN` operation. This replaces the generic deadlock detector with a protocol-specific terminal-state obligation; the baseline still checks every safety invariant, both progress liveness properties, and this terminal-state property. The explicit `ALREADY_REQUESTED` and `ACTIVATION_ACK_PENDING` response semantics remain qualified by the frozen Python H49-H59 histories.
 
 ## Negative controls
 
@@ -72,7 +72,8 @@ The baseline checks:
 - provider idempotency state agrees with effect existence;
 - effects use the provider high-water generation;
 - unresolved owner outcomes retain an in-flight operation identity;
-- handoff and unknown-outcome liveness under weak fairness of provider progress and reconciliation.
+- handoff and unknown-outcome liveness under weak fairness of provider progress and reconciliation;
+- no protocol dead-end is accepted while a handoff or operation outcome remains unresolved.
 
 Liveness assumes the provider and read-only reconciliation eventually make progress. This does not claim availability if the provider remains unavailable forever.
 
