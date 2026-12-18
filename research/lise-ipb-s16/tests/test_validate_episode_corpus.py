@@ -108,5 +108,10 @@ class EpisodeCorpusTests(unittest.TestCase):
         }
         self.assertEqual(self.validate_one_case(case)["status"],"PASS")
 
+    def test_empty_composition_reference_block_is_rejected(self):
+        case=copy.deepcopy(self.cases[0])
+        case["composition_refs"]={}
+        self.assertEqual(self.validate_one_case(case)["status"],"FAIL")
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
