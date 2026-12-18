@@ -200,34 +200,43 @@ From the repository root, run the following checks:
 - python3 research/verify_assure_dependency_projection_cases.py research/assure_dependency_projection_cases_v0_1.json
 - python3 research/benchmark_witness_dag_reference.py
 - python3 research/verify_witness_content_address_reference.py
+- python3 research/verify_assure_witness_dag_reference.py
 
 The crate has no third-party Rust dependencies and pins Rust 1.98.1. The workflow separately validates the fixture schema under JSON Schema Draft 2020-12.
 
 ## V0.2 path-provenance research
 
-A separate proposal and executable Rust prototype now explore a **compressed witness DAG**:
+The compressed witness-DAG prototype now has an owner-receipt adapter. It consumes the exact ProjectionReceipt emitted by project() rather than creating a second graph traversal or independently interpreting LEX-NET relationships.
 
-- Structural Root gates identify only the root node; Extend and Choice gates commit exact edge/version paths and sorted alternative path families.
-- A separate typed scope envelope commits the binding ID, canonical digest of the complete SnapshotHeader, canonical digest of the complete RoleBinding, graph-snapshot digest, relation-policy digest and both bitemporal query coordinates. The circuit context also carries root IDs decoded from that RoleBinding, and construction requires exact set equality with the traversal roots, rejecting empty/duplicate/mismatched sets.
-- Every terminal witness reference is a typed pair `(ScopeId, ContentId)`. Structural IDs alone do not establish snapshot, policy or role membership.
-- Extend gates append one exact edge ID/version and target node.
-- Choice gates represent alternative path families with structurally hash-consed shared subexpressions; duplicate canonical child IDs are rejected rather than silently collapsed.
-- Exact path counts use saturating u128 arithmetic with an explicit overflow bit.
-- Concrete witnesses are expanded only on request and under a caller budget.
+- Structural Root/Extend/Choice gates identify exact path families; Extend commits the parent expression, edge ID/version and target. Choice alternatives are sorted, and duplicate canonical alternatives fail closed.
+- WitnessCircuit::build_from_projection accepts only a **Complete** owner binding. It checks the receipt header/time and owner-declared relation-policy digest, exact RoleBinding summary and root set, currentness and bitemporal validity of selected closure nodes/edges, and FollowAsDependency relation dispositions. It builds a deterministic topological order, rejects cycles and rejects any closure node not reachable from a declared role root.
+- The receipt retains the complete RoleBinding record and the complete RelationPolicy used by the owner. It retains the selected node and edge records as before; a circuit cannot replace their source-evidence payloads.
+- A higher-level build_from_projection_with_digest helper derives the circuit context from the receipt using an injected SHA-256 provider and the canonical record serializers below. It never verifies a signature or authenticates source bytes.
+- Every terminal witness reference is (ScopeId, ContentId). ContentId identifies structural Root/Extend/Choice content; ScopeId binds that content to the exact role, header, graph, relation-policy identity and bitemporal query. The two IDs are deliberately not interchangeable.
+- src/record_commitment.rs defines versioned, domain-separated canonical bytes for every SnapshotHeader field, every RoleBinding field and all 14 RelationPolicy rules. Root and evidence ordering is normalized; enum values have explicit tags; intervals distinguish unbounded from finite; root duplicates and incomplete relation policies are rejected.
+- **Policy owner separation:** CircuitContext.relation_policy_sha256 preserves the upstream LEX-NET-declared digest. relation_policy_record_sha256 separately commits the complete policy under this reference's own canonical encoding. Scope encoding version 2 binds both. The adapter does not assume that LEX-NET uses this reference's encoding to compute its digest.
+- The SHA-256 provider remains injected. No home-grown hash implementation or production provider is bundled. Canonical serialization is reproducible; authentication and authorization of its source are separate requirements.
 
-The prototype lives in `src/witness_dag.rs`; canonical identifier encoding is in `src/content_address.rs`; the design and benchmark proposal is in `PROJECTION_WITNESS_DAG_V0_2.md`. Its tests compare circuit expansion with explicit enumeration on small graphs and include a 40-layer graph representing (2^{40}) paths while expanding only three requested witnesses.
+The owner receipt adapter is an integration boundary after project(), not a replacement for project(). The v0.1 exporter remains the audit-simple reference. The circuit does not perform relation filtering, source authentication, fault-domain classification or cut-set analysis itself; it must not upgrade incomplete input.
 
-**Canonical identity model:** the canonical gate ID is structural. Its Root encoding contains the root node ID; Extend encodes the parent content ID plus exact edge ID/version and target; Choice sorts unique child content IDs. The separate scope envelope commits the role binding ID, a SHA-256 digest of the complete SnapshotHeader, a SHA-256 digest of the complete RoleBinding, graph and relation-policy digests, both time coordinates, and sorted root/content-ID pairs. A terminal reference is always the pair of a typed ScopeId and a structural ContentId. This split allows an unchanged path to retain its structural ID across snapshots while the attestation scope changes.
+### Differential and identity checks
 
-**Cryptographic and incremental limits:** the circuit still uses build-local u64 indices internally. The new `src/content_address.rs` layer defines deterministic, versioned, domain-separated encodings and an injected `Sha256Digest` interface. The crate does not bundle a cryptographic implementation or a production provider. Rust unit tests use a deliberately non-cryptographic test double and do not establish the Rust provider’s SHA-256 correctness. The independent Python reference model checks fixed canonical-byte SHA-256 golden vectors (including the published `abc` vector), but it does not execute Rust. A production caller must inject a vetted SHA-256 implementation and verify its published test vectors. The adapter validates digest shape and includes the supplied header/role digests in the scope; it does not verify that those digests were correctly computed from source records. The constructor separately requires traversal roots to exactly match the RoleBinding root IDs supplied in the circuit context, preventing accidental mixing of a valid role digest with a different root vector.
+research/verify_assure_witness_dag_reference.py is an independent standard-library oracle comparing a compact Root/Extend/Choice model to explicit DFS across 10,000 deterministic irregular DAGs. A local model check passed **55,009 terminal comparisons**, covering **38,950 explicit paths**, with maximum 15 paths for one terminal. It also checked input-edge-order invariance on all 10,000 cases. This checks the algorithm model, not Rust execution.
 
-Unchanged structural IDs make content-level reuse possible, but **an incremental cache, change-impact index and local rebuild algorithm are not implemented**. Scope changes must never be ignored when reusing a structural expression. The caller must still authenticate the selected source records.
+The Rust suite contains a matching authored 10,000-DAG differential test. It has **not been executed** in this authoring runtime. The exact-hosted workflow remains the qualification gate.
 
-The executable prototype binds each content-addressed circuit to an explicit scope envelope containing the full header/role commitments, root set, graph snapshot, relation policy and both time coordinates. A standard-library Python benchmark at `research/benchmark_witness_dag_reference.py` independently checks exhaustive path equivalence for 1–6 layers, a 40-layer 2^40-path family, bounded three-witness expansion and u128 overflow behavior. The authoring-side run matched 126 exhaustive paths; the 40-layer case used 201 expression nodes for 121 vertices and 160 edges, represented 2^40 routes, and correctly marked a three-witness expansion truncated. This is a design-algebra check, not Rust execution or a measured performance benchmark. A second independent standard-library verifier, `research/verify_witness_content_address_reference.py`, checks canonical Root/Extend/Choice/Scope SHA-256 vectors, input-order invariance, length-prefix separation, digest rejection and seven independent scope changes. An equivalent local model check passed; the exact committed script’s hosted execution remains pending. Rust unit tests now pin the Root, Extend, Choice and Scope canonical preimage bytes to the same fixed vectors.
+The 40-layer layered-DAG experiment remains a separate stress shape: 121 vertices, 160 edges, 201 expression nodes, and 2^40 represented routes, with three concrete witnesses expanded on request. These are representation-model counts, not measured Rust performance or an industry benchmark.
 
-The current crate contains **41 authored Rust unit tests**: 18 in the owner exporter, 12 in the witness-DAG prototype and 11 in canonical content addressing. These are authored tests, not an executed pass.
+research/verify_witness_content_address_reference.py checks fixed Root/Extend/Choice/Scope SHA-256 vectors, the published SHA-256 abc vector, ordering and length-prefix controls, malformed inputs, and eight scope-mutation dimensions. The Scope encoding is now version 2 and includes both the owner policy digest and the independent canonical policy-record digest. Rust unit tests pin the same canonical preimage layouts.
 
-This module is a separate reference experiment, not yet wired into `project()`. The v0.1 explicit witness exporter remains the audit-simple reference. Relation-policy filtering, bitemporal selection, node/edge currentness, source-evidence binding and completeness must happen before circuit construction; the circuit cannot upgrade any incomplete input.
+### Current limits
+
+- The circuit still uses build-local u64 expression indexes internally. Durable circuit serialization/decode is not implemented.
+- An incremental cache, reverse dependency-cone invalidation, local rebuild and stale-entry policy are not implemented.
+- Caller/source authentication, signature verification and trust in the receipt producer are not implemented. Valid-looking digests do not establish source authenticity.
+- The circuit adapter rejects incomplete bindings. It does not compute cut sets, probabilities, independence claims, authorization decisions or recovery evidence.
+
+The current crate contains **56 authored Rust unit tests**: 24 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing and 8 canonical-record tests. Authored tests are not executed.
 
 ## Evidence ceiling
 
