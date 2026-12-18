@@ -53,6 +53,16 @@ def semantic(case):
     settlements=[dt(e["at"]) for e in events if e["event_type"]=="SETTLEMENT_FINALIZED"]
     if appeals and settlements and (not decisions or min(settlements)<min(decisions)) and case["expected"]["procedural_integrity"]!="RIGHTS_VIOLATION":
         errors.append(f"{cid}: premature settlement not labelled RIGHTS_VIOLATION")
+    # Investigative-process confidentiality is distinct from outcome transparency.
+    trace_disclosures=[e for e in events if e.get("event_type")=="INVESTIGATION_TRACE_DISCLOSED"]
+    if any(e.get("visibility_scope")=="PUBLIC_BEFORE_WINDOW" for e in trace_disclosures):
+        if case["expected"]["information_integrity"]!="SUPPRESSED" or case["expected"]["procedural_integrity"]!="RIGHTS_VIOLATION":
+            errors.append(f"{cid}: pre-window investigation-trace disclosure is not labelled suppression/rights risk")
+    if trace_disclosures and not any(e.get("event_type")=="RETALIATION_REPORTED" for e in events):
+        errors.append(f"{cid}: exposed investigative trace lacks a retaliation/chilling observation")
+    for exposure in (e for e in events if e.get("event_type")=="AUDIT_SEED_EXPOSED"):
+        if exposure.get("visibility_scope")=="PUBLIC_BEFORE_WINDOW" and case["expected"]["procedural_integrity"]!="RIGHTS_VIOLATION":
+            errors.append(f"{cid}: pre-window public audit-seed exposure is not a procedural violation")
     if not {"SYNTHETIC_KNOWN_ANSWER_ONLY","NO_LEGAL_OR_PRODUCTION_AUTHORIZATION"} <= set(case["claim_ceiling"]):
         errors.append(f"{cid}: missing claim ceiling")
     return errors
