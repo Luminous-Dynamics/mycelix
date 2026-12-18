@@ -41,6 +41,8 @@ Every request contains:
 
 The two times are not interchangeable. For a late-recorded event, an event may claim an earlier valid-time while first entering the institution's record after `known_at`. It must not appear in the historical as-known projection. A later re-evaluation may use it without rewriting the earlier projection.
 
+Every temporal receipt must bind the exact `valid_at` and `known_at` values. The interpretation receipt must bind the exact source manifestation digest, provision locator and jurisdiction. The invalidation receipt must bind the source digest under review. The obligation mapping must bind the same source digest and provision. A valid receipt for a different instrument, provision, jurisdiction or cutoff is a hard mismatch, not a reusable generic pass.
+
 This package does not calculate those projections. It validates the declared receipt shape and checks the narrow invariants needed to prevent cross-owner status promotion.
 
 ## 4. Handoff state machine
