@@ -424,8 +424,8 @@ def main() -> int:
             fixture = json.load(handle)
         if fixture.get("schema_version") != "1.0.0":
             raise AssertionError("unsupported authority fixture schema_version")
-        if fixture.get("evidence_class") != "synthetic":
-            raise AssertionError("authority oracle fixture must remain synthetic")
+        if fixture.get("evidence_class") != "SYNTHETIC_TEST_ONLY":
+            raise AssertionError("authority oracle fixture must remain SYNTHETIC_TEST_ONLY")
         return run_oracle(fixture["cases"])
     except (OSError, json.JSONDecodeError, KeyError, TypeError, AssertionError) as error:
         print(f"FAIL: independent authority oracle: {error}", file=sys.stderr)
