@@ -33,7 +33,7 @@ The TCK prevents:
 
 ### C. Instrument-status plane (#1069)
 
-The status evidence binds an exact instrument-content digest and status-source digest in addition to the stable instrument identifier. A valid status record must have a coherent verified-at/currentness interval. The status evidence binds:
+The status evidence binds an exact instrument-content digest and status-source digest in addition to the stable instrument identifier. A valid status record must have a coherent verified-at/currentness interval. The status evidence binds an exact instrument-content digest and status-source digest in addition to the stable instrument identifier. A valid status record must have a coherent verified-at/currentness interval. The status evidence binds:
 - exact instrument identifier and class;
 - authoritative status source and jurisdiction;
 - signature/entry-into-force/enactment/expiry status;
