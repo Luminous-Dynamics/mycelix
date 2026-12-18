@@ -147,7 +147,7 @@ It does not prove arbitrary partitions, all storage stacks, Byzantine behavior, 
 The progression is:
 
 1. #6972: one-process local durable journal and fake provider.
-2. #7068: two independent child processes contend on one same-host journal; third process recovers after provider apply and lost acknowledgement.
+2. #7068: two independent requester processes contend on one same-host owner journal; a third, separate fake-provider process commits to its own durable provider journal but withholds the acknowledgement; the blocked winner is killed, the waiting contender performs read-only reconciliation, and a fourth process verifies the final one-reservation/one-effect state. The exact raw six-event history is checked with #6971. This remains same-host IPC and local `flock`, not a networked provider or independent-host quorum.
 3. This protocol: two independent hosts, real network faults, actual replicated owner/consensus adapter and separate provider process/machine.
 4. #6971: independent concurrent-history/real-time-precedence checker applied to the captured cross-host traces.
 5. Provider qualification: replace the fake provider with a selected provider sandbox only after its idempotency, fencing, lookup, retention and outcome-evidence contracts are documented and tested.
