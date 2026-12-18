@@ -128,6 +128,8 @@ def authority_result(a: dict[str, Any], as_of: datetime) -> str:
     until = timestamp(a["currentness_valid_until"], "authority.currentness_valid_until")
     if until < verified:
         return "REJECTED"
+    if until < verified:
+        return "REJECTED"
     if verified > as_of:
         return "INDETERMINATE"
     if until < as_of:
@@ -183,11 +185,13 @@ def validate_case(case: Any, seen: set[str]) -> dict[str, str]:
         f"{case_id}.permission")
     digest(p["terms_sha256"], f"{case_id}.permission.terms_sha256")
     digest(p["content_sha256"], f"{case_id}.permission.content_sha256")
+    digest(p["content_sha256"], f"{case_id}.permission.content_sha256")
     g = p["grant"]
     obj(g, {"source_id", "content_version", "content_sha256", "terms_version", "terms_sha256",
             "permitted_operations", "permitted_purposes", "permitted_deployment_classes",
             "permitted_territories", "valid_from", "valid_until"}, f"{case_id}.permission.grant")
     digest(g["terms_sha256"], f"{case_id}.permission.grant.terms_sha256")
+    digest(g["content_sha256"], f"{case_id}.permission.grant.content_sha256")
     digest(g["content_sha256"], f"{case_id}.permission.grant.content_sha256")
     for key in ("valid_from", "valid_until"):
         timestamp(g[key], f"{case_id}.permission.{key}")
@@ -204,6 +208,7 @@ def validate_case(case: Any, seen: set[str]) -> dict[str, str]:
     digest(t["source_sha256"], f"{case_id}.translation.source_sha256")
     digest(t["mapping_sha256"], f"{case_id}.translation.mapping_sha256")
     digest(t["target_profile_sha256"], f"{case_id}.translation.target_profile_sha256")
+    digest(t["target_profile_sha256"], f"{case_id}.translation.target_profile_sha256")
 
     a = case["authority"]
     obj(a, {"source_authority", "status_source_profile", "status_source_sha256", "instrument_sha256", "instrument_id", "status_instrument_id",
@@ -212,6 +217,8 @@ def validate_case(case: Any, seen: set[str]) -> dict[str, str]:
             "reservations_required", "reservations_recorded", "territorial_extension_required",
             "territorial_extension_recorded", "matter_applicability", "claimed_in_force",
             "claimed_matter_applies"}, f"{case_id}.authority")
+    digest(a["status_source_sha256"], f"{case_id}.authority.status_source_sha256")
+    digest(a["instrument_sha256"], f"{case_id}.authority.instrument_sha256")
     digest(a["status_source_sha256"], f"{case_id}.authority.status_source_sha256")
     digest(a["instrument_sha256"], f"{case_id}.authority.instrument_sha256")
     timestamp(a["verified_at"], f"{case_id}.authority.verified_at")
