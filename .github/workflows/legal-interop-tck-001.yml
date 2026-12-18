@@ -1,0 +1,62 @@
+name: legal-interop-tck-001
+on:
+  push:
+    paths:
+      - "mycelix-workspace/research/legal-interop-tck-001/**"
+      - ".github/workflows/legal-interop-tck-001.yml"
+  pull_request:
+    paths:
+      - "mycelix-workspace/research/legal-interop-tck-001/**"
+      - ".github/workflows/legal-interop-tck-001.yml"
+permissions:
+  contents: read
+jobs:
+  legal-interop-tck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mycelix-workspace/research/legal-interop-tck-001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned schema validation dependency
+        run: python -m pip install -r requirements-test.txt
+      - name: Validate independent permission, translation and status axes
+        run: python tools/validate_tck.py
+      - name: Run schema and adversarial mutation tests
+        run: python -m unittest discover -s tests -v
+
+  source-permission-owner-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out exact #5215 owner implementation
+        uses: actions/checkout@v4
+        with:
+          repository: Luminous-Dynamics/mycelix
+          ref: c5ba03094215b2a6837d6a14e38b778db090085e
+          path: owner-permission-core
+          persist-credentials: false
+      - name: Set up pinned Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.96.0
+          components: rustfmt
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned schema validator
+        run: python -m pip install -r mycelix-workspace/research/legal-interop-tck-001/requirements-test.txt
+      - name: Verify exact owner revision
+        run: test "$(git -C owner-permission-core rev-parse HEAD)" = "c5ba03094215b2a6837d6a14e38b778db090085e"
+      - name: Check owner formatting
+        run: cargo fmt --manifest-path owner-permission-core/crates/legal-source-permission-core/Cargo.toml -- --check
+      - name: Run owner Rust tests
+        run: cargo test --manifest-path owner-permission-core/crates/legal-source-permission-core/Cargo.toml
+      - name: Validate owner-native profile, request and admission receipt schemas
+        working-directory: mycelix-workspace/research/legal-interop-tck-001
+        run: python tools/validate_owner_permission_contract.py --owner-dir ../../../owner-permission-core/crates/legal-source-permission-core
