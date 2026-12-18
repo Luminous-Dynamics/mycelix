@@ -12,7 +12,7 @@ Three independent gates for legal-information interoperability:
 2. **Translation fidelity** — what the exact profile transformation preserves, normalizes, narrows, widens, loses, leaves unmapped or conflicts.
 3. **Instrument status evidence** — what authoritative status source says about a specific instrument, jurisdiction and verification horizon.
 
-No aggregate "trusted legal source" flag exists. Permission does not prove authority; authority does not grant permission; representation fidelity does not prove legal or authority equivalence.
+Every operation permission binds an exact source-content SHA-256 and terms SHA-256; the transform receipt binds that same source-content digest and an exact target-profile digest. Status evidence separately binds its source and instrument digests. No aggregate "trusted legal source" flag exists. Permission does not prove authority; authority does not grant permission; representation fidelity does not prove legal or authority equivalence.
 
 ## Existing owners
 
@@ -32,7 +32,6 @@ Python 3.11+ and pinned test dependency (`jsonschema==4.26.0`):
 ```sh
 python -m pip install -r requirements-test.txt
 python tools/validate_tck.py
-python -m unittest discover -s tests -v
 python -m unittest discover -s tests -v
 ```
 
