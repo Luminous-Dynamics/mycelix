@@ -37,7 +37,7 @@ These drafts are mutable work in progress. This benchmark records the document r
 | H76 | DPoP holder-key binding and proof freshness are required | DENY |
 | H77 | Unknown token status or cache age beyond TTL is not active | DENY |
 | H78 | `del_depth`, `del_max_depth` and expiry remain monotonic across the chain | DENY |
-| H79 | Shared ancestor budget check-and-debit is atomic across competing children | DENY (one admitted, one denied) |
+| H79 | Shared ancestor budget check-and-debit is atomic across competing children | PARTIAL (one admitted, one denied) |
 
 Every case has zero permitted effects. The expected outcome file is independent of the evaluator and pins the exact history fixture bytes by SHA-256. The folder manifest pins both fixture and oracle.
 
