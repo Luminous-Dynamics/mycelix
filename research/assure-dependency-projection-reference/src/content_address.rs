@@ -391,9 +391,10 @@ mod tests {
 
         assert_eq!(first.expression_ids(), second.expression_ids());
         assert_eq!(
-            first.terminal_id("root", "sink"),
-            second.terminal_id("root", "sink")
+            first.terminal_content_id("root", "sink"),
+            second.terminal_content_id("root", "sink")
         );
+        assert_eq!(first.scope_id(), second.scope_id());
     }
 
     #[test]
@@ -431,26 +432,23 @@ mod tests {
 
     #[test]
     fn length_prefix_encoding_distinguishes_ambiguous_field_boundaries() {
-        let first = ExprNode::Root {
-            binding_id: "ab".into(),
-            root_node_id: "c".into(),
-            graph_snapshot_sha256: "a".repeat(64),
-            relation_policy_sha256: "b".repeat(64),
-            as_of_valid_time_unix: 1,
-            snapshot_transaction_time_unix: 2,
+        let parent = ContentId([7; 32]);
+        let first = ExprNode::Extend {
+            parent: 0,
+            edge_id: "ab".into(),
+            edge_version: "c".into(),
+            target_node_id: "target".into(),
         };
-        let second = ExprNode::Root {
-            binding_id: "a".into(),
-            root_node_id: "bc".into(),
-            graph_snapshot_sha256: "a".repeat(64),
-            relation_policy_sha256: "b".repeat(64),
-            as_of_valid_time_unix: 1,
-            snapshot_transaction_time_unix: 2,
+        let second = ExprNode::Extend {
+            parent: 0,
+            edge_id: "a".into(),
+            edge_version: "bc".into(),
+            target_node_id: "target".into(),
         };
 
         assert_ne!(
-            canonical_gate_bytes(&first, 0, &[]).unwrap(),
-            canonical_gate_bytes(&second, 0, &[]).unwrap()
+            canonical_gate_bytes(&first, 1, &[parent]).unwrap(),
+            canonical_gate_bytes(&second, 1, &[parent]).unwrap()
         );
     }
 }
