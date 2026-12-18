@@ -1,0 +1,71 @@
+{
+  "schema": "LISE-CLOCK-INTERVAL-SCENARIOS-1",
+  "scenario_count": 13,
+  "scenarios": [
+    {
+      "id": "CI-001",
+      "family": "ORDERING",
+      "test_ref": "test_robust_real_time_order"
+    },
+    {
+      "id": "CI-002",
+      "family": "ORDERING",
+      "test_ref": "test_definite_reverse_order_fails"
+    },
+    {
+      "id": "CI-003",
+      "family": "UNCERTAINTY",
+      "test_ref": "test_ambiguous_cross_host_order_does_not_pass"
+    },
+    {
+      "id": "CI-004",
+      "family": "LOCAL_CLOCK",
+      "test_ref": "test_same_host_uses_local_monotonic_not_wall_clock"
+    },
+    {
+      "id": "CI-005",
+      "family": "CROSS_HOST_CLOCK",
+      "test_ref": "test_cross_host_monotonic_is_not_compared"
+    },
+    {
+      "id": "CI-006",
+      "family": "BOUNDARY",
+      "test_ref": "test_strict_boundary_equality_is_overlap"
+    },
+    {
+      "id": "CI-007",
+      "family": "CALIBRATION",
+      "test_ref": "test_unknown_calibration_defers"
+    },
+    {
+      "id": "CI-008",
+      "family": "BINDING",
+      "test_ref": "test_operation_fingerprint_is_bound_to_event"
+    },
+    {
+      "id": "CI-009",
+      "family": "CAUSALITY",
+      "test_ref": "test_unknown_parent_defers"
+    },
+    {
+      "id": "CI-010",
+      "family": "CAUSALITY",
+      "test_ref": "test_event_cycle_denies"
+    },
+    {
+      "id": "CI-011",
+      "family": "UNCERTAINTY",
+      "test_ref": "test_clock_uncertainty_bound_defers"
+    },
+    {
+      "id": "CI-012",
+      "family": "BOUNDS",
+      "test_ref": "test_call_bound_defers"
+    },
+    {
+      "id": "CI-013",
+      "family": "RELATION_ORACLE",
+      "test_ref": "test_exhaustive_small_integer_interval_oracle"
+    }
+  ]
+}
