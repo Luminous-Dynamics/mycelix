@@ -669,6 +669,12 @@ fn subprocess_fault_hook() {
             let command: ProviderApplyCommandV1 =
                 serde_json::from_slice(&fs::read(&request_path).unwrap())
                     .expect("provider request must be valid JSON");
+            assert_eq!(
+                command.idempotency_key,
+                "cap-shared-race|op-shared-race|digest-shared-race"
+            );
+            assert_eq!(command.request.scope.operation_id, "op-shared-race");
+            assert_eq!(command.request.scope.operation_digest, "digest-shared-race");
             let provider_invocation_ns = monotonic_timestamp_ns();
             let mut provider = IdempotentFakeProviderV1::open(&provider_path).unwrap();
             assert_eq!(
