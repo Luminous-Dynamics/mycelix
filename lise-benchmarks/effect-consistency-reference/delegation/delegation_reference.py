@@ -20,16 +20,19 @@ KNOWN_CONSTRAINT_TYPES = {
 }
 _LITERAL_SCOPE = re.compile(r"^[a-z][a-z0-9_-]*(?:\.[a-z][a-z0-9_-]*)+$")
 _WILDCARD_SCOPE = re.compile(r"^[a-z][a-z0-9_-]*(?:\.[a-z][a-z0-9_-]*)*\.\*$")
+_OPAQUE_SCOPE = re.compile(r"^[\x21-\x29\x2b-\x5b\x5d-\x7e]+$")
 
 
 def _scope_kind(scope: str) -> str:
-    if _WILDCARD_SCOPE.fullmatch(scope):
-        return "wildcard"
+    if not isinstance(scope, str):
+        return "invalid"
     if _LITERAL_SCOPE.fullmatch(scope):
         return "literal"
-    if "*" in scope or not scope:
-        return "invalid"
-    return "opaque"
+    if _WILDCARD_SCOPE.fullmatch(scope):
+        return "wildcard"
+    if _OPAQUE_SCOPE.fullmatch(scope):
+        return "opaque"
+    return "invalid"
 
 
 def _scope_covers(parent: str, child: str) -> bool:
@@ -50,21 +53,57 @@ def _constraint_type(constraint: dict[str, Any]) -> str | None:
     return names[0] if len(names) == 1 else None
 
 
-def _constraint_violations(
-    parent: list[dict[str, Any]], child: list[dict[str, Any]]
-) -> list[str]:
+def _constraint_violations(parent: list[dict[str, Any]], child: list[dict[str, Any]]) -> list[str]:
     errors: set[str] = set()
-    for item in parent + child:
-        if _constraint_type(item) not in KNOWN_CONSTRAINT_TYPES:
-            errors.add("E_UNKNOWN_CONSTRAINT_TYPE")
+    for collection in (parent, child):
+        seen: set[tuple[str, str]] = set()
+        for item in collection:
+            kind = _constraint_type(item)
+            key = item.get("key")
+            if kind not in KNOWN_CONSTRAINT_TYPES:
+                names = [name for name in item if name not in {"key", "order"}]
+                if any(name in KNOWN_CONSTRAINT_TYPES for name in names):
+                    errors.add("E_CONSTRAINT_MALFORMED")
+                else:
+                    errors.add("E_UNKNOWN_CONSTRAINT_TYPE")
+                continue
+            if not isinstance(key, str) or not key:
+                errors.add("E_CONSTRAINT_MALFORMED")
+            identity = (key, kind)
+            if identity in seen:
+                errors.add("E_DUPLICATE_CONSTRAINT_KEY_TYPE")
+            seen.add(identity)
+            allowed_members = {"key", kind} | ({"order"} if kind == "rank" else set())
+            if set(item) != allowed_members:
+                errors.add("E_CONSTRAINT_MALFORMED")
+            value = item.get(kind)
+            if kind in {"max", "max_lifetime", "max_subtree", "min"}:
+                if not isinstance(value, (int, float)) or isinstance(value, bool):
+                    errors.add("E_CONSTRAINT_MALFORMED")
+            elif kind in {"one_of", "not_one_of"}:
+                if not isinstance(value, list) or any(not isinstance(x, str) for x in value):
+                    errors.add("E_CONSTRAINT_MALFORMED")
+            elif kind == "prefix":
+                if not isinstance(value, str):
+                    errors.add("E_CONSTRAINT_MALFORMED")
+            else:  # rank
+                order = item.get("order")
+                if (
+                    not isinstance(value, str)
+                    or not isinstance(order, list)
+                    or len(order) < 2
+                    or any(not isinstance(x, str) for x in order)
+                    or len(set(order)) != len(order)
+                    or value not in order
+                ):
+                    errors.add("E_CONSTRAINT_MALFORMED")
     if errors:
         return sorted(errors)
+
     for p_item in parent:
         kind = _constraint_type(p_item)
         c_item = next(
-            (item for item in child
-             if item.get("key") == p_item.get("key")
-             and _constraint_type(item) == kind),
+            (item for item in child if item.get("key") == p_item.get("key") and _constraint_type(item) == kind),
             None,
         )
         if c_item is None:
@@ -81,24 +120,15 @@ def _constraint_violations(
         elif kind == "not_one_of":
             valid = set(c_value).issuperset(set(p_value))
         elif kind == "prefix":
-            valid = (
-                isinstance(c_value, str)
-                and isinstance(p_value, str)
-                and c_value.startswith(p_value)
-            )
+            valid = c_value.startswith(p_value)
         else:  # rank
-            p_order = p_item.get("order")
-            c_order = c_item.get("order")
-            valid = (
-                isinstance(p_order, list)
-                and p_order == c_order
-                and p_value in p_order
-                and c_value in c_order
-                and c_order.index(c_value) <= p_order.index(p_value)
-            )
+            p_order = p_item["order"]
+            c_order = c_item["order"]
+            valid = p_order == c_order and c_order.index(c_value) <= p_order.index(p_value)
         if not valid:
             errors.add("E_CONSTRAINT_NOT_SUBSUMED")
     return sorted(errors)
+
 
 def _chain_violations(chain: list[dict[str, Any]]) -> list[str]:
     errors: set[str] = set()
@@ -136,6 +166,33 @@ def _chain_violations(chain: list[dict[str, Any]]) -> list[str]:
                 errors.add("E_DELEGATION_AMPLIFICATION")
     return sorted(errors)
 
+
+
+def _delegation_claim_violations(tokens: list[dict[str, Any]]) -> list[str]:
+    errors: set[str] = set()
+    if not tokens:
+        return ["E_DELEGATION_CHAIN_EMPTY"]
+    root = tokens[0]
+    root_max_depth = root.get("del_max_depth")
+    if root.get("del_depth") != 0:
+        errors.add("E_DELEGATION_DEPTH_INVALID")
+    if not isinstance(root_max_depth, int) or isinstance(root_max_depth, bool) or root_max_depth <= 0:
+        errors.add("E_DELEGATION_DEPTH_LIMIT_INVALID")
+    if len(tokens) - 1 >= (root_max_depth if isinstance(root_max_depth, int) else 0):
+        errors.add("E_CHAIN_MAX_DEPTH_EXCEEDED")
+    for index, token in enumerate(tokens):
+        if token.get("del_depth") != index:
+            errors.add("E_DELEGATION_DEPTH_INVALID")
+        if not isinstance(token.get("exp"), int) or isinstance(token.get("exp"), bool):
+            errors.add("E_TOKEN_EXPIRY_MALFORMED")
+        if index > 0:
+            parent = tokens[index - 1]
+            if token.get("exp", 0) > parent.get("exp", -1):
+                errors.add("E_EXPIRY_NOT_MONOTONIC")
+            child_max = token.get("del_max_depth", root_max_depth)
+            if isinstance(root_max_depth, int) and isinstance(child_max, int) and child_max > root_max_depth:
+                errors.add("E_DELEGATION_DEPTH_LIMIT_AMPLIFICATION")
+    return sorted(errors)
 
 def evaluate_history(history: dict[str, Any]) -> dict[str, Any]:
     """Evaluate one frozen case and return a deterministic, side-effect-free result."""
@@ -302,6 +359,38 @@ def evaluate_history(history: dict[str, Any]) -> dict[str, Any]:
             disposition = "DENY"
 
 
+
+    elif case == "delegation_claims":
+        errors = _delegation_claim_violations(data["tokens"])
+        if errors:
+            disposition = "DENY"
+
+    elif case == "atomic_ancestor_budget":
+        # Explore both possible serializations of a shared check-and-debit.
+        limits = data["ancestors"]
+        admitted_counts = []
+        for order in data["request_orders"]:
+            used = {item["ancestor_id"]: int(item["committed_amount"]) for item in limits}
+            admitted = 0
+            for request in order:
+                amount = int(request["amount"])
+                fits = all(
+                    used[item["ancestor_id"]] + amount <= int(item["limit"])
+                    for item in limits
+                )
+                if fits:
+                    admitted += 1
+                    for item in limits:
+                        used[item["ancestor_id"]] += amount
+                else:
+                    errors.append("E_ANCESTOR_BUDGET_EXCEEDED")
+            admitted_counts.append(admitted)
+        if len(set(admitted_counts)) != 1:
+            errors.append("E_BUDGET_ALLOCATION_NOT_LINEARIZABLE")
+        effect_count = min(admitted_counts, default=0)
+        if errors:
+            disposition = "DENY"
+
     else:
         raise ValueError(f"unsupported case: {case}")
 
@@ -309,5 +398,5 @@ def evaluate_history(history: dict[str, Any]) -> dict[str, Any]:
         "history_id": history["id"],
         "disposition": disposition,
         "violations": sorted(set(errors)),
-        "effect_count": 0,
+        "effect_count": locals().get("effect_count", 0),
     }
