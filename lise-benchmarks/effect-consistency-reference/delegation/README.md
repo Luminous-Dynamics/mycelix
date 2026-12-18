@@ -1,6 +1,6 @@
 # LISE agent delegation and session conformance panel H60-H79
 
-**Status:** independent synthetic reference benchmark, v0.1. The panel contains twenty frozen histories and a separately authored expected-outcome oracle. Local Python validation passed 17/17 tests. This is not cryptographic conformance or a production identity integration.
+**Status:** independent synthetic reference benchmark, v0.1. The panel contains twenty frozen histories and a separately authored expected-outcome oracle. Local Python validation passed 18/18 tests. This is not cryptographic conformance or a production identity integration.
 
 ## Purpose and ownership
 
@@ -42,6 +42,8 @@ These drafts are mutable work in progress. This benchmark records the document r
 Every case has zero permitted effects. The expected outcome file is independent of the evaluator and pins the exact history fixture bytes by SHA-256. The folder manifest pins both fixture and oracle.
 
 ## Reference-model boundaries
+
+The delegation depth check compares each child against its immediate parent's effective depth ceiling, not merely the root. If a child narrows the maximum depth, a grandchild cannot widen that narrower limit. The root's maximum still bounds the total chain length.
 
 The v0.2 extension adds a bounded WIMSE -04 semantic subset: literal/wildcard/opaque scopes, segment-boundary matching, closed constraint objects, duplicate-key/type rejection, constraint-type subsumption, unknown-type rejection, configured signature-algorithm binding, subject invariance, leaf audience, DPoP holder binding, token-status TTL, monotonic depth/expiry, and atomic shared-budget debit. It does not implement the cryptographic mechanisms themselves.
 
