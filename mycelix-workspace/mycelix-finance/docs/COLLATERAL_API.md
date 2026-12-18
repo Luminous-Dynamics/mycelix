@@ -26,6 +26,25 @@ Source: `zomes/shared/src/lib.rs` module `consciousness_gating` (lines 776-858).
 
 ---
 
+## Cross-hApp Payment Recovery Contract
+
+The payment idempotency key is `(source_happ, reference)`. Reuse that exact pair for status queries and recovery. Do not mint a new reference merely because a call timed out or returned an error.
+
+| State | Meaning | Automatic retry |
+|---|---|---|
+| `Pending` | Stable payment intent recorded; transfer has not been started | May advance to `Processing` |
+| `Processing` | Transfer call is in flight or its result has not been persisted | Blocked |
+| `Indeterminate` | Transfer call returned an ambiguous failure; one or more transfer legs may have committed | Blocked; terminal promotion also blocked |
+| `Completed` | Transfer call returned an affirmative success and completion state was persisted | Exact retry returns the existing record |
+| `Failed` | Reserved for a future positively established no-effect outcome | Blocked |
+| `Refunded` / `Disputed` | Exception states requiring a dedicated validated protocol | Blocked |
+
+The current `transfer_sap` operation invokes sender debit and recipient credit as separate zome writes. A returned zome-call error therefore does not prove that neither leg committed. For both an unexpected non-Ok response and a call error, the bridge now attempts `Processing -> Indeterminate` with no completion timestamp. If that status write itself fails, the existing `Processing` marker remains fail-closed; it is never rewritten to `Failed` on the strength of an ambiguous error.
+
+`verify_payment_status(source_happ, reference)` is a read-only lookup for the sender or recipient. The TypeScript `BridgeClient.verifyPaymentStatus` method exposes the same query. This is visibility, not a reconciliation proof: it does not independently establish sender debit, recipient credit, or settlement finality. The current integrity state machine deliberately has no `Indeterminate -> Completed` or `Indeterminate -> Failed` edge. A future reconciler must gather evidence for every transfer leg and persist a reviewed resolution before either terminal outcome is allowed.
+
+This change prevents silent false-failure claims and blind retry. It does not make the debit/credit operation atomic and does not yet implement an automatic reconciliation service.
+
 ## Bridge Externs
 
 ### Payment Processing
@@ -50,16 +69,25 @@ pub fn process_payment(input: ProcessPaymentInput) -> ExternResult<Record>
 | `currency` | `String` | Must be `"SAP"` |
 | `reference` | `String` | Payment reference string |
 
-**Returns**: `Record` (CrossHappPayment entry, status=Processing)
+**Returns**: `Record` (CrossHappPayment entry, initially `Processing` while the transfer call is in flight; `Completed` only after an affirmative transfer response).
 
 **Requires**: Participant+ tier. Caller must own `from_did`.
+
+**Failure semantics**: A non-Ok response or transport error from `transfer_sap` does not prove that no value moved. The bridge records `Indeterminate` (without a completion timestamp), returns an error, and refuses automatic retries using the same reference. `Indeterminate` cannot be promoted to `Completed` or `Failed` by the current integrity transition rules. A dedicated reconciliation protocol is required before a terminal state can be recorded.
 
 **Errors**:
 - Currency is not `"SAP"`
 - Caller DID mismatch
 - Consciousness tier not met
+- Transfer response/outcome is indeterminate; do not retry the same reference
 
 ---
+
+#### `verify_payment_status`
+
+Read the latest visible payment state using the stable `(source_happ, reference)` idempotency key. The caller must be the sender or recipient. This is a read-only lookup; it never retries the transfer.
+
+`Indeterminate` means the transfer may have partially committed. Keep the original reference and do not create a replacement operation merely to escape the hold. The current code intentionally has no automatic `Indeterminate -> Completed/Failed` transition; that requires independent reconciliation evidence.
 
 #### `get_payment_history`
 
