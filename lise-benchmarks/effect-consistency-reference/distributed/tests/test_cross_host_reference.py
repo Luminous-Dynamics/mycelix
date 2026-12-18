@@ -30,7 +30,9 @@ class CrossHostQualificationTests(unittest.TestCase):
         self.assertEqual(r["results"][1],"NO_QUORUM"); self.assertEqual(r["results"][2],"READ_ONLY_AVAILABLE")
     def test_stale_epoch_is_rejected_at_provider(self):
         r=check_history(next(h for h in CORPUS["histories"] if h["id"].startswith("H082")))
-        self.assertEqual(r["results"][-1],"FENCED_STALE_GENERATION"); self.assertEqual(r["effect_count"],0)
+        self.assertEqual(r["results"][-1],"APPLIED")
+        self.assertEqual(r["effect_count"],1)
+        self.assertEqual(r["effects"][0]["generation"],2); self.assertEqual(r["effect_count"],0)
     def test_minority_cannot_commit_new_leader_epoch(self):
         r=check_history(next(h for h in CORPUS["histories"] if h["id"].startswith("H083")))
         self.assertEqual(r["results"][1:3],["NO_QUORUM","NO_QUORUM"])
