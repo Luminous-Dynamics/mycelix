@@ -471,6 +471,102 @@ mod tests {
     }
 
     #[test]
+    fn root_gate_bytes_match_canonical_v1_vector() {
+        let root = ExprNode::Root {
+            binding_id: "ignored-by-structural-id".into(),
+            root_node_id: "root".into(),
+            graph_snapshot_sha256: "a".repeat(64),
+            relation_policy_sha256: "b".repeat(64),
+            as_of_valid_time_unix: 100,
+            snapshot_transaction_time_unix: 120,
+        };
+
+        let actual = canonical_gate_bytes(&root, 0, &[]).unwrap();
+        let mut expected = b"MYCELIX-ASSURE-WITNESS-GATE\0".to_vec();
+        expected.extend_from_slice(&1u16.to_be_bytes());
+        expected.extend_from_slice(b"sha-256\0");
+        expected.push(0x01);
+        expected.extend_from_slice(&4u32.to_be_bytes());
+        expected.extend_from_slice(b"root");
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn extend_gate_bytes_match_canonical_v1_vector() {
+        let parent = ContentId([0x11; 32]);
+        let extend = ExprNode::Extend {
+            parent: 0,
+            edge_id: "edge-a".into(),
+            edge_version: "1".into(),
+            target_node_id: "a".into(),
+        };
+
+        let actual = canonical_gate_bytes(&extend, 1, &[parent]).unwrap();
+        let mut expected = b"MYCELIX-ASSURE-WITNESS-GATE\0".to_vec();
+        expected.extend_from_slice(&1u16.to_be_bytes());
+        expected.extend_from_slice(b"sha-256\0");
+        expected.push(0x02);
+        expected.extend_from_slice(&[0x11; 32]);
+        expected.extend_from_slice(&6u32.to_be_bytes());
+        expected.extend_from_slice(b"edge-a");
+        expected.extend_from_slice(&1u32.to_be_bytes());
+        expected.extend_from_slice(b"1");
+        expected.extend_from_slice(&1u32.to_be_bytes());
+        expected.extend_from_slice(b"a");
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn choice_gate_bytes_sort_content_ids_canonically() {
+        let choice = ExprNode::Choice {
+            alternatives: vec![0, 1],
+        };
+        let prior_ids = [ContentId([0x22; 32]), ContentId([0x11; 32])];
+
+        let actual = canonical_gate_bytes(&choice, 2, &prior_ids).unwrap();
+        let mut expected = b"MYCELIX-ASSURE-WITNESS-GATE\0".to_vec();
+        expected.extend_from_slice(&1u16.to_be_bytes());
+        expected.extend_from_slice(b"sha-256\0");
+        expected.push(0x03);
+        expected.extend_from_slice(&2u32.to_be_bytes());
+        expected.extend_from_slice(&[0x11; 32]);
+        expected.extend_from_slice(&[0x22; 32]);
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn scope_bytes_match_canonical_v1_vector() {
+        let context = CircuitContext {
+            binding_id: "binding-1".into(),
+            snapshot_header_sha256: "a".repeat(64),
+            role_binding_sha256: "d".repeat(64),
+            graph_snapshot_sha256: "b".repeat(64),
+            relation_policy_sha256: "c".repeat(64),
+            as_of_valid_time_unix: 100,
+            snapshot_transaction_time_unix: 120,
+        };
+        let roots = vec![("root".to_owned(), ContentId([0x11; 32]))];
+
+        let actual = canonical_scope_bytes(&context, &roots).unwrap();
+        let mut expected = b"MYCELIX-ASSURE-WITNESS-SCOPE\0".to_vec();
+        expected.extend_from_slice(&1u16.to_be_bytes());
+        expected.extend_from_slice(b"sha-256\0");
+        expected.extend_from_slice(&9u32.to_be_bytes());
+        expected.extend_from_slice(b"binding-1");
+        expected.extend_from_slice(&[0xaa; 32]);
+        expected.extend_from_slice(&[0xdd; 32]);
+        expected.extend_from_slice(&[0xbb; 32]);
+        expected.extend_from_slice(&[0xcc; 32]);
+        expected.extend_from_slice(&100u64.to_be_bytes());
+        expected.extend_from_slice(&120u64.to_be_bytes());
+        expected.extend_from_slice(&1u32.to_be_bytes());
+        expected.extend_from_slice(&4u32.to_be_bytes());
+        expected.extend_from_slice(b"root");
+        expected.extend_from_slice(&[0x11; 32]);
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
     fn digest_collision_between_distinct_gates_fails_closed() {
         let graph = build(&"a".repeat(64), false);
         assert_eq!(
