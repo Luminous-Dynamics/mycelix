@@ -126,20 +126,28 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
         Ok(fixture) => {
             let cases = fixture.cases;
             let case_count = cases.len();
-            let authorized_count = cases.iter()
-                .filter(|case| case.expected.disposition == Disposition::Authorized)
+            // Compute the entire fixture once so the overview reports actual evaluator
+            // behavior, not merely the expected dispositions encoded in the fixture.
+            let actual_dispositions: Vec<Disposition> = cases.iter()
+                .map(|case| evaluate_case(case).disposition)
+                .collect();
+            let actual_authorized_count = actual_dispositions.iter()
+                .filter(|disposition| **disposition == Disposition::Authorized)
                 .count();
-            let denied_count = cases.iter()
-                .filter(|case| matches!(
-                    case.expected.disposition,
+            let actual_blocked_count = actual_dispositions.iter()
+                .filter(|disposition| matches!(
+                    **disposition,
                     Disposition::Denied | Disposition::Expired | Disposition::Revoked
                         | Disposition::Suspended | Disposition::ScopeMismatch
                         | Disposition::InvalidDelegation | Disposition::ReplayConflict
                         | Disposition::SequenceConflict
                 ))
                 .count();
-            let indeterminate_count = cases.iter()
-                .filter(|case| case.expected.disposition == Disposition::Indeterminate)
+            let actual_indeterminate_count = actual_dispositions.iter()
+                .filter(|disposition| **disposition == Disposition::Indeterminate)
+                .count();
+            let mismatch_count = cases.iter().zip(actual_dispositions.iter())
+                .filter(|(case, actual)| case.expected.disposition != **actual)
                 .count();
 
             let selected = RwSignal::new(0usize);
@@ -174,16 +182,20 @@ pub fn OrganizationAuthorityPage() -> impl IntoView {
                             <span class="org-auth-metric-label">"Frozen cases"</span>
                         </div>
                         <div class="org-auth-metric">
-                            <span class="org-auth-metric-value">{authorized_count}</span>
-                            <span class="org-auth-metric-label">"Expected authorized"</span>
+                            <span class="org-auth-metric-value">{actual_authorized_count}</span>
+                            <span class="org-auth-metric-label">"Actual authorized"</span>
                         </div>
                         <div class="org-auth-metric">
-                            <span class="org-auth-metric-value">{denied_count}</span>
-                            <span class="org-auth-metric-label">"Expected blocked"</span>
+                            <span class="org-auth-metric-value">{actual_blocked_count}</span>
+                            <span class="org-auth-metric-label">"Actual blocked"</span>
                         </div>
                         <div class="org-auth-metric">
-                            <span class="org-auth-metric-value">{indeterminate_count}</span>
-                            <span class="org-auth-metric-label">"Expected indeterminate"</span>
+                            <span class="org-auth-metric-value">{actual_indeterminate_count}</span>
+                            <span class="org-auth-metric-label">"Actual indeterminate"</span>
+                        </div>
+                        <div class="org-auth-metric">
+                            <span class="org-auth-metric-value">{mismatch_count}</span>
+                            <span class="org-auth-metric-label">"Expectation mismatches"</span>
                         </div>
                     </section>
 
