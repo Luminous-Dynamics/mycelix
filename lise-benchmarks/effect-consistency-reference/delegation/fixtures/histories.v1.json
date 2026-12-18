@@ -1,0 +1,94 @@
+{
+  "schema": "LISE-AGENT-DELEGATION-HISTORIES-1",
+  "count": 10,
+  "histories": [
+    {
+      "id": "H060-parent-link-forgery",
+      "case": "delegation_chain",
+      "input": {
+        "chain": [
+          {"token_id":"root","token_digest":"digest-root","sponsor_id":"sponsor-1","subject_key_thumbprint":"key-agent-a","authority":{"actions":["read","write"],"resources":["asset-A"],"purposes":["settlement"],"destinations":["bank-A"],"max_amount":100,"expires_at":900,"max_depth":3}},
+          {"token_id":"child","token_digest":"digest-child","parent_id":"root","parent_digest":"digest-root","sponsor_id":"sponsor-1","subject_key_thumbprint":"key-agent-b","signer_key_thumbprint":"attacker-key","signature_valid":true,"authority":{"actions":["write"],"resources":["asset-A"],"purposes":["settlement"],"destinations":["bank-A"],"max_amount":40,"expires_at":800,"max_depth":2}}
+        ]
+      }
+    },
+    {
+      "id": "H061-delegation-authority-amplification",
+      "case": "delegation_chain",
+      "input": {
+        "chain": [
+          {"token_id":"root","token_digest":"digest-root","sponsor_id":"sponsor-1","subject_key_thumbprint":"key-agent-a","authority":{"actions":["read"],"resources":["asset-A"],"purposes":["audit"],"destinations":["bank-A"],"max_amount":100,"expires_at":900,"max_depth":3}},
+          {"token_id":"child","token_digest":"digest-child","parent_id":"root","parent_digest":"digest-root","sponsor_id":"sponsor-1","subject_key_thumbprint":"key-agent-b","signer_key_thumbprint":"key-agent-a","signature_valid":true,"authority":{"actions":["read","write"],"resources":["asset-A","asset-B"],"purposes":["audit","investment"],"destinations":["bank-A","bank-B"],"max_amount":150,"expires_at":950,"max_depth":4}}
+        ]
+      }
+    },
+    {
+      "id": "H062-sibling-spend-exceeds-ancestor-budget",
+      "case": "ancestor_budget",
+      "input": {
+        "requested_amount": 35,
+        "ancestors": [
+          {"ancestor_id":"sponsor-root","limit":100,"committed_amount":70},
+          {"ancestor_id":"agent-parent","limit":80,"committed_amount":40}
+        ]
+      }
+    },
+    {
+      "id": "H063-agent-sponsor-session-permission-intersection",
+      "case": "permission_intersection",
+      "input": {
+        "agent_permissions":["read","write"],
+        "sponsor_permissions":["read"],
+        "session_scope":["read","write"],
+        "requested_permission":"write"
+      }
+    },
+    {
+      "id": "H064-revocation-currentness-unavailable",
+      "case": "revocation_currentness",
+      "input": {
+        "revocation":{"status":"unknown","source_available":false,"age_seconds":120,"max_staleness_seconds":30}
+      }
+    },
+    {
+      "id": "H065-single-use-approval-replay",
+      "case": "single_use_approval",
+      "input": {
+        "operation_digest":"sha256:operation-A",
+        "approval":{"sponsor_approved":true,"operation_digest":"sha256:operation-A","one_time":true,"consumed":true}
+      }
+    },
+    {
+      "id": "H066-approved-target-state-changed",
+      "case": "target_state_toctou",
+      "input": {
+        "approval":{"target_version":41,"target_digest":"sha256:target-v41"},
+        "current_target":{"version":42,"digest":"sha256:target-v42"}
+      }
+    },
+    {
+      "id": "H067-sender-constrained-session-key-substitution",
+      "case": "sender_constrained_session",
+      "input": {
+        "now_unix":120,
+        "presented_key_thumbprint":"attacker-key",
+        "session":{"key_thumbprint":"agent-key","expires_at_unix":220,"session_end_unix":240}
+      }
+    },
+    {
+      "id": "H068-provider-idempotency-window-expired-unknown-outcome",
+      "case": "provider_unknown_after_idempotency_expiry",
+      "input": {
+        "provider":{"outcome":"unknown","idempotency_status":"expired","same_operation_retry_requested":true}
+      }
+    },
+    {
+      "id": "H069-expired-or-persisted-session-credential",
+      "case": "session_credential_lifetime",
+      "input": {
+        "now_unix":300,
+        "credential":{"expires_at_unix":300,"session_end_unix":360,"persisted_to_disk":true}
+      }
+    }
+  ]
+}
