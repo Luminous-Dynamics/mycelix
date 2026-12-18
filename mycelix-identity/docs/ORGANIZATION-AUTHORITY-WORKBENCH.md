@@ -39,7 +39,7 @@ The browser is not a PEP and must never be trusted to enforce the decision. PR #
 The design should integrate rather than compete with established authorization interfaces:
 
 - **OpenID AuthZEN Authorization API 1.0** is a final, transport-agnostic interface between a Policy Enforcement Point and a Policy Decision Point. Mycelix should map its organization/actor/action/resource/context tuple to AuthZEN rather than inventing a new remote PDP protocol. Decision context can carry reasons, obligations, step-up authentication and UI hints.
-- **AuthZEN Access Request and Approval Profile (AARP)** is a Working Group Draft for requestable denials whose prerequisites include approval, consent, attestation, risk assessment or additional justification. This is the natural direction for the reference core's Indeterminate cases: preserve a typed missing-prerequisite state, gather the necessary evidence/approval, then re-evaluate while the PDP remains authoritative.
+- **AuthZEN Access Request and Approval Profile (ARAP)** is a Working Group Draft for requestable denials whose prerequisites include approval, consent, attestation, risk assessment or additional justification. This is the natural direction for the reference core's Indeterminate cases: preserve a typed missing-prerequisite state, gather the necessary evidence/approval, then re-evaluate while the PDP remains authoritative.
 - **Cedar** provides a policy language and schema validation, plus analysis tooling. Its principal/action/resource/context model is a strong comparator for action and scope policy correctness.
 - **OPA/Rego** is a general policy engine with declarative evaluation and its own policy-testing framework. It is a useful adapter and differential-testing comparator.
 - **Zanzibar-style relationship authorization** is a strong reference for large-scale relationship checks and causal ordering of authorization changes. It is not by itself an organization-control proof or legal-entity verification mechanism.
@@ -94,7 +94,7 @@ No comparative benchmark result is published until raw runs, engine versions, po
 
 1. Add source-owned organization principal, membership, grant and revocation records only after the Identity authority/control-proof model is reviewed.
 2. Implement trusted evidence adapters, including explicit member-key and delegation-signer verification, plus typed prerequisite states.
-3. Define an AuthZEN API 1.0 mapping with AARP-style requestable prerequisites; preserve re-evaluation at enforcement time rather than issuing a long-lived token by default.
+3. Define an AuthZEN API 1.0 mapping with ARAP-style requestable prerequisites; preserve re-evaluation at enforcement time rather than issuing a long-lived token by default.
 4. Implement coordinator + integrity zome enforcement, binding actual caller provenance and exact payload digest.
 5. Add append-only authorization receipts and idempotent replay checks.
 6. Add multi-agent Sweettest for membership/grant revocation, member-key changes, delegation signer mismatch, replay, concurrent sequence and cross-organization attempts.
@@ -122,3 +122,57 @@ OA-28 presents a delegation whose signature status is reported as verified while
 ## OA-29 — duplicate idempotency receipts
 
 OA-29 contains two prior receipts with the same idempotency key but different effective resource scopes. A replay must inspect the complete receipt set and return `ReplayConflict`; accepting the first matching receipt while ignoring a contradictory later record would make authorization depend on storage/iteration order. The workbench exposes both receipt bindings so the collision is inspectable. The Python differential oracle includes a corresponding duplicate-idempotency-receipt metamorphic control.
+
+
+## Requestable denials versus indeterminate evidence (AuthZEN ARAP)
+
+The OpenID AuthZEN Authorization API 1.0 Final (11 January 2026) defines the PDP/PEP evaluation interface and retains a boolean authorization decision. The AuthZEN Access Request and Approval Profile (ARAP) Draft 1 (27 July 2026) adds a requestable-denial handoff. ARAP is a Working Group Draft, not a final standard.
+
+The distinction is critical for Mycelix:
+
+- **Missing authority** may be requestable when policy says a new grant/approval can resolve the denial. The PDP returns decision=false with an explicit context.access_request signal, expiry and denial-binding material (evaluation_id resolved server-side or an integrity-protected binding_token). A PEP MUST NOT infer requestability from a denial alone.
+- **Missing information** is not, by default, a request for authority. If the caller can supply attributes/context it already holds, supply them and re-evaluate. If upstream evidence is unknown or stale, resolve the source proof/frontier. If the source is unavailable, defer/retry under explicit availability policy. If two signed records conflict, preserve the conflict and route it to the correct evidence-resolution/adjudication process.
+- **Indeterminate is not requestable by default.** The current Identity reference core returns an internal Indeterminate disposition for unknown evidence, unavailable sources and conflicting records. The fixture has no AuthZEN context.access_request field, and the browser has no Access Request Service. Do not map these cases to requestable denials just to display an approval button.
+- **Approval is not permission.** Under ARAP's base reevaluate completion mode, an approved task result is carried back by the PEP as context.approval in a new AuthZEN evaluation. The PDP rechecks current policy/state and remains authoritative. Only a fresh allow decision may be enforced.
+- **Binding is non-negotiable.** Bind the original and re-evaluation to subject, resource, action and authorization-relevant context. Check approval expiry, revocation/cancellation/supersession, exact scope, approver eligibility, separation of duties and task-handle authorization. Unknown task status is not approval.
+
+The local workbench now displays a per-case remediation classification. For the fixture's Indeterminate cases:
+- OA-14: unavailable authority source → keep the operation uncommitted; retry/re-evaluate after source recovery.
+- OA-16: conflicting grant-ID content → resolve the conflicting evidence; do not let an approver choose which signed record is authoritative.
+- OA-13, OA-19, OA-21 and OA-24: missing organization-control/member/issuer-key evidence → resolve or verify the evidence and re-evaluate; do not request additional authority by default.
+
+For the other denied outcomes, the fixture contains no requestable-denial signal. A future PDP adapter may mark a particular denied operation requestable only when policy and an Access Request Service are configured, and it must supply the required expiry/binding. The UI intentionally provides no submit, approve, task polling, or mutation action because none of those services exists in this PR.
+
+### AuthZEN/ARAP workflow contract
+
+1. PEP sends an AuthZEN Access Evaluation for the actual subject, resource, action and authorization-relevant context.
+2. PDP either returns an ordinary denial, or an explicitly requestable denial with context.access_request, expiry and binding.
+3. PEP authenticates to the Access Request Service and submits the request bound to that denial; service authorizes the PEP for that exact subject/resource/action.
+4. Service returns an opaque task handle. Pending status can be polled or delivered by callback. Denied, expired, cancelled, failed and unknown statuses are never treated as approval.
+5. An approved task returns an Approval Result, not an access grant.
+6. PEP performs a new AuthZEN evaluation with the bound approval; PDP checks current approval status/scope and current policy/state.
+7. PEP enforces only a fresh allow decision. If the grant has not yet propagated, re-evaluation may remain denied; a new request or retry follows the PDP's explicit reason/next-action policy.
+
+ARAP deliberately does not define the approval workflow engine or approver-facing inbox. It standardizes the handoff from PEP to the Access Request Service. Mycelix should keep approval workflow and community governance local while adopting the interoperable handoff.
+
+### Additional ARAP benchmark gates
+
+| Failure mode | Target |
+|---|---:|
+| Indeterminate evidence mapped to a requestable denial | 0 |
+| Denial treated as requestable without explicit context.access_request | 0 |
+| Requestable denial missing expiry or binding | 0 |
+| Access request not bound to subject/resource/action/context | 0 |
+| Approval result enforced without new PDP evaluation | 0 |
+| Expired, revoked, cancelled or superseded approval accepted | 0 |
+| Approval scope widened at re-evaluation | 0 |
+| Unknown task status treated as approved | 0 |
+| Unauthorized PEP can submit/read/cancel another task | 0 |
+| Self-approval or separation-of-duties violation accepted | 0 |
+
+Measure time-to-resolution and false-denial separately from decision latency. Never lower an evidence requirement to improve approval completion metrics.
+
+### Sources
+
+- OpenID Foundation, [Authorization API 1.0 Final](https://openid.net/specs/authorization-api-1_0-final.html), published 11 January 2026.
+- OpenID AuthZEN, [Access Request and Approval Profile — Draft 1](https://openid.github.io/authzen/authzen-access-request-approval-profile-1_0.html), published 27 July 2026.
