@@ -140,6 +140,8 @@ This table prevents an open draft from being mistaken for a merged or end-to-end
 | WIL queue/recovery PR #1037 | Open, draft | Synthetic queue and event-prefix recovery benchmark; no solver/runtime qualification claimed in its PR. |
 | Craft employer WIL offer PR #7033 | Open, draft | Pure-Rust reference core is proposed; no Rust build/CI or Holochain production integration claimed in PR body. |
 | Identity organization authority PR #7045 | Open, draft | Organization-scoped authority reference core is proposed; no production cryptographic/Holochain authority integration claimed in PR body. |
+| Identity organization authority workbench PR #7059 | Open, draft | Read-only synthetic fixture UI; not a live registry, signature verifier, browser PEP or Holochain enforcement point. Schema case-count correction is proposed in the branch; workflow duplication and ARAP publication-date corrections have been raised for review. No exact-head CI pass is claimed here. |
+| Platform authorization-assurance PR #542 | Open, draft | Claim-bound policy/evidence closure and commit/effect dual-oracle profile. At exact head `e52666552cb8076f29ae04ab1230b970d34a673b`, nine contract-validation workflows were completed successfully on 18 Dec 2026; these are schema/fixture/semantic checks, not live PEP enforcement, runtime attacks, field effects or production qualification. See [run 50183028213](https://github.com/Luminous-Dynamics/luminous-platform/actions/runs/50183028213) for the commit-boundary corpus. |
 | Business Foundry PR #7065 | Open, draft | Synthetic SME work-package composition; offers remain non-authoritative until source owners confirm them. |
 | CCA PR #7078 | Open, draft | Documentation/index only; not merged and not a software capability. |
 
