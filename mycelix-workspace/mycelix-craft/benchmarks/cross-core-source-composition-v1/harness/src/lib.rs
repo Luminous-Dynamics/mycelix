@@ -1746,12 +1746,8 @@ mod tests {
             "repair",
             "independent:repair-inspector",
         );
-        let coverage = action_denominator::evaluate_action_coverage_v1(
-            &plan,
-            &[observation],
-            200,
-        )
-        .expect("the denominator owner evaluates the exact sealed plan");
+        let coverage = action_denominator::evaluate_action_coverage_v1(&plan, &[observation], 200)
+            .expect("the denominator owner evaluates the exact sealed plan");
         assert_eq!(
             coverage.disposition,
             action_denominator::CoverageDispositionV1::CompleteForAuthorizedPlan
@@ -1770,5 +1766,4 @@ mod tests {
             Err(project_formation::ProjectFormationErrorV1::ParticipantWithdrawn)
         );
     }
-
 }
