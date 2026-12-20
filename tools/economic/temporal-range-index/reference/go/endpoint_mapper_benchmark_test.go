@@ -116,7 +116,8 @@ func BenchmarkTemporalEndpointProjectionReplayV1(b *testing.B) {
 			scope := intervalScopeFixtureV1()
 			binding, inventory := benchmarkTemporalEndpointInventoryV1(b, scope, intervalCount)
 			b.ReportAllocs()
-			b.SetBytes(int64(inventory.TreeSize))
+			b.ReportMetric(float64(inventory.TreeSize), "owner-leaves/op")
+			b.ReportMetric(float64(intervalCount), "intervals/op")
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
 				audit, err := ComputeOwnerEndpointProjectionReplayAuditV1(scope, binding, inventory)
