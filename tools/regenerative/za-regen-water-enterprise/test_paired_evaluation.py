@@ -88,6 +88,11 @@ class PairedEvaluationTests(unittest.TestCase):
         self.assertTrue(result["package_acceptance"]["acceptance_mismatch_present"])
         self.assertEqual(result["primary_outcome"]["accepted_pair_count"], 1)
         self.assertEqual(result["all_attempt_effort"]["paired_attempt_count"], 2)
+        self.assertIsNone(result["primary_outcome"]["reduction_percent_of_baseline_mean"])
+        self.assertEqual(
+            result["primary_outcome"]["interpretation_status"],
+            "CONDITIONAL_ONLY_ACCEPTANCE_DIFFERED",
+        )
 
     def test_no_both_accepted_pairs_returns_not_estimable(self):
         rows = self.records()
