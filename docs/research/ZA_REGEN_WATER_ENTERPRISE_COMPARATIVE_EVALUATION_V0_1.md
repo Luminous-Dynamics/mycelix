@@ -117,6 +117,9 @@ Each episode declares expected disposition, hard guardrails, a separate outcome 
 | OCEL 2.0 / 2.1 pre-release | Lossless object-centric event interchange and process-mining compatibility; compare round-trip identity, relationships, temporal changes and explicit lossy exports, not trust or authority semantics |
 | AWWA Utility Benchmarking Program (2026 report) | Matched utility-performance indicator and peer-quartile comparison by utility type, size, region and fiscal year; cohort and metric definitions must match |
 | ISO 55000:2024 / ISO 55001:2024 | Asset-management principles and management-system requirement baseline for lifecycle decisions, risk, data, competence and continual improvement; not certification of Luminous |
+| ISO 55012:2024 / ISO 55013:2024 | People involvement/competence and management of data assets; compare participation, skill development, data stewardship and fitness-for-purpose, not certification or data truth |
+| NIST SP 800-82 Rev. 4 initial public draft (21 Sep 2026; comments closed 30 Nov 2026) | Emerging OT security guidance structured around CSF 2.0, including water/wastewater systems, asset management, monitoring/detection and zero-trust architecture; use as a draft forward-compatibility review, not as final guidance |
+| AWWA Water Sector Cybersecurity Risk Management Guidance / Assessment Tool | Water-sector CSF-based control prioritization and U.S. AWIA §2013 mapping; legal applicability is U.S.-specific, not South African compliance |
 | OECD DAC / IFC AIMM | Additionality and development-impact logic; Luminous must interoperate and make source/time provenance auditable |
 | Xero, Sage, Zoho Books, Yoco and ERPNext | Accounting/POS/settlement hand-offs and all-in lifecycle cost; not a claim that Luminous replaces these systems |
 
@@ -132,6 +135,11 @@ AWWA's Utility Benchmarking Program publishes performance indicators and annual 
 
 ISO 55000:2024 defines asset-management vocabulary, overview and principles; ISO 55001:2024 defines asset-management system requirements. Luminous should demonstrate traceable decision evidence and interoperable data that can support an organization's management system, not claim ISO certification or substitute a complete asset-management system. Include life-cycle value, risk/opportunity, data/knowledge, competence and continual-improvement evidence in the same matched case.
 
+ISO 55012:2024 and ISO 55013:2024 add two important dimensions to asset-management comparators: people involvement/competence and management of data assets. They help benchmark whether asset decisions are executable by competent personnel and whether data remains fit for its intended asset-management use. They do not establish that a particular source record is true or that a credential authorizes a task.
+
+NIST SP 800-82 Rev. 4 is an initial public draft published 21 September 2026; its public-comment period closed on 30 November 2026. As of this protocol update it should be treated as an emerging draft, while SP 800-82 Rev. 3 remains the final published baseline. The draft broadens water/wastewater and IT/OT convergence coverage, aligns the structure to CSF 2.0, and expands asset management, network monitoring/detection and zero-trust system-management protection. Compare the architecture and control mapping at a pinned draft version; do not claim NIST conformity from a workflow or evidence ledger.
+
+AWWA's Water Sector Cybersecurity Risk Management Guidance and Assessment Tool is a voluntary water-sector resource aligned to the NIST Cybersecurity Framework and U.S. AWIA §2013. Use it as a control-prioritization and resilience reference, not as South African legal compliance or a replacement for operational-technology security engineering.
 ## 8. Proposed gates and claim boundaries
 
 - E0: 100% oracle agreement on the frozen supported corpus; zero false-safe critical outcomes.
@@ -155,6 +163,10 @@ ISO 55000:2024 defines asset-management vocabulary, overview and principles; ISO
 - ISO 55000:2024: https://www.iso.org/standard/83053.html
 - ISO 55001:2024: https://www.iso.org/standard/55001
 - AWWA Cybersecurity Tool (water-sector NIST CSF-based resource): https://www.awwa.org/toolbox/
+- ISO 55012:2024: https://www.iso.org/standard/82454.html
+- ISO 55013:2024: https://www.iso.org/standard/82455.html
+- NIST SP 800-82 Rev. 4 IPD: https://csrc.nist.gov/pubs/sp/800/82/r4/ipd
+- AWWA Water Sector Cybersecurity Guidance and Assessment Tool: https://www.awwa.org/resource/cybersecurity-guidance/
 ## References
 
 - DWS 2026 Budget and Policy Statement (15 May 2026): https://www.dws.gov.za/Communications/MinisterSpeeches/2026/speech%20-%20Budget%20speech%20May%202026.pdf
