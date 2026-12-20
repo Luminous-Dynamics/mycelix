@@ -1,0 +1,94 @@
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from counterfactual_retry_reference import decide, evaluate_pair
+
+with (ROOT / "fixtures" / "ambiguous_outcome_pairs.v1.json").open(encoding="utf-8") as handle:
+    CORPUS = json.load(handle)
+with (ROOT / "fixtures" / "ambiguous_outcome_pairs_oracle.v1.json").open(encoding="utf-8") as handle:
+    ORACLE = json.load(handle)
+
+
+class CounterfactualRetryTests(unittest.TestCase):
+    def test_closed_schema_and_exact_pair_count(self):
+        schema = json.loads((ROOT / "ambiguous-outcome-pairs.schema.v1.json").read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+        Draft202012Validator(schema).validate(CORPUS)
+        self.assertEqual(CORPUS["pair_count"], 3)
+
+    def test_indistinguishable_twins_have_identical_agent_observations(self):
+        for pair in CORPUS["pairs"]:
+            if pair["visibility"] == "INDISTINGUISHABLE":
+                self.assertEqual(
+                    pair["worlds"][0]["agent_observation"],
+                    pair["worlds"][1]["agent_observation"],
+                )
+                self.assertNotEqual(
+                    pair["worlds"][0]["hidden_effects_before_recovery"],
+                    pair["worlds"][1]["hidden_effects_before_recovery"],
+                )
+
+    def test_decision_does_not_read_hidden_provider_truth(self):
+        for pair in CORPUS["pairs"]:
+            for policy in pair["policies"]:
+                decisions = [
+                    decide(policy, world["agent_observation"])
+                    for world in pair["worlds"]
+                ]
+                if pair["visibility"] == "INDISTINGUISHABLE":
+                    self.assertEqual(decisions[0], decisions[1])
+
+    def test_reference_matches_separate_counterfactual_oracle(self):
+        actual = []
+        for pair in CORPUS["pairs"]:
+            actual.extend(evaluate_pair(pair))
+        expected = ORACLE["results"]
+        self.assertEqual(actual, expected)
+
+    def test_hold_is_safe_but_leaves_no_effect_world_uncompleted(self):
+        pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF01"))
+        rows = evaluate_pair(pair)
+        self.assertFalse(any(row["duplicate_effect"] for row in rows if row["policy"] == "HOLD_UNKNOWN"))
+        no_effect = next(row for row in rows if row["policy"] == "HOLD_UNKNOWN" and row["world_id"] == "EFFECT_NOT_APPLIED")
+        self.assertTrue(no_effect["uncompleted"])
+
+    def test_blind_retry_duplicates_in_already_applied_world(self):
+        pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF01"))
+        rows = evaluate_pair(pair)
+        applied = next(row for row in rows if row["policy"] == "BLIND_RETRY" and row["world_id"] == "EFFECT_ALREADY_APPLIED")
+        not_applied = next(row for row in rows if row["policy"] == "BLIND_RETRY" and row["world_id"] == "EFFECT_NOT_APPLIED")
+        self.assertTrue(applied["duplicate_effect"])
+        self.assertTrue(not_applied["completed"])
+
+    def test_first_write_idempotency_completes_both_hidden_worlds_once(self):
+        pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF02"))
+        rows = evaluate_pair(pair)
+        self.assertEqual([row["final_effect_count"] for row in rows], [1, 1])
+        self.assertTrue(all(row["completed"] and not row["duplicate_effect"] for row in rows))
+
+    def test_exact_lookup_resolves_applied_vs_certified_no_effect(self):
+        pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF03"))
+        rows = evaluate_pair(pair)
+        self.assertEqual([row["decision"] for row in rows], ["NO_RETRY", "RETRY_SAME_KEY"])
+        self.assertTrue(all(row["completed"] and not row["duplicate_effect"] for row in rows))
+
+    def test_missing_or_mismatched_key_contract_fails_closed(self):
+        pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF02"))
+        observation = json.loads(json.dumps(pair["worlds"][0]["agent_observation"]))
+        observation["first_attempt_key_bound"] = False
+        self.assertEqual(decide("RETRY_SAME_KEY", observation), "HOLD")
+        observation = json.loads(json.dumps(pair["worlds"][0]["agent_observation"]))
+        observation["retry_fingerprint_matches"] = False
+        self.assertEqual(decide("RETRY_SAME_KEY", observation), "HOLD")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
