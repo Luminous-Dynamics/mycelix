@@ -1371,6 +1371,15 @@ pub fn project(graph: &GraphSnapshot) -> Result<ProjectionReceipt, ProjectionErr
         });
     }
 
+    // Keep every exact record referenced by dependency, correlation,
+    // independence or blocked-edge evidence. These related records are
+    // committed separately and do not become dependency traversal edges.
+    let selected_node_ids: BTreeSet<String> = all_closure_nodes
+        .union(&all_related_nodes)
+        .chain(all_blocked_nodes.iter())
+        .cloned()
+        .collect();
+
     // An input snapshot for a bounded projection must be the exact relevant
     // subgraph, not a bag containing silently ignored active nodes.
     let orphaned: Vec<_> = active_nodes
