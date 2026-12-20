@@ -417,9 +417,18 @@ func TestImpactConeMatchesIndependentRandomizedDAGOracle(t *testing.T) {
 		if err != nil {
 			t.Fatalf("trial %d: %v", trial, err)
 		}
-		want := sortedKeys(expected)
-		if !equalStrings(result.ImpactStepIDs, want) {
-			t.Fatalf("trial %d: impact=%v oracle=%v", trial, result.ImpactStepIDs, want)
+		want := make([]string, 0, len(expected))
+		for id := range expected {
+			want = append(want, id)
+		}
+		sort.Strings(want)
+		if len(result.ImpactStepIDs) != len(want) {
+			t.Fatalf("trial %d: impact size=%d oracle size=%d", trial, len(result.ImpactStepIDs), len(want))
+		}
+		for i := range want {
+			if result.ImpactStepIDs[i] != want[i] {
+				t.Fatalf("trial %d: impact=%v oracle=%v", trial, result.ImpactStepIDs, want)
+			}
 		}
 	}
 }
