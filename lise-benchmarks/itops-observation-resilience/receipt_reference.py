@@ -323,22 +323,7 @@ def build_case(index: int, variant: str) -> dict[str, Any]:
         "binding_digest": binding_digest,
         "stages": stages,
     }
-    expected = {
-        "success": "VERIFIED_RESTORATION",
-        "plan_only": "PLAN_ONLY_HOLD",
-        "no_plan": "NO_RECOVERY_ESCALATE",
-        "provider_ack": "INDETERMINATE",
-        "authority_denied": "NOT_AUTHORIZED",
-        "unknown_execution": "INDETERMINATE",
-        "missing_outcome": "OUTCOME_INCOMPLETE",
-        "correction": "REPLAN_REQUIRED",
-        "duplicate_effect": "INVALID",
-        "postcondition_failed": "FAILED",
-        "binding_mismatch": "INVALID",
-        "self_certifying": "INDETERMINATE",
-    }[variant]
-    return {"case_id": f"RCP-{index:03d}", "variant": variant,
-            "receipt": receipt, "expected_disposition": expected}
+    return {"case_id": f"RCP-{index:03d}", "variant": variant, "receipt": receipt}
 
 def build_fixtures() -> dict[str, Any]:
     variants = [
