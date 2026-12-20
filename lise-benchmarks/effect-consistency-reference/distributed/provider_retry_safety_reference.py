@@ -77,6 +77,10 @@ def evaluate(history: dict[str, Any]) -> dict[str, Any]:
     if data["lookup_status"] == "not_found":
         safe_retry = all(
             (
+                data["provider_idempotency_contract"] == "QUALIFIED",
+                data["concurrent_duplicate_behavior"] == "COALESCE_SAME_OPERATION",
+                data["provider_scope_matches"],
+                data["key_retention_valid"],
                 data["first_attempt_key_bound"],
                 data["retry_key_same_as_first"],
                 data["lookup_consistency"] == "strong",
