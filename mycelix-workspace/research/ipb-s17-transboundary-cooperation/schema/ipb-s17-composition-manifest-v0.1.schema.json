@@ -18,7 +18,8 @@
     "intervention_arms",
     "result_contract",
     "allocation_oracle_contract",
-    "external_trace_reference"
+    "external_trace_reference",
+    "source_dependency_reference"
   ],
   "properties": {
     "manifest_id": {
@@ -518,6 +519,176 @@
         },
         "claim_ceiling": {
           "const": "NO_LEGAL_APPLICABILITY_NO_AUTHORITY_NO_FIELD_EFFECT"
+        }
+      }
+    },
+    "source_dependency_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "owner_issue",
+        "owner_pr",
+        "owner_branch",
+        "owner_commit_sha",
+        "schema_path",
+        "schema_git_blob_sha",
+        "evaluator_path",
+        "evaluator_git_blob_sha",
+        "benchmark_path",
+        "benchmark_git_blob_sha",
+        "fixture_path",
+        "fixture_git_blob_sha",
+        "results_path",
+        "results_git_blob_sha",
+        "scale_results_path",
+        "scale_results_git_blob_sha",
+        "design_path",
+        "design_git_blob_sha",
+        "validation_run_id",
+        "validation_conclusion",
+        "validation_test_count",
+        "case_count",
+        "random_case_count",
+        "axis_check_count",
+        "dependency_axes",
+        "visible_shared_detected",
+        "visible_shared_total",
+        "hidden_common_causes",
+        "hidden_common_causes_abstained",
+        "hidden_common_causes_false_cleared",
+        "false_declared_overlap",
+        "true_negative_axes",
+        "hidden_common_cause_detection_rate",
+        "hidden_common_cause_abstention_rate",
+        "classification",
+        "independence_claim",
+        "integration_status",
+        "claim_ceiling"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Luminous-Dynamics/mycelix"
+        },
+        "owner_issue": {
+          "const": 6978
+        },
+        "owner_pr": {
+          "const": 6979
+        },
+        "owner_branch": {
+          "const": "research/extrel-compose-001"
+        },
+        "owner_commit_sha": {
+          "const": "f6b8c22e0832642530b37ec93400184708f3b5d4"
+        },
+        "schema_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/source_dependency_schema.json"
+        },
+        "schema_git_blob_sha": {
+          "const": "33e1bb8db946530d9757546fe771753cb014d28d"
+        },
+        "evaluator_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/source_dependency_assurance.py"
+        },
+        "evaluator_git_blob_sha": {
+          "const": "94798e2ab64adaf59f53718c4f78027a47c6ef2b"
+        },
+        "benchmark_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/benchmark_source_dependency.py"
+        },
+        "benchmark_git_blob_sha": {
+          "const": "d862d74a52feca1d58c3e58f30194ac184215965"
+        },
+        "fixture_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/SOURCE_DEPENDENCY_FIXTURE_001.json"
+        },
+        "fixture_git_blob_sha": {
+          "const": "9c94f8f303c156b029206e4362a2abd18792b6d4"
+        },
+        "results_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/BLIND_DEPENDENCY_RESULTS_001.json"
+        },
+        "results_git_blob_sha": {
+          "const": "836ce7cd4ef4aa933f20a045712e947b376263e5"
+        },
+        "scale_results_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/SOURCE_DEPENDENCY_SCALE_RESULTS_001.json"
+        },
+        "scale_results_git_blob_sha": {
+          "const": "c5c1da5c53e4a3960defef9d8fa1a5c402cb9761"
+        },
+        "design_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/SOURCE_DEPENDENCY_ASSURANCE_001.md"
+        },
+        "design_git_blob_sha": {
+          "const": "3cd5cc48aa53cceb0b980917713a1cb7a674c46d"
+        },
+        "validation_run_id": {
+          "const": 50110719514
+        },
+        "validation_conclusion": {
+          "const": "success"
+        },
+        "validation_test_count": {
+          "const": 87
+        },
+        "case_count": {
+          "const": 804
+        },
+        "random_case_count": {
+          "const": 800
+        },
+        "axis_check_count": {
+          "const": 4020
+        },
+        "dependency_axes": {
+          "const": [
+            "observation_lineage",
+            "measurement_process",
+            "chain_of_custody",
+            "analysis_process",
+            "governance_influence"
+          ]
+        },
+        "visible_shared_detected": {
+          "const": 802
+        },
+        "visible_shared_total": {
+          "const": 802
+        },
+        "hidden_common_causes": {
+          "const": 378
+        },
+        "hidden_common_causes_abstained": {
+          "const": 378
+        },
+        "hidden_common_causes_false_cleared": {
+          "const": 0
+        },
+        "false_declared_overlap": {
+          "const": 48
+        },
+        "true_negative_axes": {
+          "const": 2840
+        },
+        "hidden_common_cause_detection_rate": {
+          "const": 0
+        },
+        "hidden_common_cause_abstention_rate": {
+          "const": 1
+        },
+        "classification": {
+          "const": "SYNTHETIC_ORACLE_SEPARATED_REFERENCE_NOT_INDEPENDENT_BLIND_TRIAL"
+        },
+        "independence_claim": {
+          "const": "NOT_ESTABLISHED"
+        },
+        "integration_status": {
+          "const": "NOT_CONSUMED"
+        },
+        "claim_ceiling": {
+          "const": "DECLARED_DEPENDENCY_OVERLAP_ONLY_NOT_TRUTH_NOT_INDEPENDENCE_NOT_AUTHORITY_NOT_LEGAL_STATUS_NOT_FIELD_VALIDATION"
         }
       }
     }
