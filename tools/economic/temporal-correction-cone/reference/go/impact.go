@@ -7,7 +7,20 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"sort"
+	"strings"
+	"unicode/utf8"
+)
+
+const (
+	MaxCorrectionSupersededReceipts = 10_000
+	MaxCorrectionDependencyReceipts = 100_000
+	MaxReceiptInventoryRecords = 1_000_000
+	MaxExecutionSteps = 100_000
+	MaxStepParents = 1_000
+	MaxStepConsumedReceipts = 100_000
+	MaxReferenceBytes = 1_024
 )
 
 type OwnerCut struct {
@@ -277,14 +290,17 @@ func validateInput(
 	if err := validateFrontier(correction.AcceptedFrontier); err != nil {
 		return input, err
 	}
-	if !validDigest(correction.ReceiptDigest) || correction.OwnerRef == "" || correction.OwnerSequence == 0 {
+	if !validDigest(correction.ReceiptDigest) || !validReference(correction.OwnerRef) || correction.OwnerSequence == 0 {
+		return input, ErrMalformed
+	}
+	if len(receipts) > MaxReceiptInventoryRecords || len(steps) > MaxExecutionSteps {
 		return input, ErrMalformed
 	}
 	for _, receipt := range receipts {
 		if !validDigest(receipt.Digest) {
 			return input, ErrDigestMalformed
 		}
-		if receipt.OwnerRef == "" || receipt.OwnerSequence == 0 {
+		if !validReference(receipt.OwnerRef) || receipt.OwnerSequence == 0 {
 			return input, ErrMalformed
 		}
 		if _, exists := input.receipts[receipt.Digest]; exists {
@@ -303,11 +319,11 @@ func validateInput(
 	}
 
 	superseded, err := normalizeUniqueDigests(correction.SupersededReceiptDigests)
-	if err != nil || len(superseded) == 0 {
+	if err != nil || len(superseded) == 0 || len(superseded) > MaxCorrectionSupersededReceipts {
 		return input, ErrMalformed
 	}
 	dependencies, err := normalizeUniqueDigests(correction.CausalDependencyDigests)
-	if err != nil {
+	if err != nil || len(dependencies) > MaxCorrectionDependencyReceipts {
 		return input, ErrMalformed
 	}
 	for _, digest := range dependencies {
@@ -332,7 +348,7 @@ func validateInput(
 	correction.CausalDependencyDigests = dependencies
 
 	for _, step := range steps {
-		if step.StepID == "" {
+		if !validReference(step.StepID) {
 			return input, ErrMalformed
 		}
 		if _, exists := input.steps[step.StepID]; exists {
@@ -354,6 +370,9 @@ func validateInput(
 		consumed, err := normalizeUniqueDigests(step.ConsumedReceiptDigests)
 		if err != nil {
 			return input, err
+		}
+		if len(consumed) > MaxStepConsumedReceipts || len(step.ParentStepIDs) > MaxStepParents {
+			return input, ErrMalformed
 		}
 		for _, digest := range consumed {
 			receipt, exists := input.receipts[digest]
@@ -462,11 +481,11 @@ func topologicalOrder(steps map[string]ExecutionStep, children map[string][]stri
 }
 
 func validateFrontier(frontier Frontier) error {
-	if frontier.UniverseRef == "" || frontier.RegistryEpochRef == "" || len(frontier.Cuts) == 0 {
+	if !validReference(frontier.UniverseRef) || !validReference(frontier.RegistryEpochRef) || len(frontier.Cuts) == 0 {
 		return ErrMalformed
 	}
 	for i, cut := range frontier.Cuts {
-		if cut.OwnerRef == "" {
+		if !validReference(cut.OwnerRef) {
 			return ErrMalformed
 		}
 		if i > 0 && frontier.Cuts[i-1].OwnerRef >= cut.OwnerRef {
@@ -538,21 +557,21 @@ func frontierCoversReceipt(frontier Frontier, receipt ReceiptRecord) bool {
 }
 
 func hashCorrection(correction Correction) [32]byte {
-	var b bytes.Buffer
-	b.WriteString("MYCELIX-TEMPORAL-CORRECTION-CONE-V1\x00")
-	writeString(&b, correction.ReceiptDigest)
-	writeString(&b, correction.OwnerRef)
-	writeUint64(&b, correction.OwnerSequence)
-	writeFrontier(&b, correction.AcceptedFrontier)
-	writeUint32(&b, uint32(len(correction.SupersededReceiptDigests)))
+	b := sha256.New()
+	_, _ = io.WriteString(b, "MYCELIX-TEMPORAL-CORRECTION-CONE-V1\x00")
+	writeString(b, correction.ReceiptDigest)
+	writeString(b, correction.OwnerRef)
+	writeUint64(b, correction.OwnerSequence)
+	writeFrontier(b, correction.AcceptedFrontier)
+	writeUint32(b, uint32(len(correction.SupersededReceiptDigests)))
 	for _, digest := range correction.SupersededReceiptDigests {
-		writeString(&b, digest)
+		writeString(b, digest)
 	}
-	writeUint32(&b, uint32(len(correction.CausalDependencyDigests)))
+	writeUint32(b, uint32(len(correction.CausalDependencyDigests)))
 	for _, digest := range correction.CausalDependencyDigests {
-		writeString(&b, digest)
+		writeString(b, digest)
 	}
-	return sha256.Sum256(b.Bytes())
+	return hashSum(b)
 }
 
 func hashImpactResult(
@@ -564,29 +583,29 @@ func hashImpactResult(
 	steps map[string]ExecutionStep,
 	receiptBindings []ReceiptRecord,
 ) [32]byte {
-	var b bytes.Buffer
-	b.WriteString("MYCELIX-TEMPORAL-IMPACT-RESULT-V1\x00")
-	b.Write(correctionDigest[:])
-	writeFrontier(&b, frontier)
+	b := sha256.New()
+	_, _ = io.WriteString(b, "MYCELIX-TEMPORAL-IMPACT-RESULT-V1\x00")
+	_, _ = b.Write(correctionDigest[:])
+	writeFrontier(b, frontier)
 	writeUint32(&b, uint32(len(allStepIDs)))
 	for _, id := range allStepIDs {
-		writeExecutionStep(&b, steps[id])
+		writeExecutionStep(b, steps[id])
 	}
 	writeUint32(&b, uint32(len(receiptBindings)))
 	for _, receipt := range receiptBindings {
-		writeString(&b, receipt.Digest)
-		writeString(&b, receipt.OwnerRef)
-		writeUint64(&b, receipt.OwnerSequence)
+		writeString(b, receipt.Digest)
+		writeString(b, receipt.OwnerRef)
+		writeUint64(b, receipt.OwnerSequence)
 	}
 	writeUint32(&b, uint32(len(impact)))
 	for _, id := range impact {
-		writeString(&b, id)
+		writeString(b, id)
 	}
 	writeUint32(&b, uint32(len(boundary)))
 	for _, id := range boundary {
 		writeString(&b, id)
 	}
-	return sha256.Sum256(b.Bytes())
+	return hashSum(b)
 }
 
 func referencedReceiptBindings(
@@ -611,7 +630,7 @@ func referencedReceiptBindings(
 	return out
 }
 
-func writeExecutionStep(b *bytes.Buffer, step ExecutionStep) {
+func writeExecutionStep(b io.Writer, step ExecutionStep) {
 	writeString(b, step.StepID)
 	writeFrontier(b, step.Frontier)
 	writeString(b, step.InputStateDigest)
@@ -638,7 +657,7 @@ func writeExecutionStep(b *bytes.Buffer, step ExecutionStep) {
 	}
 }
 
-func writeFrontier(b *bytes.Buffer, frontier Frontier) {
+func writeFrontier(b io.Writer, frontier Frontier) {
 	writeString(b, frontier.UniverseRef)
 	writeString(b, frontier.RegistryEpochRef)
 	writeUint32(b, uint32(len(frontier.Cuts)))
@@ -648,18 +667,18 @@ func writeFrontier(b *bytes.Buffer, frontier Frontier) {
 	}
 }
 
-func writeString(b *bytes.Buffer, value string) {
+func writeString(b io.Writer, value string) {
 	writeUint32(b, uint32(len(value)))
-	_, _ = b.WriteString(value)
+	_, _ = io.WriteString(b, value)
 }
 
-func writeUint32(b *bytes.Buffer, value uint32) {
+func writeUint32(b io.Writer, value uint32) {
 	var out [4]byte
 	binary.BigEndian.PutUint32(out[:], value)
 	_, _ = b.Write(out[:])
 }
 
-func writeUint64(b *bytes.Buffer, value uint64) {
+func writeUint64(b io.Writer, value uint64) {
 	var out [8]byte
 	binary.BigEndian.PutUint64(out[:], value)
 	_, _ = b.Write(out[:])
@@ -670,7 +689,20 @@ func validDigest(value string) bool {
 		return false
 	}
 	_, err := hex.DecodeString(value[7:])
-	return err == nil && value == "sha256:"+value[7:]
+	return err == nil && hex.EncodeToString([]byte(value[7:])) == value[7:]
+}
+
+func validReference(value string) bool {
+	return value != "" &&
+		len(value) <= MaxReferenceBytes &&
+		strings.TrimSpace(value) != "" &&
+		utf8.ValidString(value)
+}
+
+func hashSum(digest interface{ Sum([]byte) []byte }) [32]byte {
+	var result [32]byte
+	copy(result[:], digest.Sum(nil))
+	return result
 }
 
 func normalizeUniqueDigests(values []string) ([]string, error) {
