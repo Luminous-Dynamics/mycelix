@@ -82,6 +82,11 @@ jobs:
           GOTOOLCHAIN: local
         run: go test -run '^$' -bench '^BenchmarkOwnerProjectionReplayV1$' -benchtime=1x -benchmem
 
+      - name: RFC 9162 streaming hash allocation comparison (not a performance qualification)
+        working-directory: tools/economic/temporal-range-index/reference/go
+        env:
+          GOTOOLCHAIN: local
+        run: go test -run '^$' -bench '^BenchmarkRFC9162TreeHashImplementationsV1$' -benchtime=1x -benchmem
       - name: Report claim ceiling
         run: |
           printf '%s\n' \
