@@ -96,7 +96,7 @@ func endpointAssertionFixtureV1(id, intervalRef string, kind TemporalEndpointKin
 	return TemporalEndpointAssertionV1{
 		AssertionID: id,
 		SubjectRef: "subject:grant:42",
-		ClaimID: "claim:eligible",
+		ClaimID: "claim:active",
 		ValidityIntervalRef: intervalRef,
 		Kind: kind,
 		Instant: IntervalInstantV1{Seconds: seconds, Nanos: nanos},
