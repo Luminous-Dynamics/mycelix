@@ -288,12 +288,49 @@ def validate_run_report_payload(report: dict) -> list[str]:
     return errors
 
 
+def validate_plan_report_consistency(manifest: dict, report: dict) -> list[str]:
+    """Ensure the report describes exactly the manifest's pinned experiment plan."""
+    errors = []
+    source = manifest.get("source_snapshot", {})
+    source_files = {item.get("role"): item for item in source.get("source_files", [])}
+    report_source = report.get("source_snapshot", {})
+    comparisons = (
+        ("commit_sha", source.get("commit_sha")),
+        ("scenario_fixture_git_blob_sha", source_files.get("scenario_fixture", {}).get("git_blob_sha")),
+        ("casebook_git_blob_sha", source_files.get("casebook", {}).get("git_blob_sha")),
+        ("scenario_schema_git_blob_sha", source_files.get("scenario_schema", {}).get("git_blob_sha")),
+        ("protocol_git_blob_sha", source_files.get("protocol", {}).get("git_blob_sha")),
+    )
+    for field, expected in comparisons:
+        if report_source.get(field) != expected:
+            errors.append(f"run report source_snapshot/{field} does not match the composition manifest")
+
+    expected_ids = [item.get("baseline_id") for item in manifest.get("baseline_arms", [])]
+    expected_ids.extend(item.get("intervention_id") for item in manifest.get("intervention_arms", []))
+    actual_ids = [item.get("arm_id") for item in report.get("arms", [])]
+    if actual_ids != expected_ids:
+        errors.append("run report arm IDs/order do not match the manifest baseline and intervention plan")
+
+    if manifest.get("execution", {}).get("execution_status") == "NOT_RUN":
+        if report.get("report_state") != "NOT_RUN":
+            errors.append("manifest is NOT_RUN but its report fixture is not NOT_RUN")
+        if report.get("evaluation_design", {}).get("design_status") != "NOT_RUN":
+            errors.append("manifest is NOT_RUN but its report evaluation design is not NOT_RUN")
+        if any(arm.get("run_status") != "NOT_RUN" for arm in report.get("arms", [])):
+            errors.append("manifest is NOT_RUN but the report contains an executed arm")
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     errors = validate_manifest_payload(manifest)
+    if not errors:
+        report = json.loads(RUN_REPORT_FIXTURE_PATH.read_text(encoding="utf-8"))
+        errors.extend(validate_run_report_payload(report))
+        errors.extend(validate_plan_report_consistency(manifest, report))
     if errors:
         for error in errors:
             print(f"FAIL: {error}", file=sys.stderr)
@@ -304,6 +341,8 @@ def main() -> int:
             f"source_pins={len(manifest['source_snapshot']['source_files'])} "
             f"baseline_arms={len(manifest['baseline_arms'])} "
             f"interventions={len(manifest['intervention_arms'])} "
+            f"report_arms={len(report['arms'])} "
+            f"report_state={report['report_state']} "
             f"owner_dependencies={len(manifest['owner_dependencies'])} "
             f"consumed_receipts={manifest['execution']['owner_receipts_consumed']} "
             f"execution={manifest['execution']['execution_status']}"
