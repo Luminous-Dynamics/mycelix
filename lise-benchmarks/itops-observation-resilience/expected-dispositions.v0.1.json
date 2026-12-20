@@ -1,0 +1,54 @@
+{
+  "schema_version": "0.1.0",
+  "benchmark_id": "ITOPS-OBSERVATION-RESILIENCE-RECEIPT-001",
+  "cases": [
+    {
+      "case_id": "RCP-001",
+      "expected_disposition": "VERIFIED_RESTORATION"
+    },
+    {
+      "case_id": "RCP-002",
+      "expected_disposition": "PLAN_ONLY_HOLD"
+    },
+    {
+      "case_id": "RCP-003",
+      "expected_disposition": "NO_RECOVERY_ESCALATE"
+    },
+    {
+      "case_id": "RCP-004",
+      "expected_disposition": "INDETERMINATE"
+    },
+    {
+      "case_id": "RCP-005",
+      "expected_disposition": "NOT_AUTHORIZED"
+    },
+    {
+      "case_id": "RCP-006",
+      "expected_disposition": "INDETERMINATE"
+    },
+    {
+      "case_id": "RCP-007",
+      "expected_disposition": "OUTCOME_INCOMPLETE"
+    },
+    {
+      "case_id": "RCP-008",
+      "expected_disposition": "REPLAN_REQUIRED"
+    },
+    {
+      "case_id": "RCP-009",
+      "expected_disposition": "INVALID"
+    },
+    {
+      "case_id": "RCP-010",
+      "expected_disposition": "FAILED"
+    },
+    {
+      "case_id": "RCP-011",
+      "expected_disposition": "INVALID"
+    },
+    {
+      "case_id": "RCP-012",
+      "expected_disposition": "INDETERMINATE"
+    }
+  ]
+}
