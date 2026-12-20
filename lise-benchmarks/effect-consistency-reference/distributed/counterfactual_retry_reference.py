@@ -34,6 +34,9 @@ def decide(policy: str, observation: dict[str, Any]) -> str:
         safe_no_effect = all((
             observation["lookup_status"] == "not_found",
             observation["lookup_consistency"] == "strong",
+            observation["provider_idempotency_contract"] == "QUALIFIED",
+            observation["provider_scope_matches"],
+            observation["key_retention_valid"],
             observation["first_attempt_key_bound"],
             observation["retry_key_same_as_first"],
             observation["logical_operation_id_matches"],
