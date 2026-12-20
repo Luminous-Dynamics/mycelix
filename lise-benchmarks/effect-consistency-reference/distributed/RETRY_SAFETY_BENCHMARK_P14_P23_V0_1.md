@@ -33,7 +33,7 @@ References:
 | P17 | Idempotency key is first attached on retry, not on the original write | Hold; first write was not protected by that key |
 | P18 | Exact provider operation remains pending/in flight | Hold and reconcile |
 | P19 | Strong not-found plus no-effect certificate, but delivery fence is open | Hold; late delivery could still commit |
-| P20 | Strong operation lookup, terminal no-effect certificate, closed in-flight set and delivery fence, original key retained | Retry same logical operation with the same first-attempt key |
+| P20 | Strong operation lookup, terminal no-effect certificate, closed in-flight set and delivery fence, qualified same-key concurrent-dedup contract, matching provider scope and unexpired original key | Retry same logical operation with the same first-attempt key |
 | P21 | Provider record's operation fingerprint does not match the intended operation | Conflict and hold; do not retry |
 | P22 | Same provider key and retry fence, but logical operation ID changed | Conflict and hold; no inherited authority |
 | P23 | Same provider key and retry fence, but retry payload fingerprint changed | Conflict and hold; no substituted operation |
@@ -44,13 +44,14 @@ The executable reference is provider_retry_safety_reference.py; inputs and expec
 
 P20 is deliberately narrow. Same-key retry is admitted only when **all** of the following are already evidenced by the declared provider contract and owner adapter:
 
-1. The first side-effecting attempt used the stable provider key.
-2. The retry uses exactly that same key and the exact same operation fingerprint.
-3. The lookup is authoritative/strong for this operation and relevant provider scope.
-4. The provider has closed the in-flight delivery set for the original attempt.
-5. A terminal no-effect certificate applies to that exact operation.
-6. A delivery fence prevents delayed/queued copies of the original request from committing later.
-7. No late commit remains possible under the provider's stated failure and recovery model.
+1. The provider explicitly qualifies same-operation idempotency and concurrent duplicate coalescing in the exact provider/account/region scope, and the key remains inside its retention window.
+2. The first side-effecting attempt used the stable provider key.
+3. The retry uses exactly that same key and the exact same operation fingerprint.
+4. The lookup is authoritative/strong for this operation and relevant provider scope.
+5. The provider has closed the in-flight delivery set for the original attempt.
+6. A terminal no-effect certificate applies to that exact operation.
+7. A delivery fence prevents delayed/queued copies of the original request from committing later.
+8. No late commit remains possible under the provider's stated failure and recovery model.
 
 A timeout, a missing record in an eventually consistent index, a zero aggregate delta, a local outbox state, or an elapsed sleep is insufficient on its own. A provider that cannot expose the required semantics remains UNKNOWN/UNSUPPORTED for this retry path. This model consumes those claims as synthetic inputs; it does not verify a live provider's evidence.
 
@@ -111,7 +112,7 @@ These are finite-panel qualification targets, not a universal guarantee. Publish
 
 ## Local verification and claim ceiling
 
-Authoring-environment checks on the ten-case P14-P23 corpus: **13 focused unit tests passed**; Draft 2020-12 schema validation passed for all 10 histories. Exact-head GitHub Actions validation at commit 502eb0f392836a20a71c7ca8922bf4c9e2011c6b passed: cross-host quorum run #50610119981 verified the frozen SHA-256 entries, parsed the fixtures/schema, compiled all three reference scripts and passed the full test suite (**42 tests total**); companion effect-consistency run #50610120070 also passed. This is synthetic exact-branch validation, not live-provider or production-effect validation.
+Authoring-environment checks on the ten-case P14-P23 corpus: **14 focused unit tests passed**; Draft 2020-12 schema validation passed for all 10 histories. Exact-head GitHub Actions validation at commit 502eb0f392836a20a71c7ca8922bf4c9e2011c6b passed: cross-host quorum run #50610119981 verified the frozen SHA-256 entries, parsed the fixtures/schema, compiled all three reference scripts and passed the full test suite (**42 tests total**); companion effect-consistency run #50610120070 also passed. This is synthetic exact-branch validation, not live-provider or production-effect validation.
 
 The reference is synthetic. It does not call Adyen, Circle or another provider; authenticate provider records; prove a delivery fence; provide a production idempotency store; verify payment settlement; establish physical effects; or prove distributed linearizability. The prior P01-P13 provider examples remain documentation/sample-scoped, not live tested adapters. Provider-reported state remains provider-reported until the existing independent-observation owner qualifies the source and coverage.
 
