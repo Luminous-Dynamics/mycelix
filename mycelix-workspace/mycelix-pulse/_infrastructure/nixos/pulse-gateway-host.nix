@@ -1,3 +1,6 @@
+# DOMAIN MIGRATION: mycelix.net and mail.mycelix.net examples below are historical only.
+# Do not deploy a public SMTP gateway until the owned replacement mail domain,
+# MX/SPF/DKIM/DMARC, PTR, TLS, postmaster/abuse and VERP paths are verified.
 # Copyright (C) 2024-2026 Tristan Stoltz / Luminous Dynamics
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
