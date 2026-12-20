@@ -301,6 +301,19 @@ The twin cases expose an identifiability limit: when two worlds have identical o
 
 IPB-S17 must **reuse** the EXTREL owner evaluator and not fork a fifth-axis or trust engine. The composition manifest pins its schema, evaluator, benchmark script, fixture, results and scale-results blobs as a reference-only dependency. It remains `NOT_CONSUMED` in S17. This reference should guide future S17-015 common-cause scenarios, not be interpreted as validating actual water sensors or the independence of any real observer.
 
+### Concrete EXTREL sample trace review
+
+The S17 repository now contains [`IPB_S17_EXTREL_TRACE_GAP_REVIEW_001.md`](IPB_S17_EXTREL_TRACE_GAP_REVIEW_001.md), a static review of the 18-event EXTREL-WATERSHED-001 trace at owner commit `f6b8c22e0832642530b37ec93400184708f3b5d4`. It distinguishes:
+- provider acknowledgement of a request from a complete typed outbound ASK;
+- agreement approvals/activation from an explicit WAIT/timeout process;
+- affected-group consultation from post-decision/operation TELL notice;
+- late-recorded mandate revocation (valid 10 Dec, recorded 16 Dec) from the earlier as-known frontier and 11 Dec operation attempt;
+- provider/observer name separation from their shared operator dependency;
+- partial subgroup outcome without causal identification;
+- remedy order without completion evidence.
+
+The review marks missing evidence as NOT_EVIDENCED/PARTIAL and the late mandate revocation as a temporal conflict requiring owner review. It does not declare illegality, infer consent, or modify the owner trace. It shows why the three graph views and Ask–Wait–Decide–Tell semantics are separate.
+
 ### Prospective process-level qualification gates
 
 These are proposed project gates for a later institutional-process extension, not current S17 results or universal standards:
