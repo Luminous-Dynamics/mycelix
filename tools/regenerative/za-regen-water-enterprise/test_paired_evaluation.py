@@ -3,7 +3,7 @@ import unittest
 from paired_evaluation import EvaluationError, evaluate_records, validate_pairs
 
 
-def row(pair_id, case_id, arm, sequence, evaluator, prep, floor=False, stop=False):
+def row(pair_id, case_id, arm, sequence, evaluator, prep, floor=False, stop=False, accepted=True):
     return {
         "pair_id": pair_id,
         "case_id": case_id,
@@ -16,6 +16,7 @@ def row(pair_id, case_id, arm, sequence, evaluator, prep, floor=False, stop=Fals
         "invalid_promotions": 0.0,
         "rework_events": 0.0,
         "service_floor_breach": floor,
+        "package_accepted": accepted,
         "rights_or_safety_stop": stop,
     }
 
@@ -75,6 +76,32 @@ class PairedEvaluationTests(unittest.TestCase):
     def test_boolean_guardrail_type_rejected(self):
         rows = self.records()
         rows[0]["rights_or_safety_stop"] = "false"
+        with self.assertRaises(EvaluationError):
+            evaluate_records(rows, bootstrap_replicates=500)
+
+    def test_incomplete_assisted_package_prevents_unqualified_speed_claim(self):
+        rows = self.records()
+        rows[1]["package_accepted"] = False
+        result = evaluate_records(rows, bootstrap_replicates=500)
+        self.assertEqual(result["package_acceptance"]["assisted_accepted"], 1)
+        self.assertEqual(result["package_acceptance"]["baseline_accepted"], 2)
+        self.assertTrue(result["package_acceptance"]["acceptance_mismatch_present"])
+        self.assertEqual(result["primary_outcome"]["accepted_pair_count"], 1)
+        self.assertEqual(result["all_attempt_effort"]["paired_attempt_count"], 2)
+
+    def test_no_both_accepted_pairs_returns_not_estimable(self):
+        rows = self.records()
+        rows[0]["package_accepted"] = False
+        rows[1]["package_accepted"] = False
+        rows[2]["package_accepted"] = False
+        rows[3]["package_accepted"] = False
+        result = evaluate_records(rows, bootstrap_replicates=500)
+        self.assertEqual(result["primary_outcome"]["status"], "NOT_ESTIMABLE_NO_BOTH_ARMS_ACCEPTED_PAIRS")
+        self.assertIsNone(result["primary_outcome"]["mean_paired_reduction"])
+
+    def test_package_acceptance_must_be_boolean(self):
+        rows = self.records()
+        rows[0]["package_accepted"] = "true"
         with self.assertRaises(EvaluationError):
             evaluate_records(rows, bootstrap_replicates=500)
 
