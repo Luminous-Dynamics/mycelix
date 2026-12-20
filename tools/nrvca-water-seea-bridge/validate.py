@@ -227,6 +227,8 @@ def validate_semantics(scenario: dict[str, Any], hostile: dict[str, Any]) -> lis
 
     cases = hostile.get("cases", [])
     ids = [item.get("id") for item in cases]
+    if hostile.get("evidence_scope") != "synthetic_only":
+        errors.append("hostile panel must remain synthetic_only")
     if hostile.get("count") != len(cases):
         errors.append("hostile count does not match cases")
     if len(ids) != len(set(ids)):
