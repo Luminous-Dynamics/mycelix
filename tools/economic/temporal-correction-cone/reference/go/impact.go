@@ -39,6 +39,30 @@ type Frontier struct {
 	Cuts             []OwnerCut
 }
 
+type OwnerGapRangeV1 struct {
+	First uint64
+	Last  uint64
+}
+
+type OwnerHistoryBindingV1 struct {
+	OwnerRef          string
+	OwnerHistoryRef   string
+	SequenceCut       uint64
+	TreeSize          uint64
+	OwnerLogRootDigest string
+	Gaps              []OwnerGapRangeV1
+}
+
+// GraphAdmissionContextV1 binds the immutable verifier/policy/frontier context
+// and stable owner-history generations for a validated execution transcript.
+type GraphAdmissionContextV1 struct {
+	VerifierRef       string
+	PolicyEpochRef    string
+	FrontierDigest    string
+	AcceptedFrontier  Frontier
+	Owners            []OwnerHistoryBindingV1
+}
+
 type ReceiptRecord struct {
 	Digest        string
 	OwnerRef      string
@@ -120,6 +144,7 @@ var (
 )
 
 type normalizedInput struct {
+	context          GraphAdmissionContextV1
 	receipts         map[string]ReceiptRecord
 	receiptOrder     []string
 	steps            []ExecutionStep
