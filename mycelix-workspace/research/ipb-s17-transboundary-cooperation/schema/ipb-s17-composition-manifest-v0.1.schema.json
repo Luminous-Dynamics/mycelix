@@ -384,10 +384,10 @@
           "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-allocation-outcome-v0.1.schema.json"
         },
         "outcome_schema_commit_sha": {
-          "const": "377cd5ae80ae6e65f1e48a26a16ca7d9101b1403"
+          "const": "ac17ee29d1a676b6e355d4711c49b31d1dc7b3d1"
         },
         "outcome_schema_git_blob_sha": {
-          "const": "e906d2f7ff8ce3d9dce19594c2cdea0eb5b28910"
+          "const": "f8d30d47436fb4c4bf719c34080a0d3979548d80"
         },
         "control_suite_path": {
           "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-allocation-oracle-controls-v0.1.json"
@@ -402,10 +402,10 @@
           "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/tools/evaluate_ipb_s17_allocation.py"
         },
         "evaluator_commit_sha": {
-          "const": "e0122095e472776d1db6b160b02f35caaca679bf"
+          "const": "a1bae8e406e0f2b19f68265e9243201089cd62ec"
         },
         "evaluator_git_blob_sha": {
-          "const": "990dcc053d0912eb16656bb53a66bced77150337"
+          "const": "da93812de087a7c50f6f7547791f60376dfcddad"
         },
         "expected_control_count": {
           "const": 6
