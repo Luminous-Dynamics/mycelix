@@ -93,21 +93,11 @@ impl ReverseDependencyIndex {
         next_edges: &[InputEdge],
     ) -> Result<Self, InvalidationError> {
         let mut adjacency: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-        let mut changed_edge_endpoints: BTreeMap<
-            String,
-            BTreeSet<ChangedEdgeEndpoints>,
-        > = BTreeMap::new();
+        let mut changed_edge_endpoints: BTreeMap<String, BTreeSet<ChangedEdgeEndpoints>> =
+            BTreeMap::new();
 
-        add_snapshot_edges(
-            previous_edges,
-            &mut adjacency,
-            &mut changed_edge_endpoints,
-        )?;
-        add_snapshot_edges(
-            next_edges,
-            &mut adjacency,
-            &mut changed_edge_endpoints,
-        )?;
+        add_snapshot_edges(previous_edges, &mut adjacency, &mut changed_edge_endpoints)?;
+        add_snapshot_edges(next_edges, &mut adjacency, &mut changed_edge_endpoints)?;
 
         let mut reverse_adjacency: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for (dependent, dependencies) in &adjacency {
@@ -180,8 +170,10 @@ impl ReverseDependencyIndex {
             }
         }
 
-        let mut reissue_all_bindings =
-            scope_changed_binding_ids.iter().cloned().collect::<Vec<_>>();
+        let mut reissue_all_bindings = scope_changed_binding_ids
+            .iter()
+            .cloned()
+            .collect::<Vec<_>>();
         let mut full_rebuild_bindings = Vec::new();
 
         if global_semantics_changed {
@@ -205,10 +197,8 @@ impl ReverseDependencyIndex {
 
         let mut terminal_reasons: BTreeMap<(String, String, String), BTreeSet<ImpactCause>> =
             BTreeMap::new();
-        let mut claim_reasons: BTreeMap<
-            (String, String),
-            BTreeMap<ImpactCause, BTreeSet<String>>,
-        > = BTreeMap::new();
+        let mut claim_reasons: BTreeMap<(String, String), BTreeMap<ImpactCause, BTreeSet<String>>> =
+            BTreeMap::new();
 
         for root in roots {
             let reachable_from_root = self.reachable_from(&root.root_node_id);
@@ -448,7 +438,11 @@ mod tests {
     #[test]
     fn changed_node_invalidates_its_own_and_downstream_terminals_only() {
         let index = chain_index();
-        let roots = [root_set("binding-1", "root", &["root", "a", "b", "leaf", "z"])];
+        let roots = [root_set(
+            "binding-1",
+            "root",
+            &["root", "a", "b", "leaf", "z"],
+        )];
         let changed = BTreeSet::from(["b".to_owned()]);
         let plan = index
             .plan(&roots, &changed, &BTreeSet::new(), &BTreeSet::new(), false)
@@ -469,7 +463,11 @@ mod tests {
     #[test]
     fn changed_edge_invalidates_dependency_endpoint_and_its_descendants() {
         let index = chain_index();
-        let roots = [root_set("binding-1", "root", &["root", "a", "b", "leaf", "z"])];
+        let roots = [root_set(
+            "binding-1",
+            "root",
+            &["root", "a", "b", "leaf", "z"],
+        )];
         let changed = BTreeSet::from(["e-root-a".to_owned()]);
         let plan = index
             .plan(&roots, &BTreeSet::new(), &changed, &BTreeSet::new(), false)
@@ -498,7 +496,11 @@ mod tests {
             edge("e-z-leaf", "z", "leaf-z", "1"),
         ];
         let index = ReverseDependencyIndex::from_snapshots(&previous, &next).unwrap();
-        let roots = [root_set("binding-1", "root", &["root", "a", "leaf-a", "z", "leaf-z"])];
+        let roots = [root_set(
+            "binding-1",
+            "root",
+            &["root", "a", "leaf-a", "z", "leaf-z"],
+        )];
         let changed = BTreeSet::from(["changed".to_owned()]);
         let plan = index
             .plan(&roots, &BTreeSet::new(), &changed, &BTreeSet::new(), false)
@@ -514,10 +516,20 @@ mod tests {
     #[test]
     fn scope_change_reissues_refs_without_claiming_structural_rebuild() {
         let index = chain_index();
-        let roots = [root_set("binding-1", "root", &["root", "a", "b", "leaf", "z"])];
+        let roots = [root_set(
+            "binding-1",
+            "root",
+            &["root", "a", "b", "leaf", "z"],
+        )];
         let scope_changed = BTreeSet::from(["binding-1".to_owned()]);
         let plan = index
-            .plan(&roots, &BTreeSet::new(), &BTreeSet::new(), &scope_changed, false)
+            .plan(
+                &roots,
+                &BTreeSet::new(),
+                &BTreeSet::new(),
+                &scope_changed,
+                false,
+            )
             .unwrap();
         assert_eq!(plan.reissue_all_bindings, vec!["binding-1".to_owned()]);
         assert!(plan.full_rebuild_bindings.is_empty());
@@ -549,15 +561,21 @@ mod tests {
             vec!["binding-a".to_owned(), "binding-b".to_owned()]
         );
         assert_eq!(plan.affected_claim_roots.len(), 2);
-        assert!(plan.affected_claim_roots.iter().all(|root| {
-            root.causes == vec![ImpactCause::GlobalSemantics]
-        }));
+        assert!(
+            plan.affected_claim_roots
+                .iter()
+                .all(|root| { root.causes == vec![ImpactCause::GlobalSemantics] })
+        );
     }
 
     #[test]
     fn unreachable_change_does_not_invalidate_an_unrelated_root() {
         let index = chain_index();
-        let roots = [root_set("binding-1", "root", &["root", "a", "b", "leaf", "z"])];
+        let roots = [root_set(
+            "binding-1",
+            "root",
+            &["root", "a", "b", "leaf", "z"],
+        )];
         let changed = BTreeSet::from(["unrelated".to_owned()]);
         let plan = index
             .plan(&roots, &changed, &BTreeSet::new(), &BTreeSet::new(), false)
@@ -587,7 +605,9 @@ mod tests {
                 &BTreeSet::from(["missing-binding".to_owned()]),
                 false,
             ),
-            Err(InvalidationError::UnknownScopeBinding("missing-binding".into()))
+            Err(InvalidationError::UnknownScopeBinding(
+                "missing-binding".into()
+            ))
         );
     }
 
@@ -609,10 +629,22 @@ mod tests {
         let changed_nodes = BTreeSet::from(["a".to_owned()]);
         assert_eq!(
             first
-                .plan(&roots, &changed_nodes, &BTreeSet::new(), &BTreeSet::new(), false)
+                .plan(
+                    &roots,
+                    &changed_nodes,
+                    &BTreeSet::new(),
+                    &BTreeSet::new(),
+                    false
+                )
                 .unwrap(),
             second
-                .plan(&roots, &changed_nodes, &BTreeSet::new(), &BTreeSet::new(), false)
+                .plan(
+                    &roots,
+                    &changed_nodes,
+                    &BTreeSet::new(),
+                    &BTreeSet::new(),
+                    false
+                )
                 .unwrap()
         );
     }

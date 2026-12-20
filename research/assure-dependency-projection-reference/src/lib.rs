@@ -11,9 +11,9 @@
 //! evidence, independence evidence, unknown, or unsupported.
 
 pub mod circuit_diff;
-pub mod invalidation;
 pub mod content_address;
 pub mod durable_circuit;
+pub mod invalidation;
 pub mod record_commitment;
 pub mod witness_dag;
 
