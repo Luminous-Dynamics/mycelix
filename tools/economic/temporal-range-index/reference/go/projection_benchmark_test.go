@@ -84,7 +84,6 @@ func BenchmarkOwnerProjectionReplayV1(b *testing.B) {
 	}
 }
 
-
 func BenchmarkRFC9162TreeHashImplementationsV1(b *testing.B) {
 	for _, size := range []int{1_000, 10_000, 100_000} {
 		leaves := make([]OwnerLogLeafV1, size)
