@@ -44,7 +44,7 @@ misbehaving log from presenting split views.
 The tests include known-answer hashes, differential MTH checks against the
 recursive RFC definition, every leaf inclusion for tree sizes 1–96, every
 non-empty prefix consistency proof for tree sizes 2–96, and adversarial
-mutation/index/length/size checks. The exact-head GitHub workflow remains the
-qualification signal; a green workflow is not an external security audit.
+mutation/index/length/size checks. The exact-head GitHub workflow is required for qualification; a green workflow
+is not an external security audit.
 
 Related specification: `tools/economic/temporal-frontier-model/README.md`.
