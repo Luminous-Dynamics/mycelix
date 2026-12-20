@@ -88,7 +88,7 @@ pub struct BookingReceipt {
     pub schedule_revision_after: u64,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum IntentStatus {
     Pending,
     Held,
@@ -98,7 +98,7 @@ pub enum IntentStatus {
     Cancelled,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HoldStatus {
     Active,
     Accepted,
@@ -106,14 +106,14 @@ pub enum HoldStatus {
     Cancelled,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BookingStatus {
     Accepted,
     Executed,
     Cancelled,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TransitionDisposition {
     IntentRejected,
     HoldExpired,
@@ -241,7 +241,6 @@ struct IdempotencyEntry {
 #[derive(Clone)]
 struct IntentRecord {
     request: IntentRequest,
-    received_at_micros: i64,
     status: IntentStatus,
 }
 
@@ -250,7 +249,6 @@ struct HoldRecord {
     hold_id: String,
     request_id: String,
     expires_at_micros: i64,
-    issued_at_micros: i64,
     status: HoldStatus,
 }
 
@@ -355,7 +353,6 @@ impl ResourceBookingCoordinator {
             request.request_id.clone(),
             IntentRecord {
                 request,
-                received_at_micros,
                 status: IntentStatus::Pending,
             },
         );
@@ -430,7 +427,6 @@ impl ResourceBookingCoordinator {
                 hold_id: hold_id.clone(),
                 request_id: intent.request.request_id.clone(),
                 expires_at_micros,
-                issued_at_micros: now_micros,
                 status: HoldStatus::Active,
             },
         );
@@ -1030,6 +1026,20 @@ impl ResourceBookingCoordinator {
             .bookings
             .get(booking_id)
             .map(|record| record.status.clone()))
+    }
+
+    pub fn execution_record(
+        &self,
+        booking_id: &str,
+    ) -> Result<Option<(String, i64)>, BookingError> {
+        let state = self.lock()?;
+        let Some(record) = state.bookings.get(booking_id) else {
+            return Ok(None);
+        };
+        Ok(record
+            .execution_reference
+            .clone()
+            .zip(record.executed_at_micros))
     }
 
     fn lock(&self) -> Result<MutexGuard<'_, CoordinatorState>, BookingError> {
