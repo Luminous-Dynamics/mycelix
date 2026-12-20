@@ -466,10 +466,7 @@ mod tests {
             verify_consistency(1, 2, &root, &hash_node(&root, &root), &too_long_consistency),
             Err(ProofError::ProofTooLong)
         );
-        assert_eq!(
-            verify_consistency(0, 0, &empty, &empty, &[]),
-            Ok(())
-        );
+        assert_eq!(verify_consistency(0, 0, &empty, &empty, &[]), Ok(()));
     }
 
     #[test]
