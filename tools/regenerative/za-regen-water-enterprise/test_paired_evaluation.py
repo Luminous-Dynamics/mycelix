@@ -66,6 +66,18 @@ class PairedEvaluationTests(unittest.TestCase):
         with self.assertRaises(EvaluationError):
             evaluate_records(rows, bootstrap_replicates=100)
 
+    def test_non_finite_hours_rejected(self):
+        rows = self.records()
+        rows[0]["prep_hours"] = float("nan")
+        with self.assertRaises(EvaluationError):
+            evaluate_records(rows, bootstrap_replicates=500)
+
+    def test_boolean_guardrail_type_rejected(self):
+        rows = self.records()
+        rows[0]["rights_or_safety_stop"] = "false"
+        with self.assertRaises(EvaluationError):
+            evaluate_records(rows, bootstrap_replicates=500)
+
     def test_bootstrap_is_deterministic(self):
         rows = self.records()
         a = evaluate_records(rows, bootstrap_replicates=500, seed=7)
