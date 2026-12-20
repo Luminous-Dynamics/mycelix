@@ -35,7 +35,7 @@ pub enum DecisionAssessment {
         terminal_action_id: String,
     },
     /// The decision requires additional evidence for the named probe.
-    RequiresEvidence(DecisionRequirement),
+    RequiresEvidence(Box<DecisionRequirement>),
     /// The current world/evidence set does not support a safe terminal decision.
     Unresolved { decision_id: String, reason: String },
 }
@@ -284,7 +284,7 @@ mod tests {
     use evidence_recovery_reference::{
         Candidate, CandidateAssessment, CandidateKind, CostVector, DecisionBinding,
         IndependenceRule, LineageClosure, ObligationExpr, RecoveryInput, RecoveryResult,
-        ResourceBudget, solve,
+        ResourceBudget,
     };
 
     const OBLIGATION_DIGEST: &str =
@@ -401,7 +401,7 @@ mod tests {
     fn recovery_plan_is_never_promoted_to_qualified_evidence_or_action_authority() {
         let input = input();
         let result = project_decision(
-            &DecisionAssessment::RequiresEvidence(requirement(&input)),
+            &DecisionAssessment::RequiresEvidence(Box::new(requirement(&input))),
             &input,
         );
         assert!(matches!(
@@ -417,7 +417,7 @@ mod tests {
     fn exact_independent_plan_is_projected_with_both_witnessed_candidates() {
         let input = input();
         let result = project_decision(
-            &DecisionAssessment::RequiresEvidence(requirement(&input)),
+            &DecisionAssessment::RequiresEvidence(Box::new(requirement(&input))),
             &input,
         );
         let AdapterDisposition::PlanOnlyAwaitingAcquisition {
@@ -458,7 +458,7 @@ mod tests {
         let mut input = input();
         input.candidates[1].failure_domains = BTreeSet::from(["domain-a".to_owned()]);
         let result = project_decision(
-            &DecisionAssessment::RequiresEvidence(requirement(&input)),
+            &DecisionAssessment::RequiresEvidence(Box::new(requirement(&input))),
             &input,
         );
         assert!(matches!(
@@ -483,7 +483,7 @@ mod tests {
         let mut input = input();
         input.max_search_states = 1;
         let result = project_decision(
-            &DecisionAssessment::RequiresEvidence(requirement(&input)),
+            &DecisionAssessment::RequiresEvidence(Box::new(requirement(&input))),
             &input,
         );
         assert!(matches!(
@@ -500,7 +500,7 @@ mod tests {
         let input = input();
         let mut req = requirement(&input);
         req.binding.scope_digest = "f".repeat(64);
-        let result = project_decision(&DecisionAssessment::RequiresEvidence(req), &input);
+        let result = project_decision(&DecisionAssessment::RequiresEvidence(Box::new(req)), &input);
         assert!(matches!(
             result.disposition,
             AdapterDisposition::InvalidDependency(_)
@@ -512,7 +512,7 @@ mod tests {
         let input = input();
         let mut req = requirement(&input);
         req.failed_domains = BTreeSet::from(["different-domain".to_owned()]);
-        let result = project_decision(&DecisionAssessment::RequiresEvidence(req), &input);
+        let result = project_decision(&DecisionAssessment::RequiresEvidence(Box::new(req)), &input);
         assert!(matches!(
             result.disposition,
             AdapterDisposition::InvalidDependency(_)
@@ -527,7 +527,7 @@ mod tests {
             "request-history".to_owned(),
             "service-postcondition".to_owned(),
         ]);
-        let result = project_decision(&DecisionAssessment::RequiresEvidence(req), &input);
+        let result = project_decision(&DecisionAssessment::RequiresEvidence(Box::new(req)), &input);
         assert!(matches!(
             result.disposition,
             AdapterDisposition::InvalidDependency(_)
