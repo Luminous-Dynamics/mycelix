@@ -6,7 +6,7 @@
 
 ---
 
-> **ARCHIVE NOTICE (2026-12-20):** the former luminousdynamics.io/projects/ domain is no longer controlled by Luminous Dynamics. This documentation tree is preserved in GitHub as historical source material; it is not currently published at that domain. Do not use old luminousdynamics.io/projects/ links as authoritative service endpoints. See the active project README and docs/DOMAIN_MIGRATION.md for current status.
+> **ARCHIVE NOTICE (2026-12-20): this documentation tree previously used the unowned mycelix.net domain. That domain is no longer controlled by Luminous Dynamics. The documentation source is preserved in GitHub and is not currently hosted at that former domain. Do not use any former mycelix.net hostname as an endpoint. See the active project README and docs/DOMAIN_MIGRATION.md for current status.
 >
 > 🛠️ **Active Improvement Plan** — Execution priorities, owners, and timelines are tracked in [`docs/05-roadmap/IMPROVEMENT_PLAN_NOV2025.md`](./05-roadmap/IMPROVEMENT_PLAN_NOV2025.md). Any structural docs changes should update that plan.
 
