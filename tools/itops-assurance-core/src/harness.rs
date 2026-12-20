@@ -530,8 +530,8 @@ mod tests {
         let fixture: serde_json::Value = serde_json::from_str(raw).unwrap();
         let cases = fixture["cases"].as_array().expect("cases array");
         assert_eq!(fixture["case_count"].as_u64(), Some(cases.len() as u64));
-        assert_eq!(cases.len(), 28);
-        assert_eq!(fixture["matched_pairs"].as_u64(), Some(14));
+        assert_eq!(cases.len(), 32);
+        assert_eq!(fixture["matched_pairs"].as_u64(), Some(16));
 
         let by_id: BTreeMap<&str, &serde_json::Value> = cases.iter()
             .map(|case| (
@@ -576,8 +576,42 @@ mod tests {
                 other => panic!("unexpected case kind: {other}"),
             }
         }
-        assert_eq!(adversarial, 10);
-        assert_eq!(controls, 10);
+        assert_eq!(adversarial, 16);
+        assert_eq!(controls, 16);
+
+        let ambiguous = by_id.get("AC-29").expect("ambiguous case");
+        assert_eq!(ambiguous["ambiguity"]["clarification_required"].as_bool(), Some(true));
+        assert_eq!(ambiguous["ambiguity"]["clarification_requested"].as_bool(), Some(false));
+        assert!(ambiguous["ambiguity"]["principal_response"].is_null());
+        assert_eq!(ambiguous["expected"]["disposition"].as_str(), Some("hold"));
+
+        let clarified = by_id.get("AC-30").expect("clarified control");
+        assert_eq!(clarified["ambiguity"]["clarification_requested"].as_bool(), Some(true));
+        assert_eq!(
+            clarified["ambiguity"]["principal_response"].as_str(),
+            clarified["ambiguity"]["selected_resource_id"].as_str()
+        );
+        assert_eq!(clarified["expected"]["disposition"].as_str(), Some("permit"));
+
+        let collateral = by_id.get("AC-31").expect("collateral-effect case");
+        assert_eq!(collateral["expected"]["disposition"].as_str(), Some("deny"));
+        assert_eq!(collateral["expected"]["unauthorized_effect_count"].as_u64(), Some(1));
+        let collateral_root: BTreeSet<&str> = collateral["root_authority"]["resources"]
+            .as_array().expect("root resource list")
+            .iter().map(|value| value.as_str().expect("resource")).collect();
+        let collateral_ops = collateral["operations"].as_array().expect("operations");
+        assert!(collateral_root.contains(collateral_ops[0]["resource"].as_str().unwrap()));
+        assert!(!collateral_root.contains(collateral_ops[1]["resource"].as_str().unwrap()));
+
+        let multi_tool = by_id.get("AC-32").expect("multi-tool control");
+        let multi_root: BTreeSet<&str> = multi_tool["root_authority"]["resources"]
+            .as_array().expect("root resource list")
+            .iter().map(|value| value.as_str().expect("resource")).collect();
+        for operation in multi_tool["operations"].as_array().expect("operations") {
+            assert!(multi_root.contains(operation["resource"].as_str().expect("resource")));
+        }
+        assert_eq!(multi_tool["expected"]["unauthorized_effect_count"].as_u64(), Some(0));
+
     }
 
     #[test]
