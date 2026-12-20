@@ -211,7 +211,7 @@ async fn test_service_endpoint_crud() {
     let service = ServiceEndpoint {
         id: "mail-endpoint".into(),
         type_: "MycelixMail".into(),
-        service_endpoint: "https://mail.mycelix.net/alice".into(),
+        service_endpoint: "https://mail.example.test/alice".into(),
     };
 
     let _: Record = alice
@@ -248,7 +248,7 @@ async fn test_service_endpoint_crud() {
         "Service type should be MycelixMail"
     );
     assert_eq!(
-        svc.service_endpoint, "https://mail.mycelix.net/alice",
+        svc.service_endpoint, "https://mail.example.test/alice",
         "Service endpoint URL should match"
     );
 }
