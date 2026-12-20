@@ -1,0 +1,21 @@
+{
+  "suite_id":"CARE-ELIGIBILITY-V0.1-SEED",
+  "status":"synthetic-development-seed",
+  "cases":[
+    {"id":"C01","mutation":"none","expected":"ELIGIBLE"},
+    {"id":"C02","mutation":"wrong_holder","expected":"INELIGIBLE"},
+    {"id":"C03","mutation":"wrong_issuer","expected":"INELIGIBLE"},
+    {"id":"C04","mutation":"expired","expected":"INELIGIBLE"},
+    {"id":"C05","mutation":"revoked","expected":"INELIGIBLE"},
+    {"id":"C06","mutation":"suspended","expected":"INELIGIBLE"},
+    {"id":"C07","mutation":"missing_mapping","expected":"INDETERMINATE"},
+    {"id":"C08","mutation":"missing_status","expected":"INDETERMINATE"},
+    {"id":"C09","mutation":"status_not_found","expected":"INDETERMINATE"},
+    {"id":"C10","mutation":"stale_status","expected":"INDETERMINATE"},
+    {"id":"C11","mutation":"eventual_dht","expected":"INDETERMINATE"},
+    {"id":"C12","mutation":"wrong_scope","expected":"INELIGIBLE"},
+    {"id":"C13","mutation":"wrong_jurisdiction","expected":"INELIGIBLE"},
+    {"id":"C14","mutation":"revoked_consent","expected":"INELIGIBLE"},
+    {"id":"C15","mutation":"missing_consent","expected":"INDETERMINATE"}
+  ]
+}
