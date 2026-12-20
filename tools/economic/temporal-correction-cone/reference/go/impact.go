@@ -192,7 +192,11 @@ func ComputeImpactCone(
 		allStepIDs = append(allStepIDs, id)
 	}
 	sort.Strings(allStepIDs)
-	impactDigest := hashImpactResult(correctionDigest, correction.AcceptedFrontier, impactIDs, boundaryIDs, allStepIDs, input.steps)
+	receiptBindings := referencedReceiptBindings(correction, input.steps, input.receipts)
+	impactDigest := hashImpactResult(
+		correctionDigest, correction.AcceptedFrontier, impactIDs, boundaryIDs,
+		allStepIDs, input.steps, receiptBindings,
+	)
 	return Result{
 		Disposition:      disposition,
 		CorrectionDigest: correctionDigest,
@@ -558,6 +562,7 @@ func hashImpactResult(
 	boundary []string,
 	allStepIDs []string,
 	steps map[string]ExecutionStep,
+	receiptBindings []ReceiptRecord,
 ) [32]byte {
 	var b bytes.Buffer
 	b.WriteString("MYCELIX-TEMPORAL-IMPACT-RESULT-V1\x00")
@@ -566,6 +571,12 @@ func hashImpactResult(
 	writeUint32(&b, uint32(len(allStepIDs)))
 	for _, id := range allStepIDs {
 		writeExecutionStep(&b, steps[id])
+	}
+	writeUint32(&b, uint32(len(receiptBindings)))
+	for _, receipt := range receiptBindings {
+		writeString(&b, receipt.Digest)
+		writeString(&b, receipt.OwnerRef)
+		writeUint64(&b, receipt.OwnerSequence)
 	}
 	writeUint32(&b, uint32(len(impact)))
 	for _, id := range impact {
@@ -576,6 +587,28 @@ func hashImpactResult(
 		writeString(&b, id)
 	}
 	return sha256.Sum256(b.Bytes())
+}
+
+func referencedReceiptBindings(
+	correction Correction,
+	steps map[string]ExecutionStep,
+	receipts map[string]ReceiptRecord,
+) []ReceiptRecord {
+	referenced := make(map[string]struct{})
+	for _, digest := range correction.CausalDependencyDigests {
+		referenced[digest] = struct{}{}
+	}
+	for _, step := range steps {
+		for _, digest := range step.ConsumedReceiptDigests {
+			referenced[digest] = struct{}{}
+		}
+	}
+	digests := sortedKeys(referenced)
+	out := make([]ReceiptRecord, 0, len(digests))
+	for _, digest := range digests {
+		out = append(out, receipts[digest])
+	}
+	return out
 }
 
 func writeExecutionStep(b *bytes.Buffer, step ExecutionStep) {
