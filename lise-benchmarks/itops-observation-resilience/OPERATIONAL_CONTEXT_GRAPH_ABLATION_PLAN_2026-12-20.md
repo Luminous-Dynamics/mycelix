@@ -21,7 +21,7 @@ This is an evaluator and adapter plan. It must consume existing Mycelix/Symthaea
 - currentness/validity and accepted knowledge frontier;
 - tool/skill identity, permissions and side-effect contracts.
 
-Mycelix #6140 owns external evidence/source relationships and temporal completeness; #6817 owns correction-impact and replanning; #4835 owns independent evaluation; #5900 owns immutable run lineage; #6031 owns private challenge custody. Symthaea's context/knowledge graph owners remain responsible for their graph representations. #6877 owns operational-world × harness evolution. #7103 is the ITOPS receipt/evidence-resilience adapter, not another graph engine.
+Mycelix #6140 owns external evidence/source relationships and temporal completeness; #6817 owns correction-impact and replanning; #4835 owns independent evaluation; #5900 owns immutable run lineage; #6031 owns private challenge custody. Symthaea #8265 owns the separation between HDC semantic similarity and source-grounded claim identity; #6481 owns deterministic EvidenceView and retrieval/evidence non-amplification; MACE #13477 owns advisory retrieval-policy learning, and #13261 owns fair retrieval baseline reproduction. Symthaea's context/knowledge graph owners remain responsible for their graph representations. #6877 owns operational-world × harness evolution. #7103 is the ITOPS receipt/evidence-resilience adapter, not another graph engine or retrieval controller.
 
 The graph is a queryable projection of versioned sources. It is not itself proof that a service is deployed in a given state, that a provider event occurred, or that an external effect has happened.
 
@@ -83,7 +83,7 @@ Report separately:
 - total fully burdened cost per independently verified restoration;
 - retained capability on prior task families after graph/context updates.
 
-A context citation is not proof of the cited proposition. A valid source commitment does not prove currentness or independence. A graph edge is a hypothesis/projection until its source evidence and validity have been qualified.
+A context citation is not proof of the cited proposition. A valid source commitment does not prove currentness or independence. A graph edge is a hypothesis/projection until its source evidence and validity have been qualified. HDC similarity may propose a retrieval neighbor but cannot establish claim identity or corroboration (#8265); retrieval relevance and EvidenceView metadata cannot upgrade epistemic state (#6481); MACE strategy notes may advise which retrieval action to try but cannot admit evidence or authorize action (#13477).
 
 ## 7. Experimental controls
 
