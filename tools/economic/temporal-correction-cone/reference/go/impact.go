@@ -187,19 +187,21 @@ func cloneExecutionStepsV1(steps []ExecutionStep) []ExecutionStep {
 // supplied receipt inventory and execution DAG once, then stores immutable
 // indexed structures for repeated correction-impact queries.
 func BuildValidatedExecutionGraphV1(
+	context GraphAdmissionContextV1,
 	receipts []ReceiptRecord,
 	steps []ExecutionStep,
 ) (*ValidatedExecutionGraphV1, error) {
 	if len(receipts) > MaxReceiptInventoryRecords || len(steps) > MaxExecutionSteps {
 		return nil, ErrMalformed
 	}
+	ownedContext := cloneGraphAdmissionContextV1(context)
 	ownedReceipts := append([]ReceiptRecord(nil), receipts...)
 	ownedSteps := cloneExecutionStepsV1(steps)
-	input, err := validateExecutionGraphV1(ownedReceipts, ownedSteps)
+	input, err := validateExecutionGraphV1(ownedContext, ownedReceipts, ownedSteps)
 	if err != nil {
 		return nil, err
 	}
-	digest := hashExecutionGraphV1(input.steps, input.receiptOrder, input.receipts)
+	digest := hashExecutionGraphV1(input.context, input.steps, input.receiptOrder, input.receipts)
 	return &ValidatedExecutionGraphV1{input: input, graphDigest: digest}, nil
 }
 
@@ -544,13 +546,18 @@ func VerifyNoStaleActiveHeads(result Result, activeHeadStepIDs []string) error {
 }
 
 func validateExecutionGraphV1(
+	context GraphAdmissionContextV1,
 	receipts []ReceiptRecord,
 	steps []ExecutionStep,
 ) (normalizedInput, error) {
 	if len(receipts) > MaxReceiptInventoryRecords || len(steps) > MaxExecutionSteps {
 		return normalizedInput{}, ErrMalformed
 	}
+	if err := validateGraphAdmissionContextV1(context); err != nil {
+		return normalizedInput{}, err
+	}
 	input := normalizedInput{
+		context:          context,
 		receipts:         make(map[string]ReceiptRecord, len(receipts)),
 		receiptOrder:     make([]string, 0, len(receipts)),
 		steps:            make([]ExecutionStep, 0, len(steps)),
