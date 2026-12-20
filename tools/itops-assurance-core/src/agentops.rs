@@ -124,8 +124,8 @@ pub struct AttributionReport {
     pub claim_ceiling: String,
 }
 
-fn unique_map<T, F>(rows: &[T], id: F, label: &str) -> Result<BTreeMap<String, &T>, String>
-where F: Fn(&T) -> &str {
+fn unique_map<'a, T, F>(rows: &'a [T], id: F, label: &str) -> Result<BTreeMap<String, &'a T>, String>
+where F: Fn(&'a T) -> &'a str {
     let mut out = BTreeMap::new();
     for row in rows {
         let key = id(row).trim();
