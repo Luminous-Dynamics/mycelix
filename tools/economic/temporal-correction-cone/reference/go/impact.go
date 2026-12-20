@@ -1,7 +1,6 @@
 package correctioncone
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
@@ -603,7 +602,7 @@ func hashImpactResult(
 	}
 	writeUint32(&b, uint32(len(boundary)))
 	for _, id := range boundary {
-		writeString(&b, id)
+		writeString(b, id)
 	}
 	return hashSum(b)
 }
@@ -688,8 +687,8 @@ func validDigest(value string) bool {
 	if len(value) != len("sha256:")+64 || value[:7] != "sha256:" {
 		return false
 	}
-	_, err := hex.DecodeString(value[7:])
-	return err == nil && hex.EncodeToString([]byte(value[7:])) == value[7:]
+	decoded, err := hex.DecodeString(value[7:])
+	return err == nil && hex.EncodeToString(decoded) == value[7:]
 }
 
 func validReference(value string) bool {
@@ -724,7 +723,7 @@ func normalizeUniqueDigests(values []string) ([]string, error) {
 func normalizeUniqueIDs(values []string) ([]string, error) {
 	out := append([]string(nil), values...)
 	for _, value := range out {
-		if value == "" {
+		if !validReference(value) {
 			return nil, ErrMalformed
 		}
 	}
