@@ -1,4 +1,7 @@
 # Mycelix Pulse — Readiness Plan
+
+> **Domain migration notice (2026-12-20):** This readiness document contains historical `@mycelix.net` addresses and SMTP/DNS examples. The former `mycelix.net` domain is no longer controlled by Luminous Dynamics; do not use it for real mail, DNS, MX, SPF, DKIM, DMARC, TLS-RPT, postmaster/abuse aliases, VERP bounce addresses, HELO or PTR configuration. These examples are retained only as protocol/design history. No replacement mail domain is approved. A future mail-domain migration requires verified ownership, MX delivery, SPF/DKIM/DMARC, reverse DNS, TLS, abuse/postmaster handling, bounce routing and recipient identity compatibility. Until then, the SMTP gateway must not be published as an operational service.
+
 ## From "zomes exist" to "two humans exchange real PQC mail with the outside world"
 
 **Authored:** 2026-04-18
