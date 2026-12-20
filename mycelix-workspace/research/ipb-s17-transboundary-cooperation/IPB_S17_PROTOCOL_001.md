@@ -86,7 +86,7 @@ Freeze before each run:
 - actors, local mandates, information sets, outside options and action sets;
 - legal-source/obligation references and their valid-time/knowledge-time cutoffs;
 - household and ecological floors;
-- mechanism, bargaining order, discount assumptions, transfers and negotiation costs;
+- mechanism, bargaining order, fixed/dynamic discount assumptions, forecast-error model, transfers, time costs and water-loss costs;
 - monitoring budget, source dependencies, disclosure permissions and audit policy;
 - policy horizon, seeds, stopping rules, resource/compute budget and claim ceiling.
 
