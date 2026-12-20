@@ -8,6 +8,7 @@ use resource_booking_postgres_v1::{
 };
 use resource_booking_v1::{IntentRequest, ResourceAuthorityConfig};
 use sqlx::postgres::PgPoolOptions;
+use sqlx::Row;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use tokio::sync::Barrier;
