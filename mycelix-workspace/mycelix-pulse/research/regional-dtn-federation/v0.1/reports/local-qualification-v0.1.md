@@ -8,7 +8,7 @@
 | Check | Result |
 |---|---:|
 | `./run-tests.sh` | Exit 0 |
-| Python unit/negative-control tests | **58/58 passed** |
+| Python unit/negative-control tests | **60/60 passed** |
 | Draft 2020-12 schema self-validation | **3/3 passed** |
 | Synthetic route composition | `ELIGIBLE_FOR_OWNER_BOOKING` |
 | Synthetic three-owner booking result | `UNKNOWN_REQUIRES_RECONCILIATION` |
@@ -16,6 +16,18 @@
 | Shell syntax check | Passed |
 
 The partial-booking fixture holds the first owner resource, records a rejection from the passageway owner, and has no receipt from the final owner. The evaluator preserves the held resource and reports unknown/reconciliation required. It does not release or mark the route active.
+
+## Local synthetic microbenchmark
+
+A same-candidate comparison was run on Linux 6.18.64 / Python 3.13.5 (processor identification unavailable), seed `20261220`. Composition was measured separately from Pareto ranking. The ranking comparison used 30 interleaved repetitions per algorithm and asserted exact frontier equality on every repetition.
+
+| Candidate routes | Composition p95 per route | Exhaustive rank p95 | Incremental skyline p95 | p95 speedup |
+|---:|---:|---:|---:|---:|
+| 64 | 2.79 ms | 2.20 ms | 1.00 ms | 2.20× |
+| 256 | 2.71 ms | 31.34 ms | 8.99 ms | 3.49× |
+| 1,024 | 2.99 ms | 284.41 ms | 58.51 ms | 4.86× |
+
+This is a local Python microbenchmark over synthetic candidates, not an ION/SABR/IRF, commercial-network or SOTA comparison. The skyline remains worst-case quadratic when most candidates are non-dominated. Full data is in `reports/benchmark-comparison-v0.1.json`.
 
 ## Not executed / not claimed
 
