@@ -13,15 +13,61 @@ from validate_ipb_s17_composition import (
     MANIFEST_PATH,
     git_blob_sha1,
     validate_manifest_payload,
+    validate_owner_receipt_payload,
 )
 
 
 class IPBS17CompositionPlanTests(unittest.TestCase):
+    def sample_owner_receipt(self):
+        return {
+            "receipt_id": "IPB-S17-RECEIPT-TEST-0001",
+            "receipt_version": "0.1.0",
+            "producer": {
+                "owner": "mycelix",
+                "repository": "Luminous-Dynamics/mycelix",
+                "component": "test-only-fixture",
+            },
+            "source": {
+                "commit_sha": "a" * 40,
+                "path": "tests/fixture.rs",
+                "git_blob_sha": "b" * 40,
+            },
+            "qualification": {
+                "status": "NOT_RUN",
+                "evidence_tier": "UNCLASSIFIED",
+                "scope": "Schema-shape test only; not an owner execution receipt.",
+                "limitations": ["No mechanism or physical model was executed."],
+                "workflow": {"status": "NOT_RUN", "run_id": None, "url": None},
+            },
+            "inputs": [],
+            "outputs": [],
+            "claim_ceiling": {
+                "real_world_data": False,
+                "legal_applicability": "NOT_ASSESSED",
+                "field_deployment": False,
+                "predictive_validity": "NOT_ESTABLISHED",
+                "scope_statement": "Test-only shape fixture.",
+            },
+            "authority_effects": {
+                "external_effects": False,
+                "allocations": False,
+                "sanctions": False,
+                "authority_grants": False,
+            },
+        }
     def setUp(self):
         self.manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
     def errors(self):
         return validate_manifest_payload(self.manifest)
+
+    def test_owner_receipt_schema_accepts_explicit_not_run_shape(self):
+        self.assertEqual(validate_owner_receipt_payload(self.sample_owner_receipt()), [])
+
+    def test_owner_receipt_schema_rejects_external_effect(self):
+        receipt = self.sample_owner_receipt()
+        receipt["authority_effects"]["external_effects"] = True
+        self.assertTrue(validate_owner_receipt_payload(receipt))
 
     def test_pinned_plan_passes_preflight_without_claiming_execution(self):
         self.assertEqual(self.errors(), [])
