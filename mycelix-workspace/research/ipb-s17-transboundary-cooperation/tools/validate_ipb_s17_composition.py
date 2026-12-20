@@ -101,7 +101,6 @@ def validate_manifest_payload(manifest: dict, root: Path = ROOT) -> list[str]:
         item_commit = item.get("commit_sha")
         if item_commit != commit_sha:
             errors.append(f"{item.get('role')}: source file commit does not match snapshot commit")
-        relative = item.get("path", "")
         candidate = (root.parent.parent.parent / relative).resolve()
         repo_root = (root.parent.parent.parent).resolve()
         if not candidate.is_relative_to(repo_root):
