@@ -477,8 +477,7 @@ mod tests {
         (0..encoded.len())
             .step_by(2)
             .map(|index| {
-                u8::from_str_radix(&encoded[index..index + 2], 16)
-                    .expect("valid hex fixture byte")
+                u8::from_str_radix(&encoded[index..index + 2], 16).expect("valid hex fixture byte")
             })
             .collect()
     }
@@ -505,7 +504,10 @@ mod tests {
         let mut inclusions = 0usize;
         let mut consistencies = 0usize;
 
-        for (line_number, line) in include_str!("../testdata/rfc9162-v1.tsv").lines().enumerate() {
+        for (line_number, line) in include_str!("../testdata/rfc9162-v1.tsv")
+            .lines()
+            .enumerate()
+        {
             if line.is_empty() || line.starts_with('#') {
                 continue;
             }
@@ -531,7 +533,12 @@ mod tests {
                     trees += 1;
                 }
                 Some("INCLUSION") => {
-                    assert_eq!(fields.len(), 6, "INCLUSION fields at line {}", line_number + 1);
+                    assert_eq!(
+                        fields.len(),
+                        6,
+                        "INCLUSION fields at line {}",
+                        line_number + 1
+                    );
                     let tree_size = fields[1].parse::<u64>().expect("tree size");
                     let leaf_index = fields[2].parse::<u64>().expect("leaf index");
                     verify_inclusion(
@@ -541,11 +548,18 @@ mod tests {
                         &decode_hash_list(fields[5]),
                         &decode_hex_hash(fields[3]),
                     )
-                    .unwrap_or_else(|error| panic!("inclusion fixture line {}: {error}", line_number + 1));
+                    .unwrap_or_else(|error| {
+                        panic!("inclusion fixture line {}: {error}", line_number + 1)
+                    });
                     inclusions += 1;
                 }
                 Some("CONSISTENCY") => {
-                    assert_eq!(fields.len(), 6, "CONSISTENCY fields at line {}", line_number + 1);
+                    assert_eq!(
+                        fields.len(),
+                        6,
+                        "CONSISTENCY fields at line {}",
+                        line_number + 1
+                    );
                     verify_consistency(
                         fields[1].parse::<u64>().expect("old tree size"),
                         fields[2].parse::<u64>().expect("new tree size"),
@@ -553,10 +567,15 @@ mod tests {
                         &decode_hex_hash(fields[4]),
                         &decode_hash_list(fields[5]),
                     )
-                    .unwrap_or_else(|error| panic!("consistency fixture line {}: {error}", line_number + 1));
+                    .unwrap_or_else(|error| {
+                        panic!("consistency fixture line {}: {error}", line_number + 1)
+                    });
                     consistencies += 1;
                 }
-                other => panic!("unknown RFC 9162 fixture kind at line {}: {other:?}", line_number + 1),
+                other => panic!(
+                    "unknown RFC 9162 fixture kind at line {}: {other:?}",
+                    line_number + 1
+                ),
             }
         }
 
