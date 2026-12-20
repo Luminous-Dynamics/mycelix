@@ -1,0 +1,39 @@
+name: Peppol mandatory-use profile calendar
+
+on:
+  pull_request:
+    paths:
+      - "docs/finance/PEPPOL_BILLING_PROFILE_CALENDAR_V1.md"
+      - "docs/finance/peppol-billing-profile-calendar.v1.json"
+      - "docs/finance/peppol-billing-profile-calendar.v1.schema.json"
+      - "scripts/validate_peppol_profile_calendar.py"
+      - "scripts/requirements-peppol-profile-calendar.txt"
+      - ".github/workflows/peppol-profile-calendar.yml"
+  push:
+    branches:
+      - "research/peppol-profile-calendar-v1-*"
+    paths:
+      - "docs/finance/PEPPOL_BILLING_PROFILE_CALENDAR_V1.md"
+      - "docs/finance/peppol-billing-profile-calendar.v1.json"
+      - "docs/finance/peppol-billing-profile-calendar.v1.schema.json"
+      - "scripts/validate_peppol_profile_calendar.py"
+      - "scripts/requirements-peppol-profile-calendar.txt"
+      - ".github/workflows/peppol-profile-calendar.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  calendar:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout exact subject
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned validator dependency
+        run: python3 -m pip install --disable-pip-version-check -r scripts/requirements-peppol-profile-calendar.txt
+      - name: Validate source-pinned profile calendar and schema
+        run: python3 scripts/validate_peppol_profile_calendar.py --self-test
