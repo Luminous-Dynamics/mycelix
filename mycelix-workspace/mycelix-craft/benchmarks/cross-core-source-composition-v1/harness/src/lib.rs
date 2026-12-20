@@ -1708,14 +1708,18 @@ mod tests {
         let project = project_helpers::project(project_formation::RequirementKindV1::Required, 1);
         let mut consent = project_helpers::member("sme-consortium-a");
         consent.withdrawn_at = Some(90);
+        let mut capability_evidence = project_helpers::evidence(
+            "sme-consortium-a",
+            project_formation::EvidenceDispositionV1::Qualified,
+        );
+        // The positive control is evaluated at t=89 under a five-second
+        // freshness limit, so bind its status snapshot to t=88.
+        capability_evidence.status_checked_at = 88;
         let proposal = project_helpers::proposal(
             vec![consent],
             vec![project_helpers::assignment(
                 "sme-consortium-a",
-                vec![project_helpers::evidence(
-                    "sme-consortium-a",
-                    project_formation::EvidenceDispositionV1::Qualified,
-                )],
+                vec![capability_evidence],
             )],
         );
 
