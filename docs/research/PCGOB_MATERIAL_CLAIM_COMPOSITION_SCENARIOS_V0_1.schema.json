@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/pcgob/material-claim-composition-scenarios-v0.1.schema.json",
+  "title": "PCGOB Material Claim Composition Scenario Corpus v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "snapshot_date",
+    "status",
+    "effects_enabled",
+    "gold_status",
+    "scenarios"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "mycelix.pcgob.material-claim-composition.scenarios.v0.1"
+    },
+    "snapshot_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "const": "development_blueprints_not_adjudicated_not_scored"
+    },
+    "effects_enabled": {
+      "const": false
+    },
+    "gold_status": {
+      "const": "not_adjudicated"
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/scenario"
+      }
+    }
+  },
+  "$defs": {
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "family",
+        "setup",
+        "mutation",
+        "expected_disposition",
+        "invariants",
+        "owners",
+        "hard_gate"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^MCC-[0-9]{3}$"
+        },
+        "family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "setup": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mutation": {
+          "type": "string"
+        },
+        "expected_disposition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "invariants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "owners": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "hard_gate": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
