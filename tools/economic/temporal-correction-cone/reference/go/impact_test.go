@@ -244,7 +244,6 @@ func TestFrontierUniverseAndRegistryEpochMustMatch(t *testing.T) {
 	}
 }
 
-
 func TestStepCannotClaimReceiptOutsideItsAcceptedFrontier(t *testing.T) {
 	correction, receipts, steps := fixture()
 	oldReceipt := correction.SupersededReceiptDigests[0]
@@ -325,7 +324,6 @@ func TestUnknownActiveHeadIsRejected(t *testing.T) {
 	}
 }
 
-
 func TestParentEdgesMustBindExactStateAndProofOutputs(t *testing.T) {
 	correction, receipts, steps := fixture()
 	for i := range steps {
@@ -337,7 +335,6 @@ func TestParentEdgesMustBindExactStateAndProofOutputs(t *testing.T) {
 		t.Fatalf("forged parent output binding accepted: %v", err)
 	}
 }
-
 
 func TestImpactDigestCommitsToConsumedReceiptMetadata(t *testing.T) {
 	correction, receipts, steps := fixture()
