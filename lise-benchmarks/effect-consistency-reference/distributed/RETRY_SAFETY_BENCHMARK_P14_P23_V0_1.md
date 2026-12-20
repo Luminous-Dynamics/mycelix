@@ -112,10 +112,15 @@ These are finite-panel qualification targets, not a universal guarantee. Publish
 
 ## Local verification and claim ceiling
 
-The original P14-P23 baseline at commit `502eb0f392836a20a71c7ca8922bf4c9e2011c6b` passed both dedicated workflows: cross-host quorum run #50610119981 (42 tests total) and effect-consistency run #50610120070. Those runs predate the stricter P20 provider-contract predicates and CF01-CF04 extension. On head `25b4559b8e762c795bf6da9f1e79f9333bbe7f71`, the cross-host workflow verified checksums, schemas and compilation, then ran 58 tests with one incorrect assertion: the scorer correctly retained HOLD/UNKNOWN when the concurrent-duplicate contract was unqualified, while the test expected an exception. The test was corrected, and three analytic lower-bound tests were added. Current head `7980bab8b9bceea1cb4eaad455d6b435b9123283` has 61 expected tests across the combined suite; exact-head cross-host run #50616721084 and effect-consistency run #50616721131 are queued. No pass is claimed for the latest head until those workflows complete. A separate independent JavaScript semantic cross-check compared the committed P14-P23 and CF01-CF04 reference behavior against their frozen oracles (10/10 provider rows and 10/10 counterfactual rows) and confirmed all three CF fixture/schema SHA-256 entries match the committed manifest. This cross-check is not a Python test-suite or CI pass.
+The original P14-P23 baseline at commit `502eb0f392836a20a71c7ca8922bf4c9e2011c6b` passed both dedicated workflows (42 tests total in the cross-host suite). The later strict P20 predicates, CF01-CF04 paired trials, analytic indistinguishability bound, and independent-observation field are included in current exact-head validation at commit `7ff44d239f9891f194dc7a954470b591acfaeb45`:
 
-The reference is synthetic. It does not call Adyen, Circle or another provider; authenticate provider records; prove a delivery fence; provide a production idempotency store; verify payment settlement; establish physical effects; or prove distributed linearizability. The prior P01-P13 provider examples remain documentation/sample-scoped, not live tested adapters. Provider-reported state remains provider-reported until the existing independent-observation owner qualifies the source and coverage.
+- Cross-host quorum run [#50616946886](https://github.com/Luminous-Dynamics/mycelix/actions/runs/50616946886): PASS.
+- Effect-consistency run [#50616946892](https://github.com/Luminous-Dynamics/mycelix/actions/runs/50616946892): PASS.
+- All ten frozen fixture/oracle SHA-256 entries: PASS.
+- Draft 2020-12/provider capability schema and counterfactual fixture parsing: PASS.
+- Four reference scripts compile; combined cross-host suite: **62 tests passed**.
 
+This is synthetic exact-head qualification only. It does not call Adyen, Circle or another provider; authenticate provider records; prove a delivery fence; implement a production idempotency store; verify payment settlement; establish physical effects; or prove distributed linearizability. Provider-reported results remain distinct from independent observation. No live-provider, physical-effect or production superiority claim is made.
 
 ## Counterfactual ambiguous-outcome trials CF01-CF04
 
