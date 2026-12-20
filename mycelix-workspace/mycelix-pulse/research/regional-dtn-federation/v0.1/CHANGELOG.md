@@ -9,7 +9,7 @@
 - Added a three-region synthetic route and partial-booking fixture.
 - Added research/benchmark profile for CCSDS SABR, ION CGR/IRF, CCSDS SMURF/SPDF, BPv7 custody and Mycelix existing owner work.
 - Added 60 unit/negative-control tests, including seeded exhaustive-vs-incremental Pareto equivalence and mixed-currency rejection.
-- Added an interleaved, same-candidate Pareto benchmark comparing the exhaustive all-pairs oracle with an incremental skyline implementation; exact frontier equality is asserted at every scale.
+- Added an interleaved, same-candidate Pareto benchmark comparing the exhaustive all-pairs oracle with an optimized Pareto dispatcher; exact frontier equality is asserted at every scale.
 - Added a small-set exhaustive path (up to eight candidates) and fail-closed rejection of mixed currencies before Pareto ranking.
 
 All evidence and booking signatures remain unverified by the reference code. No live network protocol, resource owner or device adapter was implemented.
