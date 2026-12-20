@@ -356,6 +356,8 @@ impl WitnessCircuit {
                         dependencies.push(alternative_index);
                     }
 
+                    alternatives.sort_unstable();
+                    dependencies.sort_unstable();
                     (
                         ExprNode::Choice { alternatives },
                         common_endpoint.ok_or(DurableCircuitError::InvalidGate)?,
