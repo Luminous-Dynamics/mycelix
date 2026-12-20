@@ -592,7 +592,9 @@ impl WitnessCircuit {
                     }
                 }
                 ExprNode::Choice { alternatives } => {
-                    if alternatives.len() < 2 {
+                    if alternatives.len() < 2
+                        || alternatives.windows(2).any(|pair| pair[0] >= pair[1])
+                    {
                         return Err(CircuitError::UnknownExpression);
                     }
                     let mut unique = BTreeSet::new();
