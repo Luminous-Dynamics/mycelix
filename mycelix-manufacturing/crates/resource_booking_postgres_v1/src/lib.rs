@@ -415,15 +415,15 @@ impl PostgresResourceBookingStore {
 
         let mut transaction = self.begin_serializable().await?;
         lock_resource(&mut transaction, &resource_key).await?;
-        self.enforce_write_lease(
-            &mut transaction,
-            &lease,
-            &config.owner_id,
-            &config.resource_id,
-            BookingWriteScope::ProvisionResource,
-        )
-        .await?;
-        let database_now_micros = database_now_from_transaction(&mut transaction).await?;
+        let database_now_micros = self
+            .enforce_write_lease(
+                &mut transaction,
+                &lease,
+                &config.owner_id,
+                &config.resource_id,
+                BookingWriteScope::ProvisionResource,
+            )
+            .await?;
 
         let existing = sqlx::query(
             r#"
@@ -576,15 +576,15 @@ impl PostgresResourceBookingStore {
             &request.resource_id,
             BookingWriteScope::SubmitIntent,
         )?;
-        self.enforce_write_lease(
-            &mut transaction,
-            &lease,
-            &request.owner_id,
-            &request.resource_id,
-            BookingWriteScope::SubmitIntent,
-        )
-        .await?;
-        let database_now_micros = database_now_from_transaction(&mut transaction).await?;
+        let database_now_micros = self
+            .enforce_write_lease(
+                &mut transaction,
+                &lease,
+                &request.owner_id,
+                &request.resource_id,
+                BookingWriteScope::SubmitIntent,
+            )
+            .await?;
 
         let resource = self
             .load_resource(&mut transaction, &request.owner_id, &request.resource_id)
@@ -707,15 +707,15 @@ impl PostgresResourceBookingStore {
             resource_id,
             BookingWriteScope::PlaceHold,
         )?;
-        self.enforce_write_lease(
-            &mut transaction,
-            &lease,
-            owner_id,
-            resource_id,
-            BookingWriteScope::PlaceHold,
-        )
-        .await?;
-        let database_now_micros = database_now_from_transaction(&mut transaction).await?;
+        let database_now_micros = self
+            .enforce_write_lease(
+                &mut transaction,
+                &lease,
+                owner_id,
+                resource_id,
+                BookingWriteScope::PlaceHold,
+            )
+            .await?;
         if expires_at_micros <= database_now_micros {
             return Err(DurableBookingError::InvalidRequest(
                 "hold expiry must be later than database time",
@@ -924,15 +924,15 @@ impl PostgresResourceBookingStore {
             resource_id,
             BookingWriteScope::AcceptHold,
         )?;
-        self.enforce_write_lease(
-            &mut transaction,
-            &lease,
-            owner_id,
-            resource_id,
-            BookingWriteScope::AcceptHold,
-        )
-        .await?;
-        let database_now_micros = database_now_from_transaction(&mut transaction).await?;
+        let database_now_micros = self
+            .enforce_write_lease(
+                &mut transaction,
+                &lease,
+                owner_id,
+                resource_id,
+                BookingWriteScope::AcceptHold,
+            )
+            .await?;
 
         let resource = self.load_resource(&mut transaction, owner_id, resource_id).await?;
         check_revision(resource.schedule_revision, expected_schedule_revision)?;
@@ -1267,12 +1267,11 @@ impl PostgresResourceBookingStore {
         owner_id: &str,
         resource_id: &str,
         scope: BookingWriteScope,
-        now_micros: i64,
     ) -> Result<SignedBookingWriteLeaseV1, DurableBookingError> {
         let lease = self
             .lease_provider
-            .current_lease(owner_id, resource_id, scope, now_micros)?;
-        self.verify_lease(&lease, owner_id, resource_id, scope, now_micros)?;
+            .current_lease(owner_id, resource_id, scope)?;
+        self.verify_lease(&lease, owner_id, resource_id, scope)?;
         Ok(lease)
     }
 
@@ -1282,7 +1281,6 @@ impl PostgresResourceBookingStore {
         owner_id: &str,
         resource_id: &str,
         scope: BookingWriteScope,
-        now_micros: i64,
     ) -> Result<(), DurableBookingError> {
         let trusted = self
             .trusted_lease_keys
@@ -1302,8 +1300,6 @@ impl PostgresResourceBookingStore {
             || lease.claims.owner_id != owner_id
             || lease.claims.resource_id != resource_id
             || lease.claims.generation == 0
-            || lease.claims.valid_from_micros > now_micros
-            || lease.claims.expires_at_micros <= now_micros
             || !lease.claims.scopes.contains(&scope)
         {
             return Err(DurableBookingError::WriteLeaseRejected);
@@ -1318,15 +1314,15 @@ impl PostgresResourceBookingStore {
         owner_id: &str,
         resource_id: &str,
         scope: BookingWriteScope,
-        now_micros: i64,
-    ) -> Result<(), DurableBookingError> {
-        self.verify_lease(lease, owner_id, resource_id, scope, now_micros)?;
+    ) -> Result<i64, DurableBookingError> {
+        self.verify_lease(lease, owner_id, resource_id, scope)?;
         let identity = sqlx::query(
             r#"
             SELECT
                 (SELECT system_identifier::text FROM pg_control_system()) AS system_identifier,
                 (SELECT timeline_id::integer FROM pg_control_checkpoint()) AS timeline_id,
-                pg_is_in_recovery() AS is_in_recovery
+                pg_is_in_recovery() AS is_in_recovery,
+                (EXTRACT(EPOCH FROM clock_timestamp()) * 1000000)::bigint AS database_now_micros
             "#,
         )
         .fetch_one(&mut **transaction)
@@ -1335,11 +1331,17 @@ impl PostgresResourceBookingStore {
         let system_identifier: String = identity.try_get("system_identifier").map_err(map_sql)?;
         let timeline_id: i32 = identity.try_get("timeline_id").map_err(map_sql)?;
         let is_in_recovery: bool = identity.try_get("is_in_recovery").map_err(map_sql)?;
+        let database_now_micros: i64 = identity.try_get("database_now_micros").map_err(map_sql)?;
         if is_in_recovery
             || system_identifier != lease.claims.database_system_identifier
             || u32::try_from(timeline_id).ok() != Some(lease.claims.timeline_id)
         {
             return Err(DurableBookingError::DatabaseIdentityMismatch);
+        }
+        if lease.claims.valid_from_micros > database_now_micros
+            || lease.claims.expires_at_micros <= database_now_micros
+        {
+            return Err(DurableBookingError::WriteLeaseRejected);
         }
         let lease_hash = lease.digest()?;
         let existing = sqlx::query(
@@ -1414,7 +1416,16 @@ impl PostgresResourceBookingStore {
                 }
             }
         }
-        Ok(())
+        Ok(database_now_micros)
+    }
+
+    pub async fn database_now_micros(&self) -> Result<i64, DurableBookingError> {
+        sqlx::query_scalar(
+            "(EXTRACT(EPOCH FROM clock_timestamp()) * 1000000)::bigint"
+        )
+        .fetch_one(&self.pool)
+        .await
+        .map_err(map_sql)
     }
 
     async fn load_resource(
