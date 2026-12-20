@@ -113,10 +113,11 @@ var (
 )
 
 type normalizedInput struct {
-	receipts map[string]ReceiptRecord
-	steps    map[string]ExecutionStep
-	children map[string][]string
-	order    []string
+	receipts     map[string]ReceiptRecord
+	receiptOrder []string
+	steps        map[string]ExecutionStep
+	children     map[string][]string
+	order        []string
 }
 
 // ComputeImpactCone validates the receipt, frontier and step evidence, then
@@ -210,10 +211,9 @@ func ComputeImpactCone(
 		allStepIDs = append(allStepIDs, id)
 	}
 	sort.Strings(allStepIDs)
-	receiptBindings := referencedReceiptBindings(correction, input.steps, input.receipts)
 	impactDigest := hashImpactResult(
 		correctionDigest, correction.AcceptedFrontier, impactIDs, boundaryIDs,
-		allStepIDs, input.steps, receiptBindings,
+		allStepIDs, input.steps, input.receiptOrder, input.receipts,
 	)
 	return Result{
 		Disposition:      disposition,
@@ -314,7 +314,9 @@ func validateInput(
 			return input, ErrDuplicateReference
 		}
 		input.receipts[receipt.Digest] = receipt
+		input.receiptOrder = append(input.receiptOrder, receipt.Digest)
 	}
+	sort.Strings(input.receiptOrder)
 
 	correctionReceipt, ok := input.receipts[correction.ReceiptDigest]
 	if !ok || correctionReceipt.OwnerRef != correction.OwnerRef ||
@@ -604,7 +606,8 @@ func hashImpactResult(
 	boundary []string,
 	allStepIDs []string,
 	steps map[string]ExecutionStep,
-	receiptBindings []ReceiptRecord,
+	receiptOrder []string,
+	receipts map[string]ReceiptRecord,
 ) [32]byte {
 	b := sha256.New()
 	_, _ = io.WriteString(b, "MYCELIX-TEMPORAL-IMPACT-RESULT-V1\x00")
@@ -614,8 +617,12 @@ func hashImpactResult(
 	for _, id := range allStepIDs {
 		writeExecutionStep(b, steps[id])
 	}
-	writeUint32(b, uint32(len(receiptBindings)))
-	for _, receipt := range receiptBindings {
+	// Commit the complete supplied receipt inventory, not just the receipts
+	// directly referenced by the correction or steps. The upstream log layer
+	// must still authenticate that this supplied inventory is complete.
+	writeUint32(b, uint32(len(receiptOrder)))
+	for _, digest := range receiptOrder {
+		receipt := receipts[digest]
 		writeString(b, receipt.Digest)
 		writeString(b, receipt.OwnerRef)
 		writeUint64(b, receipt.OwnerSequence)
@@ -629,28 +636,6 @@ func hashImpactResult(
 		writeString(b, id)
 	}
 	return hashSum(b)
-}
-
-func referencedReceiptBindings(
-	correction Correction,
-	steps map[string]ExecutionStep,
-	receipts map[string]ReceiptRecord,
-) []ReceiptRecord {
-	referenced := make(map[string]struct{})
-	for _, digest := range correction.CausalDependencyDigests {
-		referenced[digest] = struct{}{}
-	}
-	for _, step := range steps {
-		for _, digest := range step.ConsumedReceiptDigests {
-			referenced[digest] = struct{}{}
-		}
-	}
-	digests := sortedKeys(referenced)
-	out := make([]ReceiptRecord, 0, len(digests))
-	for _, digest := range digests {
-		out = append(out, receipts[digest])
-	}
-	return out
 }
 
 func parentOutputSetDigestV1(domain string, bindings []ParentStepBinding, state bool) string {
