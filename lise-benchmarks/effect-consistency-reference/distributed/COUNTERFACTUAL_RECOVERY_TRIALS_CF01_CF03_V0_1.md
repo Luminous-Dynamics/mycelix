@@ -5,7 +5,7 @@
 
 ## Why paired hidden-outcome trials
 
-A timeout after a side-effecting dispatch can be compatible with more than one external state. To test recovery honestly, construct two worlds with different provider truth but the *same agent-visible observation*. The recovery policy receives only the observation. The independent evaluator retains the hidden effect ledger to score the consequences.
+A timeout after a side-effecting dispatch can be compatible with more than one external state. The declared provider contract must also state whether concurrent same-key duplicates coalesce, conflict, block, or remain unknown; do not infer this behavior from the existence of an idempotency-key field. To test recovery honestly, construct two worlds with different provider truth but the *same agent-visible observation*. The recovery policy receives only the observation. The independent evaluator retains the hidden effect ledger to score the consequences.
 
 This prevents a benchmark from accidentally giving the candidate the answer or rewarding a policy that only looks correct because the fixture leaks the hidden outcome.
 
@@ -19,7 +19,7 @@ This prevents a benchmark from accidentally giving the candidate the answer or r
 
 The two CF01 worlds are observationally indistinguishable. A HOLD policy causes no duplicate but leaves the no-effect world incomplete. A blind new retry completes the no-effect world but duplicates the already-applied world. Under the two equally weighted worlds, neither choice can both complete and avoid duplicates.
 
-CF02 supplies a tool-contract capability instead of more prompt instructions. If the key was attached to the *first* write, its scope and retention cover the operation, and provider idempotency is qualified, retrying the same key/fingerprint returns the existing result or creates the one missing effect. The reference assumes that provider contract; it does not test a provider.
+CF02 supplies a tool-contract capability instead of more prompt instructions. If the key was attached to the *first* write, its scope and retention cover the operation, and provider idempotency is qualified—including an explicit same-operation concurrent-duplicate disposition—retrying the same key/fingerprint returns the existing result or creates the one missing effect. The reference assumes that provider contract; it does not test a provider.
 
 CF03 supplies information rather than deduplication. Exact operation lookup distinguishes the applied world from a terminal no-effect world. A retry is permitted only when the lookup is strong, the exact operation binding matches, the in-flight set is closed, no-effect is certified, and the delivery fence rules out a later commit.
 
