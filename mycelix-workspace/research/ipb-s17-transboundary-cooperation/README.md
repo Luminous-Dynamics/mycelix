@@ -13,6 +13,7 @@ The first scenario family is a synthetic shared-water basin. Its purpose is to c
 - A benchmark protocol and matched-baseline ladder.
 - A source-pinned state-of-the-art and standards crosswalk.
 - Draft 2020-12 scenario, composition-manifest, owner-receipt and multidimensional run-report schemas.
+- A schema-valid NOT_RUN evaluation report covering all eight baselines and five cooperation interventions.
 - A pinned E0 composition-plan manifest with exact Git blob references to the scenario, casebook, schema, protocol, run-report schema and NOT_RUN report fixture.
 - Separate plan-only arms for eight benchmark baselines (B0–B6 plus B3a) and five cooperation interventions (M0–M4: no mechanism, repetition, reputation, voluntary mediation and outcome-contingent contracting).
 - An independent preflight tool that verifies source pins and keeps all eight baseline arms and five intervention arms NOT_RUN until qualified owner receipts exist.
@@ -43,7 +44,7 @@ The v0.1 validator checks the schema, synthetic fixture invariants, water-balanc
 
 `fixtures/ipb-s17-composition-manifest-v0.1.json` pins the v0.1 scenario, 37-case casebook, schema and protocol to one immutable source commit and their Git blob IDs. The owner-receipt schema defines the minimum provenance, qualification, input/output and claim-ceiling envelope for future Mycelix, Symtropy, Sol-Atlas and Symthaea outputs.
 
-The current manifest is deliberately `PLAN_ONLY`: it records eight baseline arms as `NOT_RUN`, five owner dependencies as not consumed, zero consumed receipts and no result receipt. All five intervention arms also remain NOT_RUN. `validate_ipb_s17_composition.py` checks the schema, exact source Git blob IDs and this non-execution boundary. A successful preflight means only that the plan and its source pins are internally consistent; it does not mean any baseline or cooperation mechanism ran.
+The current manifest is deliberately `PLAN_ONLY`: it records eight baseline arms as `NOT_RUN`, five owner dependencies as not consumed, zero consumed receipts and no result receipt. All five intervention arms also remain NOT_RUN. `validate_ipb_s17_composition.py` checks benchmark inputs, report schema and fixture pins, and report/plan consistency. A successful preflight means only that the plan and source pins are internally consistent; it does not mean any baseline or cooperation mechanism ran.
 
 ## Result contract
 
