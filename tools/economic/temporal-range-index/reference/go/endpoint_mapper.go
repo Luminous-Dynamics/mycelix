@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
 	"sort"
 	"unicode/utf8"
 )
@@ -31,12 +32,12 @@ const (
 // The interval identity is explicit so endpoints from different validity episodes
 // can never be paired merely because subject and claim match.
 type TemporalEndpointAssertionV1 struct {
-	AssertionID        string
-	SubjectRef         string
-	ClaimID            string
+	AssertionID         string
+	SubjectRef          string
+	ClaimID             string
 	ValidityIntervalRef string
-	Kind               TemporalEndpointKindV1
-	Instant            IntervalInstantV1
+	Kind                TemporalEndpointKindV1
+	Instant             IntervalInstantV1
 }
 
 // TemporalIntervalProjectionV1 preserves both endpoint source identities while
@@ -56,18 +57,39 @@ type TemporalIntervalProjectionV1 struct {
 	ProjectionDigest    [32]byte
 }
 
+type TemporalEndpointMappingDispositionV1 string
+
+const TemporalEndpointMappingVerifiedForSuppliedOwnerPrefixV1 TemporalEndpointMappingDispositionV1 = "TemporalEndpointMappingVerifiedForSuppliedOwnerPrefix"
+
+const ProjectionMappedFromCanonicalValidityEndpointsV1 ProjectionMappingAuthenticationV1 = "MappedFromCanonicalValidityEndpointsV1"
+
+type TemporalEndpointMappingAuditV1 struct {
+	Disposition                     TemporalEndpointMappingDispositionV1
+	ReceiptInventoryAuthentication  ReceiptInventoryAuthenticationV1
+	ProjectionMappingAuthentication ProjectionMappingAuthenticationV1
+	OwnerRef                        string
+	OwnerHistoryRef                 string
+	OwnerSequenceCut                uint64
+	TreeSize                        uint64
+	OwnerLogRootMatches             bool
+	NonKnowledgeReceiptLeafCount    uint64
+	NonTemporalReceiptCount         uint64
+	IntervalCount                   uint64
+	MappingDigest                   [32]byte
+	Projections                     []TemporalIntervalProjectionV1
+}
+
 var (
-	ErrTemporalEndpointMalformed = errors.New("malformed canonical temporal endpoint payload")
-	ErrTemporalEndpointScope     = errors.New("temporal endpoint does not match verifier query scope")
-	ErrTemporalEndpointConflict  = errors.New("multiple competing endpoints exist for one validity interval")
-	ErrTemporalEndpointIncomplete = errors.New("validity interval lacks a start or explicit terminal endpoint")
-	ErrTemporalEndpointInventory = errors.New("temporal endpoint inventory does not match owner binding")
+	ErrTemporalEndpointMalformed   = errors.New("malformed canonical temporal endpoint payload")
+	ErrTemporalEndpointScope       = errors.New("temporal endpoint does not match verifier query scope")
+	ErrTemporalEndpointConflict    = errors.New("multiple competing endpoints exist for one validity interval")
+	ErrTemporalEndpointIncomplete  = errors.New("validity interval lacks a start or explicit terminal endpoint")
+	ErrTemporalEndpointInventory   = errors.New("temporal endpoint inventory does not match owner binding")
 )
 
 // EncodeTemporalEndpointAssertionV1 emits the canonical MYCITAE1 endpoint payload.
-// Strings are UTF-8, non-empty, length-prefixed with u16 big-endian lengths.
-// VALID_FROM and VALID_TO carry seconds+i32? No: exact i64 seconds + u32 nanos.
-// OPEN_END carries no instant bytes and is therefore not inferred from omission.
+// The four UTF-8 strings use u16 big-endian length prefixes. VALID_FROM and VALID_TO
+// carry an exact i64 seconds + u32 nanos instant. OPEN_END carries no instant bytes.
 func EncodeTemporalEndpointAssertionV1(assertion TemporalEndpointAssertionV1) ([]byte, error) {
 	if err := validateTemporalEndpointAssertionV1(assertion); err != nil {
 		return nil, err
@@ -101,12 +123,13 @@ func EncodeTemporalEndpointAssertionV1(assertion TemporalEndpointAssertionV1) ([
 // Unknown tags, invalid UTF-8, noncanonical OPEN encodings, truncation and trailing
 // bytes are rejected.
 func DecodeTemporalEndpointAssertionV1(payload []byte) (TemporalEndpointAssertionV1, error) {
-	if len(payload) < len(temporalEndpointPayloadMagicV1)+1 || len(payload) > maxTemporalEndpointPayloadBytesV1 {
+	if len(payload) < len(temporalEndpointPayloadMagicV1)+1 ||
+		len(payload) > maxTemporalEndpointPayloadBytesV1 {
 		return TemporalEndpointAssertionV1{}, ErrTemporalEndpointMalformed
 	}
 	reader := bytes.NewReader(payload)
 	magic := make([]byte, len(temporalEndpointPayloadMagicV1))
-	if _, err := reader.Read(magic); err != nil || string(magic) != temporalEndpointPayloadMagicV1 {
+	if _, err := io.ReadFull(reader, magic); err != nil || string(magic) != temporalEndpointPayloadMagicV1 {
 		return TemporalEndpointAssertionV1{}, ErrTemporalEndpointMalformed
 	}
 	values := make([]string, 4)
@@ -181,7 +204,7 @@ func writeTemporalEndpointStringV1(dst *bytes.Buffer, value string) {
 
 func readTemporalEndpointStringV1(reader *bytes.Reader) (string, error) {
 	var lengthBytes [2]byte
-	if _, err := reader.Read(lengthBytes[:]); err != nil {
+	if _, err := io.ReadFull(reader, lengthBytes[:]); err != nil {
 		return "", ErrTemporalEndpointMalformed
 	}
 	length := int(binary.BigEndian.Uint16(lengthBytes[:]))
@@ -189,7 +212,7 @@ func readTemporalEndpointStringV1(reader *bytes.Reader) (string, error) {
 		return "", ErrTemporalEndpointMalformed
 	}
 	value := make([]byte, length)
-	if _, err := reader.Read(value); err != nil || !utf8.Valid(value) {
+	if _, err := io.ReadFull(reader, value); err != nil || !utf8.Valid(value) {
 		return "", ErrTemporalEndpointMalformed
 	}
 	return string(value), nil
@@ -204,7 +227,7 @@ func appendIntervalInstantBytesV1(dst *bytes.Buffer, instant IntervalInstantV1) 
 
 func readIntervalInstantBytesV1(reader *bytes.Reader) (IntervalInstantV1, error) {
 	var encoded [12]byte
-	if _, err := reader.Read(encoded[:]); err != nil {
+	if _, err := io.ReadFull(reader, encoded[:]); err != nil {
 		return IntervalInstantV1{}, ErrTemporalEndpointMalformed
 	}
 	instant := IntervalInstantV1{
@@ -228,66 +251,265 @@ type temporalEndpointGroupV1 struct {
 	Open  *temporalEndpointReceiptV1
 }
 
-// ProjectTemporalEndpointIntervalsV1 derives complete intervals from the exact
-// endpoint payloads supplied in an accepted owner inventory.
-//
-// This first profile intentionally has no correction resolver: more than one
-// start or terminal endpoint for the same interval reference is Conflict. The
-// caller must provide an endpoint set already filtered to the declared frontier;
-// causal correction selection is not inferred here. The resulting projection
-// digest commits to both endpoint assertion IDs, payload digests and receipt digests.
+type temporalEndpointInventoryCheckV1 struct {
+	Parsed         []temporalEndpointReceiptV1
+	NonTemporal    uint64
+	NonKnowledge   uint64
+	RecomputedRoot [32]byte
+}
+
+// ProjectTemporalEndpointIntervalsV1 derives complete intervals from a complete,
+// canonical owner-log prefix. The caller must separately authenticate the root.
+// This V1 profile has no correction resolver: competing endpoints are Conflict.
+// It does not infer corrections, wall-clock ordering, or implicit open intervals.
 func ProjectTemporalEndpointIntervalsV1(
 	scope IntervalScopeV1,
 	binding OwnerIntervalIndexBindingV1,
 	inventory AcceptedReceiptInventoryV1,
 ) ([]TemporalIntervalProjectionV1, error) {
-	if validateIntervalScopeV1(scope) != nil ||
-		validateIntervalStringV1(binding.OwnerRef) != nil ||
-		validateIntervalStringV1(binding.OwnerHistoryRef) != nil ||
-		validateIntervalDigestV1(binding.OwnerLogRootDigest) != nil ||
-		inventory.OwnerRef != binding.OwnerRef ||
+	check, err := validateAndCollectTemporalEndpointInventoryV1(scope, binding, inventory)
+	if err != nil {
+		return nil, err
+	}
+	return buildTemporalIntervalProjectionsV1(scope, binding, check.Parsed)
+}
+
+// ComputeOwnerEndpointProjectionReplayAuditV1 fully replays canonical endpoint
+// payloads from the supplied owner-log prefix, derives interval records, rebuilds
+// the authenticated interval index, and checks the exact committed index root.
+// The owner-log root is recomputed but remains externally trusted/authenticated.
+func ComputeOwnerEndpointProjectionReplayAuditV1(
+	scope IntervalScopeV1,
+	binding OwnerIntervalIndexBindingV1,
+	inventory AcceptedReceiptInventoryV1,
+) (OwnerProjectionReplayAuditV1, error) {
+	check, err := validateAndCollectTemporalEndpointInventoryV1(scope, binding, inventory)
+	if err != nil {
+		return OwnerProjectionReplayAuditV1{}, err
+	}
+	projections, err := buildTemporalIntervalProjectionsV1(scope, binding, check.Parsed)
+	if err != nil {
+		return OwnerProjectionReplayAuditV1{}, err
+	}
+	records := make([]IntervalRecordV1, len(projections))
+	for i, projection := range projections {
+		records[i] = projection.Record
+	}
+	tree, err := NewIntervalTreeV1(scope, records)
+	if err != nil {
+		return OwnerProjectionReplayAuditV1{}, err
+	}
+	if tree.RootHash() != binding.IntervalIndexRoot {
+		return OwnerProjectionReplayAuditV1{}, ErrProjectionIndexRootMismatch
+	}
+	inventoryDigest := hashAcceptedReceiptInventoryV1(scope, binding, inventory)
+	auditDigest := hashOwnerProjectionAuditV1(
+		scope, binding, inventoryDigest, tree.RootHash(),
+		uint64(len(inventory.Receipts)), check.NonKnowledge, uint64(len(records)), check.NonTemporal,
+	)
+	return OwnerProjectionReplayAuditV1{
+		Disposition:                     ProjectionMatchesSuppliedAcceptedInventoryV1,
+		ReceiptInventoryAuthentication:  ReceiptLogRootRecomputedButTrustExternalV1,
+		ProjectionMappingAuthentication: ProjectionMappedFromCanonicalValidityEndpointsV1,
+		OwnerRef:                        binding.OwnerRef,
+		OwnerHistoryRef:                 binding.OwnerHistoryRef,
+		OwnerSequenceCut:                binding.OwnerSequence,
+		TreeSize:                        binding.TreeSize,
+		ReceiptCount:                    uint64(len(inventory.Receipts)),
+		NonKnowledgeReceiptLeafCount:    check.NonKnowledge,
+		IntervalAssertionCount:          uint64(len(records)),
+		NonTemporalReceiptCount:         check.NonTemporal,
+		InventoryDigest:                 inventoryDigest,
+		DerivedIntervalIndexRoot:        tree.RootHash(),
+		AuditDigest:                     auditDigest,
+		RecomputedOwnerLogRoot:          check.RecomputedRoot,
+		OwnerLogRootMatches:             true,
+		HasOwnerGaps:                    len(binding.Gaps) > 0,
+	}, nil
+}
+
+// VerifyOwnerEndpointProjectionReplayAuditV1 additionally checks the exact projection
+// audit digest committed by the owner binding/checkpoint.
+func VerifyOwnerEndpointProjectionReplayAuditV1(
+	scope IntervalScopeV1,
+	binding OwnerIntervalIndexBindingV1,
+	inventory AcceptedReceiptInventoryV1,
+) (OwnerProjectionReplayAuditV1, error) {
+	audit, err := ComputeOwnerEndpointProjectionReplayAuditV1(scope, binding, inventory)
+	if err != nil {
+		return OwnerProjectionReplayAuditV1{}, err
+	}
+	if binding.ProjectionAuditDigest == "" ||
+		binding.ProjectionAuditDigest != fmt.Sprintf("sha256:%x", audit.AuditDigest) {
+		return OwnerProjectionReplayAuditV1{}, ErrProjectionAuditMismatch
+	}
+	return audit, nil
+}
+
+func validateAndCollectTemporalEndpointInventoryV1(
+	scope IntervalScopeV1,
+	binding OwnerIntervalIndexBindingV1,
+	inventory AcceptedReceiptInventoryV1,
+) (temporalEndpointInventoryCheckV1, error) {
+	check := temporalEndpointInventoryCheckV1{}
+	manifest := TemporalFrontierIndexManifestV1{
+		VerifierRef: scope.VerifierRef, PolicyEpochRef: scope.PolicyEpochRef,
+		FrontierDigest: scope.SourceFrontierDigest, IntervalProfile: intervalProfileV1,
+		QueryScope: scope, Owners: []OwnerIntervalIndexBindingV1{binding},
+	}
+	if validateTemporalFrontierManifestV1(manifest) != nil {
+		return check, ErrTemporalEndpointInventory
+	}
+	if inventory.OwnerRef != binding.OwnerRef ||
 		inventory.OwnerHistoryRef != binding.OwnerHistoryRef ||
 		inventory.OwnerSequenceCut != binding.OwnerSequence ||
 		inventory.TreeSize != binding.TreeSize ||
-		inventory.OwnerLogRootDigest != binding.OwnerLogRootDigest {
-		return nil, ErrTemporalEndpointInventory
-	}
-	if uint64(len(inventory.Receipts)) > maxTemporalEndpointAssertionsV1 {
-		return nil, ErrTemporalEndpointInventory
+		inventory.OwnerLogRootDigest != binding.OwnerLogRootDigest ||
+		inventory.TreeSize > maxProjectionReceiptsV1 ||
+		uint64(len(inventory.LogLeaves)) != inventory.TreeSize ||
+		uint64(len(inventory.Receipts)) > inventory.TreeSize {
+		return check, ErrTemporalEndpointInventory
 	}
 
-	groups := make(map[string]*temporalEndpointGroupV1)
+	projectionsByLeaf := make(map[uint64]AcceptedReceiptProjectionV1, len(inventory.Receipts))
 	for _, projection := range inventory.Receipts {
-		if projection.Class == ReceiptIsNonTemporalV1 {
+		if projection.ReceiptLogLeafIndex >= inventory.TreeSize {
+			return check, ErrProjectionLeafCoverage
+		}
+		if _, exists := projectionsByLeaf[projection.ReceiptLogLeafIndex]; exists {
+			return check, ErrProjectionLeafCoverage
+		}
+		projectionsByLeaf[projection.ReceiptLogLeafIndex] = projection
+	}
+
+	logEntries := make([][]byte, 0, len(inventory.LogLeaves))
+	var totalLogBytes uint64
+	var totalPayloadBytes uint64
+	var previousSequence uint64
+	check.Parsed = make([]temporalEndpointReceiptV1, 0, len(inventory.Receipts))
+	for i, leaf := range inventory.LogLeaves {
+		if leaf.LeafIndex != uint64(i) || leaf.OwnerSequence == 0 ||
+			leaf.OwnerSequence > binding.OwnerSequence ||
+			(i > 0 && leaf.OwnerSequence <= previousSequence) {
+			return temporalEndpointInventoryCheckV1{}, ErrProjectionSequenceOrder
+		}
+		expectedLeafIndex, ok := ownerLeafIndexForSequenceV1(binding, leaf.OwnerSequence)
+		if !ok || expectedLeafIndex != uint64(i) {
+			return temporalEndpointInventoryCheckV1{}, ErrProjectionSequenceOrder
+		}
+		leafBytes := uint64(len(leaf.EntryBytes))
+		if leafBytes == 0 || leafBytes > maxProjectionReceiptBytesV1-totalLogBytes {
+			return temporalEndpointInventoryCheckV1{}, ErrProjectionLeafCoverage
+		}
+		totalLogBytes += leafBytes
+		logEntries = append(logEntries, leaf.EntryBytes)
+		previousSequence = leaf.OwnerSequence
+
+		projection, hasProjection := projectionsByLeaf[leaf.LeafIndex]
+		isKnowledgeReceipt := bytes.HasPrefix(leaf.EntryBytes, []byte(canonicalKnowledgeReceiptMagicV1))
+		looksLikeKnowledgeReceipt := bytes.HasPrefix(leaf.EntryBytes, []byte(canonicalKnowledgeReceiptStemV1))
+		if looksLikeKnowledgeReceipt && !isKnowledgeReceipt {
+			return temporalEndpointInventoryCheckV1{}, ErrProjectionReceiptClass
+		}
+		if !isKnowledgeReceipt {
+			if hasProjection {
+				return temporalEndpointInventoryCheckV1{}, ErrProjectionReceiptClass
+			}
+			check.NonKnowledge++
 			continue
 		}
-		if projection.Class != ReceiptProjectsIntervalAssertionV1 ||
-			validateIntervalDigestV1(projection.ReceiptDigest) != nil ||
+		if !hasProjection {
+			return temporalEndpointInventoryCheckV1{}, ErrProjectionReceiptOmitted
+		}
+		if projection.ReceiptLogLeafIndex != leaf.LeafIndex ||
+			projection.OwnerSequence != leaf.OwnerSequence ||
+			!bytes.Equal(projection.CanonicalReceiptEntryBytes, leaf.EntryBytes) {
+			return temporalEndpointInventoryCheckV1{}, ErrProjectionInventoryMismatch
+		}
+		canonical, err := decodeCanonicalKnowledgeReceiptEntryV1(leaf.EntryBytes)
+		if err != nil {
+			return temporalEndpointInventoryCheckV1{}, ErrProjectionReceiptClass
+		}
+		if canonical.VerifierRef != scope.VerifierRef ||
+			canonical.PolicyEpochRef != scope.PolicyEpochRef ||
+			canonical.OwnerRef != binding.OwnerRef ||
+			canonical.OwnerSequence != leaf.OwnerSequence ||
+			canonical.AssertionID != projection.AssertionID {
+			return temporalEndpointInventoryCheckV1{}, ErrProjectionInventoryMismatch
+		}
+		if canonical.ReceiptDigest != projection.ReceiptDigest ||
+			canonical.AssertionDigest != projection.AssertionDigest ||
 			validateIntervalDigestV1(projection.AssertionDigest) != nil ||
-			projection.AssertionID == "" ||
+			validateIntervalDigestV1(projection.ReceiptDigest) != nil ||
 			len(projection.AssertionPayloadBytes) == 0 ||
 			len(projection.AssertionPayloadBytes) > maxProjectionAssertionPayloadBytesV1 {
-			return nil, ErrTemporalEndpointMalformed
+			return temporalEndpointInventoryCheckV1{}, ErrProjectionReceiptClass
 		}
+		payloadBytes := uint64(len(projection.AssertionPayloadBytes))
+		if payloadBytes > maxProjectionAssertionPayloadTotalBytesV1-totalPayloadBytes {
+			return temporalEndpointInventoryCheckV1{}, ErrProjectionReceiptClass
+		}
+		totalPayloadBytes += payloadBytes
 		payloadDigest := sha256.Sum256(projection.AssertionPayloadBytes)
 		if fmt.Sprintf("sha256:%x", payloadDigest) != projection.AssertionDigest {
-			return nil, ErrTemporalEndpointMalformed
-		}
-		assertion, err := DecodeTemporalEndpointAssertionV1(projection.AssertionPayloadBytes)
-		if err != nil || assertion.AssertionID != projection.AssertionID {
-			return nil, ErrTemporalEndpointMalformed
-		}
-		if assertion.SubjectRef != scope.SubjectRef || assertion.ClaimID != scope.ClaimID {
-			return nil, ErrTemporalEndpointScope
+			return temporalEndpointInventoryCheckV1{}, ErrProjectionReceiptClass
 		}
 
-		group := groups[assertion.ValidityIntervalRef]
+		switch projection.Class {
+		case ReceiptProjectsIntervalAssertionV1:
+			if projection.AssertionRef != "" ||
+				projection.ValidFrom != (IntervalInstantV1{}) ||
+				projection.ValidTo != (IntervalEndV1{}) {
+				return temporalEndpointInventoryCheckV1{}, ErrProjectionReceiptClass
+			}
+			assertion, err := DecodeTemporalEndpointAssertionV1(projection.AssertionPayloadBytes)
+			if err != nil || assertion.AssertionID != canonical.AssertionID {
+				return temporalEndpointInventoryCheckV1{}, ErrTemporalEndpointMalformed
+			}
+			if assertion.SubjectRef != scope.SubjectRef || assertion.ClaimID != scope.ClaimID {
+				return temporalEndpointInventoryCheckV1{}, ErrTemporalEndpointScope
+			}
+			check.Parsed = append(check.Parsed, temporalEndpointReceiptV1{
+				Projection: projection, Assertion: assertion,
+			})
+		case ReceiptIsNonTemporalV1:
+			if projection.AssertionRef != "" ||
+				projection.ValidFrom != (IntervalInstantV1{}) ||
+				projection.ValidTo != (IntervalEndV1{}) {
+				return temporalEndpointInventoryCheckV1{}, ErrProjectionReceiptClass
+			}
+			check.NonTemporal++
+		default:
+			return temporalEndpointInventoryCheckV1{}, ErrProjectionReceiptClass
+		}
+		delete(projectionsByLeaf, leaf.LeafIndex)
+	}
+	if len(projectionsByLeaf) != 0 {
+		return temporalEndpointInventoryCheckV1{}, ErrProjectionInventoryMismatch
+	}
+
+	check.RecomputedRoot = rfc9162TreeHashV1(logEntries)
+	if fmt.Sprintf("sha256:%x", check.RecomputedRoot) != binding.OwnerLogRootDigest {
+		return temporalEndpointInventoryCheckV1{}, ErrTemporalEndpointInventory
+	}
+	return check, nil
+}
+
+func buildTemporalIntervalProjectionsV1(
+	scope IntervalScopeV1,
+	binding OwnerIntervalIndexBindingV1,
+	parsed []temporalEndpointReceiptV1,
+) ([]TemporalIntervalProjectionV1, error) {
+	groups := make(map[string]*temporalEndpointGroupV1)
+	for i := range parsed {
+		entry := &parsed[i]
+		ref := entry.Assertion.ValidityIntervalRef
+		group := groups[ref]
 		if group == nil {
 			group = &temporalEndpointGroupV1{}
-			groups[assertion.ValidityIntervalRef] = group
+			groups[ref] = group
 		}
-		entry := &temporalEndpointReceiptV1{Projection: projection, Assertion: assertion}
-		switch assertion.Kind {
+		switch entry.Assertion.Kind {
 		case TemporalEndpointValidFromV1:
 			if group.Start != nil {
 				return nil, ErrTemporalEndpointConflict
@@ -332,13 +554,12 @@ func ProjectTemporalEndpointIntervalsV1(
 		} else {
 			validTo = IntervalEndV1{Open: true}
 		}
+		projectionDigest := temporalIntervalProjectionDigestV1(scope, binding, ref, start, end, open)
 		record := IntervalRecordV1{
 			AssertionRef: ref,
 			ValidFrom:    start.Assertion.Instant,
 			ValidTo:      validTo,
-			ReceiptDigest: temporalIntervalProjectionDigestV1(
-				scope, binding, ref, start, end, open,
-			),
+			ReceiptDigest: fmt.Sprintf("sha256:%x", projectionDigest),
 		}
 		if validateIntervalRecordV1(record) != nil {
 			return nil, ErrTemporalEndpointMalformed
@@ -351,6 +572,7 @@ func ProjectTemporalEndpointIntervalsV1(
 			StartReceiptDigest:  start.Projection.ReceiptDigest,
 			StartPayloadDigest:  start.Projection.AssertionDigest,
 			Record:              record,
+			ProjectionDigest:    projectionDigest,
 		}
 		if end != nil {
 			projection.EndAssertionID = end.Assertion.AssertionID
@@ -362,9 +584,6 @@ func ProjectTemporalEndpointIntervalsV1(
 			projection.EndReceiptDigest = open.Projection.ReceiptDigest
 			projection.EndPayloadDigest = open.Projection.AssertionDigest
 		}
-		projection.ProjectionDigest = sha256.Sum256(
-			[]byte(record.ReceiptDigest),
-		)
 		out = append(out, projection)
 	}
 	return out, nil
@@ -377,7 +596,7 @@ func temporalIntervalProjectionDigestV1(
 	start *temporalEndpointReceiptV1,
 	end *temporalEndpointReceiptV1,
 	open *temporalEndpointReceiptV1,
-) string {
+) [32]byte {
 	var preimage bytes.Buffer
 	preimage.WriteByte(0x61)
 	preimage.WriteString(temporalEndpointProjectionDomainV1)
@@ -397,8 +616,7 @@ func temporalIntervalProjectionDigestV1(
 		preimage.WriteByte(byte(TemporalEndpointOpenEndV1))
 		appendTemporalEndpointReceiptCommitmentV1(&preimage, open)
 	}
-	digest := sha256.Sum256(preimage.Bytes())
-	return fmt.Sprintf("sha256:%x", digest)
+	return sha256.Sum256(preimage.Bytes())
 }
 
 func appendTemporalEndpointReceiptCommitmentV1(dst *bytes.Buffer, entry *temporalEndpointReceiptV1) {
@@ -409,6 +627,6 @@ func appendTemporalEndpointReceiptCommitmentV1(dst *bytes.Buffer, entry *tempora
 	_ = binary.Write(dst, binary.BigEndian, entry.Projection.ReceiptLogLeafIndex)
 	if entry.Assertion.Kind == TemporalEndpointValidFromV1 ||
 		entry.Assertion.Kind == TemporalEndpointValidToV1 {
-		appendIntervalInstantV1(dst, entry.Assertion.Instant)
+		dst.Write(appendIntervalInstantV1(nil, entry.Assertion.Instant))
 	}
 }
