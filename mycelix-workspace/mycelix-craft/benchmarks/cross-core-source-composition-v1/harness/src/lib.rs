@@ -1703,4 +1703,72 @@ mod tests {
         );
         assert_eq!(receipt.oracle_disposition, ExpectedDisposition::NotEligible);
     }
+    #[test]
+    fn p006_withdrawal_blocks_contribution_even_when_action_denominator_is_complete() {
+        let project = project_helpers::project(project_formation::RequirementKindV1::Required, 1);
+        let mut consent = project_helpers::member("sme-consortium-a");
+        consent.withdrawn_at = Some(90);
+        let proposal = project_helpers::proposal(
+            vec![consent],
+            vec![project_helpers::assignment(
+                "sme-consortium-a",
+                vec![project_helpers::evidence(
+                    "sme-consortium-a",
+                    project_formation::EvidenceDispositionV1::Qualified,
+                )],
+            )],
+        );
+
+        // Positive temporal control: accepted consent remains effective before
+        // its declared withdrawal time, and current qualified evidence covers
+        // the requirement at that earlier evaluation instant.
+        let before_withdrawal = project_formation::evaluate_team(&project, &proposal, 89)
+            .expect("consent is still active immediately before withdrawal");
+        assert_eq!(
+            before_withdrawal.requirements[0].disposition,
+            project_formation::RequirementDispositionV1::Covered
+        );
+
+        // The independent immutable denominator owner can truthfully report
+        // complete action coverage. That result is not participant consent,
+        // resource reservation, work authorization, or permission to proceed.
+        let plan = action_denominator::AuthorizedActionPlanV1::seal(wsr_action_denominator_draft(
+            1,
+            None,
+            "authority-decision:p006",
+            [0x91; 32],
+            &["repair"],
+        ))
+        .expect("the synthetic action plan is valid and authority-bound");
+        let observation = wsr_action_denominator_observation(
+            &plan,
+            "obs:p006:repair",
+            "repair",
+            "independent:repair-inspector",
+        );
+        let coverage = action_denominator::evaluate_action_coverage_v1(
+            &plan,
+            &[observation],
+            200,
+        )
+        .expect("the denominator owner evaluates the exact sealed plan");
+        assert_eq!(
+            coverage.disposition,
+            action_denominator::CoverageDispositionV1::CompleteForAuthorizedPlan
+        );
+        assert_eq!(coverage.denominator_count, 1);
+        assert_eq!(coverage.covered_count, 1);
+
+        // Withdrawal is effective at the timestamp itself. Complete action
+        // coverage must not erase or override the owner-native consent result.
+        assert_eq!(
+            project_formation::evaluate_team(&project, &proposal, 90),
+            Err(project_formation::ProjectFormationErrorV1::ParticipantWithdrawn)
+        );
+        assert_eq!(
+            project_formation::evaluate_team(&project, &proposal, 100),
+            Err(project_formation::ProjectFormationErrorV1::ParticipantWithdrawn)
+        );
+    }
+
 }
