@@ -46,6 +46,13 @@ EXPECTED_DEPENDENCIES = {
     "physical_basin_model",
     "authority_legal_evidence",
 }
+EXPECTED_INTERVENTIONS = (
+    "M0_NO_MECHANISM_CONTROL",
+    "M1_REPETITION",
+    "M2_REPUTATION",
+    "M3_VOLUNTARY_MEDIATION",
+    "M4_OUTCOME_CONTRACTING",
+)
 
 
 def git_blob_sha1(data: bytes) -> str:
@@ -103,6 +110,16 @@ def validate_manifest_payload(manifest: dict, root: Path = ROOT) -> list[str]:
             errors.append(f"{arm.get('baseline_id')}: plan-only arm must remain NOT_RUN")
         if arm.get("output_receipt") is not None:
             errors.append(f"{arm.get('baseline_id')}: plan-only arm cannot claim an output receipt")
+
+    intervention_arms = manifest.get("intervention_arms", [])
+    intervention_ids = [item.get("intervention_id") for item in intervention_arms]
+    if intervention_ids != list(EXPECTED_INTERVENTIONS):
+        errors.append("intervention_arms must exactly match ordered M0-M4 mechanism families")
+    for arm in intervention_arms:
+        if arm.get("execution_status") != "NOT_RUN":
+            errors.append(f"{arm.get('intervention_id')}: intervention plan must remain NOT_RUN")
+        if arm.get("output_receipt") is not None:
+            errors.append(f"{arm.get('intervention_id')}: plan-only intervention cannot claim an output receipt")
 
     dependencies = manifest.get("owner_dependencies", [])
     dependency_ids = [item.get("dependency_id") for item in dependencies]
