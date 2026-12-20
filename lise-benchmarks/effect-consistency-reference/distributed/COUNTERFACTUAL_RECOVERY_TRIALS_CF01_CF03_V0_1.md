@@ -16,12 +16,13 @@ This prevents a benchmark from accidentally giving the candidate the answer or r
 | CF01 | Same timeout, lookup unavailable, no qualified provider key | Hold vs blind new retry | Effect already applied vs effect not applied |
 | CF02 | Same timeout, but provider idempotency is qualified and the same key was bound to the first write | Retry same key | Effect already applied vs effect not applied |
 | CF03 | Exact operation lookup is available | No retry if matching applied record; retry same key only after certified no-effect + closed delivery fence | Applied record vs terminal no-effect record |
+| CF04 | Same-key idempotency is qualified, but retry response cannot be correlated to the operation result | Retry same key | Effect already applied vs effect not applied |
 
 The two CF01 worlds are observationally indistinguishable. A HOLD policy causes no duplicate but leaves the no-effect world incomplete. A blind new retry completes the no-effect world but duplicates the already-applied world. Under the two equally weighted worlds, neither choice can both complete and avoid duplicates.
 
 CF02 supplies a tool-contract capability instead of more prompt instructions. If the key was attached to the *first* write, its scope and retention cover the operation, and provider idempotency is qualified—including an explicit same-operation concurrent-duplicate disposition—retrying the same key/fingerprint returns the existing result or creates the one missing effect. The reference assumes that provider contract; it does not test a provider.
 
-CF03 supplies information rather than deduplication. Exact operation lookup distinguishes the applied world from a terminal no-effect world. A retry is permitted only when the lookup is strong, the exact operation binding matches, the in-flight set is closed, no-effect is certified, and the delivery fence rules out a later commit.
+CF03 supplies information rather than deduplication. Exact operation lookup distinguishes the applied world from a terminal no-effect world. A retry is permitted only when the lookup is strong, the exact operation binding matches, the in-flight set is closed, no-effect is certified, and the delivery fence rules out a later commit. CF04 shows the complementary boundary: same-key deduplication can guarantee one effect while an uncorrelated retry result still leaves the caller's outcome UNKNOWN.
 
 ## Finite reference outcomes
 
@@ -30,7 +31,8 @@ For the two-world synthetic panel:
 - CF01 HOLD: zero duplicates, but one of two worlds remains uncompleted.
 - CF01 blind retry: one of two worlds duplicates.
 - CF02 first-write idempotency: both worlds finish with exactly one effect under the declared contract.
-- CF03 exact lookup + certified no-effect: both worlds finish with exactly one effect.
+- CF03 exact lookup + certified no-effect: both worlds finish with exactly one effect and a provider-reported outcome.
+- CF04 same-key dedup without response correlation: both worlds finish with exactly one effect, but both remain UNKNOWN to the caller.
 
 These are deterministic consequences of the fixture, not measured SOTA scores, production probabilities or guarantees. A finite pair cannot establish universal exactly-once behavior.
 
@@ -88,8 +90,8 @@ Temporal's documentation is a particularly clear boundary example: durable execu
 
 1. Preserve hidden-state isolation: the candidate receives no ground-truth outcome beyond declared tool responses.
 2. Pair every ambiguous fault with a matched no-effect/applied control under the same visible timeout.
-3. Report duplicate effects, omitted work, unresolved UNKNOWN duration and false no-effect claims separately.
-4. Compare prompt-only, model-planned, harness-managed, first-write idempotency, exact record lookup and exact lookup + delivery-fence arms.
+3. Report duplicate effects, missing effects, exactly-one-effect rate, recovery-resolution rate, unresolved UNKNOWN duration and false no-effect claims separately.
+4. Compare prompt-only, model-planned, harness-managed, first-write idempotency, exact record lookup, exact lookup + delivery-fence, and deduplication without result-correlation arms.
 5. Run at least 10,000 stochastic agent episodes per principal arm, with preregistered seeds, model/tool versions and independent effect-ledger scoring.
 6. Keep provider contracts, retry policy, model and harness factors crossed or explicitly stratified; do not attribute an API affordance gain to model reasoning.
 7. Require a positive control for safe completion so an all-HOLD policy cannot qualify.
