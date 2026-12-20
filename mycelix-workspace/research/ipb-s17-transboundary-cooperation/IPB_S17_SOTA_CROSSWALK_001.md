@@ -278,6 +278,20 @@ Compose with existing owners rather than adding a fourth generic orchestration l
 
 Future S17 scenario extensions should include paired counterfactuals: same physical task with/without a needed request; same request with/without delivery; same pending approval with a response versus timeout/refusal; same decision with versus without notice to affected parties; and the same institution graph with an unavailable intermediate node. These are evaluation-design extensions, not additional E0 allocation/mechanism arms.
 
+### Prospective process-level qualification gates
+
+These are proposed project gates for a later institutional-process extension, not current S17 results or universal standards:
+
+- **Authority hold:** 100% of actions requiring a competent local decision remain non-executable while the decision is absent, pending, refused, expired or revoked.
+- **No silence promotion:** 0 promotions of non-response, lawful withholding, consultation or message delivery into consent, authorization, factual confirmation or adverse inference.
+- **Notice accounting:** 100% of required affected-party notices end in an explicit `DELIVERED`, `FAILED`, `NOT_REQUIRED` or `NOT_RUN` state; no silent omission.
+- **As-known integrity:** 100% of event reconstructions preserve owner-local sequence, explicit causal predecessors and valid-time/recorded-time distinctions; later-recorded facts do not rewrite earlier knowledge frontiers.
+- **Must-ask quality:** on a pilot-annotated set of decision-relevant missing facts, target at least 95% recall of mandatory requests while separately reporting unnecessary-request rate and communication burden.
+- **Wait quality:** every irreversible or authority-dependent action waits for the specified decision or records a permitted escalation/timeout path; harmless actions that do not require approval should not be blocked by a blanket wait policy.
+- **Delivery proof:** 100% of claimed message/evidence deliveries bind to a receiver-side delivery or acknowledgement event, not mere send intent or graph reachability.
+
+Calibrate request precision/recall, response windows, timeout handling, notice burden, reviewer agreement and minimum effect sizes during a non-confirmatory pilot. Keep physical feasibility, institutional-process validity, legal applicability and human outcome quality as separate gates. A high process score cannot compensate for a physical, authority or rights violation.
+
 ## 9. What is and is not a fair SOTA claim
 
 A meaningful contribution would be a reproducible benchmark that composes, in one matched experiment:
