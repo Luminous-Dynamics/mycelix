@@ -75,7 +75,8 @@
           "required": [
             "status",
             "max_abs_residual_m3",
-            "periods"
+            "periods",
+            "storage_continuity"
           ],
           "properties": {
             "status": {
@@ -136,6 +137,63 @@
                   },
                   "residual_m3": {
                     "type": "number"
+                  }
+                }
+              }
+            },
+            "storage_continuity": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "max_abs_residual_m3",
+                "boundaries"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "PASS",
+                    "INVALID"
+                  ]
+                },
+                "max_abs_residual_m3": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "boundaries": {
+                  "type": "array",
+                  "maxItems": 2,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "from_year",
+                      "to_year",
+                      "closing_storage_m3",
+                      "next_opening_storage_m3",
+                      "residual_m3"
+                    ],
+                    "properties": {
+                      "from_year": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "to_year": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "closing_storage_m3": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "next_opening_storage_m3": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "residual_m3": {
+                        "type": "number"
+                      }
+                    }
                   }
                 }
               }
