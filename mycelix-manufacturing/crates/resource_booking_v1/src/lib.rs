@@ -314,7 +314,9 @@ impl ResourceBookingCoordinator {
             return Err(BookingError::InvalidConfiguration("owner_id is required"));
         }
         if config.resource_id.trim().is_empty() {
-            return Err(BookingError::InvalidConfiguration("resource_id is required"));
+            return Err(BookingError::InvalidConfiguration(
+                "resource_id is required",
+            ));
         }
         if config.site_id.trim().is_empty() {
             return Err(BookingError::InvalidConfiguration("site_id is required"));
@@ -583,9 +585,7 @@ impl ResourceBookingCoordinator {
             .get(hold_id)
             .cloned()
             .ok_or_else(|| BookingError::UnknownHold(hold_id.to_owned()))?;
-        if hold.status == HoldStatus::Expired
-            || accepted_at_micros >= hold.expires_at_micros
-        {
+        if hold.status == HoldStatus::Expired || accepted_at_micros >= hold.expires_at_micros {
             return Err(BookingError::HoldExpired(hold_id.to_owned()));
         }
         if hold.status != HoldStatus::Active {
@@ -669,7 +669,9 @@ impl ResourceBookingCoordinator {
     ) -> Result<TransitionReceipt, BookingError> {
         Self::validate_idempotency_key(idempotency_key)?;
         if reason.trim().is_empty() {
-            return Err(BookingError::InvalidRequest("cancellation reason is required"));
+            return Err(BookingError::InvalidRequest(
+                "cancellation reason is required",
+            ));
         }
         let mut state = self.lock()?;
         let fingerprint = Fingerprint::CancelHold {
@@ -822,7 +824,9 @@ impl ResourceBookingCoordinator {
     ) -> Result<TransitionReceipt, BookingError> {
         Self::validate_idempotency_key(idempotency_key)?;
         if reason.trim().is_empty() {
-            return Err(BookingError::InvalidRequest("cancellation reason is required"));
+            return Err(BookingError::InvalidRequest(
+                "cancellation reason is required",
+            ));
         }
         let mut state = self.lock()?;
         let fingerprint = Fingerprint::CancelBooking {
@@ -1058,24 +1062,20 @@ impl ResourceBookingCoordinator {
         let active_hold_count = state
             .holds
             .values()
-            .filter(|hold| {
-                hold.status == HoldStatus::Active && now_micros < hold.expires_at_micros
-            })
+            .filter(|hold| hold.status == HoldStatus::Active && now_micros < hold.expires_at_micros)
             .count();
         let accepted_booking_count = state
             .bookings
             .values()
             .filter(|booking| {
-                booking.status == BookingStatus::Accepted
-                    && booking.receipt.end_micros > now_micros
+                booking.status == BookingStatus::Accepted && booking.receipt.end_micros > now_micros
             })
             .count();
         let executed_booking_count = state
             .bookings
             .values()
             .filter(|booking| {
-                booking.status == BookingStatus::Executed
-                    && booking.receipt.end_micros > now_micros
+                booking.status == BookingStatus::Executed && booking.receipt.end_micros > now_micros
             })
             .count();
         Ok(ResourceScheduleSnapshot {
@@ -1249,7 +1249,9 @@ impl ResourceBookingCoordinator {
             ));
         }
         if request.units == 0 {
-            return Err(BookingError::InvalidRequest("booking units must be positive"));
+            return Err(BookingError::InvalidRequest(
+                "booking units must be positive",
+            ));
         }
         if request.start_micros < config.capacity.window_start_micros
             || request.end_micros > config.capacity.window_end_micros
@@ -1273,7 +1275,9 @@ impl ResourceBookingCoordinator {
     }
 
     fn next_revision(revision: u64) -> Result<u64, BookingError> {
-        revision.checked_add(1).ok_or(BookingError::RevisionOverflow)
+        revision
+            .checked_add(1)
+            .ok_or(BookingError::RevisionOverflow)
     }
 
     fn reservation_from_request(
@@ -1290,10 +1294,7 @@ impl ResourceBookingCoordinator {
         }
     }
 
-    fn active_reservations(
-        state: &CoordinatorState,
-        now_micros: i64,
-    ) -> Vec<CapacityReservation> {
+    fn active_reservations(state: &CoordinatorState, now_micros: i64) -> Vec<CapacityReservation> {
         let mut reservations = Vec::new();
         for hold in state.holds.values() {
             if hold.status == HoldStatus::Active && now_micros < hold.expires_at_micros {
@@ -1404,7 +1405,7 @@ impl ResourceBookingCoordinator {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use manufacturing_common::capacity::{CapacitySegment, CapacityPool};
+    use manufacturing_common::capacity::{CapacityPool, CapacitySegment};
     use std::sync::{Arc, Barrier};
     use std::thread;
 
@@ -1437,7 +1438,9 @@ mod tests {
             work_package_reference: format!("work-package:{request_id}"),
             process_reference: "process:pressure-test-v1".into(),
             capability_reference: "capability:pressure-test-bay-v1".into(),
-            terms_reference: "terms:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".into(),
+            terms_reference:
+                "terms:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    .into(),
             start_micros: start,
             end_micros: end,
             units: 1,
@@ -1449,12 +1452,7 @@ mod tests {
         ResourceBookingCoordinator::new(config(capacity)).unwrap()
     }
 
-    fn submit(
-        coordinator: &ResourceBookingCoordinator,
-        id: &str,
-        start: i64,
-        end: i64,
-    ) {
+    fn submit(coordinator: &ResourceBookingCoordinator, id: &str, start: i64, end: i64) {
         coordinator
             .submit_intent(request(id, start, end), &format!("submit:{id}"), 0)
             .unwrap();
@@ -1468,9 +1466,7 @@ mod tests {
         assert_eq!(intent, Some(IntentStatus::Pending));
         assert_eq!(service.snapshot(0).unwrap().active_hold_count, 0);
 
-        let hold = service
-            .place_hold("job-1", "hold:job-1", 0, 1, 30)
-            .unwrap();
+        let hold = service.place_hold("job-1", "hold:job-1", 0, 1, 30).unwrap();
         assert_eq!(hold.schedule_revision_before, 0);
         assert_eq!(hold.schedule_revision_after, 1);
         assert_eq!(service.snapshot(1).unwrap().active_hold_count, 1);
@@ -1480,7 +1476,10 @@ mod tests {
             .unwrap();
         assert_eq!(booking.schedule_revision_before, 1);
         assert_eq!(booking.schedule_revision_after, 2);
-        assert_eq!(service.booking_status(&booking.booking_id).unwrap(), Some(BookingStatus::Accepted));
+        assert_eq!(
+            service.booking_status(&booking.booking_id).unwrap(),
+            Some(BookingStatus::Accepted)
+        );
         assert_eq!(service.snapshot(2).unwrap().active_hold_count, 0);
         assert_eq!(service.snapshot(2).unwrap().accepted_booking_count, 1);
         assert_eq!(
@@ -1526,9 +1525,7 @@ mod tests {
     fn exact_hold_retry_returns_same_receipt_and_changed_payload_conflicts() {
         let service = coordinator(1);
         submit(&service, "retry-1", 10, 20);
-        let first = service
-            .place_hold("retry-1", "same-key", 0, 1, 30)
-            .unwrap();
+        let first = service.place_hold("retry-1", "same-key", 0, 1, 30).unwrap();
         let replay = service
             .place_hold("retry-1", "same-key", 99, 2, 30)
             .unwrap();
@@ -1544,9 +1541,7 @@ mod tests {
     fn half_open_touching_bookings_do_not_conflict() {
         let service = coordinator(1);
         submit(&service, "first", 0, 10);
-        let hold_a = service
-            .place_hold("first", "hold:first", 0, 0, 50)
-            .unwrap();
+        let hold_a = service.place_hold("first", "hold:first", 0, 0, 50).unwrap();
         let booking_a = service
             .accept_hold(&hold_a.hold_id, "accept:first", 1, 1)
             .unwrap();
@@ -1557,7 +1552,10 @@ mod tests {
             .unwrap();
         assert_eq!(hold_b.schedule_revision_after, 3);
         assert_eq!(service.snapshot(2).unwrap().accepted_booking_count, 1);
-        assert_eq!(service.booking_status(&booking_a.booking_id).unwrap(), Some(BookingStatus::Accepted));
+        assert_eq!(
+            service.booking_status(&booking_a.booking_id).unwrap(),
+            Some(BookingStatus::Accepted)
+        );
     }
 
     #[test]
@@ -1599,9 +1597,18 @@ mod tests {
             .accept_hold(&next_hold.hold_id, "accept:booking", 3, 4)
             .unwrap();
         service
-            .cancel_booking(&booking.booking_id, "cancel:booking", 4, "order withdrawn", 5)
+            .cancel_booking(
+                &booking.booking_id,
+                "cancel:booking",
+                4,
+                "order withdrawn",
+                5,
+            )
             .unwrap();
-        assert_eq!(service.booking_status(&booking.booking_id).unwrap(), Some(BookingStatus::Cancelled));
+        assert_eq!(
+            service.booking_status(&booking.booking_id).unwrap(),
+            Some(BookingStatus::Cancelled)
+        );
         assert_eq!(service.snapshot(5).unwrap().accepted_booking_count, 0);
     }
 
@@ -1617,10 +1624,18 @@ mod tests {
             .unwrap();
         assert_eq!(
             service.cancel_booking(&booking.booking_id, "cancel:started", 2, "late", 10),
-            Err(BookingError::BookingAlreadyStarted(booking.booking_id.clone()))
+            Err(BookingError::BookingAlreadyStarted(
+                booking.booking_id.clone()
+            ))
         );
         service
-            .record_execution(&booking.booking_id, "execute:started", 2, "execution:proof-1", 11)
+            .record_execution(
+                &booking.booking_id,
+                "execute:started",
+                2,
+                "execution:proof-1",
+                11,
+            )
             .unwrap();
         assert_eq!(
             service.cancel_booking(&booking.booking_id, "cancel:executed", 3, "late", 12),
@@ -1667,9 +1682,7 @@ mod tests {
         ));
 
         submit(&service, "stale", 10, 20);
-        service
-            .place_hold("stale", "hold:stale", 0, 1, 50)
-            .unwrap();
+        service.place_hold("stale", "hold:stale", 0, 1, 50).unwrap();
         submit(&service, "stale-2", 10, 20);
         assert_eq!(
             service.place_hold("stale-2", "hold:stale-2", 0, 2, 50),
@@ -1720,8 +1733,14 @@ mod tests {
             .reject_intent("reject", "reject:1", "scope not eligible", 1)
             .unwrap();
         assert_eq!(receipt.disposition, TransitionDisposition::IntentRejected);
-        assert_eq!(receipt.schedule_revision_before, receipt.schedule_revision_after);
-        assert_eq!(service.intent_status("reject").unwrap(), Some(IntentStatus::Rejected));
+        assert_eq!(
+            receipt.schedule_revision_before,
+            receipt.schedule_revision_after
+        );
+        assert_eq!(
+            service.intent_status("reject").unwrap(),
+            Some(IntentStatus::Rejected)
+        );
         assert_eq!(service.snapshot(1).unwrap().active_hold_count, 0);
     }
 }
