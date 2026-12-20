@@ -166,7 +166,7 @@ def run_sweep(counts: list[int], repeats: int, seed: int) -> dict:
                 "mean": int(statistics.mean(compose_latencies)),
             },
             "pareto_rank_latency_ns": {
-                "incremental_skyline": {
+                "optimized_pareto_dispatch": {
                     "p50": skyline_p50,
                     "p95": skyline_p95,
                     "p99": percentile(skyline_latencies, 0.99),
