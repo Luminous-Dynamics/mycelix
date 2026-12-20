@@ -91,6 +91,7 @@ const (
 type Result struct {
 	Disposition          Disposition
 	CorrectionDigest     [32]byte
+	GraphDigest          [32]byte
 	StepIDs              []string
 	ImpactStepIDs        []string
 	RequalificationOrder []string
@@ -578,10 +579,11 @@ func validateExecutionGraphV1(
 		}
 	}
 
-	input.order, err = topologicalOrder(input.steps, input.childOffsets, input.childIndices)
+	order, err := topologicalOrder(input.steps, input.childOffsets, input.childIndices)
 	if err != nil {
 		return input, err
 	}
+	input.order = order
 
 	input.receiptConsumers = make(map[string][]int)
 	for stepIndex, step := range input.steps {
