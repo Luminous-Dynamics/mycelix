@@ -1,0 +1,87 @@
+name: Durable PostgreSQL resource booking qualification
+
+on:
+  push:
+    branches:
+      - research/resource-owner-booking-v0-1
+    paths:
+      - 'mycelix-manufacturing/Cargo.toml'
+      - 'mycelix-manufacturing/crates/manufacturing_common/**'
+      - 'mycelix-manufacturing/crates/resource_booking_v1/**'
+      - 'mycelix-manufacturing/crates/resource_booking_postgres_v1/**'
+      - '.github/workflows/resource-booking-postgres-qualification.yml'
+  pull_request:
+    branches:
+      - research/resource-owner-booking-v0-1
+    paths:
+      - 'mycelix-manufacturing/Cargo.toml'
+      - 'mycelix-manufacturing/crates/manufacturing_common/**'
+      - 'mycelix-manufacturing/crates/resource_booking_v1/**'
+      - 'mycelix-manufacturing/crates/resource_booking_postgres_v1/**'
+      - '.github/workflows/resource-booking-postgres-qualification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-booking:
+    name: PostgreSQL durable booking exact-head integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mycelix_booking_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mycelix_booking_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/mycelix_booking_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Assert exact source revision
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          printf 'Expected source SHA: %s\n' "$EXPECTED_SHA"
+          printf 'Checked out source SHA: %s\n' "$actual"
+          test "$actual" = "$EXPECTED_SHA"
+
+      - name: Install pinned Rust toolchain and components
+        run: |
+          rustup toolchain install 1.96.0 --profile minimal
+          rustup component add rustfmt clippy --toolchain 1.96.0
+
+      - name: Generate lockfile for exact workspace
+        run: cargo +1.96.0 generate-lockfile --manifest-path mycelix-manufacturing/Cargo.toml
+
+      - name: Check committed formatting
+        run: cargo +1.96.0 fmt --manifest-path mycelix-manufacturing/Cargo.toml -p resource_booking_postgres_v1 -- --check
+
+      - name: Run PostgreSQL integration and concurrency tests
+        run: cargo +1.96.0 test --manifest-path mycelix-manufacturing/Cargo.toml --locked -p resource_booking_postgres_v1 -- --nocapture
+
+      - name: Run strict durable adapter Clippy
+        run: cargo +1.96.0 clippy --manifest-path mycelix-manufacturing/Cargo.toml --locked -p resource_booking_postgres_v1 --all-targets -- -D warnings
+
+      - name: Emit exact-head durable qualification receipt
+        run: |
+          sha256sum mycelix-manufacturing/Cargo.lock
+          printf '%s\n' 'PASS = exact-head PostgreSQL 16 durable booking integration, signature verification, idempotent lost-ack replay, concurrency tests, format and strict Clippy.'
+          printf '%s\n' 'NONCLAIM = no external lease issuer, HSM/KMS service, independent failover/partition drill, live ERP/MES adapter, multi-resource atomicity, production owner authority or physical resource verification is established.'
