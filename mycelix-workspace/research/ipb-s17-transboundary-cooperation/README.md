@@ -24,6 +24,7 @@ The first scenario family is a synthetic shared-water basin. Its purpose is to c
 - An independent candidate-allocation outcome oracle with versioned proposal/outcome schemas and six synthetic controls (reference pass, essential-service breach, ecological-flow breach, mass-balance invalidity, benign distribution shift and inter-period storage discontinuity).
 - A manifest-pinned allocation-oracle control suite and evaluator source; these controls do not count as execution of any B0–B6 or M0–M4 mechanism arm.
 - Reference-only pins to EXTREL-COMPOSE-001's owner-local partial-order trace (10 owner streams, 18 events, exact commit/schema/trace blobs, 87 structural tests) and five-axis source-dependency assurance (804 cases, 4,020 axis checks, exact evaluator/schema/results pins); both remain NOT_CONSUMED and are not copied into duplicate S17 stores/evaluators.
+- `IPB_S17_EXTREL_TRACE_GAP_REVIEW_001.md`: static trace review of explicit request, wait, decision, notice, late mandate revocation, source dependency, partial outcome and remedy-completion gaps; no new trace engine or legal finding.
 - Deterministic metamorphic tests for actor-order invariance, floor monotonicity, physical-tolerance boundaries and non-aggregated per-actor distributions.
 - Mutation tests and a path-scoped GitHub Actions workflow.
 - **74 test methods** across the fixture validator, composition/report contract and independent allocation oracle.
