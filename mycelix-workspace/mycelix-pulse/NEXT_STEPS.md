@@ -10,7 +10,8 @@
 | Compile errors | 0 |
 | TODOs | 0 |
 | Panics | 0 |
-| Former public URL | Retired; hostname no longer controlled by Luminous Dynamics |\n| Candidate replacement | https://mail.luminousdynamics.io (not yet verified live) |
+| Former public URL | Retired; hostname no longer controlled by Luminous Dynamics |
+| Candidate replacement | https://mail.luminousdynamics.io (not yet verified live) |
 | Conductor | 6 hApps installed (mail, finance, governance, identity, commons, hearth) |
 | Services | NixOS persistent (mail-conductor + mail-spa) |
 | Performance | 453ms DOM ready, 3.1MB heap, 2,559 nodes |
@@ -136,7 +137,7 @@ Former public hostname mail.mycelix.net is unowned and must not be used. Revisit
 1. **You (Tristan)** — Daily driver on local conductor. Prove it works for one person.
 2. **Luminous Dynamics team** — 2-5 people on the same DHT network. Prove multi-agent messaging.
 3. **Mycelix community** — Cooperatives, DAOs, privacy-conscious orgs.
-4. **Public** — mail.mycelix.net as the demo, Holochain installer for real use.
+4. **Public** — candidate mail.luminousdynamics.io only after DNS, TLS, credential broker and conductor authentication are verified.
 
 ### What drives switching?
 
