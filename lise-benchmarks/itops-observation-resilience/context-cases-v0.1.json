@@ -446,6 +446,42 @@
       "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "knowledge_as_of": "2026-12-20T12:00:00Z",
       "max_age_seconds": 86400
+    },
+    {
+      "case_id": "CXT-011",
+      "class": "known_before_frontier_but_not_yet_effective",
+      "require_independent": false,
+      "context_use": "CONTEXT_ONLY",
+      "items": [
+        {
+          "item_id": "future-effective-deployment",
+          "kind": "DEPLOYMENT_OBSERVATION",
+          "predicate": "service.version",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "source-future-effective",
+          "source_artifact_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "version_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T12:15:00Z",
+          "observed_at": "2026-12-20T11:50:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-future-effective"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "build-19"
+        }
+      ],
+      "edges": [],
+      "expected_anchor": "NOT_EFFECTIVE_AT_FRONTIER",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
     }
   ]
 }
