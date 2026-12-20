@@ -116,9 +116,11 @@ var (
 type normalizedInput struct {
 	receipts     map[string]ReceiptRecord
 	receiptOrder []string
-	steps        map[string]ExecutionStep
-	children     map[string][]string
-	order        []string
+	steps        []ExecutionStep
+	stepIndex    map[string]int
+	childOffsets []int
+	childIndices []int
+	order        []int
 }
 
 // ComputeImpactCone validates the receipt, frontier and step evidence, then
@@ -151,39 +153,50 @@ func ComputeImpactCone(
 		return Result{}, err
 	}
 
+	stepCount := len(input.steps)
 	correctionDigest := hashCorrection(correction)
-	direct := make(map[string]struct{})
-	for _, step := range input.steps {
+
+	// Use flat boolean/adjacency arrays for the hot path. Step IDs are sorted
+	// once during validation, so emitted sets and digest order stay canonical.
+	direct := make([]bool, stepCount)
+	for i, step := range input.steps {
 		for _, digest := range step.ConsumedReceiptDigests {
 			if containsDigest(correction.SupersededReceiptDigests, digest) {
-				direct[step.StepID] = struct{}{}
+				direct[i] = true
 				break
 			}
 		}
 	}
 
-	impacted := make(map[string]struct{}, len(direct))
-	queue := make([]string, 0, len(direct))
-	for stepID := range direct {
-		impacted[stepID] = struct{}{}
-		queue = append(queue, stepID)
+	impacted := make([]bool, stepCount)
+	queue := make([]int, 0, stepCount)
+	for i, isDirect := range direct {
+		if isDirect {
+			impacted[i] = true
+			queue = append(queue, i)
+		}
 	}
-	sort.Strings(queue)
-	for len(queue) > 0 {
-		current := queue[0]
-		queue = queue[1:]
-		for _, child := range input.children[current] {
-			if _, exists := impacted[child]; exists {
+	for head := 0; head < len(queue); head++ {
+		current := queue[head]
+		for edge := input.childOffsets[current]; edge < input.childOffsets[current+1]; edge++ {
+			child := input.childIndices[edge]
+			if impacted[child] {
 				continue
 			}
-			impacted[child] = struct{}{}
+			impacted[child] = true
 			queue = append(queue, child)
 		}
 	}
 
-	impactIDs := sortedKeys(impacted)
-	for _, stepID := range impactIDs {
-		step := input.steps[stepID]
+	allStepIDs := make([]string, 0, stepCount)
+	impactIDs := make([]string, 0, stepCount)
+	boundary := make([]bool, stepCount)
+	for i, step := range input.steps {
+		allStepIDs = append(allStepIDs, step.StepID)
+		if !impacted[i] {
+			continue
+		}
+		impactIDs = append(impactIDs, step.StepID)
 		strictlyAfter, err := frontierStrictlyDominates(correction.AcceptedFrontier, step.Frontier)
 		if err != nil {
 			return Result{}, err
@@ -191,21 +204,25 @@ func ComputeImpactCone(
 		if !strictlyAfter {
 			return Result{}, ErrCorrectionNotAfterStep
 		}
-	}
-
-	boundary := make(map[string]struct{})
-	for _, stepID := range impactIDs {
-		for _, parentID := range input.steps[stepID].ParentStepIDs {
-			if _, invalidated := impacted[parentID]; !invalidated {
-				boundary[parentID] = struct{}{}
+		for _, parentID := range step.ParentStepIDs {
+			parentIndex := input.stepIndex[parentID]
+			if !impacted[parentIndex] {
+				boundary[parentIndex] = true
 			}
 		}
 	}
-	boundaryIDs := sortedKeys(boundary)
+
+	boundaryIDs := make([]string, 0)
+	for i, isBoundary := range boundary {
+		if isBoundary {
+			boundaryIDs = append(boundaryIDs, input.steps[i].StepID)
+		}
+	}
+
 	requalificationOrder := make([]string, 0, len(impactIDs))
-	for _, stepID := range input.order {
-		if _, invalidated := impacted[stepID]; invalidated {
-			requalificationOrder = append(requalificationOrder, stepID)
+	for _, stepIndex := range input.order {
+		if impacted[stepIndex] {
+			requalificationOrder = append(requalificationOrder, input.steps[stepIndex].StepID)
 		}
 	}
 
@@ -213,14 +230,9 @@ func ComputeImpactCone(
 	if len(impactIDs) == 0 {
 		disposition = NoDependentSteps
 	}
-	allStepIDs := make([]string, 0, len(input.steps))
-	for id := range input.steps {
-		allStepIDs = append(allStepIDs, id)
-	}
-	sort.Strings(allStepIDs)
 	impactDigest := hashImpactResult(
 		correctionDigest, correction.AcceptedFrontier, impactIDs, requalificationOrder,
-		boundaryIDs, allStepIDs, input.steps, input.receiptOrder, input.receipts,
+		boundaryIDs, input.steps, input.receiptOrder, input.receipts,
 	)
 	return Result{
 		Disposition:          disposition,
@@ -301,9 +313,9 @@ func validateInput(
 		return normalizedInput{}, ErrMalformed
 	}
 	input := normalizedInput{
-		receipts: make(map[string]ReceiptRecord, len(receipts)),
-		steps:    make(map[string]ExecutionStep, len(steps)),
-		children: make(map[string][]string, len(steps)),
+		receipts:     make(map[string]ReceiptRecord, len(receipts)),
+		receiptOrder: make([]string, 0, len(receipts)),
+		steps:        make([]ExecutionStep, 0, len(steps)),
 	}
 	if err := validateFrontier(correction.AcceptedFrontier); err != nil {
 		return input, err
@@ -361,8 +373,6 @@ func validateInput(
 			return input, ErrCorrectionSequence
 		}
 	}
-	correction.SupersededReceiptDigests = superseded
-	correction.CausalDependencyDigests = dependencies
 
 	for _, step := range steps {
 		if len(step.ConsumedReceiptDigests) > MaxStepConsumedReceipts ||
@@ -372,9 +382,6 @@ func validateInput(
 		}
 		if !validReference(step.StepID) {
 			return input, ErrMalformed
-		}
-		if _, exists := input.steps[step.StepID]; exists {
-			return input, ErrDuplicateReference
 		}
 		if err := validateFrontier(step.Frontier); err != nil {
 			return input, err
@@ -409,8 +416,6 @@ func validateInput(
 		if err != nil {
 			return input, err
 		}
-		// Parent IDs and bindings must already be in canonical lexical order.
-		// Reject noncanonical input instead of copying/sorting each step's slice.
 		bindings := step.ParentStepBindings
 		if len(bindings) != len(parents) {
 			return input, ErrParentOutputMismatch
@@ -429,22 +434,35 @@ func validateInput(
 			return input, ErrConsumedReceiptSetMismatch
 		}
 		step.ParentStepIDs = parents
-		step.ParentStepBindings = bindings
-		input.steps[step.StepID] = step
+		input.steps = append(input.steps, step)
 	}
 
-	for _, step := range input.steps {
+	// Canonicalize once, then use dense integer indices for graph operations.
+	sort.Slice(input.steps, func(i, j int) bool {
+		return input.steps[i].StepID < input.steps[j].StepID
+	})
+	input.stepIndex = make(map[string]int, len(input.steps))
+	for i, step := range input.steps {
+		if i > 0 && input.steps[i-1].StepID == step.StepID {
+			return input, ErrDuplicateReference
+		}
+		input.stepIndex[step.StepID] = i
 		if !frontiersCompatible(correction.AcceptedFrontier, step.Frontier) {
 			return input, ErrFrontierIncomparable
 		}
 	}
 
-	for stepID, step := range input.steps {
+	stepCount := len(input.steps)
+	indegree := make([]int, stepCount)
+	childCounts := make([]int, stepCount)
+	edgeCount := 0
+	for childIndex, step := range input.steps {
 		for _, parentID := range step.ParentStepIDs {
-			parent, exists := input.steps[parentID]
+			parentIndex, exists := input.stepIndex[parentID]
 			if !exists {
 				return input, ErrStepDependencyMissing
 			}
+			parent := input.steps[parentIndex]
 			dominates, err := frontierDominates(step.Frontier, parent.Frontier)
 			if err != nil {
 				return input, err
@@ -461,9 +479,12 @@ func validateInput(
 				step.ParentStepBindings[bindingIndex].OutputProofDigest != parent.OutputProofDigest {
 				return input, ErrParentOutputMismatch
 			}
-			input.children[parentID] = append(input.children[parentID], stepID)
+			childCounts[parentIndex]++
+			indegree[childIndex]++
+			edgeCount++
 		}
 	}
+
 	for _, step := range input.steps {
 		if len(step.ParentStepBindings) == 0 {
 			continue
@@ -474,34 +495,45 @@ func validateInput(
 			return input, ErrParentOutputMismatch
 		}
 	}
-	for parentID := range input.children {
-		sort.Strings(input.children[parentID])
+
+	// CSR (compressed sparse row) adjacency avoids one map entry and one
+	// child slice allocation per execution step.
+	input.childOffsets = make([]int, stepCount+1)
+	for i, count := range childCounts {
+		input.childOffsets[i+1] = input.childOffsets[i] + count
 	}
-	order, err := topologicalOrder(input.steps, input.children)
+	input.childIndices = make([]int, edgeCount)
+	cursor := append([]int(nil), input.childOffsets[:stepCount]...)
+	for childIndex, step := range input.steps {
+		for _, parentID := range step.ParentStepIDs {
+			parentIndex := input.stepIndex[parentID]
+			input.childIndices[cursor[parentIndex]] = childIndex
+			cursor[parentIndex]++
+		}
+	}
+
+	input.order, err = topologicalOrder(input.steps, input.childOffsets, input.childIndices)
 	if err != nil {
 		return input, err
 	}
-	input.order = order
 	return input, nil
 }
 
-func topologicalOrder(steps map[string]ExecutionStep, children map[string][]string) ([]string, error) {
-	indegree := make(map[string]int, len(steps))
-	for id, step := range steps {
-		indegree[id] = len(step.ParentStepIDs)
-	}
-	ready := make([]string, 0, len(steps))
-	for id, degree := range indegree {
-		if degree == 0 {
-			ready = append(ready, id)
+func topologicalOrder(steps []ExecutionStep, childOffsets, childIndices []int) ([]int, error) {
+	indegree := make([]int, len(steps))
+	ready := make([]int, 0, len(steps))
+	for i, step := range steps {
+		indegree[i] = len(step.ParentStepIDs)
+		if indegree[i] == 0 {
+			ready = append(ready, i)
 		}
 	}
-	sort.Strings(ready)
-	order := make([]string, 0, len(steps))
+	order := make([]int, 0, len(steps))
 	for next := 0; next < len(ready); next++ {
 		current := ready[next]
 		order = append(order, current)
-		for _, child := range children[current] {
+		for edge := childOffsets[current]; edge < childOffsets[current+1]; edge++ {
+			child := childIndices[edge]
 			indegree[child]--
 			if indegree[child] == 0 {
 				ready = append(ready, child)
@@ -615,8 +647,7 @@ func hashImpactResult(
 	impact []string,
 	requalificationOrder []string,
 	boundary []string,
-	allStepIDs []string,
-	steps map[string]ExecutionStep,
+	steps []ExecutionStep,
 	receiptOrder []string,
 	receipts map[string]ReceiptRecord,
 ) [32]byte {
@@ -624,9 +655,9 @@ func hashImpactResult(
 	_, _ = io.WriteString(b, "MYCELIX-TEMPORAL-IMPACT-RESULT-V1\x00")
 	_, _ = b.Write(correctionDigest[:])
 	writeFrontier(b, frontier)
-	writeUint32(b, uint32(len(allStepIDs)))
-	for _, id := range allStepIDs {
-		writeExecutionStep(b, steps[id])
+	writeUint32(b, uint32(len(steps)))
+	for _, step := range steps {
+		writeExecutionStep(b, step)
 	}
 	// Commit the complete supplied receipt inventory, not just the receipts
 	// directly referenced by the correction or steps. The upstream log layer
