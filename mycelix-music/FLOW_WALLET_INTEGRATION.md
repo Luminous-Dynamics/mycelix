@@ -36,7 +36,6 @@ fcl.config({
   // 'accessNode.api': 'https://rest-testnet.onflow.org', // Testnet
   'discovery.wallet': 'https://fcl-discovery.onflow.org/authn', // Wallet discovery
   'app.detail.title': 'Mycelix Music',
-  'app.detail.icon': 'https://music.mycelix.net/logo.png',
 });
 
 // Authenticate user
