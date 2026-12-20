@@ -25,6 +25,32 @@ func frontier(a, b uint64) Frontier {
 	}
 }
 
+func graphContextFixture(a, b uint64) GraphAdmissionContextV1 {
+	accepted := frontier(a, b)
+	return GraphAdmissionContextV1{
+		VerifierRef: "verifier:economic-test:v1",
+		PolicyEpochRef: "policy:epoch:7",
+		FrontierDigest: digestFixture(fmt.Sprintf("frontier:%d:%d", a, b)),
+		AcceptedFrontier: accepted,
+		Owners: []OwnerHistoryBindingV1{
+			{
+				OwnerRef: "owner:A",
+				OwnerHistoryRef: "history:owner:A:v1",
+				SequenceCut: a,
+				TreeSize: a,
+				OwnerLogRootDigest: digestFixture(fmt.Sprintf("owner-log:owner:A:%d", a)),
+			},
+			{
+				OwnerRef: "owner:B",
+				OwnerHistoryRef: "history:owner:B:v1",
+				SequenceCut: b,
+				TreeSize: b,
+				OwnerLogRootDigest: digestFixture(fmt.Sprintf("owner-log:owner:B:%d", b)),
+			},
+		},
+	}
+}
+
 func stepFixture(
 	id string,
 	f Frontier,
@@ -566,7 +592,7 @@ func TestRequalificationOrderIsTopologicalAndExact(t *testing.T) {
 
 func TestValidatedExecutionGraphMatchesOneShotImpactResult(t *testing.T) {
 	correction, receipts, steps := fixture()
-	graph, err := BuildValidatedExecutionGraphV1(receipts, steps)
+	graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -592,7 +618,7 @@ func TestValidatedExecutionGraphMatchesOneShotImpactResult(t *testing.T) {
 
 func TestValidatedExecutionGraphDefensivelyCopiesCallerInputs(t *testing.T) {
 	correction, receipts, steps := fixture()
-	graph, err := BuildValidatedExecutionGraphV1(receipts, steps)
+	graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -631,7 +657,7 @@ func TestValidatedExecutionGraphIndexesReceiptConsumersAcrossCorrections(t *test
 	}
 	// Parent-output commitments do not depend on the frontier vector; keep
 	// the existing child input/output links intact.
-	graph, err := BuildValidatedExecutionGraphV1(receipts, steps)
+	graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -664,7 +690,7 @@ func TestValidatedExecutionGraphIndexesReceiptConsumersAcrossCorrections(t *test
 
 func TestValidatedExecutionGraphDigestChangesOnTranscriptMutation(t *testing.T) {
 	correction, receipts, steps := fixture()
-	first, err := BuildValidatedExecutionGraphV1(receipts, steps)
+	first, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -674,7 +700,7 @@ func TestValidatedExecutionGraphDigestChangesOnTranscriptMutation(t *testing.T) 
 			changedReceipts[i].OwnerSequence++
 		}
 	}
-	second, err := BuildValidatedExecutionGraphV1(changedReceipts, steps)
+	second, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), changedReceipts, steps)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -697,7 +723,7 @@ func TestValidatedExecutionGraphQueriesAreRepeatableAndIndependent(t *testing.T)
 	for i := range steps {
 		steps[i].Frontier = frontier(10, 4)
 	}
-	graph, err := BuildValidatedExecutionGraphV1(receipts, steps)
+	graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -736,7 +762,7 @@ func TestValidatedExecutionGraphQueriesAreRepeatableAndIndependent(t *testing.T)
 
 func TestReusableGraphChecksStaleHeadsWithoutMaterializingAllStepIDs(t *testing.T) {
 	correction, receipts, steps := fixture()
-	graph, err := BuildValidatedExecutionGraphV1(receipts, steps)
+	graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -760,7 +786,7 @@ func TestReusableGraphChecksStaleHeadsWithoutMaterializingAllStepIDs(t *testing.
 
 func TestReusableGraphQueryIsInvariantToCallerCorrectionSliceMutation(t *testing.T) {
 	correction, receipts, steps := fixture()
-	graph, err := BuildValidatedExecutionGraphV1(receipts, steps)
+	graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
 	if err != nil {
 		t.Fatal(err)
 	}
