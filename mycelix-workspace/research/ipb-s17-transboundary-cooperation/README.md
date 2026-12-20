@@ -15,7 +15,7 @@ The first scenario family is a synthetic shared-water basin. Its purpose is to c
 - Draft 2020-12 scenario, composition-manifest and owner-receipt schemas.
 - A pinned E0 composition-plan manifest with exact Git blob references to the scenario, casebook, schema and protocol.
 - Separate plan-only arms for eight benchmark baselines (B0–B6 plus B3a) and five cooperation interventions (M0–M4: no mechanism, repetition, reputation, voluntary mediation and outcome-contingent contracting).
-- An independent preflight tool that verifies source pins and keeps all eight baseline arms NOT_RUN until owner receipts exist.
+- An independent preflight tool that verifies source pins and keeps all eight baseline arms and five intervention arms NOT_RUN until qualified owner receipts exist.
 - A three-period synthetic basin trajectory with hand-checkable water-balance identities.
 - A 37-case public adversarial/benign casebook with stable case IDs and typed dispositions.
 - A standard-library semantic validator (with pinned jsonschema for schema validation).
