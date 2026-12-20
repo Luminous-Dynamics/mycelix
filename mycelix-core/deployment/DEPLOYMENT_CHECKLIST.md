@@ -457,7 +457,8 @@ curl -s http://localhost:3000/api/health
 
 ```bash
 # Test bootstrap server connectivity
-curl -s https://bootstrap.mycelix.net/health
+# Set BOOTSTRAP_URL to a deployed, verified endpoint under an owned domain.
+curl -s "${BOOTSTRAP_URL:?set a verified BOOTSTRAP_URL}/health"
 
 # Test from within container
 docker compose exec validator curl -s https://bootstrap.mycelix.net/health
