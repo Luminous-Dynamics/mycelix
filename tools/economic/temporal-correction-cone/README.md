@@ -49,7 +49,7 @@ The impact digest binds:
   output state and proof digests, receipt-prefix digest, program/policy/query
   plan digests, consumed receipt digests, and parent edges;
 - each parent edge's exact output-state and output-proof digest;
-- owner identity and owner-local sequence metadata for every referenced receipt;
+- the complete supplied receipt inventory in canonical digest order, including owner identity and owner-local sequence metadata for receipts not directly referenced by a step;
 - the exact sorted impact set and unaffected recomputation boundary.
 
 The graph is validated for missing parents, cycles, frontier regression,
@@ -82,3 +82,9 @@ The Go reference checks are deliberately scoped to the *supplied* execution
 graph and receipt records. The upstream authenticated log/checkpoint layer
 must prove that those records are the complete accepted inputs; this package
 does not manufacture that trust.
+
+The complete supplied receipt inventory is now included in the impact digest,
+not only the directly referenced receipt subset. This means an added, omitted
+or changed unrelated receipt changes the digest even when the direct/transitive
+impact set is unchanged. Upstream log-root and checkpoint verification still
+must establish that the supplied inventory is the complete accepted prefix.
