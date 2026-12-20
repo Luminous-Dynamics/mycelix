@@ -1,0 +1,103 @@
+{
+  "benchmark": "LCF_REGIONAL_DTN_COMPOSITION_MICROBENCH_V0.1",
+  "classification": "LOCAL_SYNTHETIC_REFERENCE_MICROBENCHMARK_NOT_NETWORK_BENCHMARK",
+  "cold_start_first_composition_ns": 35297650,
+  "limitations": [
+    "No ION/SABR/CGR/IRF implementation is executed or compared.",
+    "No owner booking, routing daemon, network interface, RF/optical link or receiver is involved.",
+    "Synthetic offers are generated in memory; no physical provider distribution is represented.",
+    "Values are specific to this host, Python build and environment; they are not an SLO or SOTA result.",
+    "The incremental skyline reduces comparisons when many candidates are dominated, but worst-case complexity remains quadratic when most candidates are non-dominated."
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "processor": "unspecified",
+  "python": "3.13.5",
+  "results": [
+    {
+      "candidate_count": 3,
+      "compose_latency_ns": {"mean":2121271,"p50":2165359,"p95":2233487,"p99":2233487},
+      "compose_repeats": 3,
+      "frontier_size": 3,
+      "offer_count": 9,
+      "pareto_rank_latency_ns": {
+        "exact_frontier_equivalence":true,
+        "exhaustive_all_pairs":{"p50":5921,"p95":12693,"p99":12693},
+        "incremental_skyline":{"p50":6191,"p95":19777,"p99":19777},
+        "ranking_repeats_per_algorithm":30,
+        "speedup_p50":0.956,
+        "speedup_p95":0.642
+      },
+      "ranking_repeats":30,
+      "route_candidate_count":3
+    },
+    {
+      "candidate_count":10,
+      "compose_latency_ns":{"mean":2299149,"p50":2273061,"p95":2943967,"p99":2943967},
+      "compose_repeats":3,
+      "frontier_size":8,
+      "offer_count":30,
+      "pareto_rank_latency_ns":{
+        "exact_frontier_equivalence":true,
+        "exhaustive_all_pairs":{"p50":67140,"p95":105717,"p99":105717},
+        "incremental_skyline":{"p50":51461,"p95":68558,"p99":68558},
+        "ranking_repeats_per_algorithm":30,
+        "speedup_p50":1.305,
+        "speedup_p95":1.542
+      },
+      "ranking_repeats":30,
+      "route_candidate_count":10
+    },
+    {
+      "candidate_count":64,
+      "compose_latency_ns":{"mean":2241128,"p50":2196714,"p95":2785870,"p99":3205896},
+      "compose_repeats":3,
+      "frontier_size":30,
+      "offer_count":192,
+      "pareto_rank_latency_ns":{
+        "exact_frontier_equivalence":true,
+        "exhaustive_all_pairs":{"p50":1931447,"p95":2195086,"p99":2195086},
+        "incremental_skyline":{"p50":815104,"p95":997075,"p99":997075},
+        "ranking_repeats_per_algorithm":30,
+        "speedup_p50":2.37,
+        "speedup_p95":2.202
+      },
+      "ranking_repeats":30,
+      "route_candidate_count":64
+    },
+    {
+      "candidate_count":256,
+      "compose_latency_ns":{"mean":2219293,"p50":2069837,"p95":2711531,"p99":4284885},
+      "compose_repeats":3,
+      "frontier_size":88,
+      "offer_count":768,
+      "pareto_rank_latency_ns":{
+        "exact_frontier_equivalence":true,
+        "exhaustive_all_pairs":{"p50":23910000,"p95":31336350,"p99":31336350},
+        "incremental_skyline":{"p50":7148335,"p95":8991537,"p99":8991537},
+        "ranking_repeats_per_algorithm":30,
+        "speedup_p50":3.345,
+        "speedup_p95":3.485
+      },
+      "ranking_repeats":30,
+      "route_candidate_count":256
+    },
+    {
+      "candidate_count":1024,
+      "compose_latency_ns":{"mean":2295945,"p50":2128942,"p95":2987838,"p99":4828032},
+      "compose_repeats":3,
+      "frontier_size":153,
+      "offer_count":3072,
+      "pareto_rank_latency_ns":{
+        "exact_frontier_equivalence":true,
+        "exhaustive_all_pairs":{"p50":265227404,"p95":284405718,"p99":284405718},
+        "incremental_skyline":{"p50":34488996,"p95":58507688,"p99":58507688},
+        "ranking_repeats_per_algorithm":30,
+        "speedup_p50":7.69,
+        "speedup_p95":4.861
+      },
+      "ranking_repeats":30,
+      "route_candidate_count":1024
+    }
+  ],
+  "seed": 20261220
+}
