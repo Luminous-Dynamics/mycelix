@@ -29,7 +29,15 @@ What IPB-S17 should add:
 
 The paper itself identifies dynamic discount factors, negotiation costs, ecological demands and climate-change scenarios as future research directions. IPB-S17 treats these as explicit benchmark axes, not solved capabilities.
 
-### Stochastic/dynamic bargaining with inflow forecast error (2026)\n\nFu et al., “A Stochastic Dynamic Rubinstein Bargaining Framework for Transregional Water Resources Allocation Considering Inflow Forecasting Errors,” *Water Resources Management* 40(8) (June 2026), DOI: https://doi.org/10.1007/s11269-026-04712-1.\n\nThis study makes the Rubinstein bargaining discount factor dynamic with bargaining rounds, demand deviation and adjustment coefficients; it also models negotiation time and water loss costs and studies allocation uncertainty under inflow-forecast errors in the Ganjiang Basin. IPB-S17 should add this as a separate B3a comparator when its assumptions and data are reproducible. It should not be conflated with the Mekong multi-stage/risk-discount model above.\n\nWhat IPB-S17 should compare beyond the published setup: heterogeneous actor coalitions, local mandate changes, environmental and household floors as hard constraints, strategic information production, evidence dependence, remedies and institutional exit. Those are proposed extensions, not results of the cited paper.\n\n## 2. Agreement practice and typologies
+### Stochastic/dynamic bargaining with inflow forecast error (2026)
+
+Fu et al., “A Stochastic Dynamic Rubinstein Bargaining Framework for Transregional Water Resources Allocation Considering Inflow Forecasting Errors,” *Water Resources Management* 40(8) (June 2026), DOI: https://doi.org/10.1007/s11269-026-04712-1.
+
+This study makes the Rubinstein bargaining discount factor dynamic with bargaining rounds, demand deviation and adjustment coefficients; it also models negotiation time and water loss costs and studies allocation uncertainty under inflow-forecast errors in the Ganjiang Basin. IPB-S17 should add this as a separate B3a comparator when its assumptions and data are reproducible. It should not be conflated with the Mekong multi-stage/risk-discount model above.
+
+What IPB-S17 should compare beyond the published setup: heterogeneous actor coalitions, local mandate changes, environmental and household floors as hard constraints, strategic information production, evidence dependence, remedies and institutional exit. Those are proposed extensions, not results of the cited paper.
+
+## 2. Agreement practice and typologies
 
 “Transboundary water allocation in practice: global trends in international freshwater agreements,” *Water Policy* 28(3), 355–374 (2026). DOI: https://doi.org/10.2166/wp.2026.290
 
@@ -70,13 +78,45 @@ This is an existing institutional information-sharing capability, not evidence t
 
 ## 4. Physical-model software and industry positioning
 
-Hydrological and water-resource tools such as WEAP, RiverWare, MIKE HYDRO Basin, MODSIM and specialist rainfall-runoff, groundwater and hydraulic models solve different physical/planning tasks. They are not direct comparators for institutional legitimacy, local authority, due process or remedy.\n\n- **WEAP** already combines demand, supply, allocation, water quality, catchment hydrology, surface/groundwater interaction and scenario/policy analysis; its embedded linear programme solves water-allocation equations. It supports single watersheds and complex transboundary basins. IPB-S17 must not claim to replace WEAP's physical/planning scope. References: https://www.weap21.org/index.asp?action=202 and https://www.sei.org/tools/weap/.\n- **MIKE HYDRO Basin** provides catchment yield, allocation/shortage, climate resilience, drought, flood, contaminant transport, surface/groundwater and integrated water-resource modelling. It is a physical/model-planning comparator, not an institutional-governance evaluator. Reference: https://www.dhigroup.com/technologies/mikepoweredbydhi/mike-hydro-basin.\n- **Lexis+ with Protégé (South Africa)** offers AI-assisted legal research/drafting grounded in LexisNexis materials including LAWSA, cases, legislation and Practical Guidance, and citation status/treatment verification. **Thomson Reuters CoCounsel Legal** integrates Westlaw primary law, Practical Law guidance and cross-border legal research across more than 100 countries/territories. These products are strong legal content/workflow baselines. IPB-S17 does not compete on licensed corpus breadth, professional legal drafting or lawyer productivity; its potential differentiator is the federated operational chain from locally authorized obligation to contestable physical/outcome evidence and remedy. References: https://www.lexisnexis.com/en-za/lexis-plus-protege and https://www.thomsonreuters.com/en/press-releases/2026/october/legal-work-crosses-borders-now-so-does-cocounsel-legal.
+Hydrological and water-resource tools such as WEAP, RiverWare, MIKE HYDRO Basin, MODSIM and specialist rainfall-runoff, groundwater and hydraulic models solve different physical/planning tasks. They are not direct comparators for institutional legitimacy, local authority, due process or remedy.
+
+- **WEAP** already combines demand, supply, allocation, water quality, catchment hydrology, surface/groundwater interaction and scenario/policy analysis; its embedded linear programme solves water-allocation equations. It supports single watersheds and complex transboundary basins. IPB-S17 must not claim to replace WEAP's physical/planning scope. References: https://www.weap21.org/index.asp?action=202 and https://www.sei.org/tools/weap/.
+- **MIKE HYDRO Basin** provides catchment yield, allocation/shortage, climate resilience, drought, flood, contaminant transport, surface/groundwater and integrated water-resource modelling. It is a physical/model-planning comparator, not an institutional-governance evaluator. Reference: https://www.dhigroup.com/technologies/mikepoweredbydhi/mike-hydro-basin.
+- **Lexis+ with Protégé (South Africa)** offers AI-assisted legal research/drafting grounded in LexisNexis materials including LAWSA, cases, legislation and Practical Guidance, and citation status/treatment verification. **Thomson Reuters CoCounsel Legal** integrates Westlaw primary law, Practical Law guidance and cross-border legal research across more than 100 countries/territories. These products are strong legal content/workflow baselines. IPB-S17 does not compete on licensed corpus breadth, professional legal drafting or lawyer productivity; its potential differentiator is the federated operational chain from locally authorized obligation to contestable physical/outcome evidence and remedy. References: https://www.lexisnexis.com/en-za/lexis-plus-protege and https://www.thomsonreuters.com/en/press-releases/2026/october/legal-work-crosses-borders-now-so-does-cocounsel-legal.
 
 Symtropy #8278 already owns a task-specific physical-model qualification protocol for AquaFabric Africa. IPB-S17 must consume qualified physical receipts and remain outside solver competition.
 
 For physical work, compare like-for-like task contracts, model suitability, boundary conditions, calibration, spatial/temporal holdouts, conservation, uncertainty and operational envelope. A governance benchmark result cannot prove hydrological forecast skill.
 
-## 5. What is and is not a fair SOTA claim
+## 5. Cooperation mechanism and social-generalization benchmarks
+
+### CoopEval (ICML 2026)
+
+Tewolde et al., “CoopEval: Benchmarking Cooperation-Sustaining Mechanisms and LLM Agents in Social Dilemmas,” *Proceedings of ICML 2026*, PMLR 306:120222–120287. https://proceedings.mlr.press/v306/tewolde26a.html
+
+CoopEval compares four mechanism families across four social dilemmas: repeated interaction, reputation, third-party mediation and outcome-contingent contracts. In its tested LLM populations and game settings, mediation and contracting were most effective at producing cooperative outcomes, while repetition-induced cooperation degraded when co-players varied. The authors also report mechanism effects under evolutionary payoff pressure.
+
+IPB-S17 should:
+- include these four mechanism families as separate intervention semantics, not as labels for an opaque “cooperative policy”;
+- test stable partners, partner turnover and held-out partner types with matched seeds;
+- record delegation, contract opt-in, settlement, default, reputation evidence age/error, and mechanism operating cost;
+- include adversarial and benign cases, including revoked delegation, non-delegation, contract default, stale reputation evidence and legitimate partner exit.
+
+Do not copy headline results as targets or directly compare scores. CoopEval's social-dilemma games, agent population and utility definitions differ from a physically constrained transboundary basin. Symtropy #4038 is the owner-native implementation point for executable intervention semantics; IPB-S17 should consume its qualified receipts.
+
+### DeepMind Melting Pot — held-out social generalization
+
+The public Melting Pot suite describes more than 50 multi-agent substrates and more than 256 held-out test scenarios, designed to evaluate performance with both familiar and unfamiliar individuals: https://github.com/google-deepmind/meltingpot
+
+IPB-S17 should adopt the *evaluation discipline*, not reproduce the game suite: train/tune only on declared development compositions, then hold out partner strategies, population mixtures, actor counts, network structures, basin topologies, climate trajectories and institutional profiles. Report generalization gaps, worst-case and lower-decile outcomes, and failures on unfamiliar partners—not just average self-play.
+
+A future benchmark report should include both:
+- **in-distribution performance:** same declared actor and partner families as development; and
+- **out-of-distribution robustness:** held-out coalition membership, outside options, partner types, evidence dependencies and resource regimes.
+
+Melting Pot is a multi-agent social-generalization benchmark, not a hydrological, legal or institutional-governance evaluator. No cross-suite score comparison is meaningful.
+
+## 6. What is and is not a fair SOTA claim
 
 A meaningful contribution would be a reproducible benchmark that composes, in one matched experiment:
 
@@ -91,9 +131,11 @@ This is a research hypothesis about a useful integration gap, not proof that no 
 
 Do not claim that IPB-S17 is better than commercial hydrological platforms. Its proposed comparison is with assumption-compatible allocation and governance mechanisms on the dimensions above. Commercial physical tools remain specialist baselines for the physical layer.
 
-## 6. Primary references
+## 7. Primary references
 
 - Yuan et al. (2026), DOI 10.1016/j.ejrh.2025.102989.
+- Tewolde et al. (2026), CoopEval, https://proceedings.mlr.press/v306/tewolde26a.html.
+- DeepMind Melting Pot, https://github.com/google-deepmind/meltingpot.
 - “Transboundary water allocation in practice” (2026), DOI 10.2166/wp.2026.290.
 - OECD Water Governance Indicator Framework: https://www.oecd.org/en/data/insights/data-explainers/2024/06/oecd-water-governance-indicator-framework.html
 - SADC Revised Protocol on Shared Watercourses: https://sadc.int/document/revised-protocol-shared-watercourses-2000-english
