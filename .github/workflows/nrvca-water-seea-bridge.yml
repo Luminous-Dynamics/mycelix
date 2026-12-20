@@ -1,0 +1,47 @@
+name: NRVCA water and SEEA bridge validation
+
+on:
+  pull_request:
+    paths:
+      - "docs/research/NRVCA_WATER_ECONOMY_BRIDGE_V0_1.md"
+      - "research/nrvca-water-seea-bridge-v0-1/**"
+      - "tools/nrvca-water-seea-bridge/**"
+      - ".github/workflows/nrvca-water-seea-bridge.yml"
+  push:
+    paths:
+      - "docs/research/NRVCA_WATER_ECONOMY_BRIDGE_V0_1.md"
+      - "research/nrvca-water-seea-bridge-v0-1/**"
+      - "tools/nrvca-water-seea-bridge/**"
+      - ".github/workflows/nrvca-water-seea-bridge.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nrvca-water-seea-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-account-validation:
+    name: Synthetic SEEA / SNA account invariants
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out exact revision
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile validator and tests
+        run: |
+          python -m py_compile tools/nrvca-water-seea-bridge/*.py
+      - name: Run account mutation tests
+        run: |
+          python -m unittest discover -s tools/nrvca-water-seea-bridge -p "test_*.py" -v
+      - name: Validate frozen account fixture
+        run: |
+          python tools/nrvca-water-seea-bridge/validate.py \
+            --scenario research/nrvca-water-seea-bridge-v0-1/scenario-v0.1.json \
+            --schema research/nrvca-water-seea-bridge-v0-1/schema/scenario-v0.1.schema.json \
+            --hostile research/nrvca-water-seea-bridge-v0-1/hostile-panel-v0.1.json
