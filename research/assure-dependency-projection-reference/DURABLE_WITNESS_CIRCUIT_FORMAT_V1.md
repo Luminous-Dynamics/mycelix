@@ -20,7 +20,7 @@ It does not include the underlying selected graph records or source-evidence pay
 
 | Property | v1 rule |
 |---|---|
-| Magic | ASCII MYCIRU1 (8 bytes) |
+| Magic | ASCII MYCIRCU1 (8 bytes) |
 | Version | unsigned 16-bit integer, big-endian; value 1 |
 | Hash algorithm | one-byte tag 1 = SHA-256 |
 | Integers | unsigned big-endian |
