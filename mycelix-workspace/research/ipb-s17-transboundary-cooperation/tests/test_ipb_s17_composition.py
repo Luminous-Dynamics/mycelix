@@ -132,6 +132,14 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
         report["source_snapshot"]["protocol_git_blob_sha"] = "0" * 40
         self.assertTrue(any("protocol_git_blob_sha" in item for item in validate_plan_report_consistency(self.manifest, report)))
 
+    def test_manifest_rejects_stale_result_schema_pin(self):
+        self.manifest["result_contract"]["run_report_schema_git_blob_sha"] = "0" * 40
+        self.assertTrue(any("run_report_schema_git_blob_sha" in item for item in self.errors()))
+
+    def test_manifest_rejects_stale_not_run_report_pin(self):
+        self.manifest["result_contract"]["not_run_report_fixture_git_blob_sha"] = "0" * 40
+        self.assertTrue(any("not_run_report_fixture_git_blob_sha" in item for item in self.errors()))
+
     def test_manifest_not_run_cannot_reference_executed_report(self):
         report = self.load_not_run_report()
         report["report_state"] = "COMPLETE"
