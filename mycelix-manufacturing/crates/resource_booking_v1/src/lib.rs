@@ -1597,7 +1597,10 @@ mod tests {
                 .disposition,
             TransitionDisposition::HoldExpired
         );
-        assert_eq!(service.hold_status(&hold.hold_id, 5).unwrap(), Some(HoldStatus::Expired));
+        assert_eq!(
+            service.hold_status(&hold.hold_id, 5).unwrap(),
+            Some(HoldStatus::Expired)
+        );
         assert_eq!(service.snapshot(5).unwrap().active_hold_count, 0);
     }
 
