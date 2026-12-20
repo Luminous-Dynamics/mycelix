@@ -231,9 +231,10 @@ Any other context or screenshots.
 
 **Do NOT open public issues for security vulnerabilities.**
 
-Email security@mycelix.net with:
-- Description of vulnerability
-- Steps to reproduce
+Use GitHub's private vulnerability reporting for the Luminous Dynamics Mycelix repository:
+https://github.com/Luminous-Dynamics/mycelix/security/advisories/new
+
+Do not send secrets or exploit details through public discussions.
 - Potential impact
 - Suggested fix (if any)
 
@@ -252,13 +253,13 @@ All contributors will be:
 
 - **Discord**: [Join our community](https://discord.gg/mycelix)
 - **Twitter**: [@MycelixMusic](https://twitter.com/MycelixMusic)
-- **Forum**: [discussions.mycelix.net](https://discussions.mycelix.net)
+- **Forum**: [GitHub Discussions](https://github.com/orgs/Luminous-Dynamics/discussions)
 
 ## ❓ Questions?
 
 - Check [FAQ](docs/guides/FAQ.md)
 - Ask in Discord #dev-help channel
-- Email dev@mycelix.net
+- **Questions**: [GitHub Discussions](https://github.com/orgs/Luminous-Dynamics/discussions)
 
 ---
 
