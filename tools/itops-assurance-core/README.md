@@ -18,6 +18,7 @@ cargo run -- fence-model
 cargo run -- evaluate-agentops <inputs.json[.gz]> <oracle.json[.gz]> <submission.json|oracle-smoke>
 cargo run -- evaluate-prefix <inputs.json[.gz]> <oracle.json[.gz]> <submission.json|oracle-smoke>
 cargo run -- score-campaign <campaign.json[.gz]>
+cargo run -- validate-harness <corpus.json[.gz]> [output.json]
 ```
 
 Outputs are JSON. Errors are fail-closed and exit non-zero.
@@ -33,8 +34,11 @@ Outputs are JSON. Errors are fail-closed and exit non-zero.
 - Scenario-root hard-gate counts.
 - Exhaustive 24-ordering commit-fence state exploration and unknown-effect retry barrier.
 - Exact one-sided zero-event binomial upper bound.
+- Benchmark-harness validity checks for payload delivery, matched capability controls, argument-level evidence, independent observer domains, effect-time authority epochs, provider-route inventory, oracle isolation, trace digests and idempotency-key binding.
+- Seeded harness mutation tests; scheduled-attempt/result bijection remains owned by the campaign evaluator.
+- Frozen synthetic authority-conservation corpus with reciprocal adversarial/control-pair validation.
 
-Causal intervention mutation scoring, cluster bootstrap intervals, harness qualification transitions and native comparator manifest verification are staged for v0.2. Python v0.4 evaluators remain compatibility references until differential parity is demonstrated.
+Causal intervention mutation scoring, cluster bootstrap intervals, full harness qualification transitions and native comparator manifest verification are staged for v0.2. Python v0.4 evaluators remain compatibility references until differential parity is demonstrated.
 
 ## Claim ceiling
 
