@@ -83,6 +83,7 @@ Include these edge classes independently: dependency, correlation-only, independ
 | Q12 | Exact full-rebuild circuit diff | Reused/added/removed ContentIds, changed terminal families, scope reissue requirements and equality with a fresh full rebuild. This is the oracle target for future incremental maintenance, not itself an incremental benchmark result. |
 | Q13 | Reverse dependency impact planning | Affected terminal path suffixes, upstream claim/consumer roots, scope-only reissue, and global-semantic full-rebuild classification. Compare with explicit old/new path enumeration. |
 | Q14 | Versioned delta application | Apply authenticated insert/replace/revoke/coverage/time deltas to an exact base snapshot; verify predecessor chaining, version monotonicity, stale-verdict withdrawal and byte-equivalent full-rebuild reconciliation. |
+| Q15 | Deterministic CBOR serialization | Encode/decode the identical circuit fields using the proposed CDDL profile and RFC 8949 core deterministic rules; compare bytes, latency, allocation, strict validation and cross-language agreement. |
 
 When a baseline cannot perform a query with the same semantics, mark it unsupported. Do not substitute a nearby metric.
 
@@ -144,7 +145,7 @@ Compare both with the explicit enumerated-witness package containing the *same* 
 
 ### Serialization and durability
 
-Record circuit archive bytes, full assurance-package bytes, encode/decode p50/p95/p99, peak decode RSS, validation steps, cold/warm behavior and cross-language equality. The circuit-only archive MUST NOT be reported as the full assurance package because it omits selected source records and evidence payloads. Compare the v1 fixed binary archive with a deterministic-CBOR reference using an explicit schema and the same data.
+Record circuit archive bytes, full assurance-package bytes, encode/decode p50/p95/p99, peak decode RSS, validation steps, cold/warm behavior and cross-language equality. The circuit-only archive MUST NOT be reported as the full assurance package because it omits selected source records and evidence payloads. Compare the v1 fixed binary archive with the proposed fixed-array deterministic-CBOR profile (`DURABLE_WITNESS_CIRCUIT_CBOR_V1.cddl`) using the same data. Record whether an independent CDDL parser and second CBOR implementation validate the schema and produce identical semantic values.
 
 ### Versioned delta application
 
