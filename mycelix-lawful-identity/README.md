@@ -125,7 +125,7 @@ lawful-id lookup-tier did:web:home.affairs.gov.za
 ## Port
 
 Frontend reserved at `8133` (see `.claude/rules/PORTS.md`).
-Domain: `lawful.mycelix.net`.
+Domain: `lawful.luminousdynamics.io (candidate only; not yet deployed or verified)`.
 
 ## License
 
