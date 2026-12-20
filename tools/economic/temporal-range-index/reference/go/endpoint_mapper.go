@@ -274,6 +274,62 @@ func ProjectTemporalEndpointIntervalsV1(
 	return buildTemporalIntervalProjectionsV1(scope, binding, check.Parsed)
 }
 
+// ComputeTemporalEndpointMappingAuditV1 validates the entire declared owner-log
+// prefix, parses canonical endpoint payloads, and deterministically pairs endpoints.
+func ComputeTemporalEndpointMappingAuditV1(
+	scope IntervalScopeV1,
+	binding OwnerIntervalIndexBindingV1,
+	inventory AcceptedReceiptInventoryV1,
+) (TemporalEndpointMappingAuditV1, error) {
+	check, err := validateAndCollectTemporalEndpointInventoryV1(scope, binding, inventory)
+	if err != nil {
+		return TemporalEndpointMappingAuditV1{}, err
+	}
+	projections, err := buildTemporalIntervalProjectionsV1(scope, binding, check.Parsed)
+	if err != nil {
+		return TemporalEndpointMappingAuditV1{}, err
+	}
+	mappingDigest := hashTemporalEndpointMappingAuditV1(scope, binding, check.RecomputedRoot, projections)
+	return TemporalEndpointMappingAuditV1{
+		Disposition:                     TemporalEndpointMappingVerifiedForSuppliedOwnerPrefixV1,
+		ReceiptInventoryAuthentication:  ReceiptLogRootRecomputedButTrustExternalV1,
+		ProjectionMappingAuthentication: ProjectionMappedFromCanonicalValidityEndpointsV1,
+		OwnerRef:                        binding.OwnerRef,
+		OwnerHistoryRef:                 binding.OwnerHistoryRef,
+		OwnerSequenceCut:                binding.OwnerSequence,
+		TreeSize:                        binding.TreeSize,
+		OwnerLogRootMatches:             true,
+		NonKnowledgeReceiptLeafCount:    check.NonKnowledge,
+		NonTemporalReceiptCount:         check.NonTemporal,
+		IntervalCount:                   uint64(len(projections)),
+		MappingDigest:                   mappingDigest,
+		Projections:                     projections,
+	}, nil
+}
+
+func hashTemporalEndpointMappingAuditV1(
+	scope IntervalScopeV1,
+	binding OwnerIntervalIndexBindingV1,
+	recomputedLogRoot [32]byte,
+	projections []TemporalIntervalProjectionV1,
+) [32]byte {
+	var preimage bytes.Buffer
+	preimage.WriteByte(0x62)
+	preimage.WriteString("MYCELIX-TEMPORAL-ENDPOINT-MAPPING-AUDIT-V1\x00")
+	preimage.Write(appendIntervalScopeV1(nil, scope))
+	appendForestStringV1(&preimage, binding.OwnerRef)
+	appendForestStringV1(&preimage, binding.OwnerHistoryRef)
+	_ = binary.Write(&preimage, binary.BigEndian, binding.OwnerSequence)
+	_ = binary.Write(&preimage, binary.BigEndian, binding.TreeSize)
+	preimage.Write(recomputedLogRoot[:])
+	_ = binary.Write(&preimage, binary.BigEndian, uint64(len(projections)))
+	for _, projection := range projections {
+		appendForestStringV1(&preimage, projection.ValidityIntervalRef)
+		preimage.Write(projection.ProjectionDigest[:])
+	}
+	return sha256.Sum256(preimage.Bytes())
+}
+
 // ComputeOwnerEndpointProjectionReplayAuditV1 fully replays canonical endpoint
 // payloads from the supplied owner-log prefix, derives interval records, rebuilds
 // the authenticated interval index, and checks the exact committed index root.
@@ -283,16 +339,12 @@ func ComputeOwnerEndpointProjectionReplayAuditV1(
 	binding OwnerIntervalIndexBindingV1,
 	inventory AcceptedReceiptInventoryV1,
 ) (OwnerProjectionReplayAuditV1, error) {
-	check, err := validateAndCollectTemporalEndpointInventoryV1(scope, binding, inventory)
+	mapping, err := ComputeTemporalEndpointMappingAuditV1(scope, binding, inventory)
 	if err != nil {
 		return OwnerProjectionReplayAuditV1{}, err
 	}
-	projections, err := buildTemporalIntervalProjectionsV1(scope, binding, check.Parsed)
-	if err != nil {
-		return OwnerProjectionReplayAuditV1{}, err
-	}
-	records := make([]IntervalRecordV1, len(projections))
-	for i, projection := range projections {
+	records := make([]IntervalRecordV1, len(mapping.Projections))
+	for i, projection := range mapping.Projections {
 		records[i] = projection.Record
 	}
 	tree, err := NewIntervalTreeV1(scope, records)
@@ -302,10 +354,15 @@ func ComputeOwnerEndpointProjectionReplayAuditV1(
 	if tree.RootHash() != binding.IntervalIndexRoot {
 		return OwnerProjectionReplayAuditV1{}, ErrProjectionIndexRootMismatch
 	}
+	check, err := validateAndCollectTemporalEndpointInventoryV1(scope, binding, inventory)
+	if err != nil {
+		return OwnerProjectionReplayAuditV1{}, err
+	}
 	inventoryDigest := hashAcceptedReceiptInventoryV1(scope, binding, inventory)
 	auditDigest := hashOwnerProjectionAuditV1(
 		scope, binding, inventoryDigest, tree.RootHash(),
-		uint64(len(inventory.Receipts)), check.NonKnowledge, uint64(len(records)), check.NonTemporal,
+		uint64(len(inventory.Receipts)), mapping.NonKnowledgeReceiptLeafCount,
+		uint64(len(records)), mapping.NonTemporalReceiptCount,
 	)
 	return OwnerProjectionReplayAuditV1{
 		Disposition:                     ProjectionMatchesSuppliedAcceptedInventoryV1,
@@ -316,14 +373,14 @@ func ComputeOwnerEndpointProjectionReplayAuditV1(
 		OwnerSequenceCut:                binding.OwnerSequence,
 		TreeSize:                        binding.TreeSize,
 		ReceiptCount:                    uint64(len(inventory.Receipts)),
-		NonKnowledgeReceiptLeafCount:    check.NonKnowledge,
+		NonKnowledgeReceiptLeafCount:    mapping.NonKnowledgeReceiptLeafCount,
 		IntervalAssertionCount:          uint64(len(records)),
-		NonTemporalReceiptCount:         check.NonTemporal,
+		NonTemporalReceiptCount:         mapping.NonTemporalReceiptCount,
 		InventoryDigest:                 inventoryDigest,
 		DerivedIntervalIndexRoot:        tree.RootHash(),
 		AuditDigest:                     auditDigest,
 		RecomputedOwnerLogRoot:          check.RecomputedRoot,
-		OwnerLogRootMatches:             true,
+		OwnerLogRootMatches:             mapping.OwnerLogRootMatches,
 		HasOwnerGaps:                    len(binding.Gaps) > 0,
 	}, nil
 }
