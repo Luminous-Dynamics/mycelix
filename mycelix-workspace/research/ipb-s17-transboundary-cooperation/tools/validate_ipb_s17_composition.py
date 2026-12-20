@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Validate the pinned IPB-S17 E0 composition plan; do not execute mechanisms."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST_PATH = ROOT / "fixtures" / "ipb-s17-composition-manifest-v0.1.json"
+SCHEMA_PATH = ROOT / "schema" / "ipb-s17-composition-manifest-v0.1.schema.json"
+
+EXPECTED_ROLES = {
+    "scenario_fixture",
+    "casebook",
+    "scenario_schema",
+    "protocol",
+}
+EXPECTED_BASELINES = (
+    "B0_LOCAL_NONCOOPERATION",
+    "B1_STATIC_QUOTA",
+    "B2_CLASSICAL_ALLOCATION",
+    "B3_ONE_SHOT_BARGAINING",
+    "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
+    "B4_REPEATED_GAME",
+    "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
+    "B6_ADAPTIVE_POLYCENTRIC_COMPACT",
+)
+EXPECTED_DEPENDENCIES = {
+    "finite_game",
+    "mechanism_properties",
+    "interaction_mechanisms",
+    "physical_basin_model",
+    "authority_legal_evidence",
+}
+
+
+def git_blob_sha1(data: bytes) -> str:
+    """Return Git's SHA-1 object ID for a blob, not a plain-file SHA-1."""
+    header = f"blob {len(data)}\\0".encode("ascii")
+    return hashlib.sha1(header + data).hexdigest()
+
+
+def validate_manifest_payload(manifest: dict, root: Path = ROOT) -> list[str]:
+    errors: list[str] = []
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    validator = Draft202012Validator(schema)
+    for error in sorted(validator.iter_errors(manifest), key=lambda item: str(item.path)):
+        location = "/".join(str(part) for part in error.path) or "$"
+        errors.append(f"schema {location}: {error.message}")
+
+    snapshot = manifest.get("source_snapshot", {})
+    commit_sha = snapshot.get("commit_sha")
+    files = snapshot.get("source_files", [])
+    roles = [item.get("role") for item in files]
+    if set(roles) != EXPECTED_ROLES or len(roles) != len(EXPECTED_ROLES):
+        errors.append("source_snapshot must pin exactly one fixture, casebook, schema and protocol")
+
+    for item in files:
+        item_commit = item.get("commit_sha")
+        if item_commit != commit_sha:
+            errors.append(f"{item.get('role')}: source file commit does not match snapshot commit")
+        relative = item.get("path", "")
+        candidate = (root.parent.parent.parent / relative).resolve()
+        repo_root = (root.parent.parent.parent).resolve()
+        if not candidate.is_relative_to(repo_root):
+            errors.append(f"{item.get('role')}: source path escapes repository root")
+            continue
+        if not candidate.is_file():
+            errors.append(f"{item.get('role')}: pinned source file is missing: {relative}")
+            continue
+        actual = git_blob_sha1(candidate.read_bytes())
+        expected = item.get("git_blob_sha")
+        if actual != expected:
+            errors.append(
+                f"{item.get('role')}: Git blob pin mismatch (expected {expected}, got {actual})"
+            )
+
+    baseline_arms = manifest.get("baseline_arms", [])
+    baseline_ids = [item.get("baseline_id") for item in baseline_arms]
+    if baseline_ids != list(EXPECTED_BASELINES):
+        errors.append("baseline_arms must exactly match the ordered v0.1 ladder including B3A")
+    for arm in baseline_arms:
+        if arm.get("execution_status") != "NOT_RUN":
+            errors.append(f"{arm.get('baseline_id')}: plan-only arm must remain NOT_RUN")
+        if arm.get("output_receipt") is not None:
+            errors.append(f"{arm.get('baseline_id')}: plan-only arm cannot claim an output receipt")
+
+    dependencies = manifest.get("owner_dependencies", [])
+    dependency_ids = [item.get("dependency_id") for item in dependencies]
+    if set(dependency_ids) != EXPECTED_DEPENDENCIES or len(dependency_ids) != len(EXPECTED_DEPENDENCIES):
+        errors.append("owner_dependencies must contain each declared owner dependency exactly once")
+    for dependency in dependencies:
+        if dependency.get("integration_status") != "NOT_CONSUMED":
+            errors.append(f"{dependency.get('dependency_id')}: owner receipt must not be marked consumed")
+
+    execution = manifest.get("execution", {})
+    if execution.get("execution_status") != "NOT_RUN":
+        errors.append("plan-only manifest must not claim execution")
+    if execution.get("owner_receipts_consumed") != 0:
+        errors.append("plan-only manifest must report zero consumed owner receipts")
+    if execution.get("result_receipt") is not None:
+        errors.append("plan-only manifest cannot contain a result receipt")
+
+    ceiling = manifest.get("claim_ceiling", {})
+    if ceiling.get("external_effects") is not False:
+        errors.append("external effects must remain prohibited")
+    if ceiling.get("field_deployment") is not False:
+        errors.append("field deployment must remain unauthorized")
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--quiet", action="store_true")
+    args = parser.parse_args()
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    errors = validate_manifest_payload(manifest)
+    if errors:
+        for error in errors:
+            print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+    if not args.quiet:
+        print(
+            "IPB_S17_PLAN_PREFLIGHT_VALID "
+            f"source_pins={len(manifest['source_snapshot']['source_files'])} "
+            f"baseline_arms={len(manifest['baseline_arms'])} "
+            f"owner_dependencies={len(manifest['owner_dependencies'])} "
+            f"consumed_receipts={manifest['execution']['owner_receipts_consumed']} "
+            f"execution={manifest['execution']['execution_status']}"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
