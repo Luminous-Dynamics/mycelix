@@ -90,6 +90,14 @@ Two observationally identical twin groups had opposite latent truth and identica
 
 This is a public, deterministic, oracle-separated synthetic benchmark, **not an independent blind trial, statistical independence proof, vendor comparison or real water-evidence assessment**. Its five-axis evaluator remains owned by EXTREL; S17 pins its exact source/results and consumes no receipt. The reference result can inform future S17 scenario design, especially S17-015, but does not change E0 mechanism execution status.
 
+## Evidence dependency and common-cause limitations
+
+The manifest pins EXTREL-SOURCE-DEPENDENCY-001 (v0.2.0) as a reference-only owner dependency at commit `f6b8c22e0832642530b37ec93400184708f3b5d4`. The owner evaluator keeps five dependency axes separate: observation lineage, measurement process, chain of custody, analysis process, and governance influence.
+
+Its public deterministic synthetic benchmark contains 804 cases and 4,020 axis checks. Published results: 802/802 explicitly visible shared dependencies detected; 378/378 hidden common causes absent from the observed graph abstained on, zero false clears; 105 deliberately false complete-inventory claims, zero cleared; 48 false declared overlaps among 2,840 true-negative axes (1.69%). Two observationally equivalent twin groups have identical observed graphs but opposite latent truth, demonstrating that unobserved common causes cannot be inferred from graph intersection alone.
+
+This is **not** an independent blind trial, statistical independence proof, field observation or real water-sensor assessment. The correct interpretation of absent/incomplete dependency information is UNKNOWN/ABSTAIN—not “independent.” S17 pins the owner's schemas, evaluator, fixtures and results; it does not copy or consume the evaluator.
+
 ## External-relations and temporal composition
 
 The three-graph design reuses the existing [EXTREL-COMPOSE-001 #6978 / draft PR #6979](https://github.com/Luminous-Dynamics/mycelix/pull/6979) partial-order trace and [LEGAL-TEMPORAL-INTEROP-001 #7080](https://github.com/Luminous-Dynamics/mycelix/issues/7080) valid-time/knowledge-time handoff. The current S17 manifest pins the EXTREL branch commit, trace/schema/profile/benchmark blobs and its exact structural-validation run. This is a **reference-only dependency**: the owner PR remains draft, the trace is not yet consumed as an execution receipt, and S17 does not create a duplicate event store or legal temporal engine.
