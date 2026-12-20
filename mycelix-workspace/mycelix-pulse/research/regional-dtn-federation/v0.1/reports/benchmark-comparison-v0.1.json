@@ -1,0 +1,168 @@
+{
+  "benchmark": "LCF_REGIONAL_DTN_COMPOSITION_MICROBENCH_V0.1",
+  "classification": "LOCAL_SYNTHETIC_REFERENCE_MICROBENCHMARK_NOT_NETWORK_BENCHMARK",
+  "cold_start_first_composition_ns": 37995273,
+  "limitations": [
+    "No ION/SABR/CGR/IRF implementation is executed or compared.",
+    "No owner booking, routing daemon, network interface, RF/optical link or receiver is involved.",
+    "Synthetic offers are generated in memory; no physical provider distribution is represented.",
+    "Values are specific to this host, Python build and environment; they are not an SLO or SOTA result.",
+    "The incremental skyline reduces comparisons when many candidates are dominated, but worst-case complexity remains quadratic when most candidates are non-dominated."
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "processor": "unspecified",
+  "python": "3.13.5",
+  "seed": 20261220,
+  "results": [
+    {
+      "candidate_count": 3,
+      "offer_count": 9,
+      "compose_repeats": 3,
+      "ranking_repeats": 30,
+      "route_candidate_count": 3,
+      "frontier_size": 3,
+      "compose_latency_ns": {
+        "mean": 2171301,
+        "p50": 1983920,
+        "p95": 2768828,
+        "p99": 2768828
+      },
+      "pareto_rank_latency_ns": {
+        "exact_frontier_equivalence": true,
+        "ranking_repeats_per_algorithm": 30,
+        "exhaustive_all_pairs": {
+          "p50": 5980,
+          "p95": 11622,
+          "p99": 11622
+        },
+        "optimized_pareto_dispatch": {
+          "p50": 6256,
+          "p95": 35727,
+          "p99": 35727
+        },
+        "speedup_p50": 0.956,
+        "speedup_p95": 0.325
+      }
+    },
+    {
+      "candidate_count": 10,
+      "offer_count": 30,
+      "compose_repeats": 3,
+      "ranking_repeats": 30,
+      "route_candidate_count": 10,
+      "frontier_size": 8,
+      "compose_latency_ns": {
+        "mean": 2431344,
+        "p50": 2253865,
+        "p95": 3599061,
+        "p99": 3599061
+      },
+      "pareto_rank_latency_ns": {
+        "exact_frontier_equivalence": true,
+        "ranking_repeats_per_algorithm": 30,
+        "exhaustive_all_pairs": {
+          "p50": 70211,
+          "p95": 125966,
+          "p99": 125966
+        },
+        "optimized_pareto_dispatch": {
+          "p50": 53294,
+          "p95": 414435,
+          "p99": 414435
+        },
+        "speedup_p50": 1.317,
+        "speedup_p95": 0.304
+      }
+    },
+    {
+      "candidate_count": 64,
+      "offer_count": 192,
+      "compose_repeats": 3,
+      "ranking_repeats": 30,
+      "route_candidate_count": 64,
+      "frontier_size": 30,
+      "compose_latency_ns": {
+        "mean": 2282412,
+        "p50": 2222296,
+        "p95": 2730757,
+        "p99": 5858978
+      },
+      "pareto_rank_latency_ns": {
+        "exact_frontier_equivalence": true,
+        "ranking_repeats_per_algorithm": 30,
+        "exhaustive_all_pairs": {
+          "p50": 2065238,
+          "p95": 2582911,
+          "p99": 2582911
+        },
+        "optimized_pareto_dispatch": {
+          "p50": 853716,
+          "p95": 1122810,
+          "p99": 1122810
+        },
+        "speedup_p50": 2.419,
+        "speedup_p95": 2.3
+      }
+    },
+    {
+      "candidate_count": 256,
+      "offer_count": 768,
+      "compose_repeats": 3,
+      "ranking_repeats": 30,
+      "route_candidate_count": 256,
+      "frontier_size": 88,
+      "compose_latency_ns": {
+        "mean": 2171318,
+        "p50": 2072456,
+        "p95": 2619018,
+        "p99": 4212058
+      },
+      "pareto_rank_latency_ns": {
+        "exact_frontier_equivalence": true,
+        "ranking_repeats_per_algorithm": 30,
+        "exhaustive_all_pairs": {
+          "p50": 23493946,
+          "p95": 25026928,
+          "p99": 25026928
+        },
+        "optimized_pareto_dispatch": {
+          "p50": 7075107,
+          "p95": 10457489,
+          "p99": 10457489
+        },
+        "speedup_p50": 3.321,
+        "speedup_p95": 2.393
+      }
+    },
+    {
+      "candidate_count": 1024,
+      "offer_count": 3072,
+      "compose_repeats": 3,
+      "ranking_repeats": 30,
+      "route_candidate_count": 1024,
+      "frontier_size": 153,
+      "compose_latency_ns": {
+        "mean": 2099591,
+        "p50": 2052709,
+        "p95": 2327253,
+        "p99": 2947273
+      },
+      "pareto_rank_latency_ns": {
+        "exact_frontier_equivalence": true,
+        "ranking_repeats_per_algorithm": 30,
+        "exhaustive_all_pairs": {
+          "p50": 279371377,
+          "p95": 314661115,
+          "p99": 314661115
+        },
+        "optimized_pareto_dispatch": {
+          "p50": 35496337,
+          "p95": 44353922,
+          "p99": 44353922
+        },
+        "speedup_p50": 7.87,
+        "speedup_p95": 7.094
+      }
+    }
+  ]
+}

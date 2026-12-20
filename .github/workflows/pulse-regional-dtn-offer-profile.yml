@@ -1,0 +1,41 @@
+name: Pulse regional DTN offer profile
+
+on:
+  pull_request:
+    paths:
+      - "mycelix-workspace/mycelix-pulse/docs/REGIONAL_DTN_FEDERATION_*.md"
+      - "mycelix-workspace/mycelix-pulse/research/regional-dtn-federation/**"
+      - ".github/workflows/pulse-regional-dtn-offer-profile.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mycelix-workspace/mycelix-pulse/docs/REGIONAL_DTN_FEDERATION_*.md"
+      - "mycelix-workspace/mycelix-pulse/research/regional-dtn-federation/**"
+      - ".github/workflows/pulse-regional-dtn-offer-profile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulse-regional-dtn-offer-profile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-reference-profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: mycelix-workspace/mycelix-pulse/research/regional-dtn-federation/v0.1/requirements-dev.txt
+      - name: Install pinned validator dependency
+        run: python -m pip install --disable-pip-version-check -r mycelix-workspace/mycelix-pulse/research/regional-dtn-federation/v0.1/requirements-dev.txt
+      - name: Run schema, fixture, and negative-control tests
+        working-directory: mycelix-workspace/mycelix-pulse/research/regional-dtn-federation/v0.1
+        run: bash run-tests.sh
