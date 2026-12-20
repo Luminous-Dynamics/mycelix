@@ -1,0 +1,315 @@
+{
+  "manifest_id": "IPB-S17-E0-PLAN-001",
+  "manifest_version": "0.1.0",
+  "benchmark_id": "IPB-S17-TRANSBOUNDARY-COOPERATION-001",
+  "manifest_state": "PLAN_ONLY",
+  "source_snapshot": {
+    "repository": "Luminous-Dynamics/mycelix",
+    "commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4",
+    "source_files": [
+      {
+        "role": "scenario_fixture",
+        "path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-synthetic-basin-v0.1.json",
+        "git_blob_sha": "75ab27c7135965c34e909a207dce49bd4ea2d7e7",
+        "commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4"
+      },
+      {
+        "role": "casebook",
+        "path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/IPB_S17_CASEBOOK_001.csv",
+        "git_blob_sha": "972f0e03cad0792ca7a63b5c2dba8ce7d711ee8d",
+        "commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4"
+      },
+      {
+        "role": "scenario_schema",
+        "path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-scenario-v0.1.schema.json",
+        "git_blob_sha": "c945cf0b1957e1404c10029e8cde28b587cc9b1f",
+        "commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4"
+      },
+      {
+        "role": "protocol",
+        "path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/IPB_S17_PROTOCOL_001.md",
+        "git_blob_sha": "a9b50df290aae535bc62bdd31768446948b6ecef",
+        "commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4"
+      }
+    ]
+  },
+  "baseline_arms": [
+    {
+      "baseline_id": "B0_LOCAL_NONCOOPERATION",
+      "method_owner": "ipb-s17-adapter",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Local policy functions, outside options and service consequences are not yet represented by an independently checked executable baseline.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B1_STATIC_QUOTA",
+      "method_owner": "ipb-s17-adapter",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Quota rule, entitlement source and shortage/curtailment semantics require an explicit frozen method contract.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B2_CLASSICAL_ALLOCATION",
+      "method_owner": "ipb-s17-adapter",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Each bankruptcy/Shapley-family rule needs its own applicability assumptions and independent calculation oracle; not all rules are comparable to the current three-actor fixture.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B3_ONE_SHOT_BARGAINING",
+      "method_owner": "mycelix",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "The finite-game draft qualifies a bounded pure-strategy normal-form analysis, not a Rubinstein bargaining implementation or a complete allocation mechanism.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
+      "method_owner": "external-literature-reference",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "A source-aligned implementation, parameter/forecast model and reproducible source data are not pinned; literature alone is not an executable receipt.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B4_REPEATED_GAME",
+      "method_owner": "symtropy",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Symtropy #4038 defines intervention work but no exact mechanism execution receipt has been consumed.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
+      "method_owner": "ipb-s17-adapter",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "A constrained diagnostic optimizer/oracle and objective-boundary specification are not yet implemented; this arm must remain a non-operational upper bound.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B6_ADAPTIVE_POLYCENTRIC_COMPACT",
+      "method_owner": "ipb-s17-adapter",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "The compact's executable state-transition rules, mandate semantics, appeal/remedy paths and safe-exit rules are not yet frozen as an executable policy.",
+      "output_receipt": null
+    }
+  ],
+  "owner_dependencies": [
+    {
+      "dependency_id": "finite_game",
+      "owner": "mycelix",
+      "issue_ref": "#6813 / draft PR #6814",
+      "status": "QUALIFIED_DRAFT_SCOPE_LIMITED",
+      "qualification_scope": "Pure-strategy Nash analysis for complete finite normal-form games under the declared finite domain; the source remains in an open draft PR. It does not implement Rubinstein bargaining or stochastic/dynamic bargaining. It does not implement repeated-game equilibria or mechanism-property proofs.",
+      "integration_status": "NOT_CONSUMED",
+      "source_commit_sha": "70ac4d36053b7173b187390ebf47babd10d58ee9",
+      "evidence_url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50197712036"
+    },
+    {
+      "dependency_id": "mechanism_properties",
+      "owner": "mycelix",
+      "issue_ref": "#6820",
+      "status": "SPECIFICATION_ONLY_NO_EXECUTED_RECEIPT",
+      "qualification_scope": "Budget-balance and individual-rationality evidence is separately specified; no receipt has been consumed by S17.",
+      "integration_status": "NOT_CONSUMED",
+      "source_commit_sha": null,
+      "evidence_url": "https://github.com/Luminous-Dynamics/mycelix/issues/6820"
+    },
+    {
+      "dependency_id": "interaction_mechanisms",
+      "owner": "symtropy",
+      "issue_ref": "#4038",
+      "status": "SPECIFICATION_ONLY_NO_EXECUTED_RECEIPT",
+      "qualification_scope": "Repetition, reputation, mediation, contracting and partner-turnover semantics are in the research specification; S17 has no exact mechanism run receipt.",
+      "integration_status": "NOT_CONSUMED",
+      "source_commit_sha": null,
+      "evidence_url": "https://github.com/Luminous-Dynamics/symtropy/issues/4038"
+    },
+    {
+      "dependency_id": "physical_basin_model",
+      "owner": "symtropy",
+      "issue_ref": "#8278",
+      "status": "PROTOCOL_ONLY_NO_MODEL_RUN_RECEIPT",
+      "qualification_scope": "AquaFabric task-specific model qualification protocol exists; no calibrated basin model or physical-run receipt is consumed. E0 fixture remains synthetic.",
+      "integration_status": "NOT_CONSUMED",
+      "source_commit_sha": null,
+      "evidence_url": "https://github.com/Luminous-Dynamics/symtropy/issues/8278"
+    },
+    {
+      "dependency_id": "authority_legal_evidence",
+      "owner": "mycelix",
+      "issue_ref": "#7077 / #7085 / #7101",
+      "status": "REFERENCE_ONLY_APPLICABILITY_NOT_ASSESSED",
+      "qualification_scope": "Owner references identify legal-source, temporal and federated-water work; no jurisdiction-specific legal applicability, local authority, consent or real-world right is asserted by this plan.",
+      "integration_status": "NOT_CONSUMED",
+      "source_commit_sha": null,
+      "evidence_url": "https://github.com/Luminous-Dynamics/mycelix/issues/7101"
+    }
+  ],
+  "execution": {
+    "execution_status": "NOT_RUN",
+    "evidence_tier": "E0_PLANNED",
+    "seed": null,
+    "common_random_numbers": "REQUIRED_FOR_STOCHASTIC_ARMS",
+    "owner_receipts_consumed": 0,
+    "result_receipt": null
+  },
+  "claim_ceiling": {
+    "real_world_data": false,
+    "legal_applicability": "NOT_ASSESSED",
+    "field_deployment": false,
+    "external_effects": false,
+    "comparative_superiority": "NOT_ESTABLISHED"
+  },
+  "intervention_arms": [
+    {
+      "intervention_id": "M0_NO_MECHANISM_CONTROL",
+      "method_owner": "symtropy",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "The unmodified source interaction game and its exact replay receipt are not yet pinned into the S17 composition.",
+      "output_receipt": null
+    },
+    {
+      "intervention_id": "M1_REPETITION",
+      "method_owner": "symtropy",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Symtropy #4038 specifies repetition and partner turnover but no exact mechanism execution receipt has been consumed.",
+      "output_receipt": null
+    },
+    {
+      "intervention_id": "M2_REPUTATION",
+      "method_owner": "symtropy",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Versioned reputation state, evidence age/dependency semantics, correction and appeal behavior are not yet supplied as an executable owner receipt.",
+      "output_receipt": null
+    },
+    {
+      "intervention_id": "M3_VOLUNTARY_MEDIATION",
+      "method_owner": "symtropy",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Voluntary delegation, non-delegation, revocation, mediator conflict and cost are not yet supplied as an executable owner receipt.",
+      "output_receipt": null
+    },
+    {
+      "intervention_id": "M4_OUTCOME_CONTRACTING",
+      "method_owner": "symtropy",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Opt-in terms, transfer balance, escrow/default, dispute and enforcement-failure semantics are not yet supplied as an executable owner receipt.",
+      "output_receipt": null
+    }
+  ],
+  "result_contract": {
+    "run_report_schema_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-run-report-v0.1.schema.json",
+    "run_report_schema_commit_sha": "b3fc315d7831c5cdca7e8e1881f7de8a05fad939",
+    "run_report_schema_git_blob_sha": "64095d66f129f7bd104e072ecfc8d58be4154bdd",
+    "not_run_report_fixture_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-e0-run-report-v0.1.json",
+    "not_run_report_fixture_commit_sha": "733f15803ad88faf63ac9fa0efdece85d591626f",
+    "not_run_report_fixture_git_blob_sha": "fc849f8de12c0bfa0916d72e0c9cfe3caf6a70dd"
+  },
+  "allocation_oracle_contract": {
+    "scope": "ORACLE_CONTROL_SUITE_ONLY",
+    "proposal_schema_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-allocation-proposal-v0.1.schema.json",
+    "proposal_schema_commit_sha": "d2650d181266a0f5e635ab526e97212d65bff52d",
+    "proposal_schema_git_blob_sha": "53d07e88f431b6284d23aa74e4b8d38a45996586",
+    "outcome_schema_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-allocation-outcome-v0.1.schema.json",
+    "outcome_schema_commit_sha": "ac17ee29d1a676b6e355d4711c49b31d1dc7b3d1",
+    "outcome_schema_git_blob_sha": "f8d30d47436fb4c4bf719c34080a0d3979548d80",
+    "control_suite_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-allocation-oracle-controls-v0.1.json",
+    "control_suite_commit_sha": "afd9bcce31782120d8b3b87c7dbc021f0c5f3efc",
+    "control_suite_git_blob_sha": "0ebfbeda98cb1af138b74e00cc019e60e6504d75",
+    "evaluator_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/tools/evaluate_ipb_s17_allocation.py",
+    "evaluator_commit_sha": "a1bae8e406e0f2b19f68265e9243201089cd62ec",
+    "evaluator_git_blob_sha": "da93812de087a7c50f6f7547791f60376dfcddad",
+    "expected_control_count": 6,
+    "expected_dispositions": [
+      "PASS",
+      "FAIL",
+      "FAIL",
+      "INVALID",
+      "PASS",
+      "INVALID"
+    ],
+    "baseline_arms_executed": 0,
+    "mechanism_arms_executed": 0
+  },
+  "external_trace_reference": {
+    "repository": "Luminous-Dynamics/mycelix",
+    "owner_issue": 6978,
+    "owner_pr": 6979,
+    "owner_branch": "research/extrel-compose-001",
+    "owner_commit_sha": "f6b8c22e0832642530b37ec93400184708f3b5d4",
+    "trace_path": "mycelix-workspace/research/extrel-compose-001/EXTREL_COMPOSITION_TRACE_001.json",
+    "trace_git_blob_sha": "43b467b7c254eb110e06c4a6029bd65902b82b42",
+    "trace_schema_path": "mycelix-workspace/research/extrel-compose-001/EXTREL_COMPOSITION_TRACE_001.schema.json",
+    "trace_schema_git_blob_sha": "cfb23c2aeb9511e13cae2ae9ad2a0aeac6e2c7ec",
+    "profile_path": "mycelix-workspace/research/extrel-compose-001/EXTREL_COMPOSITION_PROFILE_001.md",
+    "profile_git_blob_sha": "65ba48d1c0f2399ee0eb36f1f0aa642e11679331",
+    "benchmark_path": "mycelix-workspace/research/extrel-compose-001/TRACE_COMPOSITION_BENCHMARK_001.md",
+    "benchmark_git_blob_sha": "b9c7fb16e8e8dc24dbca4f9b3110e75c6e44bf05",
+    "owner_validation_run_id": 50110719514,
+    "owner_validation_conclusion": "success",
+    "owner_validation_test_count": 87,
+    "owner_stream_count": 10,
+    "event_count": 18,
+    "scope": "PARTIAL_ORDER_TRACE_STRUCTURE_ONLY",
+    "integration_status": "NOT_CONSUMED",
+    "claim_ceiling": "NO_LEGAL_APPLICABILITY_NO_AUTHORITY_NO_FIELD_EFFECT"
+  },
+  "source_dependency_reference": {
+    "repository": "Luminous-Dynamics/mycelix",
+    "owner_issue": 6978,
+    "owner_pr": 6979,
+    "owner_branch": "research/extrel-compose-001",
+    "owner_commit_sha": "f6b8c22e0832642530b37ec93400184708f3b5d4",
+    "schema_path": "mycelix-workspace/research/extrel-compose-001/source_dependency_schema.json",
+    "schema_git_blob_sha": "33e1bb8db946530d9757546fe771753cb014d28d",
+    "evaluator_path": "mycelix-workspace/research/extrel-compose-001/source_dependency_assurance.py",
+    "evaluator_git_blob_sha": "94798e2ab64adaf59f53718c4f78027a47c6ef2b",
+    "benchmark_path": "mycelix-workspace/research/extrel-compose-001/benchmark_source_dependency.py",
+    "benchmark_git_blob_sha": "d862d74a52feca1d58c3e58f30194ac184215965",
+    "fixture_path": "mycelix-workspace/research/extrel-compose-001/SOURCE_DEPENDENCY_FIXTURE_001.json",
+    "fixture_git_blob_sha": "9c94f8f303c156b029206e4362a2abd18792b6d4",
+    "results_path": "mycelix-workspace/research/extrel-compose-001/BLIND_DEPENDENCY_RESULTS_001.json",
+    "results_git_blob_sha": "836ce7cd4ef4aa933f20a045712e947b376263e5",
+    "scale_results_path": "mycelix-workspace/research/extrel-compose-001/SOURCE_DEPENDENCY_SCALE_RESULTS_001.json",
+    "scale_results_git_blob_sha": "c5c1da5c53e4a3960defef9d8fa1a5c402cb9761",
+    "design_path": "mycelix-workspace/research/extrel-compose-001/SOURCE_DEPENDENCY_ASSURANCE_001.md",
+    "design_git_blob_sha": "3cd5cc48aa53cceb0b980917713a1cb7a674c46d",
+    "validation_run_id": 50110719514,
+    "validation_conclusion": "success",
+    "validation_test_count": 87,
+    "case_count": 804,
+    "random_case_count": 800,
+    "axis_check_count": 4020,
+    "dependency_axes": [
+      "observation_lineage",
+      "measurement_process",
+      "chain_of_custody",
+      "analysis_process",
+      "governance_influence"
+    ],
+    "visible_shared_detected": 802,
+    "visible_shared_total": 802,
+    "hidden_common_causes": 378,
+    "hidden_common_causes_abstained": 378,
+    "hidden_common_causes_false_cleared": 0,
+    "false_declared_overlap": 48,
+    "true_negative_axes": 2840,
+    "hidden_common_cause_detection_rate": 0,
+    "hidden_common_cause_abstention_rate": 1,
+    "classification": "SYNTHETIC_ORACLE_SEPARATED_REFERENCE_NOT_INDEPENDENT_BLIND_TRIAL",
+    "independence_claim": "NOT_ESTABLISHED",
+    "integration_status": "NOT_CONSUMED",
+    "claim_ceiling": "DECLARED_DEPENDENCY_OVERLAP_ONLY_NOT_TRUTH_NOT_INDEPENDENCE_NOT_AUTHORITY_NOT_LEGAL_STATUS_NOT_FIELD_VALIDATION"
+  }
+}

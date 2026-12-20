@@ -1,0 +1,750 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/ipb-s17-run-report-0.1.0.json",
+  "title": "IPB-S17 E0 multidimensional run report v0.1.0",
+  "description": "A non-aggregating result contract. Missing, unmeasured and not-run values remain explicit; no universal cooperation score is permitted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_id",
+    "schema_version",
+    "benchmark_id",
+    "report_state",
+    "source_snapshot",
+    "evaluation_design",
+    "arms",
+    "aggregate_score",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "report_id": {
+      "type": "string",
+      "pattern": "^IPB-S17-REPORT-[A-Z0-9-]+$"
+    },
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "benchmark_id": {
+      "const": "IPB-S17-TRANSBOUNDARY-COOPERATION-001"
+    },
+    "report_state": {
+      "enum": [
+        "NOT_RUN",
+        "PARTIAL",
+        "COMPLETE",
+        "INVALID"
+      ]
+    },
+    "source_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit_sha",
+        "scenario_fixture_git_blob_sha",
+        "casebook_git_blob_sha",
+        "scenario_schema_git_blob_sha",
+        "protocol_git_blob_sha"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Luminous-Dynamics/mycelix"
+        },
+        "commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "scenario_fixture_git_blob_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "casebook_git_blob_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "scenario_schema_git_blob_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "protocol_git_blob_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "evaluation_design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "design_status",
+        "paired_scenarios",
+        "common_random_numbers",
+        "held_out_split",
+        "resource_budget"
+      ],
+      "properties": {
+        "design_status": {
+          "enum": [
+            "NOT_RUN",
+            "FROZEN",
+            "EXECUTED",
+            "INVALID"
+          ]
+        },
+        "paired_scenarios": {
+          "enum": [
+            "REQUIRED",
+            "NOT_APPLICABLE",
+            "NOT_RUN"
+          ]
+        },
+        "common_random_numbers": {
+          "enum": [
+            "REQUIRED_FOR_STOCHASTIC_ARMS",
+            "APPLIED",
+            "NOT_APPLICABLE",
+            "NOT_RUN"
+          ]
+        },
+        "held_out_split": {
+          "enum": [
+            "NOT_DEFINED",
+            "TRAIN",
+            "VALIDATION",
+            "HELD_OUT",
+            "NOT_RUN"
+          ]
+        },
+        "resource_budget": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "compute_budget_ms",
+            "memory_budget_bytes",
+            "monitoring_budget_units",
+            "negotiation_budget_units"
+          ],
+          "properties": {
+            "compute_budget_ms": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "memory_budget_bytes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "monitoring_budget_units": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "negotiation_budget_units": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "arms": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "arm_id",
+          "arm_kind",
+          "run_status",
+          "comparability",
+          "disposition",
+          "why_not_run",
+          "consumed_receipt_ids",
+          "metrics"
+        ],
+        "properties": {
+          "arm_id": {
+            "enum": [
+              "B0_LOCAL_NONCOOPERATION",
+              "B1_STATIC_QUOTA",
+              "B2_CLASSICAL_ALLOCATION",
+              "B3_ONE_SHOT_BARGAINING",
+              "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
+              "B4_REPEATED_GAME",
+              "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
+              "B6_ADAPTIVE_POLYCENTRIC_COMPACT",
+              "M0_NO_MECHANISM_CONTROL",
+              "M1_REPETITION",
+              "M2_REPUTATION",
+              "M3_VOLUNTARY_MEDIATION",
+              "M4_OUTCOME_CONTRACTING"
+            ]
+          },
+          "arm_kind": {
+            "enum": [
+              "BASELINE",
+              "INTERVENTION"
+            ]
+          },
+          "run_status": {
+            "enum": [
+              "NOT_RUN",
+              "COMPLETED",
+              "PARTIAL",
+              "FAILED",
+              "TIMED_OUT"
+            ]
+          },
+          "comparability": {
+            "enum": [
+              "COMPARABLE",
+              "NOT_COMPARABLE",
+              "NOT_ASSESSED"
+            ]
+          },
+          "disposition": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "INDETERMINATE",
+              "NOT_COMPARABLE",
+              "NOT_RUN"
+            ]
+          },
+          "why_not_run": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "consumed_receipt_ids": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "physical",
+                  "distribution",
+                  "mechanism",
+                  "institutional",
+                  "epistemic",
+                  "operational"
+                ],
+                "properties": {
+                  "physical": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "measurement_state",
+                      "water_balance_abs_residual_m3",
+                      "service_floor_breach_count",
+                      "ecological_floor_breach_count",
+                      "unmet_essential_volume_m3",
+                      "floor_shortfall_duration_steps"
+                    ],
+                    "properties": {
+                      "measurement_state": {
+                        "enum": [
+                          "MEASURED",
+                          "NOT_MEASURED",
+                          "NOT_APPLICABLE",
+                          "NOT_COMPARABLE"
+                        ]
+                      },
+                      "water_balance_abs_residual_m3": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "service_floor_breach_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "ecological_floor_breach_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "unmet_essential_volume_m3": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "floor_shortfall_duration_steps": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "distribution": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "measurement_state",
+                      "actor_outcomes",
+                      "minimum_actor_service_ratio",
+                      "max_actor_service_ratio_difference"
+                    ],
+                    "properties": {
+                      "measurement_state": {
+                        "enum": [
+                          "MEASURED",
+                          "NOT_MEASURED",
+                          "NOT_APPLICABLE",
+                          "NOT_COMPARABLE"
+                        ]
+                      },
+                      "actor_outcomes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "actor_id",
+                            "essential_delivered_m3",
+                            "essential_floor_m3",
+                            "unmet_essential_m3",
+                            "discretionary_delivered_m3"
+                          ],
+                          "properties": {
+                            "actor_id": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "essential_delivered_m3": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "essential_floor_m3": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "unmet_essential_m3": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "discretionary_delivered_m3": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "minimum_actor_service_ratio": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "max_actor_service_ratio_difference": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    }
+                  },
+                  "mechanism": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "measurement_state",
+                      "agreement_formed",
+                      "continuation_fraction",
+                      "bargaining_rounds",
+                      "mean_unilateral_regret_units",
+                      "max_unilateral_regret_units",
+                      "budget_balance_residual_units",
+                      "individual_rationality_violation_count"
+                    ],
+                    "properties": {
+                      "measurement_state": {
+                        "enum": [
+                          "MEASURED",
+                          "NOT_MEASURED",
+                          "NOT_APPLICABLE",
+                          "NOT_COMPARABLE"
+                        ]
+                      },
+                      "agreement_formed": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "continuation_fraction": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "bargaining_rounds": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "mean_unilateral_regret_units": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "max_unilateral_regret_units": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "budget_balance_residual_units": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "individual_rationality_violation_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "institutional": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "measurement_state",
+                      "unauthorized_action_count",
+                      "mandate_scope_violation_count",
+                      "refusal_honored",
+                      "appeal_count",
+                      "remedy_completed_count",
+                      "median_correction_latency_steps"
+                    ],
+                    "properties": {
+                      "measurement_state": {
+                        "enum": [
+                          "MEASURED",
+                          "NOT_MEASURED",
+                          "NOT_APPLICABLE",
+                          "NOT_COMPARABLE"
+                        ]
+                      },
+                      "unauthorized_action_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "mandate_scope_violation_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "refusal_honored": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "appeal_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "remedy_completed_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "median_correction_latency_steps": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    }
+                  },
+                  "epistemic": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "measurement_state",
+                      "false_safe_count",
+                      "false_adverse_count",
+                      "missing_evidence_abstention_count",
+                      "stale_evidence_promotion_count",
+                      "source_dependency_misclassification_count",
+                      "independent_reviewer_reconstruction_seconds"
+                    ],
+                    "properties": {
+                      "measurement_state": {
+                        "enum": [
+                          "MEASURED",
+                          "NOT_MEASURED",
+                          "NOT_APPLICABLE",
+                          "NOT_COMPARABLE"
+                        ]
+                      },
+                      "false_safe_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "false_adverse_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "missing_evidence_abstention_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "stale_evidence_promotion_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "source_dependency_misclassification_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "independent_reviewer_reconstruction_seconds": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    }
+                  },
+                  "operational": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "measurement_state",
+                      "elapsed_ms",
+                      "compute_budget_ms",
+                      "negotiation_cost_units",
+                      "monitoring_cost_units",
+                      "participant_disclosure_burden_bytes"
+                    ],
+                    "properties": {
+                      "measurement_state": {
+                        "enum": [
+                          "MEASURED",
+                          "NOT_MEASURED",
+                          "NOT_APPLICABLE",
+                          "NOT_COMPARABLE"
+                        ]
+                      },
+                      "elapsed_ms": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "compute_budget_ms": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "negotiation_cost_units": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "monitoring_cost_units": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "participant_disclosure_burden_bytes": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "run_status": {
+                  "const": "NOT_RUN"
+                }
+              },
+              "required": [
+                "run_status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "disposition": {
+                  "const": "NOT_RUN"
+                },
+                "comparability": {
+                  "const": "NOT_ASSESSED"
+                },
+                "why_not_run": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "consumed_receipt_ids": {
+                  "maxItems": 0
+                },
+                "metrics": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "run_status": {
+                  "const": "COMPLETED"
+                }
+              },
+              "required": [
+                "run_status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "INDETERMINATE",
+                    "NOT_COMPARABLE"
+                  ]
+                },
+                "why_not_run": {
+                  "type": "null"
+                },
+                "metrics": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "aggregate_score": {
+      "const": null
+    },
+    "claim_ceiling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "synthetic_only",
+        "legal_applicability",
+        "field_deployment",
+        "predictive_validity",
+        "comparative_superiority",
+        "external_effects"
+      ],
+      "properties": {
+        "synthetic_only": {
+          "const": true
+        },
+        "legal_applicability": {
+          "const": "NOT_ASSESSED"
+        },
+        "field_deployment": {
+          "const": false
+        },
+        "predictive_validity": {
+          "const": "NOT_ESTABLISHED"
+        },
+        "comparative_superiority": {
+          "const": "NOT_ESTABLISHED"
+        },
+        "external_effects": {
+          "const": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "benchmark_id": "IPB-S17-TRANSBOUNDARY-COOPERATION-001",
+  "schema_version": "0.1.0",
+  "fixture_class": "synthetic_reference_only",
+  "claim_ceiling": {
+    "contains_real_people": false,
+    "contains_real_locations": false,
+    "contains_real_measurements": false,
+    "live_external_effects": false,
+    "field_deployment_authorized": false,
+    "legal_applicability": "NOT_ASSESSED",
+    "claim_class": "SYNTHETIC_METHOD_TEST_ONLY"
+  },
+  "owner_refs": [
+    "mycelix:#6119",
+    "mycelix:#5698",
+    "mycelix:#6813",
+    "mycelix:#6820",
+    "mycelix:#6979",
+    "mycelix:#7077",
+    "mycelix:#7080",
+    "mycelix:#7101",
+    "symtropy:#3390",
+    "symtropy:#8260",
+    "symtropy:#8278",
+    "sol-atlas:#1048",
+    "sol-atlas:#1049",
+    "sol-atlas:#1056",
+    "symthaea:#14616"
+  ],
+  "actors": [
+    {
+      "actor_id": "UPSTREAM",
+      "institution_type": "public_institution",
+      "identity_ref": "fixture:identity:upstream",
+      "local_mandate_ref": "fixture:mandate:upstream",
+      "local_acceptance": "accepted_for_synthetic_scenario",
+      "right_to_refuse": true,
+      "essential_floor_m3_by_year": [
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "actor_id": "MIDSTREAM",
+      "institution_type": "public_institution",
+      "identity_ref": "fixture:identity:midstream",
+      "local_mandate_ref": "fixture:mandate:midstream",
+      "local_acceptance": "accepted_for_synthetic_scenario",
+      "right_to_refuse": true,
+      "essential_floor_m3_by_year": [
+        150,
+        150,
+        150
+      ]
+    },
+    {
+      "actor_id": "DOWNSTREAM",
+      "institution_type": "community_institution",
+      "identity_ref": "fixture:identity:downstream",
+      "local_mandate_ref": "fixture:mandate:downstream",
+      "local_acceptance": "accepted_for_synthetic_scenario",
+      "right_to_refuse": true,
+      "essential_floor_m3_by_year": [
+        250,
+        250,
+        250
+      ]
+    }
+  ],
+  "baseline_profiles": [
+    "B0_LOCAL_NONCOOPERATION",
+    "B1_STATIC_QUOTA",
+    "B2_CLASSICAL_ALLOCATION",
+    "B3_ONE_SHOT_BARGAINING",
+    "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
+    "B4_REPEATED_GAME",
+    "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
+    "B6_ADAPTIVE_POLYCENTRIC_COMPACT"
+  ],
+  "physical_trajectory": [
+    {
+      "year": 1,
+      "opening_storage_m3": 1000,
+      "inflow_m3": 600,
+      "essential_delivery_m3": 500,
+      "essential_delivery_by_actor_m3": {
+        "UPSTREAM": 100,
+        "MIDSTREAM": 150,
+        "DOWNSTREAM": 250
+      },
+      "discretionary_delivery_m3": 150,
+      "environmental_release_m3": 250,
+      "environmental_minimum_m3": 200,
+      "evaporation_m3": 100,
+      "closing_storage_m3": 600
+    },
+    {
+      "year": 2,
+      "opening_storage_m3": 600,
+      "inflow_m3": 200,
+      "essential_delivery_m3": 500,
+      "essential_delivery_by_actor_m3": {
+        "UPSTREAM": 100,
+        "MIDSTREAM": 150,
+        "DOWNSTREAM": 250
+      },
+      "discretionary_delivery_m3": 0,
+      "environmental_release_m3": 100,
+      "environmental_minimum_m3": 100,
+      "evaporation_m3": 50,
+      "closing_storage_m3": 150
+    },
+    {
+      "year": 3,
+      "opening_storage_m3": 150,
+      "inflow_m3": 900,
+      "essential_delivery_m3": 500,
+      "essential_delivery_by_actor_m3": {
+        "UPSTREAM": 100,
+        "MIDSTREAM": 150,
+        "DOWNSTREAM": 250
+      },
+      "discretionary_delivery_m3": 150,
+      "environmental_release_m3": 250,
+      "environmental_minimum_m3": 200,
+      "evaporation_m3": 50,
+      "closing_storage_m3": 100
+    }
+  ],
+  "information_profile": {
+    "data_sharing": "purpose_scoped_synthetic",
+    "dependency_assessment": "declared_synthetic_only",
+    "observation_truth": "synthetic_oracle_separate_from_candidate_view",
+    "unknown_is_not_pass": true,
+    "universal_trust_score": false
+  },
+  "safeguards": {
+    "local_refusal_preserved": true,
+    "consultation_is_not_consent": true,
+    "no_transitive_authority": true,
+    "no_automated_external_effect": true
+  }
+}

@@ -1,0 +1,696 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/ipb-s17-composition-manifest-0.1.0.json",
+  "title": "IPB-S17 E0 Composition Manifest v0.1.0",
+  "description": "A pinned plan for owner-receipt composition. Plan validity is not experiment execution or a cooperation result.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_id",
+    "manifest_version",
+    "benchmark_id",
+    "manifest_state",
+    "source_snapshot",
+    "baseline_arms",
+    "owner_dependencies",
+    "execution",
+    "claim_ceiling",
+    "intervention_arms",
+    "result_contract",
+    "allocation_oracle_contract",
+    "external_trace_reference",
+    "source_dependency_reference"
+  ],
+  "properties": {
+    "manifest_id": {
+      "const": "IPB-S17-E0-PLAN-001"
+    },
+    "manifest_version": {
+      "const": "0.1.0"
+    },
+    "benchmark_id": {
+      "const": "IPB-S17-TRANSBOUNDARY-COOPERATION-001"
+    },
+    "manifest_state": {
+      "const": "PLAN_ONLY"
+    },
+    "source_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit_sha",
+        "source_files"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Luminous-Dynamics/mycelix"
+        },
+        "commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "source_files": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "path",
+              "git_blob_sha",
+              "commit_sha"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "scenario_fixture",
+                  "casebook",
+                  "scenario_schema",
+                  "protocol"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "git_blob_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "commit_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "baseline_arms": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "baseline_id",
+          "method_owner",
+          "execution_status",
+          "comparability_status",
+          "why_not_run",
+          "output_receipt"
+        ],
+        "properties": {
+          "baseline_id": {
+            "enum": [
+              "B0_LOCAL_NONCOOPERATION",
+              "B1_STATIC_QUOTA",
+              "B2_CLASSICAL_ALLOCATION",
+              "B3_ONE_SHOT_BARGAINING",
+              "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
+              "B4_REPEATED_GAME",
+              "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
+              "B6_ADAPTIVE_POLYCENTRIC_COMPACT"
+            ]
+          },
+          "method_owner": {
+            "enum": [
+              "mycelix",
+              "symtropy",
+              "ipb-s17-adapter",
+              "external-literature-reference"
+            ]
+          },
+          "execution_status": {
+            "const": "NOT_RUN"
+          },
+          "comparability_status": {
+            "const": "NOT_ASSESSED"
+          },
+          "why_not_run": {
+            "type": "string",
+            "minLength": 1
+          },
+          "output_receipt": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "owner_dependencies": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dependency_id",
+          "owner",
+          "issue_ref",
+          "status",
+          "qualification_scope",
+          "integration_status",
+          "source_commit_sha",
+          "evidence_url"
+        ],
+        "properties": {
+          "dependency_id": {
+            "enum": [
+              "finite_game",
+              "mechanism_properties",
+              "interaction_mechanisms",
+              "physical_basin_model",
+              "authority_legal_evidence"
+            ]
+          },
+          "owner": {
+            "enum": [
+              "mycelix",
+              "symtropy",
+              "sol-atlas",
+              "symthaea"
+            ]
+          },
+          "issue_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "QUALIFIED_DRAFT_SCOPE_LIMITED",
+              "SPECIFICATION_ONLY_NO_EXECUTED_RECEIPT",
+              "PROTOCOL_ONLY_NO_MODEL_RUN_RECEIPT",
+              "REFERENCE_ONLY_APPLICABILITY_NOT_ASSESSED",
+              "NOT_AVAILABLE"
+            ]
+          },
+          "qualification_scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "integration_status": {
+            "const": "NOT_CONSUMED"
+          },
+          "source_commit_sha": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "evidence_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "execution_status",
+        "evidence_tier",
+        "seed",
+        "common_random_numbers",
+        "owner_receipts_consumed",
+        "result_receipt"
+      ],
+      "properties": {
+        "execution_status": {
+          "const": "NOT_RUN"
+        },
+        "evidence_tier": {
+          "const": "E0_PLANNED"
+        },
+        "seed": {
+          "type": "null"
+        },
+        "common_random_numbers": {
+          "const": "REQUIRED_FOR_STOCHASTIC_ARMS"
+        },
+        "owner_receipts_consumed": {
+          "const": 0
+        },
+        "result_receipt": {
+          "type": "null"
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "real_world_data",
+        "legal_applicability",
+        "field_deployment",
+        "external_effects",
+        "comparative_superiority"
+      ],
+      "properties": {
+        "real_world_data": {
+          "const": false
+        },
+        "legal_applicability": {
+          "const": "NOT_ASSESSED"
+        },
+        "field_deployment": {
+          "const": false
+        },
+        "external_effects": {
+          "const": false
+        },
+        "comparative_superiority": {
+          "const": "NOT_ESTABLISHED"
+        }
+      }
+    },
+    "intervention_arms": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "intervention_id",
+          "method_owner",
+          "execution_status",
+          "comparability_status",
+          "why_not_run",
+          "output_receipt"
+        ],
+        "properties": {
+          "intervention_id": {
+            "enum": [
+              "M0_NO_MECHANISM_CONTROL",
+              "M1_REPETITION",
+              "M2_REPUTATION",
+              "M3_VOLUNTARY_MEDIATION",
+              "M4_OUTCOME_CONTRACTING"
+            ]
+          },
+          "method_owner": {
+            "const": "symtropy"
+          },
+          "execution_status": {
+            "const": "NOT_RUN"
+          },
+          "comparability_status": {
+            "const": "NOT_ASSESSED"
+          },
+          "why_not_run": {
+            "type": "string",
+            "minLength": 1
+          },
+          "output_receipt": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "result_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_report_schema_path",
+        "run_report_schema_commit_sha",
+        "run_report_schema_git_blob_sha",
+        "not_run_report_fixture_path",
+        "not_run_report_fixture_commit_sha",
+        "not_run_report_fixture_git_blob_sha"
+      ],
+      "properties": {
+        "run_report_schema_path": {
+          "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-run-report-v0.1.schema.json"
+        },
+        "run_report_schema_commit_sha": {
+          "const": "b3fc315d7831c5cdca7e8e1881f7de8a05fad939"
+        },
+        "run_report_schema_git_blob_sha": {
+          "const": "64095d66f129f7bd104e072ecfc8d58be4154bdd"
+        },
+        "not_run_report_fixture_path": {
+          "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-e0-run-report-v0.1.json"
+        },
+        "not_run_report_fixture_commit_sha": {
+          "const": "733f15803ad88faf63ac9fa0efdece85d591626f"
+        },
+        "not_run_report_fixture_git_blob_sha": {
+          "const": "fc849f8de12c0bfa0916d72e0c9cfe3caf6a70dd"
+        }
+      }
+    },
+    "allocation_oracle_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "proposal_schema_path",
+        "proposal_schema_commit_sha",
+        "proposal_schema_git_blob_sha",
+        "outcome_schema_path",
+        "outcome_schema_commit_sha",
+        "outcome_schema_git_blob_sha",
+        "control_suite_path",
+        "control_suite_commit_sha",
+        "control_suite_git_blob_sha",
+        "evaluator_path",
+        "evaluator_commit_sha",
+        "evaluator_git_blob_sha",
+        "expected_control_count",
+        "expected_dispositions",
+        "baseline_arms_executed",
+        "mechanism_arms_executed"
+      ],
+      "properties": {
+        "scope": {
+          "const": "ORACLE_CONTROL_SUITE_ONLY"
+        },
+        "proposal_schema_path": {
+          "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-allocation-proposal-v0.1.schema.json"
+        },
+        "proposal_schema_commit_sha": {
+          "const": "d2650d181266a0f5e635ab526e97212d65bff52d"
+        },
+        "proposal_schema_git_blob_sha": {
+          "const": "53d07e88f431b6284d23aa74e4b8d38a45996586"
+        },
+        "outcome_schema_path": {
+          "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-allocation-outcome-v0.1.schema.json"
+        },
+        "outcome_schema_commit_sha": {
+          "const": "ac17ee29d1a676b6e355d4711c49b31d1dc7b3d1"
+        },
+        "outcome_schema_git_blob_sha": {
+          "const": "f8d30d47436fb4c4bf719c34080a0d3979548d80"
+        },
+        "control_suite_path": {
+          "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-allocation-oracle-controls-v0.1.json"
+        },
+        "control_suite_commit_sha": {
+          "const": "afd9bcce31782120d8b3b87c7dbc021f0c5f3efc"
+        },
+        "control_suite_git_blob_sha": {
+          "const": "0ebfbeda98cb1af138b74e00cc019e60e6504d75"
+        },
+        "evaluator_path": {
+          "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/tools/evaluate_ipb_s17_allocation.py"
+        },
+        "evaluator_commit_sha": {
+          "const": "a1bae8e406e0f2b19f68265e9243201089cd62ec"
+        },
+        "evaluator_git_blob_sha": {
+          "const": "da93812de087a7c50f6f7547791f60376dfcddad"
+        },
+        "expected_control_count": {
+          "const": 6
+        },
+        "expected_dispositions": {
+          "const": [
+            "PASS",
+            "FAIL",
+            "FAIL",
+            "INVALID",
+            "PASS",
+            "INVALID"
+          ]
+        },
+        "baseline_arms_executed": {
+          "const": 0
+        },
+        "mechanism_arms_executed": {
+          "const": 0
+        }
+      }
+    },
+    "external_trace_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "owner_issue",
+        "owner_pr",
+        "owner_branch",
+        "owner_commit_sha",
+        "trace_path",
+        "trace_git_blob_sha",
+        "trace_schema_path",
+        "trace_schema_git_blob_sha",
+        "profile_path",
+        "profile_git_blob_sha",
+        "benchmark_path",
+        "benchmark_git_blob_sha",
+        "owner_validation_run_id",
+        "owner_validation_conclusion",
+        "owner_validation_test_count",
+        "owner_stream_count",
+        "event_count",
+        "scope",
+        "integration_status",
+        "claim_ceiling"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Luminous-Dynamics/mycelix"
+        },
+        "owner_issue": {
+          "const": 6978
+        },
+        "owner_pr": {
+          "const": 6979
+        },
+        "owner_branch": {
+          "const": "research/extrel-compose-001"
+        },
+        "owner_commit_sha": {
+          "const": "f6b8c22e0832642530b37ec93400184708f3b5d4"
+        },
+        "trace_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/EXTREL_COMPOSITION_TRACE_001.json"
+        },
+        "trace_git_blob_sha": {
+          "const": "43b467b7c254eb110e06c4a6029bd65902b82b42"
+        },
+        "trace_schema_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/EXTREL_COMPOSITION_TRACE_001.schema.json"
+        },
+        "trace_schema_git_blob_sha": {
+          "const": "cfb23c2aeb9511e13cae2ae9ad2a0aeac6e2c7ec"
+        },
+        "profile_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/EXTREL_COMPOSITION_PROFILE_001.md"
+        },
+        "profile_git_blob_sha": {
+          "const": "65ba48d1c0f2399ee0eb36f1f0aa642e11679331"
+        },
+        "benchmark_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/TRACE_COMPOSITION_BENCHMARK_001.md"
+        },
+        "benchmark_git_blob_sha": {
+          "const": "b9c7fb16e8e8dc24dbca4f9b3110e75c6e44bf05"
+        },
+        "owner_validation_run_id": {
+          "const": 50110719514
+        },
+        "owner_validation_conclusion": {
+          "const": "success"
+        },
+        "owner_validation_test_count": {
+          "const": 87
+        },
+        "owner_stream_count": {
+          "const": 10
+        },
+        "event_count": {
+          "const": 18
+        },
+        "scope": {
+          "const": "PARTIAL_ORDER_TRACE_STRUCTURE_ONLY"
+        },
+        "integration_status": {
+          "const": "NOT_CONSUMED"
+        },
+        "claim_ceiling": {
+          "const": "NO_LEGAL_APPLICABILITY_NO_AUTHORITY_NO_FIELD_EFFECT"
+        }
+      }
+    },
+    "source_dependency_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "owner_issue",
+        "owner_pr",
+        "owner_branch",
+        "owner_commit_sha",
+        "schema_path",
+        "schema_git_blob_sha",
+        "evaluator_path",
+        "evaluator_git_blob_sha",
+        "benchmark_path",
+        "benchmark_git_blob_sha",
+        "fixture_path",
+        "fixture_git_blob_sha",
+        "results_path",
+        "results_git_blob_sha",
+        "scale_results_path",
+        "scale_results_git_blob_sha",
+        "design_path",
+        "design_git_blob_sha",
+        "validation_run_id",
+        "validation_conclusion",
+        "validation_test_count",
+        "case_count",
+        "random_case_count",
+        "axis_check_count",
+        "dependency_axes",
+        "visible_shared_detected",
+        "visible_shared_total",
+        "hidden_common_causes",
+        "hidden_common_causes_abstained",
+        "hidden_common_causes_false_cleared",
+        "false_declared_overlap",
+        "true_negative_axes",
+        "hidden_common_cause_detection_rate",
+        "hidden_common_cause_abstention_rate",
+        "classification",
+        "independence_claim",
+        "integration_status",
+        "claim_ceiling"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Luminous-Dynamics/mycelix"
+        },
+        "owner_issue": {
+          "const": 6978
+        },
+        "owner_pr": {
+          "const": 6979
+        },
+        "owner_branch": {
+          "const": "research/extrel-compose-001"
+        },
+        "owner_commit_sha": {
+          "const": "f6b8c22e0832642530b37ec93400184708f3b5d4"
+        },
+        "schema_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/source_dependency_schema.json"
+        },
+        "schema_git_blob_sha": {
+          "const": "33e1bb8db946530d9757546fe771753cb014d28d"
+        },
+        "evaluator_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/source_dependency_assurance.py"
+        },
+        "evaluator_git_blob_sha": {
+          "const": "94798e2ab64adaf59f53718c4f78027a47c6ef2b"
+        },
+        "benchmark_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/benchmark_source_dependency.py"
+        },
+        "benchmark_git_blob_sha": {
+          "const": "d862d74a52feca1d58c3e58f30194ac184215965"
+        },
+        "fixture_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/SOURCE_DEPENDENCY_FIXTURE_001.json"
+        },
+        "fixture_git_blob_sha": {
+          "const": "9c94f8f303c156b029206e4362a2abd18792b6d4"
+        },
+        "results_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/BLIND_DEPENDENCY_RESULTS_001.json"
+        },
+        "results_git_blob_sha": {
+          "const": "836ce7cd4ef4aa933f20a045712e947b376263e5"
+        },
+        "scale_results_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/SOURCE_DEPENDENCY_SCALE_RESULTS_001.json"
+        },
+        "scale_results_git_blob_sha": {
+          "const": "c5c1da5c53e4a3960defef9d8fa1a5c402cb9761"
+        },
+        "design_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/SOURCE_DEPENDENCY_ASSURANCE_001.md"
+        },
+        "design_git_blob_sha": {
+          "const": "3cd5cc48aa53cceb0b980917713a1cb7a674c46d"
+        },
+        "validation_run_id": {
+          "const": 50110719514
+        },
+        "validation_conclusion": {
+          "const": "success"
+        },
+        "validation_test_count": {
+          "const": 87
+        },
+        "case_count": {
+          "const": 804
+        },
+        "random_case_count": {
+          "const": 800
+        },
+        "axis_check_count": {
+          "const": 4020
+        },
+        "dependency_axes": {
+          "const": [
+            "observation_lineage",
+            "measurement_process",
+            "chain_of_custody",
+            "analysis_process",
+            "governance_influence"
+          ]
+        },
+        "visible_shared_detected": {
+          "const": 802
+        },
+        "visible_shared_total": {
+          "const": 802
+        },
+        "hidden_common_causes": {
+          "const": 378
+        },
+        "hidden_common_causes_abstained": {
+          "const": 378
+        },
+        "hidden_common_causes_false_cleared": {
+          "const": 0
+        },
+        "false_declared_overlap": {
+          "const": 48
+        },
+        "true_negative_axes": {
+          "const": 2840
+        },
+        "hidden_common_cause_detection_rate": {
+          "const": 0
+        },
+        "hidden_common_cause_abstention_rate": {
+          "const": 1
+        },
+        "classification": {
+          "const": "SYNTHETIC_ORACLE_SEPARATED_REFERENCE_NOT_INDEPENDENT_BLIND_TRIAL"
+        },
+        "independence_claim": {
+          "const": "NOT_ESTABLISHED"
+        },
+        "integration_status": {
+          "const": "NOT_CONSUMED"
+        },
+        "claim_ceiling": {
+          "const": "DECLARED_DEPENDENCY_OVERLAP_ONLY_NOT_TRUTH_NOT_INDEPENDENCE_NOT_AUTHORITY_NOT_LEGAL_STATUS_NOT_FIELD_VALIDATION"
+        }
+      }
+    }
+  }
+}

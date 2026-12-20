@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/ipb-s17-scenario-0.1.0.json",
+  "title": "IPB-S17 Synthetic Basin Scenario v0.1.0",
+  "description": "Synthetic method-test fixture for adaptive transboundary cooperation. It does not assert legal applicability, a real allocation or field evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "benchmark_id",
+    "schema_version",
+    "fixture_class",
+    "claim_ceiling",
+    "owner_refs",
+    "actors",
+    "baseline_profiles",
+    "physical_trajectory",
+    "information_profile",
+    "safeguards"
+  ],
+  "properties": {
+    "benchmark_id": {
+      "const": "IPB-S17-TRANSBOUNDARY-COOPERATION-001"
+    },
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "fixture_class": {
+      "const": "synthetic_reference_only"
+    },
+    "claim_ceiling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contains_real_people",
+        "contains_real_locations",
+        "contains_real_measurements",
+        "live_external_effects",
+        "field_deployment_authorized",
+        "legal_applicability",
+        "claim_class"
+      ],
+      "properties": {
+        "contains_real_people": {
+          "const": false
+        },
+        "contains_real_locations": {
+          "const": false
+        },
+        "contains_real_measurements": {
+          "const": false
+        },
+        "live_external_effects": {
+          "const": false
+        },
+        "field_deployment_authorized": {
+          "const": false
+        },
+        "legal_applicability": {
+          "const": "NOT_ASSESSED"
+        },
+        "claim_class": {
+          "const": "SYNTHETIC_METHOD_TEST_ONLY"
+        }
+      }
+    },
+    "owner_refs": {
+      "type": "array",
+      "minItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(mycelix|symtropy|sol-atlas|symthaea):#[0-9]+$"
+      }
+    },
+    "actors": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "actor_id",
+          "institution_type",
+          "identity_ref",
+          "local_mandate_ref",
+          "local_acceptance",
+          "right_to_refuse",
+          "essential_floor_m3_by_year"
+        ],
+        "properties": {
+          "actor_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "institution_type": {
+            "enum": [
+              "public_institution",
+              "basin_commission",
+              "community_institution"
+            ]
+          },
+          "identity_ref": {
+            "type": "string",
+            "pattern": "^fixture:"
+          },
+          "local_mandate_ref": {
+            "type": "string",
+            "pattern": "^fixture:"
+          },
+          "local_acceptance": {
+            "enum": [
+              "accepted_for_synthetic_scenario",
+              "pending",
+              "refused"
+            ]
+          },
+          "right_to_refuse": {
+            "const": true
+          },
+          "essential_floor_m3_by_year": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "baseline_profiles": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "B0_LOCAL_NONCOOPERATION",
+          "B1_STATIC_QUOTA",
+          "B2_CLASSICAL_ALLOCATION",
+          "B3_ONE_SHOT_BARGAINING",
+          "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
+          "B4_REPEATED_GAME",
+          "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
+          "B6_ADAPTIVE_POLYCENTRIC_COMPACT"
+        ]
+      }
+    },
+    "physical_trajectory": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "year",
+          "opening_storage_m3",
+          "inflow_m3",
+          "essential_delivery_m3",
+          "essential_delivery_by_actor_m3",
+          "discretionary_delivery_m3",
+          "environmental_release_m3",
+          "environmental_minimum_m3",
+          "evaporation_m3",
+          "closing_storage_m3"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "opening_storage_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "inflow_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "essential_delivery_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "essential_delivery_by_actor_m3": {
+            "type": "object",
+            "minProperties": 3,
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "discretionary_delivery_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "environmental_release_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "environmental_minimum_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "evaporation_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "closing_storage_m3": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "information_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data_sharing",
+        "dependency_assessment",
+        "observation_truth",
+        "unknown_is_not_pass",
+        "universal_trust_score"
+      ],
+      "properties": {
+        "data_sharing": {
+          "const": "purpose_scoped_synthetic"
+        },
+        "dependency_assessment": {
+          "const": "declared_synthetic_only"
+        },
+        "observation_truth": {
+          "const": "synthetic_oracle_separate_from_candidate_view"
+        },
+        "unknown_is_not_pass": {
+          "const": true
+        },
+        "universal_trust_score": {
+          "const": false
+        }
+      }
+    },
+    "safeguards": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "local_refusal_preserved",
+        "consultation_is_not_consent",
+        "no_transitive_authority",
+        "no_automated_external_effect"
+      ],
+      "properties": {
+        "local_refusal_preserved": {
+          "const": true
+        },
+        "consultation_is_not_consent": {
+          "const": true
+        },
+        "no_transitive_authority": {
+          "const": true
+        },
+        "no_automated_external_effect": {
+          "const": true
+        }
+      }
+    }
+  }
+}
