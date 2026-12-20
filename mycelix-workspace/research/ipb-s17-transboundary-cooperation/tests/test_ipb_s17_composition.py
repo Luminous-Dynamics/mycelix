@@ -98,6 +98,10 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
         self.manifest["source_snapshot"]["source_files"][0]["commit_sha"] = "1" * 40
         self.assertTrue(any("source file commit does not match" in item for item in self.errors()))
 
+    def test_source_role_cannot_be_rebound_to_another_path(self):
+        self.manifest["source_snapshot"]["source_files"][0]["path"] = "unrelated/file.json"
+        self.assertTrue(any("canonical v0.1 path" in item for item in self.errors()))
+
     def test_plan_cannot_claim_baseline_execution(self):
         self.manifest["baseline_arms"][0]["execution_status"] = "PASS"
         self.assertTrue(any("schema" in item or "must remain NOT_RUN" in item for item in self.errors()))
