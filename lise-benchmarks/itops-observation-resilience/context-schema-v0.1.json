@@ -8,7 +8,11 @@
     "schema_version",
     "benchmark_id",
     "description",
-    "cases"
+    "cases",
+    "target_subject_digest",
+    "target_scope_digest",
+    "accepted_frontier_digest",
+    "knowledge_as_of"
   ],
   "properties": {
     "schema_version": {
@@ -28,6 +32,19 @@
       "items": {
         "$ref": "#/$defs/case"
       }
+    },
+    "target_subject_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "target_scope_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "accepted_frontier_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "knowledge_as_of": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "$defs": {
