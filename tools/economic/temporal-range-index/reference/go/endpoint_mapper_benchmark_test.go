@@ -24,20 +24,20 @@ func benchmarkTemporalEndpointInventoryV1(
 		endSeconds := startSeconds + 1
 		endpoints := []TemporalEndpointAssertionV1{
 			{
-				AssertionID: fmt.Sprintf("assertion:%08d:start", i),
-				SubjectRef: scope.SubjectRef,
-				ClaimID: scope.ClaimID,
+				AssertionID:         fmt.Sprintf("assertion:%08d:start", i),
+				SubjectRef:          scope.SubjectRef,
+				ClaimID:             scope.ClaimID,
 				ValidityIntervalRef: intervalRef,
-				Kind: TemporalEndpointValidFromV1,
-				Instant: IntervalInstantV1{Seconds: startSeconds},
+				Kind:                TemporalEndpointValidFromV1,
+				Instant:             IntervalInstantV1{Seconds: startSeconds},
 			},
 			{
-				AssertionID: fmt.Sprintf("assertion:%08d:end", i),
-				SubjectRef: scope.SubjectRef,
-				ClaimID: scope.ClaimID,
+				AssertionID:         fmt.Sprintf("assertion:%08d:end", i),
+				SubjectRef:          scope.SubjectRef,
+				ClaimID:             scope.ClaimID,
 				ValidityIntervalRef: intervalRef,
-				Kind: TemporalEndpointValidToV1,
-				Instant: IntervalInstantV1{Seconds: endSeconds},
+				Kind:                TemporalEndpointValidToV1,
+				Instant:             IntervalInstantV1{Seconds: endSeconds},
 			},
 		}
 		for j, endpoint := range endpoints {
@@ -58,40 +58,40 @@ func benchmarkTemporalEndpointInventoryV1(
 			receiptDigest := receiptDigestFixtureV1(entry)
 			leafIndex := sequence - 1
 			leaves = append(leaves, OwnerLogLeafV1{
-				LeafIndex: leafIndex,
+				LeafIndex:     leafIndex,
 				OwnerSequence: sequence,
-				EntryBytes: entry,
+				EntryBytes:    entry,
 			})
 			entries = append(entries, entry)
 			receipts = append(receipts, AcceptedReceiptProjectionV1{
-				ReceiptLogLeafIndex: leafIndex,
-				OwnerSequence: sequence,
-				ReceiptDigest: receiptDigest,
-				AssertionDigest: assertionDigest,
-				AssertionPayloadBytes: payload,
+				ReceiptLogLeafIndex:        leafIndex,
+				OwnerSequence:              sequence,
+				ReceiptDigest:              receiptDigest,
+				AssertionDigest:            assertionDigest,
+				AssertionPayloadBytes:      payload,
 				CanonicalReceiptEntryBytes: entry,
-				AssertionID: endpoint.AssertionID,
-				Class: ReceiptProjectsIntervalAssertionV1,
+				AssertionID:                endpoint.AssertionID,
+				Class:                      ReceiptProjectsIntervalAssertionV1,
 			})
 		}
 	}
 
 	logRoot := rfc9162TreeHashLeavesV1(leaves)
 	binding := OwnerIntervalIndexBindingV1{
-		OwnerRef: owner,
-		OwnerHistoryRef: history,
-		OwnerSequence: uint64(leafCount),
-		TreeSize: uint64(leafCount),
+		OwnerRef:           owner,
+		OwnerHistoryRef:    history,
+		OwnerSequence:      uint64(leafCount),
+		TreeSize:           uint64(leafCount),
 		OwnerLogRootDigest: fmt.Sprintf("sha256:%x", logRoot),
 	}
 	inventory := AcceptedReceiptInventoryV1{
-		OwnerRef: binding.OwnerRef,
-		OwnerHistoryRef: binding.OwnerHistoryRef,
-		OwnerSequenceCut: binding.OwnerSequence,
-		TreeSize: binding.TreeSize,
+		OwnerRef:           binding.OwnerRef,
+		OwnerHistoryRef:    binding.OwnerHistoryRef,
+		OwnerSequenceCut:   binding.OwnerSequence,
+		TreeSize:           binding.TreeSize,
 		OwnerLogRootDigest: binding.OwnerLogRootDigest,
-		LogLeaves: leaves,
-		Receipts: receipts,
+		LogLeaves:          leaves,
+		Receipts:           receipts,
 	}
 
 	projections, err := ProjectTemporalEndpointIntervalsV1(scope, binding, inventory)
