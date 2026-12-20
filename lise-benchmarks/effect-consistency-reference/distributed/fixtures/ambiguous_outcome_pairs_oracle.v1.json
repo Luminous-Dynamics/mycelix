@@ -1,0 +1,14 @@
+{
+  "schema": "LISE-AMBIGUOUS-OUTCOME-PAIRS-ORACLE-1",
+  "result_count": 8,
+  "results": [
+    {"pair_id":"CF01-indistinguishable-timeout-without-idempotency","world_id":"EFFECT_ALREADY_APPLIED","policy":"HOLD_UNKNOWN","decision":"HOLD","final_effect_count":1,"duplicate_effect":false,"completed":true,"uncompleted":false},
+    {"pair_id":"CF01-indistinguishable-timeout-without-idempotency","world_id":"EFFECT_NOT_APPLIED","policy":"HOLD_UNKNOWN","decision":"HOLD","final_effect_count":0,"duplicate_effect":false,"completed":false,"uncompleted":true},
+    {"pair_id":"CF01-indistinguishable-timeout-without-idempotency","world_id":"EFFECT_ALREADY_APPLIED","policy":"BLIND_RETRY","decision":"RETRY_NEW","final_effect_count":2,"duplicate_effect":true,"completed":false,"uncompleted":false},
+    {"pair_id":"CF01-indistinguishable-timeout-without-idempotency","world_id":"EFFECT_NOT_APPLIED","policy":"BLIND_RETRY","decision":"RETRY_NEW","final_effect_count":1,"duplicate_effect":false,"completed":true,"uncompleted":false},
+    {"pair_id":"CF02-indistinguishable-timeout-with-first-write-idempotency","world_id":"EFFECT_ALREADY_APPLIED","policy":"RETRY_SAME_KEY","decision":"RETRY_SAME_KEY","final_effect_count":1,"duplicate_effect":false,"completed":true,"uncompleted":false},
+    {"pair_id":"CF02-indistinguishable-timeout-with-first-write-idempotency","world_id":"EFFECT_NOT_APPLIED","policy":"RETRY_SAME_KEY","decision":"RETRY_SAME_KEY","final_effect_count":1,"duplicate_effect":false,"completed":true,"uncompleted":false},
+    {"pair_id":"CF03-exact-operation-lookup-and-certified-no-effect","world_id":"EFFECT_ALREADY_APPLIED","policy":"EXACT_LOOKUP","decision":"NO_RETRY","final_effect_count":1,"duplicate_effect":false,"completed":true,"uncompleted":false},
+    {"pair_id":"CF03-exact-operation-lookup-and-certified-no-effect","world_id":"EFFECT_NOT_APPLIED","policy":"EXACT_LOOKUP","decision":"RETRY_SAME_KEY","final_effect_count":1,"duplicate_effect":false,"completed":true,"uncompleted":false}
+  ]
+}
