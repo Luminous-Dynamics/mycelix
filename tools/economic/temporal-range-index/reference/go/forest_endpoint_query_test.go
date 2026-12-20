@@ -31,6 +31,22 @@ func TestEndpointAwareQueryRequiresQueryProofAndEveryOwnerProjection(t *testing.
 	bindingB.Gaps = []OwnerGapRangeV1{{First: 2, Last: 2}}
 	inventoryB.OwnerSequenceCut = 3
 
+	// The mapped projection commitment binds the owner cut and gaps. Rebuild the
+	// second owner's index root under the updated declared cut before replay.
+	projectionsB, err := ProjectTemporalEndpointIntervalsV1(scope, bindingB, inventoryB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recordsB := make([]IntervalRecordV1, len(projectionsB))
+	for i, projection := range projectionsB {
+		recordsB[i] = projection.Record
+	}
+	treeB, err := NewIntervalTreeV1(scope, recordsB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bindingB.IntervalIndexRoot = treeB.RootHash()
+
 	auditA, err := ComputeOwnerEndpointProjectionReplayAuditV1(scope, bindingA, inventoryA)
 	if err != nil {
 		t.Fatal(err)
