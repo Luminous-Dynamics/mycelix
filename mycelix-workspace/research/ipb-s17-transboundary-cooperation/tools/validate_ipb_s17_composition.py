@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "fixtures" / "ipb-s17-composition-manifest-v0.1.json"
 SCHEMA_PATH = ROOT / "schema" / "ipb-s17-composition-manifest-v0.1.schema.json"
 OWNER_RECEIPT_SCHEMA_PATH = ROOT / "schema" / "ipb-s17-owner-receipt-v0.1.schema.json"
+RUN_REPORT_SCHEMA_PATH = ROOT / "schema" / "ipb-s17-run-report-v0.1.schema.json"
+RUN_REPORT_FIXTURE_PATH = ROOT / "fixtures" / "ipb-s17-e0-run-report-v0.1.json"
 
 EXPECTED_ROLES = {
     "scenario_fixture",
@@ -67,6 +69,29 @@ EXPECTED_DEPENDENCY_OWNER = {
     "physical_basin_model": "symtropy",
     "authority_legal_evidence": "mycelix",
 }
+EXPECTED_REPORT_ARMS = (
+    "B0_LOCAL_NONCOOPERATION",
+    "B1_STATIC_QUOTA",
+    "B2_CLASSICAL_ALLOCATION",
+    "B3_ONE_SHOT_BARGAINING",
+    "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
+    "B4_REPEATED_GAME",
+    "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
+    "B6_ADAPTIVE_POLYCENTRIC_COMPACT",
+    "M0_NO_MECHANISM_CONTROL",
+    "M1_REPETITION",
+    "M2_REPUTATION",
+    "M3_VOLUNTARY_MEDIATION",
+    "M4_OUTCOME_CONTRACTING",
+)
+EXPECTED_RESULT_CONTRACT = {
+    "run_report_schema_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-run-report-v0.1.schema.json",
+    "run_report_schema_commit_sha": "b3fc315d7831c5cdca7e8e1881f7de8a05fad939",
+    "run_report_schema_git_blob_sha": "64095d66f129f7bd104e072ecfc8d58be4154bdd",
+    "not_run_report_fixture_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-e0-run-report-v0.1.json",
+    "not_run_report_fixture_commit_sha": "733f15803ad88faf63ac9fa0efdece85d591626f",
+    "not_run_report_fixture_git_blob_sha": "fc849f8de12c0bfa0916d72e0c9cfe3caf6a70dd",
+}
 
 
 def git_blob_sha1(data: bytes) -> str:
@@ -85,6 +110,31 @@ def validate_manifest_payload(manifest: dict, root: Path = ROOT) -> list[str]:
         errors.append(f"schema {location}: {error.message}")
     if errors:
         return errors
+
+    result_contract = manifest.get("result_contract", {})
+    for path_field, commit_field, blob_field in (
+        ("run_report_schema_path", "run_report_schema_commit_sha", "run_report_schema_git_blob_sha"),
+        ("not_run_report_fixture_path", "not_run_report_fixture_commit_sha", "not_run_report_fixture_git_blob_sha"),
+    ):
+        relative = result_contract.get(path_field, "")
+        if result_contract.get(path_field) != EXPECTED_RESULT_CONTRACT[path_field]:
+            errors.append(f"{path_field}: result contract path is not canonical")
+            continue
+        if result_contract.get(commit_field) != EXPECTED_RESULT_CONTRACT[commit_field]:
+            errors.append(f"{path_field}: result contract commit pin is not the reviewed version")
+        if result_contract.get(blob_field) != EXPECTED_RESULT_CONTRACT[blob_field]:
+            errors.append(f"{path_field}: result contract Git blob pin is not the reviewed version")
+        candidate = (root.parent.parent.parent / relative).resolve()
+        repo_root = root.parent.parent.parent.resolve()
+        if not candidate.is_relative_to(repo_root):
+            errors.append(f"{path_field}: result contract path escapes repository root")
+            continue
+        if not candidate.is_file():
+            errors.append(f"{path_field}: pinned result contract file is missing")
+            continue
+        actual = git_blob_sha1(candidate.read_bytes())
+        if actual != result_contract.get(blob_field):
+            errors.append(f"{path_field}: result contract Git blob mismatch (expected {result_contract.get(blob_field)}, got {actual})")
 
     snapshot = manifest.get("source_snapshot", {})
     commit_sha = snapshot.get("commit_sha")
@@ -187,6 +237,55 @@ def validate_owner_receipt_payload(receipt: dict) -> list[str]:
         error.message
         for error in sorted(validator.iter_errors(receipt), key=lambda item: str(item.path))
     ]
+
+
+def validate_run_report_payload(report: dict) -> list[str]:
+    """Validate report shape and forbid metric-zero substitution for NOT_RUN."""
+    schema = json.loads(RUN_REPORT_SCHEMA_PATH.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema)
+    errors = []
+    for error in sorted(validator.iter_errors(report), key=lambda item: str(item.path)):
+        location = "/".join(str(part) for part in error.path) or "$"
+        errors.append(f"schema {location}: {error.message}")
+    if errors:
+        return errors
+
+    arms = report.get("arms", [])
+    ids = [arm.get("arm_id") for arm in arms]
+    if ids != list(EXPECTED_REPORT_ARMS):
+        errors.append("run report must contain the exact ordered 13 baseline/intervention arms")
+    for arm in arms:
+        expected_kind = "BASELINE" if arm.get("arm_id", "").startswith("B") else "INTERVENTION"
+        if arm.get("arm_kind") != expected_kind:
+            errors.append(f"{arm.get('arm_id')}: arm_kind does not match arm identity")
+        if arm.get("run_status") == "NOT_RUN" and (
+            arm.get("metrics") is not None
+            or arm.get("disposition") != "NOT_RUN"
+            or arm.get("comparability") != "NOT_ASSESSED"
+            or not arm.get("why_not_run")
+        ):
+            errors.append(f"{arm.get('arm_id')}: NOT_RUN cannot carry metrics, a pass/fail disposition or assessed comparability")
+        metrics = arm.get("metrics")
+        if metrics is not None:
+            for dimension, values in metrics.items():
+                state = values.get("measurement_state")
+                if state != "MEASURED":
+                    for name, value in values.items():
+                        if name != "measurement_state" and name != "actor_outcomes" and value is not None:
+                            errors.append(f"{arm.get('arm_id')}/{dimension}/{name}: unmeasured metric must be null")
+                    if dimension == "distribution" and values.get("actor_outcomes"):
+                        errors.append(f"{arm.get('arm_id')}/distribution: unmeasured actor outcomes must be empty")
+
+    if report.get("report_state") == "NOT_RUN":
+        if report.get("evaluation_design", {}).get("design_status") != "NOT_RUN":
+            errors.append("NOT_RUN report must keep evaluation design NOT_RUN")
+        if any(arm.get("run_status") != "NOT_RUN" for arm in arms):
+            errors.append("NOT_RUN report cannot contain an executed arm")
+    if report.get("report_state") == "COMPLETE":
+        if any(arm.get("run_status") not in {"COMPLETED", "FAILED", "TIMED_OUT"} for arm in arms):
+            errors.append("COMPLETE report cannot contain partial or not-run arms")
+    return errors
 
 
 def main() -> int:
