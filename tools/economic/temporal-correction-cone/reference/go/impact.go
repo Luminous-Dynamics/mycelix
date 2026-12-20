@@ -19,6 +19,7 @@ const (
 	MaxExecutionSteps = 100_000
 	MaxStepParents = 1_000
 	MaxStepConsumedReceipts = 100_000
+	MaxFrontierOwners = 100_000
 	MaxReferenceBytes = 1_024
 )
 
@@ -127,6 +128,11 @@ func ComputeImpactCone(
 	receipts []ReceiptRecord,
 	steps []ExecutionStep,
 ) (Result, error) {
+	if len(receipts) > MaxReceiptInventoryRecords || len(steps) > MaxExecutionSteps ||
+		len(correction.SupersededReceiptDigests) > MaxCorrectionSupersededReceipts ||
+		len(correction.CausalDependencyDigests) > MaxCorrectionDependencyReceipts {
+		return Result{}, ErrMalformed
+	}
 	superseded, err := normalizeUniqueDigests(correction.SupersededReceiptDigests)
 	if err != nil || len(superseded) == 0 {
 		return Result{}, ErrMalformed
@@ -281,6 +287,11 @@ func validateInput(
 	receipts []ReceiptRecord,
 	steps []ExecutionStep,
 ) (normalizedInput, error) {
+	if len(receipts) > MaxReceiptInventoryRecords || len(steps) > MaxExecutionSteps ||
+		len(correction.SupersededReceiptDigests) > MaxCorrectionSupersededReceipts ||
+		len(correction.CausalDependencyDigests) > MaxCorrectionDependencyReceipts {
+		return normalizedInput{}, ErrMalformed
+	}
 	input := normalizedInput{
 		receipts: make(map[string]ReceiptRecord, len(receipts)),
 		steps:    make(map[string]ExecutionStep, len(steps)),
@@ -290,9 +301,6 @@ func validateInput(
 		return input, err
 	}
 	if !validDigest(correction.ReceiptDigest) || !validReference(correction.OwnerRef) || correction.OwnerSequence == 0 {
-		return input, ErrMalformed
-	}
-	if len(receipts) > MaxReceiptInventoryRecords || len(steps) > MaxExecutionSteps {
 		return input, ErrMalformed
 	}
 	for _, receipt := range receipts {
@@ -347,6 +355,11 @@ func validateInput(
 	correction.CausalDependencyDigests = dependencies
 
 	for _, step := range steps {
+		if len(step.ConsumedReceiptDigests) > MaxStepConsumedReceipts ||
+			len(step.ParentStepIDs) > MaxStepParents ||
+			len(step.ParentStepBindings) > MaxStepParents {
+			return input, ErrMalformed
+		}
 		if !validReference(step.StepID) {
 			return input, ErrMalformed
 		}
@@ -480,7 +493,8 @@ func topologicalOrder(steps map[string]ExecutionStep, children map[string][]stri
 }
 
 func validateFrontier(frontier Frontier) error {
-	if !validReference(frontier.UniverseRef) || !validReference(frontier.RegistryEpochRef) || len(frontier.Cuts) == 0 {
+	if !validReference(frontier.UniverseRef) || !validReference(frontier.RegistryEpochRef) ||
+		len(frontier.Cuts) == 0 || len(frontier.Cuts) > MaxFrontierOwners {
 		return ErrMalformed
 	}
 	for i, cut := range frontier.Cuts {
@@ -705,6 +719,9 @@ func hashSum(digest interface{ Sum([]byte) []byte }) [32]byte {
 }
 
 func normalizeUniqueDigests(values []string) ([]string, error) {
+	if len(values) > MaxCorrectionDependencyReceipts {
+		return nil, ErrMalformed
+	}
 	out := append([]string(nil), values...)
 	for _, value := range out {
 		if !validDigest(value) {
@@ -721,6 +738,9 @@ func normalizeUniqueDigests(values []string) ([]string, error) {
 }
 
 func normalizeUniqueIDs(values []string) ([]string, error) {
+	if len(values) > MaxExecutionSteps {
+		return nil, ErrMalformed
+	}
 	out := append([]string(nil), values...)
 	for _, value := range out {
 		if !validReference(value) {
