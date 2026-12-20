@@ -712,10 +712,7 @@ mod tests {
     #[test]
     fn uniform_capacity_scaling_preserves_feasibility_and_conflict_intervals() {
         let original_pool = pool(vec![segment(0, 5, 2), segment(5, 20, 1)]);
-        let original_reservations = vec![
-            reservation("a", 0, 10, 1),
-            reservation("b", 5, 9, 1),
-        ];
+        let original_reservations = vec![reservation("a", 0, 10, 1), reservation("b", 5, 9, 1)];
         let expected = assess_capacity(&original_pool, &original_reservations).unwrap();
 
         let factor = 3_u64;
@@ -748,9 +745,7 @@ mod tests {
             expected.peak_overage_units * factor
         );
         assert_eq!(actual.conflicts.len(), expected.conflicts.len());
-        for (actual_conflict, expected_conflict) in
-            actual.conflicts.iter().zip(&expected.conflicts)
-        {
+        for (actual_conflict, expected_conflict) in actual.conflicts.iter().zip(&expected.conflicts) {
             assert_eq!(actual_conflict.start_micros, expected_conflict.start_micros);
             assert_eq!(actual_conflict.end_micros, expected_conflict.end_micros);
             assert_eq!(
@@ -767,5 +762,4 @@ mod tests {
             );
         }
     }
-
 }
