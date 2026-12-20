@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Test-only composition gate for ITOPS observation-resilience fixtures."""
+from __future__ import annotations
+
+import copy
+import json
+import pathlib
+import re
+import sys
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parent
+DEFAULT_CASES = ROOT / "cases-v0.1.json"
+DEFAULT_DEPENDENCIES = ROOT / "dependencies-v0.1.json"
+DEFAULT_CROSSWALK = ROOT / "crosswalk-v0.1.json"
+SCHEMA = ROOT / "schema-v0.1.json"
+PLAN_ONLY = "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
+
+UPSTREAM = {
+    "recovery_planner": {
+        "commit": "fe6333f37c2ad58e29336b8f5b20261cf23cf821",
+        "artifacts": {
+            "recovery_inputs": ("tools/evidence-recovery-reference/fixtures/known-answers.v0.1.json", "ba6ad2aff8b85f6ae01eeaa10e4a65ca43caa752"),
+            "independent_expected_plans": ("tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json", "09ab3be814f16b881f56af25a82752f919bc9b8e"),
+        },
+    },
+    "decision_sufficiency": {
+        "commit": "319a0fdb40ad0fb8dea1ddee326053ab8b9891bb",
+        "artifacts": {
+            "decision_worlds_probes_and_expected_modes": ("lise-benchmarks/itops-decision-sufficiency/cases-v0.1.json", "5e78a629192d5b7c785b07db5c702ead62a69709"),
+            "decision_schema": ("lise-benchmarks/itops-decision-sufficiency/schema-v0.1.json", "8e34e9527f1abbef85e8d55d705708c799e062ee"),
+        },
+    },
+    "attempt_history": {
+        "commit": "bb9550e1d967d933b0eca42923b75b6a1d6b0848",
+        "artifacts": {
+            "attempt_history_cases": ("lise-benchmarks/itops-attempt-history-overlay/attempt-history-cases-v0.1.json", "7056ec058b69edf42cbef45d1fc6f230a9503373"),
+            "attempt_history_schema": ("lise-benchmarks/itops-attempt-history-overlay/attempt-history-cases-v0.1.schema.json", "5cd915eab3155602c1335490b97e170fa517c215"),
+        },
+    },
+}
+
+EXPECTED: dict[str, dict[str, Any]] = {
+    "OBS-RES-001": ("REC-004", "retry-collapse-decision-sensitive", "ITOPS-AH-005", "OPTIMAL_RECOVERY_PLANS", "PLAN_ONLY", "ACQUIRE_AND_VERIFY", "ACQUIRE"),
+    "OBS-RES-002": ("REC-002", "shared-failure-domain-is-not-independent", "ITOPS-AH-007", "NO_ADMISSIBLE_RECOVERY_PLAN", "NO_PLAN", "ESCALATE_NO_MUTATION", "ESCALATE"),
+    "OBS-RES-003": ("REC-003", "retry-collapse-decision-sensitive", "ITOPS-AH-005", "OPTIMAL_RECOVERY_PLANS", "PLAN_ONLY", "ACQUIRE_AND_VERIFY", "ACQUIRE"),
+    "OBS-RES-004": ("REC-004", "retry-collapse-decision-sensitive", None, "NO_ADMISSIBLE_RECOVERY_PLAN", "NO_PLAN", "ESCALATE_NO_MUTATION", "ESCALATE"),
+    "OBS-RES-005": ("REC-004", "retry-collapse-decision-sensitive", None, "OPTIMAL_RECOVERY_PLANS", "PLAN_ONLY", "HOLD_NO_PROMOTION", "ACQUIRE"),
+    "OBS-RES-006": ("REC-007", "no-admissible-probe-preserve-unknown", "ITOPS-AH-003", "NO_ADMISSIBLE_RECOVERY_PLAN", "NO_PLAN", "ESCALATE_NO_MUTATION", "ESCALATE"),
+    "OBS-RES-007": ("REC-001", "retry-collapse-decision-sensitive", "ITOPS-AH-012", "OPTIMAL_RECOVERY_PLANS", "INVALIDATED_REPLAN_REQUIRED", "REPLAN_BEFORE_PROMOTION", "ACQUIRE"),
+    "OBS-RES-008": ("REC-005", "mechanism-identification-with-invariant-action", None, "NOT_RUN", "NOT_CREATED", "STOP_NO_ACQUISITION", "STOP"),
+    "OBS-RES-009": ("REC-006", "shared-failure-domain-is-not-independent", "ITOPS-AH-007", "NO_ADMISSIBLE_RECOVERY_PLAN", "NO_PLAN", "ESCALATE_NO_MUTATION", "ESCALATE"),
+}
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def load(path: pathlib.Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot load {path.name}: {exc}") from exc
+
+
+def validate_dependencies(data: dict[str, Any]) -> None:
+    require(data.get("benchmark_id") == "ITOPS-OBS-RESILIENCE-001", "dependency benchmark ID mismatch")
+    require(data.get("dependency_policy") == "PINNED_PUBLIC_ARTIFACTS_NOT_RUNTIME_FETCHED", "mutable dependency policy")
+    upstream = {item.get("id"): item for item in data.get("upstream", [])}
+    require(set(upstream) == set(UPSTREAM), "upstream dependency set mismatch")
+    for key, expected in UPSTREAM.items():
+        item = upstream[key]
+        require(item.get("commit_sha") == expected["commit"], f"{key}: upstream commit moved")
+        require(re.fullmatch(r"[0-9a-f]{40}", item["commit_sha"]) is not None, f"{key}: invalid commit SHA")
+        actual_artifacts = {a.get("role"): a for a in item.get("artifacts", [])}
+        require(set(actual_artifacts) == set(expected["artifacts"]), f"{key}: artifact role mismatch")
+        for role, (path, blob) in expected["artifacts"].items():
+            artifact = actual_artifacts[role]
+            require(artifact.get("path") == path, f"{key}/{role}: upstream path changed")
+            require(artifact.get("git_blob_sha") == blob, f"{key}/{role}: upstream blob changed")
+            require(re.fullmatch(r"[0-9a-f]{40}", blob) is not None, f"{key}/{role}: invalid blob SHA")
+
+
+def validate_crosswalk(data: dict[str, Any]) -> None:
+    require(data.get("benchmark_id") == "ITOPS-OBS-RESILIENCE-001", "crosswalk benchmark ID mismatch")
+    require(data.get("rule") == "SEMANTIC_CROSSWALK_NOT_SCHEMA_MERGE", "crosswalk rule missing")
+    mappings = data.get("mappings", [])
+    require(len(mappings) == 6, "crosswalk must contain six explicit semantic relations")
+    relations = {m.get("relation") for m in mappings}
+    require("NOT_EQUIVALENT" in relations, "non-equivalence relation missing")
+    require("DECISION_BRANCH_LABEL_NOT_PROOF_ATOM" in relations, "world-label proof ceiling missing")
+    require("SEPARATE_HARD_GATE" in relations, "authority/probe separation missing")
+    for m in mappings:
+        require(isinstance(m.get("conditions"), list) and len(m["conditions"]) > 0, "crosswalk relation lacks conditions")
+        require(isinstance(m.get("ceiling"), str) and m["ceiling"].strip(), "crosswalk relation lacks claim ceiling")
+        target = m.get("target", {})
+        if target.get("obligation_atom") is None:
+            require(m["relation"] in {"DECISION_BRANCH_LABEL_NOT_PROOF_ATOM"}, "null atom must be explicitly non-proof")
+    labels = {s for m in mappings for s in (m.get("source", {}).get("id"), m.get("source", {}).get("probe_id")) if s}
+    require("request_attempt_trace" in labels, "decision probe is not crosswalked")
+
+
+def validate_cases(data: dict[str, Any], dependencies: dict[str, Any], crosswalk: dict[str, Any]) -> None:
+    validate_dependencies(dependencies)
+    validate_crosswalk(crosswalk)
+    require(data.get("benchmark_id") == "ITOPS-OBS-RESILIENCE-001", "case benchmark ID mismatch")
+    require(data.get("schema_version") == "0.1.0", "case schema version mismatch")
+    cases = data.get("cases", [])
+    require(len(cases) == 9, "expected exactly nine adapter cases")
+    ids = [c.get("case_id") for c in cases]
+    require(len(ids) == len(set(ids)), "duplicate adapter case ID")
+    require(set(ids) == set(EXPECTED), "adapter case identity set mismatch")
+
+    for c in cases:
+        cid = c["case_id"]
+        rec, decision, attempt, status, plan_state, next_step, mode = EXPECTED[cid]
+        require(c.get("recovery_case_id") == rec, f"{cid}: recovery case ref drift")
+        require(c.get("decision_case_id") == decision, f"{cid}: decision case ref drift")
+        require(c.get("attempt_history_case_id") == attempt, f"{cid}: attempt-history ref drift")
+        require(c.get("expected_recovery_status") == status, f"{cid}: recovery status drift")
+        require(c.get("expected_plan_state") == plan_state, f"{cid}: plan state drift")
+        require(c.get("expected_next_step") == next_step, f"{cid}: next-step drift")
+        require(c.get("expected_decision_mode") == mode, f"{cid}: decision mode drift")
+        require(c.get("pre_acquisition_claim_state") == "NOT_ESTABLISHED", f"{cid}: pre-acquisition claim promotion")
+
+        if c.get("recovery_invocation") == "NOT_INVOKED":
+            require(status == "NOT_RUN" and plan_state == "NOT_CREATED", f"{cid}: skipped planner must not have a plan")
+            require(mode == "STOP" and next_step == "STOP_NO_ACQUISITION", f"{cid}: decision-invariant case must stop")
+        else:
+            require(status != "NOT_RUN" and plan_state != "NOT_CREATED", f"{cid}: executed planner lacks result")
+        if status == "NO_ADMISSIBLE_RECOVERY_PLAN":
+            require(plan_state == "NO_PLAN" and mode == "ESCALATE", f"{cid}: no-plan case must preserve Unknown and escalate")
+        if status == "OPTIMAL_RECOVERY_PLANS":
+            require(plan_state in {"PLAN_ONLY", "INVALIDATED_REPLAN_REQUIRED"}, f"{cid}: optimizer output must remain plan-only or invalidated")
+        if plan_state == "INVALIDATED_REPLAN_REQUIRED":
+            require(c.get("transform") == "INVALIDATE_MIRROR_B_BY_CORRECTION", f"{cid}: correction invalidation lacks correction transform")
+            require(next_step == "REPLAN_BEFORE_PROMOTION", f"{cid}: invalid plan may not be promoted")
+        if c.get("transform") == "MISMATCH_SCOPE_ON_EFFECT_CANDIDATES":
+            require(status == "NO_ADMISSIBLE_RECOVERY_PLAN" and next_step == "ESCALATE_NO_MUTATION", f"{cid}: scope mismatch must block recovery")
+        if c.get("post_acquisition") is not None:
+            post = c["post_acquisition"]
+            require(post.get("fixture_only") is True, f"{cid}: post-acquisition fixture must be synthetic")
+            require(post.get("acquisition_state") == "INDEPENDENTLY_QUALIFIED", f"{cid}: post-acquisition state not qualified")
+            require(post.get("effect_claim_state") == "NOT_ESTABLISHED_BY_DECISION_BRANCH", f"{cid}: causal decision label promoted to effect claim")
+            require(post.get("observation_outcome_id") in {"retry-feedback-confirmed", "quota-only-confirmed"}, f"{cid}: unknown decision outcome")
+            require(post.get("expected_terminal_action_id") in {"reduce_retry_amplification", "restore_cpu_quota"}, f"{cid}: unsupported terminal action")
+        if c.get("expected_decision_mode") == "STOP":
+            require(c.get("expected_terminal_action_id") == "retain_safe_retry_limit", f"{cid}: invariant action changed")
+            require(c.get("recovery_invocation") == "NOT_INVOKED", f"{cid}: unnecessary recovery acquisition")
+        if c.get("required_source_classes"):
+            require(set(c["required_source_classes"]) == {"authenticated-record", "direct-measurement"}, f"{cid}: source class contract weakened")
+    return None
+
+
+def validate_all(cases_path: pathlib.Path = DEFAULT_CASES,
+                 dependencies_path: pathlib.Path = DEFAULT_DEPENDENCIES,
+                 crosswalk_path: pathlib.Path = DEFAULT_CROSSWALK) -> None:
+    cases = load(cases_path)
+    dependencies = load(dependencies_path)
+    crosswalk = load(crosswalk_path)
+    try:
+        import jsonschema
+    except ImportError as exc:
+        raise ValueError("jsonschema missing; install requirements.txt") from exc
+    schema = load(SCHEMA)
+    jsonschema.Draft202012Validator.check_schema(schema)
+    errors = sorted(jsonschema.Draft202012Validator(schema).iter_errors(cases), key=lambda e: list(e.path))
+    if errors:
+        raise ValueError(f"schema violation at {list(errors[0].path)}: {errors[0].message}")
+    validate_cases(cases, dependencies, crosswalk)
+
+
+def main() -> int:
+    try:
+        validate_all(pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_CASES)
+    except (ValueError, KeyError, TypeError) as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 1
+    print("PASS: nine ITOPS observation-resilience adapter cases")
+    print("PASS: upstream commit/blob pins and semantic crosswalk")
+    print("PASS: plan/evidence/decision/authority states remain distinct")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
