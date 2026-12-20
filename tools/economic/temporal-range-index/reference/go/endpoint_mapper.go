@@ -72,7 +72,9 @@ type TemporalEndpointMappingAuditV1 struct {
 	OwnerSequenceCut                uint64
 	TreeSize                        uint64
 	OwnerLogRootMatches             bool
-	RecomputedOwnerLogRoot           [32]byte
+	RecomputedOwnerLogRoot          [32]byte
+	InventoryDigest                 [32]byte
+	GapRanges                       []OwnerGapRangeV1
 	NonKnowledgeReceiptLeafCount    uint64
 	NonTemporalReceiptCount         uint64
 	IntervalCount                   uint64
@@ -290,7 +292,8 @@ func ComputeTemporalEndpointMappingAuditV1(
 	if err != nil {
 		return TemporalEndpointMappingAuditV1{}, err
 	}
-	mappingDigest := hashTemporalEndpointMappingAuditV1(scope, binding, check.RecomputedRoot, projections)
+	inventoryDigest := hashAcceptedReceiptInventoryV1(scope, binding, inventory)
+	mappingDigest := hashTemporalEndpointMappingAuditV1(scope, binding, check.RecomputedRoot, inventoryDigest, projections)
 	return TemporalEndpointMappingAuditV1{
 		Disposition:                     TemporalEndpointMappingVerifiedForSuppliedOwnerPrefixV1,
 		ReceiptInventoryAuthentication:  ReceiptLogRootRecomputedButTrustExternalV1,
@@ -301,6 +304,8 @@ func ComputeTemporalEndpointMappingAuditV1(
 		TreeSize:                        binding.TreeSize,
 		OwnerLogRootMatches:             true,
 		RecomputedOwnerLogRoot:          check.RecomputedRoot,
+		InventoryDigest:                 inventoryDigest,
+		GapRanges:                       append([]OwnerGapRangeV1(nil), binding.Gaps...),
 		NonKnowledgeReceiptLeafCount:    check.NonKnowledge,
 		NonTemporalReceiptCount:         check.NonTemporal,
 		IntervalCount:                   uint64(len(projections)),
@@ -313,6 +318,7 @@ func hashTemporalEndpointMappingAuditV1(
 	scope IntervalScopeV1,
 	binding OwnerIntervalIndexBindingV1,
 	recomputedLogRoot [32]byte,
+	inventoryDigest [32]byte,
 	projections []TemporalIntervalProjectionV1,
 ) [32]byte {
 	var preimage bytes.Buffer
@@ -324,6 +330,12 @@ func hashTemporalEndpointMappingAuditV1(
 	_ = binary.Write(&preimage, binary.BigEndian, binding.OwnerSequence)
 	_ = binary.Write(&preimage, binary.BigEndian, binding.TreeSize)
 	preimage.Write(recomputedLogRoot[:])
+	preimage.Write(inventoryDigest[:])
+	_ = binary.Write(&preimage, binary.BigEndian, uint32(len(binding.Gaps)))
+	for _, gap := range binding.Gaps {
+		_ = binary.Write(&preimage, binary.BigEndian, gap.First)
+		_ = binary.Write(&preimage, binary.BigEndian, gap.Last)
+	}
 	_ = binary.Write(&preimage, binary.BigEndian, uint64(len(projections)))
 	for _, projection := range projections {
 		appendForestStringV1(&preimage, projection.ValidityIntervalRef)
@@ -356,7 +368,7 @@ func ComputeOwnerEndpointProjectionReplayAuditV1(
 	if tree.RootHash() != binding.IntervalIndexRoot {
 		return OwnerProjectionReplayAuditV1{}, ErrProjectionIndexRootMismatch
 	}
-	inventoryDigest := hashAcceptedReceiptInventoryV1(scope, binding, inventory)
+	inventoryDigest := mapping.InventoryDigest
 	auditDigest := hashOwnerProjectionAuditV1(
 		scope, binding, inventoryDigest, tree.RootHash(),
 		uint64(len(inventory.Receipts)), mapping.NonKnowledgeReceiptLeafCount,
