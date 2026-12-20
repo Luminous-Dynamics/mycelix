@@ -371,7 +371,6 @@ func TestEveryDeclaredCausalDependencyMustBeInInventoryAndFrontier(t *testing.T)
 	}
 }
 
-
 func TestImpactConeMatchesIndependentRandomizedDAGOracle(t *testing.T) {
 	random := rand.New(rand.NewSource(20261220))
 	for trial := 0; trial < 250; trial++ {
