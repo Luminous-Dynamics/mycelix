@@ -14,11 +14,11 @@ func TestEndpointAwareQueryRequiresQueryProofAndEveryOwnerProjection(t *testing.
 	fixturesB := []endpointFixtureReceiptV1{
 		{
 			Assertion: endpointAssertionFixtureV1("start:B", "interval:B", TemporalEndpointValidFromV1, 30, 0),
-			Sequence: 1,
+			Sequence:  1,
 		},
 		{
 			Assertion: endpointAssertionFixtureV1("open:B", "interval:B", TemporalEndpointOpenEndV1, 0, 0),
-			Sequence: 3,
+			Sequence:  3,
 		},
 	}
 	bindingA, inventoryA, projectionsA := endpointFixtureForOwnerV1(
@@ -73,7 +73,7 @@ func TestEndpointAwareQueryRequiresQueryProofAndEveryOwnerProjection(t *testing.
 	}
 	queryProof := TemporalFrontierQueryProofV1{
 		Manifest: manifest,
-		Query: query,
+		Query:    query,
 		OwnerProofs: []OwnerIntervalQueryProofV1{
 			{OwnerRef: "owner:A", Proof: proofA},
 			{OwnerRef: "owner:B", Proof: proofB},
