@@ -10,7 +10,7 @@
 | Compile errors | 0 |
 | TODOs | 0 |
 | Panics | 0 |
-| Live URL | https://mail.mycelix.net |
+| Former public URL | Retired; hostname no longer controlled by Luminous Dynamics |\n| Candidate replacement | https://mail.luminousdynamics.io (not yet verified live) |
 | Conductor | 6 hApps installed (mail, finance, governance, identity, commons, hearth) |
 | Services | NixOS persistent (mail-conductor + mail-spa) |
 | Performance | 453ms DOM ready, 3.1MB heap, 2,559 nodes |
@@ -68,7 +68,7 @@ Only pull in the HDC module — not the full consciousness engine, dream engine,
 
 ### First-Visit Experience
 
-Currently: User hits mail.mycelix.net → mock data → amber banner → confusion.
+Former public hostname mail.mycelix.net is unowned and must not be used. Revisit the first-visit flow only after mail.luminousdynamics.io is deployed and verified.
 
 **Build a welcome modal** that appears on first visit (check localStorage):
 
