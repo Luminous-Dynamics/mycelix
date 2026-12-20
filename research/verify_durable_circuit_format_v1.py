@@ -332,7 +332,28 @@ def decode_and_verify(data: bytes) -> dict:
     if digest_for_test(scope_preimage) != declared_scope:
         raise ValueError("bad scope digest")
 
+    # Require the unique ContentId-tiebroken topological order emitted by v1.
+    remaining = [len(parents) for parents in dependencies]
+    children = [[] for _ in range(gate_count)]
+    for child_index, parents in enumerate(dependencies):
+        for parent_index in parents:
+            children[parent_index].append(child_index)
+    ready = sorted((content_ids[index], index) for index, degree in enumerate(remaining) if degree == 0)
+    canonical_indexes = []
+    while ready:
+        _, gate_index = ready.pop(0)
+        canonical_indexes.append(gate_index)
+        for child_index in children[gate_index]:
+            remaining[child_index] -= 1
+            if remaining[child_index] == 0:
+                ready.append((content_ids[child_index], child_index))
+                ready.sort()
+    if canonical_indexes != list(range(gate_count)):
+        raise ValueError("noncanonical topological gate order")
+
     terminal_count = reader.count(MAX_TERMINALS)
+    if terminal_count == 0:
+        raise ValueError("empty terminal index")
     terminals = {}
     previous = None
     terminal_indexes = []
