@@ -80,3 +80,52 @@ func BenchmarkCorrectionImpactConeV1(b *testing.B) {
 		}
 	}
 }
+
+
+func BenchmarkValidatedExecutionGraphReuseV1(b *testing.B) {
+	for _, count := range []int{1_000, 10_000, 100_000} {
+		b.Run(fmt.Sprintf("mixed/%d_steps", count), func(b *testing.B) {
+			correction, receipts, steps := correctionConeBenchmarkFixture(b, count, "mixed")
+			graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(2, 2), receipts, steps)
+			if err != nil {
+				b.Fatal(err)
+			}
+			b.ReportMetric(float64(count), "steps/op")
+			b.Run("admission", func(b *testing.B) {
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					if _, err := BuildValidatedExecutionGraphV1(graphContextFixture(2, 2), receipts, steps); err != nil {
+						b.Fatal(err)
+					}
+				}
+			})
+			b.Run("reused_graph_query", func(b *testing.B) {
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					result, err := graph.ComputeImpactCone(correction)
+					if err != nil {
+						b.Fatal(err)
+					}
+					if len(result.ImpactStepIDs) != count/2 {
+						b.Fatalf("reused graph impact=%d want=%d", len(result.ImpactStepIDs), count/2)
+					}
+				}
+			})
+			b.Run("one_shot_build_plus_query", func(b *testing.B) {
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					result, err := ComputeImpactCone(correction, receipts, steps)
+					if err != nil {
+						b.Fatal(err)
+					}
+					if len(result.ImpactStepIDs) != count/2 {
+						b.Fatalf("one-shot impact=%d want=%d", len(result.ImpactStepIDs), count/2)
+					}
+				}
+			})
+		})
+	}
+}

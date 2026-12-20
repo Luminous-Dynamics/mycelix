@@ -25,6 +25,32 @@ func frontier(a, b uint64) Frontier {
 	}
 }
 
+func graphContextFixture(a, b uint64) GraphAdmissionContextV1 {
+	accepted := frontier(a, b)
+	return GraphAdmissionContextV1{
+		VerifierRef: "verifier:economic-test:v1",
+		PolicyEpochRef: "policy:epoch:7",
+		FrontierDigest: digestFixture(fmt.Sprintf("frontier:%d:%d", a, b)),
+		AcceptedFrontier: accepted,
+		Owners: []OwnerHistoryBindingV1{
+			{
+				OwnerRef: "owner:A",
+				OwnerHistoryRef: "history:owner:A:v1",
+				SequenceCut: a,
+				TreeSize: a,
+				OwnerLogRootDigest: digestFixture(fmt.Sprintf("owner-log:owner:A:%d", a)),
+			},
+			{
+				OwnerRef: "owner:B",
+				OwnerHistoryRef: "history:owner:B:v1",
+				SequenceCut: b,
+				TreeSize: b,
+				OwnerLogRootDigest: digestFixture(fmt.Sprintf("owner-log:owner:B:%d", b)),
+			},
+		},
+	}
+}
+
 func stepFixture(
 	id string,
 	f Frontier,
@@ -560,5 +586,225 @@ func TestRequalificationOrderIsTopologicalAndExact(t *testing.T) {
 					parentID, step.StepID, result.RequalificationOrder)
 			}
 		}
+	}
+}
+
+
+func TestValidatedExecutionGraphMatchesOneShotImpactResult(t *testing.T) {
+	correction, receipts, steps := fixture()
+	graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reused, err := graph.ComputeImpactCone(correction)
+	if err != nil {
+		t.Fatal(err)
+	}
+	oneShot, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(reused.StepIDs) != 0 || reused.StepCount != len(steps) ||
+		len(oneShot.StepIDs) != len(steps) ||
+		reused.GraphDigest != oneShot.GraphDigest ||
+		reused.CorrectionDigest != oneShot.CorrectionDigest ||
+		reused.ImpactDigest != oneShot.ImpactDigest ||
+		!equalStrings(reused.ImpactStepIDs, oneShot.ImpactStepIDs) ||
+		!equalStrings(reused.RequalificationOrder, oneShot.RequalificationOrder) ||
+		!equalStrings(reused.BoundaryStepIDs, oneShot.BoundaryStepIDs) {
+		t.Fatalf("reused and one-shot graph results differ:\nreused=%+v\noneShot=%+v", reused, oneShot)
+	}
+}
+
+func TestValidatedExecutionGraphDefensivelyCopiesCallerInputs(t *testing.T) {
+	correction, receipts, steps := fixture()
+	graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := graph.ComputeImpactCone(correction)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for i := range steps {
+		if steps[i].StepID == "direct" {
+			steps[i].ConsumedReceiptDigests[0] = digestFixture("caller-mutated-consumed-receipt")
+			steps[i].Frontier.Cuts[0].Sequence = 999
+			steps[i].ParentStepBindings[0].OutputStateDigest = digestFixture("caller-mutated-parent-output")
+		}
+	}
+	receipts[0].OwnerSequence = 999
+	after, err := graph.ComputeImpactCone(correction)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if before.GraphDigest != after.GraphDigest || before.ImpactDigest != after.ImpactDigest ||
+		!equalStrings(before.ImpactStepIDs, after.ImpactStepIDs) {
+		t.Fatal("mutating caller-owned inputs changed the admitted execution graph")
+	}
+}
+
+func TestValidatedExecutionGraphIndexesReceiptConsumersAcrossCorrections(t *testing.T) {
+	correctionA, receipts, steps := fixture()
+	oldB := digestFixture("receipt:unrelated")
+	correctionReceiptB := digestFixture("receipt:owner-b:correction")
+	receipts = append(receipts, ReceiptRecord{
+		Digest: correctionReceiptB, OwnerRef: "owner:B", OwnerSequence: 8,
+	})
+	for i := range steps {
+		steps[i].Frontier = frontier(10, 4)
+	}
+	// Parent-output commitments do not depend on the frontier vector; keep
+	// the existing child input/output links intact.
+	graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	correctionB := Correction{
+		ReceiptDigest: correctionReceiptB,
+		OwnerRef: "owner:B",
+		OwnerSequence: 8,
+		AcceptedFrontier: frontier(11, 8),
+		SupersededReceiptDigests: []string{oldB},
+		CausalDependencyDigests: []string{oldB},
+	}
+	resultA, err := graph.ComputeImpactCone(correctionA)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resultB, err := graph.ComputeImpactCone(correctionB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !equalStrings(resultA.ImpactStepIDs, []string{"branch-left", "branch-right", "direct"}) {
+		t.Fatalf("unexpected first correction cone: %v", resultA.ImpactStepIDs)
+	}
+	if !equalStrings(resultB.ImpactStepIDs, []string{"unrelated-consumer", "unrelated-descendant"}) {
+		t.Fatalf("unexpected second correction cone: %v", resultB.ImpactStepIDs)
+	}
+	if resultA.GraphDigest != resultB.GraphDigest || graph.GraphDigest() != resultA.GraphDigest {
+		t.Fatal("repeated correction query mutated or changed the admitted graph digest")
+	}
+}
+
+func TestValidatedExecutionGraphDigestChangesOnTranscriptMutation(t *testing.T) {
+	correction, receipts, steps := fixture()
+	first, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	changedReceipts := append([]ReceiptRecord(nil), receipts...)
+	for i := range changedReceipts {
+		if changedReceipts[i].Digest == digestFixture("receipt:unrelated") {
+			changedReceipts[i].OwnerSequence++
+		}
+	}
+	second, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), changedReceipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.GraphDigest() == second.GraphDigest() {
+		t.Fatal("transcript mutation did not change validated graph digest")
+	}
+	if _, err := first.ComputeImpactCone(correction); err != nil {
+		t.Fatal(err)
+	}
+}
+
+
+func TestValidatedExecutionGraphQueriesAreRepeatableAndIndependent(t *testing.T) {
+	correctionA, receipts, steps := fixture()
+	oldB := digestFixture("receipt:unrelated")
+	correctionReceiptB := digestFixture("receipt:owner-b:correction")
+	receipts = append(receipts, ReceiptRecord{
+		Digest: correctionReceiptB, OwnerRef: "owner:B", OwnerSequence: 8,
+	})
+	for i := range steps {
+		steps[i].Frontier = frontier(10, 4)
+	}
+	graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	correctionB := Correction{
+		ReceiptDigest: correctionReceiptB,
+		OwnerRef: "owner:B",
+		OwnerSequence: 8,
+		AcceptedFrontier: frontier(11, 8),
+		SupersededReceiptDigests: []string{oldB},
+		CausalDependencyDigests: []string{oldB},
+	}
+	firstA, err := graph.ComputeImpactCone(correctionA)
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstB, err := graph.ComputeImpactCone(correctionB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondA, err := graph.ComputeImpactCone(correctionA)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondB, err := graph.ComputeImpactCone(correctionB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if firstA.ImpactDigest != secondA.ImpactDigest ||
+		firstB.ImpactDigest != secondB.ImpactDigest ||
+		firstA.GraphDigest != firstB.GraphDigest ||
+		firstA.GraphDigest != graph.GraphDigest() {
+		t.Fatal("repeated queries changed validated graph state or result")
+	}
+}
+
+
+func TestReusableGraphChecksStaleHeadsWithoutMaterializingAllStepIDs(t *testing.T) {
+	correction, receipts, steps := fixture()
+	graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := graph.ComputeImpactCone(correction)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.StepIDs) != 0 || result.StepCount != len(steps) {
+		t.Fatalf("reusable query materialized all step IDs: count=%d ids=%d", result.StepCount, len(result.StepIDs))
+	}
+	if err := graph.VerifyNoStaleActiveHeads(result, []string{"unrelated-descendant"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := graph.VerifyNoStaleActiveHeads(result, []string{"branch-right"}); !errors.Is(err, ErrStaleActiveHead) {
+		t.Fatalf("stale active head accepted: %v", err)
+	}
+	if err := graph.VerifyNoStaleActiveHeads(result, []string{"unknown-step"}); err != ErrMalformed {
+		t.Fatalf("unknown active head accepted: %v", err)
+	}
+}
+
+func TestReusableGraphQueryIsInvariantToCallerCorrectionSliceMutation(t *testing.T) {
+	correction, receipts, steps := fixture()
+	graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(11, 12), receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	superseded := append([]string(nil), correction.SupersededReceiptDigests...)
+	dependencies := append([]string(nil), correction.CausalDependencyDigests...)
+	first, err := graph.ComputeImpactCone(correction)
+	if err != nil {
+		t.Fatal(err)
+	}
+	correction.SupersededReceiptDigests[0] = digestFixture("mutated-after-call")
+	correction.CausalDependencyDigests[0] = digestFixture("mutated-dependency")
+	correction.SupersededReceiptDigests = superseded
+	correction.CausalDependencyDigests = dependencies
+	second, err := graph.ComputeImpactCone(correction)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.ImpactDigest != second.ImpactDigest {
+		t.Fatal("caller correction slice mutation changed reusable graph query result")
 	}
 }
