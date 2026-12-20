@@ -794,24 +794,28 @@ mod tests {
             let expected_paths: BTreeSet<_> = expected
                 .paths
                 .into_iter()
-                .map(|path| (
-                    path.binding_id,
-                    path.root_node_id,
-                    path.ordered_node_ids,
-                    path.ordered_edge_ids,
-                    path.ordered_edge_versions,
-                ))
+                .map(|path| {
+                    (
+                        path.binding_id,
+                        path.root_node_id,
+                        path.ordered_node_ids,
+                        path.ordered_edge_ids,
+                        path.ordered_edge_versions,
+                    )
+                })
                 .collect();
             let actual_paths: BTreeSet<_> = actual
                 .paths
                 .into_iter()
-                .map(|path| (
-                    path.binding_id,
-                    path.root_node_id,
-                    path.ordered_node_ids,
-                    path.ordered_edge_ids,
-                    path.ordered_edge_versions,
-                ))
+                .map(|path| {
+                    (
+                        path.binding_id,
+                        path.root_node_id,
+                        path.ordered_node_ids,
+                        path.ordered_edge_ids,
+                        path.ordered_edge_versions,
+                    )
+                })
                 .collect();
             assert_eq!(expected_paths, actual_paths);
         }
