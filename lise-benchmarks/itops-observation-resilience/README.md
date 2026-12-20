@@ -102,3 +102,19 @@ The deterministic fixture builder (`receipt_reference.py`) generates 12 syntheti
 **Important evidence ceiling:** fixture digests commit to synthetic payloads created by the builder. They test canonicalization, binding and composition semantics; they are not signed provider artifacts, real external observations, production #6357 `VerifiedOutcomeLedger` instances, or proof of physical service restoration. An implementation backed by real owner receipts must consume those opaque verifier-created artifacts and preserve their original claim ceilings.
 
 The receipt verifier has 16 additional adversarial mutations, including provider-ack laundering, action-denominator drift, unknown execution, missing/duplicate operations, shared postcondition verifier, artifact/attempt substitution, correction and postcondition failures.
+
+
+## Operational context package qualification panel
+
+The context-graph ablation is supported by a small synthetic qualification panel in `context-cases-v0.1.json`, `context-schema-v0.1.json` and the separately authored `context-expected-v0.1.json`. It is an **adapter/evaluator fixture**, not a graph engine or source authenticator. It consumes owner-supplied rights, scope, source relationship, currentness, correction and qualification dispositions and checks their composition.
+
+The ten known-answer cases cover current context, stale context, syndicated/common-root evidence, scope mismatch, correction propagation to derived context, unknown rights, unresolved conflict, provider report versus external effect, unknown lineage, and observations recorded after the accepted knowledge frontier. The validator checks dependency/derivation graph shape and cycles, age windows, subject/scope bindings, rights, correction cones, conflicts, source relationships and claim ceilings.
+
+Run:
+
+```bash
+python3 validate_context.py
+python3 mutation-tests-context.py
+```
+
+The context test does not cryptographically authenticate a source, prove that an owner-supplied rights/currentness assertion is true, or establish an external physical effect. Those remain with the canonical source, authority and outcome verifiers. Its purpose is narrower: prevent the context adapter from silently converting stale, out-of-scope, conflicting, duplicated, unknown or post-frontier inputs into current independent proof.
