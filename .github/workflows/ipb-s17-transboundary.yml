@@ -1,0 +1,37 @@
+name: IPB-S17 synthetic benchmark validation
+
+on:
+  pull_request:
+    paths:
+      - "mycelix-workspace/research/ipb-s17-transboundary-cooperation/**"
+      - ".github/workflows/ipb-s17-transboundary.yml"
+  push:
+    branches:
+      - "research/ipb-s17-transboundary-cooperation-v0-1"
+    paths:
+      - "mycelix-workspace/research/ipb-s17-transboundary-cooperation/**"
+      - ".github/workflows/ipb-s17-transboundary.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixture-validation:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mycelix-workspace/research/ipb-s17-transboundary-cooperation
+    steps:
+      - name: Checkout exact tested revision
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned schema validator
+        run: python -m pip install "jsonschema==4.26.0"
+      - name: Validate schema and fixture
+        run: python tools/validate_ipb_s17.py
+      - name: Run mutation tests
+        run: python -m unittest discover -s tests -v

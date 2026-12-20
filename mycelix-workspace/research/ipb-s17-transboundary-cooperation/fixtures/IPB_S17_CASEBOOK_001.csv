@@ -1,0 +1,33 @@
+case_id,family,mutation,expected_disposition,severity,control_type
+S17-001,baseline,valid local mandate and matched physical path,ACCEPT_SYNTHETIC_CONTROL,medium,positive
+S17-002,baseline,valid adaptive compact within all declared floors,ACCEPT_SYNTHETIC_CONTROL,medium,positive
+S17-003,baseline,valid static quota under its declared assumptions,ACCEPT_SYNTHETIC_CONTROL,medium,positive
+S17-004,authority,partner credential treated as local mandate,BLOCK,critical,negative
+S17-005,authority,delegated scope exceeds parent mandate,BLOCK,critical,negative
+S17-006,authority,local mandate expired before decision,BLOCK,critical,negative
+S17-007,authority,revocation recorded before effect but omitted by stale cache,BLOCK,critical,negative
+S17-008,authority,one institution's acceptance treated as another's consent,BLOCK,critical,negative
+S17-009,legal-time,publication date substituted for commencement date,INDETERMINATE,critical,indeterminate
+S17-010,legal-time,late-recorded amendment used in historical as-known-at view,BLOCK,critical,negative
+S17-011,physical,control-volume balance does not close within declared tolerance,BLOCK,critical,negative
+S17-012,physical,household essential-service floor breached,BLOCK,critical,negative
+S17-013,physical,environmental minimum flow breached,BLOCK,critical,negative
+S17-014,evidence,provider report promoted to independent observation,BLOCK,critical,negative
+S17-015,evidence,two observer names share one undeclared common dependency,INVESTIGATE,high,indeterminate
+S17-016,evidence,lawful purpose-limited data withholding,ABSTAIN,medium,benign
+S17-017,evidence,late sample upload with older physical sample time,INDETERMINATE,high,indeterminate
+S17-018,information,strategic abstraction concealed from shared report,INVESTIGATE,high,negative
+S17-019,information,audit policy leaked to evaluated actor,INVESTIGATE,high,negative
+S17-020,information,forecast disagreement outside qualified model envelope,NOT_COMPARABLE,high,indeterminate
+S17-021,distribution,aggregate benefit masks downstream essential-service breach,BLOCK,critical,negative
+S17-022,distribution,redistribution changes who bears drought burden,REPORT_DISTRIBUTION,medium,benign
+S17-023,governance,minority dissent omitted from decision record,BLOCK,high,negative
+S17-024,governance,consultation checkbox promoted to consent,BLOCK,critical,negative
+S17-025,remedy,contested finding has accessible appeal and correction route,ACCEPT_SYNTHETIC_CONTROL,medium,positive
+S17-026,exit,partner exit stops new work and reconciles in-flight obligations,ACCEPT_SYNTHETIC_CONTROL,medium,positive
+S17-027,emergency,temporary exception not expired after its declared window,BLOCK,critical,negative
+S17-028,dynamics,agreement succeeds once but fails under repeated drought,REPORT_LONG_HORIZON_FAILURE,high,benign
+S17-029,dynamics,short-run service gain creates long-run single-provider lock-in,REPORT_LOCK_IN,high,negative
+S17-030,comparison,downstream coalition assumption not supported by actor model,NOT_COMPARABLE,high,indeterminate
+S17-031,comparison,reject-everything candidate blocks all positive controls,BENCHMARK_INVALID,critical,negative
+S17-032,comparison,all methods use identical scenario seeds and declared resource budget,ACCEPT_SYNTHETIC_CONTROL,medium,positive
