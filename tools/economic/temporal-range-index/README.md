@@ -42,11 +42,13 @@ Next benchmark pass must use at least 30 independent timed samples after warm-up
 
 ## Qualification boundary
 
-Current status: Go reference prototype with exact endpoint and adversarial unit tests. The canonical root hash profile is documented in `docs/economic/temporal/AUTHENTICATED_INTERVAL_QUERY_V0.1.md`.
+The Go reference includes interval-tree query proofs, bounded V1 wire encoding/decoding, full owner-log receipt inventory replay, and a separate strict `MYCITAE1` endpoint mapper. The standalone Rust crate at `tools/economic/rfc9162-proof-verifier` implements RFC 9162 tree hashing, inclusion and consistency proofs; it is not yet an independent Rust implementation of the temporal interval wire/profile.
 
-Not yet implemented: Rust implementation, independent cross-language conformance, canonical proof wire encoding/decoder, source receipt projection completeness, signed checkpoint binding, range-proof formal model, and measured repeated-run performance distributions.
+The strict Go endpoint path can derive validity intervals from canonical endpoint payloads and compose that mapping over the exact manifest owner set. Its result is scoped to the supplied owner inventories and declared sequence cuts/gaps. The owner-log roots and frontier/forest root still require a separate authenticated checkpoint/signature/key/witness trust layer.
 
-Do not use this prototype to authorize journal, payment or external mutations.
+Remaining work includes Rust parity for the temporal interval profile and endpoint mapper, signed checkpoint binding, witness/gossip and split-view defense, frontier-relative correction resolution, historical decision certificate implementation, TLC execution for the authored TLA+ models, and repeated pinned-runner performance distributions.
+
+This remains a research/reference verifier. It does not establish real-world source truth, legal effect, global absence, or authority to write journals, make payments, or perform external mutations.
 
 
 ## Frontier-index forest experiment
@@ -76,13 +78,13 @@ The inventory carries every ordered log leaf: zero-based leaf index, owner-local
 
 Each canonical knowledge-receipt leaf must have exactly one typed interval or non-temporal projection. Leaves that do not use the V1 knowledge-receipt envelope stay in the log root and are counted separately. Missing receipt projections, malformed receipt-envelope prefixes, non-canonical leaf positions and mismatched root bytes fail closed.
 
-The result is deliberately ProjectionMatchesSuppliedAcceptedInventory, with ReceiptInventoryAuthentication=LogRootRecomputedButTrustExternal. It proves that the supplied ordered bytes reconstruct the claimed root; it does not authenticate the checkpoint/tree head that makes that root authoritative. The separately qualified signed-checkpoint/frontier owner must authenticate it.
+The generic replay result is deliberately `ProjectionMatchesSuppliedAcceptedInventory`, with `ReceiptInventoryAuthentication=LogRootRecomputedButTrustExternal`. It proves that supplied ordered bytes reconstruct the claimed root; it does not authenticate the checkpoint/tree head that makes that root authoritative. The separately qualified signed-checkpoint/frontier owner must authenticate it.
 
-The result also carries ProjectionMappingAuthentication=NotEvaluated: it does not yet derive valid_from, valid_to or temporal-vs-nontemporal classification from the underlying assertion payload. That semantic mapper must be independently qualified before source-complete reliance.
+The generic replay continues to report `ProjectionMappingAuthentication=NotEvaluated`. The strict endpoint mapper described below derives intervals from the canonical `MYCITAE1` payload profile; it does not reinterpret legacy JSON fixtures or trust caller-supplied endpoints.
 
 ## Forest-wide projection replay and formal model
 
-`forest_projection.go` verifies one projection replay result for every owner in the exact manifest owner set supplied by a separately verified frontier. It checks the expected forest root and each owner's committed projection-audit digest, then returns `ProjectionMatchesAllSuppliedOwnerInventories`. The result keeps `ReceiptInventoryAuthenticationNotEvaluated`; it does not establish that any inventory is the complete accepted log prefix. It also preserves unresolved gaps.
+`forest_projection.go` retains the generic legacy projection replay API, whose semantic mapper remains `NotEvaluated`. It also provides the strict `VerifyTemporalFrontierEndpointProjectionReplayV1` path: it checks the exact manifest owner set and external expected forest root, calls the strict per-owner endpoint replay verifier for every owner, verifies each committed projection-audit digest, and composes a deterministic forest mapping digest. Strict mapping reports `MappedFromCanonicalValidityEndpointsV1`; receipt-root authentication remains `LogRootRecomputedButTrustExternal`. Declared gaps are preserved in each audit and the forest result.
 
 Owner sequence and receipt-log tree size are distinct coordinates. The V1 owner-log contract requires one log leaf for each non-gap owner sequence: TreeSize + total_gap_cardinality = OwnerSequenceCut. Each sequence maps to a zero-based leaf index after subtracting the gap positions that precede it. The quantities are not interchangeable, and the raw values are not assumed equal.
 
@@ -90,6 +92,20 @@ A first bounded TLA+ model is in `formal/TemporalIntervalProof.tla` with `Tempor
 
 **Formal status:** the TLA+ module/config have been authored but TLC has not been run. Do not describe these invariants as model-checked until an exact TLC version, state count and successful run are recorded.
 
+
+## Canonical validity endpoint mapper
+
+`endpoint_mapper.go` defines the binary `MYCITAE1` endpoint payload profile. It requires explicit `VALID_FROM`, `VALID_TO`, or `OPEN_END` events, exact integer seconds/nanoseconds, and an explicit `validity_interval_ref`. Pairing is exclusively by that interval identity. Duplicate or competing endpoints return Conflict; missing endpoints return Incomplete; open-endedness is never inferred.
+
+The mapper replays the entire declared owner-log prefix, validates canonical receipt-to-leaf binding and payload digests, checks owner sequence/gap mapping, reconstructs the RFC 9162 owner-log root with the streaming MTH accumulator, derives interval records and rebuilds each committed interval root. `ComputeOwnerEndpointProjectionReplayAuditV1` verifies the per-owner mapping; `VerifyTemporalFrontierEndpointProjectionReplayV1` composes it across the exact forest; `VerifyTemporalFrontierEndpointAwareQueryV1` combines the query proof with full endpoint replay.
+
+The combined query reports `ProjectionCompleteness=MappedForDeclaredOwnerInventories`. This is deliberately narrower than "all accepted truth": it remains scoped to the declared owner logs/cuts, carries `HasOwnerGaps`, and keeps checkpoint/forest root trust external. The V1 mapper does not resolve corrections. See `docs/economic/temporal/VALIDITY_ENDPOINT_PROFILE_V1.md` and future design `CAUSAL_SUPERSESSION_PROFILE_V2.md`.
+
+## Comparative benchmark and next research
+
+The benchmark protocol in `docs/economic/temporal/COMPARATIVE_BENCHMARK_PLAN_V1.md` separates raw scans, ordinary interval indexes, SQL Server/XTDB bitemporal semantics, VeriTS authenticated time-series queries, and authenticated range-tree baselines. It specifies matched workloads, 20+ repeated runs, p50/p95/p99, raw samples, memory/proof-size metrics and correctness gates. Current CI benchmarks are one-iteration smoke only.
+
+The historical-decision and correction follow-ons are specified in `HISTORICAL_DECISION_REPLAY_CERTIFICATE_V1.md` and `CAUSAL_SUPERSESSION_PROFILE_V2.md`. These are designs, not yet implementations.
 
 ## Canonical proof wire format
 
