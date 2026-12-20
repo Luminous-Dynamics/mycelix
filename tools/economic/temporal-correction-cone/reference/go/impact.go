@@ -590,17 +590,17 @@ func hashImpactResult(
 	for _, id := range allStepIDs {
 		writeExecutionStep(b, steps[id])
 	}
-	writeUint32(&b, uint32(len(receiptBindings)))
+	writeUint32(b, uint32(len(receiptBindings)))
 	for _, receipt := range receiptBindings {
 		writeString(b, receipt.Digest)
 		writeString(b, receipt.OwnerRef)
 		writeUint64(b, receipt.OwnerSequence)
 	}
-	writeUint32(&b, uint32(len(impact)))
+	writeUint32(b, uint32(len(impact)))
 	for _, id := range impact {
 		writeString(b, id)
 	}
-	writeUint32(&b, uint32(len(boundary)))
+	writeUint32(b, uint32(len(boundary)))
 	for _, id := range boundary {
 		writeString(b, id)
 	}
