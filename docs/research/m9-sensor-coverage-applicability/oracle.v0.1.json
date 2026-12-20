@@ -1,0 +1,350 @@
+{
+  "corpus_id": "M9-SENSOR-COVERAGE-APPLICABILITY-20-v0.1",
+  "status": "public_calibration_oracle",
+  "disclosure": "Separate public expected-output file; not a blinded independent oracle.",
+  "outcome_count": 20,
+  "outcomes": [
+    {
+      "scenario_id": "M9-SCA-001",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-002",
+      "expected": {
+        "binding_status": "SUBJECT_BINDING_MISMATCH"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-003",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-004",
+      "expected": {
+        "binding_status": "FRONTIER_BINDING_MISMATCH"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-005",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-006",
+      "expected": {
+        "binding_status": "HORIZON_WIDENED"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-007",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-008",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "KNOWN_SHARED_DEPENDENCY",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-009",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-010",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "INCOMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-011",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-012",
+      "expected": {
+        "binding_status": "ACTION_DENOMINATOR_MISMATCH"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-013",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-014",
+      "expected": {
+        "binding_status": "OPERATION_BINDING_MISMATCH"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-015",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-016",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "UNKNOWN",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-017",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-018",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "INCOMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-019",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "ExactSubject",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-020",
+      "expected": {
+        "binding_status": "BOUND",
+        "horizon_status": "CAP_NON_WIDENED",
+        "applicability": "RequiresTargetedRevalidation",
+        "currentness": "CurrentWithinDeclaredCutoff",
+        "source_relationship": "QUALIFIED_INDEPENDENT",
+        "observation_coverage": "COMPLETE",
+        "operation_history": "COMPLETE_FOR_SCOPE",
+        "effect_finality": "CURRENT_FOR_EXACT_OPERATION",
+        "change_coverage": "COMPLETE",
+        "change_disposition": "RETAIN_WITHIN_SCOPE",
+        "effect_boundary_instruction": "RECHECK_OWNER_FINALITY"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "M9-SCA-P01",
+      "control_scenario_id": "M9-SCA-001",
+      "challenge_scenario_id": "M9-SCA-002",
+      "changed_path": "bundle.owner_results.applicability.target_subject_digest",
+      "strict_one_leaf": true
+    },
+    {
+      "pair_id": "M9-SCA-P02",
+      "control_scenario_id": "M9-SCA-003",
+      "challenge_scenario_id": "M9-SCA-004",
+      "changed_path": "bundle.owner_results.currentness.frontier_digest",
+      "strict_one_leaf": true
+    },
+    {
+      "pair_id": "M9-SCA-P03",
+      "control_scenario_id": "M9-SCA-005",
+      "challenge_scenario_id": "M9-SCA-006",
+      "changed_path": "bundle.owner_results.evidence_lease.consumer_cap_ms",
+      "strict_one_leaf": true
+    },
+    {
+      "pair_id": "M9-SCA-P04",
+      "control_scenario_id": "M9-SCA-007",
+      "challenge_scenario_id": "M9-SCA-008",
+      "changed_path": "bundle.owner_results.provenance.source_relationship",
+      "strict_one_leaf": true
+    },
+    {
+      "pair_id": "M9-SCA-P05",
+      "control_scenario_id": "M9-SCA-009",
+      "challenge_scenario_id": "M9-SCA-010",
+      "changed_path": "bundle.owner_results.provenance.coverage_status",
+      "strict_one_leaf": true
+    },
+    {
+      "pair_id": "M9-SCA-P06",
+      "control_scenario_id": "M9-SCA-011",
+      "challenge_scenario_id": "M9-SCA-012",
+      "changed_path": "bundle.owner_results.provenance.expected_action_ids[1]",
+      "strict_one_leaf": true
+    },
+    {
+      "pair_id": "M9-SCA-P07",
+      "control_scenario_id": "M9-SCA-013",
+      "challenge_scenario_id": "M9-SCA-014",
+      "changed_path": "bundle.owner_results.finality.operation_digest",
+      "strict_one_leaf": true
+    },
+    {
+      "pair_id": "M9-SCA-P08",
+      "control_scenario_id": "M9-SCA-015",
+      "challenge_scenario_id": "M9-SCA-016",
+      "changed_path": "bundle.owner_results.history.completeness",
+      "strict_one_leaf": true
+    },
+    {
+      "pair_id": "M9-SCA-P09",
+      "control_scenario_id": "M9-SCA-017",
+      "challenge_scenario_id": "M9-SCA-018",
+      "changed_path": "bundle.owner_results.change_impact.change_coverage",
+      "strict_one_leaf": true
+    },
+    {
+      "pair_id": "M9-SCA-P10",
+      "control_scenario_id": "M9-SCA-019",
+      "challenge_scenario_id": "M9-SCA-020",
+      "changed_path": "bundle.owner_results.applicability.status",
+      "strict_one_leaf": true
+    }
+  ]
+}

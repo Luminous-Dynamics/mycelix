@@ -1,0 +1,2060 @@
+{
+  "corpus_id": "M9-SENSOR-COVERAGE-APPLICABILITY-20-v0.1",
+  "status": "public_synthetic_adapter_seed",
+  "disclosure": "Public synthetic adapter fixtures; not a hidden holdout or source-owner conformance test.",
+  "scenario_count": 20,
+  "pair_count": 10,
+  "owner_semantics": [
+    "#181 EvidenceLease",
+    "#1087 EvidenceApplicability",
+    "#1207 evidence epochs and causal order",
+    "#2631 CurrentnessAssessment",
+    "#6140 source relationship and observation coverage",
+    "#6214 scoped operation-history completeness",
+    "#6136 exact-operation finality",
+    "#6219 claim-specific invalidation",
+    "#4835 evaluator/oracle separation"
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "M9-SCA-001",
+      "pair_id": "M9-SCA-P01",
+      "variant": "A",
+      "family": "applicability_subject_binding",
+      "changed_path": "bundle.owner_results.applicability.target_subject_digest",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-002",
+      "pair_id": "M9-SCA-P01",
+      "variant": "B",
+      "family": "applicability_subject_binding",
+      "changed_path": "bundle.owner_results.applicability.target_subject_digest",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-003",
+      "pair_id": "M9-SCA-P02",
+      "variant": "A",
+      "family": "currentness_frontier_binding",
+      "changed_path": "bundle.owner_results.currentness.frontier_digest",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-004",
+      "pair_id": "M9-SCA-P02",
+      "variant": "B",
+      "family": "currentness_frontier_binding",
+      "changed_path": "bundle.owner_results.currentness.frontier_digest",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-005",
+      "pair_id": "M9-SCA-P03",
+      "variant": "A",
+      "family": "evidence_horizon_no_widening",
+      "changed_path": "bundle.owner_results.evidence_lease.consumer_cap_ms",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-006",
+      "pair_id": "M9-SCA-P03",
+      "variant": "B",
+      "family": "evidence_horizon_no_widening",
+      "changed_path": "bundle.owner_results.evidence_lease.consumer_cap_ms",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2001
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-007",
+      "pair_id": "M9-SCA-P04",
+      "variant": "A",
+      "family": "observer_common_cause",
+      "changed_path": "bundle.owner_results.provenance.source_relationship",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-008",
+      "pair_id": "M9-SCA-P04",
+      "variant": "B",
+      "family": "observer_common_cause",
+      "changed_path": "bundle.owner_results.provenance.source_relationship",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "KNOWN_SHARED_DEPENDENCY",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-009",
+      "pair_id": "M9-SCA-P05",
+      "variant": "A",
+      "family": "expected_effect_coverage",
+      "changed_path": "bundle.owner_results.provenance.coverage_status",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-010",
+      "pair_id": "M9-SCA-P05",
+      "variant": "B",
+      "family": "expected_effect_coverage",
+      "changed_path": "bundle.owner_results.provenance.coverage_status",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "INCOMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-011",
+      "pair_id": "M9-SCA-P06",
+      "variant": "A",
+      "family": "operation_history_denominator",
+      "changed_path": "bundle.owner_results.provenance.expected_action_ids[1]",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-012",
+      "pair_id": "M9-SCA-P06",
+      "variant": "B",
+      "family": "operation_history_denominator",
+      "changed_path": "bundle.owner_results.provenance.expected_action_ids[1]",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-unexpected"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-013",
+      "pair_id": "M9-SCA-P07",
+      "variant": "A",
+      "family": "exact_operation_finality",
+      "changed_path": "bundle.owner_results.finality.operation_digest",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-014",
+      "pair_id": "M9-SCA-P07",
+      "variant": "B",
+      "family": "exact_operation_finality",
+      "changed_path": "bundle.owner_results.finality.operation_digest",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-015",
+      "pair_id": "M9-SCA-P08",
+      "variant": "A",
+      "family": "attempt_history_completeness",
+      "changed_path": "bundle.owner_results.history.completeness",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-016",
+      "pair_id": "M9-SCA-P08",
+      "variant": "B",
+      "family": "attempt_history_completeness",
+      "changed_path": "bundle.owner_results.history.completeness",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "UNKNOWN",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-017",
+      "pair_id": "M9-SCA-P09",
+      "variant": "A",
+      "family": "change_frontier_completeness",
+      "changed_path": "bundle.owner_results.change_impact.change_coverage",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-018",
+      "pair_id": "M9-SCA-P09",
+      "variant": "B",
+      "family": "change_frontier_completeness",
+      "changed_path": "bundle.owner_results.change_impact.change_coverage",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "INCOMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-019",
+      "pair_id": "M9-SCA-P10",
+      "variant": "A",
+      "family": "dimension_specific_requalification",
+      "changed_path": "bundle.owner_results.applicability.status",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "ExactSubject"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "M9-SCA-020",
+      "pair_id": "M9-SCA-P10",
+      "variant": "B",
+      "family": "dimension_specific_requalification",
+      "changed_path": "bundle.owner_results.applicability.status",
+      "bundle": {
+        "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+        "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_action_ids": [
+          "action-001",
+          "action-002"
+        ],
+        "owner_results": {
+          "applicability": {
+            "owner_issue": "#1087",
+            "assessment_ref": "owner:1087:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "target_subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "status": "RequiresTargetedRevalidation"
+          },
+          "currentness": {
+            "owner_issue": "#2631",
+            "assessment_ref": "owner:2631:assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CurrentWithinDeclaredCutoff"
+          },
+          "evidence_lease": {
+            "owner_issue": "#181",
+            "lease_ref": "owner:181:evidence-lease-001",
+            "verified_at_ms": 1000,
+            "valid_until_ms": 2000,
+            "consumer_cap_ms": 2000
+          },
+          "provenance": {
+            "owner_issue": "#6140",
+            "assessment_ref": "owner:6140:observation-assessment-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "source_relationship": "QUALIFIED_INDEPENDENT",
+            "coverage_status": "COMPLETE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ],
+            "observed_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "history": {
+            "owner_issue": "#6214",
+            "history_ref": "owner:6214:history-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "completeness": "COMPLETE_FOR_SCOPE",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "finality": {
+            "owner_issue": "#6136",
+            "assessment_ref": "owner:6136:finality-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "operation_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "status": "CURRENT_FOR_EXACT_OPERATION",
+            "expected_action_ids": [
+              "action-001",
+              "action-002"
+            ]
+          },
+          "change_impact": {
+            "owner_issue": "#6219",
+            "assessment_ref": "owner:6219:impact-001",
+            "claim_id": "M9-CLAIM-SENSOR-COVERAGE-001",
+            "subject_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "frontier_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "change_coverage": "COMPLETE",
+            "disposition": "RETAIN_WITHIN_SCOPE",
+            "affected_dimensions": [],
+            "unaffected_dimensions": []
+          }
+        }
+      }
+    }
+  ]
+}

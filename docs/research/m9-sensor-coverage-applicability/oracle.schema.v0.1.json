@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "M9 SCA Oracle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "corpus_id",
+    "status",
+    "disclosure",
+    "outcome_count",
+    "outcomes",
+    "pairs"
+  ],
+  "properties": {
+    "corpus_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "const": "public_calibration_oracle"
+    },
+    "disclosure": {
+      "type": "string",
+      "minLength": 1
+    },
+    "outcome_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "outcomes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenario_id",
+          "expected"
+        ],
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expected": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pair_id",
+          "control_scenario_id",
+          "challenge_scenario_id",
+          "changed_path",
+          "strict_one_leaf"
+        ],
+        "properties": {
+          "pair_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "control_scenario_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "challenge_scenario_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "changed_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "strict_one_leaf": {
+            "const": true
+          }
+        }
+      }
+    }
+  }
+}
