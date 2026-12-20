@@ -1,0 +1,88 @@
+import unittest
+
+from paired_evaluation import EvaluationError, evaluate_records, validate_pairs
+
+
+def row(pair_id, case_id, arm, sequence, evaluator, prep, floor=False, stop=False):
+    return {
+        "pair_id": pair_id,
+        "case_id": case_id,
+        "arm": arm,
+        "sequence_position": sequence,
+        "evaluator_id": evaluator,
+        "prep_hours": prep,
+        "independent_review_minutes": 20.0,
+        "required_evidence_missing": 0.0,
+        "invalid_promotions": 0.0,
+        "rework_events": 0.0,
+        "service_floor_breach": floor,
+        "rights_or_safety_stop": stop,
+    }
+
+
+class PairedEvaluationTests(unittest.TestCase):
+    def records(self):
+        return [
+            row("P1", "C1", "baseline", 1, "EB1", 4.0),
+            row("P1", "C1", "assisted", 2, "EA1", 3.0),
+            row("P2", "C2", "assisted", 1, "EA2", 2.0),
+            row("P2", "C2", "baseline", 2, "EB2", 3.0),
+        ]
+
+    def test_valid_pairs_are_accepted(self):
+        self.assertEqual(len(validate_pairs(self.records())), 2)
+
+    def test_missing_arm_rejected(self):
+        with self.assertRaises(EvaluationError):
+            validate_pairs(self.records()[:1])
+
+    def test_duplicate_baseline_rejected(self):
+        rows = self.records()[:2]
+        rows[1]["arm"] = "baseline"
+        with self.assertRaises(EvaluationError):
+            validate_pairs(rows)
+
+    def test_case_mismatch_rejected(self):
+        rows = self.records()
+        rows[1]["case_id"] = "OTHER"
+        with self.assertRaises(EvaluationError):
+            validate_pairs(rows)
+
+    def test_same_evaluator_rejected(self):
+        rows = self.records()
+        rows[1]["evaluator_id"] = rows[0]["evaluator_id"]
+        with self.assertRaises(EvaluationError):
+            validate_pairs(rows)
+
+    def test_duplicate_sequence_position_rejected(self):
+        rows = self.records()
+        rows[1]["sequence_position"] = 1
+        with self.assertRaises(EvaluationError):
+            validate_pairs(rows)
+
+    def test_negative_hours_rejected(self):
+        rows = self.records()
+        rows[0]["prep_hours"] = -1
+        with self.assertRaises(EvaluationError):
+            evaluate_records(rows, bootstrap_replicates=100)
+
+    def test_bootstrap_is_deterministic(self):
+        rows = self.records()
+        a = evaluate_records(rows, bootstrap_replicates=500, seed=7)
+        b = evaluate_records(rows, bootstrap_replicates=500, seed=7)
+        self.assertEqual(a["primary_outcome"], b["primary_outcome"])
+
+    def test_small_sample_is_not_called_confirmatory(self):
+        result = evaluate_records(self.records(), bootstrap_replicates=500)
+        self.assertEqual(result["sample_status"], "exploratory_small_sample")
+
+    def test_guardrail_breach_is_visible(self):
+        rows = self.records()
+        rows[1]["service_floor_breach"] = True
+        result = evaluate_records(rows, bootstrap_replicates=500)
+        self.assertTrue(result["guardrails"]["service_floor_breach"]["any_assisted_breach"])
+        self.assertEqual(result["guardrails"]["service_floor_breach"]["assisted_breaches"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
