@@ -3,7 +3,6 @@ name: Durable PostgreSQL resource booking qualification
 on:
   push:
     branches:
-      - research/temporal-capacity-reservations-pcn-v1
       - research/resource-owner-booking-v0-1
     paths:
       - 'mycelix-manufacturing/Cargo.toml'
@@ -13,6 +12,7 @@ on:
       - '.github/workflows/resource-booking-postgres-qualification.yml'
   pull_request:
     branches:
+      - research/temporal-capacity-reservations-pcn-v1
       - research/resource-owner-booking-v0-1
     paths:
       - 'mycelix-manufacturing/Cargo.toml'
