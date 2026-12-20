@@ -278,6 +278,29 @@ Compose with existing owners rather than adding a fourth generic orchestration l
 
 Future S17 scenario extensions should include paired counterfactuals: same physical task with/without a needed request; same request with/without delivery; same pending approval with a response versus timeout/refusal; same decision with versus without notice to affected parties; and the same institution graph with an unavailable intermediate node. These are evaluation-design extensions, not additional E0 allocation/mechanism arms.
 
+### EXTREL source-dependency assurance — common-cause visibility, not independence proof
+
+EXTREL-SOURCE-DEPENDENCY-001 (schema 0.2.0) is a useful owner-native reference for the most important failure mode in transboundary evidence: two reports can have different issuers, institutions, signatures or timestamps while sharing the same sample, sensor, calibration, operator, custody route, analyst, model run, funder or appointing authority.
+
+The evaluator keeps five dependency axes separate:
+1. observation lineage;
+2. measurement process;
+3. chain of custody;
+4. analysis process;
+5. governance influence.
+
+It returns a declared overlap, no declared overlap *within a completely reviewed scope*, or unknown/incomplete. It does not return an `independent=true` result. Incomplete, unknown, disputed or unresolved inventories cannot be promoted to a clear. A dependency graph is not a causal model or a statistical independence test.
+
+The exact EXTREL source revision used as the S17 reference is `f6b8c22e0832642530b37ec93400184708f3b5d4`. Its oracle-separated synthetic benchmark has 804 cases (800 generated), 4,020 axis checks and two observationally equivalent twin groups. Reported results:
+- explicitly visible shared dependencies detected: 802/802;
+- hidden common causes not represented in the observed graph: 378/378 abstained, zero falsely cleared;
+- deliberately false complete-review claims: 105, with zero cleared;
+- false declared-overlap rate on true-negative axes: 48/2,840 = 1.69%.
+
+The twin cases expose an identifiability limit: when two worlds have identical observed dependency graphs but opposite hidden common-cause truth, the evaluator cannot distinguish them. A principled result is abstention pending external audit/new evidence—not guessed independence. The results are public and deterministic, so they are not an independent blind trial; the 1.69% false-overlap rate also motivates better entity-resolution controls to avoid unnecessary abstention/review.
+
+IPB-S17 must **reuse** the EXTREL owner evaluator and not fork a fifth-axis or trust engine. The composition manifest pins its schema, evaluator, benchmark script, fixture, results and scale-results blobs as a reference-only dependency. It remains `NOT_CONSUMED` in S17. This reference should guide future S17-015 common-cause scenarios, not be interpreted as validating actual water sensors or the independence of any real observer.
+
 ### Prospective process-level qualification gates
 
 These are proposed project gates for a later institutional-process extension, not current S17 results or universal standards:
@@ -317,6 +340,7 @@ Do not claim that IPB-S17 is better than commercial hydrological platforms. Its 
 - Dumitru et al. (2026), Cooperation Bench, https://arxiv.org/abs/2612.15271.
 - Cheng et al. (2026), DecArena, https://arxiv.org/abs/2611.15521.
 - Zhou et al. (2026), LLawCo, https://proceedings.mlr.press/v306/zhou26i.html.
+- EXTREL-COMPOSE-001 source-dependency assurance v0.2.0 (Mycelix #6978 / draft PR #6979), pinned synthetic oracle-separated results at commit `f6b8c22e0832642530b37ec93400184708f3b5d4`.
 - Kim et al. (2026), Nature Machine Intelligence, https://www.nature.com/articles/s42256-026-01268-y.
 - Sun et al. (2026), AgendaFlow, https://aclanthology.org/2026.findings-emnlp.322/.
 - Cui et al. (2026), Free-MAD, https://aclanthology.org/2026.findings-acl.1600/.
