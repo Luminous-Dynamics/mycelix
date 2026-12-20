@@ -740,7 +740,8 @@ fn subprocess_fault_hook() {
                         node_id: node_id.clone(),
                         process_id: std::process::id(),
                         capability_id: "cap-shared-race".into(),
-                        provider_idempotency_key: "cap-shared-race|op-shared-race|digest-shared-race".into(),
+                        provider_idempotency_key:
+                            "cap-shared-race|op-shared-race|digest-shared-race".into(),
                         operation_id: "op-shared-race".into(),
                         fingerprint: "digest-shared-race".into(),
                         invocation_monotonic_ns,
@@ -756,8 +757,7 @@ fn subprocess_fault_hook() {
                         std::env::var(CHILD_PROVIDER_ACK_PATH).expect("provider ack path"),
                     );
                     let provider_command = ProviderApplyCommandV1 {
-                        idempotency_key:
-                            "cap-shared-race|op-shared-race|digest-shared-race".into(),
+                        idempotency_key: "cap-shared-race|op-shared-race|digest-shared-race".into(),
                         request: operation.clone(),
                     };
                     fs::write(
@@ -822,11 +822,7 @@ fn subprocess_fault_hook() {
                         .expect("same-host owner lock must be released after winner death");
                     assert!(matches!(
                         owner.reserve(
-                            &capability(
-                                "cap-shared-race",
-                                "op-shared-race",
-                                "digest-shared-race",
-                            ),
+                            &capability("cap-shared-race", "op-shared-race", "digest-shared-race",),
                             &operation,
                             120
                         ),
@@ -866,11 +862,7 @@ fn subprocess_fault_hook() {
             let mut owner = JournaledOwnerV1::open(&owner_path, "owner-1", 7).unwrap();
             assert!(matches!(
                 owner.reserve(
-                    &capability(
-                        "cap-shared-race",
-                        "op-shared-race",
-                        "digest-shared-race",
-                    ),
+                    &capability("cap-shared-race", "op-shared-race", "digest-shared-race",),
                     &request("op-shared-race", "digest-shared-race"),
                     120
                 ),
@@ -1094,8 +1086,7 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         node_id: "fault-controller".into(),
         process_id: std::process::id(),
         capability_id: "cap-shared-race".into(),
-        provider_idempotency_key:
-            "cap-shared-race|op-shared-race|digest-shared-race".into(),
+        provider_idempotency_key: "cap-shared-race|op-shared-race|digest-shared-race".into(),
         operation_id: "op-shared-race".into(),
         fingerprint: "digest-shared-race".into(),
         invocation_monotonic_ns: provider_event.response_monotonic_ns,
