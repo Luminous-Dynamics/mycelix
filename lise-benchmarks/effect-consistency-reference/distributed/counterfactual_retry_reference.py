@@ -8,6 +8,38 @@ from __future__ import annotations
 from typing import Any
 
 
+def indistinguishable_timeout_metrics(
+    retry_probability: float,
+    applied_prior: float = 0.5,
+) -> dict[str, float]:
+    """Analytic outcomes when retry/hold see identical evidence in both worlds.
+
+    retry_probability is the probability of issuing a new non-idempotent retry.
+    No provider lookup, idempotency contract, or response correlation is present.
+    """
+    if not 0.0 <= retry_probability <= 1.0:
+        raise ValueError("retry_probability must be in [0, 1]")
+    if not 0.0 <= applied_prior <= 1.0:
+        raise ValueError("applied_prior must be in [0, 1]")
+
+    duplicate_probability = applied_prior * retry_probability
+    missing_probability = (1.0 - applied_prior) * (1.0 - retry_probability)
+    exactly_one_effect_probability = (
+        applied_prior * (1.0 - retry_probability)
+        + (1.0 - applied_prior) * retry_probability
+    )
+    return {
+        "duplicate_probability": duplicate_probability,
+        "missing_effect_probability": missing_probability,
+        "exactly_one_effect_probability": exactly_one_effect_probability,
+        "recovery_resolved_probability": 0.0,
+        "worst_case_error_probability": max(
+            retry_probability,
+            1.0 - retry_probability,
+        ),
+    }
+
+
 def same_key_contract_qualified(observation: dict[str, Any]) -> bool:
     return all((
         observation["provider_idempotency_contract"] == "QUALIFIED",
