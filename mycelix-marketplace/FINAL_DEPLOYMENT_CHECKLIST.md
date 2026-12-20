@@ -1,3 +1,5 @@
+> **RETIRED DEPLOYMENT GUIDE — DO NOT EXECUTE.** This document describes a deployment using mycelix.net, a domain no longer controlled by Luminous Dynamics. The old hostname, DNS zone, Zone ID and instructions are historical only. No marketplace deployment at marketplace.luminousdynamics.io is currently asserted. Use the current repository source and docs/DOMAIN_MIGRATION.md; create new Cloudflare records only after the application and backend are verified.
+
 # ✅ Final Deployment Checklist - Mycelix Marketplace
 
 **Date**: November 13, 2025
