@@ -466,7 +466,7 @@ func validateInput(
 	stepCount := len(input.steps)
 	childCounts := make([]int, stepCount)
 	edgeCount := 0
-	for childIndex, step := range input.steps {
+	for _, step := range input.steps {
 		for _, parentID := range step.ParentStepIDs {
 			parentIndex, exists := input.stepIndex[parentID]
 			if !exists {
