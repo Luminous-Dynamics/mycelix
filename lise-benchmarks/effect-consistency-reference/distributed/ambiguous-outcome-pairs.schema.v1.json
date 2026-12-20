@@ -14,12 +14,12 @@
       "const": "LISE-AMBIGUOUS-OUTCOME-PAIRS-1"
     },
     "pair_count": {
-      "const": 3
+      "const": 4
     },
     "pairs": {
       "type": "array",
-      "minItems": 3,
-      "maxItems": 3,
+      "minItems": 4,
+      "maxItems": 4,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -97,7 +97,8 @@
                     "terminal_no_effect_certificate",
                     "delivery_fence_closed",
                     "late_commit_possible",
-                    "concurrent_duplicate_behavior"
+                    "concurrent_duplicate_behavior",
+                    "same_key_response_correlated"
                   ],
                   "properties": {
                     "operation_timed_out": {
@@ -169,6 +170,9 @@
                         "UNKNOWN",
                         "COALESCE_SAME_OPERATION"
                       ]
+                    },
+                    "same_key_response_correlated": {
+                      "type": "boolean"
                     }
                   }
                 }
