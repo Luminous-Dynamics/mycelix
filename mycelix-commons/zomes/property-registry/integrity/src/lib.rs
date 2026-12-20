@@ -294,6 +294,48 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
     }
 }
 
+/// Validate the supplemental co-owner share vector used by both property creation
+/// and property updates. The primary owner retains the unallocated remainder.
+/// This is structural validation only; it does not establish legal title,
+/// beneficial ownership, consent, or any income/use/governance rights.
+fn validate_co_owner_shares(owner_did: &str, co_owners: &[CoOwner]) -> ValidateCallbackResult {
+    let mut remaining_share = 100.0;
+    for (index, co_owner) in co_owners.iter().enumerate() {
+        if !co_owner.did.starts_with("did:") {
+            return ValidateCallbackResult::Invalid("Co-owner must be a valid DID".into());
+        }
+        if co_owner.did.len() > 256 {
+            return ValidateCallbackResult::Invalid(
+                "Co-owner DID must be 256 characters or fewer".into(),
+            );
+        }
+        if co_owner.did == owner_did {
+            return ValidateCallbackResult::Invalid(
+                "Primary owner cannot also appear as a co-owner".into(),
+            );
+        }
+        if co_owners[..index]
+            .iter()
+            .any(|previous| previous.did == co_owner.did)
+        {
+            return ValidateCallbackResult::Invalid("Duplicate co-owner DID is not allowed".into());
+        }
+        if !co_owner.share_percentage.is_finite() {
+            return ValidateCallbackResult::Invalid(
+                "Share percentage must be a finite number".into(),
+            );
+        }
+        if co_owner.share_percentage <= 0.0 || co_owner.share_percentage > 100.0 {
+            return ValidateCallbackResult::Invalid("Share must be between 0 and 100".into());
+        }
+        remaining_share -= co_owner.share_percentage;
+    }
+    if remaining_share < 0.0 {
+        return ValidateCallbackResult::Invalid("Total shares exceed 100%".into());
+    }
+    ValidateCallbackResult::Valid
+}
+
 fn validate_create_property(
     action: EntryCreationAction,
     property: Property,
@@ -449,34 +491,9 @@ fn validate_create_property(
             ));
         }
     }
-    let mut total_share = 100.0;
-    for co_owner in &property.co_owners {
-        if !co_owner.did.starts_with("did:") {
-            return Ok(ValidateCallbackResult::Invalid(
-                "Co-owner must be a valid DID".into(),
-            ));
-        }
-        if co_owner.did.len() > 256 {
-            return Ok(ValidateCallbackResult::Invalid(
-                "Co-owner DID must be 256 characters or fewer".into(),
-            ));
-        }
-        if !co_owner.share_percentage.is_finite() {
-            return Ok(ValidateCallbackResult::Invalid(
-                "Share percentage must be a finite number".into(),
-            ));
-        }
-        if co_owner.share_percentage <= 0.0 || co_owner.share_percentage > 100.0 {
-            return Ok(ValidateCallbackResult::Invalid(
-                "Share must be between 0 and 100".into(),
-            ));
-        }
-        total_share -= co_owner.share_percentage;
-    }
-    if total_share < 0.0 {
-        return Ok(ValidateCallbackResult::Invalid(
-            "Total shares exceed 100%".into(),
-        ));
+    let co_owner_result = validate_co_owner_shares(&property.owner_did, &property.co_owners);
+    if co_owner_result != ValidateCallbackResult::Valid {
+        return Ok(co_owner_result);
     }
     Ok(ValidateCallbackResult::Valid)
 }
@@ -499,6 +516,9 @@ fn validate_property_fields_update(property: &Property) -> ValidateCallbackResul
         return ValidateCallbackResult::Invalid(
             "Property description must be 4096 characters or fewer".into(),
         );
+    }
+    if !property.owner_did.starts_with("did:") {
+        return ValidateCallbackResult::Invalid("Owner must be a valid DID".into());
     }
     if property.owner_did.len() > 256 {
         return ValidateCallbackResult::Invalid("Owner DID must be 256 characters or fewer".into());
@@ -559,14 +579,7 @@ fn validate_property_fields_update(property: &Property) -> ValidateCallbackResul
             }
         }
     }
-    for co_owner in &property.co_owners {
-        if co_owner.did.len() > 256 {
-            return ValidateCallbackResult::Invalid(
-                "Co-owner DID must be 256 characters or fewer".into(),
-            );
-        }
-    }
-    ValidateCallbackResult::Valid
+    validate_co_owner_shares(&property.owner_did, &property.co_owners)
 }
 
 fn validate_update_property(
@@ -1922,6 +1935,172 @@ mod tests {
             area_sqm: Some(500.0),
         });
         let result = Ok(validate_property_fields_update(&p));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_owner_without_did_prefix_rejected() {
+        let mut property = make_property();
+        property.owner_did = "not-a-did".into();
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_co_owner_without_did_prefix_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![CoOwner {
+            did: "not-a-did".into(),
+            share_percentage: 10.0,
+        }];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_zero_co_owner_share_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![CoOwner {
+            did: "did:key:z6Mk002".into(),
+            share_percentage: 0.0,
+        }];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_non_finite_co_owner_share_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![CoOwner {
+            did: "did:key:z6Mk002".into(),
+            share_percentage: f64::NAN,
+        }];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_total_co_owner_shares_over_100_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![
+            CoOwner {
+                did: "did:key:z6Mk002".into(),
+                share_percentage: 60.0,
+            },
+            CoOwner {
+                did: "did:key:z6Mk003".into(),
+                share_percentage: 50.0,
+            },
+        ];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_duplicate_co_owner_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![
+            CoOwner {
+                did: "did:key:z6Mk002".into(),
+                share_percentage: 20.0,
+            },
+            CoOwner {
+                did: "did:key:z6Mk002".into(),
+                share_percentage: 20.0,
+            },
+        ];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_primary_owner_repeated_as_co_owner_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![CoOwner {
+            did: property.owner_did.clone(),
+            share_percentage: 10.0,
+        }];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_negative_co_owner_share_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![CoOwner {
+            did: "did:key:z6Mk002".into(),
+            share_percentage: -1.0,
+        }];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_co_owner_share_over_100_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![CoOwner {
+            did: "did:key:z6Mk002".into(),
+            share_percentage: 100.1,
+        }];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_infinite_co_owner_share_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![CoOwner {
+            did: "did:key:z6Mk002".into(),
+            share_percentage: f64::INFINITY,
+        }];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_update_valid_primary_owner_change_remains_structurally_valid() {
+        let mut property = make_property();
+        property.owner_did = "did:key:z6MkNewPrimaryOwner".into();
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_valid(&result));
+    }
+
+    #[test]
+    fn property_update_exact_100_percent_co_owner_share_accepted() {
+        let mut property = make_property();
+        property.co_owners = vec![CoOwner {
+            did: "did:key:z6Mk002".into(),
+            share_percentage: 100.0,
+        }];
+        let result = Ok(validate_property_fields_update(&property));
+        assert!(is_valid(&result));
+    }
+
+    #[test]
+    fn property_create_duplicate_co_owner_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![
+            CoOwner {
+                did: "did:key:z6Mk002".into(),
+                share_percentage: 20.0,
+            },
+            CoOwner {
+                did: "did:key:z6Mk002".into(),
+                share_percentage: 20.0,
+            },
+        ];
+        let result = validate_create_property(fake_entry_creation_action(), property);
+        assert!(is_invalid(&result));
+    }
+
+    #[test]
+    fn property_create_primary_owner_repeated_as_co_owner_rejected() {
+        let mut property = make_property();
+        property.co_owners = vec![CoOwner {
+            did: property.owner_did.clone(),
+            share_percentage: 10.0,
+        }];
+        let result = validate_create_property(fake_entry_creation_action(), property);
         assert!(is_invalid(&result));
     }
 

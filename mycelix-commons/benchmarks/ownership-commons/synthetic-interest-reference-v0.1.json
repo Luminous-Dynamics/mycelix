@@ -1,0 +1,224 @@
+{
+  "schema_version": "mycelix.productive-asset-interest-reference.v0",
+  "profile_id": "synthetic-za-equipment-cooperative-001",
+  "claim_ceiling": "reference-only-no-legal-effect",
+  "asset_ref": {
+    "owner_domain": "commons.property-registry",
+    "source_uri": "urn:mycelix:synthetic:asset:press-001",
+    "schema_uri": "urn:mycelix:schema:property.v0",
+    "schema_version": "0.1.0",
+    "record_id": "press-001",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "jurisdiction_profile_ref": {
+    "owner_domain": "mycelix.jurisdiction-profile",
+    "source_uri": "urn:mycelix:synthetic:jurisdiction:za-v0",
+    "schema_uri": "urn:mycelix:schema:jurisdiction-profile.v0",
+    "schema_version": "0.1.0",
+    "record_id": "za-cooperative-example",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "rights": [
+    {
+      "right_id": "right-title-steward",
+      "right_kind": "legal_title_reference",
+      "holder_ref": "did:example:cooperative-entity",
+      "basis_kind": "external_register",
+      "authority_ref": {
+        "owner_domain": "external-register-adapter",
+        "source_uri": "urn:mycelix:synthetic:external:register-receipt-1",
+        "schema_uri": "urn:mycelix:schema:external-receipt.v0",
+        "schema_version": "0.1.0",
+        "record_id": "receipt-1",
+        "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "governing_rule_ref": {
+        "owner_domain": "commons.property-registry",
+        "source_uri": "urn:mycelix:synthetic:property:press-001",
+        "schema_uri": "urn:mycelix:schema:property.v0",
+        "schema_version": "0.1.0",
+        "record_id": "press-001",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "scope": {
+        "asset_scope": "press-001",
+        "description": "Synthetic example references a title record; no legal title is asserted by this fixture."
+      },
+      "valid_time": {
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": null
+      },
+      "disposition": "asserted",
+      "challenge_state": "unknown",
+      "evidence_refs": [
+        {
+          "owner_domain": "external-register-adapter",
+          "source_uri": "urn:mycelix:synthetic:external:register-receipt-1",
+          "schema_uri": "urn:mycelix:schema:external-receipt.v0",
+          "schema_version": "0.1.0",
+          "record_id": "receipt-1",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        }
+      ],
+      "claim_ceiling": "reference-only-no-legal-effect"
+    },
+    {
+      "right_id": "right-income-member-a",
+      "right_kind": "income_distribution",
+      "holder_ref": "did:example:member-a",
+      "basis_kind": "cooperative_constitution",
+      "authority_ref": {
+        "owner_domain": "commons.housing-governance",
+        "source_uri": "urn:mycelix:synthetic:constitution:coop-001",
+        "schema_uri": "urn:mycelix:schema:cooperative-constitution.v0",
+        "schema_version": "0.1.0",
+        "record_id": "coop-001",
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "governing_rule_ref": {
+        "owner_domain": "commons.housing-finances",
+        "source_uri": "urn:mycelix:synthetic:distribution-policy:coop-001",
+        "schema_uri": "urn:mycelix:schema:distribution-policy.v0",
+        "schema_version": "0.1.0",
+        "record_id": "distribution-001",
+        "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "scope": {
+        "asset_scope": "press-001",
+        "description": "Synthetic member income participation only; not title, vote, redemption or guaranteed return."
+      },
+      "share": {
+        "numerator": 1,
+        "denominator": 5,
+        "unit": "fraction"
+      },
+      "valid_time": {
+        "valid_from": "2026-02-01T00:00:00Z",
+        "valid_until": null
+      },
+      "disposition": "source-acknowledged",
+      "challenge_state": "unqueried",
+      "evidence_refs": [
+        {
+          "owner_domain": "commons.housing-governance",
+          "source_uri": "urn:mycelix:synthetic:constitution:coop-001",
+          "schema_uri": "urn:mycelix:schema:cooperative-constitution.v0",
+          "schema_version": "0.1.0",
+          "record_id": "coop-001",
+          "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ],
+      "claim_ceiling": "reference-only-no-legal-effect"
+    },
+    {
+      "right_id": "right-vote-member-a",
+      "right_kind": "governance_vote",
+      "holder_ref": "did:example:member-a",
+      "basis_kind": "cooperative_constitution",
+      "authority_ref": {
+        "owner_domain": "commons.housing-governance",
+        "source_uri": "urn:mycelix:synthetic:constitution:coop-001",
+        "schema_uri": "urn:mycelix:schema:cooperative-constitution.v0",
+        "schema_version": "0.1.0",
+        "record_id": "coop-001",
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "governing_rule_ref": {
+        "owner_domain": "commons.housing-governance",
+        "source_uri": "urn:mycelix:synthetic:voting-rule:coop-001",
+        "schema_uri": "urn:mycelix:schema:voting-rule.v0",
+        "schema_version": "0.1.0",
+        "record_id": "one-member-one-vote",
+        "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "scope": {
+        "asset_scope": "press-001",
+        "description": "Synthetic one-member-one-vote reference; economic share above does not increase votes."
+      },
+      "share": {
+        "numerator": 1,
+        "denominator": 1,
+        "unit": "votes"
+      },
+      "valid_time": {
+        "valid_from": "2026-02-01T00:00:00Z",
+        "valid_until": null
+      },
+      "disposition": "source-acknowledged",
+      "challenge_state": "unqueried",
+      "evidence_refs": [
+        {
+          "owner_domain": "commons.housing-governance",
+          "source_uri": "urn:mycelix:synthetic:voting-rule:coop-001",
+          "schema_uri": "urn:mycelix:schema:voting-rule.v0",
+          "schema_version": "0.1.0",
+          "record_id": "one-member-one-vote",
+          "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "claim_ceiling": "reference-only-no-legal-effect"
+    },
+    {
+      "right_id": "right-use-member-a",
+      "right_kind": "use",
+      "holder_ref": "did:example:member-a",
+      "basis_kind": "member_agreement",
+      "authority_ref": {
+        "owner_domain": "commons.property-commons",
+        "source_uri": "urn:mycelix:synthetic:use-policy:press-001",
+        "schema_uri": "urn:mycelix:schema:use-policy.v0",
+        "schema_version": "0.1.0",
+        "record_id": "use-policy-001",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "governing_rule_ref": {
+        "owner_domain": "commons.property-commons",
+        "source_uri": "urn:mycelix:synthetic:use-policy:press-001",
+        "schema_uri": "urn:mycelix:schema:use-policy.v0",
+        "schema_version": "0.1.0",
+        "record_id": "use-policy-001",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "scope": {
+        "asset_scope": "press-001",
+        "description": "Synthetic equipment access under published booking rules.",
+        "service_unit": "machine-hour"
+      },
+      "valid_time": {
+        "valid_from": "2026-02-01T00:00:00Z",
+        "valid_until": null
+      },
+      "disposition": "asserted",
+      "challenge_state": "unqueried",
+      "evidence_refs": [
+        {
+          "owner_domain": "commons.property-commons",
+          "source_uri": "urn:mycelix:synthetic:use-policy:press-001",
+          "schema_uri": "urn:mycelix:schema:use-policy.v0",
+          "schema_version": "0.1.0",
+          "record_id": "use-policy-001",
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ],
+      "claim_ceiling": "reference-only-no-legal-effect"
+    }
+  ],
+  "evidence_frontier": {
+    "state": "partial",
+    "source_refs": [
+      {
+        "owner_domain": "commons.property-registry",
+        "source_uri": "urn:mycelix:synthetic:asset:press-001",
+        "schema_uri": "urn:mycelix:schema:property.v0",
+        "schema_version": "0.1.0",
+        "record_id": "press-001",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "limitations": [
+      "Synthetic illustration only. External title, member authority, consent, legal effect, currentness, and challenge status have not been authenticated."
+    ]
+  },
+  "disclosure_class": "member",
+  "non_authority_notice": "This record is a reference projection only; it does not create, transfer, authenticate or adjudicate a legal right."
+}

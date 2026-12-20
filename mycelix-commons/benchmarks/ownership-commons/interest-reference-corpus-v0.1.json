@@ -1,0 +1,102 @@
+{
+  "corpus_id": "ownership-interest-reference-v0.1",
+  "status": "synthetic-frozen-design-corpus",
+  "cases": [
+    {
+      "id": "OIR-001",
+      "description": "Distinct title, economic, voting and use claims with separate evidence refs",
+      "expected": "schema-valid"
+    },
+    {
+      "id": "OIR-002",
+      "description": "Missing external authority source ref for a legal-title reference",
+      "mutation": "remove-right-authority_ref",
+      "expected": "schema-invalid"
+    },
+    {
+      "id": "OIR-003",
+      "description": "Missing governing-rule reference on a voting right",
+      "mutation": "remove-right-governing_rule_ref",
+      "expected": "schema-invalid"
+    },
+    {
+      "id": "OIR-004",
+      "description": "Share denominator is zero",
+      "mutation": "share-denominator-zero",
+      "expected": "schema-invalid"
+    },
+    {
+      "id": "OIR-005",
+      "description": "Share numerator greater than denominator",
+      "mutation": "share-numerator-greater-than-denominator",
+      "expected": "semantic-invalid"
+    },
+    {
+      "id": "OIR-006",
+      "description": "Two rights accidentally share the same right_id",
+      "mutation": "duplicate-right-id",
+      "expected": "semantic-invalid"
+    },
+    {
+      "id": "OIR-007",
+      "description": "A title-like claim is supported only by a community vote; authority basis mismatch",
+      "mutation": "title-basis-community-decision",
+      "expected": "policy-review-required"
+    },
+    {
+      "id": "OIR-008",
+      "description": "DHT/escrow transfer exists without an external registry receipt",
+      "mutation": "internal-record-only",
+      "expected": "not-legal-effect"
+    },
+    {
+      "id": "OIR-009",
+      "description": "Economic share is incorrectly used as voting share without a voting rule",
+      "mutation": "remove-governing-rule",
+      "expected": "schema-invalid"
+    },
+    {
+      "id": "OIR-010",
+      "description": "Service access is presented as beneficial ownership",
+      "mutation": "reuse-use-right-as-economic-right",
+      "expected": "policy-review-required"
+    },
+    {
+      "id": "OIR-011",
+      "description": "Evidence frontier claims complete-as-of without source coverage record",
+      "mutation": "incomplete-frontier",
+      "expected": "policy-review-required"
+    },
+    {
+      "id": "OIR-012",
+      "description": "Active challenge conflicts with source-acknowledged disposition",
+      "mutation": "challenge-conflict",
+      "expected": "policy-review-required"
+    },
+    {
+      "id": "OIR-013",
+      "description": "Transfer or redemption is inferred from income participation",
+      "mutation": "infer-exit-from-income-right",
+      "expected": "policy-review-required"
+    },
+    {
+      "id": "OIR-014",
+      "description": "Investor return claim survives beyond frozen return-envelope terminal state",
+      "mutation": "expired-capital-claim",
+      "expected": "policy-review-required"
+    },
+    {
+      "id": "OIR-015",
+      "description": "New capital epoch reclaims legacy asset value already vested to community",
+      "mutation": "legacy-basis-reuse",
+      "expected": "policy-review-required"
+    },
+    {
+      "id": "OIR-016",
+      "description": "Cohort access is zero but report counts its transaction as fee saving",
+      "mutation": "unserved-benefit-counted",
+      "expected": "distributional-invalid"
+    }
+  ],
+  "claim_ceiling": "No case result establishes legal title, regulatory status, fair value, solvency, or real-world ownership outcomes."
+}
