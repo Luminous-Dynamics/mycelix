@@ -49,32 +49,32 @@ func endpointFixtureV1(
 		})
 		logEntries = append(logEntries, entry)
 		receipts = append(receipts, AcceptedReceiptProjectionV1{
-			ReceiptLogLeafIndex: leafIndex,
-			OwnerSequence: fixture.Sequence,
-			ReceiptDigest: receiptDigest,
-			AssertionDigest: assertionDigest,
-			AssertionPayloadBytes: payload,
+			ReceiptLogLeafIndex:        leafIndex,
+			OwnerSequence:              fixture.Sequence,
+			ReceiptDigest:              receiptDigest,
+			AssertionDigest:            assertionDigest,
+			AssertionPayloadBytes:      payload,
 			CanonicalReceiptEntryBytes: entry,
-			AssertionID: fixture.Assertion.AssertionID,
-			Class: ReceiptProjectsIntervalAssertionV1,
+			AssertionID:                fixture.Assertion.AssertionID,
+			Class:                      ReceiptProjectsIntervalAssertionV1,
 		})
 	}
 	logRoot := rfc9162TreeHashV1(logEntries)
 	binding := OwnerIntervalIndexBindingV1{
-		OwnerRef: owner,
-		OwnerHistoryRef: history,
-		OwnerSequence: uint64(len(fixtures)),
-		TreeSize: uint64(len(fixtures)),
+		OwnerRef:           owner,
+		OwnerHistoryRef:    history,
+		OwnerSequence:      uint64(len(fixtures)),
+		TreeSize:           uint64(len(fixtures)),
 		OwnerLogRootDigest: fmt.Sprintf("sha256:%x", logRoot),
 	}
 	inventory := AcceptedReceiptInventoryV1{
-		OwnerRef: binding.OwnerRef,
-		OwnerHistoryRef: binding.OwnerHistoryRef,
-		OwnerSequenceCut: binding.OwnerSequence,
-		TreeSize: binding.TreeSize,
+		OwnerRef:           binding.OwnerRef,
+		OwnerHistoryRef:    binding.OwnerHistoryRef,
+		OwnerSequenceCut:   binding.OwnerSequence,
+		TreeSize:           binding.TreeSize,
 		OwnerLogRootDigest: binding.OwnerLogRootDigest,
-		LogLeaves: logLeaves,
-		Receipts: receipts,
+		LogLeaves:          logLeaves,
+		Receipts:           receipts,
 	}
 	projections, err := ProjectTemporalEndpointIntervalsV1(scope, binding, inventory)
 	if err != nil {
@@ -94,12 +94,12 @@ func endpointFixtureV1(
 
 func endpointAssertionFixtureV1(id, intervalRef string, kind TemporalEndpointKindV1, seconds int64, nanos uint32) TemporalEndpointAssertionV1 {
 	return TemporalEndpointAssertionV1{
-		AssertionID: id,
-		SubjectRef: "subject:grant:42",
-		ClaimID: "claim:active",
+		AssertionID:         id,
+		SubjectRef:          "subject:grant:42",
+		ClaimID:             "claim:active",
 		ValidityIntervalRef: intervalRef,
-		Kind: kind,
-		Instant: IntervalInstantV1{Seconds: seconds, Nanos: nanos},
+		Kind:                kind,
+		Instant:             IntervalInstantV1{Seconds: seconds, Nanos: nanos},
 	}
 }
 
@@ -138,7 +138,7 @@ func TestTemporalEndpointDecoderRejectsMalformedEncodings(t *testing.T) {
 	cases := map[string][]byte{
 		"bad magic": append([]byte("BADMAGIC"), valid[8:]...),
 		"truncated": valid[:len(valid)-1],
-		"trailing": append(append([]byte(nil), valid...), 0),
+		"trailing":  append(append([]byte(nil), valid...), 0),
 		"unknown kind": func() []byte {
 			changed := append([]byte(nil), valid...)
 			changed[len(changed)-13] = 0xff
@@ -326,17 +326,16 @@ func TestTemporalEndpointMapperProjectionDigestIsDeterministic(t *testing.T) {
 	}
 }
 
-
 func TestTemporalEndpointMapperHonorsOwnerSequenceGaps(t *testing.T) {
 	scope := intervalScopeFixtureV1()
 	fixtures := []endpointFixtureReceiptV1{
 		{
 			Assertion: endpointAssertionFixtureV1("start:A", "interval:A", TemporalEndpointValidFromV1, 10, 0),
-			Sequence: 1,
+			Sequence:  1,
 		},
 		{
 			Assertion: endpointAssertionFixtureV1("end:A", "interval:A", TemporalEndpointValidToV1, 20, 0),
-			Sequence: 3,
+			Sequence:  3,
 		},
 	}
 	binding, inventory, _ := endpointFixtureV1(t, scope, fixtures)
