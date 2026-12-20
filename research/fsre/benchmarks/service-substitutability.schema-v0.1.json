@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/fsre/service-substitutability-v0.1.json",
+  "title": "FSRE Service Substitutability Fixture v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile_version", "fixture_status", "claim_ceiling", "cases"],
+  "properties": {
+    "profile_version": {"const": "0.1"},
+    "fixture_status": {"const": "SYNTHETIC_PUBLIC_DEVELOPMENT_ONLY"},
+    "claim_ceiling": {"type": "string", "minLength": 1},
+    "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "required": ["service_id", "cohort_id", "scenario_id", "interval_id", "time_basis"],
+      "properties": {
+        "service_id": {"type": "string", "minLength": 1},
+        "cohort_id": {"type": "string", "minLength": 1},
+        "scenario_id": {"type": "string", "minLength": 1},
+        "interval_id": {"type": "string", "minLength": 1},
+        "time_basis": {"type": "string", "minLength": 1}
+      }
+    },
+    "interval": {
+      "type": "object", "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {"start": {"type": "integer"}, "end": {"type": "integer"}}
+    },
+    "scenario": {
+      "allOf": [{"$ref":"#/$defs/scope"}], "type":"object",
+      "required":["failure_domain_type","failure_domain_id","as_of","interval","required_capacity","capacity_unit"],
+      "properties": {
+        "failure_domain_type":{"type":"string","minLength":1},
+        "failure_domain_id":{"type":"string","minLength":1},
+        "as_of":{"type":"integer"},
+        "interval":{"$ref":"#/$defs/interval"},
+        "required_capacity":{"type":"integer","minimum":0},
+        "capacity_unit":{"type":"string","minLength":1}
+      }
+    },
+    "evidence_base": {"allOf":[{"$ref":"#/$defs/scope"}],"type":"object"},
+    "case": {
+      "type":"object", "additionalProperties":false,
+      "required":["case_id","scenario","candidate","expected"],
+      "properties": {
+        "case_id":{"type":"string","pattern":"^SUD-[0-9]{3}$"},
+        "scenario":{"$ref":"#/$defs/scenario"},
+        "candidate":{"$ref":"#/$defs/candidate"},
+        "expected":{"type":"object","additionalProperties":false,"required":["disposition","reason_codes"],"properties":{
+          "disposition":{"enum":["QUALIFIED_STANDBY_OPTION_WITHIN_DECLARED_SCOPE","QUALIFIED_ACCEPTED_HANDOFF_OPTION_WITHIN_DECLARED_SCOPE","UNKNOWN","UNAVAILABLE_FOR_SCENARIO","INVALID_INPUT"]},
+          "reason_codes":{"type":"array","items":{"type":"string"},"uniqueItems":true}
+        }}
+      }
+    },
+    "candidate": {
+      "type":"object", "additionalProperties":false,
+      "required":["option_id","recovery_qualification","dependency_assessment","capacity","access","authority","resource_allocation","handoff"],
+      "properties": {
+        "option_id":{"type":"string","minLength":1},
+        "recovery_qualification":{"allOf":[{"$ref":"#/$defs/evidence_base"}],"required":["disposition","valid_from","valid_until","qualification_ref"],"properties":{
+          "disposition":{"enum":["QUALIFIED","NOT_QUALIFIED","UNKNOWN"]},"valid_from":{"type":"integer"},"valid_until":{"type":"integer"},"qualification_ref":{"type":"string","minLength":1}
+        }},
+        "dependency_assessment":{"allOf":[{"$ref":"#/$defs/evidence_base"}],"required":["disposition","dependency_domain","failure_domain_id","snapshot_digest","inventory_complete","frontier_complete","source_set_complete","valid_from","valid_until","query_ref"],"properties":{
+          "disposition":{"enum":["SHARED_DEPENDENCY","UNKNOWN_DEPENDENCY","NO_DECLARED_COMMON_DOMAIN"]},"dependency_domain":{"type":"string"},"failure_domain_id":{"type":"string"},"snapshot_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"inventory_complete":{"type":"boolean"},"frontier_complete":{"type":"boolean"},"source_set_complete":{"type":"boolean"},"valid_from":{"type":"integer"},"valid_until":{"type":"integer"},"query_ref":{"type":"string","minLength":1}
+        }},
+        "capacity":{"allOf":[{"$ref":"#/$defs/evidence_base"}],"required":["status","valid_from","valid_until","quantity","reserved_quantity","unit","evidence_ref"],"properties":{
+          "status":{"enum":["CONFIRMED","UNAVAILABLE","UNKNOWN"]},"valid_from":{"type":"integer"},"valid_until":{"type":"integer"},"quantity":{"type":"integer","minimum":0},"reserved_quantity":{"type":"integer","minimum":0},"unit":{"type":"string"},"evidence_ref":{"type":"string","minLength":1}
+        }},
+        "access":{"allOf":[{"$ref":"#/$defs/evidence_base"}],"required":["status","valid_from","valid_until","evidence_ref"],"properties":{
+          "status":{"enum":["REACHABLE","INACCESSIBLE","UNKNOWN"]},"valid_from":{"type":"integer"},"valid_until":{"type":"integer"},"evidence_ref":{"type":"string","minLength":1}
+        }},
+        "authority":{"allOf":[{"$ref":"#/$defs/evidence_base"}],"required":["status","purpose","valid_from","valid_until","authority_ref"],"properties":{
+          "status":{"enum":["ACTIVE","REVOKED","EXPIRED","DENIED","UNKNOWN"]},"purpose":{"type":"string"},"valid_from":{"type":"integer"},"valid_until":{"type":"integer"},"authority_ref":{"type":"string","minLength":1}
+        }},
+        "resource_allocation":{"allOf":[{"$ref":"#/$defs/evidence_base"}],"required":["status","valid_from","valid_until","reservation_ref"],"properties":{
+          "status":{"enum":["FEASIBLE","INFEASIBLE","DOUBLE_ALLOCATED","UNKNOWN"]},"valid_from":{"type":"integer"},"valid_until":{"type":"integer"},"reservation_ref":{"type":"string","minLength":1}
+        }},
+        "handoff":{"allOf":[{"$ref":"#/$defs/scope"}],"required":["handoff_ref","state","current_owner","intended_recipient","accepted_by","accepted_at","residual_components_before","residual_components_after"],"properties":{
+          "handoff_ref":{"type":"string","minLength":1},"state":{"enum":["NOT_REQUESTED","PENDING","ACCEPTED","REJECTED"]},"current_owner":{"type":"string","minLength":1},"intended_recipient":{"type":"string","minLength":1},"accepted_by":{"type":["string","null"]},"accepted_at":{"type":["integer","null"]},"residual_components_before":{"type":"array","items":{"type":"string"}},"residual_components_after":{"type":"array","items":{"type":"string"}}
+        }}
+      }
+    }
+  }
+}

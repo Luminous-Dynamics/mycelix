@@ -1,0 +1,81 @@
+name: FSRE service substitutability composition conformance
+
+on:
+  pull_request:
+    paths:
+      - "research/fsre/DEPENDENCY_AWARE_SERVICE_SUBSTITUTABILITY_V0_1.md"
+      - "research/fsre/benchmarks/service-substitutability.schema-v0.1.json"
+      - "research/fsre/benchmarks/service-substitutability-fixtures-v0.1.json.gz"
+      - "research/fsre/benchmarks/validate_service_substitutability.py"
+      - "research/fsre/benchmarks/test_service_substitutability.py"
+      - "research/fsre/benchmarks/service-substitutability-go-oracle/**"
+      - ".github/workflows/fsre-service-substitutability.yml"
+  push:
+    branches:
+      - main
+      - research/fsre-credible-substitutability-v0-1
+    paths:
+      - "research/fsre/DEPENDENCY_AWARE_SERVICE_SUBSTITUTABILITY_V0_1.md"
+      - "research/fsre/benchmarks/service-substitutability.schema-v0.1.json"
+      - "research/fsre/benchmarks/service-substitutability-fixtures-v0.1.json.gz"
+      - "research/fsre/benchmarks/validate_service_substitutability.py"
+      - "research/fsre/benchmarks/test_service_substitutability.py"
+      - "research/fsre/benchmarks/service-substitutability-go-oracle/**"
+      - ".github/workflows/fsre-service-substitutability.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Expand frozen compressed fixture
+        run: |
+          gzip -dc research/fsre/benchmarks/service-substitutability-fixtures-v0.1.json.gz > research/fsre/benchmarks/service-substitutability-fixtures-v0.1.json
+      - name: Python syntax and reference tests
+        run: |
+          python3 -m py_compile research/fsre/benchmarks/validate_service_substitutability.py research/fsre/benchmarks/test_service_substitutability.py
+          python3 -m unittest discover -s research/fsre/benchmarks -p 'test_service_substitutability.py' -v
+      - name: Validate strict JSON Schema and run Python reference
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-input jsonschema==4.26.0
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          base = Path('research/fsre/benchmarks')
+          schema = json.loads((base / 'service-substitutability.schema-v0.1.json').read_text())
+          fixture = json.loads((base / 'service-substitutability-fixtures-v0.1.json').read_text())
+          Draft202012Validator.check_schema(schema)
+          errors = list(Draft202012Validator(schema).iter_errors(fixture))
+          if errors:
+              raise SystemExit('\n'.join(f'{e.json_path}: {e.message}' for e in errors))
+          PY
+          python3 research/fsre/benchmarks/validate_service_substitutability.py research/fsre/benchmarks/service-substitutability-fixtures-v0.1.json --output /tmp/service-substitutability-python-report.json
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Run independently authored Go verifier
+        working-directory: research/fsre/benchmarks/service-substitutability-go-oracle
+        run: |
+          test -z "$(gofmt -l main.go main_test.go)"
+          go test ./...
+          go vet ./...
+          go run . ../service-substitutability-fixtures-v0.1.json > /tmp/service-substitutability-go-report.json
+      - name: Require exact semantic agreement between implementations
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          python_report = json.loads(Path('/tmp/service-substitutability-python-report.json').read_text())
+          go_report = json.loads(Path('/tmp/service-substitutability-go-report.json').read_text())
+          if python_report != go_report:
+              raise SystemExit('Python and Go composition reports differ')
+          if len(python_report['reports']) != 20:
+              raise SystemExit('unexpected public fixture case count')
+          print('PASS: Python and Go reports match for all 20 frozen synthetic cases')
+          PY
