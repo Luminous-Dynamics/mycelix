@@ -9,7 +9,7 @@
 use std::collections::BTreeSet;
 
 use evidence_recovery_reference::{
-    DecisionBinding, RecoveryInput, RecoveryResult, PLAN_DISPOSITION, solve,
+    DecisionBinding, PLAN_DISPOSITION, RecoveryInput, RecoveryResult, solve,
 };
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -37,10 +37,7 @@ pub enum DecisionAssessment {
     /// The decision requires additional evidence for the named probe.
     RequiresEvidence(DecisionRequirement),
     /// The current world/evidence set does not support a safe terminal decision.
-    Unresolved {
-        decision_id: String,
-        reason: String,
-    },
+    Unresolved { decision_id: String, reason: String },
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -103,7 +100,10 @@ pub fn project_decision(
                 }
             }
         }
-        DecisionAssessment::Unresolved { decision_id, reason } => {
+        DecisionAssessment::Unresolved {
+            decision_id,
+            reason,
+        } => {
             if decision_id.trim().is_empty() || reason.trim().is_empty() {
                 AdapterDisposition::InvalidDependency(
                     "unresolved decision requires a decision ID and reason".to_owned(),
@@ -158,8 +158,7 @@ fn project_recovery(
         || input.failed_domains != requirement.failed_domains
     {
         return AdapterDisposition::InvalidDependency(
-            "recovery input is bound to a different decision basis or failed-domain set"
-                .to_owned(),
+            "recovery input is bound to a different decision basis or failed-domain set".to_owned(),
         );
     }
 
@@ -200,7 +199,9 @@ fn project_recovery(
                             "recovery plan does not witness required obligation '{atom}'"
                         ));
                     };
-                    if witness.is_empty() || witness.iter().any(|id| !selected.contains(id.as_str())) {
+                    if witness.is_empty()
+                        || witness.iter().any(|id| !selected.contains(id.as_str()))
+                    {
                         return AdapterDisposition::InvalidDependency(format!(
                             "obligation witness '{atom}' is empty or references an unselected candidate"
                         ));
@@ -212,7 +213,9 @@ fn project_recovery(
                             "recovery plan lacks an independent-source witness for '{atom}'"
                         ));
                     };
-                    if witness.is_empty() || witness.iter().any(|id| !selected.contains(id.as_str())) {
+                    if witness.is_empty()
+                        || witness.iter().any(|id| !selected.contains(id.as_str()))
+                    {
                         return AdapterDisposition::InvalidDependency(format!(
                             "independence witness '{atom}' is empty or references an unselected candidate"
                         ));
@@ -269,11 +272,9 @@ fn project_recovery(
                 recovery_status: Some(RecoveryStatus::SearchLimitReached),
             }
         }
-        RecoveryResult::InvalidInput(reason) => {
-            AdapterDisposition::InvalidDependency(format!(
-                "canonical recovery solver rejected its input: {reason}"
-            ))
-        }
+        RecoveryResult::InvalidInput(reason) => AdapterDisposition::InvalidDependency(format!(
+            "canonical recovery solver rejected its input: {reason}"
+        )),
     }
 }
 
@@ -281,12 +282,13 @@ fn project_recovery(
 mod tests {
     use super::*;
     use evidence_recovery_reference::{
-        solve, Candidate, CandidateAssessment, CandidateKind, CostVector, DecisionBinding,
+        Candidate, CandidateAssessment, CandidateKind, CostVector, DecisionBinding,
         IndependenceRule, LineageClosure, ObligationExpr, RecoveryInput, RecoveryResult,
-        ResourceBudget,
+        ResourceBudget, solve,
     };
 
-    const OBLIGATION_DIGEST: &str = "1111111111111111111111111111111111111111111111111111111111111111";
+    const OBLIGATION_DIGEST: &str =
+        "1111111111111111111111111111111111111111111111111111111111111111";
     const CLAIM_DIGEST: &str = "2222222222222222222222222222222222222222222222222222222222222222";
     const GRAPH_DIGEST: &str = "3333333333333333333333333333333333333333333333333333333333333333";
 
@@ -351,8 +353,20 @@ mod tests {
                 ]),
             }],
             candidates: vec![
-                candidate("audit-record", "root-a", "domain-a", "authenticated-record", 5),
-                candidate("direct-measurement", "root-b", "domain-b", "direct-measurement", 7),
+                candidate(
+                    "audit-record",
+                    "root-a",
+                    "domain-a",
+                    "authenticated-record",
+                    5,
+                ),
+                candidate(
+                    "direct-measurement",
+                    "root-b",
+                    "domain-b",
+                    "direct-measurement",
+                    7,
+                ),
             ],
             resource_budget: ResourceBudget {
                 acquisition_cost_minor: Some(20),
@@ -406,12 +420,19 @@ mod tests {
             &DecisionAssessment::RequiresEvidence(requirement(&input)),
             &input,
         );
-        let AdapterDisposition::PlanOnlyAwaitingAcquisition { candidate_plans, .. } =
-            result.disposition
+        let AdapterDisposition::PlanOnlyAwaitingAcquisition {
+            candidate_plans, ..
+        } = result.disposition
         else {
             panic!("expected plan-only recovery output");
         };
-        assert_eq!(candidate_plans, vec![vec!["audit-record".to_owned(), "direct-measurement".to_owned()]]);
+        assert_eq!(
+            candidate_plans,
+            vec![vec![
+                "audit-record".to_owned(),
+                "direct-measurement".to_owned()
+            ]]
+        );
     }
 
     #[test]
@@ -435,8 +456,7 @@ mod tests {
     #[test]
     fn common_cause_candidates_do_not_form_an_independent_recovery_set() {
         let mut input = input();
-        input.candidates[1].failure_domains =
-            BTreeSet::from(["domain-a".to_owned()]);
+        input.candidates[1].failure_domains = BTreeSet::from(["domain-a".to_owned()]);
         let result = project_decision(
             &DecisionAssessment::RequiresEvidence(requirement(&input)),
             &input,
@@ -480,10 +500,7 @@ mod tests {
         let input = input();
         let mut req = requirement(&input);
         req.binding.scope_digest = "f".repeat(64);
-        let result = project_decision(
-            &DecisionAssessment::RequiresEvidence(req),
-            &input,
-        );
+        let result = project_decision(&DecisionAssessment::RequiresEvidence(req), &input);
         assert!(matches!(
             result.disposition,
             AdapterDisposition::InvalidDependency(_)
@@ -495,10 +512,7 @@ mod tests {
         let input = input();
         let mut req = requirement(&input);
         req.failed_domains = BTreeSet::from(["different-domain".to_owned()]);
-        let result = project_decision(
-            &DecisionAssessment::RequiresEvidence(req),
-            &input,
-        );
+        let result = project_decision(&DecisionAssessment::RequiresEvidence(req), &input);
         assert!(matches!(
             result.disposition,
             AdapterDisposition::InvalidDependency(_)
@@ -513,10 +527,7 @@ mod tests {
             "request-history".to_owned(),
             "service-postcondition".to_owned(),
         ]);
-        let result = project_decision(
-            &DecisionAssessment::RequiresEvidence(req),
-            &input,
-        );
+        let result = project_decision(&DecisionAssessment::RequiresEvidence(req), &input);
         assert!(matches!(
             result.disposition,
             AdapterDisposition::InvalidDependency(_)
