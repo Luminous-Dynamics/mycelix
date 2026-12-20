@@ -96,5 +96,11 @@ class CounterfactualRetryTests(unittest.TestCase):
         observation["provider_idempotency_contract"] = "UNKNOWN"
         self.assertEqual(decide("EXACT_LOOKUP", observation), "HOLD")
 
+    def test_unknown_concurrent_duplicate_semantics_fails_closed(self):
+        pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF02"))
+        observation = json.loads(json.dumps(pair["worlds"][0]["agent_observation"]))
+        observation["concurrent_duplicate_behavior"] = "UNKNOWN"
+        self.assertEqual(decide("RETRY_SAME_KEY", observation), "HOLD")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
