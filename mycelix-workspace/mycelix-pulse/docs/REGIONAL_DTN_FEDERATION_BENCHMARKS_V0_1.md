@@ -69,17 +69,17 @@ Use the existing routing agenda's preregistered resilience goals where workload/
 
 ## Local synthetic microbenchmark — 2026-12-20
 
-The validator now includes an incremental skyline Pareto filter and compares it against the original exhaustive all-pairs definition on the same composed candidate set. Every 30-repetition comparison asserts exact frontier ID equality. A small-set exhaustive path is retained for up to eight candidates because it has lower constant overhead.
+The validator uses an optimized Pareto dispatcher: exhaustive all-pairs for up to eight candidates, then an incremental skyline for larger sets. It is compared with the original exhaustive definition on the same composed candidate set. Every 30-repetition comparison asserts exact frontier ID equality.
 
 Observed on one Linux 6.18.64 / Python 3.13.5 host (processor identification unavailable; seed `20261220`):
 
 | Candidate routes | Composition p95 per route | Exhaustive rank p95 | Incremental skyline p95 | p95 speedup |
 |---:|---:|---:|---:|---:|
-| 64 | 2.79 ms | 2.20 ms | 1.00 ms | 2.20× |
-| 256 | 2.71 ms | 31.34 ms | 8.99 ms | 3.49× |
-| 1,024 | 2.99 ms | 284.41 ms | 58.51 ms | 4.86× |
+| 64 | 2.73 ms | 2.58 ms | 1.12 ms | 2.30× |
+| 256 | 2.62 ms | 25.03 ms | 10.46 ms | 2.39× |
+| 1,024 | 2.33 ms | 314.66 ms | 44.35 ms | 7.09× |
 
-At these host conditions, the pure ranking slice meets the proposed p95 screen at 64 candidates (≤10 ms) and 256 candidates (≤40 ms). This is **one local synthetic microbenchmark** and must not be presented as a network, provider, ION/SABR/CGR/IRF or SOTA comparison. The candidate offer distribution and Python implementation are specific to this fixture. Worst-case Pareto complexity remains quadratic when most candidates are non-dominated. The 1,024-candidate p95 remains 58.51 ms; no 1,024 candidate threshold was declared. The exhaustive and incremental algorithms produce exactly matching frontier IDs for each measured set.
+At these host conditions, the pure ranking slice meets the proposed p95 screen at 64 candidates (≤10 ms) and 256 candidates (≤40 ms). This is **one local synthetic microbenchmark** and must not be presented as a network, provider, ION/SABR/CGR/IRF or SOTA comparison. The candidate offer distribution and Python implementation are specific to this fixture. Worst-case Pareto complexity remains quadratic when most candidates are non-dominated. The 1,024-candidate p95 is 44.35 ms; no 1,024-candidate target was declared. The 10-candidate p95 sample was noisy and slower than exhaustive, although p50 was 1.32× faster, so no small-set p95 benefit is claimed. The exhaustive and incremental algorithms produce exactly matching frontier IDs for each measured set.
 
 Raw result: `reports/benchmark-comparison-v0.1.json`. Reproduce with:
 
