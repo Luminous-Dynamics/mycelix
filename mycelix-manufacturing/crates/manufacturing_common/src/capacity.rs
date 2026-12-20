@@ -273,15 +273,14 @@ pub fn assess_capacity(
         if active_units > segment.capacity_units {
             let overage = active_units - segment.capacity_units;
             peak_overage_units = peak_overage_units.max(overage);
-            if let Some(previous) = conflicts.last_mut() {
-                if previous.end_micros == start
-                    && previous.reserved_units == active_units
-                    && previous.capacity_units == segment.capacity_units
-                    && previous.overage_units == overage
-                {
-                    previous.end_micros = end;
-                    continue;
-                }
+            if let Some(previous) = conflicts.last_mut()
+                && previous.end_micros == start
+                && previous.reserved_units == active_units
+                && previous.capacity_units == segment.capacity_units
+                && previous.overage_units == overage
+            {
+                previous.end_micros = end;
+                continue;
             }
             conflicts.push(CapacityConflict {
                 start_micros: start,
@@ -446,15 +445,14 @@ mod tests {
             if reserved_units > capacity_units {
                 let overage = reserved_units - capacity_units;
                 peak_overage_units = peak_overage_units.max(overage);
-                if let Some(previous) = conflicts.last_mut() {
-                    if previous.end_micros == tick
-                        && previous.reserved_units == reserved_units
-                        && previous.capacity_units == capacity_units
-                        && previous.overage_units == overage
-                    {
-                        previous.end_micros = tick + 1;
-                        continue;
-                    }
+                if let Some(previous) = conflicts.last_mut()
+                    && previous.end_micros == tick
+                    && previous.reserved_units == reserved_units
+                    && previous.capacity_units == capacity_units
+                    && previous.overage_units == overage
+                {
+                    previous.end_micros = tick + 1;
+                    continue;
                 }
                 conflicts.push(CapacityConflict {
                     start_micros: tick,
@@ -502,15 +500,14 @@ mod tests {
             let mut segments = Vec::new();
             let mut start = 0_i64;
             let mut current = capacities[0];
-            for tick in 1..=horizon as usize {
-                if tick == horizon as usize || capacities[tick] != current {
+            for (tick, &next_capacity) in capacities.iter().enumerate().skip(1) {
+                if next_capacity != current {
                     segments.push(segment(start, tick as i64, current));
-                    if tick < horizon as usize {
-                        start = tick as i64;
-                        current = capacities[tick];
-                    }
+                    start = tick as i64;
+                    current = next_capacity;
                 }
             }
+            segments.push(segment(start, horizon, current));
             let p = CapacityPool {
                 resource_id: "transformer-test-bay".into(),
                 unit: "parallel_test_slots".into(),
