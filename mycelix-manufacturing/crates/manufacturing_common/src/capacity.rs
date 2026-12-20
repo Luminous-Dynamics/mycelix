@@ -120,7 +120,6 @@ impl CapacityPool {
             if segment.start_micros != expected_start {
                 return Err(CapacityError::NonContiguousSegments { index });
             }
-}
             expected_start = segment.end_micros;
         }
 
