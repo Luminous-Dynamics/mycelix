@@ -1561,10 +1561,11 @@ mod tests {
             .map(|worker| worker.join().unwrap())
             .collect::<Vec<_>>();
         assert_eq!(retries.len(), contenders - 1);
-        assert!(retries.iter().all(|result| matches!(
-            result,
-            Err(BookingError::CapacityConflict(_))
-        )));
+        assert!(
+            retries
+                .iter()
+                .all(|result| matches!(result, Err(BookingError::CapacityConflict(_))))
+        );
         assert_eq!(service.snapshot(2).unwrap().active_hold_count, 1);
         assert_eq!(service.snapshot(2).unwrap().schedule_revision, 1);
     }
