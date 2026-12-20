@@ -1,9 +1,9 @@
 # Mycelix Praxis - Claude Context
 
 **Version**: v0.2.0-dev (Holochain 0.6)
-**Status**: Phase 10 (Live at praxis.mycelix.net), 210+ tests passing
+**Status**: Phase 10 research implementation (former public hostname retired), 210+ tests passing
 **Features**: 29 learning science frameworks, Spore cognitive integration, Craft credential pipeline
-**Live**: https://praxis.mycelix.net (Cloudflare Tunnel → :8107)
+**Former endpoint**: praxis.mycelix.net (unowned; do not use)\n**Candidate**: https://praxis.luminousdynamics.io (not verified live; source build and service migration required)
 **Credential Pipeline**: Praxis issues (PoL + BKT mastery) → Craft publishes (living credentials + guild context)
 
 ---
