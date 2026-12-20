@@ -150,7 +150,77 @@ A fair comparison keeps the operation and failure semantics identical.
 
 Do not set a numeric latency target until the resource owner's baseline workload and hardware are measured. Publish p50/p95/p99, throughput, memory, refusal rates, capacity stranded by holds, and reconciliation effort.
 
-## 7. Proposed qualification gates
+## 7. Durable adapter design and independent history checking
+
+The reference coordinator is a behavioral model. A durable pilot adapter should first prefer the resource owner's existing ERP/MES/LIMS transaction system. Where a dedicated owner-side service is needed, a relational transaction is a defensible baseline.
+
+### Minimum transaction boundary
+
+The following operations must commit atomically for one resource:
+1. Read and validate the current resource schedule revision.
+2. Resolve the exact request/idempotency key and verify its immutable payload fingerprint.
+3. Load active holds and accepted commitments for the resource and calculate the proposed interval against a versioned capacity snapshot.
+4. Write the hold/booking lifecycle row.
+5. Advance the resource schedule revision with a compare-and-set predicate.
+6. Insert the owner schedule event and idempotency result.
+7. Commit before emitting an accepted booking receipt.
+
+A uniqueness constraint over `(owner_id, resource_id, operation, idempotency_key)` prevents duplicate operation rows, but is not sufficient alone. The capacity check, schedule revision, event and idempotency result must be protected by one serializable transaction or an equivalent per-resource transactional single-writer. Never check capacity outside the transaction and insert afterwards.
+
+### PostgreSQL comparison baseline
+
+PostgreSQL's current documentation says SERIALIZABLE permits successful commits only when concurrent effects are equivalent to some serial execution. Predicate locks detect read/write dependencies; they are not ordinary blocking row locks. A transaction aborted with a serialization failure must be retried by the application. PostgreSQL reports SQLSTATE `40001` for serialization failure; `40P01` denotes deadlock and may also be retryable.
+
+For a matched benchmark, pin PostgreSQL major version, schema, query plan, indexes, isolation level, hardware and dataset. A single resource-frontier row with compare-and-set can be another baseline, but all active commitments still need validation within the transaction.
+
+Pseudo-transaction (not executable SQL):
+
+```text
+BEGIN ISOLATION LEVEL SERIALIZABLE
+  resolve operation idempotency key + immutable request fingerprint
+  if exact prior result exists:
+      return its persisted receipt
+  read resource owner, resource and schedule revision
+  assert expected revision matches
+  load active holds/bookings and current capacity schedule
+  run the interval-capacity predicate
+  if conflict:
+      return bounded conflict (no schedule revision increment)
+  else:
+      insert hold or booking lifecycle row
+      update schedule revision where revision = expected_revision
+      assert exactly one row changed
+      append revision-linked schedule event
+      persist idempotency result in the same transaction
+COMMIT
+only after successful COMMIT:
+  return Accepted receipt
+```
+
+If COMMIT acknowledgement is lost, query the exact operation/idempotency identity. Do not interpret timeout as proof that no commit happened. An identical retry returns the existing receipt; changed semantics under the same key conflict. After `40001`, retry the entire transaction with the same key and payload, reloading the current frontier.
+
+PostgreSQL references:
+- Transaction isolation and SERIALIZABLE semantics: https://www.postgresql.org/docs/current/transaction-iso.html
+- `SET TRANSACTION` isolation levels: https://www.postgresql.org/docs/current/sql-set-transaction.html
+- Serialization failure and retry handling: https://www.postgresql.org/docs/19/mvcc-serialization-failure-handling.html
+
+### Independent history checking
+
+Generate histories with each operation's invocation time, response time, request/idempotency identity, expected revision, returned revision, disposition and receipt identity. Check each completed history against an independently implemented sequential owner model. Treat timeouts as indeterminate until lookup resolves them; they are not automatically successful or failed.
+
+Use Jepsen or an equivalent checker for cross-process fault-injected histories once a durable service exists. It should verify that every completed hold/booking can be placed in a legal serial order respecting real-time precedence. Jepsen notes that linearizability checking can be expensive on long histories, so:
+- repeatedly check short, adversarial histories with exhaustive interleavings where practical;
+- also run longer randomized workloads with partitions, restarts, dropped acknowledgements and delayed/reordered retries;
+- preserve minimized failing histories as frozen fixtures;
+- report checker coverage and limits rather than treating absence of a counterexample as proof.
+
+References:
+- Jepsen linearizability checker examples: https://jepsen-io.github.io/jepsen/jepsen.tests.linearizable-register.html
+- Jepsen linearizability-checking tutorial: https://github.com/jepsen-io/jepsen/blob/main/doc/tutorial/04-checker.md
+
+This baseline does not require PostgreSQL specifically. An owner's existing system or another database can qualify if it demonstrates the same atomicity, idempotency, recovery and history-checking properties.
+
+## 8. Proposed qualification gates
 
 Hard safety gates:
 - 0 over-capacity accepted bookings in the frozen corpus and concurrent race campaign.
@@ -183,7 +253,7 @@ Privacy and governance gates (not implemented here):
 - withdrawal/revocation and correction propagation;
 - appeals and cancellation decisions remain attributable to the responsible authority.
 
-## 8. Implementation order
+## 9. Implementation order
 
 1. Qualify this single-process reference state machine and frozen adversarial corpus.
 2. Define a portable booking receipt and issuer-verification contract with explicit key lifecycle, authority scope and revocation.
