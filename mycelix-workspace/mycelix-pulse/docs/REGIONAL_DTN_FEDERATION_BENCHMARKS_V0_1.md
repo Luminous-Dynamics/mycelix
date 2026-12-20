@@ -65,3 +65,26 @@ Use the existing routing agenda's preregistered resilience goals where workload/
 - Split train/holdout by full outage episode or topology, not message rows.
 - Distinguish synthetic, emulated, lab, field and production evidence.
 - A queued/skipped workflow is not a pass. Any surviving critical safety mutant invalidates the qualification.
+
+
+## Local synthetic microbenchmark — 2026-12-20
+
+The validator now includes an incremental skyline Pareto filter and compares it against the original exhaustive all-pairs definition on the same composed candidate set. Every 30-repetition comparison asserts exact frontier ID equality. A small-set exhaustive path is retained for up to eight candidates because it has lower constant overhead.
+
+Observed on one Linux 6.18.64 / Python 3.13.5 host (processor identification unavailable; seed `20261220`):
+
+| Candidate routes | Composition p95 per route | Exhaustive rank p95 | Incremental skyline p95 | p95 speedup |
+|---:|---:|---:|---:|---:|
+| 64 | 2.79 ms | 2.20 ms | 1.00 ms | 2.20× |
+| 256 | 2.71 ms | 31.34 ms | 8.99 ms | 3.49× |
+| 1,024 | 2.99 ms | 284.41 ms | 58.51 ms | 4.86× |
+
+At these host conditions, the pure ranking slice meets the proposed p95 screen at 64 candidates (≤10 ms) and 256 candidates (≤40 ms). This is **one local synthetic microbenchmark** and must not be presented as a network, provider, ION/SABR/CGR/IRF or SOTA comparison. The candidate offer distribution and Python implementation are specific to this fixture. Worst-case Pareto complexity remains quadratic when most candidates are non-dominated. The 1,024-candidate p95 remains 58.51 ms; no 1,024 candidate threshold was declared. The exhaustive and incremental algorithms produce exactly matching frontier IDs for each measured set.
+
+Raw result: `reports/benchmark-comparison-v0.1.json`. Reproduce with:
+
+```bash
+python3 tools/bench_route_composition.py --counts 3,10,64,256,1024 --repeats 3 --output reports/benchmark-comparison-v0.1.json
+```
+
+Treat timings as screening data only; repeat on pinned reference hardware and CI, and use operator/ION traces before adopting an SLO.
