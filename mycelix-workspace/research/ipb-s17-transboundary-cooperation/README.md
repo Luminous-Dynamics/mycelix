@@ -24,7 +24,7 @@ The first scenario family is a synthetic shared-water basin. Its purpose is to c
 - An independent candidate-allocation outcome oracle with versioned proposal/outcome schemas and six synthetic controls (reference pass, essential-service breach, ecological-flow breach, mass-balance invalidity, benign distribution shift and inter-period storage discontinuity).
 - A manifest-pinned allocation-oracle control suite and evaluator source; these controls do not count as execution of any B0–B6 or M0–M4 mechanism arm.
 - Mutation tests and a path-scoped GitHub Actions workflow.
-- **64 test methods** across the fixture validator, composition/report contract and independent allocation oracle.
+- **65 test methods** across the fixture validator, composition/report contract and independent allocation oracle.
 
 ## Reproduce
 
@@ -56,9 +56,9 @@ A proposal can specify only actor-level essential/discretionary deliveries, envi
 - per-actor essential and discretionary deliveries;
 - minimum service ratio and between-actor service-ratio difference.
 
-The five control cases include physically conserving positive controls, separate essential-service and ecological failures, a mass-balance-invalid proposal, and a benign redistribution of discretionary water. This ensures that a closed water ledger cannot conceal a service failure, and a service-compliant proposal cannot conceal an ecological breach. Distribution is exposed rather than collapsed into a fairness score.
+The six control cases include a conserving reference, separate essential-service and ecological failures, a mass-balance-invalid proposal, a benign discretionary redistribution, and a stock-continuity failure where every period's local balance closes but one year's closing storage does not equal the next year's opening storage. This prevents a candidate from silently resetting basin stocks between periods. Distribution is exposed rather than collapsed into a fairness score.
 
-The control suite is **not** an execution of B0–B6 or M0–M4. It validates the independent outcome evaluator against transparent synthetic inputs. The controls include a service-floor breach and an ecological-floor breach that each preserve water-balance closure, plus a separate mass-balance-invalid proposal. A corrected ecological control preserves exact physical closure while releasing 199 m³ against a 200 m³ minimum. No policy is recommended; no real allocation, legal right, human consent, hydrological forecast or field outcome is inferred.
+The control suite is **not** an execution of B0–B6 or M0–M4. It validates the independent outcome evaluator against transparent synthetic inputs. The service-floor and ecological-flow breach controls each preserve per-period water-balance closure and inter-period storage continuity. A separate mass-balance-invalid proposal and a separate storage-discontinuity proposal are both rejected as `INVALID`. The ecological control releases 199 m³ against a 200 m³ minimum while reassigning the difference to discretionary delivery so no unrelated physical invariant is violated. No policy is recommended; no real allocation, legal right, human consent, hydrological forecast or field outcome is inferred.
 
 ## E0 composition plan
 
