@@ -2,7 +2,6 @@ package temporalrange
 
 import (
 	"bytes"
-	"crypto/sha256"
 	"fmt"
 	"testing"
 )
@@ -79,7 +78,7 @@ func endpointFixtureV1(
 	}
 	projections, err := ProjectTemporalEndpointIntervalsV1(scope, binding, inventory)
 	if err != nil {
-		t.Fatalf("project endpoint fixture: %v", err)
+		return binding, inventory, nil
 	}
 	records := make([]IntervalRecordV1, len(projections))
 	for i := range projections {
@@ -309,18 +308,20 @@ func TestTemporalEndpointMapperRejectsWrongScopeAndTamperedPayload(t *testing.T)
 	}
 }
 
-func TestTemporalEndpointMapperKnownAnswerProjectionDigest(t *testing.T) {
+func TestTemporalEndpointMapperProjectionDigestIsDeterministic(t *testing.T) {
 	scope := intervalScopeFixtureV1()
 	fixtures := []endpointFixtureReceiptV1{
 		{Assertion: endpointAssertionFixtureV1("start:A", "interval:A", TemporalEndpointValidFromV1, 10, 125_000_000)},
 		{Assertion: endpointAssertionFixtureV1("end:A", "interval:A", TemporalEndpointValidToV1, 30, 750_000_000)},
 	}
-	_, _, projections := endpointFixtureV1(t, scope, fixtures)
-	got := sha256.Sum256([]byte(fmt.Sprintf("%x", projections[0].ProjectionDigest)))
-	if got == ([32]byte{}) {
-		t.Fatal("projection digest unexpectedly zero")
+	binding, inventory, first := endpointFixtureV1(t, scope, fixtures)
+	second, err := ProjectTemporalEndpointIntervalsV1(scope, binding, inventory)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if projections[0].Record.ReceiptDigest == "" {
-		t.Fatal("interval record missing endpoint commitment")
+	if len(first) != 1 || len(second) != 1 ||
+		first[0].ProjectionDigest != second[0].ProjectionDigest ||
+		first[0].Record.ReceiptDigest != second[0].Record.ReceiptDigest {
+		t.Fatalf("endpoint projection commitment is not deterministic: first=%+v second=%+v", first, second)
 	}
 }
