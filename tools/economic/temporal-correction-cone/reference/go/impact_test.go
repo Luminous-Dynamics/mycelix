@@ -529,3 +529,35 @@ func TestConsumedReceiptSetMustMatchCanonicalStepCommitment(t *testing.T) {
 		t.Fatalf("changed consumed-receipt list accepted without updating commitment: %v", err)
 	}
 }
+
+
+func TestRequalificationOrderIsTopologicalAndExact(t *testing.T) {
+	correction, receipts, steps := fixture()
+	result, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !equalStrings(result.ImpactStepIDs, []string{"branch-left", "branch-right", "direct"}) {
+		t.Fatalf("unexpected impact set: %v", result.ImpactStepIDs)
+	}
+	position := make(map[string]int, len(result.RequalificationOrder))
+	for i, id := range result.RequalificationOrder {
+		position[id] = i
+	}
+	if len(position) != len(result.ImpactStepIDs) {
+		t.Fatalf("requalification order has %d IDs, impact has %d", len(position), len(result.ImpactStepIDs))
+	}
+	for _, step := range steps {
+		_, impacted := position[step.StepID]
+		if !impacted {
+			continue
+		}
+		for _, parentID := range step.ParentStepIDs {
+			parentPosition, parentImpacted := position[parentID]
+			if parentImpacted && parentPosition >= position[step.StepID] {
+				t.Fatalf("parent %q does not precede child %q in requalification order: %v",
+					parentID, step.StepID, result.RequalificationOrder)
+			}
+		}
+	}
+}
