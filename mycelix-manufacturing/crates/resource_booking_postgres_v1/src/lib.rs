@@ -473,6 +473,14 @@ impl PostgresResourceBookingStore {
         .await
         .map_err(map_sql)?;
 
+        self.enforce_write_lease(
+            &mut transaction,
+            &lease,
+            &config.owner_id,
+            &config.resource_id,
+            BookingWriteScope::ProvisionResource,
+        )
+        .await?;
         transaction.commit().await.map_err(map_commit)?;
         Ok(ResourceRegistrationReceipt {
             owner_id: config.owner_id,
@@ -589,6 +597,14 @@ impl PostgresResourceBookingStore {
             &fingerprint,
             &receipt,
             database_now_micros,
+        )
+        .await?;
+        self.enforce_write_lease(
+            &mut transaction,
+            &lease,
+            &request.owner_id,
+            &request.resource_id,
+            BookingWriteScope::SubmitIntent,
         )
         .await?;
         transaction.commit().await.map_err(map_commit)?;
@@ -813,6 +829,14 @@ impl PostgresResourceBookingStore {
             database_now_micros,
         )
         .await?;
+        self.enforce_write_lease(
+            &mut transaction,
+            &lease,
+            owner_id,
+            resource_id,
+            BookingWriteScope::PlaceHold,
+        )
+        .await?;
         transaction.commit().await.map_err(map_commit)?;
         Ok(receipt)
     }
@@ -1035,6 +1059,14 @@ impl PostgresResourceBookingStore {
             &fingerprint,
             &signed_receipt,
             database_now_micros,
+        )
+        .await?;
+        self.enforce_write_lease(
+            &mut transaction,
+            &lease,
+            owner_id,
+            resource_id,
+            BookingWriteScope::AcceptHold,
         )
         .await?;
         transaction.commit().await.map_err(map_commit)?;
@@ -1797,7 +1829,7 @@ fn next_revision(revision: u64) -> Result<u64, DurableBookingError> {
 }
 
 fn resource_lock_key(owner_id: &str, resource_id: &str) -> String {
-    format!("{owner_id}\0{resource_id}")
+    format!("{}:{owner_id}:{}:{resource_id}", owner_id.len(), resource_id.len())
 }
 
 async fn lock_resource(
