@@ -14,7 +14,7 @@ Mycelix Mail is not an email client. It's a **semantic trust network with messag
 - **14 unique features** no competitor has
 - **2 paradigm features** implemented (Trust-Gated Inbox, Revocable Email)
 - **12 backend zomes**, 172 extern functions, 18MB hApp packed
-- **Deployment ready**: mail.mycelix.net route configured, NixOS service created
+- **Former public route retired**: mail.mycelix.net is unowned; the candidate mail.luminousdynamics.io endpoint is not verified live
 
 ---
 
@@ -37,7 +37,7 @@ Ship the live deployment and add the features that make daily use pleasant.
 
 ### Deployment
 - [ ] Add mail-services.nix to NixOS imports, `sudo nixos-rebuild switch`
-- [ ] Run deploy.sh — verify mail.mycelix.net loads
+- [ ] Complete the .io migration checklist in docs/DOMAIN_MIGRATION.md and verify DNS, TLS, broker, conductor and browser E2E before publishing
 - [ ] Add Cloudflare DNS route if needed
 - [ ] Test service worker offline caching in browser
 - [ ] Test PWA install on Pixel 8 Pro
