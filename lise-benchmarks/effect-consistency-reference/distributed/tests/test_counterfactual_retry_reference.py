@@ -9,7 +9,7 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from counterfactual_retry_reference import decide, evaluate_pair
+from counterfactual_retry_reference import decide, evaluate_pair, indistinguishable_timeout_metrics
 
 with (ROOT / "fixtures" / "ambiguous_outcome_pairs.v1.json").open(encoding="utf-8") as handle:
     CORPUS = json.load(handle)
@@ -135,6 +135,33 @@ class CounterfactualRetryTests(unittest.TestCase):
         self.assertTrue(all(row["exactly_one_effect"] and not row["duplicate_effect"] for row in rows))
         self.assertTrue(all(not row["recovery_resolved"] for row in rows))
         self.assertTrue(all(row["knowledge_class"] == "UNKNOWN" for row in rows))
+
+    def test_balanced_indistinguishable_pair_has_fifty_percent_exact_effect_ceiling(self):
+        for step in range(101):
+            retry_probability = step / 100.0
+            metrics = indistinguishable_timeout_metrics(retry_probability)
+            self.assertAlmostEqual(metrics["exactly_one_effect_probability"], 0.5)
+            self.assertAlmostEqual(
+                metrics["duplicate_probability"] + metrics["missing_effect_probability"],
+                0.5,
+            )
+            self.assertEqual(metrics["recovery_resolved_probability"], 0.0)
+
+    def test_randomized_retry_cannot_beat_minimax_half_error(self):
+        for step in range(101):
+            retry_probability = step / 100.0
+            metrics = indistinguishable_timeout_metrics(retry_probability)
+            self.assertGreaterEqual(metrics["worst_case_error_probability"], 0.5)
+        minimax = indistinguishable_timeout_metrics(0.5)
+        self.assertAlmostEqual(minimax["worst_case_error_probability"], 0.5)
+
+    def test_ambiguous_pair_metrics_validate_probability_bounds(self):
+        with self.assertRaises(ValueError):
+            indistinguishable_timeout_metrics(-0.01)
+        with self.assertRaises(ValueError):
+            indistinguishable_timeout_metrics(1.01)
+        with self.assertRaises(ValueError):
+            indistinguishable_timeout_metrics(0.5, applied_prior=1.1)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
