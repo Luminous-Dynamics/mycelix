@@ -586,7 +586,7 @@ func hashImpactResult(
 	_, _ = io.WriteString(b, "MYCELIX-TEMPORAL-IMPACT-RESULT-V1\x00")
 	_, _ = b.Write(correctionDigest[:])
 	writeFrontier(b, frontier)
-	writeUint32(&b, uint32(len(allStepIDs)))
+	writeUint32(b, uint32(len(allStepIDs)))
 	for _, id := range allStepIDs {
 		writeExecutionStep(b, steps[id])
 	}
