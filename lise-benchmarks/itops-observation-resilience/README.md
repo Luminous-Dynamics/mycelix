@@ -108,7 +108,7 @@ The receipt verifier has 16 additional adversarial mutations, including provider
 
 The context-graph ablation is supported by a small synthetic qualification panel in `context-cases-v0.1.json`, `context-schema-v0.1.json` and the separately authored `context-expected-v0.1.json`. It is an **adapter/evaluator fixture**, not a graph engine or source authenticator. It consumes owner-supplied rights, scope, source relationship, currentness, correction and qualification dispositions and checks their composition.
 
-The ten known-answer cases cover current context, stale context, syndicated/common-root evidence, scope mismatch, correction propagation to derived context, unknown rights, unresolved conflict, provider report versus external effect, unknown lineage, and observations recorded after the accepted knowledge frontier. The validator checks dependency/derivation graph shape and cycles, age windows, subject/scope bindings, rights, correction cones, conflicts, source relationships and claim ceilings.
+The eleven known-answer cases cover current context, stale context, syndicated/common-root evidence, scope mismatch, correction propagation to derived context, unknown rights, unresolved conflict, provider report versus external effect, unknown lineage, observations recorded after the accepted knowledge frontier, and records known before—but not yet effective at—the accepted frontier. The last two are distinct bitemporal controls. The validator checks dependency/derivation graph shape and cycles, age windows, subject/scope bindings, rights, correction cones, conflicts, source relationships and claim ceilings.
 
 Run:
 
