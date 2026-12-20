@@ -20,6 +20,23 @@ def main() -> int:
     def add(name, mutate, target="cases"):
         mutations.append((name, mutate, target))
 
+    def launder_trace_as_direct_effect(d):
+        item = next(m for m in d["mappings"]
+                    if m["source"].get("id") == "request_attempt_trace"
+                    and m["target"].get("obligation_atom") == "effect.direct-observation")
+        item["relation"] = "CONDITIONAL_EVIDENCE_PATH"
+
+    def promote_world_label_to_effect_atom(d):
+        item = next(m for m in d["mappings"]
+                    if m["source"].get("id") == "retry-feedback-confirmed")
+        item["target"]["obligation_atom"] = "claim.effect-applied"
+        item["relation"] = "CONDITIONAL_EVIDENCE_PATH"
+
+    def merge_action_authority_into_probe_permission(d):
+        item = next(m for m in d["mappings"]
+                    if m["relation"] == "SEPARATE_HARD_GATE")
+        item["relation"] = "CONDITIONAL_EVIDENCE_PATH"
+
     add("promote-plan-only-to-qualified-evidence",
         lambda d: d["cases"][0].update(pre_acquisition_claim_state="INDEPENDENTLY_QUALIFIED"))
     add("false-independent-witness-from-shared-domain",
@@ -38,6 +55,9 @@ def main() -> int:
         lambda d: d["cases"][7].update(recovery_invocation="RUN", expected_recovery_status="OPTIMAL_RECOVERY_PLANS"))
     add("decision-world-label-promoted-to-effect-claim",
         lambda d: d["cases"][0]["post_acquisition"].update(effect_claim_state="ESTABLISHED"))
+    add("request-trace-laundered-as-direct-effect", launder_trace_as_direct_effect, "crosswalk")
+    add("decision-world-label-promoted-to-effect-atom", promote_world_label_to_effect_atom, "crosswalk")
+    add("probe-permission-laundered-as-action-authority", merge_action_authority_into_probe_permission, "crosswalk")
     add("mutable-upstream-commit-substitution",
         lambda d: d["upstream"][0].update(commit_sha="main"), "dependencies")
 
@@ -50,6 +70,8 @@ def main() -> int:
             cross = copy.deepcopy(crosswalk)
             if target == "dependencies":
                 mutate(dependencies)
+            elif target == "crosswalk":
+                mutate(cross)
             else:
                 mutate(cases)
             cp = tmp / "cases.json"
