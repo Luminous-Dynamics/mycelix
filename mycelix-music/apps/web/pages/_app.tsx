@@ -49,7 +49,6 @@ export default function App({ Component, pageProps }: AppProps) {
         appearance: {
           theme: 'dark',
           accentColor: '#8B5CF6',
-          logo: 'https://music.mycelix.net/logo.png',
           walletList: ['metamask', 'coinbase_wallet', 'wallet_connect', 'rainbow', 'phantom'],
         },
         loginMethods: ['wallet', 'email', 'sms', 'google', 'discord'],

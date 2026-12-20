@@ -87,7 +87,7 @@ streaming, gnosis-chain, smart-contracts, nextjs, typescript
 
 ### About Section
 - **Description**: Decentralized music streaming platform where artists earn 10x-50x more
-- **Website**: https://mycelix.net (or your demo URL)
+- **Website**: https://github.com/Luminous-Dynamics/mycelix/tree/main/mycelix-music (or your demo URL)
 - **Topics**: (added above)
 
 ---

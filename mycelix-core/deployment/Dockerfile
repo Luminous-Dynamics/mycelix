@@ -166,7 +166,7 @@ echo "Configuration:"
 echo "  Node ID:      ${VALIDATOR_NODE_ID:-validator-001}"
 echo "  Region:       ${VALIDATOR_REGION:-global}"
 echo "  Network:      ${NETWORK_TYPE:-testnet}"
-echo "  Bootstrap:    ${BOOTSTRAP_URL:-https://bootstrap.mycelix.net}"
+echo "  Bootstrap:    ${BOOTSTRAP_URL:-<UNCONFIGURED>}"
 echo ""
 
 # Create required directories
@@ -199,7 +199,7 @@ config = {
     'network': {
         'transport_pool': [{'type': 'webrtc', 'signal_url': os.getenv('SIGNAL_URL', 'wss://signal.holo.host')}],
         'default_network_type': 'quic_bootstrap',
-        'bootstrap_url': os.getenv('BOOTSTRAP_URL', 'https://bootstrap.mycelix.net'),
+        'bootstrap_url': os.environ['BOOTSTRAP_URL'],
         'tuning_params': {
             'gossip_loop_iteration_delay_ms': 1000,
             'default_notify_remote_agent_count': 5,

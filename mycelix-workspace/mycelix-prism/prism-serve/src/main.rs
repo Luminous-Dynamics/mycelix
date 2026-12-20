@@ -67,7 +67,7 @@ async fn proxy_handler(Query(params): Query<ProxyParams>) -> impl IntoResponse {
             return (StatusCode::FORBIDDEN, reason.to_string()).into_response();
         }
     };
-    let client = build_client("Prism/0.3 (proxy; +https://mycelix.net)", 15);
+    let client = build_client("Prism/0.3 (proxy; +https://luminousdynamics.io)", 15);
     match client.get(validated.as_str()).send().await {
         Ok(resp) => {
             let status = resp.status().as_u16();

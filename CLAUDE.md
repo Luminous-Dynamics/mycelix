@@ -162,7 +162,7 @@ const composite = matl.calculateComposite({ quality: 0.9, consistency: 0.85, rep
 ## Resources
 
 - Holochain Docs: https://developer.holochain.org
-- Website: https://mycelix.net
+- Website: https://luminousdynamics.io/projects/
 - Parent roadmap: `THE_SUBSTRATE_ROADMAP.md`
 
 ---

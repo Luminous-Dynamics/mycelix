@@ -3,8 +3,9 @@
 
 //! Cross-cluster navigation launcher.
 //!
-//! Detects whether running on `*.mycelix.net` or localhost and
-//! generates appropriate links for the environment.
+//! Detects whether running on an owned `*.luminousdynamics.io` host or
+//! localhost. Former `*.mycelix.net` application hosts are not controlled
+//! by Luminous Dynamics and are deliberately omitted from public navigation.
 
 use leptos::prelude::*;
 
@@ -28,83 +29,19 @@ pub fn default_clusters() -> Vec<ClusterLink> {
 fn is_public_domain() -> bool {
     web_sys::window()
         .and_then(|w| w.location().hostname().ok())
-        .map(|h| h.contains("mycelix.net") || h.contains("luminousdynamics.io"))
+        .map(|h| h == "luminousdynamics.io" || h == "www.luminousdynamics.io" || h.ends_with(".luminousdynamics.io"))
         .unwrap_or(false)
 }
 
 fn public_clusters() -> Vec<ClusterLink> {
-    vec![
-        ClusterLink {
-            name: "Climate",
-            icon: "🌍",
-            href: "https://climate.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Knowledge",
-            icon: "🧠",
-            href: "https://knowledge.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Energy",
-            icon: "⚡",
-            href: "https://energy.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Finance",
-            icon: "💰",
-            href: "https://finance.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Governance",
-            icon: "⚖",
-            href: "https://governance.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Health",
-            icon: "💚",
-            href: "https://health.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Hearth",
-            icon: "🏠",
-            href: "https://hearth.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Commons",
-            icon: "🤲",
-            href: "https://commons.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Music",
-            icon: "🎵",
-            href: "https://music.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Praxis",
-            icon: "📚",
-            href: "https://praxis.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Sensorium",
-            icon: "🌀",
-            href: "https://sensorium.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Attribution",
-            icon: "🏷",
-            href: "https://attribution.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Space",
-            icon: "🛰",
-            href: "https://space.mycelix.net".into(),
-        },
-        ClusterLink {
-            name: "Supply Chain",
-            icon: "📦",
-            href: "https://supplychain.mycelix.net".into(),
-        },
-    ]
+    // Only expose a stable, currently controlled destination while application
+    // subdomains are being migrated and verified. Do not construct or link to
+    // former *.mycelix.net hostnames or unconfigured .io candidates.
+    vec![ClusterLink {
+        name: "Mycelix projects",
+        icon: "🌱",
+        href: "https://luminousdynamics.io/projects/".into(),
+    }]
 }
 
 fn localhost_clusters() -> Vec<ClusterLink> {

@@ -63,7 +63,7 @@ async fn proxy_handler(Query(params): Query<ProxyParams>) -> impl IntoResponse {
 
     log::info!("Proxying: {}", validated);
 
-    let client = build_client("Prism/0.1 (proxy; +https://luminousdynamics.org)", 15);
+    let client = build_client("Prism/0.1 (proxy; +https://luminousdynamics.io)", 15);
 
     match client.get(validated.as_str()).send().await {
         Ok(resp) => {
@@ -225,13 +225,7 @@ async fn main() {
         "http://localhost:8130"
             .parse()
             .expect("hardcoded CORS origin literal is malformed"),
-        "https://prism.mycelix.net"
-            .parse()
-            .expect("hardcoded CORS origin literal is malformed"),
         "https://prism.luminousdynamics.io"
-            .parse()
-            .expect("hardcoded CORS origin literal is malformed"),
-        "https://app.mycelix.net"
             .parse()
             .expect("hardcoded CORS origin literal is malformed"),
     ]);

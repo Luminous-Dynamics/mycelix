@@ -88,16 +88,12 @@ fn init_logging() {
         .init();
 }
 
-/// Default CORS allowlist for local development plus the DeSci production
-/// frontend domain. Overridable via `CORS_ORIGINS` (comma-separated).
-///
-/// `desci.mycelix.net` / port 8106 is the reserved Mycelix frontend slot for
-/// this cluster per `.claude/rules/PORTS.md` (alphabetical 81XX allocation);
-/// no DeSci-specific frontend config file was found in-repo pinning a
-/// different domain, so this is the documented convention rather than a
-/// discovered one — worth double-checking against actual deployment.
-const DEFAULT_CORS_ORIGINS: &str =
-    "http://localhost:3000,http://localhost:8106,https://desci.mycelix.net";
+/// Default CORS allowlist is local-development only. No public DeSci
+/// frontend hostname is currently verified under the domain controlled by
+/// Luminous Dynamics. Add an exact `https://desci.luminousdynamics.io` origin
+/// only after that frontend is deployed and verified. Overridable via
+/// `CORS_ORIGINS` (comma-separated).
+const DEFAULT_CORS_ORIGINS: &str = "http://localhost:3000,http://localhost:8106";
 
 /// Load configuration from environment
 fn load_config() -> Result<Config> {

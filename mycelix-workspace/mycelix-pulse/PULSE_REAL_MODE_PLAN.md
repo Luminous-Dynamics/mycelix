@@ -1,6 +1,8 @@
 # Pulse — Out of Mock Mode
 
-How to take remote visitors at `mail.mycelix.net` from mock data to a real
+> **Domain migration notice (2026-12-20):** the former `mail.mycelix.net` hostname is no longer controlled by Luminous Dynamics. Do not visit it or use it as an Origin/Referer test target. `mail.luminousdynamics.io` is only a candidate replacement, not a live-service claim. The technical observations below were recorded in April 2026 and are historical until repeated against a controlled environment. Re-verify tunnel, WebSocket, authentication, token-broker and security behaviour before using them as deployment evidence.
+
+How to take remote visitors at `mail.luminousdynamics.io` from mock data to a real
 Holochain conductor connection. Companion to `PULSE_READINESS_PLAN.md`.
 
 Status after Phase 5A.3.a landing (Apr 19 2026): frontend loads, WASM
@@ -20,7 +22,7 @@ deployment-only path).
 
 **Referer fallback gotcha.** First deploy was Origin-only. Browsers
 don't send `Origin` on *same-origin* GETs (fetch API default), so
-legitimate WASM token requests from `mail.mycelix.net/` got 403. Fix:
+legitimate WASM token requests from `mail.luminousdynamics.io/` got 403. Fix:
 accept if EITHER Origin is in the whitelist OR Referer starts with a
 whitelisted host. Verified via chromium headless: WASM now logs
 `[Mail] Auth token: 64 bytes` and `[Mail] Connecting to wss://... (token=true)`.
@@ -43,7 +45,7 @@ or the response is being routed to the wrong request promise in
    they arrive. Re-build + deploy + capture console.
 2. Compare against a known-good Holochain 0.6 client capture (Praxis
    uses the same transport and is live — capture its wss from
-   `praxis.mycelix.net` and diff the authenticate envelope shape).
+   `praxis.luminousdynamics.io` and diff the authenticate envelope shape).
 3. If the formats match, the bug is in the conductor; check
    `journalctl -u mail-conductor` for `authenticate` traces at
    `RUST_LOG=holochain::conductor::interface::websocket=trace`.
@@ -82,7 +84,7 @@ the `Host` header when proxying. Holochain 0.6 with
 **Verification plan.**
 1. Install `websocat` and issue a proper handshake:
    `websocat -v "wss://mail-conductor.luminousdynamics.io/" \
-     -H 'Origin: https://mail.mycelix.net'` — see what CF returns
+     -H 'Origin: https://mail.luminousdynamics.io'` — see what CF returns
 2. Simultaneously `tcpdump` or `ss -t` on `lo:8888` to see if cloudflared
    even opens the upstream TCP connection
 3. Try adding to the tunnel config:
@@ -104,7 +106,7 @@ the `Host` header when proxying. Holochain 0.6 with
 - Centralizes: every user hits our one conductor. **Explicitly
   anti-sovereignty** per Phase 11 in PULSE_READINESS_PLAN.md.
 - `/api/token` is currently unauthenticated — anyone who reaches
-  mail.mycelix.net can issue conductor tokens. Needs an auth gate.
+  mail.luminousdynamics.io can issue conductor tokens. Needs an auth gate.
 - Exposes conductor app port publicly; Holochain's WS interface has
   a smaller attack surface than SMTP but still wants hardening.
 
@@ -115,7 +117,7 @@ the `Host` header when proxying. Holochain 0.6 with
 
 ### Option 2 — User runs local conductor (PWA-true Holochain)
 
-**Shape.** `mail.mycelix.net` serves only the static Leptos frontend.
+**Shape.** `mail.luminousdynamics.io` serves only the static Leptos frontend.
 Every user installs the Holochain conductor + `mycelix_mail` hApp on
 their own machine. WASM's `ws://localhost:8888` then resolves to
 **their** local conductor, not the server's.
@@ -144,7 +146,7 @@ This is what CLAUDE.md explicitly describes as the intent:
   "not production" per Holochain Foundation, this is fragile.
 
 **Mitigations.**
-- Ship a one-liner: `curl -sSL get.mycelix.net/install-pulse | bash`
+- Ship a one-liner: `curl -sSL install.luminousdynamics.io/pulse | bash`
   that handles the entire setup.
 - Provide a Docker/OCI image: `docker run mycelix/pulse-conductor`
   exposes 8888 on the user's machine.
@@ -160,7 +162,7 @@ Not session-tractable.
 
 **Shape.** Extend the Phase 5A `pulse-smtp-gateway` binary (we just
 shipped it) with an HTTP API layer that proxies zome calls. Frontend
-hits `POST https://mail.mycelix.net/api/zome/{zome_name}/{fn_name}`
+hits `POST https://mail.luminousdynamics.io/api/zome/{zome_name}/{fn_name}`
 with a JSON body. Gateway forwards via `holochain_client` to the
 conductor. Return value comes back as JSON.
 

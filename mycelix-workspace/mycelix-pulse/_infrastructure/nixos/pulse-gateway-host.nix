@@ -1,3 +1,6 @@
+# DOMAIN MIGRATION: mycelix.net and mail.mycelix.net examples below are historical only.
+# Do not deploy a public SMTP gateway until the owned replacement mail domain,
+# MX/SPF/DKIM/DMARC, PTR, TLS, postmaster/abuse and VERP paths are verified.
 # Copyright (C) 2024-2026 Tristan Stoltz / Luminous Dynamics
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
@@ -100,13 +103,13 @@ in {
 
     domain = mkOption {
       type = types.str;
-      example = "mycelix.net";
+      example = "mail.luminousdynamics.io";
       description = "Mail domain we receive for (the part after @).";
     };
 
     hostname = mkOption {
       type = types.str;
-      example = "mail.mycelix.net";
+      example = "mail.luminousdynamics.io";
       description = "FQDN of this host. Must match forward + reverse DNS.";
     };
 

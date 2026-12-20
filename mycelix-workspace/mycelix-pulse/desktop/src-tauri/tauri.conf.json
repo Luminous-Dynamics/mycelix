@@ -24,7 +24,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' ws://localhost:8888 wss://mail-conductor.luminousdynamics.io http://localhost:8117 https://mail.mycelix.net; img-src 'self' data: blob: https:; worker-src 'self' blob:"
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' ws://localhost:8888 wss://mail-conductor.luminousdynamics.io http://localhost:8117 https://mail.luminousdynamics.io; img-src 'self' data: blob: https:; worker-src 'self' blob:"
     }
   },
   "bundle": {

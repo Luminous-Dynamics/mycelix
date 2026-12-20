@@ -99,7 +99,7 @@ Breaks 33% BFT limit through reputation-weighted validation.
 
 ## Resources
 
-- **Site**: https://mycelix.net
+- **Site**: https://luminousdynamics.io/projects/
 - **GitHub**: https://github.com/Luminous-Dynamics/mycelix
 - **Improvement Plan**: `docs/05-roadmap/IMPROVEMENT_PLAN_NOV2025.md`
 

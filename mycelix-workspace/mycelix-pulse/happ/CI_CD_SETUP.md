@@ -459,7 +459,6 @@ deploy_production:
   when: manual  # Require manual approval
   environment:
     name: production
-    url: https://mail.mycelix.net
 ```
 
 ---

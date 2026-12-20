@@ -4,7 +4,9 @@ Mycelix Pulse is an authenticated encrypted-messaging alpha built with Leptos
 and Holochain. The canonical release surface is deliberately smaller than the
 repository's wider product vision.
 
-**Canonical public origin:** `mail.mycelix.net`
+**Former public origin (retired):** `mail.mycelix.net` — this hostname is no longer controlled by Luminous Dynamics. Do not visit, trust, or use it in app configuration.
+
+**Candidate replacement:** `https://mail.luminousdynamics.io` — not yet claimed live. Publish only after Cloudflare DNS/Tunnel routing, TLS, same-origin token broker, conductor WebSocket, CSP/CORS, service-worker scope and browser end-to-end checks all pass.
 
 ## Implemented alpha claim
 

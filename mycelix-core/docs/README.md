@@ -6,7 +6,7 @@
 
 ---
 
-> 📘 **Canonical Site** — This repository is published live at [mycelix.net](https://mycelix.net) via MkDocs Material. Always refer to the site for the latest navigation, search, and version switcher.
+> **ARCHIVE NOTICE (2026-12-20): this documentation tree previously used the unowned mycelix.net domain. That domain is no longer controlled by Luminous Dynamics. The documentation source is preserved in GitHub and is not currently hosted at that former domain. Do not use any former mycelix.net hostname as an endpoint. See the active project README and docs/DOMAIN_MIGRATION.md for current status.
 >
 > 🛠️ **Active Improvement Plan** — Execution priorities, owners, and timelines are tracked in [`docs/05-roadmap/IMPROVEMENT_PLAN_NOV2025.md`](./05-roadmap/IMPROVEMENT_PLAN_NOV2025.md). Any structural docs changes should update that plan.
 
@@ -355,9 +355,9 @@ We welcome contributions! Key resources:
 
 ## 🔗 External Resources
 
-- **Live Site**: https://mycelix.net
+- **Current organization/project index**: https://luminousdynamics.io/projects/
 - **GitHub**: https://github.com/Luminous-Dynamics/mycelix
-- **Contact**: tristan.stoltz@evolvingresonantcocreationism.com
+- **Questions and issues**: https://github.com/Luminous-Dynamics/mycelix/issues
 - **License**: Apache 2.0 (SDK) + Commercial licensing available
 
 ---

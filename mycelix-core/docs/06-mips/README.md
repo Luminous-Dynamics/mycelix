@@ -214,9 +214,9 @@ See `/mycelix-workspace/sdk/src/` for complete implementations.
 
 ## Contact
 
-- **Governance Working Group**: governance@mycelix.net
-- **Technical Questions**: dev@luminousdynamics.org
-- **Audit Guild**: audit@mycelix.net
+- **Governance Working Group**: https://github.com/orgs/Luminous-Dynamics/discussions
+- **Technical Questions**: https://github.com/Luminous-Dynamics/mycelix/issues
+- **Audit Guild**: https://github.com/Luminous-Dynamics/mycelix/security/advisories/new
 
 ---
 

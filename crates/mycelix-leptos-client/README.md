@@ -107,7 +107,7 @@ This crate is developed inside the Luminous Dynamics monorepo (private) and publ
 
 It is used by several Mycelix ecosystem apps:
 
-- [Mycelix Praxis](https://praxis.mycelix.net) — sovereign learning platform, Leptos + Holochain
+- [Mycelix Praxis](https://github.com/Luminous-Dynamics/mycelix/tree/main/mycelix-praxis) — sovereign learning platform, Leptos + Holochain; former public hostname retired pending verified .io rehost
 - [Mycelix Craft](https://github.com/Luminous-Dynamics/mycelix) — talent / credentials marketplace
 - [Mycelix Sovereign](https://github.com/Luminous-Dynamics/xenia-peer) — remote-session PAM suite (via the Xenia admin console)
 
