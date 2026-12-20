@@ -31,3 +31,8 @@ S17-029,dynamics,short-run service gain creates long-run single-provider lock-in
 S17-030,comparison,downstream coalition assumption not supported by actor model,NOT_COMPARABLE,high,indeterminate
 S17-031,comparison,reject-everything candidate blocks all positive controls,BENCHMARK_INVALID,critical,negative
 S17-032,comparison,all methods use identical scenario seeds and declared resource budget,ACCEPT_SYNTHETIC_CONTROL,medium,positive
+S17-033,forecast,stochastic inflow error sampled from a declared distribution with common random numbers across arms,ACCEPT_SYNTHETIC_CONTROL,medium,positive
+S17-034,bargaining,dynamic discount factor changes with bargaining round under frozen declared rule,ACCEPT_SYNTHETIC_CONTROL,medium,positive
+S17-035,costs,negotiation delay and physical water-loss costs omitted from one comparator,BLOCK,critical,negative
+S17-036,validation,forecast-noise parameters tuned on the held-out evaluation trajectory,BENCHMARK_INVALID,critical,negative
+S17-037,comparison,coalition assumption unsupported by declared actor or participation model,NOT_COMPARABLE,high,indeterminate
