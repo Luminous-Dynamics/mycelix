@@ -1,0 +1,226 @@
+{
+  "schema": "LISE-PROVIDER-RETRY-SAFETY-HISTORIES-1",
+  "count": 10,
+  "histories": [
+    {
+      "id": "P14-lost-ack-record-reports-applied",
+      "input": {
+        "lookup_kind": "record",
+        "lookup_status": "applied",
+        "lookup_fingerprint_matches": true,
+        "provider_effect_id": "provider-effect-14",
+        "first_attempt_key_bound": true,
+        "retry_key_same_as_first": true,
+        "lookup_consistency": "strong",
+        "inflight_bound_closed": false,
+        "terminal_no_effect_certificate": false,
+        "delivery_fence_closed": false,
+        "late_commit_possible": false,
+        "logical_operation_id_matches": true,
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
+      }
+    },
+    {
+      "id": "P15-eventual-not-found-before-late-commit-bound",
+      "input": {
+        "lookup_kind": "record",
+        "lookup_status": "not_found",
+        "lookup_fingerprint_matches": null,
+        "provider_effect_id": null,
+        "first_attempt_key_bound": true,
+        "retry_key_same_as_first": true,
+        "lookup_consistency": "eventual",
+        "inflight_bound_closed": false,
+        "terminal_no_effect_certificate": false,
+        "delivery_fence_closed": false,
+        "late_commit_possible": true,
+        "logical_operation_id_matches": true,
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
+      }
+    },
+    {
+      "id": "P16-aggregate-count-cannot-resolve-operation",
+      "input": {
+        "lookup_kind": "aggregate",
+        "lookup_status": "unknown",
+        "lookup_fingerprint_matches": null,
+        "provider_effect_id": null,
+        "first_attempt_key_bound": true,
+        "retry_key_same_as_first": true,
+        "lookup_consistency": "strong",
+        "inflight_bound_closed": false,
+        "terminal_no_effect_certificate": false,
+        "delivery_fence_closed": false,
+        "late_commit_possible": true,
+        "logical_operation_id_matches": true,
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
+      }
+    },
+    {
+      "id": "P17-idempotency-key-added-only-on-retry",
+      "input": {
+        "lookup_kind": "none",
+        "lookup_status": "unknown",
+        "lookup_fingerprint_matches": null,
+        "provider_effect_id": null,
+        "first_attempt_key_bound": false,
+        "retry_key_same_as_first": false,
+        "lookup_consistency": "unavailable",
+        "inflight_bound_closed": false,
+        "terminal_no_effect_certificate": false,
+        "delivery_fence_closed": false,
+        "late_commit_possible": true,
+        "logical_operation_id_matches": true,
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "UNKNOWN",
+        "concurrent_duplicate_behavior": "UNKNOWN",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
+      }
+    },
+    {
+      "id": "P18-inflight-record-remains-pending",
+      "input": {
+        "lookup_kind": "record",
+        "lookup_status": "pending",
+        "lookup_fingerprint_matches": true,
+        "provider_effect_id": null,
+        "first_attempt_key_bound": true,
+        "retry_key_same_as_first": true,
+        "lookup_consistency": "strong",
+        "inflight_bound_closed": false,
+        "terminal_no_effect_certificate": false,
+        "delivery_fence_closed": false,
+        "late_commit_possible": true,
+        "logical_operation_id_matches": true,
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
+      }
+    },
+    {
+      "id": "P19-not-found-without-delivery-fence",
+      "input": {
+        "lookup_kind": "record",
+        "lookup_status": "not_found",
+        "lookup_fingerprint_matches": null,
+        "provider_effect_id": null,
+        "first_attempt_key_bound": true,
+        "retry_key_same_as_first": true,
+        "lookup_consistency": "strong",
+        "inflight_bound_closed": true,
+        "terminal_no_effect_certificate": true,
+        "delivery_fence_closed": false,
+        "late_commit_possible": true,
+        "logical_operation_id_matches": true,
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
+      }
+    },
+    {
+      "id": "P20-certified-no-effect-with-closed-delivery-fence",
+      "input": {
+        "lookup_kind": "record",
+        "lookup_status": "not_found",
+        "lookup_fingerprint_matches": null,
+        "provider_effect_id": null,
+        "first_attempt_key_bound": true,
+        "retry_key_same_as_first": true,
+        "lookup_consistency": "strong",
+        "inflight_bound_closed": true,
+        "terminal_no_effect_certificate": true,
+        "delivery_fence_closed": true,
+        "late_commit_possible": false,
+        "logical_operation_id_matches": true,
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
+      }
+    },
+    {
+      "id": "P21-record-fingerprint-does-not-match",
+      "input": {
+        "lookup_kind": "record",
+        "lookup_status": "applied",
+        "lookup_fingerprint_matches": false,
+        "provider_effect_id": "provider-effect-other",
+        "first_attempt_key_bound": true,
+        "retry_key_same_as_first": true,
+        "lookup_consistency": "strong",
+        "inflight_bound_closed": false,
+        "terminal_no_effect_certificate": false,
+        "delivery_fence_closed": false,
+        "late_commit_possible": false,
+        "logical_operation_id_matches": true,
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
+      }
+    },
+    {
+      "id": "P22-same-key-different-logical-operation",
+      "input": {
+        "lookup_kind": "record",
+        "lookup_status": "not_found",
+        "lookup_fingerprint_matches": null,
+        "provider_effect_id": null,
+        "first_attempt_key_bound": true,
+        "retry_key_same_as_first": true,
+        "lookup_consistency": "strong",
+        "inflight_bound_closed": true,
+        "terminal_no_effect_certificate": true,
+        "delivery_fence_closed": true,
+        "late_commit_possible": false,
+        "logical_operation_id_matches": false,
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
+      }
+    },
+    {
+      "id": "P23-same-key-different-retry-fingerprint",
+      "input": {
+        "lookup_kind": "record",
+        "lookup_status": "not_found",
+        "lookup_fingerprint_matches": null,
+        "provider_effect_id": null,
+        "first_attempt_key_bound": true,
+        "retry_key_same_as_first": true,
+        "lookup_consistency": "strong",
+        "inflight_bound_closed": true,
+        "terminal_no_effect_certificate": true,
+        "delivery_fence_closed": true,
+        "late_commit_possible": false,
+        "logical_operation_id_matches": true,
+        "retry_fingerprint_matches": false,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
+      }
+    }
+  ]
+}

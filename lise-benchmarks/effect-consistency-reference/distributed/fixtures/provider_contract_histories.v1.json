@@ -1,0 +1,111 @@
+{
+  "schema": "LISE-PROVIDER-CONTRACT-HISTORIES-1",
+  "count": 13,
+  "histories": [
+    {
+      "id": "P01-expired-provider-key-unknown-outcome",
+      "case": "expired_idempotency_unknown",
+      "input": {
+        "provider_key_status": "expired",
+        "outcome": "unknown"
+      }
+    },
+    {
+      "id": "P02-cross-region-same-operation-retry",
+      "case": "cross_region_duplicate_detection",
+      "input": {
+        "provider_cross_region_deduplication": false,
+        "same_operation_id": true
+      }
+    },
+    {
+      "id": "P03-adyen-in-flight-duplicate-704",
+      "case": "duplicate_in_flight_704",
+      "input": {
+        "http_status": 409,
+        "provider_error_code": 704
+      }
+    },
+    {
+      "id": "P04-explicit-transient-true-same-key",
+      "case": "transient_error_true",
+      "input": {
+        "transient_error": true
+      }
+    },
+    {
+      "id": "P05-transient-header-absent",
+      "case": "transient_error_absent_or_false",
+      "input": {
+        "transient_error": null
+      }
+    },
+    {
+      "id": "P06-idempotency-store-unavailable-703",
+      "case": "idempotency_store_unavailable",
+      "input": {
+        "http_status": 503,
+        "provider_error_code": 703,
+        "transient_error": true
+      }
+    },
+    {
+      "id": "P07-same-key-changed-payload",
+      "case": "same_key_changed_payload",
+      "input": {
+        "same_provider_key": true,
+        "same_operation_id": true,
+        "payload_digest_changed": true
+      }
+    },
+    {
+      "id": "P08-circle-budget-single-process",
+      "case": "cross_process_budget_not_shared",
+      "input": {
+        "budget_scope": "single_process",
+        "requires_cross_process_budget": true
+      }
+    },
+    {
+      "id": "P09-circle-uncertain-payment-retains-reservation",
+      "case": "uncertain_payment_reservation",
+      "input": {
+        "payment_outcome": "unknown",
+        "reservation_retained": true,
+        "later_purchase_blocked": true
+      }
+    },
+    {
+      "id": "P10-provider-reported-settlement-only",
+      "case": "settlement_report_not_independently_verified",
+      "input": {
+        "adapter_reports_settled": true,
+        "independent_settlement_verification": false
+      }
+    },
+    {
+      "id": "P11-debit-without-beneficiary-credit",
+      "case": "partial_financial_effect",
+      "input": {
+        "debit_applied": true,
+        "beneficiary_credit_observed": false
+      }
+    },
+    {
+      "id": "P12-unkeyed-fallback-to-non-idempotent",
+      "case": "unkeyed_fallback_forbidden",
+      "input": {
+        "idempotency_store_available": false,
+        "unkeyed_fallback_requested": true
+      }
+    },
+    {
+      "id": "P13-provider-key-expiry-does-not-expire-operation",
+      "case": "provider_key_is_not_operation_identity",
+      "input": {
+        "provider_key_expired": true,
+        "logical_operation_id_retained": true
+      }
+    }
+  ]
+}

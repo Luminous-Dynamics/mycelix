@@ -1,0 +1,51 @@
+name: LISE cross-host quorum reference
+
+on:
+  pull_request:
+    paths:
+      - "lise-benchmarks/effect-consistency-reference/distributed/**"
+      - ".github/workflows/lise-crosshost-reference.yml"
+  push:
+    branches:
+      - "research/lise-crosshost-quorum-h80-h92-v0.1-20261218"
+    paths:
+      - "lise-benchmarks/effect-consistency-reference/distributed/**"
+      - ".github/workflows/lise-crosshost-reference.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cross-host-reference:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lise-benchmarks/effect-consistency-reference/distributed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verify frozen histories and oracle
+        run: sha256sum -c SHA256SUMS
+      - name: Parse provider capability schema and evidence profiles
+        run: |
+          python3 -m json.tool provider-capability-declaration.schema.v1.json > /dev/null
+          python3 -m json.tool provider-profile-adyen-docs.v1.json > /dev/null
+          python3 -m json.tool provider-profile-circle-agent-spend-lab.v1.json > /dev/null
+      - name: Install pinned JSON Schema validator
+        run: python3 -m pip install --disable-pip-version-check "jsonschema[format]==4.26.0"
+      - name: Parse provider and counterfactual fixtures
+        run: |
+          python3 -m json.tool fixtures/provider_contract_histories.v1.json > /dev/null
+          python3 -m json.tool fixtures/provider_contract_oracle.v1.json > /dev/null
+          python3 -m json.tool fixtures/provider_retry_safety_histories.v1.json > /dev/null
+          python3 -m json.tool fixtures/provider_retry_safety_oracle.v1.json > /dev/null
+          python3 -m json.tool provider-retry-safety-schema.v1.json > /dev/null
+          python3 -m json.tool fixtures/ambiguous_outcome_pairs.v1.json > /dev/null
+          python3 -m json.tool fixtures/ambiguous_outcome_pairs_oracle.v1.json > /dev/null
+          python3 -m json.tool ambiguous-outcome-pairs.schema.v1.json > /dev/null
+      - name: Compile reference sources
+        run: python3 -m py_compile cross_host_reference.py provider_effect_reference.py provider_retry_safety_reference.py counterfactual_retry_reference.py
+      - name: Run independent history, provider and counterfactual tests
+        run: python3 -m unittest discover -s tests -v

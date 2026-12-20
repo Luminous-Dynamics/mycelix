@@ -1,0 +1,294 @@
+{
+  "schema": "LISE-PROVIDER-CAPABILITY-1",
+  "provider": {
+    "name": "Adyen",
+    "product": "Checkout API idempotency",
+    "api_version": null,
+    "region_scope": "Multiple regional endpoints are not mutually deduplicated; document one selected endpoint per adapter deployment",
+    "account_scope": "Company account"
+  },
+  "adapter": {
+    "name": "LISE documentation-only profile",
+    "version": "0.1.0",
+    "build_digest": null
+  },
+  "evaluated_at": "2026-12-18T00:00:00Z",
+  "capabilities": {
+    "idempotency": {
+      "post_requests": {
+        "status": "DOCUMENTED",
+        "value": true,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Idempotency documented for POST requests."
+      },
+      "key_max_length": {
+        "status": "DOCUMENTED",
+        "value": 64,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Maximum idempotency-key length is 64 characters."
+      },
+      "key_scope": {
+        "status": "DOCUMENTED",
+        "value": "company-account",
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Keys are stored at company-account scope."
+      },
+      "retention_days": {
+        "status": "DOCUMENTED",
+        "value": {
+          "minimum": 7,
+          "maximum": 14
+        },
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Documented validity is 7 to 14 days after first submission."
+      },
+      "cross_region_deduplication": {
+        "status": "UNSUPPORTED",
+        "value": false,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Documentation states simultaneous multi-region endpoints do not check idempotency keys across other regions."
+      },
+      "changed_payload_conflict": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "The cited page does not fully specify all changed-payload fingerprint semantics."
+      },
+      "concurrent_duplicate": {
+        "status": "DOCUMENTED",
+        "value": "transient-error true means retry same key; 409/422 error 704 means already processed or in progress",
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Use exact response-header semantics; absent or false transient-error is not a safe retry instruction."
+      },
+      "response_key_echo": {
+        "status": "DOCUMENTED",
+        "value": true,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Response idempotency-key header may be checked to verify processing."
+      },
+      "lookup_by_key_after_timeout": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "The cited idempotency page does not establish a separate query-by-key endpoint."
+      },
+      "outage_semantics": {
+        "status": "DOCUMENTED",
+        "value": "503 error 703; idempotency data store unavailable; pause/retry per transient signal",
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Do not follow the optional unkeyed fallback for high-impact Mycelix operations."
+      }
+    },
+    "fencing": {
+      "provider_generation_enforcement": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "No provider fencing-generation API is established by the cited source."
+      },
+      "monotonic_high_water": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Not documented in the cited idempotency source."
+      },
+      "activation_acknowledgement": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Not documented in the cited idempotency source."
+      },
+      "read_only_generation_query": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Not documented in the cited idempotency source."
+      },
+      "backup_restore_rollback_protection": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Not documented in the cited idempotency source."
+      }
+    },
+    "reconciliation": {
+      "query_original_operation": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "No independent operation lookup guarantee is established by the cited idempotency source."
+      },
+      "outcome_states": {
+        "status": "DOCUMENTED",
+        "value": [
+          "first response replay",
+          "in progress/conflict",
+          "transient error"
+        ],
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "The cited page documents retry and in-flight outcomes, not complete external-settlement states."
+      },
+      "visibility_delay": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Not specified in cited page."
+      },
+      "webhook_semantics": {
+        "status": "DOCUMENTED",
+        "value": "server-to-server webhooks are recommended to track missing responses",
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Specific webhook signature/order/retention contract must be assessed separately."
+      }
+    },
+    "outcome_evidence": {
+      "provider_report": {
+        "status": "DOCUMENTED",
+        "value": "provider response and echoed idempotency-key",
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "A response is a provider assertion, not independent observation."
+      },
+      "independent_observation": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Not established by the cited idempotency source."
+      },
+      "partial_effect_semantics": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Payment modification accounting rules exist but do not establish all composite partial-effect semantics."
+      },
+      "external_finality": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Not established by the cited idempotency source."
+      }
+    },
+    "route_coverage": {
+      "status": "UNKNOWN",
+      "mutation_route_inventory": null,
+      "direct_route_tested": null
+    },
+    "budget_reservation": {
+      "reservation_atomicity": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "The cited API idempotency page does not define an application-level budget reservation ledger."
+      },
+      "amount_representation": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "Currency minor-unit representation must be specified by the selected payment API operation, not inferred from the idempotency page."
+      },
+      "concurrency_scope": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "No shared budget concurrency model is established by the cited page."
+      },
+      "cross_process_sharing": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "No application budget ledger is established by the cited page."
+      },
+      "unknown_outcome_hold": {
+        "status": "DOCUMENTED",
+        "value": "Provider transient-error header and 503/703 behavior are documented; caller-side high-impact hold is a LISE policy",
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "This does not imply a provider-side budget reservation."
+      },
+      "cancellation_or_compensation": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "E1"
+        ],
+        "notes": "The cited idempotency page does not establish a general cancellation/compensation contract."
+      }
+    }
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "provider_documentation",
+      "uri": "https://docs.adyen.com/development-resources/api-idempotency",
+      "retrieved_at": "2026-12-18T00:00:00Z",
+      "scope": "Adyen API idempotency behavior",
+      "digest": null
+    }
+  ],
+  "claim_ceiling": [
+    "Documentation-only profile; no live Adyen merchant account, API request, sandbox fault injection or production transaction was tested.",
+    "Do not claim cross-region idempotency or durable provider generation fencing.",
+    "Do not retry after transient-error is absent or false; do not switch to an unkeyed high-impact mutation.",
+    "The 7–14 day key validity means Mycelix must retain its own stable operation identity and reconcile outside the provider key window."
+  ],
+  "assumptions": [
+    "The cited provider documentation is applicable to the selected account/product configuration; account-specific configuration is not inspected."
+  ],
+  "residual_risks": [
+    "Changed-payload semantics, direct operation lookup after timeout, generation fencing, provider rollback protection, external finality and independent observation remain UNKNOWN."
+  ]
+}

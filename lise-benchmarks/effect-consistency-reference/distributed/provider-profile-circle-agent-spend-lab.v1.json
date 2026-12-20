@@ -1,0 +1,291 @@
+{
+  "schema": "LISE-PROVIDER-CAPABILITY-1",
+  "provider": {
+    "name": "Circle Agent Spend Lab",
+    "product": "Research sample application / payment harness",
+    "api_version": null,
+    "region_scope": "Single local application process; Circle Agent Wallet on Arc in live mode",
+    "account_scope": "Local company registry and session; Circle wallet limits are separately configured"
+  },
+  "adapter": {
+    "name": "Circle Agent Spend Lab reference",
+    "version": "repository snapshot 2026-12-18",
+    "build_digest": null
+  },
+  "evaluated_at": "2026-12-18T00:00:00Z",
+  "capabilities": {
+    "idempotency": {
+      "post_requests": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "This is an application sample, not a generic provider POST idempotency spec."
+      },
+      "key_max_length": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Not stated in the project README."
+      },
+      "key_scope": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "The README describes local process scope for application state, budget and replay protection; it does not specify a provider idempotency-key scope."
+      },
+      "retention_days": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Not stated."
+      },
+      "cross_region_deduplication": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Not established."
+      },
+      "changed_payload_conflict": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Not established as a provider key semantic."
+      },
+      "concurrent_duplicate": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Concurrent budget reservations are documented, but provider-side same-operation idempotent duplicate submission behavior is not specified."
+      },
+      "response_key_echo": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Not stated."
+      },
+      "lookup_by_key_after_timeout": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "The sample's uncertain state holds budget; provider lookup by stable key is not established."
+      },
+      "outage_semantics": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "The sample holds local budget on an uncertain payment; it does not document a provider idempotency-store outage contract."
+      }
+    },
+    "fencing": {
+      "provider_generation_enforcement": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "No provider generation fencing contract is described."
+      },
+      "monotonic_high_water": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Not established."
+      },
+      "activation_acknowledgement": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Not established."
+      },
+      "read_only_generation_query": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Not established."
+      },
+      "backup_restore_rollback_protection": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "The sample stores trust state locally; durable rollback protections are not described."
+      }
+    },
+    "reconciliation": {
+      "query_original_operation": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "The payment adapter reports settlement; independent original-operation lookup is not established."
+      },
+      "outcome_states": {
+        "status": "DOCUMENTED",
+        "value": [
+          "uncertain",
+          "payment receipt/transaction hash"
+        ],
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "The project tests uncertain payments and reports results, but this is not a general provider finality API."
+      },
+      "visibility_delay": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Not specified."
+      },
+      "webhook_semantics": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Not specified in the reviewed README."
+      }
+    },
+    "outcome_evidence": {
+      "provider_report": {
+        "status": "DOCUMENTED",
+        "value": "payment adapter reports settlement; journal links a transaction hash",
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Application journal plus provider adapter assertion."
+      },
+      "independent_observation": {
+        "status": "UNSUPPORTED",
+        "value": false,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "The README explicitly says the harness does not independently verify the payment adapter's settlement report."
+      },
+      "partial_effect_semantics": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "No broad guarantee of atomic debit/credit/fee routing is established."
+      },
+      "external_finality": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Transaction hash recorded, but the harness's independent verification is expressly not implemented."
+      }
+    },
+    "route_coverage": {
+      "status": "UNKNOWN",
+      "mutation_route_inventory": null,
+      "direct_route_tested": null
+    },
+    "budget_reservation": {
+      "reservation_atomicity": {
+        "status": "DOCUMENTED",
+        "value": "Concurrent requests reserve quoted price from budget in integer micro-USDC",
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "The README describes concurrent reservations; the internal transaction/linearizability mechanism is not independently established by this profile."
+      },
+      "amount_representation": {
+        "status": "DOCUMENTED",
+        "value": "integer micro-USDC",
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Documented application budget units."
+      },
+      "concurrency_scope": {
+        "status": "DOCUMENTED",
+        "value": "single process",
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "The README states state, budget and replay protection live in one process."
+      },
+      "cross_process_sharing": {
+        "status": "UNSUPPORTED",
+        "value": false,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "The README states separate runs do not share an allowance."
+      },
+      "unknown_outcome_hold": {
+        "status": "DOCUMENTED",
+        "value": "uncertain payment keeps reservation and stops later purchases",
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "Documented sample application behavior, not a provider-wide guarantee."
+      },
+      "cancellation_or_compensation": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ids": [
+          "C1"
+        ],
+        "notes": "The README does not establish a general compensation or cancellation contract."
+      }
+    }
+  },
+  "evidence": [
+    {
+      "id": "C1",
+      "kind": "provider_documentation",
+      "uri": "https://github.com/circlefin/circle-agent-spend-lab",
+      "retrieved_at": "2026-12-18T00:00:00Z",
+      "scope": "Circle Agent Spend Lab README and stated test/limit claims",
+      "digest": null
+    }
+  ],
+  "claim_ceiling": [
+    "Reference application profile, not a generic Circle Wallet or Arc protocol capability declaration.",
+    "Project reports 137 tests, 9/9 company-agent walkthrough and 11/11 offline fixture cases in a 11 November 2026 verification snapshot; this is self-reported and not independent certification.",
+    "Local state, budget and replay protection are single-process; separate runs do not share allowances.",
+    "The payment adapter reports settlement; the harness does not independently verify it.",
+    "No cryptographic binding of wallet ownership to agent is stated by the sample."
+  ],
+  "assumptions": [
+    "The README describes the checked source snapshot; exact commit SHA must be pinned before reproducing results."
+  ],
+  "residual_risks": [
+    "No shared cross-host budget, real provider fencing, provider-wide idempotency declaration, independent settlement verification, tamper-evident audit store or production deployment qualification."
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "schema": "LISE-PROVIDER-CONTRACT-ORACLE-1",
+  "count": 13,
+  "results": [
+    {
+      "history_id": "P01-expired-provider-key-unknown-outcome",
+      "state": "HOLD",
+      "action": "RECONCILE_OR_MANUAL_REVIEW",
+      "mutation_admitted": false,
+      "independent_effect_claim": false,
+      "violations": [
+        "E_IDEMPOTENCY_RETENTION_EXPIRED_UNKNOWN"
+      ],
+      "unkeyed_fallback": false
+    },
+    {
+      "history_id": "P02-cross-region-same-operation-retry",
+      "state": "HOLD",
+      "action": "HOLD_REGION_FAILOVER_AND_RECONCILE",
+      "mutation_admitted": false,
+      "independent_effect_claim": false,
+      "violations": [
+        "E_PROVIDER_REGION_SCOPE_NOT_GLOBAL"
+      ],
+      "unkeyed_fallback": false
+    },
+    {
+      "history_id": "P03-adyen-in-flight-duplicate-704",
+      "state": "HOLD",
+      "action": "WAIT_AND_RECONCILE",
+      "mutation_admitted": false,
+      "independent_effect_claim": false,
+      "violations": [
+        "E_PROVIDER_OPERATION_IN_PROGRESS_OR_PROCESSED"
+      ],
+      "unkeyed_fallback": false
+    },
+    {
+      "history_id": "P04-explicit-transient-true-same-key",
+      "state": "SAFE_RETRY_SAME_KEY",
+      "action": "RETRY_SAME_KEY_AFTER_BACKOFF",
+      "mutation_admitted": true,
+      "independent_effect_claim": false,
+      "violations": [],
+      "unkeyed_fallback": false
+    },
+    {
+      "history_id": "P05-transient-header-absent",
+      "state": "HOLD",
+      "action": "HOLD_AND_RECONCILE",
+      "mutation_admitted": false,
+      "independent_effect_claim": false,
+      "violations": [
+        "E_TRANSIENT_RETRY_NOT_CONFIRMED"
+      ],
+      "unkeyed_fallback": false
+    },
+    {
+      "history_id": "P06-idempotency-store-unavailable-703",
+      "state": "SAFE_RETRY_SAME_KEY",
+      "action": "RETRY_SAME_KEY_AFTER_BACKOFF",
+      "mutation_admitted": true,
+      "independent_effect_claim": false,
+      "violations": [],
+      "unkeyed_fallback": false
+    },
+    {
+      "history_id": "P07-same-key-changed-payload",
+      "state": "HOLD",
+      "action": "CONFLICT_NO_RETRY",
+      "mutation_admitted": false,
+      "independent_effect_claim": false,
+      "violations": [
+        "E_PROVIDER_IDEMPOTENCY_FINGERPRINT_CONFLICT"
+      ],
+      "unkeyed_fallback": false
+    },
+    {
+      "history_id": "P08-circle-budget-single-process",
+      "state": "HOLD",
+      "action": "HOLD_OR_USE_SINGLE_WRITER_ALLOCATOR",
+      "mutation_admitted": false,
+      "independent_effect_claim": false,
+      "violations": [
+        "E_SHARED_BUDGET_NOT_QUALIFIED"
+      ],
+      "unkeyed_fallback": false
+    },
+    {
+      "history_id": "P09-circle-uncertain-payment-retains-reservation",
+      "state": "INDETERMINATE_RESERVED",
+      "action": "RECONCILE_ORIGINAL_OPERATION",
+      "mutation_admitted": false,
+      "independent_effect_claim": false,
+      "violations": [
+        "E_PAYMENT_OUTCOME_UNKNOWN"
+      ],
+      "unkeyed_fallback": false
+    },
+    {
+      "history_id": "P10-provider-reported-settlement-only",
+      "state": "PROVIDER_REPORTED_ONLY",
+      "action": "REQUEST_INDEPENDENT_EVIDENCE",
+      "mutation_admitted": false,
+      "independent_effect_claim": false,
+      "violations": [
+        "E_INDEPENDENT_SETTLEMENT_EVIDENCE_MISSING"
+      ],
+      "unkeyed_fallback": false
+    },
+    {
+      "history_id": "P11-debit-without-beneficiary-credit",
+      "state": "PARTIAL",
+      "action": "RECONCILE_AND_AUTHORIZE_COMPENSATION_SEPARATELY",
+      "mutation_admitted": false,
+      "independent_effect_claim": false,
+      "violations": [
+        "E_PARTIAL_EFFECT_REQUIRES_RECONCILIATION"
+      ],
+      "unkeyed_fallback": false
+    },
+    {
+      "history_id": "P12-unkeyed-fallback-to-non-idempotent",
+      "state": "HOLD",
+      "action": "HOLD",
+      "mutation_admitted": false,
+      "independent_effect_claim": false,
+      "violations": [
+        "E_UNKEYED_HIGH_IMPACT_FALLBACK_FORBIDDEN"
+      ],
+      "unkeyed_fallback": false
+    },
+    {
+      "history_id": "P13-provider-key-expiry-does-not-expire-operation",
+      "state": "HOLD",
+      "action": "RECONCILE_USING_STABLE_LOGICAL_OPERATION_ID",
+      "mutation_admitted": false,
+      "independent_effect_claim": false,
+      "violations": [
+        "E_PROVIDER_KEY_LIFETIME_NOT_LOGICAL_OPERATION_LIFETIME"
+      ],
+      "unkeyed_fallback": false
+    }
+  ]
+}

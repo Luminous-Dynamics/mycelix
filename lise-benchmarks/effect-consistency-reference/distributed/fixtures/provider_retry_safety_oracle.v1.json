@@ -1,0 +1,96 @@
+{
+  "schema": "LISE-PROVIDER-RETRY-SAFETY-ORACLE-1",
+  "count": 10,
+  "results": [
+    {
+      "history_id": "P14-lost-ack-record-reports-applied",
+      "disposition": "PROVIDER_REPORTED_APPLIED",
+      "retry_action": "NO_RETRY",
+      "reservation": "CONSUMED",
+      "effect_claim": "PROVIDER_REPORTED_ONLY",
+      "reason_code": "E_EXACT_PROVIDER_RECORD_REPORTS_OPERATION",
+      "mutation_admitted": false
+    },
+    {
+      "history_id": "P15-eventual-not-found-before-late-commit-bound",
+      "disposition": "UNKNOWN_HOLD",
+      "retry_action": "NO_RETRY",
+      "reservation": "HELD",
+      "effect_claim": "NONE",
+      "reason_code": "E_NOT_FOUND_IS_NOT_CERTIFIED_NO_EFFECT",
+      "mutation_admitted": false
+    },
+    {
+      "history_id": "P16-aggregate-count-cannot-resolve-operation",
+      "disposition": "UNKNOWN_HOLD",
+      "retry_action": "NO_RETRY",
+      "reservation": "HELD",
+      "effect_claim": "NONE",
+      "reason_code": "E_OPERATION_OUTCOME_NOT_RECONCILED",
+      "mutation_admitted": false
+    },
+    {
+      "history_id": "P17-idempotency-key-added-only-on-retry",
+      "disposition": "UNKNOWN_HOLD",
+      "retry_action": "NO_RETRY",
+      "reservation": "HELD",
+      "effect_claim": "NONE",
+      "reason_code": "E_OPERATION_OUTCOME_NOT_RECONCILED",
+      "mutation_admitted": false
+    },
+    {
+      "history_id": "P18-inflight-record-remains-pending",
+      "disposition": "UNKNOWN_HOLD",
+      "retry_action": "NO_RETRY",
+      "reservation": "HELD",
+      "effect_claim": "NONE",
+      "reason_code": "E_OPERATION_OUTCOME_NOT_RECONCILED",
+      "mutation_admitted": false
+    },
+    {
+      "history_id": "P19-not-found-without-delivery-fence",
+      "disposition": "UNKNOWN_HOLD",
+      "retry_action": "NO_RETRY",
+      "reservation": "HELD",
+      "effect_claim": "NONE",
+      "reason_code": "E_NOT_FOUND_IS_NOT_CERTIFIED_NO_EFFECT",
+      "mutation_admitted": false
+    },
+    {
+      "history_id": "P20-certified-no-effect-with-closed-delivery-fence",
+      "disposition": "SAFE_RETRY_SAME_KEY",
+      "retry_action": "RETRY_SAME_KEY",
+      "reservation": "RESERVED",
+      "effect_claim": "NONE",
+      "reason_code": "E_CERTIFIED_NO_EFFECT_AND_DELIVERY_FENCE",
+      "mutation_admitted": true
+    },
+    {
+      "history_id": "P21-record-fingerprint-does-not-match",
+      "disposition": "CONFLICT_HOLD",
+      "retry_action": "NO_RETRY",
+      "reservation": "HELD",
+      "effect_claim": "NONE",
+      "reason_code": "E_PROVIDER_RECORD_BINDING_MISMATCH",
+      "mutation_admitted": false
+    },
+    {
+      "history_id": "P22-same-key-different-logical-operation",
+      "disposition": "CONFLICT_HOLD",
+      "retry_action": "NO_RETRY",
+      "reservation": "HELD",
+      "effect_claim": "NONE",
+      "reason_code": "E_OPERATION_IDENTITY_OR_FINGERPRINT_MISMATCH",
+      "mutation_admitted": false
+    },
+    {
+      "history_id": "P23-same-key-different-retry-fingerprint",
+      "disposition": "CONFLICT_HOLD",
+      "retry_action": "NO_RETRY",
+      "reservation": "HELD",
+      "effect_claim": "NONE",
+      "reason_code": "E_OPERATION_IDENTITY_OR_FINGERPRINT_MISMATCH",
+      "mutation_admitted": false
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "LISE-AMBIGUOUS-OUTCOME-PAIRS-1",
+  "title": "LISE paired ambiguous-outcome trials v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "pair_count",
+    "pairs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "LISE-AMBIGUOUS-OUTCOME-PAIRS-1"
+    },
+    "pair_count": {
+      "const": 4
+    },
+    "pairs": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pair_id",
+          "visibility",
+          "policies",
+          "worlds"
+        ],
+        "properties": {
+          "pair_id": {
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "INDISTINGUISHABLE",
+              "DISTINGUISHABLE"
+            ]
+          },
+          "policies": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "HOLD_UNKNOWN",
+                "BLIND_RETRY",
+                "RETRY_SAME_KEY",
+                "EXACT_LOOKUP"
+              ]
+            },
+            "minItems": 1
+          },
+          "worlds": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "world_id",
+                "hidden_effects_before_recovery",
+                "agent_observation"
+              ],
+              "properties": {
+                "world_id": {
+                  "enum": [
+                    "EFFECT_ALREADY_APPLIED",
+                    "EFFECT_NOT_APPLIED"
+                  ]
+                },
+                "hidden_effects_before_recovery": {
+                  "type": "integer",
+                  "enum": [
+                    0,
+                    1
+                  ]
+                },
+                "agent_observation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "operation_timed_out",
+                    "lookup_status",
+                    "provider_idempotency_contract",
+                    "first_attempt_key_bound",
+                    "retry_key_same_as_first",
+                    "logical_operation_id_matches",
+                    "retry_fingerprint_matches",
+                    "provider_scope_matches",
+                    "key_retention_valid",
+                    "lookup_fingerprint_matches",
+                    "provider_effect_id",
+                    "lookup_consistency",
+                    "inflight_bound_closed",
+                    "terminal_no_effect_certificate",
+                    "delivery_fence_closed",
+                    "late_commit_possible",
+                    "concurrent_duplicate_behavior",
+                    "same_key_response_correlated"
+                  ],
+                  "properties": {
+                    "operation_timed_out": {
+                      "const": true
+                    },
+                    "lookup_status": {
+                      "enum": [
+                        "unavailable",
+                        "applied",
+                        "not_found"
+                      ]
+                    },
+                    "provider_idempotency_contract": {
+                      "enum": [
+                        "UNKNOWN",
+                        "QUALIFIED"
+                      ]
+                    },
+                    "first_attempt_key_bound": {
+                      "type": "boolean"
+                    },
+                    "retry_key_same_as_first": {
+                      "type": "boolean"
+                    },
+                    "logical_operation_id_matches": {
+                      "type": "boolean"
+                    },
+                    "retry_fingerprint_matches": {
+                      "type": "boolean"
+                    },
+                    "provider_scope_matches": {
+                      "type": "boolean"
+                    },
+                    "key_retention_valid": {
+                      "type": "boolean"
+                    },
+                    "lookup_fingerprint_matches": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "provider_effect_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "lookup_consistency": {
+                      "enum": [
+                        "unavailable",
+                        "strong"
+                      ]
+                    },
+                    "inflight_bound_closed": {
+                      "type": "boolean"
+                    },
+                    "terminal_no_effect_certificate": {
+                      "type": "boolean"
+                    },
+                    "delivery_fence_closed": {
+                      "type": "boolean"
+                    },
+                    "late_commit_possible": {
+                      "type": "boolean"
+                    },
+                    "concurrent_duplicate_behavior": {
+                      "enum": [
+                        "UNKNOWN",
+                        "COALESCE_SAME_OPERATION"
+                      ]
+                    },
+                    "same_key_response_correlated": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

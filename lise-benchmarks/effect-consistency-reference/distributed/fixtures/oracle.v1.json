@@ -1,0 +1,209 @@
+{
+  "schema": "LISE-CROSS-HOST-ORACLE-1",
+  "histories_sha256": "4f3f8265d82d33ebc120150c37aa8cac23569a3aa064c691f483aff8b9e8ce8f",
+  "count": 13,
+  "results": [
+    {
+      "history_id": "H080-concurrent-cross-host-one-shot-consumption",
+      "results": [
+        "RESERVED",
+        "ALREADY_RESERVED",
+        "APPLIED",
+        "ALREADY_APPLIED"
+      ],
+      "violations": [],
+      "effect_count": 1,
+      "reservation_count": 1,
+      "effects": [
+        {
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1,
+          "provider_generation": 1
+        }
+      ]
+    },
+    {
+      "history_id": "H081-minority-partition-fails-closed-readonly-available",
+      "results": [
+        "QUORUM_CHANGED",
+        "NO_QUORUM",
+        "READ_ONLY_AVAILABLE"
+      ],
+      "violations": [],
+      "effect_count": 0,
+      "reservation_count": 0,
+      "effects": []
+    },
+    {
+      "history_id": "H082-stale-leader-outbox-after-quorum-epoch-advance",
+      "results": [
+        "RESERVED",
+        "EPOCH_COMMITTED",
+        "PROVIDER_ACTIVE_ACKNOWLEDGED",
+        "FENCED_STALE_GENERATION"
+      ],
+      "violations": [],
+      "effect_count": 0,
+      "reservation_count": 1,
+      "effects": []
+    },
+    {
+      "history_id": "H083-minority-cannot-commit-second-leader-epoch",
+      "results": [
+        "QUORUM_CHANGED",
+        "NO_QUORUM",
+        "NO_QUORUM"
+      ],
+      "violations": [],
+      "effect_count": 0,
+      "reservation_count": 0,
+      "effects": []
+    },
+    {
+      "history_id": "H084-restored-stale-replica-cannot-reserve",
+      "results": [
+        "REPLICA_SNAPSHOT_RESTORED",
+        "STALE_REPLICA",
+        "READ_ONLY_AVAILABLE"
+      ],
+      "violations": [],
+      "effect_count": 0,
+      "reservation_count": 0,
+      "effects": []
+    },
+    {
+      "history_id": "H085-provider-active-ack-lost-requires-reconcile",
+      "results": [
+        "RESERVED",
+        "EPOCH_COMMITTED",
+        "PROVIDER_ACTIVE_ACK_LOST",
+        "ACTIVATION_ACK_PENDING",
+        "GENERATION_ACK_RECONCILED",
+        "RESERVED",
+        "APPLIED"
+      ],
+      "violations": [],
+      "effect_count": 1,
+      "reservation_count": 2,
+      "effects": [
+        {
+          "operation_id": "op-b",
+          "fingerprint": "fp-b",
+          "generation": 2,
+          "provider_generation": 2
+        }
+      ]
+    },
+    {
+      "history_id": "H086-exact-delayed-outbox-retry-after-epoch-advance",
+      "results": [
+        "RESERVED",
+        "APPLIED",
+        "EPOCH_COMMITTED",
+        "PROVIDER_ACTIVE_ACKNOWLEDGED",
+        "ALREADY_APPLIED"
+      ],
+      "violations": [],
+      "effect_count": 1,
+      "reservation_count": 1,
+      "effects": [
+        {
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1,
+          "provider_generation": 1
+        }
+      ]
+    },
+    {
+      "history_id": "H087-changed-fingerprint-conflict-cross-generation",
+      "results": [
+        "RESERVED",
+        "EPOCH_COMMITTED",
+        "PROVIDER_ACTIVE_ACKNOWLEDGED",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "violations": [],
+      "effect_count": 0,
+      "reservation_count": 1,
+      "effects": []
+    },
+    {
+      "history_id": "H088-negative-local-wal-split-brain-counterexample",
+      "results": [
+        "QUORUM_CHANGED",
+        "UNSAFE_LOCAL_RESERVED",
+        "UNSAFE_LOCAL_RESERVED"
+      ],
+      "violations": [
+        "E_SPLIT_BRAIN_LOCAL_RESERVATION"
+      ],
+      "effect_count": 0,
+      "reservation_count": 0,
+      "effects": []
+    },
+    {
+      "history_id": "H089-committed-reservation-may-finish-after-partition",
+      "results": [
+        "RESERVED",
+        "QUORUM_CHANGED",
+        "MUTATIONS_PAUSED",
+        "MUTATIONS_PAUSED",
+        "APPLIED"
+      ],
+      "violations": [],
+      "effect_count": 1,
+      "reservation_count": 1,
+      "effects": [
+        {
+          "operation_id": "op-a",
+          "fingerprint": "fp-a",
+          "generation": 1,
+          "provider_generation": 1
+        }
+      ]
+    },
+    {
+      "history_id": "H090-provider-fence-rejects-resumed-stale-leader",
+      "results": [
+        "RESERVED",
+        "EPOCH_COMMITTED",
+        "PROVIDER_ACTIVE_ACKNOWLEDGED",
+        "FENCED_STALE_GENERATION"
+      ],
+      "violations": [],
+      "effect_count": 0,
+      "reservation_count": 1,
+      "effects": []
+    },
+    {
+      "history_id": "H091-readonly-reconciliation-during-mutation-pause",
+      "results": [
+        "MUTATIONS_PAUSED",
+        "MUTATIONS_PAUSED",
+        "READ_ONLY_AVAILABLE"
+      ],
+      "violations": [],
+      "effect_count": 0,
+      "reservation_count": 0,
+      "effects": []
+    },
+    {
+      "history_id": "H092-provider-generation-register-rollback-negative-control",
+      "results": [
+        "RESERVED",
+        "EPOCH_COMMITTED",
+        "PROVIDER_ACTIVE_ACKNOWLEDGED",
+        "PROVIDER_REGISTER_ROLLED_BACK",
+        "PROVIDER_FENCE_UNAVAILABLE"
+      ],
+      "violations": [
+        "E_PROVIDER_FENCE_REGISTER_ROLLBACK"
+      ],
+      "effect_count": 0,
+      "reservation_count": 1,
+      "effects": []
+    }
+  ]
+}
