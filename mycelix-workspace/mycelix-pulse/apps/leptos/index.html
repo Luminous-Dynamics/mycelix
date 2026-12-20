@@ -119,10 +119,16 @@
         // Choose conductor URL by hostname
         var host = window.location.hostname;
         if (!window.__HC_CONDUCTOR_URL) {
-            if (host === 'mail.mycelix.net' || host === 'mail.luminousdynamics.io') {
+            if (host === 'mail.luminousdynamics.io') {
                 window.__HC_CONDUCTOR_URL = 'wss://mail-conductor.luminousdynamics.io';
-            } else {
+            } else if (host === 'localhost' || host === '127.0.0.1') {
                 window.__HC_CONDUCTOR_URL = 'ws://localhost:8888';
+            } else {
+                // Former mail.mycelix.net is unowned. Never fall back to a
+                // local conductor from an arbitrary remote origin.
+                window.__HC_STATUS = 'unavailable';
+                console.warn('[pulse] unrecognized public origin; configure an owned .io hostname first');
+                return;
             }
         }
 
