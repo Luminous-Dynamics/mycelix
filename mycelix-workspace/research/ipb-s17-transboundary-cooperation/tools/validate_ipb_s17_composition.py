@@ -43,7 +43,7 @@ EXPECTED_DEPENDENCIES = {
 
 def git_blob_sha1(data: bytes) -> str:
     """Return Git's SHA-1 object ID for a blob, not a plain-file SHA-1."""
-    header = f"blob {len(data)}\\0".encode("ascii")
+    header = b"blob " + str(len(data)).encode("ascii") + bytes([0])
     return hashlib.sha1(header + data).hexdigest()
 
 
@@ -99,6 +99,18 @@ def validate_manifest_payload(manifest: dict, root: Path = ROOT) -> list[str]:
     for dependency in dependencies:
         if dependency.get("integration_status") != "NOT_CONSUMED":
             errors.append(f"{dependency.get('dependency_id')}: owner receipt must not be marked consumed")
+
+    finite_game = next(
+        (item for item in dependencies if item.get("dependency_id") == "finite_game"),
+        None,
+    )
+    if finite_game is not None:
+        scope = finite_game.get("qualification_scope", "")
+        if (
+            "does not implement Rubinstein bargaining" not in scope
+            or "does not implement repeated-game equilibria" not in scope
+        ):
+            errors.append("finite-game dependency scope must preserve the one-shot/non-Rubinstein claim ceiling")
 
     execution = manifest.get("execution", {})
     if execution.get("execution_status") != "NOT_RUN":
