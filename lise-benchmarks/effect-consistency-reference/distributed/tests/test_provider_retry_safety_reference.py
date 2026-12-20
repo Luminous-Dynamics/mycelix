@@ -89,5 +89,35 @@ class ProviderRetrySafetyTests(unittest.TestCase):
         self.assertEqual(row["disposition"], "CONFLICT_HOLD")
         self.assertFalse(row["mutation_admitted"])
 
+    def test_p20_requires_all_provider_key_scope_and_recovery_guards(self):
+        import copy
+
+        p20 = next(x for x in CORPUS["histories"] if x["id"].startswith("P20"))
+        mutations = [
+            ("provider_idempotency_contract", "UNKNOWN"),
+            ("concurrent_duplicate_behavior", "UNKNOWN"),
+            ("provider_scope_matches", False),
+            ("key_retention_valid", False),
+            ("first_attempt_key_bound", False),
+            ("retry_key_same_as_first", False),
+            ("logical_operation_id_matches", False),
+            ("retry_fingerprint_matches", False),
+            ("lookup_consistency", "eventual"),
+            ("inflight_bound_closed", False),
+            ("terminal_no_effect_certificate", False),
+            ("delivery_fence_closed", False),
+            ("late_commit_possible", True),
+        ]
+        for field, unsafe_value in mutations:
+            mutant = copy.deepcopy(p20)
+            mutant["input"][field] = unsafe_value
+            result = evaluate(mutant)
+            self.assertNotEqual(
+                result["disposition"],
+                "SAFE_RETRY_SAME_KEY",
+                f"unsafe P20 mutation passed: {field}",
+            )
+            self.assertFalse(result["mutation_admitted"], field)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
