@@ -72,6 +72,7 @@ type TemporalEndpointMappingAuditV1 struct {
 	OwnerSequenceCut                uint64
 	TreeSize                        uint64
 	OwnerLogRootMatches             bool
+	RecomputedOwnerLogRoot           [32]byte
 	NonKnowledgeReceiptLeafCount    uint64
 	NonTemporalReceiptCount         uint64
 	IntervalCount                   uint64
@@ -299,6 +300,7 @@ func ComputeTemporalEndpointMappingAuditV1(
 		OwnerSequenceCut:                binding.OwnerSequence,
 		TreeSize:                        binding.TreeSize,
 		OwnerLogRootMatches:             true,
+		RecomputedOwnerLogRoot:          check.RecomputedRoot,
 		NonKnowledgeReceiptLeafCount:    check.NonKnowledge,
 		NonTemporalReceiptCount:         check.NonTemporal,
 		IntervalCount:                   uint64(len(projections)),
@@ -354,10 +356,6 @@ func ComputeOwnerEndpointProjectionReplayAuditV1(
 	if tree.RootHash() != binding.IntervalIndexRoot {
 		return OwnerProjectionReplayAuditV1{}, ErrProjectionIndexRootMismatch
 	}
-	check, err := validateAndCollectTemporalEndpointInventoryV1(scope, binding, inventory)
-	if err != nil {
-		return OwnerProjectionReplayAuditV1{}, err
-	}
 	inventoryDigest := hashAcceptedReceiptInventoryV1(scope, binding, inventory)
 	auditDigest := hashOwnerProjectionAuditV1(
 		scope, binding, inventoryDigest, tree.RootHash(),
@@ -379,7 +377,7 @@ func ComputeOwnerEndpointProjectionReplayAuditV1(
 		InventoryDigest:                 inventoryDigest,
 		DerivedIntervalIndexRoot:        tree.RootHash(),
 		AuditDigest:                     auditDigest,
-		RecomputedOwnerLogRoot:          check.RecomputedRoot,
+		RecomputedOwnerLogRoot:          mapping.RecomputedOwnerLogRoot,
 		OwnerLogRootMatches:             mapping.OwnerLogRootMatches,
 		HasOwnerGaps:                    len(binding.Gaps) > 0,
 	}, nil
