@@ -34,12 +34,12 @@ func TestFrontierEndpointProjectionReplayComposesEveryOwner(t *testing.T) {
 	bindingB.ProjectionAuditDigest = fmt.Sprintf("sha256:%x", auditB.AuditDigest)
 
 	manifest := TemporalFrontierIndexManifestV1{
-		VerifierRef: scope.VerifierRef,
-		PolicyEpochRef: scope.PolicyEpochRef,
-		FrontierDigest: scope.SourceFrontierDigest,
+		VerifierRef:     scope.VerifierRef,
+		PolicyEpochRef:  scope.PolicyEpochRef,
+		FrontierDigest:  scope.SourceFrontierDigest,
 		IntervalProfile: intervalProfileV1,
-		QueryScope: scope,
-		Owners: []OwnerIntervalIndexBindingV1{bindingA, bindingB},
+		QueryScope:      scope,
+		Owners:          []OwnerIntervalIndexBindingV1{bindingA, bindingB},
 	}
 	forestRoot, err := TemporalFrontierForestRootV1(manifest)
 	if err != nil {
@@ -103,12 +103,12 @@ func TestFrontierEndpointProjectionReplayRejectsOwnerSetAndInventorySubstitution
 	}
 	binding.ProjectionAuditDigest = fmt.Sprintf("sha256:%x", audit.AuditDigest)
 	manifest := TemporalFrontierIndexManifestV1{
-		VerifierRef: scope.VerifierRef,
-		PolicyEpochRef: scope.PolicyEpochRef,
-		FrontierDigest: scope.SourceFrontierDigest,
+		VerifierRef:     scope.VerifierRef,
+		PolicyEpochRef:  scope.PolicyEpochRef,
+		FrontierDigest:  scope.SourceFrontierDigest,
 		IntervalProfile: intervalProfileV1,
-		QueryScope: scope,
-		Owners: []OwnerIntervalIndexBindingV1{binding},
+		QueryScope:      scope,
+		Owners:          []OwnerIntervalIndexBindingV1{binding},
 	}
 	root, err := TemporalFrontierForestRootV1(manifest)
 	if err != nil {
