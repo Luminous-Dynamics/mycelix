@@ -39,6 +39,8 @@ jobs:
       - name: Install pinned validator dependency
         run: |
           python3 -m pip install --disable-pip-version-check --no-input -r lise-benchmarks/itops-observation-resilience/requirements.txt
+      - name: Fetch and verify exact upstream PR artifacts
+        run: python3 lise-benchmarks/itops-observation-resilience/verify-upstream.py
       - name: Validate pinned crosswalk and known answers
         run: python3 lise-benchmarks/itops-observation-resilience/validate.py
       - name: Reject composition mutations
