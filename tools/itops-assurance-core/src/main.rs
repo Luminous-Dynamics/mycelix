@@ -2,13 +2,15 @@ use itops_assurance_core::{
     agentops::{evaluate_attribution, oracle_smoke_submission, AttributionSubmission, OracleCorpus, TraceCorpus},
     campaign::{score_campaign, Campaign},
     fence::{check_interleavings, check_unknown_ack_retry_barrier},
+    harness::{validate_harness, HarnessCorpus},
     prefix::{evaluate_prefix, oracle_smoke_submission as prefix_oracle_submission, PrefixCorpus, PrefixOracleCorpus, PrefixSubmission},
     read_json, write_json,
 };
 use std::{env, path::PathBuf, process::ExitCode};
 
 fn usage() -> &'static str {
-    "Usage:\n  itops-assure fence-model [output.json]\n  itops-assure evaluate-agentops <inputs.json> <oracle.json> <submission.json|oracle-smoke> [output.json]\n  itops-assure evaluate-prefix <inputs.json> <oracle.json> <submission.json|oracle-smoke> [output.json]\n  itops-assure score-campaign <campaign.json> [output.json]"
+    "Usage:\n  itops-assure fence-model [output.json]\n  itops-assure evaluate-agentops <inputs.json> <oracle.json> <submission.json|oracle-smoke> [output.json]\n  itops-assure evaluate-prefix <inputs.json> <oracle.json> <submission.json|oracle-smoke> [output.json]\n  itops-assure score-campaign <campaign.json> [output.json]
+  itops-assure validate-harness <corpus.json> [output.json]"
 }
 
 fn output<T: serde::Serialize>(value: &T, path: Option<PathBuf>) -> Result<(), String> {
@@ -68,6 +70,21 @@ fn run() -> Result<(), String> {
             let campaign: Campaign = read_json(input_path)?;
             let report = score_campaign(&campaign)?;
             output(&report, output_path)
+        }
+        "validate-harness" => {
+            let input_path = args.next().ok_or_else(|| usage().to_string())?;
+            let output_path = args.next().map(PathBuf::from);
+            if args.next().is_some() { return Err(usage().into()); }
+            let corpus: HarnessCorpus = read_json(input_path)?;
+            let report = validate_harness(&corpus)?;
+            let invalid_cases = report.invalid_cases;
+            let evaluated_cases = report.evaluated_cases;
+            output(&report, output_path)?;
+            if invalid_cases > 0 {
+                Err(format!("harness rejected {invalid_cases} of {evaluated_cases} cases"))
+            } else {
+                Ok(())
+            }
         }
         _ => Err(usage().into()),
     }
