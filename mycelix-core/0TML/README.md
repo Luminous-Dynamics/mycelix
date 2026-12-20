@@ -6,7 +6,7 @@
 > Federated Learning, see: `mycelix-workspace/crates/mycelix-fl-core/`
 > and `mycelix-workspace/crates/mycelix-fl/`
 
-[![Docs](https://img.shields.io/badge/docs-mycelix.net-6f2dbd.svg)](https://mycelix.net)
+[Documentation source](../docs/README.md)
 [![Improvement Plan](https://img.shields.io/badge/roadmap-Nov%202025-orange.svg)](../docs/05-roadmap/IMPROVEMENT_PLAN_NOV2025.md)
 
 > **AEGIS Gen 5**: Adaptive Explainable Guardian for Intelligent Security
@@ -398,9 +398,9 @@ All code will be MIT or Apache-2.0 licensed to ensure permissionless use by the 
 ## 📞 Contact & Support
 
 **Principal Investigator**: Tristan Stoltz
-**Email**: tristan.stoltz@evolvingresonantcocreationism.com
+**Project issues**: https://github.com/Luminous-Dynamics/mycelix/issues
 **GitHub**: [@Tristan-Stoltz-ERC](https://github.com/Tristan-Stoltz-ERC)
-**Project**: https://mycelix.net
+**Project index**: https://luminousdynamics.io/projects/
 
 **Grant Applications:**
 - Ethereum Foundation ESP (Submitted: Target November 15, 2025)
