@@ -31,19 +31,28 @@ type ReceiptRecord struct {
 
 // ExecutionStep binds the state/proof artifacts and exact evidence consumed by
 // one deterministic execution. ParentStepIDs define the causal dependency DAG.
+type ParentStepBinding struct {
+	ParentStepID      string
+	OutputStateDigest string
+	OutputProofDigest string
+}
+
+// ExecutionStep binds state/proof artifacts and exact consumed evidence.
+// Parent bindings authenticate the predecessor outputs named by the DAG edges.
 type ExecutionStep struct {
-	StepID               string
-	Frontier             Frontier
-	InputStateDigest     string
-	OutputStateDigest    string
-	InputProofDigest     string
-	OutputProofDigest    string
-	ReceiptPrefixDigest  string
-	ProgramDigest        string
-	PolicyDigest         string
-	QueryPlanDigest      string
+	StepID                 string
+	Frontier               Frontier
+	InputStateDigest       string
+	OutputStateDigest      string
+	InputProofDigest       string
+	OutputProofDigest      string
+	ReceiptPrefixDigest    string
+	ProgramDigest          string
+	PolicyDigest           string
+	QueryPlanDigest        string
 	ConsumedReceiptDigests []string
 	ParentStepIDs          []string
+	ParentStepBindings     []ParentStepBinding
 }
 
 // Correction describes a newly accepted receipt and the exact receipts it
@@ -87,6 +96,7 @@ var (
 	ErrImpactSetMismatch          = errors.New("claimed correction impact set differs from independently computed closure")
 	ErrStaleActiveHead            = errors.New("active state/proof head depends on superseded evidence")
 	ErrDuplicateReference         = errors.New("duplicate identity or dependency reference")
+	ErrParentOutputMismatch       = errors.New("parent state/proof binding does not match referenced execution step")
 )
 
 type normalizedInput struct {
@@ -296,16 +306,19 @@ func validateInput(
 	if err != nil {
 		return input, ErrMalformed
 	}
-	for _, digest := range superseded {
+	for _, digest := range dependencies {
 		record, exists := input.receipts[digest]
 		if !exists {
 			return input, ErrMissingSupersededReceipt
 		}
-		if !containsDigest(dependencies, digest) {
-			return input, ErrCorrectionNotCausal
-		}
 		if !frontierCoversReceipt(correction.AcceptedFrontier, record) {
 			return input, ErrFrontierNotCovered
+		}
+	}
+	for _, digest := range superseded {
+		record := input.receipts[digest]
+		if !containsDigest(dependencies, digest) {
+			return input, ErrCorrectionNotCausal
 		}
 		if record.OwnerRef == correction.OwnerRef && correction.OwnerSequence <= record.OwnerSequence {
 			return input, ErrCorrectionSequence
@@ -351,8 +364,25 @@ func validateInput(
 		if err != nil {
 			return input, err
 		}
+		bindings := append([]ParentStepBinding(nil), step.ParentStepBindings...)
+		sort.Slice(bindings, func(i, j int) bool {
+			return bindings[i].ParentStepID < bindings[j].ParentStepID
+		})
+		if len(bindings) != len(parents) {
+			return input, ErrParentOutputMismatch
+		}
+		for i, binding := range bindings {
+			if binding.ParentStepID == "" ||
+				(i > 0 && bindings[i-1].ParentStepID == binding.ParentStepID) ||
+				!validDigest(binding.OutputStateDigest) ||
+				!validDigest(binding.OutputProofDigest) ||
+				binding.ParentStepID != parents[i] {
+				return input, ErrParentOutputMismatch
+			}
+		}
 		step.ConsumedReceiptDigests = consumed
 		step.ParentStepIDs = parents
+		step.ParentStepBindings = bindings
 		input.steps[step.StepID] = step
 	}
 
@@ -374,6 +404,15 @@ func validateInput(
 			}
 			if !dominates {
 				return input, ErrFrontierNotCovered
+			}
+			bindingIndex := sort.Search(len(step.ParentStepBindings), func(i int) bool {
+				return step.ParentStepBindings[i].ParentStepID >= parentID
+			})
+			if bindingIndex >= len(step.ParentStepBindings) ||
+				step.ParentStepBindings[bindingIndex].ParentStepID != parentID ||
+				step.ParentStepBindings[bindingIndex].OutputStateDigest != parent.OutputStateDigest ||
+				step.ParentStepBindings[bindingIndex].OutputProofDigest != parent.OutputProofDigest {
+				return input, ErrParentOutputMismatch
 			}
 			input.children[parentID] = append(input.children[parentID], stepID)
 		}
@@ -557,6 +596,12 @@ func writeExecutionStep(b *bytes.Buffer, step ExecutionStep) {
 	writeUint32(b, uint32(len(step.ParentStepIDs)))
 	for _, parentID := range step.ParentStepIDs {
 		writeString(b, parentID)
+	}
+	writeUint32(b, uint32(len(step.ParentStepBindings)))
+	for _, binding := range step.ParentStepBindings {
+		writeString(b, binding.ParentStepID)
+		writeString(b, binding.OutputStateDigest)
+		writeString(b, binding.OutputProofDigest)
 	}
 }
 
