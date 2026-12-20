@@ -63,7 +63,7 @@ Init ==
 Propagate ==
     /\ impact # ImpactClosure
     /\ impact' = impact \cup ParentsOf(impact)
-    /\ UNCHANGED <<order, done>>
+    /\ UNCHANGED <<order, done, accepted>>
 
 AppendEligible(s) ==
     /\ s \in impact
@@ -74,13 +74,12 @@ AppendStep(s) ==
     /\ ~done
     /\ AppendEligible(s)
     /\ order' = Append(order, s)
-    /\ UNCHANGED <<impact, done>>
+    /\ UNCHANGED <<impact, done, accepted>>
 
 Finish ==
     /\ ~done
     /\ impact = ImpactClosure
     /\ SeqToSet(order) = impact
-    /\ ActiveHeads \cap impact = {}
     /\ done' = TRUE
     /\ accepted' = (ActiveHeads \cap ImpactClosure = {})
     /\ UNCHANGED <<impact, order>>
