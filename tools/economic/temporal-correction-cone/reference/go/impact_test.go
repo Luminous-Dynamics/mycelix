@@ -28,6 +28,14 @@ func stepFixture(
 	consumed []string,
 	parents ...string,
 ) ExecutionStep {
+	bindings := make([]ParentStepBinding, 0, len(parents))
+	for _, parentID := range parents {
+		bindings = append(bindings, ParentStepBinding{
+			ParentStepID:      parentID,
+			OutputStateDigest: digestFixture(parentID + ":output-state"),
+			OutputProofDigest: digestFixture(parentID + ":output-proof"),
+		})
+	}
 	return ExecutionStep{
 		StepID:                 id,
 		Frontier:               f,
@@ -41,6 +49,7 @@ func stepFixture(
 		QueryPlanDigest:        digestFixture("query-plan:v1"),
 		ConsumedReceiptDigests: consumed,
 		ParentStepIDs:          parents,
+		ParentStepBindings:     bindings,
 	}
 }
 
@@ -313,5 +322,18 @@ func TestUnknownActiveHeadIsRejected(t *testing.T) {
 	}
 	if err := VerifyNoStaleActiveHeads(result, []string{"unknown-step"}); err != ErrMalformed {
 		t.Fatalf("unknown active head accepted: %v", err)
+	}
+}
+
+
+func TestParentEdgesMustBindExactStateAndProofOutputs(t *testing.T) {
+	correction, receipts, steps := fixture()
+	for i := range steps {
+		if steps[i].StepID == "direct" {
+			steps[i].ParentStepBindings[0].OutputStateDigest = digestFixture("forged-parent-state")
+		}
+	}
+	if _, err := ComputeImpactCone(correction, receipts, steps); err != ErrParentOutputMismatch {
+		t.Fatalf("forged parent output binding accepted: %v", err)
 	}
 }
