@@ -82,8 +82,12 @@ pub enum CapacityError {
     MissingUnit,
     InvalidPoolWindow,
     MissingCapacitySegments,
-    InvalidSegmentWindow { index: usize },
-    NonContiguousSegments { index: usize },
+    InvalidSegmentWindow {
+        index: usize,
+    },
+    NonContiguousSegments {
+        index: usize,
+    },
     MissingReservationId,
     DuplicateReservationId(String),
     InvalidReservationWindow(String),
@@ -320,12 +324,7 @@ mod tests {
         }
     }
 
-    fn reservation(
-        id: &str,
-        start: i64,
-        end: i64,
-        units: u64,
-    ) -> CapacityReservation {
+    fn reservation(id: &str, start: i64, end: i64, units: u64) -> CapacityReservation {
         CapacityReservation {
             reservation_id: id.into(),
             resource_id: "transformer-test-bay".into(),
@@ -347,12 +346,8 @@ mod tests {
 
     #[test]
     fn overlapping_reservations_report_exact_conflict_interval() {
-        let reservations = vec![
-            reservation("a", 0, 10, 1),
-            reservation("b", 5, 15, 2),
-        ];
-        let result =
-            assess_capacity(&pool(vec![segment(0, 20, 2)]), &reservations).unwrap();
+        let reservations = vec![reservation("a", 0, 10, 1), reservation("b", 5, 15, 2)];
+        let result = assess_capacity(&pool(vec![segment(0, 20, 2)]), &reservations).unwrap();
 
         assert!(!result.feasible);
         assert_eq!(result.peak_reserved_units, 3);
@@ -371,22 +366,15 @@ mod tests {
 
     #[test]
     fn touching_half_open_reservations_do_not_overlap() {
-        let reservations = vec![
-            reservation("a", 0, 10, 1),
-            reservation("b", 10, 20, 1),
-        ];
-        let result =
-            assess_capacity(&pool(vec![segment(0, 20, 1)]), &reservations).unwrap();
+        let reservations = vec![reservation("a", 0, 10, 1), reservation("b", 10, 20, 1)];
+        let result = assess_capacity(&pool(vec![segment(0, 20, 1)]), &reservations).unwrap();
         assert!(result.feasible);
         assert_eq!(result.peak_reserved_units, 1);
     }
 
     #[test]
     fn variable_capacity_detects_shift_or_maintenance_bottleneck() {
-        let reservations = vec![
-            reservation("a", 0, 7, 1),
-            reservation("b", 5, 10, 1),
-        ];
+        let reservations = vec![reservation("a", 0, 7, 1), reservation("b", 5, 10, 1)];
         let result = assess_capacity(
             &pool(vec![segment(0, 5, 2), segment(5, 20, 1)]),
             &reservations,
@@ -402,8 +390,7 @@ mod tests {
     #[test]
     fn reservations_are_clipped_to_the_assessment_horizon() {
         let reservations = vec![reservation("a", -5, 5, 1)];
-        let result =
-            assess_capacity(&pool(vec![segment(0, 20, 1)]), &reservations).unwrap();
+        let result = assess_capacity(&pool(vec![segment(0, 20, 1)]), &reservations).unwrap();
         assert!(result.feasible);
         assert_eq!(result.peak_reserved_units, 1);
     }
@@ -423,7 +410,9 @@ mod tests {
     ) -> CapacityAssessment {
         let mut conflicts: Vec<CapacityConflict> = Vec::new();
         let mut peak_reserved_units = 0_u64;
-        let mut peak_capacity_units = pool.segments.iter()
+        let mut peak_capacity_units = pool
+            .segments
+            .iter()
             .map(|segment| segment.capacity_units)
             .min()
             .unwrap_or(0);
@@ -431,12 +420,18 @@ mod tests {
 
         // Deliberately simple O(T*R) oracle for small integer-tick domains.
         for tick in pool.window_start_micros..pool.window_end_micros {
-            let reserved_units: u64 = reservations.iter()
-                .filter(|r| r.resource_id == pool.resource_id
-                    && r.start_micros <= tick && tick < r.end_micros)
+            let reserved_units: u64 = reservations
+                .iter()
+                .filter(|r| {
+                    r.resource_id == pool.resource_id
+                        && r.start_micros <= tick
+                        && tick < r.end_micros
+                })
                 .map(|r| r.units)
                 .sum();
-            let capacity_units = pool.segments.iter()
+            let capacity_units = pool
+                .segments
+                .iter()
                 .find(|s| s.start_micros <= tick && tick < s.end_micros)
                 .expect("validated test pool covers each tick")
                 .capacity_units;
@@ -444,8 +439,7 @@ mod tests {
             if reserved_units > peak_reserved_units {
                 peak_reserved_units = reserved_units;
                 peak_capacity_units = capacity_units;
-            } else if reserved_units == peak_reserved_units
-                && capacity_units < peak_capacity_units
+            } else if reserved_units == peak_reserved_units && capacity_units < peak_capacity_units
             {
                 peak_capacity_units = capacity_units;
             }
@@ -528,11 +522,13 @@ mod tests {
 
             // Exhaust every subset of the ten possible unit reservations.
             for mask in 0_u64..(1_u64 << intervals.len()) {
-                let reservations: Vec<_> = intervals.iter().enumerate()
+                let reservations: Vec<_> = intervals
+                    .iter()
+                    .enumerate()
                     .filter(|(index, _)| (mask & (1_u64 << *index)) != 0)
-                    .map(|(index, (start, end))| reservation(
-                        &format!("r-{index}"), *start, *end, 1
-                    ))
+                    .map(|(index, (start, end))| {
+                        reservation(&format!("r-{index}"), *start, *end, 1)
+                    })
                     .collect();
 
                 let actual = assess_capacity(&p, &reservations).unwrap();
@@ -544,10 +540,7 @@ mod tests {
 
     #[test]
     fn splitting_equal_capacity_segments_does_not_change_conflict_output() {
-        let reservations = vec![
-            reservation("a", 0, 10, 1),
-            reservation("b", 2, 8, 2),
-        ];
+        let reservations = vec![reservation("a", 0, 10, 1), reservation("b", 2, 8, 2)];
         let single = pool(vec![segment(0, 20, 2)]);
         let split = pool(vec![segment(0, 5, 2), segment(5, 20, 2)]);
         assert_eq!(
@@ -591,10 +584,7 @@ mod tests {
 
     #[test]
     fn duplicate_reservation_ids_are_rejected() {
-        let reservations = vec![
-            reservation("same", 0, 5, 1),
-            reservation("same", 5, 10, 1),
-        ];
+        let reservations = vec![reservation("same", 0, 5, 1), reservation("same", 5, 10, 1)];
         assert_eq!(
             assess_capacity(&pool(vec![segment(0, 20, 2)]), &reservations),
             Err(CapacityError::DuplicateReservationId("same".into()))
@@ -686,8 +676,7 @@ mod tests {
         let mut item = reservation("other", 0, 10, 1);
         item.resource_id = "other-resource".into();
         item.unit = "unrelated-unit".into();
-        let result =
-            assess_capacity(&pool(vec![segment(0, 20, 1)]), &[item]).unwrap();
+        let result = assess_capacity(&pool(vec![segment(0, 20, 1)]), &[item]).unwrap();
         assert!(result.feasible);
     }
 }
