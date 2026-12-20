@@ -92,6 +92,25 @@ EXPECTED_RESULT_CONTRACT = {
     "not_run_report_fixture_commit_sha": "733f15803ad88faf63ac9fa0efdece85d591626f",
     "not_run_report_fixture_git_blob_sha": "fc849f8de12c0bfa0916d72e0c9cfe3caf6a70dd",
 }
+EXPECTED_ALLOCATION_ORACLE_CONTRACT = {
+    "scope": "ORACLE_CONTROL_SUITE_ONLY",
+    "proposal_schema_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-allocation-proposal-v0.1.schema.json",
+    "proposal_schema_commit_sha": "d2650d181266a0f5e635ab526e97212d65bff52d",
+    "proposal_schema_git_blob_sha": "53d07e88f431b6284d23aa74e4b8d38a45996586",
+    "outcome_schema_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-allocation-outcome-v0.1.schema.json",
+    "outcome_schema_commit_sha": "75b8c9371db25144c21149c0d8010faf96b473c5",
+    "outcome_schema_git_blob_sha": "cad04d9fc85db142ba722265c00fe9541035957b",
+    "control_suite_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-allocation-oracle-controls-v0.1.json",
+    "control_suite_commit_sha": "2bbebac538c28f9e456dd85878ff79fe5783968c",
+    "control_suite_git_blob_sha": "602e6b5ded3310927535d6b2556cefe7e828e05b",
+    "evaluator_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/tools/evaluate_ipb_s17_allocation.py",
+    "evaluator_commit_sha": "ae8c20e269bc8010f860164e895fbe97a4484476",
+    "evaluator_git_blob_sha": "6a0301628052c5a8528074acda159fe550a12fd3",
+    "expected_control_count": 5,
+    "expected_dispositions": ["PASS", "FAIL", "FAIL", "INVALID", "PASS"],
+    "baseline_arms_executed": 0,
+    "mechanism_arms_executed": 0,
+}
 
 
 def git_blob_sha1(data: bytes) -> str:
@@ -135,6 +154,36 @@ def validate_manifest_payload(manifest: dict, root: Path = ROOT) -> list[str]:
         actual = git_blob_sha1(candidate.read_bytes())
         if actual != result_contract.get(blob_field):
             errors.append(f"{path_field}: result contract Git blob mismatch (expected {result_contract.get(blob_field)}, got {actual})")
+
+    allocation_contract = manifest.get("allocation_oracle_contract", {})
+    for path_field, commit_field, blob_field in (
+        ("proposal_schema_path", "proposal_schema_commit_sha", "proposal_schema_git_blob_sha"),
+        ("outcome_schema_path", "outcome_schema_commit_sha", "outcome_schema_git_blob_sha"),
+        ("control_suite_path", "control_suite_commit_sha", "control_suite_git_blob_sha"),
+        ("evaluator_path", "evaluator_commit_sha", "evaluator_git_blob_sha"),
+    ):
+        relative = allocation_contract.get(path_field, "")
+        if allocation_contract.get(path_field) != EXPECTED_ALLOCATION_ORACLE_CONTRACT[path_field]:
+            errors.append(f"{path_field}: allocation-oracle contract path is not canonical")
+            continue
+        if allocation_contract.get(commit_field) != EXPECTED_ALLOCATION_ORACLE_CONTRACT[commit_field]:
+            errors.append(f"{path_field}: allocation-oracle commit pin is not the reviewed version")
+        if allocation_contract.get(blob_field) != EXPECTED_ALLOCATION_ORACLE_CONTRACT[blob_field]:
+            errors.append(f"{path_field}: allocation-oracle Git blob pin is not the reviewed version")
+        candidate = (root.parent.parent.parent / relative).resolve()
+        repo_root = root.parent.parent.parent.resolve()
+        if not candidate.is_relative_to(repo_root):
+            errors.append(f"{path_field}: allocation-oracle path escapes repository root")
+            continue
+        if not candidate.is_file():
+            errors.append(f"{path_field}: pinned allocation-oracle file is missing")
+            continue
+        actual = git_blob_sha1(candidate.read_bytes())
+        if actual != allocation_contract.get(blob_field):
+            errors.append(f"{path_field}: allocation-oracle Git blob mismatch (expected {allocation_contract.get(blob_field)}, got {actual})")
+    for field in ("scope", "expected_control_count", "expected_dispositions", "baseline_arms_executed", "mechanism_arms_executed"):
+        if allocation_contract.get(field) != EXPECTED_ALLOCATION_ORACLE_CONTRACT[field]:
+            errors.append(f"allocation-oracle {field} differs from the reviewed control-only contract")
 
     snapshot = manifest.get("source_snapshot", {})
     commit_sha = snapshot.get("commit_sha")
