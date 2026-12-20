@@ -83,11 +83,11 @@ type TemporalEndpointMappingAuditV1 struct {
 }
 
 var (
-	ErrTemporalEndpointMalformed   = errors.New("malformed canonical temporal endpoint payload")
-	ErrTemporalEndpointScope       = errors.New("temporal endpoint does not match verifier query scope")
-	ErrTemporalEndpointConflict    = errors.New("multiple competing endpoints exist for one validity interval")
-	ErrTemporalEndpointIncomplete  = errors.New("validity interval lacks a start or explicit terminal endpoint")
-	ErrTemporalEndpointInventory   = errors.New("temporal endpoint inventory does not match owner binding")
+	ErrTemporalEndpointMalformed  = errors.New("malformed canonical temporal endpoint payload")
+	ErrTemporalEndpointScope      = errors.New("temporal endpoint does not match verifier query scope")
+	ErrTemporalEndpointConflict   = errors.New("multiple competing endpoints exist for one validity interval")
+	ErrTemporalEndpointIncomplete = errors.New("validity interval lacks a start or explicit terminal endpoint")
+	ErrTemporalEndpointInventory  = errors.New("temporal endpoint inventory does not match owner binding")
 )
 
 // EncodeTemporalEndpointAssertionV1 emits the canonical MYCITAE1 endpoint payload.
@@ -621,9 +621,9 @@ func buildTemporalIntervalProjectionsV1(
 		}
 		projectionDigest := temporalIntervalProjectionDigestV1(scope, binding, ref, start, end, open)
 		record := IntervalRecordV1{
-			AssertionRef: ref,
-			ValidFrom:    start.Assertion.Instant,
-			ValidTo:      validTo,
+			AssertionRef:  ref,
+			ValidFrom:     start.Assertion.Instant,
+			ValidTo:       validTo,
 			ReceiptDigest: fmt.Sprintf("sha256:%x", projectionDigest),
 		}
 		if validateIntervalRecordV1(record) != nil {
