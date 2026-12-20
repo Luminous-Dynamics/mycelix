@@ -5,6 +5,9 @@ on:
     paths:
       - "docs/research/ZA_REGEN_WATER_ENTERPRISE_PROFILE_V0_1.md"
       - "docs/research/ZA_REGEN_WATER_ENTERPRISE_METRIC_REGISTRY_V0_1.md"
+      - "docs/research/ZA_REGEN_WATER_ENTERPRISE_COMPARATIVE_EVALUATION_V0_1.md"
+      - "docs/research/ZA_REGEN_WATER_ENTERPRISE_BENCHMARK_COMPARATOR_MATRIX_V0_1.md"
+      - "docs/research/regenerative-economics/README.md"
       - "research/za-regen-water-enterprise-v0-1/**"
       - "tools/regenerative/za-regen-water-enterprise/**"
       - ".github/workflows/za-regen-profile-validation.yml"
@@ -12,6 +15,9 @@ on:
     paths:
       - "docs/research/ZA_REGEN_WATER_ENTERPRISE_PROFILE_V0_1.md"
       - "docs/research/ZA_REGEN_WATER_ENTERPRISE_METRIC_REGISTRY_V0_1.md"
+      - "docs/research/ZA_REGEN_WATER_ENTERPRISE_COMPARATIVE_EVALUATION_V0_1.md"
+      - "docs/research/ZA_REGEN_WATER_ENTERPRISE_BENCHMARK_COMPARATOR_MATRIX_V0_1.md"
+      - "docs/research/regenerative-economics/README.md"
       - "research/za-regen-water-enterprise-v0-1/**"
       - "tools/regenerative/za-regen-water-enterprise/**"
       - ".github/workflows/za-regen-profile-validation.yml"
