@@ -77,9 +77,12 @@ pub fn diff_circuits<D: Sha256Digest>(
         .collect();
     let next_gates: BTreeSet<ContentId> = next_addressed.expression_ids().iter().copied().collect();
 
-    let reused_content_ids = previous_gates.intersection(&next_gates).copied().collect();
-    let added_content_ids = next_gates.difference(&previous_gates).copied().collect();
-    let removed_content_ids = previous_gates.difference(&next_gates).copied().collect();
+    let reused_content_ids: BTreeSet<ContentId> =
+        previous_gates.intersection(&next_gates).copied().collect();
+    let added_content_ids: BTreeSet<ContentId> =
+        next_gates.difference(&previous_gates).copied().collect();
+    let removed_content_ids: BTreeSet<ContentId> =
+        previous_gates.difference(&next_gates).copied().collect();
 
     let previous_terminals = previous_addressed.terminal_entries();
     let next_terminals = next_addressed.terminal_entries();
