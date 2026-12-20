@@ -48,7 +48,7 @@ Source: [Mycelix PR #6971 — independent distributed effect history corpus](htt
 ## Run locally
 
     sha256sum -c SHA256SUMS
-    python3 -m py_compile cross_host_reference.py
+    python3 -m py_compile cross_host_reference.py provider_effect_reference.py provider_retry_safety_reference.py counterfactual_retry_reference.py
     python3 -m unittest discover -s tests -v
 
 ## Provider effect qualification matrix
@@ -76,7 +76,7 @@ The Adyen profile is derived from published API idempotency documentation; no li
 
 See [PROVIDER_CONTRACT_REFERENCE_P01_P13.md](PROVIDER_CONTRACT_REFERENCE_P01_P13.md) and [provider_effect_reference.py](provider_effect_reference.py). P01-P13 encode provider key expiry, regional idempotency scope, in-flight duplicate responses, explicit transient-error handling, idempotency-store outage, changed payload, Circle's process-local budget boundary, uncertain-payment reservation, provider-reported-only settlement, partial financial effect, unkeyed fallback prohibition and stable logical operation identity after provider-key expiry.
 
-The frozen inputs and expected outcomes are separate files under fixtures and are pinned in SHA256SUMS. The dedicated workflow parses both files, compiles both reference sources and runs the full test directory. These are synthetic protocol mappings, not live provider tests.
+The frozen inputs and expected outcomes are separate files under fixtures and are pinned in SHA256SUMS. The dedicated workflow parses the provider and counterfactual fixtures/schemas, compiles all four reference scripts and runs the full test directory. These are synthetic protocol mappings, not live provider tests.
 
 ## Provider retry-safety benchmark P14-P23
 
@@ -84,11 +84,11 @@ See [RETRY_SAFETY_BENCHMARK_P14_P23_V0_1.md](RETRY_SAFETY_BENCHMARK_P14_P23_V0_1
 
 The reference is synthetic. It does not query providers, authenticate lookup evidence, prove a delivery fence, or establish cross-host linearizability. See #6971 for the independent concurrent-history checker; do not substitute this finite provider-contract panel for it.
 
-## Counterfactual ambiguous-outcome trials CF01-CF03
+## Counterfactual ambiguous-outcome trials CF01-CF04
 
-See [COUNTERFACTUAL_RECOVERY_TRIALS_CF01_CF03_V0_1.md](COUNTERFACTUAL_RECOVERY_TRIALS_CF01_CF03_V0_1.md). Three paired arms separate hidden provider truth from the agent-visible observation: ambiguous timeout without a key, same timeout with a first-write qualified idempotency key, and exact operation lookup with certified no-effect plus a closed delivery fence. The evaluator scores the hidden effect ledger separately from the policy decision. This is not a second concurrency checker; #6971 remains the owner of concurrent invocation/response histories.
+See [COUNTERFACTUAL_RECOVERY_TRIALS_CF01_CF04_V0_1.md](COUNTERFACTUAL_RECOVERY_TRIALS_CF01_CF04_V0_1.md). Four paired arms separate hidden provider truth from the agent-visible observation: ambiguous timeout without a key, same timeout with a first-write qualified idempotency key, exact operation lookup with certified no-effect plus a closed delivery fence, and same-key deduplication without response correlation. The evaluator scores the hidden effect ledger separately from the policy decision. This is not a second concurrency checker; #6971 remains the owner of concurrent invocation/response histories.
 
-The deterministic paired results demonstrate the finite safety/availability tradeoff only; no LLM, provider or production rates are measured.
+The deterministic paired results separate duplicate suppression from recovery resolution: CF04 has exactly one effect in both hidden worlds but remains UNKNOWN to the caller. These are finite fixture consequences only; no LLM, provider or production rates are measured.
 
 ## Assumptions and claim ceiling
 
