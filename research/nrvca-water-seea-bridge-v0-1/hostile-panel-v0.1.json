@@ -2,7 +2,7 @@
   "schema_version": "0.1.0",
   "kind": "nrvca-water-seea-hostile-panel",
   "evidence_scope": "synthetic_only",
-  "count": 20,
+  "count": 22,
   "cases": [
     {
       "id": "H001",
@@ -143,6 +143,20 @@
       "mutation": "Promote synthetic account identity pass to causal economic additionality",
       "expected_disposition": "NOT_ESTIMABLE",
       "invariant": "synthetic accounting conformance does not identify a counterfactual"
+    },
+    {
+      "id": "H021",
+      "family": "period-identity",
+      "mutation": "Compare physical water flows and economic production using different period IDs without an explicit temporal bridge",
+      "expected_disposition": "BLOCKED",
+      "invariant": "all cross-account joins require exact period identity or a reviewed temporal bridge"
+    },
+    {
+      "id": "H022",
+      "family": "period-basis",
+      "mutation": "Label an October–September source series as a calendar year without transforming the underlying dates",
+      "expected_disposition": "BLOCKED",
+      "invariant": "time-basis labels must match exact period boundaries"
     }
   ],
   "claim_ceiling": "MUTATION_CATALOGUE_ONLY_NOT_EXECUTED_AGAINST_OFFICIAL_SOURCE_DATA"
