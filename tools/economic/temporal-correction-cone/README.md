@@ -49,6 +49,8 @@ The impact digest binds:
   output state and proof digests, receipt-prefix digest, program/policy/query
   plan digests, consumed receipt digests, and parent edges;
 - each parent edge's exact output-state and output-proof digest;
+- each step's canonical sorted consumed-receipt set commitment and the matching
+  input proof/state relationship to its complete parent-output set;
 - the complete supplied receipt inventory in canonical digest order, including owner identity and owner-local sequence metadata for receipts not directly referenced by a step;
 - the exact sorted impact set and unaffected recomputation boundary.
 
@@ -88,3 +90,8 @@ not only the directly referenced receipt subset. This means an added, omitted
 or changed unrelated receipt changes the digest even when the direct/transitive
 impact set is unchanged. Upstream log-root and checkpoint verification still
 must establish that the supplied inventory is the complete accepted prefix.
+
+The package requires every step's `ConsumedReceiptSetDigest` to match the
+canonical sorted list of receipt digests the step claims to consume. The
+execution-proof owner must still establish that these claimed dependencies
+reflect actual execution; this reference does not replay the program.
