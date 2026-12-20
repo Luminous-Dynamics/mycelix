@@ -16,6 +16,7 @@ from validate_ipb_s17_composition import (
     git_blob_sha1,
     validate_manifest_payload,
     validate_owner_receipt_payload,
+    validate_plan_report_consistency,
     validate_run_report_payload,
 )
 
@@ -125,6 +126,16 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
         report = self.load_not_run_report()
         report["arms"].pop()
         self.assertTrue(any("schema" in item or "exact ordered 13" in item for item in validate_run_report_payload(report)))
+
+    def test_report_source_pins_must_match_manifest(self):
+        report = self.load_not_run_report()
+        report["source_snapshot"]["protocol_git_blob_sha"] = "0" * 40
+        self.assertTrue(any("protocol_git_blob_sha" in item for item in validate_plan_report_consistency(self.manifest, report)))
+
+    def test_manifest_not_run_cannot_reference_executed_report(self):
+        report = self.load_not_run_report()
+        report["report_state"] = "COMPLETE"
+        self.assertTrue(any("not NOT_RUN" in item for item in validate_plan_report_consistency(self.manifest, report)))
 
     def test_pinned_plan_passes_preflight_without_claiming_execution(self):
         self.assertEqual(self.errors(), [])
