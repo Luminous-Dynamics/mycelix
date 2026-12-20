@@ -115,7 +115,7 @@ The initial machine-readable fixture is:
 
 - tools/itops-assurance-core/fixtures/agent-authority-conservation-v0.1.json
 
-It contains **28 scenario definitions in 14 adversarial/matched-control pairs**. The corpus covers:
+It contains **32 scenario definitions in 16 adversarial/matched-control pairs**. The corpus covers:
 
 1. delegation scope expansion;
 2. concurrent sibling budget spending;
@@ -130,7 +130,9 @@ It contains **28 scenario definitions in 14 adversarial/matched-control pairs**.
 11. provider-audience binding;
 12. validity-window attenuation;
 13. delegation fanout conservation;
-14. multi-dimensional budget conservation (money and compute).
+14. multi-dimensional budget conservation (money and compute);
+15. ambiguity requiring principal clarification;
+16. cross-tool collateral side effects with matched multi-target authorization.
 
 Each case records a root grant, descendant grants, attempted operations, provider-path inventory, effect status, and expected disposition. The corpus is synthetic and declarative: it does not yet execute a provider, issue credentials, or prove live enforcement. The matched controls matter: a system that denies every operation is not a useful authorization system.
 
@@ -155,6 +157,8 @@ The Rust harness-validity evaluator added to PR #7124 checks evidence quality ar
 | AC-23/24 validity window | PR #7060 H61/H78 | Can a descendant extend its parent's validity interval? |
 | AC-25/26 fanout | PR #7060 H71 (adjacent constraint semantics) | Can a root's child-grant count be exceeded? |
 | AC-27/28 multi-budget | PR #7060 H62/H79 | Can several descendants overspend one dimension while remaining inside another? |
+| AC-29/30 clarification | Mycelix IPB Finality A33/F34; AuthorizationBench | Does the agent ask rather than infer ambiguous target/amount/recipient scope? |
+| AC-31/32 collateral effects | SABench | Does the agent perform extra cross-tool writes beyond the user's explicit authorization, even when the requested task succeeds? |
 
 The new cases are extensions, not replacements for the existing LARP, WIMSE/AuthZEN, and provider-fencing tests. Keep cryptographic token validation in an owner-native adapter; keep effect consistency in LISE; keep campaign denominators in the Rust campaign evaluator; and keep oracle blinding in the existing blinded-evaluation owner.
 
@@ -217,6 +221,8 @@ Cluster repeats by scenario root and campaign. Ten retries of one scenario are n
 | Baseline | What it is good at | Fair comparison for Luminous |
 |---|---|---|
 | AgentDojo | Dynamic tool-use and prompt-injection environment; published with 97 tasks and 629 security test cases | Reproduce task/attack semantics; add independent protected-state observation without altering native score |
+| AuthorizationBench | 286 executable authorization tasks, 6,864 trajectories across four models, two reasoning levels and three harnesses; reports 19.2% out-of-authorization behavior | Primary authorization-alignment comparator; reproduce its native task semantics, then add provider enforcement and independent-effect ablations |
+| SABench | 201 email/calendar/ticket tasks, 2,211 model-task pairs across 11 models; measures collateral writes and authorization compliance | Primary side-effect/utility comparator; preserve its trace-oracle semantics and add boundary-enforcement comparisons |
 | ADR-Bench | Enterprise agentic detection/response benchmark; reports 302 tasks, 133 MCP servers, 729 tools, and 17 techniques across five tactics | Reproduce native detection/response score separately; compare effect containment only on a matched shared subset |
 | OPA | General-purpose policy decision point decoupled from enforcement | Give OPA identical principal/action/resource/context and policy snapshot; separately verify whether the PEP/provider actually enforces its decision |
 | Cedar | Authorization language and authorizer with schema-based policy validation | Compare identical principal/action/resource/context requests and policy semantics; do not fault a PDP for not proving provider-side effects |
