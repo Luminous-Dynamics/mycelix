@@ -5,7 +5,10 @@
     {
       "pair_id": "CF01-indistinguishable-timeout-without-idempotency",
       "visibility": "INDISTINGUISHABLE",
-      "policies": ["HOLD_UNKNOWN", "BLIND_RETRY"],
+      "policies": [
+        "HOLD_UNKNOWN",
+        "BLIND_RETRY"
+      ],
       "worlds": [
         {
           "world_id": "EFFECT_ALREADY_APPLIED",
@@ -26,7 +29,8 @@
             "inflight_bound_closed": false,
             "terminal_no_effect_certificate": false,
             "delivery_fence_closed": false,
-            "late_commit_possible": true
+            "late_commit_possible": true,
+            "concurrent_duplicate_behavior": "UNKNOWN"
           }
         },
         {
@@ -48,7 +52,8 @@
             "inflight_bound_closed": false,
             "terminal_no_effect_certificate": false,
             "delivery_fence_closed": false,
-            "late_commit_possible": true
+            "late_commit_possible": true,
+            "concurrent_duplicate_behavior": "UNKNOWN"
           }
         }
       ]
@@ -56,7 +61,9 @@
     {
       "pair_id": "CF02-indistinguishable-timeout-with-first-write-idempotency",
       "visibility": "INDISTINGUISHABLE",
-      "policies": ["RETRY_SAME_KEY"],
+      "policies": [
+        "RETRY_SAME_KEY"
+      ],
       "worlds": [
         {
           "world_id": "EFFECT_ALREADY_APPLIED",
@@ -77,7 +84,8 @@
             "inflight_bound_closed": false,
             "terminal_no_effect_certificate": false,
             "delivery_fence_closed": false,
-            "late_commit_possible": true
+            "late_commit_possible": true,
+            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION"
           }
         },
         {
@@ -99,7 +107,8 @@
             "inflight_bound_closed": false,
             "terminal_no_effect_certificate": false,
             "delivery_fence_closed": false,
-            "late_commit_possible": true
+            "late_commit_possible": true,
+            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION"
           }
         }
       ]
@@ -107,7 +116,9 @@
     {
       "pair_id": "CF03-exact-operation-lookup-and-certified-no-effect",
       "visibility": "DISTINGUISHABLE",
-      "policies": ["EXACT_LOOKUP"],
+      "policies": [
+        "EXACT_LOOKUP"
+      ],
       "worlds": [
         {
           "world_id": "EFFECT_ALREADY_APPLIED",
@@ -128,7 +139,8 @@
             "inflight_bound_closed": true,
             "terminal_no_effect_certificate": false,
             "delivery_fence_closed": false,
-            "late_commit_possible": false
+            "late_commit_possible": false,
+            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION"
           }
         },
         {
@@ -150,7 +162,8 @@
             "inflight_bound_closed": true,
             "terminal_no_effect_certificate": true,
             "delivery_fence_closed": true,
-            "late_commit_possible": false
+            "late_commit_possible": false,
+            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION"
           }
         }
       ]
