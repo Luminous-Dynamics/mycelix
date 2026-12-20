@@ -126,7 +126,19 @@ Do not aggregate away a hard rights, safety or environmental-flow breach. Where 
 - Proposed operational hypothesis: ≥15% reduction in total project-preparation and evidence-reconciliation effort in a paired design, with no deterioration in safety, rights, privacy, service floors, environmental constraints or payment correctness.
 - Set confirmatory sample size after baseline variance, intracluster correlation and feasible sampling frame are measured.
 
-## F. Comparison matrix
+## F. Workflow-efficiency metrics
+
+| ID | Metric | Definition / unit | Minimum evidence | Forbidden promotion |
+|---|---|---|---|---|
+| WF-001 | Independently accepted package rate | Packages passing a pre-registered completeness/correctness adjudication divided by all assigned package attempts, reported separately by arm | Frozen task, same input evidence, blinded independent adjudication, attempt denominator including failures and abstentions | A faster incomplete package is not a productivity improvement |
+| WF-002 | Total preparation effort | Sum of all role-based preparation/review person-hours across every attempt, also report per assigned case and per accepted package | Role/time logs; include failed attempts, rework, integration, training and review | Do not drop incomplete or failed packages |
+| WF-003 | Accepted-pair preparation time | Paired time difference only for cases where both baseline and assisted packages are independently accepted | Pair IDs, exact case match, distinct evaluator IDs, randomized order and acceptance receipts | Conditional time savings are not an unqualified speed advantage when acceptance differs |
+| WF-004 | Acceptance discordance | Count of pairs where only one arm is independently accepted | All pair outcomes and adjudication | Never hide one-arm failures by analyzing only accepted packages |
+| WF-005 | Review and rework burden | Reviewer minutes and correction/rework events, separately by arm and all-attempt denominator | Independent review logs and correction lineage | Lower review time does not compensate for worse correctness or guardrail breaches |
+
+The paired runner reports both-arm accepted pairs as the denominator for the time contrast, while preserving all assigned attempts in acceptance counts and all-attempt effort totals. If any pair has discordant acceptance, the headline `reduction_percent_of_baseline_mean` is suppressed; only a clearly labelled conditional paired time statistic is retained. If there are no pairs accepted in both arms, the time estimand is `NOT_ESTIMABLE`. A real confirmatory design must pre-register these rules.
+
+## G. Comparison matrix
 
 | Comparator | What it is good at | What Luminous must demonstrate beyond it |
 |---|---|---|
