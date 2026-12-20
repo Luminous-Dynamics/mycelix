@@ -66,7 +66,7 @@ const (
 type ProjectionCompletenessV1 string
 
 const (
-	ProjectionCompletenessNotEvaluatedV1 ProjectionCompletenessV1 = "NotEvaluated"
+	ProjectionCompletenessNotEvaluatedV1          ProjectionCompletenessV1 = "NotEvaluated"
 	ProjectionMappedForDeclaredOwnerInventoriesV1 ProjectionCompletenessV1 = "MappedForDeclaredOwnerInventories"
 )
 
