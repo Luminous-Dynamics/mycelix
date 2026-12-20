@@ -1,0 +1,13 @@
+[package]
+name = "evidence-recovery-reference"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Exact bounded reference solver for minimum independent evidence-recovery plans"
+
+[workspace]
+resolver = "2"
+
+[lib]
+path = "src/lib.rs"

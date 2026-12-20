@@ -1,0 +1,61 @@
+name: Evidence Recovery Exact Reference
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "tools/evidence-recovery-reference/**"
+      - ".github/workflows/evidence-recovery-reference.yml"
+  push:
+    branches:
+      - research/min-independent-evidence-recovery-v0-1
+    paths:
+      - "tools/evidence-recovery-reference/**"
+      - ".github/workflows/evidence-recovery-reference.yml"
+permissions:
+  contents: read
+concurrency:
+  group: evidence-recovery-reference-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: rustfmt, clippy
+      - name: Check exact revision and clean checkout
+        run: |
+          set -euo pipefail
+          expected_sha="${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git rev-parse HEAD)" = "$expected_sha"
+          test -z "$(git status --porcelain)"
+      - name: Check contract schemas
+        run: |
+          jq empty tools/evidence-recovery-reference/input.schema.json
+          jq empty tools/evidence-recovery-reference/output.schema.json
+      - name: Check recovery known-answer fixture pair
+        run: |
+          set -euo pipefail
+          jq empty tools/evidence-recovery-reference/fixtures/fixtures.schema.json
+          jq empty tools/evidence-recovery-reference/fixtures/known-answers.v0.1.json
+          jq empty tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json
+          jq -e '.cases | length == 7 and ([.[].case_id] | unique | length == 7)' tools/evidence-recovery-reference/fixtures/known-answers.v0.1.json >/dev/null
+          jq -e '.cases | length == 7 and ([.[].case_id] | unique | length == 7)' tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json >/dev/null
+          jq -e '[.cases[].case_id] == [inputs.cases[].case_id]' tools/evidence-recovery-reference/fixtures/known-answers.v0.1.json tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json >/dev/null
+          jq -e 'all(.cases[]; .plan_disposition == "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED")' tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json >/dev/null
+      - name: Check Cargo dependency closure
+        run: cargo metadata --locked --manifest-path tools/evidence-recovery-reference/Cargo.toml --format-version 1 >/dev/null
+      - name: Check formatting
+        run: cargo fmt --manifest-path tools/evidence-recovery-reference/Cargo.toml -- --check
+      - name: Run exact reference tests
+        run: cargo test --locked --manifest-path tools/evidence-recovery-reference/Cargo.toml
+      - name: Run strict Clippy
+        run: cargo clippy --locked --manifest-path tools/evidence-recovery-reference/Cargo.toml --all-targets -- -D warnings
+      - name: Check patch whitespace
+        run: git diff --check
