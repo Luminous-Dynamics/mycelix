@@ -192,3 +192,63 @@ raw samples, include correctness/security results, and compare equivalent
 verification scope. We can credibly claim a new composition of capabilities
 only after independent implementation parity and a repeatable benchmark suite;
 until then this is a research prototype.
+
+
+## Expanded comparator track — verifiable SQL and incremental proof forests
+
+The temporal ADS comparison must include three *distinct* proof domains.
+
+### 1. Specialized temporal ADS
+
+- **VeriTS** (Yao et al., arXiv:2608.28318, 28 Aug 2026): authenticated aggregate interval tree over append-only time-series streams; minimum-covering-set completeness, boundary records, aggregate folding, and an approximate model-segment path. It is the closest comparator for authenticated temporal range/aggregate proofs. Its stream query is an inclusive time-window query `[t_s,t_e]`, not the same as Mycelix's half-open validity interval and verifier-relative accepted owner frontier. The paper reports five stream workloads from Ethereum/TRON and a Python implementation on an Intel i9-12900H / 32 GB RAM. Reproduce the exact path and aggregate path separately; don't equate its model-segment approximation with exact interval membership.
+- **VTRQ** (Yao et al., arXiv:2608.21314, 21 Aug 2026): a trajectory-range framework with separate spatial ADS and temporal ADS; the temporal ADS uses an interval tree indexing trajectory start/end times. It is directly relevant to interval-tree temporal pruning, but its full workload is spatio-temporal trajectory range querying. Benchmark its temporal component alone on matched interval stabbing, and separately report the cost of spatio-temporal edge aggregation. Do not attribute trajectory spatial semantics to Mycelix.
+- **Authenticated Merkle B+ tree / 2D range ADS**: implement or adapt only when the chosen structure can prove the exact same half-open interval-stabbing result and completeness. A point lookup in a 2D index is not a fair substitute for a sound interval-stabbing proof.
+
+### 2. General verifiable query execution
+
+- **TruthTable: A Verifiable Query Engine** (Namboothiry et al., IACR ePrint 2026/1260, manuscript dated 14 June 2026): a general verifiable SQL engine with modular relational-operator protocols and a planner tuned for prover time rather than ordinary query execution time. The paper reports 17/22 TPC-H queries at scale factor 0.1 (about 1m rows in the largest table), average 55 s proving (4 threads), 32 ms verification, and 24 KB average proof. It does not support five TPC-H queries in that experiment (including outer/semi-join cases), and its paper notes that it is not a privacy system. These are paper-reported TPC-H figures, not temporal-frontier measurements.
+- Compare **TruthTable**, **qedb**, and **Proof-of-SQL / Poneglyph** only on the exact query operators each supports. Report query coverage, commitment/setup cost, prover/verification time, proof size, data leakage, trusted setup, supported arithmetic, and re-commit/re-key cost when schemas or query plans change.
+- The key experiment is a hybrid: use authenticated owner-universe / log / frontier commitments to authenticate the exact source snapshot, then use a TruthTable-like relational proof to establish execution of supported joins/filters/aggregates over that snapshot. It still does not prove the real-world truth of source assertions or that a registry enumerated every real-world owner.
+
+### 3. Incremental view and proof maintenance
+
+- **VeriFed** (Hao et al., *Entropy* 28(4), 478, 21 Apr 2026): cross-chain continuous joins using a Unified Adapter Layer to align finalized snapshots, an Epoch Attestation Mesh, and a Delta-Linked Proof Forest that updates proof paths across epochs. Its temporal consistency is expressed as a user-bounded timestamp skew `Δ` among chain snapshots; this is a different trust/ordering model from Mycelix's verifier-relative owner vector frontier and partial-order knowledge cuts. The paper reports approximately 38 ms per epoch in its simulated WAN evaluation and a committee threshold for global root attestation. Treat those as paper-reported simulation results, not a directly comparable production latency.
+- **DBSP** (Budiu et al., VLDB Journal 34, 2025, DOI 10.1007/s00778-025-00922-y) and **Differential Dataflow / Materialize-style IVM** are result-maintenance baselines. They maintain query results under input changes; they do not by themselves authenticate source completeness or provide independently verifiable proof deltas. Measure result-delta maintenance separately from proof-delta maintenance.
+- **HMT** (Shangguan, Yaish & Malkhi, arXiv:2608.25206, 25 Aug 2026) optimizes access-weighted membership paths under changing skew with Huffman-Merkle layouts and elastic hot/cold tiers. Benchmark it for hot owner/receipt membership and repeated reference lookups only. Do not use it as a range-completeness structure; include migration/rebuild cost and worst-case depth, since cold paths can become long.
+
+### Proof-domain planner experiment
+
+Do not hard-code one proof engine for every workload. Prototype a planner that estimates total *qualified-answer* cost:
+
+`C = C_source_auth + C_frontier + C_semantic_projection + C_query + C_proof + C_verify + C_update + C_invalidation`
+
+Candidate plans:
+1. **ADS-first** for point interval stabbing, narrow selectivity, and simple exact queries.
+2. **Verifiable-SQL-first** for broad relational joins/aggregates after the exact input snapshot has been authenticated.
+3. **IVM/delta-first** for continuous queries when the frontier transition is verified and invalidation precision is high.
+4. **Full replay** when the delta preconditions fail, owner identity changes, a correction cone is uncertain, or policy/evaluator versions change.
+5. **Indeterminate** when source-universe closure, checkpoint authenticity, correction ancestry, or query-plan semantics cannot be established.
+
+The planner must report a proof-obligation matrix and never trade away a required proof obligation for lower latency. It should optimize only among plans that satisfy the same assurance level. Cost estimates must include proving, verification, data transmission, index update, re-commitment, cache invalidation, and peak memory; raw SQL execution time alone is not an objective.
+
+### Fair-comparison matrix additions
+
+Add these explicit workloads and failure modes:
+
+- Same canonical validity-interval data translated into the native input semantics of VeriTS AIT, VTRQ T-ADS, XTDB, SQL Server, and Mycelix.
+- Inclusive time windows vs half-open validity intervals as separate query profiles, with explicit conversion fixtures only when mathematically exact.
+- Snapshot alignment with skew bound `Δ` vs vector-frontier incomparability; test that a scalar timestamp cannot silently stand in for an accepted causal frontier.
+- Changed source root with unchanged query result; unchanged source root with changed verifier/policy scope; changed interval root with identical owner name but changed history reference.
+- Result IVM with stale proof; valid proof-delta reuse; delta rejection followed by full recomputation.
+- Hot-owner and Zipf membership skew, including cold-owner worst-case paths and tier migration churn.
+- Query-plan adaptation where the cheapest execution plan is not the cheapest proof plan.
+
+Sources:
+- VeriTS: https://arxiv.org/abs/2608.28318
+- VTRQ: https://arxiv.org/abs/2608.21314
+- TruthTable: https://opencryptology.org/2026/1260/text
+- VeriFed: https://doi.org/10.3390/e28040478
+- DBSP: https://doi.org/10.1007/s00778-025-00922-y
+- HMT: https://arxiv.org/abs/2608.25206
+
+The benchmark must report these as distinct semantic families. A paper's headline result must never be transplanted into the Mycelix column without the same workload, proof obligation, and measurement boundary.
