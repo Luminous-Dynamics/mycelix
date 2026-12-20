@@ -453,7 +453,6 @@ func TestCorrectionResourceBoundsRejectOversizedSupersessionList(t *testing.T) {
 	}
 }
 
-
 func TestChildInputsMustCommitToExactParentOutputSet(t *testing.T) {
 	correction, receipts, steps := fixture()
 	for i := range steps {
