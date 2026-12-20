@@ -24,7 +24,7 @@ python3 -m pip install -r requirements-dev.txt
 ./run-tests.sh
 ```
 
-The test suite is deterministic and uses no network access. The example has three offers: intra-region service in region A, an explicitly authorized A-to-B passageway, and intra-region service in region B. The booking fixture deliberately returns one held owner resource, one rejected bridge booking, and one missing owner response. The expected aggregate is `UNKNOWN_REQUIRES_RECONCILIATION`.
+The 60-test suite is deterministic and uses no network access. Run the optional local Pareto microbenchmark with `python3 tools/bench_route_composition.py --counts 3,10,64,256,1024 --repeats 3 --output reports/benchmark-comparison-v0.1.json`. The example has three offers: intra-region service in region A, an explicitly authorized A-to-B passageway, and intra-region service in region B. The booking fixture deliberately returns one held owner resource, one rejected bridge booking, and one missing owner response. The expected aggregate is `UNKNOWN_REQUIRES_RECONCILIATION`.
 
 ## Files
 
