@@ -260,6 +260,7 @@ def decode_and_verify(data: bytes) -> dict:
     if gate_count == 0:
         raise ValueError("empty gates")
     ids: dict[bytes, int] = {}
+    content_ids: list[bytes] = []
     records: list[dict] = []
     endpoints: list[tuple[str, str]] = []
     dependencies: list[list[int]] = []
@@ -313,6 +314,7 @@ def decode_and_verify(data: bytes) -> dict:
         if digest_for_test(preimage) != expected_id:
             raise ValueError("bad gate digest")
         ids[expected_id] = index
+        content_ids.append(expected_id)
         records.append(record)
         endpoints.append(endpoint)
         dependencies.append(deps)
