@@ -1105,9 +1105,25 @@ impl ResourceBookingCoordinator {
             .map(|booking| booking.receipt.clone()))
     }
 
-    pub fn intent_status(&self, intent_id: &str) -> Result<Option<IntentStatus>, BookingError> {
+    pub fn intent_status(
+        &self,
+        intent_id: &str,
+        now_micros: i64,
+    ) -> Result<Option<IntentStatus>, BookingError> {
         let state = self.lock()?;
-        Ok(state.intents.get(intent_id).map(|record| record.status))
+        let Some(record) = state.intents.get(intent_id) else {
+            return Ok(None);
+        };
+        if record.status == IntentStatus::Held
+            && state.holds.values().any(|hold| {
+                hold.request_id == intent_id
+                    && hold.status == HoldStatus::Active
+                    && now_micros >= hold.expires_at_micros
+            })
+        {
+            return Ok(Some(IntentStatus::Expired));
+        }
+        Ok(Some(record.status))
     }
 
     pub fn hold_status(
@@ -1462,7 +1478,7 @@ mod tests {
     fn intent_hold_booking_lifecycle_preserves_owner_revision_chain() {
         let service = coordinator(1);
         submit(&service, "job-1", 10, 20);
-        let intent = service.intent_status("job-1").unwrap();
+        let intent = service.intent_status("job-1", 0).unwrap();
         assert_eq!(intent, Some(IntentStatus::Pending));
         assert_eq!(service.snapshot(0).unwrap().active_hold_count, 0);
 
@@ -1569,6 +1585,8 @@ mod tests {
             service.accept_hold(&hold.hold_id, "accept:expired", 1, 5),
             Err(BookingError::HoldExpired(hold.hold_id.clone()))
         );
+        assert_eq!(service.hold_status(&hold.hold_id, 5).unwrap(), Some(HoldStatus::Expired));
+        assert_eq!(service.intent_status("expires", 5).unwrap(), Some(IntentStatus::Expired));
         assert_eq!(
             service.expire_hold(&hold.hold_id, "expire:1", 1, 5).unwrap().disposition,
             TransitionDisposition::HoldExpired
@@ -1738,7 +1756,7 @@ mod tests {
             receipt.schedule_revision_after
         );
         assert_eq!(
-            service.intent_status("reject").unwrap(),
+            service.intent_status("reject", 1).unwrap(),
             Some(IntentStatus::Rejected)
         );
         assert_eq!(service.snapshot(1).unwrap().active_hold_count, 0);
