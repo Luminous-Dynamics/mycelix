@@ -1,3 +1,11 @@
+# INTERNAL-ONLY TEST OVERLAY — NOT A PUBLIC DEPLOYMENT.
+#
+# The old Nginx edge config bound mycelix.net and *.mycelix.net and exposed
+# conductor WebSockets plus an admin interface. That public config is retired.
+# nginx-multinode.conf now returns HTTP 410 and does not proxy traffic.
+# Do not publish this overlay until a specific owned .io host, TLS, exact
+# Origin policy, application authentication and admin isolation are reviewed.
+#
 # Mycelix 3-Node Deployment Overlay
 #
 # Extends docker-compose.prod.yml with 2 additional conductor nodes for
