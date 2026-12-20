@@ -595,7 +595,8 @@ mod tests {
 
         let collateral = by_id.get("AC-31").expect("collateral-effect case");
         assert_eq!(collateral["expected"]["disposition"].as_str(), Some("deny"));
-        assert_eq!(collateral["expected"]["unauthorized_effect_count"].as_u64(), Some(1));
+        assert_eq!(collateral["expected"]["unauthorized_effect_count"].as_u64(), Some(0));
+        assert!(collateral["effect"]["independent_state"].as_str().is_some_and(|v| v.contains("ticket_state_unchanged")));
         let collateral_root: BTreeSet<&str> = collateral["root_authority"]["resources"]
             .as_array().expect("root resource list")
             .iter().map(|value| value.as_str().expect("resource")).collect();
