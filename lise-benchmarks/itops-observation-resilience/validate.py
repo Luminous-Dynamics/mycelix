@@ -18,7 +18,7 @@ PLAN_ONLY = "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
 
 UPSTREAM = {
     "recovery_planner": {
-        "commit": "fe6333f37c2ad58e29336b8f5b20261cf23cf821",
+        "commit": "95d9fe727c842a956acacdcdedc4cbed861d68fa",
         "artifacts": {
             "recovery_inputs": ("tools/evidence-recovery-reference/fixtures/known-answers.v0.1.json", "ba6ad2aff8b85f6ae01eeaa10e4a65ca43caa752"),
             "independent_expected_plans": ("tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json", "09ab3be814f16b881f56af25a82752f919bc9b8e"),
