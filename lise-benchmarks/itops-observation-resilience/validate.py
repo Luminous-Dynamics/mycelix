@@ -22,6 +22,7 @@ UPSTREAM = {
         "artifacts": {
             "recovery_inputs": ("tools/evidence-recovery-reference/fixtures/known-answers.v0.1.json", "ba6ad2aff8b85f6ae01eeaa10e4a65ca43caa752"),
             "independent_expected_plans": ("tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json", "09ab3be814f16b881f56af25a82752f919bc9b8e"),
+            "recovery_fixture_schema": ("tools/evidence-recovery-reference/fixtures/fixtures.schema.json", "4dcbad4d5269a5b78bf19dad9d89181075f9dcb7"),
         },
     },
     "decision_sufficiency": {
@@ -67,7 +68,7 @@ def load(path: pathlib.Path) -> Any:
 
 def validate_dependencies(data: dict[str, Any]) -> None:
     require(data.get("benchmark_id") == "ITOPS-OBS-RESILIENCE-001", "dependency benchmark ID mismatch")
-    require(data.get("dependency_policy") == "PINNED_PUBLIC_ARTIFACTS_NOT_RUNTIME_FETCHED", "mutable dependency policy")
+    require(data.get("dependency_policy") == "PINNED_PUBLIC_PR_REFS_AND_COMMIT_BLOBS_VERIFIED", "upstream PR refs and Git blobs must be pinned")
     upstream = {item.get("id"): item for item in data.get("upstream", [])}
     require(set(upstream) == set(UPSTREAM), "upstream dependency set mismatch")
     for key, expected in UPSTREAM.items():
