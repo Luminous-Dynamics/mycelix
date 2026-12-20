@@ -311,13 +311,11 @@ mod tests {
 
         let split = largest_power_of_two_less_than(entries.len());
         if old_size <= split {
-            let mut proof =
-                consistency_subproof(old_size, &entries[..split], complete_subtree);
+            let mut proof = consistency_subproof(old_size, &entries[..split], complete_subtree);
             proof.push(recursive_mth(&entries[split..]));
             proof
         } else {
-            let mut proof =
-                consistency_subproof(old_size - split, &entries[split..], false);
+            let mut proof = consistency_subproof(old_size - split, &entries[split..], false);
             proof.push(recursive_mth(&entries[..split]));
             proof
         }
@@ -330,26 +328,23 @@ mod tests {
     #[test]
     fn sha256_empty_and_leaf_known_answers() {
         let empty: Hash = [
-            0xe3, 0xb0, 0xc4, 0x42, 0x98, 0xfc, 0x1c, 0x14,
-            0x9a, 0xfb, 0xf4, 0xc8, 0x99, 0x6f, 0xb9, 0x24,
-            0x27, 0xae, 0x41, 0xe4, 0x64, 0x9b, 0x93, 0x4c,
-            0xa4, 0x95, 0x99, 0x1b, 0x78, 0x52, 0xb8, 0x55,
+            0xe3, 0xb0, 0xc4, 0x42, 0x98, 0xfc, 0x1c, 0x14, 0x9a, 0xfb, 0xf4, 0xc8, 0x99, 0x6f,
+            0xb9, 0x24, 0x27, 0xae, 0x41, 0xe4, 0x64, 0x9b, 0x93, 0x4c, 0xa4, 0x95, 0x99, 0x1b,
+            0x78, 0x52, 0xb8, 0x55,
         ];
         assert_eq!(tree_hash(&[]), empty);
         let empty_entry_leaf: Hash = [
-            0x6e, 0x34, 0x0b, 0x9c, 0xff, 0xb3, 0x7a, 0x98,
-            0x9c, 0xa5, 0x44, 0xe6, 0xbb, 0x78, 0x0a, 0x2c,
-            0x78, 0x90, 0x1d, 0x3f, 0xb3, 0x37, 0x38, 0x76,
-            0x85, 0x11, 0xa3, 0x06, 0x17, 0xaf, 0xa0, 0x1d,
+            0x6e, 0x34, 0x0b, 0x9c, 0xff, 0xb3, 0x7a, 0x98, 0x9c, 0xa5, 0x44, 0xe6, 0xbb, 0x78,
+            0x0a, 0x2c, 0x78, 0x90, 0x1d, 0x3f, 0xb3, 0x37, 0x38, 0x76, 0x85, 0x11, 0xa3, 0x06,
+            0x17, 0xaf, 0xa0, 0x1d,
         ];
         assert_eq!(hash_leaf(b""), empty_entry_leaf);
 
         let abc = hash_leaf(b"abc");
         let expected: Hash = [
-            0x60, 0x9f, 0x6e, 0x36, 0xd2, 0x40, 0x55, 0x85,
-            0x18, 0x8d, 0x5c, 0xfd, 0x76, 0x1f, 0x40, 0x7c,
-            0x7c, 0xc4, 0x6a, 0x7d, 0x3f, 0x31, 0x4c, 0x88,
-            0x27, 0x04, 0x69, 0xdd, 0xe3, 0x15, 0xfc, 0xd1,
+            0x60, 0x9f, 0x6e, 0x36, 0xd2, 0x40, 0x55, 0x85, 0x18, 0x8d, 0x5c, 0xfd, 0x76, 0x1f,
+            0x40, 0x7c, 0x7c, 0xc4, 0x6a, 0x7d, 0x3f, 0x31, 0x4c, 0x88, 0x27, 0x04, 0x69, 0xdd,
+            0xe3, 0x15, 0xfc, 0xd1,
         ];
         assert_eq!(abc, expected);
     }
@@ -357,8 +352,8 @@ mod tests {
     #[test]
     fn streaming_mth_matches_recursive_definition_at_tree_boundaries() {
         let sizes = [
-            0usize, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 31, 32, 33,
-            63, 64, 65, 127, 128, 129, 255, 256, 257,
+            0usize, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129,
+            255, 256, 257,
         ];
         for size in sizes {
             let entries = fixture_entries(size);
@@ -377,14 +372,8 @@ mod tests {
             let root = recursive_mth(&entries);
             for index in 0..size {
                 let path = inclusion_path(&entries, index);
-                verify_inclusion(
-                    &entries[index],
-                    index as u64,
-                    size as u64,
-                    &path,
-                    &root,
-                )
-                .unwrap_or_else(|error| panic!("size={size} index={index}: {error}"));
+                verify_inclusion(&entries[index], index as u64, size as u64, &path, &root)
+                    .unwrap_or_else(|error| panic!("size={size} index={index}: {error}"));
             }
         }
     }
@@ -424,7 +413,10 @@ mod tests {
                     &proof,
                 )
                 .unwrap_or_else(|error| {
-                    panic!("old={old_size} new={new_size} path={} error={error}", proof.len())
+                    panic!(
+                        "old={old_size} new={new_size} path={} error={error}",
+                        proof.len()
+                    )
                 });
             }
         }
@@ -461,10 +453,7 @@ mod tests {
         let new_root = recursive_mth(&entries);
 
         assert_eq!(verify_consistency(0, 5, &empty, &new_root, &[]), Ok(()));
-        assert_eq!(
-            verify_consistency(5, 5, &new_root, &new_root, &[]),
-            Ok(())
-        );
+        assert_eq!(verify_consistency(5, 5, &new_root, &new_root, &[]), Ok(()));
         assert!(verify_consistency(0, 5, &[0; HASH_SIZE], &new_root, &[]).is_err());
         assert!(verify_consistency(5, 5, &new_root, &[0; HASH_SIZE], &[]).is_err());
     }
