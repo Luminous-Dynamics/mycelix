@@ -60,6 +60,16 @@ References:
 - Dong, [Retry Safety in LLM Agents](https://arxiv.org/abs/2612.22975), arXiv:2612.22975.
 - Xu, [Idempotency Is Not Recovery](https://arxiv.org/abs/2611.23353), arXiv:2611.23353.
 
+
+## Industry orchestration comparison
+
+Add two matched arms when extending CF01-CF03 to agent runs:
+
+- **Durable orchestration only:** workflow history/replay and activity retry are enabled, but no stable target-side idempotency key or exact lookup is supplied. Score the external-effect ledger independently of workflow completion.
+- **Durable orchestration + target-side dedup + reconciliation:** a stable logical business key reaches the actual effecting resource; same-key semantics, scope and retention are pinned; recovery queries the exact operation and retains UNKNOWN when evidence is incomplete.
+
+Temporal's documentation is a particularly clear boundary example: durable execution preserves workflow progress, but an Activity can execute again after an external write succeeded and before Activity completion was recorded. Its guidance therefore calls for stable business keys and deduplication at the receiver. AWS discusses late-arriving requests and identifier lifetime; Google Cloud Workflows recommends combining retries and trigger deduplication with atomic writes. These are industry design patterns, not live Mycelix benchmark results. The benchmark should test the *composition* and compare external effects, not mistake workflow replay for side-effect exactly-once. 
+
 ## Prospective targets for an expanded agent benchmark
 
 1. Preserve hidden-state isolation: the candidate receives no ground-truth outcome beyond declared tool responses.
