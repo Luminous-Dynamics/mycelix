@@ -283,8 +283,7 @@ mod tests {
     use super::*;
     use evidence_recovery_reference::{
         Candidate, CandidateAssessment, CandidateKind, CostVector, DecisionBinding,
-        IndependenceRule, LineageClosure, ObligationExpr, RecoveryInput,
-        ResourceBudget,
+        IndependenceRule, LineageClosure, ObligationExpr, RecoveryInput, ResourceBudget,
     };
 
     const OBLIGATION_DIGEST: &str =
