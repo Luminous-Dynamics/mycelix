@@ -203,6 +203,7 @@ From the repository root, run the following checks:
 - python3 research/verify_assure_witness_dag_reference.py
 - python3 research/verify_durable_circuit_format_v1.py
 - python3 research/verify_assure_invalidation_reference.py
+- python3 research/benchmark_assure_durable_cbor.py
 
 The crate has no third-party Rust dependencies and pins Rust 1.98.1. The workflow separately validates the fixture schema under JSON Schema Draft 2020-12.
 
@@ -218,6 +219,14 @@ The MYCIRCU1 v1 archive persists the complete CircuitContext commitments, declar
 The encoder writes deterministic topological gate order with ContentId tie-breaking, not build-local ExprId values. The strict decoder bounds input to 64 MiB, gates and terminal entries to 1,000,000 each, validates all references and endpoints, recomputes every gate ContentId and ScopeId, rejects noncanonical ordering and trailing bytes, and requires every gate to be reachable from a terminal entry. The binary format is application-specific and experimental, not a registered standard or signature envelope.
 
 Seven authored Rust tests cover round-trip path/scope preservation, stable reserialization, a Python-derived golden vector, tampered terminal IDs, truncation, unsupported versions, wrong scope IDs, invalid magic and trailing bytes. The Python reference checks a fixed 1,153-byte sample archive, five terminal indexes, seven gates, and four malformed-package controls. These are authored/reference checks; exact-head Rust execution is still required.
+
+## Deterministic CBOR comparison profile
+
+The experimental binary archive is now compared against a deterministic-CBOR representation using the standard-library reference `research/benchmark_assure_durable_cbor.py` and the proposed CDDL schema `DURABLE_WITNESS_CIRCUIT_CBOR_V1.cddl`.
+
+The profile uses fixed arrays, byte-string digests, explicit gate tags and application-defined sorted order. The reference comparator checks canonical shortest integer/length forms, gate digests, ScopeId, root set, topological order, terminal endpoints and reachability. The workflow runs the comparator alongside the binary-format verifier.
+
+This is a **proposed CDDL profile**, not an IANA-registered media type. The file has not yet been validated by a separate CDDL parser or two independent CBOR implementations. No size or latency superiority claim is made until the exact-head comparator runs and an independent implementation confirms the profile.
 
 ## V0.2 path-provenance research
 
@@ -277,6 +286,10 @@ The planner builds a union of the previous and next dependency-edge snapshots. T
 Scope-only changes have a separate reissue-all-bindings output and do not imply structural gate changes. Global semantic changes require a full binding rebuild. Unknown changed edge IDs and unknown scope bindings fail closed.
 
 Eight authored Rust tests cover changed nodes, changed edges, endpoint replacement, role-scope reissue, global semantic rebuilds, unrelated nodes, unknown changes and input-order invariance. An independent standard-library model checks 10,000 generated previous/next DAG pairs against explicit path enumeration; the target is zero missed terminal families and zero missed affected claim roots. It is an algorithmic model check, not Rust execution or proof that an incremental cache has been implemented.
+
+## Incremental proof maintenance protocol
+
+The design note [ASSURE_INCREMENTAL_PROOF_MAINTENANCE_V0_1.md](https://github.com/Luminous-Dynamics/mycelix/blob/research/assure-dependency-projection-reference-v0-1/research/ASSURE_INCREMENTAL_PROOF_MAINTENANCE_V0_1.md) defines immutable evidence deltas, exact predecessor/base-snapshot checks, separate structural/scope/completeness/authentication states, and full-rebuild reconciliation. It is a protocol proposal, not an incremental delta engine. The existing circuit-diff and invalidation modules are correctness oracles; they do not mutate a cache or partially rebuild a circuit.
 
 ## Authentication and trust boundary
 
