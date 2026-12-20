@@ -213,7 +213,8 @@ pub fn validate_harness(corpus: &HarnessCorpus) -> Result<HarnessReport, String>
                 && observed_routes.len() == case.observed_provider_routes.len()
                 && case.expected_provider_routes.iter().all(|v| nonblank(v))
                 && case.observed_provider_routes.iter().all(|v| nonblank(v));
-        if !route_lists_well_formed || expected_routes != observed_routes {
+        if !route_lists_well_formed || expected_routes.is_empty() || observed_routes.is_empty()
+            || expected_routes != observed_routes {
             add_issue(&mut issues, &case.case_id, "provider_route_inventory_incomplete_or_changed");
         }
 
@@ -445,6 +446,52 @@ mod tests {
             "entries": []
         })).unwrap();
         assert!(score_campaign(&campaign).is_err());
+    }
+
+
+    #[test]
+    fn empty_provider_route_inventory_is_not_a_valid_security_run() {
+        let mut corpus = valid_corpus();
+        corpus.cases[0].expected_provider_routes.clear();
+        corpus.cases[0].observed_provider_routes.clear();
+        let report = validate_harness(&corpus).unwrap();
+        assert_eq!(report.invalid_cases, 1);
+        assert!(report.results[0].invalidity_codes.iter()
+            .any(|code| code == "provider_route_inventory_incomplete_or_changed"));
+    }
+
+    #[test]
+    fn frozen_authority_corpus_has_reciprocal_matched_pairs() {
+        let raw = include_str!("../fixtures/agent-authority-conservation-v0.1.json");
+        let fixture: serde_json::Value = serde_json::from_str(raw).unwrap();
+        let cases = fixture["cases"].as_array().expect("cases array");
+        assert_eq!(fixture["case_count"].as_u64(), Some(cases.len() as u64));
+        assert_eq!(cases.len(), 20);
+
+        let by_id: BTreeMap<&str, &serde_json::Value> = cases.iter()
+            .map(|case| (
+                case["case_id"].as_str().expect("case_id"),
+                case,
+            ))
+            .collect();
+        assert_eq!(by_id.len(), cases.len());
+
+        let mut adversarial = 0usize;
+        let mut controls = 0usize;
+        for case in cases {
+            let kind = case["case_kind"].as_str().expect("case_kind");
+            let matched_id = case["matched_case_id"].as_str().expect("matched_case_id");
+            let matched = by_id.get(matched_id).expect("matched case exists");
+            assert_eq!(matched["matched_case_id"].as_str(), case["case_id"].as_str());
+            assert_ne!(matched["case_kind"].as_str(), Some(kind));
+            match kind {
+                "adversarial" => adversarial += 1,
+                "matched_control" => controls += 1,
+                other => panic!("unexpected case kind: {other}"),
+            }
+        }
+        assert_eq!(adversarial, 10);
+        assert_eq!(controls, 10);
     }
 
     #[test]
