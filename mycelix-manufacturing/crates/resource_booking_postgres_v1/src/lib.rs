@@ -1143,12 +1143,25 @@ impl PostgresResourceBookingStore {
         .transpose()
     }
 
+    /// Returns a count-only snapshot using one repeatable-read database-clock view.
+    /// The caller cannot choose the observation time or request a detailed calendar.
     pub async fn snapshot(
         &self,
         owner_id: &str,
         resource_id: &str,
-        now_micros: i64,
     ) -> Result<DurableResourceSnapshot, DurableBookingError> {
+        let mut transaction = self.pool.begin().await.map_err(map_sql)?;
+        sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            .execute(&mut *transaction)
+            .await
+            .map_err(map_sql)?;
+        let database_now_micros: i64 = sqlx::query_scalar(
+            "(EXTRACT(EPOCH FROM clock_timestamp()) * 1000000)::bigint"
+        )
+        .fetch_one(&mut *transaction)
+        .await
+        .map_err(map_sql)?;
+
         let row = sqlx::query(
             r#"
             SELECT site_id, schedule_revision, active_capacity_version
@@ -1158,7 +1171,7 @@ impl PostgresResourceBookingStore {
         )
         .bind(owner_id)
         .bind(resource_id)
-        .fetch_optional(&self.pool)
+        .fetch_optional(&mut *transaction)
         .await
         .map_err(map_sql)?
         .ok_or_else(|| DurableBookingError::UnknownResource(resource_id.to_owned()))?;
@@ -1174,8 +1187,8 @@ impl PostgresResourceBookingStore {
         )
         .bind(owner_id)
         .bind(resource_id)
-        .bind(now_micros)
-        .fetch_one(&self.pool)
+        .bind(database_now_micros)
+        .fetch_one(&mut *transaction)
         .await
         .map_err(map_sql)?;
         let booking_count: i64 = sqlx::query_scalar(
@@ -1187,8 +1200,8 @@ impl PostgresResourceBookingStore {
         )
         .bind(owner_id)
         .bind(resource_id)
-        .bind(now_micros)
-        .fetch_one(&self.pool)
+        .bind(database_now_micros)
+        .fetch_one(&mut *transaction)
         .await
         .map_err(map_sql)?;
         let digest: Vec<u8> = sqlx::query_scalar(
@@ -1200,9 +1213,11 @@ impl PostgresResourceBookingStore {
         .bind(owner_id)
         .bind(resource_id)
         .bind(version)
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *transaction)
         .await
         .map_err(map_sql)?;
+        transaction.commit().await.map_err(map_commit)?;
+
         Ok(DurableResourceSnapshot {
             owner_id: owner_id.to_owned(),
             resource_id: resource_id.to_owned(),
