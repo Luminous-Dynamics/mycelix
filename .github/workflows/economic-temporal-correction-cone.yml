@@ -51,13 +51,10 @@ jobs:
         working-directory: tools/economic/temporal-correction-cone/reference/go
         run: go test -race -count=1 -v ./...
 
-      - name: Correction DAG scaling benchmark smoke (not a performance qualification)
-        working-directory: tools/economic/temporal-correction-cone/reference/go
-        run: go test -run '^        working-directory: tools/economic/temporal-correction-cone/reference/go
-        run: go vet ./...
- -bench '^BenchmarkCorrectionImpactConeV1        working-directory: tools/economic/temporal-correction-cone/reference/go
-        run: go vet ./...
- -benchtime=1x -benchmem
       - name: Static analysis
         working-directory: tools/economic/temporal-correction-cone/reference/go
         run: go vet ./...
+
+      - name: Correction DAG scaling benchmark smoke (not a performance qualification)
+        working-directory: tools/economic/temporal-correction-cone/reference/go
+        run: go test -run '^$' -bench '^BenchmarkCorrectionImpactConeV1$' -benchtime=1x -benchmem
