@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/manufacturing_common",
     "crates/resource_booking_v1",
+    "crates/resource_booking_postgres_v1",
     "crates/cos_conformance",
     "zomes/workorders/coordinator",
     "zomes/workorders/integrity",
