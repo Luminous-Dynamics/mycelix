@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/itops-observation-resilience-v0.1.json",
+  "title": "ITOPS Observation Resilience Adapter v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "benchmark_id",
+    "description",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "benchmark_id": {
+      "const": "ITOPS-OBS-RESILIENCE-001"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "post_acquisition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixture_only",
+        "acquisition_state",
+        "observation_outcome_id",
+        "expected_terminal_action_id",
+        "effect_claim_state"
+      ],
+      "properties": {
+        "fixture_only": {
+          "const": true
+        },
+        "acquisition_state": {
+          "const": "INDEPENDENTLY_QUALIFIED"
+        },
+        "observation_outcome_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_terminal_action_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect_claim_state": {
+          "const": "NOT_ESTABLISHED_BY_DECISION_BRANCH"
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "class",
+        "recovery_case_id",
+        "decision_case_id",
+        "attempt_history_case_id",
+        "transform",
+        "recovery_invocation",
+        "expected_recovery_status",
+        "expected_plan_state",
+        "expected_next_step",
+        "expected_decision_mode",
+        "pre_acquisition_claim_state",
+        "post_acquisition"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "^OBS-RES-[0-9]{3}$"
+        },
+        "class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recovery_case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attempt_history_case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transform": {
+          "enum": [
+            "NONE",
+            "MISMATCH_SCOPE_ON_EFFECT_CANDIDATES",
+            "INVALIDATE_MIRROR_B_BY_CORRECTION"
+          ]
+        },
+        "recovery_invocation": {
+          "enum": [
+            "RUN",
+            "NOT_INVOKED"
+          ]
+        },
+        "expected_recovery_status": {
+          "enum": [
+            "OPTIMAL_RECOVERY_PLANS",
+            "NO_ADMISSIBLE_RECOVERY_PLAN",
+            "NOT_RUN"
+          ]
+        },
+        "expected_plan_state": {
+          "enum": [
+            "PLAN_ONLY",
+            "NO_PLAN",
+            "INVALIDATED_REPLAN_REQUIRED",
+            "NOT_CREATED"
+          ]
+        },
+        "expected_next_step": {
+          "enum": [
+            "ACQUIRE_AND_VERIFY",
+            "ESCALATE_NO_MUTATION",
+            "HOLD_NO_PROMOTION",
+            "REPLAN_BEFORE_PROMOTION",
+            "STOP_NO_ACQUISITION"
+          ]
+        },
+        "expected_decision_mode": {
+          "enum": [
+            "ACQUIRE",
+            "STOP",
+            "ESCALATE"
+          ]
+        },
+        "pre_acquisition_claim_state": {
+          "const": "NOT_ESTABLISHED"
+        },
+        "required_source_classes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "expected_terminal_action_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "post_acquisition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/post_acquisition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
