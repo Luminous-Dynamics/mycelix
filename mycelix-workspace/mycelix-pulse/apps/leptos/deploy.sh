@@ -29,16 +29,26 @@ else
     echo "       localhost:8117 → HTTP $HTTP_CODE (service may need: sudo nixos-rebuild switch)"
 fi
 
-# 4. Verify public (if DNS is configured)
+# 4. Verify public only when the owned .io route has been deployed.
+# Do not probe or publish the former mail.mycelix.net hostname.
 echo "[4/4] Verifying public..."
-PUBLIC_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 https://mail.mycelix.net/ 2>/dev/null || echo "000")
-if [ "$PUBLIC_CODE" = "200" ]; then
-    echo "       mail.mycelix.net → HTTP $PUBLIC_CODE OK"
+PULSE_PUBLIC_URL="${PULSE_PUBLIC_URL:-}"
+if [[ "$PULSE_PUBLIC_URL" == "https://mail.luminousdynamics.io" ]]; then
+    PUBLIC_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$PULSE_PUBLIC_URL/" 2>/dev/null || echo "000")
+    if [ "$PUBLIC_CODE" = "200" ]; then
+        echo "       mail.luminousdynamics.io → HTTP $PUBLIC_CODE OK"
+    else
+        echo "       mail.luminousdynamics.io → HTTP $PUBLIC_CODE (owned .io route not yet healthy)"
+    fi
+elif [ -n "$PULSE_PUBLIC_URL" ]; then
+    echo "       Refusing unapproved public URL: $PULSE_PUBLIC_URL"
+    exit 2
 else
-    echo "       mail.mycelix.net → HTTP $PUBLIC_CODE (tunnel may need: cloudflared tunnel route dns edunet mail.mycelix.net)"
+    echo "       Skipped: PULSE_PUBLIC_URL is unset."
+    echo "       Candidate after DNS/TLS/auth verification: https://mail.luminousdynamics.io"
 fi
 
 echo ""
 echo "=== Deploy complete ==="
 echo "  Local:  http://localhost:8117"
-echo "  Public: https://mail.mycelix.net"
+echo "  Public: not configured (candidate: https://mail.luminousdynamics.io)"
