@@ -186,3 +186,47 @@ once and then answer repeated corrections via a reverse receipt-consumer
 index plus the CSR descendant traversal. This must be invalidated whenever
 the receipt inventory, graph, owner-history identity, frontier universe or
 profile digest changes.
+
+
+## Reusable validated execution graph
+
+`BuildValidatedExecutionGraphV1` admits the receipt inventory and execution
+DAG once. The returned `ValidatedExecutionGraphV1` has private fields, owns
+defensive copies of caller-provided slices, and exposes only its graph digest
+and query/verification methods. It stores:
+
+- the complete sorted receipt inventory and canonical graph digest;
+- a sorted execution-step table and step-ID lookup;
+- CSR child adjacency and one topological order;
+- a reverse receipt-consumer index for direct invalidation seeds.
+
+`graph.ComputeImpactCone(correction)` reuses those structures. It looks up
+only the direct consumers of superseded receipts and traverses the descendant
+cone. Impact and boundary IDs are emitted in canonical order; the impacted
+subgraph receives its own deterministic parent-before-child order. It does
+not materialize all step IDs; instead it reports `StepCount` and
+`GraphDigest`. Use `graph.VerifyNoStaleActiveHeads(result, activeIDs)` to
+validate active IDs against that admitted graph.
+
+The original one-shot `ComputeImpactCone(correction, receipts, steps)`
+remains as a compatibility wrapper and correctness oracle. It admits a graph
+and populates the full `StepIDs` list for legacy callers.
+
+The graph digest commits the full supplied receipt inventory and execution DAG.
+The graph is immutable through the public API; a changed receipt, step, owner
+cut, parent binding, consumed-receipt set, program, policy or query plan
+requires a new graph admission. The graph does not authenticate its own
+checkpoint or prove the supplied transcript is complete; upstream log and
+checkpoint verification remains required.
+
+### Reuse benchmark design
+
+`BenchmarkValidatedExecutionGraphReuseV1` separates:
+- `admission`: validation, deep copy, graph digest, CSR and reverse-index build;
+- `reused_graph_query`: correction evaluation on an already admitted graph;
+- `one_shot_build_plus_query`: compatibility path including admission.
+
+It reports each stage at 1k / 10k / 100k steps. This enables a break-even
+analysis for correction batches instead of comparing only one-shot costs.
+CI uses one-iteration smoke measurements; repeated pinned-runner distributions
+and raw samples are required for performance qualification.
