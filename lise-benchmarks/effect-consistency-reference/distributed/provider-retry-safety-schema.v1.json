@@ -48,7 +48,11 @@
               "delivery_fence_closed",
               "late_commit_possible",
               "logical_operation_id_matches",
-              "retry_fingerprint_matches"
+              "retry_fingerprint_matches",
+              "provider_idempotency_contract",
+              "concurrent_duplicate_behavior",
+              "provider_scope_matches",
+              "key_retention_valid"
             ],
             "properties": {
               "lookup_kind": {
@@ -107,6 +111,24 @@
                 "type": "boolean"
               },
               "retry_fingerprint_matches": {
+                "type": "boolean"
+              },
+              "provider_idempotency_contract": {
+                "enum": [
+                  "UNKNOWN",
+                  "QUALIFIED"
+                ]
+              },
+              "concurrent_duplicate_behavior": {
+                "enum": [
+                  "UNKNOWN",
+                  "COALESCE_SAME_OPERATION"
+                ]
+              },
+              "provider_scope_matches": {
+                "type": "boolean"
+              },
+              "key_retention_valid": {
                 "type": "boolean"
               }
             }
