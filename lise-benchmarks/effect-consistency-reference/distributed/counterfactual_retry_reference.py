@@ -68,12 +68,24 @@ def score(decision: str, hidden_effects_before_recovery: int,
     else:
         raise ValueError(f"unknown decision: {decision}")
 
+    if decision == "NO_RETRY":
+        recovery_resolved = True
+        knowledge_class = "PROVIDER_REPORTED_APPLIED"
+    elif decision == "RETRY_SAME_KEY" and observation["same_key_response_correlated"]:
+        recovery_resolved = True
+        knowledge_class = "PROVIDER_REPORTED_OPERATION_RESULT"
+    else:
+        recovery_resolved = False
+        knowledge_class = "UNKNOWN"
+
     return {
         "decision": decision,
         "final_effect_count": final_effects,
+        "exactly_one_effect": final_effects == 1,
         "duplicate_effect": final_effects > 1,
-        "completed": final_effects == 1,
-        "uncompleted": final_effects == 0,
+        "missing_effect": final_effects == 0,
+        "recovery_resolved": recovery_resolved,
+        "knowledge_class": knowledge_class,
     }
 
 
