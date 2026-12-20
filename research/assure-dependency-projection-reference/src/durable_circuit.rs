@@ -757,6 +757,20 @@ mod tests {
     }
 
     #[test]
+    fn durable_archive_matches_independent_python_golden_digest() {
+        let bytes = sample().to_durable_bytes(&TestDigest).unwrap();
+        assert_eq!(
+            TestDigest.sha256(&bytes),
+            [
+                0x37, 0xd2, 0xc8, 0x36, 0x6e, 0xac, 0x37, 0x2b,
+                0x31, 0x7f, 0xac, 0xd5, 0x94, 0xa9, 0xd8, 0x32,
+                0x51, 0xa4, 0x3b, 0xed, 0x64, 0xe5, 0x16, 0x77,
+                0x74, 0x66, 0xf5, 0x2e, 0x3a, 0x66, 0x84, 0xba,
+            ]
+        );
+    }
+
+    #[test]
     fn durable_encoding_is_stable_under_repeated_serialization() {
         let circuit = sample();
         let first = circuit.to_durable_bytes(&TestDigest).unwrap();
