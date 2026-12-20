@@ -118,7 +118,47 @@ A future benchmark report should include both:
 
 Melting Pot is a multi-agent social-generalization benchmark, not a hydrological, legal or institutional-governance evaluator. No cross-suite score comparison is meaningful.
 
-## 6. What is and is not a fair SOTA claim
+## 6. Coordination selection and proposal-trajectory evaluation
+
+### Capability-conditioned choice: sometimes the best architecture is one agent
+
+Kim et al., “Capable language models can outgrow the benefits of collaboration,” *Nature Machine Intelligence* (2026). https://www.nature.com/articles/s42256-026-01268-y
+
+The study controls prompts, tools and compute budgets while comparing single-agent and multi-agent architectures across 260 configurations, six agentic benchmarks, five architectures and three LLM families. Coordination effects are strongly task-dependent: the reported relative changes range from substantial regressions (for example, −70% on one PlanCraft architecture) to large gains (for example, +80.8% on a Finance Agent configuration). Single-agent baseline capability is the most robust predictor in the authors' tested portfolio; their fitted capability threshold is explicitly an empirical selection rule, not a universal scaling law.
+
+IPB-S17 should therefore:
+- retain a legitimate **single-agent / no-additional-coordination** control;
+- match task, tool, model, information and resource budgets before attributing gains to coordination;
+- measure task decomposability, information asymmetry, sequential coupling, verification need, baseline capability and coordination overhead;
+- report the selector's regret against the best fixed architecture only as an analysis-only upper-bound diagnostic;
+- never hard-code the paper's fitted threshold as a universal route rule.
+
+The outer decision about whether, when and how to coordinate belongs to Symthaea [IG-COORD-SELECT-001 #12786](https://github.com/Luminous-Dynamics/symthaea/issues/12786). IPB-S17 should consume its qualified selection/evaluation receipts rather than implement a second orchestration selector.
+
+### Task-adaptive meetings and consensus-free deliberation
+
+- **AgendaFlow** (Findings of EMNLP 2026) treats multi-agent reasoning as a structured meeting: task-specific agendas, complementary roles, speaking order, shared artifacts, unresolved issues and completion checks. Its paper reports token-matched comparisons and ablations across five reasoning/planning/evidence tasks. https://aclanthology.org/2026.findings-emnlp.322/
+- **Free-MAD** (Findings of ACL 2026) replaces last-round majority voting with trajectory-level evaluation and anti-conformity, aiming to reduce conformity-driven error propagation and token overhead. Its experiments cover eight benchmark datasets. https://aclanthology.org/2026.findings-acl.1600/
+
+These are candidate comparison methods for an AI deliberation layer, not transboundary allocation mechanisms. Reproduce named implementations and exact budgets where permitted; do not conflate better answer selection with better legal authority, physical allocation or institutional legitimacy.
+
+### MASTraceBench: diagnose where collaboration creates or loses value
+
+Li et al., “MASTraceBench: Diagnosing Collaboration Gains through Proposal Trajectories in LLM-Based Multi-Agent Systems,” arXiv preprint (28 September 2026). https://arxiv.org/abs/2609.34496
+
+MASTraceBench evaluates six cooperative/competitive tasks and looks beyond final task score to collaboration gain, proposer refinement, aggregation loss and token cost. Its reported pattern is particularly important: final multi-agent answers often do not exceed the strongest initial proposal; weaker proposals may improve while strong proposals regress, and aggregation can discard the best final proposal. Its CLEARS method uses claim-level evaluation across agents and reports preserving/improving the strongest proposal on five of six studied tasks. These are results from the paper's own tasks and methods, not a universal rule.
+
+IPB-S17 should adopt a bounded trace artifact when Symthaea decision-support or agent-generated proposals participate:
+1. preserve each initial candidate policy/allocation and its source/assumption references;
+2. preserve every revision as an append-only claim-level delta with evidence IDs and decision-time cutoff;
+3. score initial proposals, revised proposals and the synthesized option with the **same independent, task-specific oracle**;
+4. report gain against the strongest initial proposal, strong-proposal regressions, weak-proposal improvements and aggregation loss separately;
+5. report communication, inference, verification and human review costs;
+6. retain dissenting and minority-supported claims instead of treating popularity as independent corroboration.
+
+For S17, scoring must be grounded in the declared physical ledger, independent game/outcome oracle and reviewed constraint set—not an LLM judge's agreement with another LLM. Evidence surfacing and evidence integration also remain separate: the former belongs to Symthaea [#12762](https://github.com/Luminous-Dynamics/symthaea/issues/12762); the latter to [#12775](https://github.com/Luminous-Dynamics/symthaea/issues/12775). The deliberation action/stopping policy remains [#11383](https://github.com/Luminous-Dynamics/symthaea/issues/11383).
+
+## 7. What is and is not a fair SOTA claim
 
 A meaningful contribution would be a reproducible benchmark that composes, in one matched experiment:
 
@@ -133,10 +173,14 @@ This is a research hypothesis about a useful integration gap, not proof that no 
 
 Do not claim that IPB-S17 is better than commercial hydrological platforms. Its proposed comparison is with assumption-compatible allocation and governance mechanisms on the dimensions above. Commercial physical tools remain specialist baselines for the physical layer.
 
-## 7. Primary references
+## 8. Primary references
 
 - Yuan et al. (2026), DOI 10.1016/j.ejrh.2025.102989.
 - Tewolde et al. (2026), CoopEval, https://proceedings.mlr.press/v306/tewolde26a.html.
+- Kim et al. (2026), Nature Machine Intelligence, https://www.nature.com/articles/s42256-026-01268-y.
+- Sun et al. (2026), AgendaFlow, https://aclanthology.org/2026.findings-emnlp.322/.
+- Cui et al. (2026), Free-MAD, https://aclanthology.org/2026.findings-acl.1600/.
+- Li et al. (2026), MASTraceBench, https://arxiv.org/abs/2609.34496.
 - DeepMind Melting Pot, https://github.com/google-deepmind/meltingpot.
 - “Transboundary water allocation in practice” (2026), DOI 10.2166/wp.2026.290.
 - OECD Water Governance Indicator Framework: https://www.oecd.org/en/data/insights/data-explainers/2024/06/oecd-water-governance-indicator-framework.html
