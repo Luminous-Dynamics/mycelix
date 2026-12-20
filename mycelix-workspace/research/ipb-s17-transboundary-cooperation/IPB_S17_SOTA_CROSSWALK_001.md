@@ -179,8 +179,40 @@ IPB-S17 should adopt a bounded trace artifact when Symthaea decision-support or 
 
 For S17, scoring must be grounded in the declared physical ledger, independent game/outcome oracle and reviewed constraint set—not an LLM judge's agreement with another LLM. Evidence surfacing and evidence integration also remain separate: the former belongs to Symthaea [#12762](https://github.com/Luminous-Dynamics/symthaea/issues/12762); the latter to [#12775](https://github.com/Luminous-Dynamics/symthaea/issues/12775). The deliberation action/stopping policy remains [#11383](https://github.com/Luminous-Dynamics/symthaea/issues/11383).
 
-## 7. What is and is not a fair SOTA claim
+## 7. Partial observability and interdependent-work benchmarks
 
+### MASBench — protocol, memory and routing under partial observability
+
+Chu et al., “MASBench: Benchmarking LLM-based Multi-Agent Collaboration under Partial Observability,” arXiv (3 October 2026). https://arxiv.org/abs/2610.04672  
+Public implementation and data: https://github.com/BUPT-GAMMA/MASBench
+
+MASBench separates three mechanism families—protocol, memory and routing—across reasoning, private-calendar scheduling and a local-visibility resource-collection game. Its repository describes 300 reasoning questions, 200 scheduling scenarios and 100 game maps. It reports task performance together with inter-agent communication tokens and communication efficiency. Important measurement boundary: the paper's communication-token count excludes private reasoning and some other inference/control tokens, so it is not a complete measure of compute/API cost.
+
+S17 should borrow:
+- explicit private/local observation profiles and separate shared, withheld, stale and unavailable evidence;
+- protocol, memory and recipient/timing routing as distinct information-infrastructure interventions;
+- actual message-delivery and decision-availability events, not inferred reachability;
+- performance and communication efficiency measured separately.
+
+Do not directly compare MASBench's normalized scores with S17's basin or institution outcomes. The task domains, action spaces, scoring and cost accounting differ. S17's existing M0–M4 intervention set remains the mechanism plan; MASBench is a protocol/memory/routing design comparator, not an additional E0 arm.
+
+### MAC-Bench — collaboration requires interdependent branches, not just a difficult long task
+
+Chen et al., “MAC-Bench: Benchmarking Multi-Agent Collaboration via Interconnected Tasks,” arXiv (1 November 2026). https://arxiv.org/abs/2611.01728  
+Paper and implementation links are exposed from the paper page.
+
+MAC-Bench composes executable workflows from local task patterns and global task structures, preserving dependency edges, interface constraints and shared-resource couplings. It evaluates six categories spanning business operations and software engineering, with 48 test tasks and private outcome verifiers for both partial progress and complete resolution. In its reported evaluated configurations, multi-agent designs show mixed effects in verified progress, and no configuration resolves more than 6.25% of the 48 tasks. The study argues that a long task is not necessarily a collaboration task: genuine collaboration requires substantial interdependent branches or shared-resource contention.
+
+S17 should use this distinction to improve scenario construction:
+- model each institution's work as an explicit branch with owned inputs, outputs, mandate and shared-resource read/write boundary;
+- include dependency edges such as source observation → verification → negotiation → local ratification → implementation readiness → remedy/review;
+- model shared-resource coupling (water/storage/conveyance/monitoring budget) separately from information-flow edges;
+- verify partial progress and terminal obligations independently; a successful subtask cannot conceal an unresolved dependency;
+- stress-test branch failure, stale handoffs, resource contention, partner exit and recomposition.
+
+This is a benchmark-construction and verification methodology, not a water-allocation or legal-governance baseline. S17 should not reproduce MAC-Bench's business/software tasks or import its task scores. It can borrow the dependency-graph discipline for future richer E1/E2 scenarios once owner-native water, authority and evidence receipts are available.
+
+## 8. What is and is not a fair SOTA claim
 A meaningful contribution would be a reproducible benchmark that composes, in one matched experiment:
 
 1. physical basin state and service constraints;
@@ -194,11 +226,13 @@ This is a research hypothesis about a useful integration gap, not proof that no 
 
 Do not claim that IPB-S17 is better than commercial hydrological platforms. Its proposed comparison is with assumption-compatible allocation and governance mechanisms on the dimensions above. Commercial physical tools remain specialist baselines for the physical layer.
 
-## 8. Primary references
+## 9. Primary references
 
 - Yuan et al. (2026), DOI 10.1016/j.ejrh.2025.102989.
 - Kryston et al. (2022), DOI 10.1016/j.jhydrol.2022.128004.
 - Tewolde et al. (2026), CoopEval, https://proceedings.mlr.press/v306/tewolde26a.html.
+- Chu et al. (2026), MASBench, https://arxiv.org/abs/2610.04672 and https://github.com/BUPT-GAMMA/MASBench.
+- Chen et al. (2026), MAC-Bench, https://arxiv.org/abs/2611.01728.
 - Kim et al. (2026), Nature Machine Intelligence, https://www.nature.com/articles/s42256-026-01268-y.
 - Sun et al. (2026), AgendaFlow, https://aclanthology.org/2026.findings-emnlp.322/.
 - Cui et al. (2026), Free-MAD, https://aclanthology.org/2026.findings-acl.1600/.
