@@ -16,6 +16,7 @@ def decide(policy: str, observation: dict[str, Any]) -> str:
     if policy == "RETRY_SAME_KEY":
         qualified = all((
             observation["provider_idempotency_contract"] == "QUALIFIED",
+            observation["concurrent_duplicate_behavior"] == "COALESCE_SAME_OPERATION",
             observation["first_attempt_key_bound"],
             observation["retry_key_same_as_first"],
             observation["logical_operation_id_matches"],
@@ -35,6 +36,7 @@ def decide(policy: str, observation: dict[str, Any]) -> str:
             observation["lookup_status"] == "not_found",
             observation["lookup_consistency"] == "strong",
             observation["provider_idempotency_contract"] == "QUALIFIED",
+            observation["concurrent_duplicate_behavior"] == "COALESCE_SAME_OPERATION",
             observation["provider_scope_matches"],
             observation["key_retention_valid"],
             observation["first_attempt_key_bound"],
