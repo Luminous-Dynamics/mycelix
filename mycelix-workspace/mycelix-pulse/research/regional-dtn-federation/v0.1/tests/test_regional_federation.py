@@ -398,6 +398,51 @@ class ParetoTests(unittest.TestCase):
         with self.assertRaisesRegex(FederationError, "different_currencies"):
             dominates(a, b)
 
+    def test_incremental_frontier_matches_exhaustive_oracle_on_seeded_metrics(self):
+        import random
+        from regional_federation import dominates
+
+        rng = random.Random(20261220)
+        for case in range(40):
+            candidates = []
+            for index in range(rng.randint(1, 80)):
+                candidates.append({
+                    "route_id": f"{case:02d}-{index:03d}",
+                    "status": "ELIGIBLE_FOR_OWNER_BOOKING",
+                    "metrics": {
+                        "predicted_arrival_ns": rng.randint(1, 1000),
+                        "total_uncertainty_ns": rng.randint(1, 1000),
+                        "currency": "USD",
+                        "amount_minor_units": rng.randint(1, 1000),
+                        "energy_mwh": rng.randint(1, 1000),
+                        "bytes_forwarded": rng.randint(1, 1000),
+                        "metadata_exposure_rank": rng.randint(0, 3),
+                        "relay_burden_units": rng.randint(0, 50),
+                    },
+                })
+            exhaustive = [
+                candidate for candidate in candidates
+                if not any(
+                    other is not candidate and dominates(other["metrics"], candidate["metrics"])
+                    for other in candidates
+                )
+            ]
+            expected = sorted(c["route_id"] for c in exhaustive)
+            actual = sorted(c["route_id"] for c in pareto_frontier(candidates))
+            self.assertEqual(actual, expected)
+
+    def test_pareto_frontier_rejects_mixed_currencies(self):
+        a = {"route_id": "usd", "status": "ELIGIBLE_FOR_OWNER_BOOKING", "metrics": {
+            "predicted_arrival_ns": 10, "total_uncertainty_ns": 2, "currency": "USD",
+            "amount_minor_units": 100, "energy_mwh": 10, "bytes_forwarded": 1000,
+            "metadata_exposure_rank": 1, "relay_burden_units": 1}}
+        b = {"route_id": "eur", "status": "ELIGIBLE_FOR_OWNER_BOOKING", "metrics": {
+            "predicted_arrival_ns": 12, "total_uncertainty_ns": 3, "currency": "EUR",
+            "amount_minor_units": 80, "energy_mwh": 12, "bytes_forwarded": 1000,
+            "metadata_exposure_rank": 2, "relay_burden_units": 2}}
+        with self.assertRaisesRegex(FederationError, "different_currencies"):
+            pareto_frontier([a, b])
+
 
 class BookingReceiptTests(unittest.TestCase):
     def setUp(self):
