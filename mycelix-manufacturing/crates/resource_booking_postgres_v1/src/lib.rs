@@ -860,7 +860,6 @@ impl PostgresResourceBookingStore {
         hold_id: &str,
         idempotency_key: &str,
         expected_schedule_revision: u64,
-        accepted_at_micros: i64,
     ) -> Result<SignedBookingReceiptV1, DurableBookingError> {
         validate_idempotency_key(idempotency_key)?;
         let fingerprint = digest_json(&json!({"hold_id": hold_id}))?;
@@ -876,7 +875,6 @@ impl PostgresResourceBookingStore {
                     idempotency_key,
                     fingerprint,
                     expected_schedule_revision,
-                    accepted_at_micros,
                     &resource_key,
                 )
                 .await
@@ -901,7 +899,6 @@ impl PostgresResourceBookingStore {
         idempotency_key: &str,
         fingerprint: [u8; 32],
         expected_schedule_revision: u64,
-        accepted_at_micros: i64,
         resource_key: &str,
     ) -> Result<SignedBookingReceiptV1, DurableBookingError> {
         let mut transaction = self.begin_serializable().await?;
@@ -926,7 +923,6 @@ impl PostgresResourceBookingStore {
             owner_id,
             resource_id,
             BookingWriteScope::AcceptHold,
-            accepted_at_micros,
         )?;
         self.enforce_write_lease(
             &mut transaction,
@@ -934,9 +930,9 @@ impl PostgresResourceBookingStore {
             owner_id,
             resource_id,
             BookingWriteScope::AcceptHold,
-            accepted_at_micros,
         )
         .await?;
+        let database_now_micros = database_now_from_transaction(&mut transaction).await?;
 
         let resource = self.load_resource(&mut transaction, owner_id, resource_id).await?;
         check_revision(resource.schedule_revision, expected_schedule_revision)?;
@@ -961,7 +957,7 @@ impl PostgresResourceBookingStore {
             return Err(DurableBookingError::HoldNotActive(hold_id.to_owned()));
         }
         let expires_at_micros: i64 = hold_row.try_get("expires_at_micros").map_err(map_sql)?;
-        if accepted_at_micros >= expires_at_micros {
+        if database_now_micros >= expires_at_micros {
             return Err(DurableBookingError::HoldExpired(hold_id.to_owned()));
         }
         let request_id: String = hold_row.try_get("request_id").map_err(map_sql)?;
@@ -979,7 +975,7 @@ impl PostgresResourceBookingStore {
         let request_json: Value = request_row.try_get("request_json").map_err(map_sql)?;
         let request: IntentRequest = serde_json::from_value(request_json)
             .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
-        if accepted_at_micros > request.start_micros {
+        if database_now_micros > request.start_micros {
             return Err(DurableBookingError::BookingAlreadyStarted(hold_id.to_owned()));
         }
         let before = resource.schedule_revision;
@@ -1001,7 +997,7 @@ impl PostgresResourceBookingStore {
             end_micros: request.end_micros,
             units: request.units,
             unit: request.unit,
-            accepted_at_micros,
+            accepted_at_micros: database_now_micros,
             schedule_revision_before: before,
             schedule_revision_after: after,
         };
@@ -1041,7 +1037,7 @@ impl PostgresResourceBookingStore {
         .bind(&receipt.unit)
         .bind(receipt_json)
         .bind(signed_json)
-        .bind(accepted_at_micros)
+        .bind(database_now_micros)
         .execute(&mut *transaction)
         .await
         .map_err(map_sql)?;
@@ -1061,7 +1057,7 @@ impl PostgresResourceBookingStore {
             after,
             "hold_accepted",
             &booking_id,
-            accepted_at_micros,
+            database_now_micros,
             None,
             json!({"signed_booking_receipt": signed_receipt}),
         )
@@ -1074,7 +1070,7 @@ impl PostgresResourceBookingStore {
             idempotency_key,
             &fingerprint,
             &signed_receipt,
-            accepted_at_micros,
+            database_now_micros,
         )
         .await?;
         transaction.commit().await.map_err(map_commit)?;
