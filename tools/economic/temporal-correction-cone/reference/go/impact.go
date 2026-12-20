@@ -12,17 +12,17 @@ import (
 )
 
 const (
-	MaxCorrectionSupersededReceipts = 10_000
-	MaxCorrectionDependencyReceipts = 100_000
-	MaxReceiptInventoryRecords      = 1_000_000
-	MaxExecutionSteps                   = 100_000
-	MaxStepParents                      = 1_000
-	MaxStepConsumedReceipts             = 100_000
-	MaxTotalExecutionEdges              = 2_000_000
-	MaxTotalConsumedReceiptReferences   = 5_000_000
-	MaxFrontierOwners                   = 100_000
-	MaxTotalFrontierCoordinates         = 2_000_000
-	MaxReferenceBytes               = 1_024
+	MaxCorrectionSupersededReceipts   = 10_000
+	MaxCorrectionDependencyReceipts   = 100_000
+	MaxReceiptInventoryRecords        = 1_000_000
+	MaxExecutionSteps                 = 100_000
+	MaxStepParents                    = 1_000
+	MaxStepConsumedReceipts           = 100_000
+	MaxTotalExecutionEdges            = 2_000_000
+	MaxTotalConsumedReceiptReferences = 5_000_000
+	MaxFrontierOwners                 = 100_000
+	MaxTotalFrontierCoordinates       = 2_000_000
+	MaxReferenceBytes                 = 1_024
 )
 
 type OwnerCut struct {
