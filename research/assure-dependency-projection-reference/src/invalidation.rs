@@ -196,7 +196,7 @@ impl ReverseDependencyIndex {
                     .map(|root| AffectedClaimRoot {
                         binding_id: root.binding_id.clone(),
                         root_node_id: root.root_node_id.clone(),
-                        affected_consumer_node_ids: vec![root.root_node_id.clone()],
+                        affected_consumer_node_ids: Vec::new(),
                         causes: vec![ImpactCause::GlobalSemantics],
                     })
                     .collect(),
@@ -317,7 +317,8 @@ impl ReverseDependencyIndex {
 
     fn consumers_of(&self, dependency: &str) -> BTreeSet<String> {
         let mut reached = BTreeSet::new();
-        let mut pending = VecDeque::from([dependency.to_owned()]);
+        let mut pending = VecDeque::new();
+        pending.push_back(dependency.to_owned());
         while let Some(node_id) = pending.pop_front() {
             if reached.insert(node_id.clone()) {
                 if let Some(consumers) = self.reverse_adjacency.get(&node_id) {
@@ -330,7 +331,8 @@ impl ReverseDependencyIndex {
 
     fn reachable_from(&self, start: &str) -> BTreeSet<String> {
         let mut reached = BTreeSet::new();
-        let mut pending = VecDeque::from([start.to_owned()]);
+        let mut pending = VecDeque::new();
+        pending.push_back(start.to_owned());
         while let Some(node_id) = pending.pop_front() {
             if reached.insert(node_id.clone()) {
                 if let Some(dependencies) = self.adjacency.get(&node_id) {
