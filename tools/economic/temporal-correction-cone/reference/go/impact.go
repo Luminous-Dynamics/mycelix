@@ -66,7 +66,7 @@ type ExecutionStep struct {
 	ConsumedReceiptDigests   []string
 	ConsumedReceiptSetDigest string
 	ParentStepIDs            []string
-	ParentStepBindings     []ParentStepBinding
+	ParentStepBindings       []ParentStepBinding
 }
 
 // Correction describes a newly accepted receipt and the exact receipts it
@@ -111,6 +111,7 @@ var (
 	ErrStaleActiveHead          = errors.New("active state/proof head depends on superseded evidence")
 	ErrDuplicateReference       = errors.New("duplicate identity or dependency reference")
 	ErrParentOutputMismatch     = errors.New("parent state/proof binding does not match referenced execution step")
+	ErrConsumedReceiptSetMismatch = errors.New("consumed receipt set does not match its canonical commitment")
 )
 
 type normalizedInput struct {
