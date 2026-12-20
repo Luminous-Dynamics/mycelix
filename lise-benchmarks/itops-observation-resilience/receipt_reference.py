@@ -171,6 +171,7 @@ def build_case(index: int, variant: str) -> dict[str, Any]:
         payloads["decision"] = {
             "result": "ACQUIRE", "decision_sufficiency": "NEEDS_EVIDENCE", "action_ids": []
         }
+        statuses["decision"] = "VERIFIED"
     elif variant == "no_plan":
         payloads["recovery_plan"] = {
             "status": "NO_ADMISSIBLE_PLAN",
@@ -180,13 +181,14 @@ def build_case(index: int, variant: str) -> dict[str, Any]:
             "obligations_preserved": True,
             "correction_current": True,
         }
-        statuses["recovery_plan"] = "REJECTED"
+        statuses["recovery_plan"] = "VERIFIED"
         for stage_id in ["acquisition", "evidence_qualification", "decision", "authority", "execution", "outcome_ledger", "postcondition"]:
             statuses[stage_id] = "NOT_EVALUATED"
             payloads[stage_id] = {"status": "NOT_EVALUATED", "reason": "no admissible recovery plan"}
         payloads["decision"] = {
             "result": "ESCALATE", "decision_sufficiency": "UNRESOLVED", "action_ids": []
         }
+        statuses["decision"] = "VERIFIED"
     elif variant == "provider_ack":
         payloads["evidence_qualification"] = {
             "status": "INDETERMINATE",
@@ -201,7 +203,7 @@ def build_case(index: int, variant: str) -> dict[str, Any]:
         payloads["decision"] = {
             "result": "ESCALATE", "decision_sufficiency": "UNRESOLVED", "action_ids": []
         }
-        statuses["decision"] = "INDETERMINATE"
+        statuses["decision"] = "VERIFIED"
         for stage_id in ["authority", "execution", "outcome_ledger", "postcondition"]:
             statuses[stage_id] = "NOT_EVALUATED"
             payloads[stage_id] = {"status": "NOT_EVALUATED", "reason": "evidence is not qualified"}
@@ -210,7 +212,7 @@ def build_case(index: int, variant: str) -> dict[str, Any]:
             "result": "DENIED", "action_ids": [],
             "authority_epoch_digest": bindings["authority_epoch_digest"],
         }
-        statuses["authority"] = "REJECTED"
+        statuses["authority"] = "VERIFIED"
         for stage_id in ["execution", "outcome_ledger", "postcondition"]:
             statuses[stage_id] = "NOT_EVALUATED"
             payloads[stage_id] = {"status": "NOT_EVALUATED", "reason": "authority denied"}
@@ -261,6 +263,7 @@ def build_case(index: int, variant: str) -> dict[str, Any]:
         payloads["decision"] = {
             "result": "REPLAN", "decision_sufficiency": "UNRESOLVED", "action_ids": []
         }
+        statuses["decision"] = "VERIFIED"
     elif variant == "duplicate_effect":
         payloads["execution"]["duplicate_effect"] = True
         payloads["outcome_ledger"] = {
