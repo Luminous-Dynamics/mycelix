@@ -446,3 +446,82 @@ func TestProjectionReplayRejectsMissingOrTamperedAssertionPayloadBytes(t *testin
 		t.Fatalf("assertion payload bytes with stale assertion digest passed: %v", err)
 	}
 }
+
+
+// bufferedProjectionInventoryHashOracleV1 preserves the original V1 preimage
+// construction as a test-only oracle for the streaming digest implementation.
+func bufferedProjectionInventoryHashOracleV1(
+	scope IntervalScopeV1,
+	binding OwnerIntervalIndexBindingV1,
+	inventory AcceptedReceiptInventoryV1,
+) [32]byte {
+	var preimage bytes.Buffer
+	preimage.WriteByte(0x50)
+	preimage.WriteString(projectionInventoryDomainV1)
+	appendIntervalScopeBytesV1(&preimage, scope)
+	appendForestStringV1(&preimage, binding.OwnerRef)
+	appendForestStringV1(&preimage, binding.OwnerHistoryRef)
+	_ = binary.Write(&preimage, binary.BigEndian, binding.OwnerSequence)
+	_ = binary.Write(&preimage, binary.BigEndian, binding.TreeSize)
+	appendForestStringV1(&preimage, binding.OwnerLogRootDigest)
+	_ = binary.Write(&preimage, binary.BigEndian, uint64(len(inventory.LogLeaves)))
+	for _, leaf := range inventory.LogLeaves {
+		_ = binary.Write(&preimage, binary.BigEndian, leaf.LeafIndex)
+		_ = binary.Write(&preimage, binary.BigEndian, leaf.OwnerSequence)
+		_ = binary.Write(&preimage, binary.BigEndian, uint32(len(leaf.EntryBytes)))
+		_, _ = preimage.Write(leaf.EntryBytes)
+	}
+	_ = binary.Write(&preimage, binary.BigEndian, uint64(len(inventory.Receipts)))
+	for _, receipt := range inventory.Receipts {
+		_ = binary.Write(&preimage, binary.BigEndian, receipt.ReceiptLogLeafIndex)
+		_ = binary.Write(&preimage, binary.BigEndian, receipt.OwnerSequence)
+		appendForestStringV1(&preimage, receipt.ReceiptDigest)
+		appendForestStringV1(&preimage, receipt.AssertionDigest)
+		_ = binary.Write(&preimage, binary.BigEndian, uint32(len(receipt.AssertionPayloadBytes)))
+		_, _ = preimage.Write(receipt.AssertionPayloadBytes)
+		_ = binary.Write(&preimage, binary.BigEndian, uint32(len(receipt.CanonicalReceiptEntryBytes)))
+		_, _ = preimage.Write(receipt.CanonicalReceiptEntryBytes)
+		appendForestStringV1(&preimage, receipt.AssertionID)
+		preimage.WriteByte(byte(receipt.Class))
+		if receipt.Class == ReceiptProjectsIntervalAssertionV1 {
+			record := IntervalRecordV1{
+				AssertionRef:  receipt.AssertionRef,
+				ValidFrom:     receipt.ValidFrom,
+				ValidTo:       receipt.ValidTo,
+				ReceiptDigest: receipt.ReceiptDigest,
+			}
+			appendIntervalRecordBytesV1(&preimage, record)
+		}
+	}
+	return sha256.Sum256(preimage.Bytes())
+}
+
+func TestStreamingProjectionInventoryHashPreservesV1Bytes(t *testing.T) {
+	scope := intervalScopeFixtureV1()
+	binding, inventory := projectionInventoryFixtureV1(scope)
+	got := hashAcceptedReceiptInventoryV1(scope, binding, inventory)
+	want := bufferedProjectionInventoryHashOracleV1(scope, binding, inventory)
+	if got != want {
+		t.Fatalf("streaming inventory digest changed V1 preimage: got %x want %x", got, want)
+	}
+}
+
+func TestRFC9162StreamingTreeHashMatchesRecursiveOracleV1(t *testing.T) {
+	sizes := []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 255, 256, 257}
+	for _, size := range sizes {
+		t.Run(fmt.Sprintf("leaves_%d", size), func(t *testing.T) {
+			leaves := make([]OwnerLogLeafV1, size)
+			entries := make([][]byte, size)
+			for i := 0; i < size; i++ {
+				entry := []byte(fmt.Sprintf("streaming-mth-fixture:%d:%08d", size, i))
+				leaves[i] = OwnerLogLeafV1{LeafIndex: uint64(i), OwnerSequence: uint64(i + 1), EntryBytes: entry}
+				entries[i] = entry
+			}
+			got := rfc9162TreeHashLeavesV1(leaves)
+			want := rfc9162TreeHashV1(entries)
+			if got != want {
+				t.Fatalf("streaming MTH differs at %d leaves: got %x want %x", size, got, want)
+			}
+		})
+	}
+}
