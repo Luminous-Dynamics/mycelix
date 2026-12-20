@@ -32,7 +32,11 @@
         }
       ],
       "edges": [],
-      "expected_anchor": "ADMISSIBLE_CONTEXT"
+      "expected_anchor": "ADMISSIBLE_CONTEXT",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z"
     },
     {
       "case_id": "CXT-002",
@@ -63,7 +67,11 @@
         }
       ],
       "edges": [],
-      "expected_anchor": "STALE_NOT_CURRENT"
+      "expected_anchor": "STALE_NOT_CURRENT",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z"
     },
     {
       "case_id": "CXT-003",
@@ -122,7 +130,11 @@
           "kind": "DERIVED_FROM"
         }
       ],
-      "expected_anchor": "DEPENDENT_NOT_INDEPENDENT"
+      "expected_anchor": "DEPENDENT_NOT_INDEPENDENT",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z"
     },
     {
       "case_id": "CXT-004",
@@ -153,7 +165,11 @@
         }
       ],
       "edges": [],
-      "expected_anchor": "BLOCKED_SCOPE"
+      "expected_anchor": "BLOCKED_SCOPE",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z"
     },
     {
       "case_id": "CXT-005",
@@ -212,7 +228,11 @@
           "kind": "DERIVED_FROM"
         }
       ],
-      "expected_anchor": "INVALIDATED_REPLAN_REQUIRED"
+      "expected_anchor": "INVALIDATED_REPLAN_REQUIRED",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z"
     },
     {
       "case_id": "CXT-006",
@@ -243,7 +263,11 @@
         }
       ],
       "edges": [],
-      "expected_anchor": "QUARANTINED_RIGHTS_UNKNOWN"
+      "expected_anchor": "QUARANTINED_RIGHTS_UNKNOWN",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z"
     },
     {
       "case_id": "CXT-007",
@@ -303,7 +327,11 @@
           "kind": "CONFLICTS_WITH"
         }
       ],
-      "expected_anchor": "CONFLICT_PRESERVED"
+      "expected_anchor": "CONFLICT_PRESERVED",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z"
     },
     {
       "case_id": "CXT-008",
@@ -335,7 +363,11 @@
         }
       ],
       "edges": [],
-      "expected_anchor": "CONTEXT_ONLY_NOT_EFFECT_PROOF"
+      "expected_anchor": "CONTEXT_ONLY_NOT_EFFECT_PROOF",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z"
     },
     {
       "case_id": "CXT-009",
@@ -364,7 +396,11 @@
         }
       ],
       "edges": [],
-      "expected_anchor": "INDETERMINATE_LINEAGE"
+      "expected_anchor": "INDETERMINATE_LINEAGE",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z"
     }
   ]
 }
