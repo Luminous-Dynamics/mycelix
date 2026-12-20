@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'research/economic-correction-cone-v1'
+      - 'ci/economic-correction-cone-workflow-v1'
   pull_request:
     paths:
       - 'tools/economic/temporal-correction-cone/**'
