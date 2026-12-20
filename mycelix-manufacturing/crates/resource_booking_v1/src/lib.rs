@@ -1482,16 +1482,16 @@ mod tests {
         for tick in pool.window_start_micros..pool.window_end_micros {
             let mut reserved_units = 0_u64;
             for hold in state.holds.values() {
-                if hold.status == HoldStatus::Active && now_micros < hold.expires_at_micros {
-                    if let Some(intent) = state.intents.get(&hold.request_id) {
-                        let request = &intent.request;
-                        if request.start_micros <= tick && tick < request.end_micros {
-                            let Some(next) = reserved_units.checked_add(request.units) else {
-                                return false;
-                            };
-                            reserved_units = next;
-                        }
-                    }
+                if hold.status == HoldStatus::Active
+                    && now_micros < hold.expires_at_micros
+                    && let Some(intent) = state.intents.get(&hold.request_id)
+                    && intent.request.start_micros <= tick
+                    && tick < intent.request.end_micros
+                {
+                    let Some(next) = reserved_units.checked_add(intent.request.units) else {
+                        return false;
+                    };
+                    reserved_units = next;
                 }
             }
             for booking in state.bookings.values() {
