@@ -283,7 +283,7 @@ mod tests {
     use super::*;
     use evidence_recovery_reference::{
         Candidate, CandidateAssessment, CandidateKind, CostVector, DecisionBinding,
-        IndependenceRule, LineageClosure, ObligationExpr, RecoveryInput, RecoveryResult,
+        IndependenceRule, LineageClosure, ObligationExpr, RecoveryInput,
         ResourceBudget,
     };
 
