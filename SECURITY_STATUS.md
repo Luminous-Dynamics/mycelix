@@ -22,8 +22,8 @@ correct fix patterns are distinct:
   (via `must_get_action`/`must_get_valid_record` retrieving the original
   record deterministically), not to a value the entry happens to contain.
 
-This document is the canonical, maintained record referenced from
-mycelix.net's Risks page. It reflects this repository's own internal
+This document is the canonical, maintained security-status record. The former public Risks page is preserved as an archived GitHub snapshot at
+https://github.com/Luminous-Dynamics/mycelix.net/blob/main/risks.html. It reflects this repository's own internal
 engineering tracking, not an independent third-party audit — treat "fixed"
 below as "fixed and internally tested," not "externally verified."
 
