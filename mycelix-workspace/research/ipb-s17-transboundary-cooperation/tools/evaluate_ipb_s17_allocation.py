@@ -39,6 +39,7 @@ EXPECTED_CASE_IDS = (
     "NEG-ECOLOGICAL-FLOW-BREACH",
     "INVALID-MASS-BALANCE-RESIDUAL",
     "BENIGN-DISTRIBUTION-SENSITIVITY",
+    "INVALID-STORAGE-CONTINUITY",
 )
 CLAIM_CEILING = {
     "synthetic_only": True,
@@ -292,8 +293,36 @@ def evaluate_allocation_proposal(
                 "shortfall_m3": float(ecological_minimum - environmental),
             })
 
+    continuity_boundaries = []
+    max_continuity_residual = Decimal("0")
+    for index in range(len(proposal["periods"]) - 1):
+        current_allocation = proposal["periods"][index]
+        next_scenario = scenario["physical_trajectory"][index + 1]
+        closing_storage = _decimal(
+            current_allocation["closing_storage_m3"],
+            f"year {current_allocation['year']} closing_storage",
+        )
+        next_opening_storage = _decimal(
+            next_scenario["opening_storage_m3"],
+            f"scenario year {next_scenario['year']} opening_storage",
+        )
+        continuity_residual = closing_storage - next_opening_storage
+        max_continuity_residual = max(max_continuity_residual, abs(continuity_residual))
+        continuity_boundaries.append({
+            "from_year": current_allocation["year"],
+            "to_year": next_scenario["year"],
+            "closing_storage_m3": float(closing_storage),
+            "next_opening_storage_m3": float(next_opening_storage),
+            "residual_m3": float(continuity_residual),
+        })
+
+    continuity_status = (
+        "PASS" if max_continuity_residual <= tolerance_m3 else "INVALID"
+    )
     physical_status = (
-        "PASS" if max_abs_residual <= tolerance_m3 else "INVALID"
+        "PASS"
+        if max_abs_residual <= tolerance_m3 and continuity_status == "PASS"
+        else "INVALID"
     )
     service_status = "FAIL" if service_breaches else "PASS"
     ecological_status = "FAIL" if ecological_breaches else "PASS"
@@ -333,6 +362,11 @@ def evaluate_allocation_proposal(
                 "status": physical_status,
                 "max_abs_residual_m3": float(max_abs_residual),
                 "periods": physical_rows,
+                "storage_continuity": {
+                    "status": continuity_status,
+                    "max_abs_residual_m3": float(max_continuity_residual),
+                    "boundaries": continuity_boundaries,
+                },
             },
             "essential_service": {
                 "status": service_status,
