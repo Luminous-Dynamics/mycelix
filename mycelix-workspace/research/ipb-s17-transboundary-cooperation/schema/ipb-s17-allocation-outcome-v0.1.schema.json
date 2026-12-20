@@ -194,7 +194,8 @@
                         "type": "number"
                       }
                     }
-                  }
+                  },
+                  "minItems": 2
                 }
               }
             }
