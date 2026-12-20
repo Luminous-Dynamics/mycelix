@@ -1,0 +1,525 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/research/nrvca-water-seea-bridge-v0-1/schema/scenario-v0.1.schema.json",
+  "title": "NRVCA SEEA-Water bridge synthetic scenario",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "profile_id",
+    "evidence_scope",
+    "case_id",
+    "metadata",
+    "physical_accounts",
+    "physical_asset_account",
+    "utility_dma_subaccount",
+    "economic_accounts",
+    "crosswalk",
+    "claim_disposition",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "kind": {
+      "const": "nrvca-water-seea-bridge-scenario"
+    },
+    "profile_id": {
+      "const": "nrvca.water.seea.bridge.v0.1"
+    },
+    "evidence_scope": {
+      "const": "synthetic_only"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^NRVCA-WATER-[0-9]{3}$"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jurisdiction",
+        "coverage_scope",
+        "source_vintage_status",
+        "can_aggregate_nationally",
+        "period",
+        "currency",
+        "currency_minor_unit"
+      ],
+      "properties": {
+        "jurisdiction": {
+          "const": "ZA"
+        },
+        "coverage_scope": {
+          "type": "string"
+        },
+        "source_vintage_status": {
+          "const": "synthetic_fixture_no_external_source_bytes_ingested"
+        },
+        "can_aggregate_nationally": {
+          "const": false
+        },
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start",
+            "end",
+            "time_basis"
+          ],
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date"
+            },
+            "end": {
+              "type": "string",
+              "format": "date"
+            },
+            "time_basis": {
+              "enum": [
+                "calendar_year",
+                "hydrological_year_october_september",
+                "fiscal_year",
+                "project_interval"
+              ]
+            }
+          }
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "currency_minor_unit": {
+          "type": "string"
+        }
+      }
+    },
+    "physical_accounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catchment_boundary_id",
+        "unit",
+        "flows",
+        "identities"
+      ],
+      "properties": {
+        "catchment_boundary_id": {
+          "type": "string"
+        },
+        "unit": {
+          "const": "m3"
+        },
+        "flows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "flow_id",
+              "concept",
+              "quantity",
+              "unit",
+              "from",
+              "to",
+              "mapping_status",
+              "target_account",
+              "mapping_loss"
+            ],
+            "properties": {
+              "flow_id": {
+                "type": "string"
+              },
+              "concept": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "const": "m3"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "mapping_status": {
+                "enum": [
+                  "exact",
+                  "narrower",
+                  "lossy",
+                  "not_mappable"
+                ]
+              },
+              "target_account": {
+                "type": "string"
+              },
+              "mapping_loss": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "identities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "abstraction_equals_distribution_loss_plus_supply_to_economy",
+            "supply_to_economy_equals_household_plus_industry_use",
+            "supply_to_economy_equals_return_flow_plus_consumptive_use"
+          ],
+          "properties": {
+            "abstraction_equals_distribution_loss_plus_supply_to_economy": {
+              "type": "boolean"
+            },
+            "supply_to_economy_equals_household_plus_industry_use": {
+              "type": "boolean"
+            },
+            "supply_to_economy_equals_return_flow_plus_consumptive_use": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "physical_asset_account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_boundary_id",
+        "asset_type",
+        "opening_stock_m3",
+        "net_stock_change_m3",
+        "closing_stock_m3",
+        "evidence_class"
+      ],
+      "properties": {
+        "asset_boundary_id": {
+          "type": "string"
+        },
+        "asset_type": {
+          "type": "string"
+        },
+        "opening_stock_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "net_stock_change_m3": {
+          "type": "number"
+        },
+        "closing_stock_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "evidence_class": {
+          "type": "string"
+        }
+      }
+    },
+    "utility_dma_subaccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_boundary_id",
+        "method_profile",
+        "system_input_m3",
+        "billed_authorized_consumption_m3",
+        "unbilled_authorized_consumption_m3",
+        "apparent_losses_m3",
+        "real_losses_m3",
+        "derived_nrw_m3",
+        "classified_nrw_components_m3",
+        "unallocated_nrw_component_gap_m3",
+        "water_balance_residual_m3",
+        "closure_tolerance_m3",
+        "closure_status",
+        "catchment_account_equivalence"
+      ],
+      "properties": {
+        "account_boundary_id": {
+          "type": "string"
+        },
+        "method_profile": {
+          "type": "string"
+        },
+        "system_input_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "billed_authorized_consumption_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unbilled_authorized_consumption_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "apparent_losses_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "real_losses_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "derived_nrw_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "classified_nrw_components_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unallocated_nrw_component_gap_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "water_balance_residual_m3": {
+          "type": "number"
+        },
+        "closure_tolerance_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "closure_status": {
+          "enum": [
+            "closed",
+            "not_closed",
+            "indeterminate"
+          ]
+        },
+        "catchment_account_equivalence": {
+          "const": false
+        }
+      }
+    },
+    "economic_accounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accounting_basis",
+        "currency",
+        "minor_unit",
+        "production_accounts",
+        "transactions",
+        "public_support"
+      ],
+      "properties": {
+        "accounting_basis": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "minor_unit": {
+          "type": "string"
+        },
+        "production_accounts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "account_id",
+              "industry_code",
+              "gross_output_minor",
+              "intermediate_consumption_minor",
+              "gross_value_added_minor"
+            ],
+            "properties": {
+              "account_id": {
+                "type": "string"
+              },
+              "industry_code": {
+                "type": "string"
+              },
+              "gross_output_minor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "intermediate_consumption_minor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "gross_value_added_minor": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "transactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "transaction_id",
+              "seller_id",
+              "buyer_id",
+              "amount_minor",
+              "currency",
+              "transaction_class",
+              "evidence_status",
+              "count_once"
+            ],
+            "properties": {
+              "transaction_id": {
+                "type": "string"
+              },
+              "seller_id": {
+                "type": "string"
+              },
+              "buyer_id": {
+                "type": "string"
+              },
+              "amount_minor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "transaction_class": {
+                "type": "string"
+              },
+              "evidence_status": {
+                "type": "string"
+              },
+              "count_once": {
+                "const": true
+              }
+            }
+          }
+        },
+        "public_support": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "instrument_id",
+              "kind",
+              "currency",
+              "cash_contribution",
+              "counts_as_private_principal"
+            ],
+            "properties": {
+              "instrument_id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "grant",
+                  "guarantee",
+                  "concessional_debt",
+                  "first_loss",
+                  "tax_support",
+                  "availability_payment"
+                ]
+              },
+              "amount_minor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "notional_minor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "cash_contribution": {
+                "type": "boolean"
+              },
+              "counts_as_private_principal": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "crosswalk": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mapping_id",
+          "source_owner",
+          "source_concept",
+          "target_account",
+          "mapping_status",
+          "mapping_loss"
+        ],
+        "properties": {
+          "mapping_id": {
+            "type": "string"
+          },
+          "source_owner": {
+            "type": "string"
+          },
+          "source_concept": {
+            "type": "string"
+          },
+          "target_account": {
+            "type": "string"
+          },
+          "mapping_status": {
+            "enum": [
+              "exact",
+              "narrower",
+              "lossy",
+              "not_mappable"
+            ]
+          },
+          "mapping_loss": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "claim_disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_status",
+        "field_outcome",
+        "national_account_claim",
+        "causal_additionality",
+        "official_statistical_status"
+      ],
+      "properties": {
+        "scenario_status": {
+          "const": "synthetic_contract_only"
+        },
+        "field_outcome": {
+          "type": "string"
+        },
+        "national_account_claim": {
+          "type": "string"
+        },
+        "causal_additionality": {
+          "type": "string"
+        },
+        "official_statistical_status": {
+          "const": "not_claimed"
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "string"
+    }
+  }
+}
