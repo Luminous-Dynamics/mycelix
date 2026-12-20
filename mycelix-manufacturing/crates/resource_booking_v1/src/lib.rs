@@ -1541,13 +1541,20 @@ mod tests {
         assert_eq!(stale, contenders - 1);
         assert_eq!(service.snapshot(1).unwrap().active_hold_count, 1);
         assert_eq!(service.snapshot(1).unwrap().schedule_revision, 1);
+        let winner_index = results
+            .iter()
+            .position(Result::is_ok)
+            .expect("exactly one request won the first reservation race");
 
-        // The stale contenders refresh the owner revision and retry. The
+        // Every loser refreshes the owner revision and retries. The
         // compare-and-set now succeeds, but the arithmetic owner rejects the
         // actual last-slot conflict for every contender.
         let retry_barrier = Arc::new(Barrier::new(contenders - 1));
         let mut retry_workers = Vec::new();
-        for index in 1..contenders {
+        for index in 0..contenders {
+            if index == winner_index {
+                continue;
+            }
             let service = Arc::clone(&service);
             let barrier = Arc::clone(&retry_barrier);
             retry_workers.push(thread::spawn(move || {
