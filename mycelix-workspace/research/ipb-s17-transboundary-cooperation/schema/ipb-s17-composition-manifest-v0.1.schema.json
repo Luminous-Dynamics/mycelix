@@ -393,10 +393,10 @@
           "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-allocation-oracle-controls-v0.1.json"
         },
         "control_suite_commit_sha": {
-          "const": "2bbebac538c28f9e456dd85878ff79fe5783968c"
+          "const": "5b85951af84d5913c46729314394ea59486a97dd"
         },
         "control_suite_git_blob_sha": {
-          "const": "602e6b5ded3310927535d6b2556cefe7e828e05b"
+          "const": "4377f8ee63a688292961f38ec21ad667e98998f3"
         },
         "evaluator_path": {
           "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/tools/evaluate_ipb_s17_allocation.py"
