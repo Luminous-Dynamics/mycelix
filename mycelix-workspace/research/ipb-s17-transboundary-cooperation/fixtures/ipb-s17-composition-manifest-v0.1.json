@@ -5,31 +5,31 @@
   "manifest_state": "PLAN_ONLY",
   "source_snapshot": {
     "repository": "Luminous-Dynamics/mycelix",
-    "commit_sha": "aef3ee9f8ef76cac7b365ca7a8016a3214427996",
+    "commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4",
     "source_files": [
       {
         "role": "scenario_fixture",
         "path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-synthetic-basin-v0.1.json",
         "git_blob_sha": "75ab27c7135965c34e909a207dce49bd4ea2d7e7",
-        "commit_sha": "aef3ee9f8ef76cac7b365ca7a8016a3214427996"
+        "commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4"
       },
       {
         "role": "casebook",
         "path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/IPB_S17_CASEBOOK_001.csv",
         "git_blob_sha": "972f0e03cad0792ca7a63b5c2dba8ce7d711ee8d",
-        "commit_sha": "aef3ee9f8ef76cac7b365ca7a8016a3214427996"
+        "commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4"
       },
       {
         "role": "scenario_schema",
         "path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-scenario-v0.1.schema.json",
         "git_blob_sha": "c945cf0b1957e1404c10029e8cde28b587cc9b1f",
-        "commit_sha": "aef3ee9f8ef76cac7b365ca7a8016a3214427996"
+        "commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4"
       },
       {
         "role": "protocol",
         "path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/IPB_S17_PROTOCOL_001.md",
-        "git_blob_sha": "553195fd08086a3e9badc98a58b21a169ab55281",
-        "commit_sha": "aef3ee9f8ef76cac7b365ca7a8016a3214427996"
+        "git_blob_sha": "a9b50df290aae535bc62bdd31768446948b6ecef",
+        "commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4"
       }
     ]
   },
@@ -105,7 +105,7 @@
       "owner": "mycelix",
       "issue_ref": "#6813 / draft PR #6814",
       "status": "QUALIFIED_DRAFT_SCOPE_LIMITED",
-      "qualification_scope": "Pure-strategy Nash analysis for complete finite normal-form games under the declared finite domain; the source remains in an open draft PR. It does not implement Rubinstein bargaining, stochastic/dynamic bargaining, repeated-game equilibria or mechanism-property proofs.",
+      "qualification_scope": "Pure-strategy Nash analysis for complete finite normal-form games under the declared finite domain; the source remains in an open draft PR. It does not implement Rubinstein bargaining or stochastic/dynamic bargaining. It does not implement repeated-game equilibria or mechanism-property proofs.",
       "integration_status": "NOT_CONSUMED",
       "source_commit_sha": "70ac4d36053b7173b187390ebf47babd10d58ee9",
       "evidence_url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50197712036"
