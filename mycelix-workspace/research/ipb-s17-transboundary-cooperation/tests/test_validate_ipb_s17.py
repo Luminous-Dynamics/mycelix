@@ -72,6 +72,16 @@ class IPBS17Tests(unittest.TestCase):
             [f"S17-{index:03d}" for index in range(1, 38)],
         )
 
+    def test_fixture_includes_stochastic_dynamic_bargaining_arm(self):
+        self.assertIn(
+            "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
+            self.fixture["baseline_profiles"],
+        )
+
+    def test_missing_or_reordered_baseline_arm_fails_closed(self):
+        self.fixture["baseline_profiles"].remove("B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN")
+        self.assertTrue(any("baseline_profiles must exactly match" in error for error in self.errors()))
+
     def test_missing_case_fails_closed(self):
         cases = copy.deepcopy(self.cases)
         cases.pop()
