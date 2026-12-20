@@ -1,0 +1,66 @@
+name: ZA regenerative water and enterprise profile
+
+on:
+  pull_request:
+    paths:
+      - "docs/research/ZA_REGEN_WATER_ENTERPRISE_PROFILE_V0_1.md"
+      - "docs/research/ZA_REGEN_WATER_ENTERPRISE_METRIC_REGISTRY_V0_1.md"
+      - "docs/research/ZA_REGEN_WATER_ENTERPRISE_COMPARATIVE_EVALUATION_V0_1.md"
+      - "docs/research/ZA_REGEN_WATER_ENTERPRISE_BENCHMARK_COMPARATOR_MATRIX_V0_1.md"
+      - "docs/research/regenerative-economics/README.md"
+      - "research/za-regen-water-enterprise-v0-1/**"
+      - "tools/regenerative/za-regen-water-enterprise/**"
+      - ".github/workflows/za-regen-profile-validation.yml"
+  push:
+    paths:
+      - "docs/research/ZA_REGEN_WATER_ENTERPRISE_PROFILE_V0_1.md"
+      - "docs/research/ZA_REGEN_WATER_ENTERPRISE_METRIC_REGISTRY_V0_1.md"
+      - "docs/research/ZA_REGEN_WATER_ENTERPRISE_COMPARATIVE_EVALUATION_V0_1.md"
+      - "docs/research/ZA_REGEN_WATER_ENTERPRISE_BENCHMARK_COMPARATOR_MATRIX_V0_1.md"
+      - "docs/research/regenerative-economics/README.md"
+      - "research/za-regen-water-enterprise-v0-1/**"
+      - "tools/regenerative/za-regen-water-enterprise/**"
+      - ".github/workflows/za-regen-profile-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: za-regen-profile-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-profile-validation:
+    name: Synthetic profile invariants
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out exact revision
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile validators and tests
+        run: |
+          python -m py_compile tools/regenerative/za-regen-water-enterprise/*.py
+      - name: Run adversarial unit tests
+        run: |
+          python -m unittest discover \
+            -s tools/regenerative/za-regen-water-enterprise \
+            -p "test_*.py" -v
+      - name: Validate frozen scenario, schema subset and hostile panel
+        run: |
+          python tools/regenerative/za-regen-water-enterprise/validate.py \
+            --scenario research/za-regen-water-enterprise-v0-1/scenario-v0.1.json \
+            --schema research/za-regen-water-enterprise-v0-1/schema/scenario-v0.1.schema.json \
+            --hostile research/za-regen-water-enterprise-v0-1/hostile-panel-v0.1.json
+      - name: Validate regional portfolio stress corpus
+        run: |
+          python tools/regenerative/za-regen-water-enterprise/validate_portfolio.py \
+            --input research/za-regen-water-enterprise-v0-1/portfolio-stress-v0.1.json
+      - name: Run paired workflow smoke evaluation
+        run: |
+          python tools/regenerative/za-regen-water-enterprise/paired_evaluation.py \
+            --input research/za-regen-water-enterprise-v0-1/paired-smoke-v0.1.csv \
+            --bootstrap-replicates 1000 --seed 20261220

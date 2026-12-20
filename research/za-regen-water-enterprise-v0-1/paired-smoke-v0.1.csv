@@ -1,0 +1,13 @@
+pair_id,case_id,arm,sequence_position,evaluator_id,prep_hours,independent_review_minutes,required_evidence_missing,invalid_promotions,rework_events,service_floor_breach,package_accepted,rights_or_safety_stop
+PAIR-001,CASE-001,baseline,1,EVAL-B-001,4.0,30,1,0,1,false,true,false
+PAIR-001,CASE-001,assisted,2,EVAL-A-001,3.2,22,0,0,0,false,true,false
+PAIR-002,CASE-002,assisted,1,EVAL-A-002,2.8,18,0,0,0,false,true,false
+PAIR-002,CASE-002,baseline,2,EVAL-B-002,3.5,28,1,0,1,false,true,false
+PAIR-003,CASE-003,baseline,1,EVAL-B-003,5.0,45,2,1,2,false,true,false
+PAIR-003,CASE-003,assisted,2,EVAL-A-003,4.0,30,0,0,1,false,true,false
+PAIR-004,CASE-004,assisted,1,EVAL-A-004,3.1,24,0,0,0,false,true,false
+PAIR-004,CASE-004,baseline,2,EVAL-B-004,4.0,32,1,0,1,false,true,false
+PAIR-005,CASE-005,baseline,1,EVAL-B-005,6.0,50,2,1,2,false,true,false
+PAIR-005,CASE-005,assisted,2,EVAL-A-005,5.0,35,1,0,1,false,true,false
+PAIR-006,CASE-006,assisted,1,EVAL-A-006,2.5,18,0,0,0,false,true,false
+PAIR-006,CASE-006,baseline,2,EVAL-B-006,3.0,24,0,0,0,false,true,false

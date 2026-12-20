@@ -1,0 +1,836 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/research/za-regen-water-enterprise-v0-1/schema/scenario-v0.1.schema.json",
+  "title": "ZA regenerative water and enterprise synthetic scenario",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "profile_id",
+    "evidence_scope",
+    "case_id",
+    "jurisdiction_profile",
+    "period",
+    "boundary",
+    "intervention",
+    "sources",
+    "water",
+    "enterprise",
+    "ecological",
+    "evaluation",
+    "owner_refs",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "kind": {
+      "const": "za-regen-water-enterprise-scenario"
+    },
+    "profile_id": {
+      "const": "za.regen.water-enterprise.v0.1"
+    },
+    "evidence_scope": {
+      "const": "synthetic_only"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^ZA-REW-[0-9]{3}$"
+    },
+    "jurisdiction_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "status",
+        "legal_review"
+      ],
+      "properties": {
+        "code": {
+          "const": "ZA"
+        },
+        "status": {
+          "const": "research_profile_only"
+        },
+        "legal_review": {
+          "const": "not_performed"
+        }
+      }
+    },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "known_at_cutoff"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "known_at_cutoff": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service_area_id",
+        "catchment_id",
+        "project_id",
+        "work_package_revision",
+        "population_scope",
+        "boundary_digest"
+      ],
+      "properties": {
+        "service_area_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catchment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "work_package_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "population_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "boundary_digest": {
+          "type": "string",
+          "pattern": "^sha256:"
+        }
+      }
+    },
+    "intervention": {
+      "type": "object",
+      "required": [
+        "need_status",
+        "plan_revision",
+        "action_denominator_id",
+        "actions",
+        "work_packages",
+        "participants",
+        "public_support"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "need_status": {
+          "enum": [
+            "proposed",
+            "authorized_in_fixture_only",
+            "authorized_by_owner_receipt"
+          ]
+        },
+        "plan_revision": {
+          "type": "string"
+        },
+        "action_denominator_id": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "unit",
+              "planned_quantity"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "planned_quantity": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "work_packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "member_ref",
+              "scope",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "member_ref": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "consent",
+              "capability_disposition"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "consent": {
+                "enum": [
+                  "withheld",
+                  "withdrawn",
+                  "fixture_only",
+                  "scoped_consent_receipt"
+                ]
+              },
+              "capability_disposition": {
+                "enum": [
+                  "unknown",
+                  "self_declared",
+                  "assessor_verified_in_fixture",
+                  "qualified_owner_receipt"
+                ]
+              }
+            }
+          }
+        },
+        "public_support": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "currency",
+              "cash_contribution",
+              "private_principal_treatment"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "grant",
+                  "guarantee",
+                  "concessional_debt",
+                  "first_loss",
+                  "tax_support",
+                  "availability_payment"
+                ]
+              },
+              "amount_minor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "cash_contribution": {
+                "type": "boolean"
+              },
+              "private_principal_treatment": {
+                "type": "string"
+              },
+              "notional_minor": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "amount_minor"
+                ]
+              },
+              {
+                "required": [
+                  "notional_minor"
+                ]
+              }
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "grant"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "amount_minor"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "guarantee"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "notional_minor"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "class",
+          "source_family",
+          "independence_group",
+          "claim_ceiling",
+          "valid_time",
+          "known_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "class": {
+            "enum": [
+              "operator_reported",
+              "derived_compilation",
+              "contractor_attestation",
+              "instrument_observation",
+              "independent_field_observation",
+              "laboratory_assessment",
+              "owner_receipt"
+            ]
+          },
+          "source_family": {
+            "type": "string"
+          },
+          "independence_group": {
+            "type": "string"
+          },
+          "claim_ceiling": {
+            "type": "string"
+          },
+          "valid_time": {
+            "type": "string"
+          },
+          "known_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "water": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "service_observation",
+        "physical_balance"
+      ],
+      "properties": {
+        "baseline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "metric_id",
+            "value",
+            "unit",
+            "interval",
+            "evidence_class",
+            "denominator_id"
+          ],
+          "properties": {
+            "metric_id": {
+              "type": "string"
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unit": {
+              "type": "string"
+            },
+            "interval": {
+              "type": "string"
+            },
+            "evidence_class": {
+              "enum": [
+                "synthetic",
+                "reported",
+                "modelled",
+                "measured",
+                "independently_verified"
+              ]
+            },
+            "denominator_id": {
+              "type": "string"
+            }
+          }
+        },
+        "service_observation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operator_status",
+            "household_tap_measurement",
+            "quality_assessment",
+            "claim_ceiling"
+          ],
+          "properties": {
+            "operator_status": {
+              "type": "string"
+            },
+            "household_tap_measurement": {
+              "type": "string"
+            },
+            "quality_assessment": {
+              "type": "string"
+            },
+            "claim_ceiling": {
+              "type": "string"
+            }
+          }
+        },
+        "physical_balance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "control_volume_id",
+            "method_id",
+            "interval",
+            "system_input_volume_m3",
+            "billed_authorized_consumption_m3",
+            "unbilled_authorized_consumption_m3",
+            "apparent_losses_m3",
+            "real_losses_m3",
+            "water_balance_residual_m3",
+            "closure_tolerance_m3",
+            "derived_non_revenue_water_m3",
+            "derived_non_revenue_water_percent",
+            "meter_coverage_status",
+            "meter_calibration_status",
+            "closure_status",
+            "claim_ceiling",
+            "accounted_nrw_components_m3",
+            "unallocated_nrw_component_gap_m3",
+            "residual_is_nrw_loss_component"
+          ],
+          "properties": {
+            "control_volume_id": {
+              "type": "string"
+            },
+            "method_id": {
+              "type": "string"
+            },
+            "interval": {
+              "type": "string"
+            },
+            "system_input_volume_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "billed_authorized_consumption_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unbilled_authorized_consumption_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "apparent_losses_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "real_losses_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "water_balance_residual_m3": {
+              "type": "number"
+            },
+            "closure_tolerance_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "derived_non_revenue_water_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "derived_non_revenue_water_percent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "meter_coverage_status": {
+              "type": "string"
+            },
+            "meter_calibration_status": {
+              "type": "string"
+            },
+            "closure_status": {
+              "enum": [
+                "closed",
+                "not_closed",
+                "indeterminate"
+              ]
+            },
+            "claim_ceiling": {
+              "type": "string"
+            },
+            "accounted_nrw_components_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unallocated_nrw_component_gap_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "residual_is_nrw_loss_component": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "enterprise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "businesses",
+        "contract_events",
+        "work_events",
+        "finance_events",
+        "outcomes"
+      ],
+      "properties": {
+        "businesses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "registration_status",
+              "formal_registration_required_for_this_fixture"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "registration_status": {
+                "type": "string"
+              },
+              "formal_registration_required_for_this_fixture": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "contract_events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "event",
+              "evidence_class",
+              "not_a_procurement_authority_receipt"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "event": {
+                "type": "string"
+              },
+              "evidence_class": {
+                "type": "string"
+              },
+              "not_a_procurement_authority_receipt": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "work_events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "event",
+              "independent_inspection",
+              "operator_acceptance"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "event": {
+                "type": "string"
+              },
+              "independent_inspection": {
+                "type": "string"
+              },
+              "operator_acceptance": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "finance_events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "event",
+              "amount_minor",
+              "currency",
+              "settlement_status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "event": {
+                "type": "string"
+              },
+              "amount_minor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "settlement_status": {
+                "enum": [
+                  "settled",
+                  "unsettled",
+                  "indeterminate"
+                ]
+              }
+            }
+          }
+        },
+        "outcomes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "realized_revenue_minor",
+            "settled_cash_minor",
+            "job_years",
+            "wage_quality",
+            "business_survival_followup",
+            "repeat_contracts",
+            "local_value_added",
+            "status"
+          ],
+          "properties": {
+            "realized_revenue_minor": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "settled_cash_minor": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "job_years": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "wage_quality": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "business_survival_followup": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "repeat_contracts": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "local_value_added": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "observed",
+                "not_estimable",
+                "projected"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ecological": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "water_rights_status",
+        "environmental_flow_status",
+        "water_quality_status",
+        "downstream_impacts",
+        "material_rights_conflict",
+        "restoration_claim"
+      ],
+      "properties": {
+        "water_rights_status": {
+          "type": "string"
+        },
+        "environmental_flow_status": {
+          "type": "string"
+        },
+        "water_quality_status": {
+          "type": "string"
+        },
+        "downstream_impacts": {
+          "type": "string"
+        },
+        "material_rights_conflict": {
+          "type": "string"
+        },
+        "restoration_claim": {
+          "type": "string"
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary_estimand",
+        "comparator",
+        "identification_status",
+        "claim_disposition",
+        "prohibited_inference",
+        "uncertainty",
+        "evaluator_independence"
+      ],
+      "properties": {
+        "primary_estimand": {
+          "type": "string"
+        },
+        "comparator": {
+          "type": "string"
+        },
+        "identification_status": {
+          "enum": [
+            "identified",
+            "partially_identified",
+            "not_identified",
+            "not_applicable"
+          ]
+        },
+        "claim_disposition": {
+          "enum": [
+            "SUPPORTED",
+            "CONTRIBUTION_ONLY",
+            "NOT_ESTIMABLE",
+            "INDETERMINATE"
+          ]
+        },
+        "prohibited_inference": {
+          "type": "string"
+        },
+        "uncertainty": {
+          "type": "string"
+        },
+        "evaluator_independence": {
+          "type": "string"
+        }
+      }
+    },
+    "owner_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "claim_ceiling": {
+      "type": "string"
+    }
+  }
+}
