@@ -7,7 +7,7 @@
       "id": "recovery_planner",
       "repository": "Luminous-Dynamics/mycelix",
       "pull_request": 6890,
-      "commit_sha": "fe6333f37c2ad58e29336b8f5b20261cf23cf821",
+      "commit_sha": "95d9fe727c842a956acacdcdedc4cbed861d68fa",
       "artifacts": [
         {
           "role": "recovery_inputs",
