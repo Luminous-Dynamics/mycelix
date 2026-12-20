@@ -23,9 +23,10 @@ The first scenario family is a synthetic shared-water basin. Its purpose is to c
 - A standard-library semantic validator (with pinned jsonschema for schema validation).
 - An independent candidate-allocation outcome oracle with versioned proposal/outcome schemas and six synthetic controls (reference pass, essential-service breach, ecological-flow breach, mass-balance invalidity, benign distribution shift and inter-period storage discontinuity).
 - A manifest-pinned allocation-oracle control suite and evaluator source; these controls do not count as execution of any B0–B6 or M0–M4 mechanism arm.
+- A reference-only pin to EXTREL-COMPOSE-001's owner-local partial-order trace (10 owner streams, 18 events, exact commit/schema/trace blobs, 87 structural tests); it remains NOT_CONSUMED and is not copied into a second trace store.
 - Deterministic metamorphic tests for actor-order invariance, floor monotonicity, physical-tolerance boundaries and non-aggregated per-actor distributions.
 - Mutation tests and a path-scoped GitHub Actions workflow.
-- **70 test methods** across the fixture validator, composition/report contract and independent allocation oracle.
+- **72 test methods** across the fixture validator, composition/report contract and independent allocation oracle.
 
 ## Reproduce
 
@@ -74,6 +75,10 @@ The current manifest is deliberately `PLAN_ONLY`: it records eight baseline arms
 `schema/ipb-s17-run-report-v0.1.schema.json` defines the eventual comparison-report shape for all 13 arms. Each arm reports separate physical/service, distribution, mechanism, institutional/legal-process, epistemic and operational vectors. Unmeasured dimensions keep a typed `measurement_state`; absent values remain `null`, not zero. There is no aggregate cooperation/fairness/trust score (`aggregate_score` is required to be `null`).
 
 `fixtures/ipb-s17-e0-run-report-v0.1.json` is a schema-valid **NOT_RUN** report: every arm is `NOT_RUN`, no metrics are present and no result is implied. The preflight checks its 13 ordered arm IDs and source pins against the plan manifest. This defines what future run reports must look like; it does not execute the arms.
+
+## External-relations and temporal composition
+
+The three-graph design reuses the existing [EXTREL-COMPOSE-001 #6978 / draft PR #6979](https://github.com/Luminous-Dynamics/mycelix/pull/6979) partial-order trace and [LEGAL-TEMPORAL-INTEROP-001 #7080](https://github.com/Luminous-Dynamics/mycelix/issues/7080) valid-time/knowledge-time handoff. The current S17 manifest pins the EXTREL branch commit, trace/schema/profile/benchmark blobs and its exact structural-validation run. This is a **reference-only dependency**: the owner PR remains draft, the trace is not yet consumed as an execution receipt, and S17 does not create a duplicate event store or legal temporal engine.
 
 ## Ownership boundaries
 
