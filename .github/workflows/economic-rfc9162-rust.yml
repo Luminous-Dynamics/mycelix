@@ -1,6 +1,9 @@
 name: Economic OS RFC 9162 Rust proof verifier
 
 on:
+  push:
+    branches:
+      - 'research/economic-rfc9162-verifier-v1'
   pull_request:
     paths:
       - 'tools/economic/rfc9162-proof-verifier/**'
