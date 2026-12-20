@@ -80,6 +80,7 @@ Include these edge classes independently: dependency, correlation-only, independ
 | Q9 | Reverse dependency-impact cone | Exact affected nodes/edges/claims after an update. |
 | Q10 | Rebuild at historical valid-time / recorded-time pair | Exact bitemporal result and scope ID. |
 | Q11 | Durable archive encode/decode | Byte-identical reserialization, identical ScopeId and terminal WitnessReferences, strict rejection of tampered/truncated/noncanonical packages. |
+| Q12 | Exact full-rebuild circuit diff | Reused/added/removed ContentIds, changed terminal families, scope reissue requirements and equality with a fresh full rebuild. This is the oracle target for future incremental maintenance, not itself an incremental benchmark result. |
 
 When a baseline cannot perform a query with the same semantics, mark it unsupported. Do not substitute a nearby metric.
 
@@ -140,7 +141,11 @@ Compare both with the explicit enumerated-witness package containing the *same* 
 
 Record circuit archive bytes, full assurance-package bytes, encode/decode p50/p95/p99, peak decode RSS, validation steps, cold/warm behavior and cross-language equality. The circuit-only archive MUST NOT be reported as the full assurance package because it omits selected source records and evidence payloads. Compare the v1 fixed binary archive with a deterministic-CBOR reference using an explicit schema and the same data.
 
-### Incremental reuse
+### Structural diff and incremental reuse
+
+For two fully rebuilt circuits, report the exact reused/added/removed ContentId sets, changed terminal families and whether ScopeId changed. Distinguish structural reuse from terminal-reference reissuance: a metadata-only scope change can reuse every gate while invalidating every old `(ScopeId, ContentId)` witness reference.
+
+For an eventual incremental updater, compare its post-update gate/terminal sets and serialized receipt byte-for-byte with the full rebuild and this diff oracle. Report actual cache reads/writes/reuse separately; the full-rebuild oracle's candidate reuse set is not evidence that any gate was incrementally reused.
 
 Report:
 - fraction of structural gate ContentIds reused;
