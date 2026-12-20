@@ -469,6 +469,103 @@ mod tests {
         assert_eq!(verify_consistency(0, 0, &empty, &empty, &[]), Ok(()));
     }
 
+    fn decode_hex_bytes(encoded: &str) -> Vec<u8> {
+        if encoded == "-" {
+            return Vec::new();
+        }
+        assert_eq!(encoded.len() % 2, 0, "odd-length hex fixture");
+        (0..encoded.len())
+            .step_by(2)
+            .map(|index| {
+                u8::from_str_radix(&encoded[index..index + 2], 16)
+                    .expect("valid hex fixture byte")
+            })
+            .collect()
+    }
+
+    fn decode_hex_hash(encoded: &str) -> Hash {
+        let bytes = decode_hex_bytes(encoded);
+        assert_eq!(bytes.len(), HASH_SIZE, "RFC hash fixture must be 32 bytes");
+        let mut hash = [0u8; HASH_SIZE];
+        hash.copy_from_slice(&bytes);
+        hash
+    }
+
+    fn decode_hash_list(encoded: &str) -> Vec<Hash> {
+        if encoded == "-" {
+            return Vec::new();
+        }
+        encoded.split(',').map(decode_hex_hash).collect()
+    }
+
+    #[test]
+    fn shared_go_rust_rfc9162_known_answer_vectors() {
+        let mut leaves = 0usize;
+        let mut trees = 0usize;
+        let mut inclusions = 0usize;
+        let mut consistencies = 0usize;
+
+        for (line_number, line) in include_str!("../testdata/rfc9162-v1.tsv").lines().enumerate() {
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let fields: Vec<&str> = line.split('\t').collect();
+            match fields.first().copied() {
+                Some("LEAF") => {
+                    assert_eq!(fields.len(), 3, "LEAF fields at line {}", line_number + 1);
+                    let entry = decode_hex_bytes(fields[1]);
+                    assert_eq!(hash_leaf(&entry), decode_hex_hash(fields[2]));
+                    leaves += 1;
+                }
+                Some("MTH") => {
+                    assert_eq!(fields.len(), 3, "MTH fields at line {}", line_number + 1);
+                    let entries = if fields[1] == "-" {
+                        Vec::new()
+                    } else {
+                        fields[1]
+                            .split(',')
+                            .map(decode_hex_bytes)
+                            .collect::<Vec<_>>()
+                    };
+                    assert_eq!(tree_hash(&entries), decode_hex_hash(fields[2]));
+                    trees += 1;
+                }
+                Some("INCLUSION") => {
+                    assert_eq!(fields.len(), 6, "INCLUSION fields at line {}", line_number + 1);
+                    let tree_size = fields[1].parse::<u64>().expect("tree size");
+                    let leaf_index = fields[2].parse::<u64>().expect("leaf index");
+                    verify_inclusion(
+                        &decode_hex_bytes(fields[4]),
+                        leaf_index,
+                        tree_size,
+                        &decode_hash_list(fields[5]),
+                        &decode_hex_hash(fields[3]),
+                    )
+                    .unwrap_or_else(|error| panic!("inclusion fixture line {}: {error}", line_number + 1));
+                    inclusions += 1;
+                }
+                Some("CONSISTENCY") => {
+                    assert_eq!(fields.len(), 6, "CONSISTENCY fields at line {}", line_number + 1);
+                    verify_consistency(
+                        fields[1].parse::<u64>().expect("old tree size"),
+                        fields[2].parse::<u64>().expect("new tree size"),
+                        &decode_hex_hash(fields[3]),
+                        &decode_hex_hash(fields[4]),
+                        &decode_hash_list(fields[5]),
+                    )
+                    .unwrap_or_else(|error| panic!("consistency fixture line {}: {error}", line_number + 1));
+                    consistencies += 1;
+                }
+                other => panic!("unknown RFC 9162 fixture kind at line {}: {other:?}", line_number + 1),
+            }
+        }
+
+        assert_eq!(leaves, 3);
+        assert_eq!(trees, 5);
+        assert_eq!(inclusions, 4);
+        assert_eq!(consistencies, 5);
+    }
+
     #[test]
     fn consistency_boundary_cases_are_explicit() {
         let entries = fixture_entries(5);
