@@ -86,18 +86,7 @@ jobs:
         working-directory: tools/economic/temporal-range-index/reference/go
         env:
           GOTOOLCHAIN: local
-        run: go test -run '^        run: |
-          printf '%s\n' \
-            'PASS = the Go reference reconstructs scoped interval roots, full owner-log RFC 9162 roots, and projection replay for the frozen tests.' \
-            'BENCHMARK = one-iteration harness smoke only; no stable latency, SOTA or production claim.' \
-            'NOT TESTED = Rust parity, trusted checkpoint/key/witness verification, assertion-payload-to-interval semantic mapping, or external-effect authority.'
- -bench '^BenchmarkRFC9162TreeHashImplementationsV1        run: |
-          printf '%s\n' \
-            'PASS = the Go reference reconstructs scoped interval roots, full owner-log RFC 9162 roots, and projection replay for the frozen tests.' \
-            'BENCHMARK = one-iteration harness smoke only; no stable latency, SOTA or production claim.' \
-            'NOT TESTED = Rust parity, trusted checkpoint/key/witness verification, assertion-payload-to-interval semantic mapping, or external-effect authority.'
- -benchtime=1x -benchmem
-
+        run: go test -run '^$' -bench '^BenchmarkRFC9162TreeHashImplementationsV1$' -benchtime=1x -benchmem
       - name: Report claim ceiling
         run: |
           printf '%s\n' \
