@@ -675,4 +675,97 @@ mod tests {
         let result = assess_capacity(&pool(vec![segment(0, 20, 1)]), &[item]).unwrap();
         assert!(result.feasible);
     }
+    #[test]
+    fn uniform_time_translation_preserves_capacity_assessment() {
+        let original_pool = pool(vec![segment(0, 6, 2), segment(6, 20, 1)]);
+        let original_reservations = vec![
+            reservation("a", -4, 3, 1),
+            reservation("b", 2, 9, 1),
+            reservation("c", 7, 12, 1),
+        ];
+        let expected = assess_capacity(&original_pool, &original_reservations).unwrap();
+
+        let offset = 1_000_i64;
+        let mut translated_pool = original_pool.clone();
+        translated_pool.window_start_micros += offset;
+        translated_pool.window_end_micros += offset;
+        for segment in &mut translated_pool.segments {
+            segment.start_micros += offset;
+            segment.end_micros += offset;
+        }
+
+        let mut translated_reservations = original_reservations.clone();
+        for item in &mut translated_reservations {
+            item.start_micros += offset;
+            item.end_micros += offset;
+        }
+
+        let mut actual = assess_capacity(&translated_pool, &translated_reservations).unwrap();
+        for conflict in &mut actual.conflicts {
+            conflict.start_micros -= offset;
+            conflict.end_micros -= offset;
+        }
+
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn uniform_capacity_scaling_preserves_feasibility_and_conflict_intervals() {
+        let original_pool = pool(vec![segment(0, 5, 2), segment(5, 20, 1)]);
+        let original_reservations = vec![
+            reservation("a", 0, 10, 1),
+            reservation("b", 5, 9, 1),
+        ];
+        let expected = assess_capacity(&original_pool, &original_reservations).unwrap();
+
+        let factor = 3_u64;
+        let mut scaled_pool = original_pool.clone();
+        for segment in &mut scaled_pool.segments {
+            segment.capacity_units *= factor;
+        }
+
+        let scaled_reservations = original_reservations
+            .iter()
+            .cloned()
+            .map(|mut item| {
+                item.units *= factor;
+                item
+            })
+            .collect::<Vec<_>>();
+        let actual = assess_capacity(&scaled_pool, &scaled_reservations).unwrap();
+
+        assert_eq!(actual.feasible, expected.feasible);
+        assert_eq!(
+            actual.peak_reserved_units,
+            expected.peak_reserved_units * factor
+        );
+        assert_eq!(
+            actual.peak_capacity_units,
+            expected.peak_capacity_units * factor
+        );
+        assert_eq!(
+            actual.peak_overage_units,
+            expected.peak_overage_units * factor
+        );
+        assert_eq!(actual.conflicts.len(), expected.conflicts.len());
+        for (actual_conflict, expected_conflict) in
+            actual.conflicts.iter().zip(&expected.conflicts)
+        {
+            assert_eq!(actual_conflict.start_micros, expected_conflict.start_micros);
+            assert_eq!(actual_conflict.end_micros, expected_conflict.end_micros);
+            assert_eq!(
+                actual_conflict.reserved_units,
+                expected_conflict.reserved_units * factor
+            );
+            assert_eq!(
+                actual_conflict.capacity_units,
+                expected_conflict.capacity_units * factor
+            );
+            assert_eq!(
+                actual_conflict.overage_units,
+                expected_conflict.overage_units * factor
+            );
+        }
+    }
+
 }
