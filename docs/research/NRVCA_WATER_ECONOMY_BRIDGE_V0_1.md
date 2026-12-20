@@ -136,6 +136,14 @@ A guarantee is not cash capital; a grant is not automatically private principal;
 
 Keep service, quality, affordability, rights, environmental flows and ecological condition as separate outcome vectors. The physical account cannot certify statutory compliance, point-of-use drinking-water quality or causal impact.
 
+## 6A. South African utility-performance baseline (not an environmental-economic account)
+
+DWS released 2025 progress reports for the Blue Drop and No Drop programmes at the end of March 2026. The DWS May 2026 Budget and Policy Statement reports national NRW at approximately 47% across WSAs against a 25% DWS benchmark. This is a utility / water-conservation performance reference, not a SEEA catchment water-stock or depletion estimate, not a Johannesburg system-specific measurement, and not a current point-of-use service result.
+
+The 2023 full No Drop report's 30% international-average comparison is a separate comparator from DWS's 25% benchmark. Never conflate the two figures. Any peer comparison should freeze the exact report edition, WSA/WSS identifier, period, denominator, estimation/extrapolation state and water-audit method.
+
+World Bank IBNET is another utility-performance comparator. It provides standardized performance indicators, utility-specific comparisons and tariff / management-practice data. It is not a national water-resource account. Comparisons must preserve service-provider context, indicator definitions, reporting periods and the underlying data coverage.
+
 ## 7. South African source-vintage constraints
 
 The source-vintage owner #5382 identifies:
@@ -202,6 +210,8 @@ See the 16-case hostile panel. Key families include:
 - UN SEEA-Water manual / physical supply-use tables: https://seea.un.org/sites/default/files/seeawaterwebversion_final_en.pdf
 - UN SNA 2025: https://unstats.un.org/unsd/econstats/national-accounts/sna2025
 - World Bank IBNET: https://newibnet.org/about-ibnet
+- DWS May 2026 Budget and Policy Statement (47% NRW vs 25% DWS benchmark): https://www.dws.gov.za/Communications/MinisterSpeeches/2026/speech%20-%20Budget%20speech%20May%202026.pdf
+- South African Government announcement of 2025 Blue/No Drop progress reporting (27 March 2026): https://www.gov.za/news/media-advisories/government-activities/minister-pemmy-majodina-releases-green-drop-report-and
 - AWWA Water Loss Control / Free Water Audit Software: https://www.awwa.org/resource/water-loss-control/
 - Stats SA D0401.4: https://www.statssa.gov.za/?PPN=D0401.4&page_id=1854
 - Stats SA D0401.7: https://www.statssa.gov.za/?PPN=D0401.7&SCH=74271&page_id=1856
