@@ -41,6 +41,10 @@
     {
       "case_id": "CXT-010",
       "disposition": "NOT_AVAILABLE_AT_FRONTIER"
+    },
+    {
+      "case_id": "CXT-011",
+      "disposition": "NOT_EFFECTIVE_AT_FRONTIER"
     }
   ]
 }
