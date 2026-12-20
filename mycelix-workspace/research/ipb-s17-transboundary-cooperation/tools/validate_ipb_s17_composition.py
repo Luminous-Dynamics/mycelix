@@ -23,6 +23,12 @@ EXPECTED_ROLES = {
     "scenario_schema",
     "protocol",
 }
+EXPECTED_PATHS = {
+    "scenario_fixture": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-synthetic-basin-v0.1.json",
+    "casebook": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/IPB_S17_CASEBOOK_001.csv",
+    "scenario_schema": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-scenario-v0.1.schema.json",
+    "protocol": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/IPB_S17_PROTOCOL_001.md",
+}
 EXPECTED_BASELINES = (
     "B0_LOCAL_NONCOOPERATION",
     "B1_STATIC_QUOTA",
@@ -65,6 +71,10 @@ def validate_manifest_payload(manifest: dict, root: Path = ROOT) -> list[str]:
         errors.append("source_snapshot must pin exactly one fixture, casebook, schema and protocol")
 
     for item in files:
+        role = item.get("role")
+        relative = item.get("path", "")
+        if role in EXPECTED_PATHS and relative != EXPECTED_PATHS[role]:
+            errors.append(f"{role}: source path does not match the canonical v0.1 path")
         item_commit = item.get("commit_sha")
         if item_commit != commit_sha:
             errors.append(f"{item.get('role')}: source file commit does not match snapshot commit")
