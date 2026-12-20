@@ -2,10 +2,13 @@
 """Verify exact upstream PR refs, Git blobs, schemas and semantic case anchors."""
 from __future__ import annotations
 
+import hashlib
 import json
 import pathlib
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -13,6 +16,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 from validate import DEFAULT_DEPENDENCIES, load, validate_dependencies
 
 ROOT = pathlib.Path(__file__).resolve().parent
+REPOSITORY = "Luminous-Dynamics/mycelix"
+RAW_BASE = "https://raw.githubusercontent.com"
 
 EXPECTED_PR_REFS = {
     "recovery_planner": 6890,
@@ -25,10 +30,9 @@ def fail(message: str) -> None:
     raise ValueError(message)
 
 
-def git(*args: str, input_bytes: bytes | None = None) -> bytes:
+def git(*args: str) -> bytes:
     result = subprocess.run(
         ["git", *args],
-        input=input_bytes,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         check=False,
@@ -41,11 +45,40 @@ def git(*args: str, input_bytes: bytes | None = None) -> bytes:
     return result.stdout
 
 
+def current_pr_head(pr_number: int) -> str:
+    ref = f"refs/pull/{pr_number}/head"
+    output = git("ls-remote", "origin", ref).decode("utf-8").strip().splitlines()
+    matches = [line.split()[0] for line in output if line.endswith(ref)]
+    if len(matches) != 1:
+        fail(f"PR #{pr_number}: expected one public head ref, found {len(matches)}")
+    return matches[0]
+
+
+def fetch_pinned_blob(commit: str, path: str) -> bytes:
+    url = f"{RAW_BASE}/{REPOSITORY}/{commit}/{path}"
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/octet-stream",
+            "User-Agent": "Luminous-Dynamics-ITOPS-observation-resilience-validator",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return response.read()
+    except (urllib.error.URLError, TimeoutError) as exc:
+        fail(f"could not retrieve pinned upstream artifact {path} at {commit}: {exc}")
+
+
+def git_blob_sha(content: bytes) -> str:
+    header = f"blob {len(content)}\0".encode("ascii")
+    return hashlib.sha1(header + content).hexdigest()
+
+
 def verify_pinned_objects(manifest: dict[str, Any]) -> dict[str, dict[str, Any]]:
     validate_dependencies(manifest)
     upstream = {item["id"]: item for item in manifest["upstream"]}
-    require_ids = set(EXPECTED_PR_REFS)
-    if set(upstream) != require_ids:
+    if set(upstream) != set(EXPECTED_PR_REFS):
         fail("upstream dependency identity set changed")
 
     documents: dict[str, dict[str, Any]] = {}
@@ -56,9 +89,8 @@ def verify_pinned_objects(manifest: dict[str, Any]) -> dict[str, dict[str, Any]]
         if item.get("pull_request") != expected_pr:
             fail(f"{owner}: expected PR #{expected_pr}")
 
-        ref = f"refs/remotes/upstream/pr-{expected_pr}"
-        actual_commit = git("rev-parse", "--verify", f"{ref}^{{commit}}").decode().strip()
         expected_commit = item["commit_sha"]
+        actual_commit = current_pr_head(expected_pr)
         if actual_commit != expected_commit:
             fail(
                 f"{owner}: PR #{expected_pr} head moved; "
@@ -67,28 +99,23 @@ def verify_pinned_objects(manifest: dict[str, Any]) -> dict[str, dict[str, Any]]
 
         for artifact in item["artifacts"]:
             path = artifact["path"]
-            blob = artifact["git_blob_sha"]
-            object_id = git(
-                "rev-parse",
-                "--verify",
-                f"{actual_commit}:{path}",
-            ).decode().strip()
-            if object_id != blob:
-                fail(f"{owner}/{artifact['role']}: Git tree blob differs from pinned SHA")
-
-            content = git("show", f"{actual_commit}:{path}")
-            content_hash = git("hash-object", "--stdin", input_bytes=content).decode().strip()
-            if content_hash != blob:
-                fail(f"{owner}/{artifact['role']}: fetched content digest differs from pinned SHA")
-
+            expected_blob = artifact["git_blob_sha"]
+            content = fetch_pinned_blob(expected_commit, path)
+            actual_blob = git_blob_sha(content)
+            if actual_blob != expected_blob:
+                fail(
+                    f"{owner}/{artifact['role']}: Git blob mismatch; "
+                    f"expected {expected_blob}, got {actual_blob}"
+                )
             try:
                 documents[f"{owner}:{artifact['role']}"] = json.loads(content)
             except json.JSONDecodeError as exc:
                 fail(f"{owner}/{artifact['role']}: invalid JSON: {exc}")
             total_blobs += 1
 
-    print(f"PASS: {len(upstream)}/{len(EXPECTED_PR_REFS)} exact upstream PR heads")
-    print(f"PASS: {total_blobs} pinned upstream Git blobs")
+        print(f"PASS: PR #{expected_pr} head matches pinned commit {expected_commit}")
+
+    print(f"PASS: {total_blobs} exact upstream Git blobs")
     return documents
 
 
@@ -183,7 +210,7 @@ def verify_recovery_fixtures(docs: dict[str, dict[str, Any]]) -> None:
     if expected.get("oracle_method") != "independently_authored_exhaustive_subset_enumeration":
         fail("recovery expected-plan oracle method changed")
 
-    print("PASS: 7 recovery cases, typed obligations, source constraints and independent expected plans")
+    print("PASS: 7 recovery cases, typed obligations, source constraints and expected plans")
 
 
 def verify_decision_fixtures(docs: dict[str, dict[str, Any]]) -> None:
