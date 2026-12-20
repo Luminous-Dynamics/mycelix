@@ -1,0 +1,147 @@
+# Paired comparison and regional portfolio evaluation protocol v0.1
+
+**Tracking:** #7098; parent #7095; implementation PR #7096  
+**Evidence tier:** E0 synthetic design; E2/E3 admission not granted  
+**Status:** pre-registration template, not an evaluation result
+
+## 1. Separate the two additionality questions
+
+### A. Luminous workflow additionality
+
+Does the use of the Luminous workflow reduce the total effort required to create a complete, correct, reviewable project package compared with the incumbent process on the same task?
+
+Primary estimand:
+
+`ΔH = mean(preparation person-hours_baseline − preparation person-hours_assisted)`
+
+The primary outcome is total human preparation effort per package independently adjudicated as complete. Include caseworker, engineer, procurement, finance, SME, field-data and review labour. Report elapsed waiting time separately. Include training, integration, hosting, support, data acquisition, correction and exit/migration costs in lifecycle cost.
+
+This estimates workflow performance only. It does not establish better water service, enterprise growth, environmental outcomes or market transformation.
+
+### B. Project / market additionality
+
+Did a funded intervention improve water service, enterprise outcomes, affordability, ecological condition or market capability compared with a credible no-intervention / alternative-intervention counterfactual?
+
+This requires a separately identified causal or contribution design. It is not implied by workflow efficiency, project completion, before/after KPI movement or a platform-generated report.
+
+IFC AIMM explicitly separates expected development impact from IFC additionality, while OECD DAC guidance calls for additionality to be assessed ex ante, monitored during the intervention and evaluated ex post. This protocol preserves that separation rather than collapsing both into a Luminous score.
+
+## 2. E0 matched frozen-case experiment
+
+For each case:
+1. Freeze one source packet, case definition, boundary, denominator, authority state and information-availability cutoff.
+2. Create a baseline workflow arm and a Luminous-assisted arm using exactly the same admissible information.
+3. Match human expertise, tools, compute budget, deadline and task instructions.
+4. Randomize arm order. Use separate evaluators or a pre-registered crossover/washout design to prevent learning and carry-over.
+5. Record role-based preparation time by task and elapsed waiting time separately.
+6. Seal outputs before adjudication. Independent reviewers are blinded to arm where feasible.
+7. Score package completeness, evidence validity, claim ceilings, source independence, authority, consent, correction, privacy and cost separately.
+8. Keep failures, abstentions, unknowns and incomplete packages in the denominator.
+
+The supplied CSV smoke fixture is synthetic and intentionally small. It only tests pairing and summary code; it is not powered, randomized evidence and does not establish a 15% effect.
+
+## 3. E2 retrospective evaluation
+
+Do not begin until Mycelix #6143 admission is complete:
+- written owner permission / verified licence and purpose limitation;
+- immutable historical snapshots and schema versions;
+- identity, service-boundary, denominator and clock reconciliation;
+- incumbent operator runbook and configured GIS/EAM/SCADA/APM workflow;
+- independently measurable water-service outcomes;
+- temporal and geographic holdout with no-hindsight controls;
+- independent adjudicator and sealed challenge cases;
+- privacy, retention, withdrawal, incident and operator decision-rights terms.
+
+Use actual historical decision-time frontiers. Never use later evidence to score what the operator could have known earlier. Where treatment selection, missingness, trends, common causes, spillovers or unobserved counterfactuals cannot be identified, the correct result is contribution-only or NOT_ESTIMABLE.
+
+## 4. E3 prospective workflow evaluation
+
+A cluster-randomized or phased rollout may be considered only for the workflow assistance itself, where operationally and ethically acceptable. Candidate assignment units include teams, programme offices or team-weeks; randomizing individual work orders may cause contamination.
+
+**Never randomize access to urgent water repair, water-quality response, essential supply, safety response or rights remedy.** All arms receive ordinary and required service. A workflow evaluation must not create a service deprivation.
+
+Pre-register:
+- assignment unit and concealment;
+- eligibility, recruitment and consent;
+- primary estimand and guardrails;
+- baseline period, follow-up, cluster structure and expected intracluster correlation;
+- minimum important effect and sample-size/power calculation;
+- missingness, attrition, crossover and contamination;
+- subgroup / distributional analyses;
+- early stop rules for safety, privacy, rights or service-floor deterioration;
+- independent analysis, adjudication and publication rules.
+
+Set sample size only after baseline variance and cluster structure are estimated. Do not invent a universal n or treat transaction rows as independent observations when assignment occurs at team/area level.
+
+## 5. Primary and secondary metrics
+
+**Primary:** preparation person-hours per package that passes independent completeness and correctness adjudication.
+
+**Secondary workflow metrics:** reviewer minutes, elapsed wait, missing mandatory evidence, unsupported claim promotions, wrong authority/consent state, duplicate resource/action allocation, correction/rework, staff interruptions, tool/compute use, total lifecycle cost, export/migration quality and appeal/correction time.
+
+**Non-compensatory guardrails:** safety, water-quality release, legal rights, environmental flows, consent, privacy, due process, household service floors and non-discrimination. No weighted average can compensate for a breach.
+
+**Project outcomes:** restoration time, continuity, quantity, quality, repeat failure, paid SME receipts, job-years, wage quality, business survival, affordability, lifecycle cost, downstream impact and environmental-flow compliance. These are reported separately and require their own follow-up and identification.
+
+**Market outcomes:** follow-on finance without recurring concessionality, supplier entry/exit, competition, capability diffusion and replication. These require longitudinal evidence and cannot be inferred from one project.
+
+## 6. Portfolio stress campaign
+
+The companion `portfolio-stress-v0.1.json` freezes 12 interacting synthetic scenario families:
+- drought, power interruption and demand surge;
+- common-source / derived-source duplication;
+- repair acceptance with unresolved water quality;
+- NRW KPI improvement while household service falls below floor;
+- public-support misallocation and investor-return windfall;
+- SME consent withdrawal, resource conflict and delayed settlement;
+- environmental-flow breach;
+- recurrence and deferred maintenance;
+- job and local-value double counting;
+- subsidy exit and systemic additionality;
+- cross-catchment burden displacement;
+- no-report, censored evidence and hindsight leakage.
+
+Each episode declares expected disposition, hard guardrails, a separate outcome vector, and evidence required to change the disposition. No portfolio scalar score is defined.
+
+## 7. Industry comparison
+
+| Reference | Correct comparison |
+|---|---|
+| DWS Blue Drop / No Drop / Green Drop | Regulatory and sector-performance baseline; retain each system, period and denominator |
+| IWA/AWWA water audit and AWWA Free Water Audit Software | Exact water-balance / water-loss task parity, identical data and method version |
+| EPANET / WNTR | Hydraulic modelling on the same topology, boundary conditions and calibration |
+| WHO drinking-water-quality guidelines and independent surveillance | Water-safety planning and quality-risk claim ceiling; not replaced by a repair workflow |
+| Utility GIS/EAM/SCADA/runbooks | Incumbent operating workflow and total human effort |
+| OECD DAC / IFC AIMM | Additionality and development-impact logic; Luminous must interoperate and make source/time provenance auditable |
+| Xero, Sage, Zoho Books, Yoco and ERPNext | Accounting/POS/settlement hand-offs and all-in lifecycle cost; not a claim that Luminous replaces these systems |
+
+The DWS 2023 No Drop report, released 5 December 2023, reported national NRW at approximately 47% and contrasted it with a 30% international average. This is a dated national sector benchmark, not a 2026 municipal reading and not a Johannesburg-specific baseline. Use current utility-specific measurements when admitted.
+
+AWWA describes its IWA/AWWA water audit method and Free Water Audit Software as standard water-loss-control tools. The profile should match these on the water-audit task, not claim to replace them.
+
+## 8. Proposed gates and claim boundaries
+
+- E0: 100% oracle agreement on the frozen supported corpus; zero false-safe critical outcomes.
+- E0: zero invalid promotions across source, authority, rights, quality, service, finance and causal claims.
+- E0: exact replay and deterministic summaries for identical inputs/seeds.
+- E2/E3: independently adjudicated outcomes, confidence intervals, clustered analysis and explicit missingness.
+- Performance hypothesis: ≥15% reduction in total preparation/evidence-reconciliation effort, subject to partner-agreed practical significance and no guardrail deterioration.
+- No SOTA superiority claim without matched comparator task, exact versions, same evidence/budget and independent replication.
+- No field/market additionality claim from synthetic, retrospective descriptive or workflow-only results.
+
+## 9. Exit criteria
+
+1. The paired runner rejects incomplete, duplicated or mismatched pairs.
+2. Bootstrap summaries are deterministic under a frozen seed and disclose small sample size.
+3. Guardrail violations remain visible; they are never netted against time savings.
+4. Portfolio validation passes all 12 known-answer dispositions and rejects unknown/weighted aggregate scoring.
+5. The dedicated GitHub Actions workflow passes on the exact final head.
+6. E2 admission remains blocked until #6143's owner permission and independent measurement gate is satisfied.
+
+## References
+
+- DWS 2023 No Drop: https://www.gov.za/news/media-statements/water-and-sanitation-releases-2023-full-blue-drop-report-05-dec-2023
+- AWWA water loss control: https://www.awwa.org/resource/water-loss-control/
+- WHO GDWQ 2026: https://www.who.int/publications/i/item/9789240121225
+- OECD DAC Blended Finance Guidance 2025: https://www.oecd.org/en/publications/oecd-dac-blended-finance-guidance-2025_e4a13d2c-en.html
+- IFC AIMM Guidance Note, March 2026: https://www.ifc.org/content/dam/ifc/doc/latest/aimm-general-guidance-note.pdf
