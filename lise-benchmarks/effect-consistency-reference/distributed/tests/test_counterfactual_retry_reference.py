@@ -163,5 +163,12 @@ class CounterfactualRetryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             indistinguishable_timeout_metrics(0.5, applied_prior=1.1)
 
+    def test_provider_resolution_never_implies_independent_observation(self):
+        actual = []
+        for pair in CORPUS["pairs"]:
+            actual.extend(evaluate_pair(pair))
+        self.assertTrue(all(row["independent_effect_observed"] is False for row in actual))
+        self.assertTrue(any(row["recovery_resolved"] for row in actual))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
