@@ -88,7 +88,14 @@ def load_records(path: Path) -> list[dict[str, Any]]:
 
 def validate_pairs(records: list[dict[str, Any]]) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for row in records:
+    for row_number, row in enumerate(records, start=1):
+        for field in NUMERIC_FIELDS:
+            value = row.get(field)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+                raise EvaluationError(f"record {row_number}: {field} must be finite and non-negative")
+        for field in BOOLEAN_FIELDS:
+            if not isinstance(row.get(field), bool):
+                raise EvaluationError(f"record {row_number}: {field} must be boolean")
         grouped[row["pair_id"]].append(row)
 
     if not grouped:
