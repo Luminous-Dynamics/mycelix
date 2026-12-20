@@ -91,17 +91,6 @@ pub enum BookingWriteScope {
     AcceptHold,
 }
 
-impl BookingWriteScope {
-    fn as_str(self) -> &'static str {
-        match self {
-            Self::ProvisionResource => "provision_resource",
-            Self::SubmitIntent => "submit_intent",
-            Self::PlaceHold => "place_hold",
-            Self::AcceptHold => "accept_hold",
-        }
-    }
-}
-
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BookingWriteLeaseClaimsV1 {
@@ -1588,7 +1577,11 @@ impl PostgresResourceBookingStore {
         .execute(&mut **transaction)
         .await
         .map_err(map_sql)?;
-        let outbox_id = format!("{owner_id}:{resource_id}:{after}");
+        let outbox_id = format!(
+            "{}:{owner_id}:{}:{resource_id}:{after}",
+            owner_id.len(),
+            resource_id.len()
+        );
         let outbox_payload = json!({
             "schema": "mycelix-resource-booking-event.v1",
             "owner_id": owner_id,
