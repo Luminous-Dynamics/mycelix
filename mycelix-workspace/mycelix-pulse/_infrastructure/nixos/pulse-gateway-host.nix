@@ -103,13 +103,13 @@ in {
 
     domain = mkOption {
       type = types.str;
-      example = "mycelix.net";
+      example = "mail.luminousdynamics.io";
       description = "Mail domain we receive for (the part after @).";
     };
 
     hostname = mkOption {
       type = types.str;
-      example = "mail.mycelix.net";
+      example = "mail.luminousdynamics.io";
       description = "FQDN of this host. Must match forward + reverse DNS.";
     };
 
