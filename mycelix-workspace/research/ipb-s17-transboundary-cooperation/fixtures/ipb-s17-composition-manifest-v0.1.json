@@ -207,5 +207,13 @@
       "why_not_run": "Opt-in terms, transfer balance, escrow/default, dispute and enforcement-failure semantics are not yet supplied as an executable owner receipt.",
       "output_receipt": null
     }
-  ]
+  ],
+  "result_contract": {
+    "run_report_schema_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-run-report-v0.1.schema.json",
+    "run_report_schema_commit_sha": "b3fc315d7831c5cdca7e8e1881f7de8a05fad939",
+    "run_report_schema_git_blob_sha": "64095d66f129f7bd104e072ecfc8d58be4154bdd",
+    "not_run_report_fixture_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-e0-run-report-v0.1.json",
+    "not_run_report_fixture_commit_sha": "733f15803ad88faf63ac9fa0efdece85d591626f",
+    "not_run_report_fixture_git_blob_sha": "fc849f8de12c0bfa0916d72e0c9cfe3caf6a70dd"
+  }
 }
