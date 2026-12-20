@@ -89,10 +89,11 @@ const (
 type Result struct {
 	Disposition      Disposition
 	CorrectionDigest [32]byte
-	StepIDs          []string
-	ImpactStepIDs    []string
-	BoundaryStepIDs  []string
-	ImpactDigest     [32]byte
+	StepIDs               []string
+	ImpactStepIDs         []string
+	RequalificationOrder  []string
+	BoundaryStepIDs       []string
+	ImpactDigest          [32]byte
 }
 
 var (
@@ -202,6 +203,12 @@ func ComputeImpactCone(
 		}
 	}
 	boundaryIDs := sortedKeys(boundary)
+	requalificationOrder := make([]string, 0, len(impactIDs))
+	for _, stepID := range input.order {
+		if _, invalidated := impacted[stepID]; invalidated {
+			requalificationOrder = append(requalificationOrder, stepID)
+		}
+	}
 
 	disposition := ImpactConeComputed
 	if len(impactIDs) == 0 {
@@ -213,15 +220,16 @@ func ComputeImpactCone(
 	}
 	sort.Strings(allStepIDs)
 	impactDigest := hashImpactResult(
-		correctionDigest, correction.AcceptedFrontier, impactIDs, boundaryIDs,
-		allStepIDs, input.steps, input.receiptOrder, input.receipts,
+		correctionDigest, correction.AcceptedFrontier, impactIDs, requalificationOrder,
+		boundaryIDs, allStepIDs, input.steps, input.receiptOrder, input.receipts,
 	)
 	return Result{
 		Disposition:      disposition,
 		CorrectionDigest: correctionDigest,
 		StepIDs:          allStepIDs,
-		ImpactStepIDs:    impactIDs,
-		BoundaryStepIDs:  boundaryIDs,
+		ImpactStepIDs:        impactIDs,
+		RequalificationOrder: requalificationOrder,
+		BoundaryStepIDs:      boundaryIDs,
 		ImpactDigest:     impactDigest,
 	}, nil
 }
@@ -607,6 +615,7 @@ func hashImpactResult(
 	correctionDigest [32]byte,
 	frontier Frontier,
 	impact []string,
+	requalificationOrder []string,
 	boundary []string,
 	allStepIDs []string,
 	steps map[string]ExecutionStep,
@@ -633,6 +642,10 @@ func hashImpactResult(
 	}
 	writeUint32(b, uint32(len(impact)))
 	for _, id := range impact {
+		writeString(b, id)
+	}
+	writeUint32(b, uint32(len(requalificationOrder)))
+	for _, id := range requalificationOrder {
 		writeString(b, id)
 	}
 	writeUint32(b, uint32(len(boundary)))
