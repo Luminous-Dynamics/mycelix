@@ -27,6 +27,8 @@ The executed harness tests include:
 
 This is a real exact-head synthetic cross-core pass, but it qualifies only these seven named WSR cases and the declared owner/source snapshot. It does not qualify all 16 WSR cases, all 20 metamorphic transformations, field source truth, issuer authentication or utility service results.
 
+A P006 consent/action-denominator regression has since been committed to the same #6790 branch at head `b74c52ec6736856976b0ff2f80e2a4a4a02e33e4`. Dedicated exact-head workflow [#50615859008](https://github.com/Luminous-Dynamics/mycelix/actions/runs/50615859008) was `queued` at this coverage-map update. Therefore this additional case is **authored, not yet counted as qualified execution**; an ancestor pass does not qualify the new head.
+
 ## Portfolio scenario-to-owner coverage
 
 | Portfolio case | Existing owner / exact test mapping | Current coverage | Next integration action |
@@ -36,7 +38,7 @@ This is a real exact-head synthetic cross-core pass, but it qualifies only these
 | P003 repair accepted, quality release absent | #6790 WSR-001 and WSR-012 | **Executed synthetic cross-core controls**: provider completion is insufficient; unresolved high-consequence quality blocks review | Add no new logic unless a missing owner packet/claim is demonstrated; retain water-quality release as an external authority/evidence boundary |
 | P004 NRW ratio improves while service floor falls | Mycelix #7017 service dimensions; IPB-S16 #7054; DEAP #6942 | **Mapping only; not cross-core executed** | Add KPI-versus-service outcome scenarios to the independent oracle; preserve cohort service floors as non-compensatory |
 | P005 grant/guarantee misallocation | Mycelix #956 public-support covenant; Finance #5808/#5880/#7070; DEAP #6942 | **Owner specification exists; not composed into water harness** | Consume exact instrument and Finance receipts; test grant cash vs guarantee notional and governed benefit routing |
-| P006 SME consent withdrawal, action denominator and resource conflict | #6790 WSR-010 immutable action denominator; Foundry/Craft #7069 and #6733; Manufacturing resource offers | **Partial**: immutable denominator and plan-revision semantics passed in #6790; Foundry consent/resource-owner composition is not in that harness | Add adapter tests over existing consent and resource owners; do not duplicate matcher, booking, resource registry or action denominator |
+| P006 SME consent withdrawal, action denominator and resource conflict | #6790 `p006_withdrawal_blocks_contribution_even_when_action_denominator_is_complete`; exact Project Formation #6733 and immutable Action Denominator #6792 owner APIs; Manufacturing Resource Offer #6533/#6541 | **Adapter authored; exact-head validation pending**: the new test exercises active consent immediately before withdrawal, effective withdrawal at the exact timestamp, and a separately complete one-action denominator. The P006 claim remains unqualified until #50615859008 passes. Manufacturing resource reservation/conflict is not pinned or executed. | After the exact-head pass, compose the exact Manufacturing offer/reservation owner and test competing exclusive allocations, stale reservations, revocation, and non-promotable provider-declared capacity. Do not duplicate matcher, booking, resource registry or action denominator |
 | P007 environmental-flow breach | Water rights PR #7084 / issue #7083; Symtropy #8260 | **Owner contracts / physical primitive only; no cross-core portfolio execution** | Bind authoritative legal-flow requirement and measured/modelled flow evidence; reject economic trade-off of hard rights floors |
 | P008 repeat burst and deferred maintenance | #6790 WSR-011 `wsr011_repeat_burst_is_a_new_episode_and_preserves_prior_closure`; DEAP #6942 | **Executed synthetic cross-core control** for new episode identity and preservation of historical closure | Extend only with lifecycle / maintenance-cost and exposure-period owner evidence; do not rewrite old closure |
 | P009 double-counted jobs and local value | Foundry #7065/#7069; DEAP #6942 / IFC AIMM impact-accounting crosswalk | **Mapping only; no owner-runtime composition** | Define deduplicated person/time and supply-chain value-added packets; verify overlapping direct/indirect employment is not added twice |
@@ -51,13 +53,14 @@ This is a real exact-head synthetic cross-core pass, but it qualifies only these
 - `OWNER_SPECIFICATION_ONLY`: relevant owner contract exists but no cross-core execution is evidenced.
 - `MAPPING_ONLY_NOT_EXECUTED`: this profile identifies the requirement but has not run it through owner-native code.
 - `FIELD_ADMISSION_BLOCKED`: any real-data claim remains blocked by #6143 until permission, snapshots, independent measurements and evaluator are admitted.
+- `ADAPTER_AUTHORED_NOT_QUALIFIED`: code or fixtures exist, but the current exact-head workflow has not passed; this state is not included in executed-coverage counts.
 
 Do not count mapping, authored fixtures, unit tests in another owner, skipped runs or open PRs as cross-core execution.
 
 ## Exact integration sequence
 
 1. Attach P002/P003/P008 to the existing #6790 executable cases without modifying their owner semantics.
-2. Complete P006 through Foundry/Craft consent and Manufacturing resource-owner adapters, keeping #6790's denominator owner unchanged.
+2. Complete P006 through Foundry/Craft consent and Manufacturing resource-owner adapters, keeping #6790's denominator owner unchanged. The new consent/action-denominator regression is committed at the #6790 head above but remains pending its exact-head workflow; resource-owner composition is still open.
 3. Add a first new DEAP + water-source temporal adapter for P012; do not build a parallel temporal store.
 4. Add Finance/public-support P005 and P010 adapters using exact Finance owner receipts.
 5. Add physical/rights P001/P007/P011 only through the existing Symtropy, Water Rights and Sol-Atlas owners.
