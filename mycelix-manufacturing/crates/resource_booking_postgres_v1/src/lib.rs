@@ -202,7 +202,6 @@ pub trait BookingWriteLeaseProvider: Send + Sync {
         owner_id: &str,
         resource_id: &str,
         scope: BookingWriteScope,
-        now_micros: i64,
     ) -> Result<SignedBookingWriteLeaseV1, DurableBookingError>;
 }
 
@@ -404,7 +403,6 @@ impl PostgresResourceBookingStore {
     pub async fn register_resource(
         &self,
         config: ResourceAuthorityConfig,
-        now_micros: i64,
     ) -> Result<ResourceRegistrationReceipt, DurableBookingError> {
         validate_resource_config(&config)?;
         let capacity_digest = digest_json(&config.capacity)?;
@@ -412,7 +410,6 @@ impl PostgresResourceBookingStore {
             &config.owner_id,
             &config.resource_id,
             BookingWriteScope::ProvisionResource,
-            now_micros,
         )?;
         let resource_key = resource_lock_key(&config.owner_id, &config.resource_id);
 
@@ -424,9 +421,9 @@ impl PostgresResourceBookingStore {
             &config.owner_id,
             &config.resource_id,
             BookingWriteScope::ProvisionResource,
-            now_micros,
         )
         .await?;
+        let database_now_micros = database_now_from_transaction(&mut transaction).await?;
 
         let existing = sqlx::query(
             r#"
@@ -491,7 +488,7 @@ impl PostgresResourceBookingStore {
         .bind(&config.resource_id)
         .bind(capacity_digest.to_vec())
         .bind(capacity_json)
-        .bind(now_micros)
+        .bind(database_now_micros)
         .execute(&mut *transaction)
         .await
         .map_err(map_sql)?;
@@ -526,7 +523,6 @@ impl PostgresResourceBookingStore {
         &self,
         request: IntentRequest,
         idempotency_key: &str,
-        received_at_micros: i64,
     ) -> Result<IntentReceipt, DurableBookingError> {
         validate_idempotency_key(idempotency_key)?;
         validate_request_fields(&request)?;
@@ -536,7 +532,7 @@ impl PostgresResourceBookingStore {
 
         for attempt in 0..self.config.max_serialization_retries {
             match self
-                .submit_intent_once(&request, idempotency_key, fingerprint, received_at_micros, &resource_key)
+                .submit_intent_once(&request, idempotency_key, fingerprint, &resource_key)
                 .await
             {
                 Ok(receipt) => return Ok(receipt),
@@ -555,7 +551,6 @@ impl PostgresResourceBookingStore {
         request: &IntentRequest,
         idempotency_key: &str,
         fingerprint: [u8; 32],
-        received_at_micros: i64,
         resource_key: &str,
     ) -> Result<IntentReceipt, DurableBookingError> {
         let mut transaction = self.begin_serializable().await?;
@@ -580,7 +575,6 @@ impl PostgresResourceBookingStore {
             &request.owner_id,
             &request.resource_id,
             BookingWriteScope::SubmitIntent,
-            received_at_micros,
         )?;
         self.enforce_write_lease(
             &mut transaction,
@@ -588,9 +582,9 @@ impl PostgresResourceBookingStore {
             &request.owner_id,
             &request.resource_id,
             BookingWriteScope::SubmitIntent,
-            received_at_micros,
         )
         .await?;
+        let database_now_micros = database_now_from_transaction(&mut transaction).await?;
 
         let resource = self
             .load_resource(&mut transaction, &request.owner_id, &request.resource_id)
@@ -600,7 +594,7 @@ impl PostgresResourceBookingStore {
             request_id: request.request_id.clone(),
             owner_id: request.owner_id.clone(),
             resource_id: request.resource_id.clone(),
-            received_at_micros,
+            received_at_micros: database_now_micros,
             observed_schedule_revision: resource.schedule_revision,
         };
         let request_json = serde_json::to_value(request)
@@ -618,7 +612,7 @@ impl PostgresResourceBookingStore {
         .bind(&request.resource_id)
         .bind(fingerprint.to_vec())
         .bind(request_json)
-        .bind(received_at_micros)
+        .bind(database_now_micros)
         .execute(&mut *transaction)
         .await
         .map_err(map_sql)?;
@@ -630,7 +624,7 @@ impl PostgresResourceBookingStore {
             idempotency_key,
             &fingerprint,
             &receipt,
-            received_at_micros,
+            database_now_micros,
         )
         .await?;
         transaction.commit().await.map_err(map_commit)?;
