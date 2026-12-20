@@ -36,9 +36,10 @@ For each case:
 5. Record role-based preparation time by task and elapsed waiting time separately.
 6. Seal outputs before adjudication. Independent reviewers are blinded to arm where feasible.
 7. Score package completeness, evidence validity, claim ceilings, source independence, authority, consent, correction, privacy and cost separately.
-8. Keep failures, abstentions, unknowns and incomplete packages in the denominator.
+8. Keep failures, abstentions, unknowns and incomplete packages in the denominator. Report independently accepted package rates separately by arm; record all-attempt effort even when packages fail.
+9. Compare preparation time only for matched pairs where both arms are independently accepted. If acceptance is discordant, suppress an unqualified headline speed-reduction percentage and report only the conditional time comparison plus acceptance mismatch. If no both-accepted pairs exist, preparation-time reduction is NOT_ESTIMABLE.
 
-The supplied CSV smoke fixture is synthetic and intentionally small. It only tests pairing and summary code; it is not powered, randomized evidence and does not establish a 15% effect.
+The supplied CSV smoke fixture is synthetic and intentionally small. It only tests pairing, acceptance gating and summary code; it is not powered, randomized evidence and does not establish a 15% effect.
 
 ## 3. E2 retrospective evaluation
 
