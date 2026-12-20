@@ -14,7 +14,7 @@ The first scenario family is a synthetic shared-water basin. Its purpose is to c
 - A source-pinned state-of-the-art and standards crosswalk.
 - A Draft 2020-12 scenario schema.
 - A three-period synthetic basin trajectory with hand-checkable water-balance identities.
-- A 28-case public adversarial/benign casebook.
+- A 37-case public adversarial/benign casebook with stable case IDs and typed dispositions.
 - A standard-library semantic validator (with pinned jsonschema for schema validation).
 - Mutation tests and a path-scoped GitHub Actions workflow.
 
@@ -29,6 +29,10 @@ python -m unittest discover -s tests -v
 ```
 
 The fixture is deliberately small enough to hand-check. It is not intended to be a realistic hydrological model or a forecast.
+
+## Current execution boundary
+
+The v0.1 validator checks the schema, synthetic fixture invariants, water-balance identities, actor-level service floors, environmental minimums and casebook structure/identity. The 37 casebook rows are a specified conformance and challenge inventory; **they are not yet 37 executed mechanism experiments**. This increment does not execute B0–B6, solve a bargaining game, run a hydrological model, or produce comparative policy-effect results. Those require qualified owner-native game and basin execution receipts plus an independent outcome oracle.
 
 ## Ownership boundaries
 
