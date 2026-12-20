@@ -413,6 +413,10 @@ func validateCorrectionAgainstGraphV1(
 		correction.OwnerSequence == 0 {
 		return Correction{}, ErrMalformed
 	}
+	// Own caller-provided slices before canonicalization: len<=1 normalization
+	// intentionally avoids copies, but a validated query must not alias them.
+	correction.SupersededReceiptDigests = append([]string(nil), correction.SupersededReceiptDigests...)
+	correction.CausalDependencyDigests = append([]string(nil), correction.CausalDependencyDigests...)
 	input := &graph.input
 	if len(input.steps) > 0 && !frontiersCompatible(correction.AcceptedFrontier, input.steps[0].Frontier) {
 		return Correction{}, ErrFrontierIncomparable
