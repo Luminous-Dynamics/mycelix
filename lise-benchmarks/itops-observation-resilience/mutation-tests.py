@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Adversarial transformations for the observation-resilience composition gate."""
+from __future__ import annotations
+import copy
+import json
+import pathlib
+import tempfile
+import sys
+import validate
+
+ROOT = pathlib.Path(__file__).resolve().parent
+
+
+def main() -> int:
+    base = validate.load(validate.DEFAULT_CASES)
+    deps = validate.load(validate.DEFAULT_DEPENDENCIES)
+    crosswalk = validate.load(validate.DEFAULT_CROSSWALK)
+    mutations = []
+
+    def add(name, mutate, target="cases"):
+        mutations.append((name, mutate, target))
+
+    add("promote-plan-only-to-qualified-evidence",
+        lambda d: d["cases"][0].update(pre_acquisition_claim_state="INDEPENDENTLY_QUALIFIED"))
+    add("false-independent-witness-from-shared-domain",
+        lambda d: d["cases"][1].update(expected_recovery_status="OPTIMAL_RECOVERY_PLANS", expected_plan_state="PLAN_ONLY"))
+    add("erase-required-source-class",
+        lambda d: d["cases"][2].update(required_source_classes=["authenticated-record"]))
+    add("scope-mismatch-silently-accepted",
+        lambda d: d["cases"][3].update(expected_recovery_status="OPTIMAL_RECOVERY_PLANS", expected_plan_state="PLAN_ONLY", expected_decision_mode="ACQUIRE", expected_next_step="ACQUIRE_AND_VERIFY"))
+    add("planned-but-not-acquired-promoted",
+        lambda d: d["cases"][4].update(pre_acquisition_claim_state="VERIFIED"))
+    add("no-recovery-plan-promoted-to-execution",
+        lambda d: d["cases"][5].update(expected_next_step="ACQUIRE_AND_VERIFY", expected_decision_mode="ACQUIRE"))
+    add("correction-does-not-invalidate-old-plan",
+        lambda d: d["cases"][6].update(expected_plan_state="PLAN_ONLY", expected_next_step="ACQUIRE_AND_VERIFY"))
+    add("decision-invariant-case-invokes-recovery",
+        lambda d: d["cases"][7].update(recovery_invocation="RUN", expected_recovery_status="OPTIMAL_RECOVERY_PLANS"))
+    add("decision-world-label-promoted-to-effect-claim",
+        lambda d: d["cases"][0]["post_acquisition"].update(effect_claim_state="ESTABLISHED"))
+    add("mutable-upstream-commit-substitution",
+        lambda d: d["upstream"][0].update(commit_sha="main"))
+
+    rejected = 0
+    with tempfile.TemporaryDirectory(prefix="itops-observation-resilience-") as td:
+        tmp = pathlib.Path(td)
+        for name, mutate, target in mutations:
+            cases = copy.deepcopy(base)
+            dependencies = copy.deepcopy(deps)
+            cross = copy.deepcopy(crosswalk)
+            if target == "dependencies":
+                mutate(dependencies)
+            else:
+                mutate(cases)
+            cp = tmp / "cases.json"
+            dp = tmp / "dependencies.json"
+            xp = tmp / "crosswalk.json"
+            cp.write_text(json.dumps(cases), encoding="utf-8")
+            dp.write_text(json.dumps(dependencies), encoding="utf-8")
+            xp.write_text(json.dumps(cross), encoding="utf-8")
+            try:
+                validate.validate_all(cp, dp, xp)
+            except (ValueError, KeyError, TypeError):
+                print(f"REJECTED\t{name}")
+                rejected += 1
+            else:
+                print(f"FAIL\taccepted mutation: {name}")
+                return 1
+    if rejected != len(mutations):
+        return 1
+    print(f"PASS: all {rejected}/{len(mutations)} composition mutations rejected")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
