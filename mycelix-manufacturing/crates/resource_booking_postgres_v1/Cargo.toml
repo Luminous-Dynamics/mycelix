@@ -1,0 +1,20 @@
+[package]
+name = "resource_booking_postgres_v1"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+resource_booking_v1 = { path = "../resource_booking_v1" }
+manufacturing_common = { path = "../manufacturing_common" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio-rustls", "postgres", "json", "uuid"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
+uuid = { version = "1", features = ["v4"] }
+sha2 = "0.10"
+ed25519-dalek = "2.2"
+thiserror = "2.0"
+
+[lints]
+workspace = true

@@ -1,0 +1,70 @@
+name: Resource owner booking reference qualification
+
+on:
+  push:
+    branches:
+      - research/resource-owner-booking-v0-1
+    paths:
+      - 'mycelix-manufacturing/Cargo.toml'
+      - 'mycelix-manufacturing/crates/manufacturing_common/**'
+      - 'mycelix-manufacturing/crates/resource_booking_v1/**'
+      - '.github/workflows/resource-booking-reference-qualification.yml'
+  pull_request:
+    branches:
+      - research/temporal-capacity-reservations-pcn-v1
+    paths:
+      - 'mycelix-manufacturing/Cargo.toml'
+      - 'mycelix-manufacturing/crates/manufacturing_common/**'
+      - 'mycelix-manufacturing/crates/resource_booking_v1/**'
+      - '.github/workflows/resource-booking-reference-qualification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  booking:
+    name: Single-resource booking state machine exact-head qualification
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Assert exact source revision
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          printf 'Expected source SHA: %s\n' "$EXPECTED_SHA"
+          printf 'Checked out source SHA: %s\n' "$actual"
+          test "$actual" = "$EXPECTED_SHA"
+
+      - name: Install pinned Rust toolchain and components
+        run: |
+          rustup toolchain install 1.96.0 --profile minimal
+          rustup component add rustfmt clippy --toolchain 1.96.0
+
+      - name: Generate workspace lock for exact source tree
+        run: cargo +1.96.0 generate-lockfile --manifest-path mycelix-manufacturing/Cargo.toml
+
+      - name: Check committed formatting
+        run: cargo +1.96.0 fmt --manifest-path mycelix-manufacturing/Cargo.toml -p resource_booking_v1 -- --check
+
+      - name: Run resource booking reference tests
+        run: cargo +1.96.0 test --manifest-path mycelix-manufacturing/Cargo.toml --locked -p resource_booking_v1
+
+      - name: Run strict resource booking Clippy
+        run: cargo +1.96.0 clippy --manifest-path mycelix-manufacturing/Cargo.toml --locked -p resource_booking_v1 --all-targets -- -D warnings
+
+      - name: Emit scoped reference-model receipt
+        run: |
+          sha256sum mycelix-manufacturing/Cargo.lock
+          printf '%s\n' 'PASS = exact-head single-process one-resource reference state machine formatted, tested and linted under Rust 1.96.0.'
+          printf '%s\n' 'NONCLAIM = no durable storage, crash recovery, cross-process linearizability, cryptographic issuer authentication, multi-resource atomicity, ERP/MES adapter, physical resource verification or production authority is established.'
