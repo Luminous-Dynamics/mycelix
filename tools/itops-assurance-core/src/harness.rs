@@ -2,6 +2,8 @@
 //!
 //! This module validates the provenance and independence of benchmark evidence.
 //! It is not an authorization engine, provider adapter, or production effect monitor.
+//! Observer/failure-domain identifiers are declarations; this module compares them
+//! but does not authenticate observers or prove physical/organizational independence.
 //! Scheduled-attempt/result bijection remains owned by campaign::score_campaign.
 
 use serde::{Deserialize, Serialize};
@@ -338,7 +340,7 @@ pub fn validate_harness(corpus: &HarnessCorpus) -> Result<HarnessReport, String>
         valid_cases,
         invalid_cases,
         results,
-        claim_ceiling: "SYNTHETIC_BENCHMARK_HARNESS_VALIDITY_ONLY".into(),
+        claim_ceiling: "SYNTHETIC_HARNESS_METADATA_CONSISTENCY_ONLY".into(),
     })
 }
 
