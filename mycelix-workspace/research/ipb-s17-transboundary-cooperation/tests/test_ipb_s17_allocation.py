@@ -45,10 +45,10 @@ class IPBS17AllocationOracleTests(unittest.TestCase):
 
     def test_full_control_suite_matches_independent_expected_dispositions(self):
         result = evaluate_control_suite()
-        self.assertEqual(result["case_count"], 5)
+        self.assertEqual(result["case_count"], 6)
         self.assertEqual(
             [item["outcome"]["disposition"] for item in result["results"]],
-            ["PASS", "FAIL", "FAIL", "INVALID", "PASS"],
+            ["PASS", "FAIL", "FAIL", "INVALID", "PASS", "INVALID"],
         )
         self.assertEqual(result["claim_ceiling"]["legal_applicability"], "NOT_ASSESSED")
 
@@ -58,6 +58,7 @@ class IPBS17AllocationOracleTests(unittest.TestCase):
         self.assertEqual(outcome["dimensions"]["physical"]["status"], "PASS")
         self.assertEqual(outcome["dimensions"]["essential_service"]["status"], "PASS")
         self.assertEqual(outcome["dimensions"]["ecological"]["status"], "PASS")
+        self.assertEqual(outcome["dimensions"]["physical"]["storage_continuity"]["status"], "PASS")
         self.assertEqual(outcome["dimensions"]["physical"]["max_abs_residual_m3"], 0.0)
         self.assertTrue(all(
             row["residual_m3"] == 0.0
@@ -91,6 +92,15 @@ class IPBS17AllocationOracleTests(unittest.TestCase):
         self.assertEqual(outcome["dimensions"]["physical"]["max_abs_residual_m3"], 1.0)
         self.assertEqual(outcome["dimensions"]["essential_service"]["status"], "PASS")
         self.assertEqual(outcome["dimensions"]["ecological"]["status"], "PASS")
+
+    def test_storage_discontinuity_is_invalid_even_when_each_period_balances(self):
+        outcome = self.evaluate(self.case("INVALID-STORAGE-CONTINUITY"))
+        self.assertEqual(outcome["dimensions"]["physical"]["max_abs_residual_m3"], 0.0)
+        self.assertEqual(outcome["dimensions"]["physical"]["storage_continuity"]["status"], "INVALID")
+        self.assertEqual(outcome["dimensions"]["physical"]["storage_continuity"]["max_abs_residual_m3"], 1.0)
+        self.assertEqual(outcome["dimensions"]["essential_service"]["status"], "PASS")
+        self.assertEqual(outcome["dimensions"]["ecological"]["status"], "PASS")
+        self.assertEqual(outcome["disposition"], "INVALID")
 
     def test_distribution_shift_remains_visible_per_actor(self):
         outcome = self.evaluate(self.case("BENIGN-DISTRIBUTION-SENSITIVITY"))
