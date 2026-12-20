@@ -30,6 +30,18 @@ def evaluate(history: dict[str, Any]) -> dict[str, Any]:
             "mutation_admitted": mutation_admitted,
         }
 
+    if (
+        data["logical_operation_id_matches"] is not True
+        or data["retry_fingerprint_matches"] is not True
+    ):
+        return result(
+            "CONFLICT_HOLD",
+            "NO_RETRY",
+            "HELD",
+            "NONE",
+            "E_OPERATION_IDENTITY_OR_FINGERPRINT_MISMATCH",
+        )
+
     if data["lookup_kind"] == "record" and data["lookup_status"] == "applied":
         if (
             data["lookup_fingerprint_matches"] is True
