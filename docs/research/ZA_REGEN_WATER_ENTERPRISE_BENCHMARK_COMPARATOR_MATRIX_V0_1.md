@@ -4,6 +4,17 @@
 **Evaluation protocol:** #7098  
 **Status:** comparison plan only; no competitor has been run in this authoring session.
 
+## Current South African regulatory reference (checked 20 December 2026)
+
+The latest official progress reporting identified in this review is the **2025 Blue / No Drop progress reporting**, announced for release at the end of March 2026. DWS's 15 May 2026 budget statement says the latest reports were issued at the end of March 2026 and reports national NRW at **47% on average across all Water Services Authorities**, against a **25% DWS benchmark**, citing the 2023 full No Drop and 2025 No Drop progress reports.
+
+Keep these references distinct:
+- DWS 2026 statement: 47% national average vs 25% DWS benchmark.
+- DWS 2023 full No Drop release: 47% national average vs 30% international average.
+- Neither figure is a Johannesburg Water system-specific baseline, a real-time 2026 value or a causal result.
+
+For a real evaluation, freeze the exact 2025 No Drop Progress Assessment report and the WSA / water-supply-system record, period, denominator, extrapolation method and audit coverage. DWS documentation states that missing municipal water balances may be extrapolated from the last available data; such values must be tagged as extrapolated, not treated as current meter observations.
+
 ## Governing rule
 
 Compare each system or method only on the task it actually claims to perform. Match inputs, boundaries, versions, operator expertise, human time, tool/compute budgets and evaluation criteria. Do not declare one universal winner across water auditing, hydraulics, drinking-water safety, business administration and development-impact assessment.
@@ -47,6 +58,9 @@ Public fixture labels are for development and deterministic conformance only. Co
 
 ## Reference links
 
+- DWS Deputy Minister 2026 Budget and Policy Statement (15 May 2026; 47% national average vs 25% DWS benchmark; latest Drop reports issued end March 2026): https://www.dws.gov.za/Communications/MinisterSpeeches/2026/speech%20-%20Budget%20speech%20May%202026.pdf
+- SAnews announcement of 2025 Blue / No Drop progress-report release (30 March 2026): https://www.sanews.gov.za/node/80518
+- DWS 2024/25 Annual Report (No Drop Progress Assessment Tool and reporting context): https://www.dws.gov.za/Documents/AnnualReports/DWS_2024-25AnnualReport_30Sep2025_v27.pdf
 - DWS 2023 full Blue Drop / No Drop release (5 December 2023): https://www.gov.za/news/media-statements/water-and-sanitation-releases-2023-full-blue-drop-report-05-dec-2023
 - DWS 2023 No Drop report PDF: https://ws.dws.gov.za/IRIS/releases/BDN_2023_Report.pdf
 - AWWA Water Loss Control and Free Water Audit Software: https://www.awwa.org/resource/water-loss-control/
