@@ -50,8 +50,12 @@ def validate_casebook(cases):
     required = {"case_id", "family", "mutation", "expected_disposition", "severity", "control_type"}
     for index, case in enumerate(cases, start=2):
         missing = required.difference(case)
-        if missing:
-            errors.append(f"casebook row {index}: missing columns {sorted(missing)}")
+        unexpected = [field for field in case if field not in required]
+        if missing or unexpected:
+            if missing:
+                errors.append(f"casebook row {index}: missing columns {sorted(missing)}")
+            if unexpected:
+                errors.append(f"casebook row {index}: unexpected columns {unexpected}")
             continue
         case_id = case["case_id"].strip()
         if not case_id:
@@ -63,7 +67,7 @@ def validate_casebook(cases):
             errors.append(
                 f"casebook row {index}: unknown disposition {case['expected_disposition']}"
             )
-        for field in required:
+        for field in sorted(required):
             if not str(case.get(field, "")).strip():
                 errors.append(f"casebook row {index}: {field} must not be empty")
         if case["severity"] not in ALLOWED_SEVERITIES:
