@@ -927,6 +927,7 @@ impl PostgresResourceBookingStore {
             )
             .await?
         {
+            value.verify(&self.trusted_receipt_keys)?;
             transaction.commit().await.map_err(map_commit)?;
             return Ok(value);
         }
@@ -1111,8 +1112,10 @@ impl PostgresResourceBookingStore {
         .map_err(map_sql)?;
         row.map(|row| {
             let value: Value = row.try_get("signed_receipt_json").map_err(map_sql)?;
-            serde_json::from_value(value)
-                .map_err(|error| DurableBookingError::Sql(error.to_string()))
+            let signed: SignedBookingReceiptV1 = serde_json::from_value(value)
+                .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
+            signed.verify(&self.trusted_receipt_keys)?;
+            Ok(signed)
         })
         .transpose()
     }
@@ -1336,7 +1339,7 @@ impl PostgresResourceBookingStore {
             r#"
             SELECT
                 (SELECT system_identifier::text FROM pg_control_system()) AS system_identifier,
-                (SELECT timeline_id FROM pg_control_checkpoint()) AS timeline_id,
+                (SELECT timeline_id::integer FROM pg_control_checkpoint()) AS timeline_id,
                 pg_is_in_recovery() AS is_in_recovery
             "#,
         )
