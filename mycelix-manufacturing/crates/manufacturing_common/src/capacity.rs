@@ -399,8 +399,7 @@ mod tests {
     fn other_resources_are_ignored() {
         let mut other = reservation("other", 0, 20, 99);
         other.resource_id = "different-machine".into();
-        let result =
-            assess_capacity(&pool(vec![segment(0, 20, 1)]), &[other]).unwrap();
+        let result = assess_capacity(&pool(vec![segment(0, 20, 1)]), &[other]).unwrap();
         assert!(result.feasible);
     }
 
