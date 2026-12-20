@@ -119,3 +119,70 @@ func TestSharedRFC9162LeafAndTreeHashVectorsV1(t *testing.T) {
 			leafVectors, treeVectors, inclusionVectors, consistencyVectors)
 	}
 }
+
+
+func TestRFC9162ProofVerifiersRejectTamperingAndResourceAbuseV1(t *testing.T) {
+	entry := []byte("mycelix-rfc9162-fixture:00000000")
+	root := rfc9162TreeHashV1([][]byte{entry})
+	leafHash := rfc9162LeafHashV1(entry)
+	if err := VerifyRFC9162InclusionProofV1(entry, 0, 1, nil, root); err != nil {
+		t.Fatal(err)
+	}
+	if err := VerifyRFC9162InclusionProofV1(entry, 1, 1, nil, root); err != ErrRFC9162LeafIndexOutOfRange {
+		t.Fatalf("out-of-range inclusion index: %v", err)
+	}
+	if err := VerifyRFC9162InclusionProofV1(entry, 0, 0, nil, root); err != ErrRFC9162EmptyTree {
+		t.Fatalf("empty inclusion tree: %v", err)
+	}
+	longInclusion := make([][32]byte, maxRFC9162InclusionProofNodesV1+1)
+	if err := VerifyRFC9162InclusionHashV1(leafHash, 0, 1, longInclusion, root); err != ErrRFC9162ProofTooLong {
+		t.Fatalf("oversized inclusion path: %v", err)
+	}
+
+	oldRoot := rfc9162TreeHashV1([][]byte{
+		[]byte("mycelix-rfc9162-fixture:00000000"),
+		[]byte("mycelix-rfc9162-fixture:00000001"),
+		[]byte("mycelix-rfc9162-fixture:00000002"),
+	})
+	newEntries := [][]byte{
+		[]byte("mycelix-rfc9162-fixture:00000000"),
+		[]byte("mycelix-rfc9162-fixture:00000001"),
+		[]byte("mycelix-rfc9162-fixture:00000002"),
+		[]byte("mycelix-rfc9162-fixture:00000003"),
+		[]byte("mycelix-rfc9162-fixture:00000004"),
+	}
+	newRoot := rfc9162TreeHashV1(newEntries)
+	proof := [][32]byte{
+		hexHashForTestV1(t, "0ca26a51258e7b185035ba62a6b35c30addcd7d84d587fd5bd5e46506a162dfd"),
+		hexHashForTestV1(t, "aab4689515ef7e96c1740ca8df61a15cdc6ca4c2ec1d97e6a07ddf0ec579902c"),
+		hexHashForTestV1(t, "dc29eceab01cd18dc7a33d3795292f20443ee4aeda43d2a459dca4e4a58d44f8"),
+		hexHashForTestV1(t, "1a0f15c88bef42067c6b7810d6fb793ed1123cfc05d6dbe1383e32c67e668971"),
+	}
+	if err := VerifyRFC9162ConsistencyProofV1(3, 5, oldRoot, newRoot, proof); err != nil {
+		t.Fatal(err)
+	}
+	tampered := append([][32]byte(nil), proof...)
+	tampered[0][0] ^= 0x80
+	if err := VerifyRFC9162ConsistencyProofV1(3, 5, oldRoot, newRoot, tampered); err == nil {
+		t.Fatal("tampered consistency proof accepted")
+	}
+	if err := VerifyRFC9162ConsistencyProofV1(5, 3, newRoot, oldRoot, proof); err != ErrRFC9162TreeSizeRegression {
+		t.Fatalf("tree size regression: %v", err)
+	}
+	longConsistency := make([][32]byte, maxRFC9162ConsistencyProofNodesV1+1)
+	if err := VerifyRFC9162ConsistencyProofV1(3, 5, oldRoot, newRoot, longConsistency); err != ErrRFC9162ProofTooLong {
+		t.Fatalf("oversized consistency path: %v", err)
+	}
+	emptyRoot := sha256EmptyV1()
+	if err := VerifyRFC9162ConsistencyProofV1(0, 5, emptyRoot, newRoot, nil); err != nil {
+		t.Fatalf("empty old tree boundary: %v", err)
+	}
+	if err := VerifyRFC9162ConsistencyProofV1(5, 5, newRoot, newRoot, nil); err != nil {
+		t.Fatalf("equal tree size boundary: %v", err)
+	}
+}
+
+func hexHashForTestV1(t *testing.T, encoded string) [32]byte {
+	t.Helper()
+	return decodeRFC9162FixtureHashV1(t, encoded)
+}
