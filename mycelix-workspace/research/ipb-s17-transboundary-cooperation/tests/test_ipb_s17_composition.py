@@ -180,6 +180,19 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
         report["arms"].pop()
         self.assertTrue(any("schema" in item or "exact ordered 13" in item for item in validate_run_report_payload(report)))
 
+    def test_extrel_trace_reference_is_pinned_but_not_consumed(self):
+        ref = self.manifest["external_trace_reference"]
+        self.assertEqual(ref["owner_commit_sha"], "f6b8c22e0832642530b37ec93400184708f3b5d4")
+        self.assertEqual(ref["owner_stream_count"], 10)
+        self.assertEqual(ref["event_count"], 18)
+        self.assertEqual(ref["owner_validation_test_count"], 87)
+        self.assertEqual(ref["integration_status"], "NOT_CONSUMED")
+        self.assertEqual(ref["claim_ceiling"], "NO_LEGAL_APPLICABILITY_NO_AUTHORITY_NO_FIELD_EFFECT")
+
+    def test_extrel_trace_cannot_be_promoted_to_consumed_without_new_receipt(self):
+        self.manifest["external_trace_reference"]["integration_status"] = "CONSUMED"
+        self.assertTrue(any("external_trace_reference" in item for item in self.errors()))
+
     def test_allocation_oracle_contract_pins_are_present_and_control_only(self):
         contract = self.manifest["allocation_oracle_contract"]
         self.assertEqual(contract["expected_control_count"], 6)
