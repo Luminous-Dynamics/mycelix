@@ -2072,4 +2072,49 @@ const MIGRATION_SQL: &[&str] = &[
         PRIMARY KEY (deployment_id, owner_id, resource_id)
     )
     "#,
+    r#"
+    CREATE INDEX IF NOT EXISTS resource_booking_active_holds_idx
+    ON resource_booking_holds (owner_id, resource_id, expires_at_micros, start_micros, end_micros)
+    WHERE status = 'active'
+    "#,
+    r#"
+    CREATE INDEX IF NOT EXISTS resource_booking_active_bookings_idx
+    ON resource_booking_bookings (owner_id, resource_id, end_micros, start_micros)
+    WHERE status IN ('accepted', 'executed')
+    "#,
+    r#"
+    CREATE OR REPLACE FUNCTION resource_booking_reject_immutable_mutation()
+    RETURNS trigger
+    LANGUAGE plpgsql
+    AS $
+    BEGIN
+        RAISE EXCEPTION 'resource booking table % is append-only', TG_TABLE_NAME
+            USING ERRCODE = '55000';
+    END;
+    $
+    "#,
+    r#"
+    DO $
+    BEGIN
+        IF NOT EXISTS (
+            SELECT 1 FROM pg_trigger
+            WHERE tgrelid = 'resource_booking_capacity_versions'::regclass
+              AND tgname = 'resource_booking_capacity_versions_immutable'
+        ) THEN
+            CREATE TRIGGER resource_booking_capacity_versions_immutable
+            BEFORE UPDATE OR DELETE ON resource_booking_capacity_versions
+            FOR EACH ROW EXECUTE FUNCTION resource_booking_reject_immutable_mutation();
+        END IF;
+        IF NOT EXISTS (
+            SELECT 1 FROM pg_trigger
+            WHERE tgrelid = 'resource_booking_events'::regclass
+              AND tgname = 'resource_booking_events_immutable'
+        ) THEN
+            CREATE TRIGGER resource_booking_events_immutable
+            BEFORE UPDATE OR DELETE ON resource_booking_events
+            FOR EACH ROW EXECUTE FUNCTION resource_booking_reject_immutable_mutation();
+        END IF;
+    END
+    $
+    "#,
 ];
