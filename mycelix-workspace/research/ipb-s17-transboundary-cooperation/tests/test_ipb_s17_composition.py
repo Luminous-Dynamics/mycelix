@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Independent plan/pin tests for the IPB-S17 composition manifest."""
 
-import copy
 import json
 import sys
 import unittest
