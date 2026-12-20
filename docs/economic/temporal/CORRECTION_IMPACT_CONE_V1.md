@@ -69,7 +69,9 @@ The correction digest is domain-separated. The impact digest commits to:
   causal dependency digests;
 - the full supplied execution DAG, including every step's exact frontier,
   state/proof inputs and outputs, receipt-prefix, program/policy/query plan,
-  consumed receipt references, parent edges and parent output commitments;
+  consumed receipt references and their separate canonical dependency-set
+  digest, parent edges, parent output commitments, and aggregate child-input
+  commitments;
 - owner and owner-sequence metadata for each referenced receipt;
 - the exact sorted impact IDs and unaffected boundary IDs.
 
@@ -82,8 +84,9 @@ string sizes before allocating/normalizing those inputs.
 
 - `ImpactConeComputed`: at least one direct or transitive execution step is
   affected.
-- `NoDependentSteps`: no supplied step consumed any superseded receipt and no
-  descendant is therefore invalidated.
+- `NoDependentStepsInSuppliedDAG`: no supplied step consumed any superseded
+  receipt and no descendant is therefore invalidated. This is not a claim
+  about dependencies omitted from the supplied DAG.
 
 Unknown or missing DAG/receipt inputs return errors. This is not a success
 state for an incomplete transcript.
