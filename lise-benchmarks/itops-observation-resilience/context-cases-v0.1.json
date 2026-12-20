@@ -36,7 +36,8 @@
       "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-      "knowledge_as_of": "2026-12-20T12:00:00Z"
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
     },
     {
       "case_id": "CXT-002",
@@ -71,7 +72,8 @@
       "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-      "knowledge_as_of": "2026-12-20T12:00:00Z"
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
     },
     {
       "case_id": "CXT-003",
@@ -134,7 +136,8 @@
       "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-      "knowledge_as_of": "2026-12-20T12:00:00Z"
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
     },
     {
       "case_id": "CXT-004",
@@ -169,7 +172,8 @@
       "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-      "knowledge_as_of": "2026-12-20T12:00:00Z"
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
     },
     {
       "case_id": "CXT-005",
@@ -232,7 +236,8 @@
       "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-      "knowledge_as_of": "2026-12-20T12:00:00Z"
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
     },
     {
       "case_id": "CXT-006",
@@ -267,7 +272,8 @@
       "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-      "knowledge_as_of": "2026-12-20T12:00:00Z"
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
     },
     {
       "case_id": "CXT-007",
@@ -331,7 +337,8 @@
       "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-      "knowledge_as_of": "2026-12-20T12:00:00Z"
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
     },
     {
       "case_id": "CXT-008",
@@ -367,7 +374,8 @@
       "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-      "knowledge_as_of": "2026-12-20T12:00:00Z"
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
     },
     {
       "case_id": "CXT-009",
@@ -400,7 +408,44 @@
       "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-      "knowledge_as_of": "2026-12-20T12:00:00Z"
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    {
+      "case_id": "CXT-010",
+      "class": "observation_after_accepted_frontier",
+      "require_independent": false,
+      "context_use": "CONTEXT_ONLY",
+      "items": [
+        {
+          "item_id": "late-observation",
+          "kind": "DEPLOYMENT_OBSERVATION",
+          "predicate": "service.version",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "source-late-observation",
+          "source_artifact_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "version_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T12:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-late"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "build-18"
+        }
+      ],
+      "edges": [],
+      "expected_anchor": "NOT_AVAILABLE_AT_FRONTIER",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
     }
   ]
 }
