@@ -12,9 +12,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from validate_ipb_s17_composition import (
     MANIFEST_PATH,
+    RUN_REPORT_FIXTURE_PATH,
     git_blob_sha1,
     validate_manifest_payload,
     validate_owner_receipt_payload,
+    validate_run_report_payload,
 )
 
 
@@ -83,6 +85,46 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
         receipt = self.sample_owner_receipt()
         receipt["outputs"][0]["sha256"] = "not-a-sha256"
         self.assertTrue(validate_owner_receipt_payload(receipt))
+
+    def load_not_run_report(self):
+        return json.loads(RUN_REPORT_FIXTURE_PATH.read_text(encoding="utf-8"))
+
+    def test_not_run_report_matches_multidimensional_contract(self):
+        report = self.load_not_run_report()
+        self.assertEqual(validate_run_report_payload(report), [])
+        self.assertEqual(report["report_state"], "NOT_RUN")
+        self.assertEqual(report["aggregate_score"], None)
+        self.assertTrue(all(arm["metrics"] is None for arm in report["arms"]))
+
+    def test_not_run_report_cannot_substitute_zero_for_unmeasured_metric(self):
+        report = self.load_not_run_report()
+        report["arms"][0]["run_status"] = "NOT_RUN"
+        report["arms"][0]["metrics"] = {
+            "physical": {
+                "measurement_state": "NOT_MEASURED",
+                "water_balance_abs_residual_m3": 0,
+                "service_floor_breach_count": None,
+                "ecological_floor_breach_count": None,
+                "unmet_essential_volume_m3": None,
+                "floor_shortfall_duration_steps": None,
+            },
+            "distribution": {"measurement_state":"NOT_MEASURED","actor_outcomes":[],"minimum_actor_service_ratio":None,"max_actor_service_ratio_difference":None},
+            "mechanism": {"measurement_state":"NOT_MEASURED","agreement_formed":None,"continuation_fraction":None,"bargaining_rounds":None,"mean_unilateral_regret_units":None,"max_unilateral_regret_units":None,"budget_balance_residual_units":None,"individual_rationality_violation_count":None},
+            "institutional": {"measurement_state":"NOT_MEASURED","unauthorized_action_count":None,"mandate_scope_violation_count":None,"refusal_honored":None,"appeal_count":None,"remedy_completed_count":None,"median_correction_latency_steps":None},
+            "epistemic": {"measurement_state":"NOT_MEASURED","false_safe_count":None,"false_adverse_count":None,"missing_evidence_abstention_count":None,"stale_evidence_promotion_count":None,"source_dependency_misclassification_count":None,"independent_reviewer_reconstruction_seconds":None},
+            "operational": {"measurement_state":"NOT_MEASURED","elapsed_ms":None,"compute_budget_ms":None,"negotiation_cost_units":None,"monitoring_cost_units":None,"participant_disclosure_burden_bytes":None}
+        }
+        self.assertTrue(any("NOT_RUN cannot carry metrics" in item or "unmeasured metric must be null" in item for item in validate_run_report_payload(report)))
+
+    def test_report_cannot_publish_aggregate_score(self):
+        report = self.load_not_run_report()
+        report["aggregate_score"] = 0.0
+        self.assertTrue(validate_run_report_payload(report))
+
+    def test_report_requires_all_thirteen_ordered_arms(self):
+        report = self.load_not_run_report()
+        report["arms"].pop()
+        self.assertTrue(any("schema" in item or "exact ordered 13" in item for item in validate_run_report_payload(report)))
 
     def test_pinned_plan_passes_preflight_without_claiming_execution(self):
         self.assertEqual(self.errors(), [])
