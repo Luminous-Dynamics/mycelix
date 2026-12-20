@@ -263,7 +263,7 @@ The new src/circuit_diff.rs module provides a typed, exact comparison between tw
 
 This distinguishes structural reuse from attestation scope. A metadata-only snapshot change may preserve every structural ContentId while requiring every WitnessReference to be reissued under the new ScopeId. A local edge-version change can alter only the terminal path families that depend on that edge, while unaffected terminal ContentIds remain identical.
 
-This is a **full-rebuild diff oracle**, not an incremental cache, partial rebuild engine, reverse dependency index or stale-entry invalidator. It gives the eventual incremental implementation an exact output oracle: its post-update circuit must equal the full rebuild and its reuse candidates must agree with the structural diff. Four new authored Rust tests cover metadata-only scope change, local edge mutation, independent scope/structure axes and identical circuits.
+This is a **full-rebuild diff oracle**, not an incremental cache or partial rebuild engine. It is complemented by src/invalidation.rs, which computes a conservative dual-cone impact plan for path suffixes and upstream claim consumers. Neither module mutates a cache or applies a partial rebuild. Together they give the future incremental implementation exact output and invalidation oracles: its post-update circuit must equal the full rebuild, it must not miss any affected terminal/claim, and its reuse candidates must agree with the structural diff. Four authored Rust tests cover the circuit diff; eight cover dependency invalidation.
 
 ## Conservative dependency invalidation planner
 
