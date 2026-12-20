@@ -493,3 +493,27 @@ func TestMergedStepInputCommitsToAllParentOutputs(t *testing.T) {
 		}
 	}
 }
+
+
+func TestImpactDigestCommitsToEntireSuppliedReceiptInventory(t *testing.T) {
+	correction, receipts, steps := fixture()
+	first, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	receipts = append(receipts, ReceiptRecord{
+		Digest: digestFixture("receipt:unrelated:late-added"),
+		OwnerRef: "owner:B",
+		OwnerSequence: 7,
+	})
+	second, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !equalStrings(first.ImpactStepIDs, second.ImpactStepIDs) {
+		t.Fatal("adding an unrelated inventory receipt changed the impact set")
+	}
+	if first.ImpactDigest == second.ImpactDigest {
+		t.Fatal("impact digest did not commit to the complete supplied receipt inventory")
+	}
+}
