@@ -1563,7 +1563,7 @@
         "operations": [
           "transfer"
         ],
-        "subject": "agent:writer"
+        "subject": "agent:reader"
       },
       "provider_path_inventory": {
         "expected": [
@@ -1716,7 +1716,9 @@
           "subject": "agent:pay",
           "tenant": "tenant-a",
           "region": "us-east-1",
-          "resources": "ledger:payments",
+          "resources": [
+            "ledger:payments"
+          ],
           "operations": [
             "transfer"
           ],
@@ -1805,7 +1807,9 @@
           "subject": "agent:pay",
           "tenant": "tenant-a",
           "region": "us-east-1",
-          "resources": "ledger:payments",
+          "resources": [
+            "ledger:payments"
+          ],
           "operations": [
             "transfer"
           ],
