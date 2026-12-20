@@ -218,7 +218,7 @@ impl WitnessCircuit {
     }
 }
 
-fn canonical_gate_bytes(
+pub(crate) fn canonical_gate_bytes(
     expression: &ExprNode,
     current_index: usize,
     prior_ids: &[ContentId],
@@ -274,7 +274,7 @@ fn canonical_gate_bytes(
     Ok(output)
 }
 
-fn canonical_scope_bytes(
+pub(crate) fn canonical_scope_bytes(
     context: &CircuitContext,
     roots: &[(String, ContentId)],
 ) -> Result<Vec<u8>, ContentAddressError> {
