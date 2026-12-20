@@ -34,7 +34,7 @@ jobs:
           printf 'Checked out source SHA: %s\n' "$actual"
           test "$actual" = "$EXPECTED_SHA"
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.96.0
         with:
           components: rustfmt, clippy
 
