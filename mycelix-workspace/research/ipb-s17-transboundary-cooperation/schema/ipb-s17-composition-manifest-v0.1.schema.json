@@ -17,7 +17,8 @@
     "claim_ceiling",
     "intervention_arms",
     "result_contract",
-    "allocation_oracle_contract"
+    "allocation_oracle_contract",
+    "external_trace_reference"
   ],
   "properties": {
     "manifest_id": {
@@ -425,6 +426,98 @@
         },
         "mechanism_arms_executed": {
           "const": 0
+        }
+      }
+    },
+    "external_trace_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "owner_issue",
+        "owner_pr",
+        "owner_branch",
+        "owner_commit_sha",
+        "trace_path",
+        "trace_git_blob_sha",
+        "trace_schema_path",
+        "trace_schema_git_blob_sha",
+        "profile_path",
+        "profile_git_blob_sha",
+        "benchmark_path",
+        "benchmark_git_blob_sha",
+        "owner_validation_run_id",
+        "owner_validation_conclusion",
+        "owner_validation_test_count",
+        "owner_stream_count",
+        "event_count",
+        "scope",
+        "integration_status",
+        "claim_ceiling"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Luminous-Dynamics/mycelix"
+        },
+        "owner_issue": {
+          "const": 6978
+        },
+        "owner_pr": {
+          "const": 6979
+        },
+        "owner_branch": {
+          "const": "research/extrel-compose-001"
+        },
+        "owner_commit_sha": {
+          "const": "f6b8c22e0832642530b37ec93400184708f3b5d4"
+        },
+        "trace_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/EXTREL_COMPOSITION_TRACE_001.json"
+        },
+        "trace_git_blob_sha": {
+          "const": "43b467b7c254eb110e06c4a6029bd65902b82b42"
+        },
+        "trace_schema_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/EXTREL_COMPOSITION_TRACE_001.schema.json"
+        },
+        "trace_schema_git_blob_sha": {
+          "const": "cfb23c2aeb9511e13cae2ae9ad2a0aeac6e2c7ec"
+        },
+        "profile_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/EXTREL_COMPOSITION_PROFILE_001.md"
+        },
+        "profile_git_blob_sha": {
+          "const": "65ba48d1c0f2399ee0eb36f1f0aa642e11679331"
+        },
+        "benchmark_path": {
+          "const": "mycelix-workspace/research/extrel-compose-001/TRACE_COMPOSITION_BENCHMARK_001.md"
+        },
+        "benchmark_git_blob_sha": {
+          "const": "b9c7fb16e8e8dc24dbca4f9b3110e75c6e44bf05"
+        },
+        "owner_validation_run_id": {
+          "const": 50110719514
+        },
+        "owner_validation_conclusion": {
+          "const": "success"
+        },
+        "owner_validation_test_count": {
+          "const": 87
+        },
+        "owner_stream_count": {
+          "const": 10
+        },
+        "event_count": {
+          "const": 18
+        },
+        "scope": {
+          "const": "PARTIAL_ORDER_TRACE_STRUCTURE_ONLY"
+        },
+        "integration_status": {
+          "const": "NOT_CONSUMED"
+        },
+        "claim_ceiling": {
+          "const": "NO_LEGAL_APPLICABILITY_NO_AUTHORITY_NO_FIELD_EFFECT"
         }
       }
     }
