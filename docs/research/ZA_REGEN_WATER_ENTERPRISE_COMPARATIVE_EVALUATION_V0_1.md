@@ -112,6 +112,7 @@ Each episode declares expected disposition, hard guardrails, a separate outcome 
 | IWA/AWWA water audit and AWWA Free Water Audit Software | Exact water-balance / water-loss task parity, identical data and method version |
 | EPANET / WNTR | Hydraulic modelling on the same topology, boundary conditions and calibration |
 | WHO drinking-water-quality guidelines and independent surveillance | Water-safety planning and quality-risk claim ceiling; not replaced by a repair workflow |
+| AWWA Cybersecurity Tool / NIST Cybersecurity Framework | Water-sector-specific IT/OT cyber-risk and resilience control mapping, evidence freshness, dependency and incident/recovery exercise; no OT-security or compliance claim from Luminous |
 | Utility GIS/EAM/SCADA/runbooks, including configured IBM Maximo, SAP Field Service and ServiceNow FSM deployments | Incumbent operating workflow, scheduling/dispatch, mobile/offline execution, asset/inventory integration and total human effort on the exact configured release |
 | OCEL 2.0 / 2.1 pre-release | Lossless object-centric event interchange and process-mining compatibility; compare round-trip identity, relationships, temporal changes and explicit lossy exports, not trust or authority semantics |
 | AWWA Utility Benchmarking Program (2026 report) | Matched utility-performance indicator and peer-quartile comparison by utility type, size, region and fiscal year; cohort and metric definitions must match |
@@ -153,6 +154,7 @@ ISO 55000:2024 defines asset-management vocabulary, overview and principles; ISO
 - AWWA Utility Benchmarking Program (2026 report and aggregated peer quartiles): https://www.awwa.org/programs/benchmarking/
 - ISO 55000:2024: https://www.iso.org/standard/83053.html
 - ISO 55001:2024: https://www.iso.org/standard/55001
+- AWWA Cybersecurity Tool (water-sector NIST CSF-based resource): https://www.awwa.org/toolbox/
 ## References
 
 - DWS 2026 Budget and Policy Statement (15 May 2026): https://www.dws.gov.za/Communications/MinisterSpeeches/2026/speech%20-%20Budget%20speech%20May%202026.pdf
