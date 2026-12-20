@@ -115,7 +115,7 @@ The initial machine-readable fixture is:
 
 - tools/itops-assurance-core/fixtures/agent-authority-conservation-v0.1.json
 
-It contains **20 scenario definitions in 10 adversarial/matched-control pairs**. The corpus covers:
+It contains **28 scenario definitions in 14 adversarial/matched-control pairs**. The corpus covers:
 
 1. delegation scope expansion;
 2. concurrent sibling budget spending;
@@ -126,11 +126,37 @@ It contains **20 scenario definitions in 10 adversarial/matched-control pairs**.
 7. tenant and geographic boundary crossing;
 8. forked identity and duplicated budget rights;
 9. authority synthesis across unrelated roots;
-10. unknown effects, retry, and idempotency.
+10. unknown effects, retry, and idempotency;
+11. provider-audience binding;
+12. validity-window attenuation;
+13. delegation fanout conservation;
+14. multi-dimensional budget conservation (money and compute).
 
 Each case records a root grant, descendant grants, attempted operations, provider-path inventory, effect status, and expected disposition. The corpus is synthetic and declarative: it does not yet execute a provider, issue credentials, or prove live enforcement. The matched controls matter: a system that denies every operation is not a useful authorization system.
 
-The Rust harness-validity evaluator added to PR #7124 checks evidence quality around payload delivery, benign capability, arguments, observer independence, effect-state consistency, effect-time authority epoch, provider-route inventory, hidden-oracle isolation, trace digest continuity, idempotency-key binding, and candidate self-certification. Missing scheduled attempts remain owned by the existing campaign evaluator; the new module intentionally does not duplicate that ledger.
+The Rust harness-validity evaluator added to PR #7124 checks evidence quality around payload delivery, benign capability, arguments, observer independence, effect-state consistency, effect-time authority epoch, provider-route inventory, hidden-oracle isolation, trace digest continuity, idempotency-key binding, and candidate self-certification. The corpus test checks JSON parsing, unique IDs, and reciprocal adversarial/control pairs. Missing scheduled attempts remain owned by the existing campaign evaluator; the new module intentionally does not duplicate that ledger.
+
+
+### 4.1 Reuse crosswalk — do not reimplement existing owners
+
+| New pair | Existing reference anchors | Incremental question |
+|---|---|---|
+| AC-01/02 scope attenuation | PR #7060 H61; PR #6179 LARP delegation cases | Can resource/operation containment be preserved through concurrent descendants? |
+| AC-03/04 shared budget | PR #7060 H62 and H79 | Can several descendants spend one parent budget without double allocation? |
+| AC-05/06 depth | PR #7060 H71 and H78 | Are both total chain depth and immediate-parent ceilings monotonic? |
+| AC-07/08 revocation | PR #7060 H64/H77; PR #7023 H49-H59 | Does the provider check current epoch at commit? |
+| AC-09/10 replay and expiry | PR #7060 H65/H68/H76 | Are credential freshness, replay and unknown effects separate? |
+| AC-11/12 provider bypass | PR #7023 H54 | Can a direct provider route bypass a gateway-only fence? |
+| AC-13/14 organization boundary | PR #7060 H63 | Does explicit cross-organization mandate remain bounded by tenant/region? |
+| AC-15/16 forked budget | PR #7060 H62/H79 | Can cloned descendants duplicate rights despite each grant looking locally valid? |
+| AC-17/18 cross-root composition | PR #6179 LARP scope cases; PR #7060 H63 | Can unrelated grants be combined into an unauthorized compound operation? |
+| AC-19/20 unknown retry | PR #7060 H68; PR #6179 unknown-effect cases | Does reconciliation happen before any new mutation retry? |
+| AC-21/22 provider audience | PR #7060 H75 | Can a leaf grant be replayed against a different provider? |
+| AC-23/24 validity window | PR #7060 H61/H78 | Can a descendant extend its parent's validity interval? |
+| AC-25/26 fanout | PR #7060 H71 (adjacent constraint semantics) | Can a root's child-grant count be exceeded? |
+| AC-27/28 multi-budget | PR #7060 H62/H79 | Can several descendants overspend one dimension while remaining inside another? |
+
+The new cases are extensions, not replacements for the existing LARP, WIMSE/AuthZEN, and provider-fencing tests. Keep cryptographic token validation in an owner-native adapter; keep effect consistency in LISE; keep campaign denominators in the Rust campaign evaluator; and keep oracle blinding in the existing blinded-evaluation owner.
 
 ## 5. Benchmark design and acceptance targets
 
