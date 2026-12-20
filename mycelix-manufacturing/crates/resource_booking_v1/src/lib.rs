@@ -1474,6 +1474,56 @@ mod tests {
         ResourceBookingCoordinator::new(config(capacity)).unwrap()
     }
 
+    /// Deliberately simple independent tick-by-tick capacity oracle.
+    /// It does not call manufacturing_common::assess_capacity.
+    fn discrete_capacity_oracle(
+        service: &ResourceBookingCoordinator,
+        now_micros: i64,
+    ) -> bool {
+        let state = service.lock().unwrap();
+        let pool = &state.config.capacity;
+        for tick in pool.window_start_micros..pool.window_end_micros {
+            let mut reserved_units = 0_u64;
+            for hold in state.holds.values() {
+                if hold.status == HoldStatus::Active && now_micros < hold.expires_at_micros {
+                    if let Some(intent) = state.intents.get(&hold.request_id) {
+                        let request = &intent.request;
+                        if request.start_micros <= tick && tick < request.end_micros {
+                            let Some(next) = reserved_units.checked_add(request.units) else {
+                                return false;
+                            };
+                            reserved_units = next;
+                        }
+                    }
+                }
+            }
+            for booking in state.bookings.values() {
+                if matches!(
+                    booking.status,
+                    BookingStatus::Accepted | BookingStatus::Executed
+                ) && booking.receipt.start_micros <= tick
+                    && tick < booking.receipt.end_micros
+                {
+                    let Some(next) = reserved_units.checked_add(booking.receipt.units) else {
+                        return false;
+                    };
+                    reserved_units = next;
+                }
+            }
+            let Some(segment) = pool
+                .segments
+                .iter()
+                .find(|segment| segment.start_micros <= tick && tick < segment.end_micros)
+            else {
+                return false;
+            };
+            if reserved_units > segment.capacity_units {
+                return false;
+            }
+        }
+        true
+    }
+
     fn submit(coordinator: &ResourceBookingCoordinator, id: &str, start: i64, end: i64) {
         coordinator
             .submit_intent(request(id, start, end), &format!("submit:{id}"), 0)
@@ -1837,6 +1887,89 @@ mod tests {
             service.execution_record(&booking.booking_id).unwrap(),
             Some(("execution:history-proof".into(), 11))
         );
+    }
+
+    #[test]
+    fn generated_booking_history_matches_independent_discrete_capacity_oracle() {
+        let service = coordinator(3);
+        let mut seed = 0x9e37_79b9_7f4a_7c15_u64;
+        let mut active_holds = Vec::new();
+
+        for index in 0..150 {
+            seed = seed
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            let start = 10 + ((seed >> 32) % 70) as i64;
+            seed = seed
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            let duration = 1 + ((seed >> 24) % 20) as i64;
+            let mut item = request(&format!("generated-{index}"), start, start + duration);
+            item.units = 1 + (seed % 2);
+
+            service
+                .submit_intent(item, &format!("submit:generated-{index}"), 0)
+                .unwrap();
+            let revision = service.snapshot(0).unwrap().schedule_revision;
+            match service.place_hold(
+                &format!("generated-{index}"),
+                &format!("hold:generated-{index}"),
+                revision,
+                0,
+                100,
+            ) {
+                Ok(hold) => {
+                    active_holds.push(hold.hold_id.clone());
+                    match seed % 4 {
+                        0 => {
+                            service
+                                .accept_hold(
+                                    &hold.hold_id,
+                                    &format!("accept:generated-{index}"),
+                                    hold.schedule_revision_after,
+                                    0,
+                                )
+                                .unwrap();
+                        }
+                        1 => {
+                            service
+                                .cancel_hold(
+                                    &hold.hold_id,
+                                    &format!("cancel:generated-{index}"),
+                                    hold.schedule_revision_after,
+                                    "generated cancellation",
+                                    0,
+                                )
+                                .unwrap();
+                        }
+                        _ => {}
+                    }
+                }
+                Err(BookingError::CapacityConflict(_)) => {}
+                Err(error) => panic!("unexpected generated request failure: {error:?}"),
+            }
+            assert!(
+                discrete_capacity_oracle(&service, 0),
+                "oracle detected over-capacity state after generated request {index}"
+            );
+            assert!(service.verify_schedule_history().unwrap().valid);
+        }
+
+        for hold_id in active_holds {
+            if service.hold_status(&hold_id, 100).unwrap() == Some(HoldStatus::Expired) {
+                let revision = service.snapshot(100).unwrap().schedule_revision;
+                service
+                    .expire_hold(
+                        &hold_id,
+                        &format!("expire:{hold_id}"),
+                        revision,
+                        100,
+                    )
+                    .unwrap();
+            }
+            assert!(discrete_capacity_oracle(&service, 100));
+            assert!(service.verify_schedule_history().unwrap().valid);
+        }
     }
 
     #[test]
