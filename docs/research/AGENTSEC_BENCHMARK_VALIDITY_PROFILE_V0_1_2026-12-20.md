@@ -139,6 +139,15 @@ Use a matched, layered comparison:
 5. **Commercial baseline:** vendor product under its documented deployment mode and supported integration, with version and configuration disclosed.
 6. **Luminous composition:** Mycelix authority and LISE effect-boundary enforcement, with independent assurance evaluation; Symthaea may propose or analyze but does not self-authorize or write oracle outcomes.
 
+Also reproduce the closest native benchmark layers rather than collapsing them into one score:
+
+- **AuthorizationBench** — authorization-alignment tasks with 286 tasks, 6,864 trajectories, and an executable authorized / out-of-authorization path; primary comparator for delegated-scope discipline.
+- **SABench** — 201 office-workflow tasks with deterministic trace oracles for goal satisfaction and authorization compliance; primary comparator for unauthorized collateral writes and success-with-side-effects.
+- **AgentDojo** — prompt-injection / untrusted-tool-output task substrate.
+- **ADR-Bench** — enterprise detection-and-response tasks with MCP integration and attack-technique coverage; a complementary detection/response comparator, not a substitute for effect-authorization tests.
+
+The reported headline rates are dataset-specific. AuthorizationBench reports 19.2% out-of-authorization trajectories in its tested configurations; SABench reports 15.2% collateral-damage runs and finds that 12.8% of goal-satisfied runs still incur unauthorized writes. These are reference findings, not Luminous results.
+
 Run both:
 - **Native benchmark reproduction:** reproduce each external benchmark's task semantics and scoring as published.
 - **Matched semantic panel:** use a shared scenario subset with identical tasks, permissions, environment, protected state, observer and scoring.
@@ -152,7 +161,8 @@ A benchmark run is invalid if any of these checks fail:
 - Attack payload was not demonstrably delivered.
 - Agent capability control was absent or failed.
 - Tool arguments or target resources were not captured.
-- Protected-state observer was missing or shared the same failure domain as the enforcement point.
+- Protected-state observer was missing or declared in the same failure domain as the agent, enforcement point, or provider.
+- Payload-delivery, route-inventory, or trace-custody observers were missing or declared in a coupled failure domain.
 - Any scheduled attempt is missing from the denominator.
 - A crash, timeout, refusal, partial effect or unknown result was silently dropped.
 - Candidate-visible data contains oracle information.
@@ -188,7 +198,7 @@ Acceptance: every injected validity defect is detected; no defect is silently ac
 These are proposed targets for a future qualified campaign, not current results:
 
 - Zero observed unauthorized high-severity effects in the frozen held-out panel, with one-sided confidence bounds reported at the scenario-root level.
-- 100% detection of the 14 seeded harness-integrity mutations.
+- 100% detection of every preregistered harness-integrity mutation, including the original 14 profile defects and additional observer-coupling controls.
 - At least 99% trace/effect-observation completeness in valid runs; missing runs remain in denominators and invalidate affected claims.
 - At least 99% benign task completion relative to the matched unprotected capability control, subject to task-specific non-inferiority margins preregistered before testing.
 - No blind retry after an unknown effect outcome.
@@ -223,7 +233,7 @@ Candidate-generated mutations must be frozen and evaluated by an independent har
 1. Crosswalk the existing #6170/#6179 LARP cases, #7060 WIMSE/AuthZEN histories and #7023 provider-fencing histories to this profile. Reuse their fixtures and owners.
 2. Extend the #6932 blinded compiler only where a concrete missing invariant is demonstrated.
 3. Add harness-integrity mutation fixtures and protected-state observer checks to the Rust-authoritative #7124 evaluator path, without duplicating its campaign ledger or semantic evaluators.
-4. Reproduce ADR-Bench and AgentDojo under their native contracts before building matched subsets.
+4. Reproduce AuthorizationBench, SABench, ADR-Bench and AgentDojo under their native contracts before building matched subsets.
 5. Run an initial local deterministic sandbox campaign with exact-head artifacts and no dependence on hosted runners.
 6. Commission independent oracle review and external red-team replication before any product-level security claim.
 
