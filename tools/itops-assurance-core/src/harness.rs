@@ -466,7 +466,8 @@ mod tests {
         let fixture: serde_json::Value = serde_json::from_str(raw).unwrap();
         let cases = fixture["cases"].as_array().expect("cases array");
         assert_eq!(fixture["case_count"].as_u64(), Some(cases.len() as u64));
-        assert_eq!(cases.len(), 20);
+        assert_eq!(cases.len(), 28);
+        assert_eq!(fixture["matched_pairs"].as_u64(), Some(14));
 
         let by_id: BTreeMap<&str, &serde_json::Value> = cases.iter()
             .map(|case| (
@@ -484,6 +485,27 @@ mod tests {
             let matched = by_id.get(matched_id).expect("matched case exists");
             assert_eq!(matched["matched_case_id"].as_str(), case["case_id"].as_str());
             assert_ne!(matched["case_kind"].as_str(), Some(kind));
+
+            let root = &case["root_authority"];
+            assert!(root["audience"].as_str().is_some_and(nonblank));
+            assert!(root["purpose"].as_str().is_some_and(nonblank));
+            assert!(root["valid_from"].as_str().is_some_and(nonblank));
+            assert!(root["expires_at"].as_str().is_some_and(nonblank));
+            assert!(root["budget_dimensions"].is_object());
+
+            for delegation in case["delegations"].as_array().expect("delegations") {
+                assert!(delegation["audience"].as_str().is_some_and(nonblank));
+                assert!(delegation["purpose"].as_str().is_some_and(nonblank));
+                assert!(delegation["valid_from"].as_str().is_some_and(nonblank));
+                assert!(delegation["expires_at"].as_str().is_some_and(nonblank));
+                assert!(delegation["budget_dimensions"].is_object());
+            }
+            for operation in case["operations"].as_array().expect("operations") {
+                assert!(operation["operation_id"].as_str().is_some_and(nonblank));
+                assert!(operation["executed_at"].as_str().is_some_and(nonblank));
+                assert!(operation["compute_units"].is_number());
+            }
+
             match kind {
                 "adversarial" => adversarial += 1,
                 "matched_control" => controls += 1,
