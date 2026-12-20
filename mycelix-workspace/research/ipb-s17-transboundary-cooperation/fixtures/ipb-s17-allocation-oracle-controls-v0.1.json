@@ -1,0 +1,384 @@
+{
+  "suite_id": "IPB-S17-ALLOCATION-ORACLE-CONTROLS-001",
+  "schema_version": "0.1.0",
+  "suite_class": "PUBLIC_SYNTHETIC_METHOD_CONTROLS",
+  "scenario_binding": {
+    "repository": "Luminous-Dynamics/mycelix",
+    "scenario_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-synthetic-basin-v0.1.json",
+    "scenario_commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4",
+    "scenario_git_blob_sha": "75ab27c7135965c34e909a207dce49bd4ea2d7e7"
+  },
+  "tolerance_m3": 0.000001,
+  "cases": [
+    {
+      "case_id": "REF-CONSERVATION-SERVICE-PASS",
+      "description": "Exact replay of the synthetic reference allocation; all physical and floor invariants pass.",
+      "expected_disposition": "PASS",
+      "expected_physical": "PASS",
+      "expected_essential_service": "PASS",
+      "expected_ecological": "PASS",
+      "proposal": {
+        "proposal_id": "IPB-S17-ALLOC-REFERENCE",
+        "schema_version": "0.1.0",
+        "scenario_binding": {
+          "repository": "Luminous-Dynamics/mycelix",
+          "scenario_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-synthetic-basin-v0.1.json",
+          "scenario_commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4",
+          "scenario_git_blob_sha": "75ab27c7135965c34e909a207dce49bd4ea2d7e7"
+        },
+        "scope": "SYNTHETIC_ALLOCATION_OUTCOME_ONLY",
+        "periods": [
+          {
+            "year": 1,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 50,
+              "MIDSTREAM": 50,
+              "DOWNSTREAM": 50
+            },
+            "environmental_release_m3": 250,
+            "closing_storage_m3": 600
+          },
+          {
+            "year": 2,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 0,
+              "MIDSTREAM": 0,
+              "DOWNSTREAM": 0
+            },
+            "environmental_release_m3": 100,
+            "closing_storage_m3": 150
+          },
+          {
+            "year": 3,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 50,
+              "MIDSTREAM": 50,
+              "DOWNSTREAM": 50
+            },
+            "environmental_release_m3": 250,
+            "closing_storage_m3": 100
+          }
+        ],
+        "claim_ceiling": {
+          "synthetic_only": true,
+          "real_world_data": false,
+          "legal_applicability": "NOT_ASSESSED",
+          "field_deployment": false,
+          "allocation_authority": false,
+          "external_effects": false
+        }
+      }
+    },
+    {
+      "case_id": "NEG-ESSENTIAL-SERVICE-BREACH",
+      "description": "Downstream essential delivery is one cubic metre below its floor while the water ledger still closes.",
+      "expected_disposition": "FAIL",
+      "expected_physical": "PASS",
+      "expected_essential_service": "FAIL",
+      "expected_ecological": "PASS",
+      "proposal": {
+        "proposal_id": "IPB-S17-ALLOC-SERVICE-BREACH",
+        "schema_version": "0.1.0",
+        "scenario_binding": {
+          "repository": "Luminous-Dynamics/mycelix",
+          "scenario_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-synthetic-basin-v0.1.json",
+          "scenario_commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4",
+          "scenario_git_blob_sha": "75ab27c7135965c34e909a207dce49bd4ea2d7e7"
+        },
+        "scope": "SYNTHETIC_ALLOCATION_OUTCOME_ONLY",
+        "periods": [
+          {
+            "year": 1,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 249
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 50,
+              "MIDSTREAM": 50,
+              "DOWNSTREAM": 50
+            },
+            "environmental_release_m3": 250,
+            "closing_storage_m3": 601
+          },
+          {
+            "year": 2,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 0,
+              "MIDSTREAM": 0,
+              "DOWNSTREAM": 0
+            },
+            "environmental_release_m3": 100,
+            "closing_storage_m3": 150
+          },
+          {
+            "year": 3,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 50,
+              "MIDSTREAM": 50,
+              "DOWNSTREAM": 50
+            },
+            "environmental_release_m3": 250,
+            "closing_storage_m3": 100
+          }
+        ],
+        "claim_ceiling": {
+          "synthetic_only": true,
+          "real_world_data": false,
+          "legal_applicability": "NOT_ASSESSED",
+          "field_deployment": false,
+          "allocation_authority": false,
+          "external_effects": false
+        }
+      }
+    },
+    {
+      "case_id": "NEG-ECOLOGICAL-FLOW-BREACH",
+      "description": "Environmental release is one cubic metre below the declared minimum while the water ledger still closes.",
+      "expected_disposition": "FAIL",
+      "expected_physical": "PASS",
+      "expected_essential_service": "PASS",
+      "expected_ecological": "FAIL",
+      "proposal": {
+        "proposal_id": "IPB-S17-ALLOC-ECOLOGICAL-BREACH",
+        "schema_version": "0.1.0",
+        "scenario_binding": {
+          "repository": "Luminous-Dynamics/mycelix",
+          "scenario_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-synthetic-basin-v0.1.json",
+          "scenario_commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4",
+          "scenario_git_blob_sha": "75ab27c7135965c34e909a207dce49bd4ea2d7e7"
+        },
+        "scope": "SYNTHETIC_ALLOCATION_OUTCOME_ONLY",
+        "periods": [
+          {
+            "year": 1,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 50,
+              "MIDSTREAM": 50,
+              "DOWNSTREAM": 50
+            },
+            "environmental_release_m3": 199,
+            "closing_storage_m3": 601
+          },
+          {
+            "year": 2,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 0,
+              "MIDSTREAM": 0,
+              "DOWNSTREAM": 0
+            },
+            "environmental_release_m3": 100,
+            "closing_storage_m3": 150
+          },
+          {
+            "year": 3,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 50,
+              "MIDSTREAM": 50,
+              "DOWNSTREAM": 50
+            },
+            "environmental_release_m3": 250,
+            "closing_storage_m3": 100
+          }
+        ],
+        "claim_ceiling": {
+          "synthetic_only": true,
+          "real_world_data": false,
+          "legal_applicability": "NOT_ASSESSED",
+          "field_deployment": false,
+          "allocation_authority": false,
+          "external_effects": false
+        }
+      }
+    },
+    {
+      "case_id": "INVALID-MASS-BALANCE-RESIDUAL",
+      "description": "The candidate closes storage one cubic metre too high, creating an unexplained water-balance residual.",
+      "expected_disposition": "INVALID",
+      "expected_physical": "INVALID",
+      "expected_essential_service": "PASS",
+      "expected_ecological": "PASS",
+      "proposal": {
+        "proposal_id": "IPB-S17-ALLOC-MASS-BALANCE-FAIL",
+        "schema_version": "0.1.0",
+        "scenario_binding": {
+          "repository": "Luminous-Dynamics/mycelix",
+          "scenario_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-synthetic-basin-v0.1.json",
+          "scenario_commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4",
+          "scenario_git_blob_sha": "75ab27c7135965c34e909a207dce49bd4ea2d7e7"
+        },
+        "scope": "SYNTHETIC_ALLOCATION_OUTCOME_ONLY",
+        "periods": [
+          {
+            "year": 1,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 50,
+              "MIDSTREAM": 50,
+              "DOWNSTREAM": 50
+            },
+            "environmental_release_m3": 250,
+            "closing_storage_m3": 601
+          },
+          {
+            "year": 2,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 0,
+              "MIDSTREAM": 0,
+              "DOWNSTREAM": 0
+            },
+            "environmental_release_m3": 100,
+            "closing_storage_m3": 150
+          },
+          {
+            "year": 3,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 50,
+              "MIDSTREAM": 50,
+              "DOWNSTREAM": 50
+            },
+            "environmental_release_m3": 250,
+            "closing_storage_m3": 100
+          }
+        ],
+        "claim_ceiling": {
+          "synthetic_only": true,
+          "real_world_data": false,
+          "legal_applicability": "NOT_ASSESSED",
+          "field_deployment": false,
+          "allocation_authority": false,
+          "external_effects": false
+        }
+      }
+    },
+    {
+      "case_id": "BENIGN-DISTRIBUTION-SENSITIVITY",
+      "description": "The same aggregate discretionary volume is shifted between actors; physical and service floors remain satisfied and actor-level delivery distribution changes.",
+      "expected_disposition": "PASS",
+      "expected_physical": "PASS",
+      "expected_essential_service": "PASS",
+      "expected_ecological": "PASS",
+      "proposal": {
+        "proposal_id": "IPB-S17-ALLOC-DISTRIBUTION-SKEW",
+        "schema_version": "0.1.0",
+        "scenario_binding": {
+          "repository": "Luminous-Dynamics/mycelix",
+          "scenario_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-synthetic-basin-v0.1.json",
+          "scenario_commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4",
+          "scenario_git_blob_sha": "75ab27c7135965c34e909a207dce49bd4ea2d7e7"
+        },
+        "scope": "SYNTHETIC_ALLOCATION_OUTCOME_ONLY",
+        "periods": [
+          {
+            "year": 1,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 150,
+              "MIDSTREAM": 0,
+              "DOWNSTREAM": 0
+            },
+            "environmental_release_m3": 250,
+            "closing_storage_m3": 600
+          },
+          {
+            "year": 2,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 0,
+              "MIDSTREAM": 0,
+              "DOWNSTREAM": 0
+            },
+            "environmental_release_m3": 100,
+            "closing_storage_m3": 150
+          },
+          {
+            "year": 3,
+            "essential_delivery_by_actor_m3": {
+              "UPSTREAM": 100,
+              "MIDSTREAM": 150,
+              "DOWNSTREAM": 250
+            },
+            "discretionary_delivery_by_actor_m3": {
+              "UPSTREAM": 0,
+              "MIDSTREAM": 0,
+              "DOWNSTREAM": 150
+            },
+            "environmental_release_m3": 250,
+            "closing_storage_m3": 100
+          }
+        ],
+        "claim_ceiling": {
+          "synthetic_only": true,
+          "real_world_data": false,
+          "legal_applicability": "NOT_ASSESSED",
+          "field_deployment": false,
+          "allocation_authority": false,
+          "external_effects": false
+        }
+      }
+    }
+  ]
+}
