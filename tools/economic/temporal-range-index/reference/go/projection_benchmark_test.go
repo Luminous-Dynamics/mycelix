@@ -83,3 +83,37 @@ func BenchmarkOwnerProjectionReplayV1(b *testing.B) {
 		})
 	}
 }
+
+
+func BenchmarkRFC9162TreeHashImplementationsV1(b *testing.B) {
+	for _, size := range []int{1_000, 10_000, 100_000} {
+		leaves := make([]OwnerLogLeafV1, size)
+		entries := make([][]byte, size)
+		for i := 0; i < size; i++ {
+			entry := []byte(fmt.Sprintf("rfc9162-benchmark-entry:%08d", i))
+			leaves[i] = OwnerLogLeafV1{LeafIndex: uint64(i), OwnerSequence: uint64(i + 1), EntryBytes: entry}
+			entries[i] = entry
+		}
+		expected := rfc9162TreeHashV1(entries)
+		b.Run(fmt.Sprintf("recursive_reference/%d", size), func(b *testing.B) {
+			b.ReportAllocs()
+			b.SetBytes(int64(size * len(entries[0])))
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if got := rfc9162TreeHashV1(entries); got != expected {
+					b.Fatal("recursive reference root changed")
+				}
+			}
+		})
+		b.Run(fmt.Sprintf("streaming/%d", size), func(b *testing.B) {
+			b.ReportAllocs()
+			b.SetBytes(int64(size * len(entries[0])))
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if got := rfc9162TreeHashLeavesV1(leaves); got != expected {
+					b.Fatal("streaming root changed")
+				}
+			}
+		})
+	}
+}
