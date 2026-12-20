@@ -36,6 +36,10 @@ func correctionConeBenchmarkFixture(
 				parents = []string{fmt.Sprintf("step-%08d", i-1)}
 			case "fanout":
 				parents = []string{"step-00000000"}
+			case "mixed":
+				if i < stepCount/2 {
+					parents = []string{"step-00000000"}
+				}
 			default:
 				b.Fatalf("unknown DAG shape %q", shape)
 			}
@@ -51,7 +55,7 @@ func correctionConeBenchmarkFixture(
 
 func BenchmarkCorrectionImpactConeV1(b *testing.B) {
 	for _, count := range []int{1_000, 10_000, 100_000} {
-		for _, shape := range []string{"chain", "fanout"} {
+		for _, shape := range []string{"chain", "fanout", "mixed"} {
 			b.Run(fmt.Sprintf("%s/%d_steps", shape, count), func(b *testing.B) {
 				correction, receipts, steps := correctionConeBenchmarkFixture(b, count, shape)
 				b.ReportAllocs()
@@ -62,9 +66,15 @@ func BenchmarkCorrectionImpactConeV1(b *testing.B) {
 					if err != nil {
 						b.Fatal(err)
 					}
-					if len(result.ImpactStepIDs) != count {
-						b.Fatalf("impact set has %d steps, want %d", len(result.ImpactStepIDs), count)
+					wantImpact := count
+					if shape == "mixed" {
+						wantImpact = count / 2
 					}
+					if len(result.ImpactStepIDs) != wantImpact {
+						b.Fatalf("impact set has %d steps, want %d", len(result.ImpactStepIDs), wantImpact)
+					}
+					b.ReportMetric(float64(len(result.ImpactStepIDs)), "impacted/op")
+					b.ReportMetric(float64(count-len(result.ImpactStepIDs)), "unaffected/op")
 				}
 			})
 		}
