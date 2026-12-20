@@ -325,3 +325,43 @@ func TestTemporalEndpointMapperProjectionDigestIsDeterministic(t *testing.T) {
 		t.Fatalf("endpoint projection commitment is not deterministic: first=%+v second=%+v", first, second)
 	}
 }
+
+
+func TestTemporalEndpointMapperHonorsOwnerSequenceGaps(t *testing.T) {
+	scope := intervalScopeFixtureV1()
+	fixtures := []endpointFixtureReceiptV1{
+		{
+			Assertion: endpointAssertionFixtureV1("start:A", "interval:A", TemporalEndpointValidFromV1, 10, 0),
+			Sequence: 1,
+		},
+		{
+			Assertion: endpointAssertionFixtureV1("end:A", "interval:A", TemporalEndpointValidToV1, 20, 0),
+			Sequence: 3,
+		},
+	}
+	binding, inventory, _ := endpointFixtureV1(t, scope, fixtures)
+	binding.OwnerSequence = 3
+	binding.Gaps = []OwnerGapRangeV1{{First: 2, Last: 2}}
+	inventory.OwnerSequenceCut = 3
+
+	projections, err := ProjectTemporalEndpointIntervalsV1(scope, binding, inventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(projections) != 1 || projections[0].StartAssertionID != "start:A" ||
+		projections[0].EndAssertionID != "end:A" {
+		t.Fatalf("gap changed endpoint pairing: %+v", projections)
+	}
+	tree, err := NewIntervalTreeV1(scope, []IntervalRecordV1{projections[0].Record})
+	if err != nil {
+		t.Fatal(err)
+	}
+	binding.IntervalIndexRoot = tree.RootHash()
+	audit, err := ComputeOwnerEndpointProjectionReplayAuditV1(scope, binding, inventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !audit.HasOwnerGaps || audit.OwnerSequenceCut != 3 || audit.TreeSize != 2 {
+		t.Fatalf("gap provenance missing from audit: %+v", audit)
+	}
+}
