@@ -184,6 +184,7 @@ def main() -> int:
             "IPB_S17_PLAN_PREFLIGHT_VALID "
             f"source_pins={len(manifest['source_snapshot']['source_files'])} "
             f"baseline_arms={len(manifest['baseline_arms'])} "
+            f"interventions={len(manifest['intervention_arms'])} "
             f"owner_dependencies={len(manifest['owner_dependencies'])} "
             f"consumed_receipts={manifest['execution']['owner_receipts_consumed']} "
             f"execution={manifest['execution']['execution_status']}"
