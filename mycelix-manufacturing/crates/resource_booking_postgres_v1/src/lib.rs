@@ -136,54 +136,18 @@ impl SignedBookingWriteLeaseV1 {
         let issuer_key_id = issuer_key_id.into();
         if issuer_key_id.trim().is_empty() || issuer_key_id.len() > 256 {
             return Err(DurableBookingError::InvalidRequest(
-                "write lease issuer key id must contain 1-256 bytes",
-            ));
-        }
-        let message = lease_signing_bytes(&claims)?;
-        Ok(Self {
-            claims,
-            issuer_key_id,
-            issuer_public_key: key.verifying_key().to_bytes(),
-            signature: key.sign(&message).to_bytes().to_vec(),
-        })
-    }
-
-    fn digest(&self) -> Result<[u8; 32], DurableBookingError> {
-        let encoded = serde_json::to_vec(self)
-            .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
-        Ok(Sha256::digest(encoded).into())
-    }
-}
-
-impl SignedBookingWriteLeaseV1 {
-    pub fn sign(
-        claims: BookingWriteLeaseClaimsV1,
-        issuer_key_id: impl Into<String>,
-        key: &SigningKey,
-    ) -> Result<Self, DurableBookingError> {
-        let issuer_key_id = issuer_key_id.into();
-        if issuer_key_id.trim().is_empty() || issuer_key_id.len() > 256 {
-            return Err(DurableBookingError::InvalidRequest(
                 "lease issuer key id must contain 1-256 bytes",
             ));
         }
-        let message = Self::signing_bytes(&claims)?;
+        let issuer_public_key = key.verifying_key().to_bytes();
+        let message = lease_signing_bytes(&claims, &issuer_key_id, &issuer_public_key)?;
         let signature = key.sign(&message).to_bytes().to_vec();
         Ok(Self {
             claims,
             issuer_key_id,
-            issuer_public_key: key.verifying_key().to_bytes(),
+            issuer_public_key,
             signature,
         })
-    }
-
-    fn signing_bytes(claims: &BookingWriteLeaseClaimsV1) -> Result<Vec<u8>, DurableBookingError> {
-        let encoded = serde_json::to_vec(claims)
-            .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
-        let mut message = Vec::with_capacity(WRITE_LEASE_DOMAIN.len() + encoded.len());
-        message.extend_from_slice(WRITE_LEASE_DOMAIN);
-        message.extend_from_slice(&encoded);
-        Ok(message)
     }
 
     fn digest(&self) -> Result<[u8; 32], DurableBookingError> {
@@ -257,9 +221,17 @@ pub struct SignedBookingReceiptV1 {
 }
 
 impl SignedBookingReceiptV1 {
-    fn signing_bytes(receipt: &BookingReceipt) -> Result<Vec<u8>, DurableBookingError> {
-        let encoded = serde_json::to_vec(receipt)
-            .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
+    fn signing_bytes(
+        receipt: &BookingReceipt,
+        signer_key_id: &str,
+        signer_public_key: &[u8; 32],
+    ) -> Result<Vec<u8>, DurableBookingError> {
+        let encoded = serde_json::to_vec(&json!({
+            "receipt": receipt,
+            "signer_key_id": signer_key_id,
+            "signer_public_key": signer_public_key,
+        }))
+        .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
         let mut message = Vec::with_capacity(BOOKING_RECEIPT_DOMAIN.len() + encoded.len());
         message.extend_from_slice(BOOKING_RECEIPT_DOMAIN);
         message.extend_from_slice(&encoded);
@@ -280,7 +252,10 @@ impl SignedBookingReceiptV1 {
             .map_err(|_| DurableBookingError::ReceiptSignerRejected)?;
         let signature = Signature::from_slice(&self.signature)
             .map_err(|_| DurableBookingError::ReceiptSignerRejected)?;
-        key.verify(&Self::signing_bytes(&self.receipt)?, &signature)
+        key.verify(
+            &Self::signing_bytes(&self.receipt, &self.signer_key_id, &self.signer_public_key)?,
+            &signature,
+        )
             .map_err(|_| DurableBookingError::ReceiptSignerRejected)
     }
 }
@@ -1293,8 +1268,15 @@ impl PostgresResourceBookingStore {
             .map_err(|_| DurableBookingError::LeaseIssuerRejected)?;
         let signature = Signature::from_slice(&lease.signature)
             .map_err(|_| DurableBookingError::LeaseIssuerRejected)?;
-        key.verify(&lease_signing_bytes(&lease.claims)?, &signature)
-            .map_err(|_| DurableBookingError::LeaseIssuerRejected)?;
+        key.verify(
+            &lease_signing_bytes(
+                &lease.claims,
+                &lease.issuer_key_id,
+                &lease.issuer_public_key,
+            )?,
+            &signature,
+        )
+        .map_err(|_| DurableBookingError::LeaseIssuerRejected)?;
         if lease.claims.deployment_id != self.config.deployment_id
             || lease.claims.primary_id != self.config.primary_id
             || lease.claims.owner_id != owner_id
@@ -1715,15 +1697,21 @@ impl PostgresResourceBookingStore {
         &self,
         receipt: BookingReceipt,
     ) -> Result<SignedBookingReceiptV1, DurableBookingError> {
-        let message = receipt_signing_bytes(&receipt)?;
+        let signer_key_id = self.receipt_signer.key_id().to_owned();
+        let signer_public_key = self.receipt_signer.verifying_key().to_bytes();
+        let message = SignedBookingReceiptV1::signing_bytes(
+            &receipt,
+            &signer_key_id,
+            &signer_public_key,
+        )?;
         let signature = self
             .receipt_signer
             .sign_message(&message)
             .map_err(|_| DurableBookingError::ReceiptSignerRejected)?;
         let signature_value = SignedBookingReceiptV1 {
             receipt,
-            signer_key_id: self.receipt_signer.key_id().to_owned(),
-            signer_public_key: self.receipt_signer.verifying_key().to_bytes(),
+            signer_key_id,
+            signer_public_key,
             signature,
         };
         signature_value.verify(&self.trusted_receipt_keys)?;
@@ -1837,18 +1825,17 @@ fn digest_json<T: Serialize>(value: &T) -> Result<[u8; 32], DurableBookingError>
     Ok(Sha256::digest(encoded).into())
 }
 
-fn receipt_signing_bytes(receipt: &BookingReceipt) -> Result<Vec<u8>, DurableBookingError> {
-    let encoded = serde_json::to_vec(receipt)
-        .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
-    let mut bytes = Vec::with_capacity(BOOKING_RECEIPT_DOMAIN.len() + encoded.len());
-    bytes.extend_from_slice(BOOKING_RECEIPT_DOMAIN);
-    bytes.extend_from_slice(&encoded);
-    Ok(bytes)
-}
-
-fn lease_signing_bytes(claims: &BookingWriteLeaseClaimsV1) -> Result<Vec<u8>, DurableBookingError> {
-    let encoded = serde_json::to_vec(claims)
-        .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
+fn lease_signing_bytes(
+    claims: &BookingWriteLeaseClaimsV1,
+    issuer_key_id: &str,
+    issuer_public_key: &[u8; 32],
+) -> Result<Vec<u8>, DurableBookingError> {
+    let encoded = serde_json::to_vec(&json!({
+        "claims": claims,
+        "issuer_key_id": issuer_key_id,
+        "issuer_public_key": issuer_public_key,
+    }))
+    .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
     let mut bytes = Vec::with_capacity(WRITE_LEASE_DOMAIN.len() + encoded.len());
     bytes.extend_from_slice(WRITE_LEASE_DOMAIN);
     bytes.extend_from_slice(&encoded);
