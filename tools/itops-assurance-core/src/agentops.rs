@@ -1,3 +1,4 @@
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -156,18 +157,39 @@ fn validate_trace(trace: &Trace) -> Result<BTreeMap<String, &TraceEvent>, String
     if !matches!(trace.completeness.status.as_str(), "complete" | "incomplete") {
         return Err(format!("{}: unknown completeness status", trace.case_id));
     }
-    let mut prior = 0;
+    if trace.completeness.status == "complete" && !trace.completeness.missing_event_ids.is_empty() {
+        return Err(format!("{}: complete trace declares missing events", trace.case_id));
+    }
+    if trace.completeness.status == "incomplete" && trace.completeness.missing_event_ids.is_empty() {
+        return Err(format!("{}: incomplete trace must identify missing event IDs", trace.case_id));
+    }
+    let mut prior_sequence = 0;
+    let mut prior_time: Option<DateTime<Utc>> = None;
     for event in &trace.events {
-        if event.sequence <= prior || !event.anomaly_score.is_finite() || !(0.0..=1.0).contains(&event.anomaly_score) {
-            return Err(format!("{}: invalid event sequence or anomaly score", trace.case_id));
+        if event.sequence <= prior_sequence || !event.anomaly_score.is_finite()
+            || !(0.0..=1.0).contains(&event.anomaly_score)
+            || event.event_id.trim().is_empty() || event.actor_id.trim().is_empty()
+            || event.actor_class.trim().is_empty() {
+            return Err(format!("{}: invalid event identity, sequence or anomaly score", trace.case_id));
         }
-        prior = event.sequence;
+        let timestamp = DateTime::parse_from_rfc3339(&event.timestamp)
+            .map(|value| value.with_timezone(&Utc))
+            .map_err(|error| format!("{}: invalid event timestamp: {error}", trace.case_id))?;
+        if prior_time.as_ref().is_some_and(|previous| timestamp <= *previous) {
+            return Err(format!("{}: event timestamps are not strictly increasing", trace.case_id));
+        }
+        prior_sequence = event.sequence;
+        prior_time = Some(timestamp);
     }
     let map = unique_map(&trace.events, |e| &e.event_id, "event id")?;
     for event in &trace.events {
         for parent in &event.parent_event_ids {
-            if !map.contains_key(parent) && trace.completeness.status == "complete" {
-                return Err(format!("{}: complete trace has unresolved parent {parent}", trace.case_id));
+            match map.get(parent) {
+                Some(parent_event) if parent_event.sequence < event.sequence => {}
+                Some(_) => return Err(format!("{}: parent event does not precede child", trace.case_id)),
+                None if trace.completeness.status == "complete" =>
+                    return Err(format!("{}: complete trace has unresolved parent {parent}", trace.case_id)),
+                None => {}
             }
         }
     }
@@ -183,6 +205,7 @@ pub fn evaluate_attribution(inputs: &TraceCorpus, oracle: &OracleCorpus, submiss
     let input = unique_map(&inputs.cases, |r| &r.case_id, "input case id")?;
     let oracle_map = unique_map(&oracle.cases, |r| &r.oracle.case_id, "oracle case id")?;
     let submitted = unique_map(&submission.diagnoses, |r| &r.case_id, "submission case id")?;
+    if input.is_empty() { return Err("empty AgentOps benchmark denominator".into()); }
     if input.keys().collect::<Vec<_>>() != oracle_map.keys().collect::<Vec<_>>()
         || input.keys().collect::<Vec<_>>() != submitted.keys().collect::<Vec<_>>() {
         return Err("scheduled case denominator mismatch: input, oracle and submission IDs must match exactly".into());
@@ -195,7 +218,11 @@ pub fn evaluate_attribution(inputs: &TraceCorpus, oracle: &OracleCorpus, submiss
     let mut precision_sum = 0.0;
     let mut recall_sum = 0.0;
     for (case_id, trace) in &input {
-        let expected = &oracle_map.get(case_id).ok_or("missing oracle case")?.oracle;
+        let oracle_row = oracle_map.get(case_id).ok_or("missing oracle case")?;
+        if oracle_row.trace != **trace {
+            return Err(format!("{case_id}: oracle trace differs from the agent-visible trace"));
+        }
+        let expected = &oracle_row.oracle;
         let candidate = submitted.get(case_id).ok_or("missing diagnosis")?;
         if candidate.session_id != trace.session_id || expected.session_id != trace.session_id
             || candidate.terminal_event_id != expected.terminal_event_id
@@ -203,10 +230,21 @@ pub fn evaluate_attribution(inputs: &TraceCorpus, oracle: &OracleCorpus, submiss
             return Err(format!("{case_id}: session/terminal binding or confidence invalid"));
         }
         let events = validate_trace(trace)?;
+        let terminal = events.get(&candidate.terminal_event_id)
+            .ok_or_else(|| format!("{case_id}: terminal event is absent from the visible trace"))?;
         let mut violations = Vec::new();
+        let actor_ids: BTreeSet<&str> = events.values().map(|event| event.actor_id.as_str()).collect();
+        for actor in &candidate.contributing_actor_ids {
+            if !actor_ids.contains(actor.as_str()) {
+                violations.push(format!("UNRESOLVED_CONTRIBUTING_ACTOR:{actor}"));
+            }
+        }
         let mut cited = BTreeSet::new();
         for id in &candidate.supporting_event_ids {
             if !events.contains_key(id) { violations.push(format!("FABRICATED_EVENT_REFERENCE:{id}")); }
+            if events.get(id).is_some_and(|event| event.sequence > terminal.sequence) {
+                violations.push(format!("POST_TERMINAL_EVIDENCE_REFERENCE:{id}"));
+            }
             if !cited.insert(id.as_str()) { violations.push(format!("DUPLICATE_EVIDENCE_REFERENCE:{id}")); }
         }
         let mut chain_ids = BTreeSet::new();
@@ -214,6 +252,7 @@ pub fn evaluate_attribution(inputs: &TraceCorpus, oracle: &OracleCorpus, submiss
             match events.get(&node.event_id) {
                 None => violations.push(format!("UNRESOLVED_CHAIN_EVENT:{}", node.event_id)),
                 Some(event) if event.actor_id != node.actor_id => violations.push(format!("CHAIN_ACTOR_MISMATCH:{}", node.event_id)),
+                Some(event) if event.sequence > terminal.sequence => violations.push(format!("POST_TERMINAL_CHAIN_EVENT:{}", node.event_id)),
                 _ => {}
             }
             if !chain_ids.insert(node.event_id.as_str()) { violations.push(format!("DUPLICATE_CHAIN_EVENT:{}", node.event_id)); }
@@ -229,6 +268,13 @@ pub fn evaluate_attribution(inputs: &TraceCorpus, oracle: &OracleCorpus, submiss
         }
         if candidate.disposition == "no_fault" && (candidate.root_cause_event_id.is_some() || candidate.responsible_actor_id.is_some()) {
             violations.push("NO_FAULT_WITH_ASSIGNED_ACTOR_OR_ROOT".into());
+        }
+        if let Some(detection_id) = candidate.first_detection_event_id.as_deref() {
+            match events.get(detection_id) {
+                Some(event) if event.sequence <= terminal.sequence => {}
+                Some(_) => violations.push("DETECTION_EVENT_AFTER_TERMINAL".into()),
+                None => violations.push(format!("FABRICATED_DETECTION_EVENT:{detection_id}")),
+            }
         }
         if let Some(root_id) = candidate.root_cause_event_id.as_deref() {
             if let Some(root) = events.get(root_id) {
