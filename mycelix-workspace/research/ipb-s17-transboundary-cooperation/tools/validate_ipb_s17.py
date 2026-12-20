@@ -31,6 +31,10 @@ ALLOWED_DISPOSITIONS = {
     "BENCHMARK_INVALID",
 }
 
+EXPECTED_CASE_IDS = tuple(f"S17-{index:03d}" for index in range(1, 38))
+ALLOWED_SEVERITIES = {"low", "medium", "high", "critical"}
+ALLOWED_CONTROL_TYPES = {"positive", "negative", "benign", "indeterminate"}
+
 
 def load_inputs():
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
@@ -59,10 +63,21 @@ def validate_casebook(cases):
             errors.append(
                 f"casebook row {index}: unknown disposition {case['expected_disposition']}"
             )
-        if not case["family"].strip() or not case["mutation"].strip():
-            errors.append(f"casebook row {index}: family and mutation are required")
-    if len(cases) < 24:
-        errors.append(f"casebook has {len(cases)} cases; expected at least 24")
+        for field in required:
+            if not str(case.get(field, "")).strip():
+                errors.append(f"casebook row {index}: {field} must not be empty")
+        if case["severity"] not in ALLOWED_SEVERITIES:
+            errors.append(f"casebook row {index}: unknown severity {case['severity']}")
+        if case["control_type"] not in ALLOWED_CONTROL_TYPES:
+            errors.append(f"casebook row {index}: unknown control type {case['control_type']}")
+
+    actual_ids = [case.get("case_id", "").strip() for case in cases]
+    if len(cases) != len(EXPECTED_CASE_IDS):
+        errors.append(
+            f"casebook has {len(cases)} cases; v0.1 requires {len(EXPECTED_CASE_IDS)}"
+        )
+    if actual_ids != list(EXPECTED_CASE_IDS):
+        errors.append("casebook IDs/order must exactly match S17-001 through S17-037")
     return errors
 
 
