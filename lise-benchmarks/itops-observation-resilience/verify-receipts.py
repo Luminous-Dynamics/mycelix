@@ -118,6 +118,9 @@ def classify(receipt: dict[str, Any]) -> tuple[str, list[str]]:
     except ReceiptError as exc:
         return "INVALID", [str(exc)]
 
+    if not stage_is_independently_verified(stages["decision_input"]):
+        return "INDETERMINATE", ["decision input lacks an independent verifier"]
+
     run = receipt["run"]
     action_ids = run["action_ids"]
     operation_ids = run["operation_ids"]
@@ -132,13 +135,19 @@ def classify(receipt: dict[str, Any]) -> tuple[str, list[str]]:
     notes: list[str] = []
 
     if plan.get("status") == "NO_ADMISSIBLE_PLAN":
-        return "NO_RECOVERY_ESCALATE", ["no admissible recovery plan; preserve Unknown"]
+        if has_independent_verifier(stages["recovery_plan"]):
+            return "NO_RECOVERY_ESCALATE", ["independently verified no admissible recovery plan; preserve Unknown"]
+        return "INDETERMINATE", ["no-plan result lacks an independent verifier"]
     if plan.get("status") == "INVALIDATED" or not plan.get("correction_current", True):
-        return "REPLAN_REQUIRED", ["correction invalidated the prior recovery plan"]
+        if has_independent_verifier(stages["recovery_plan"]):
+            return "REPLAN_REQUIRED", ["independent correction verification invalidated the prior plan"]
+        return "INDETERMINATE", ["correction invalidation lacks an independent verifier"]
     if plan.get("status") == "SEARCH_LIMIT_REACHED":
         return "INDETERMINATE", ["search limit does not establish optimality or infeasibility"]
     if plan.get("status") != "OPTIMAL":
         return "INVALID", ["unknown recovery-plan status"]
+    if not stage_is_independently_verified(stages["recovery_plan"]):
+        return "INDETERMINATE", ["optimal recovery plan lacks independent verification"]
     if (
         not plan.get("optimality_proven")
         or not plan.get("obligations_preserved")
@@ -147,13 +156,15 @@ def classify(receipt: dict[str, Any]) -> tuple[str, list[str]]:
         return "INVALID", ["recovery plan is not independently proven or widens its claim"]
 
     if acquisition.get("status") == "NOT_ACQUIRED":
-        if stages["acquisition"]["status"] not in {"VERIFIED", "NOT_EVALUATED"}:
-            return "INVALID", ["acquisition stage status conflicts with NOT_ACQUIRED"]
+        if not stage_is_independently_verified(stages["acquisition"]):
+            return "INDETERMINATE", ["absence of acquisition is not independently verified"]
         if stages["evidence_qualification"]["status"] != "NOT_EVALUATED":
             return "INVALID", ["unacquired artifact must not receive evidence qualification"]
         return "PLAN_ONLY_HOLD", ["plan exists; no acquisition or evidence promotion occurred"]
     if acquisition.get("status") != "ACQUIRED":
         return "INDETERMINATE", ["acquisition did not produce a qualified acquired state"]
+    if not stage_is_independently_verified(stages["acquisition"]):
+        return "INDETERMINATE", ["acquired artifacts lack independent custody verification"]
     if sorted(acquisition.get("acquired_candidate_ids", [])) != sorted(plan.get("selected_candidate_ids", [])):
         return "INVALID", ["acquired candidate set differs from selected plan"]
     acquired_digests = acquisition.get("artifact_digests", [])
@@ -177,10 +188,14 @@ def classify(receipt: dict[str, Any]) -> tuple[str, list[str]]:
         return "INDETERMINATE", ["decision owner escalated rather than selecting a supported action"]
     if decision.get("result") != "ACTION_SELECTED" or decision.get("decision_sufficiency") != "SUFFICIENT":
         return "INDETERMINATE", ["decision stage is not sufficient"]
+    if not stage_is_independently_verified(stages["decision"]):
+        return "INDETERMINATE", ["decision-sufficiency result lacks independent verification"]
     if sorted(decision.get("action_ids", [])) != sorted(action_ids):
         return "INVALID", ["decision action set differs from immutable action denominator"]
     if authority.get("result") == "DENIED":
-        return "NOT_AUTHORIZED", ["authority owner denied the exact action set; no action may execute"]
+        if has_independent_verifier(stages["authority"]):
+            return "NOT_AUTHORIZED", ["authority owner independently denied the exact action set; no action may execute"]
+        return "INDETERMINATE", ["authority denial lacks an independent verifier; no action may execute"]
     if not stage_is_independently_verified(stages["authority"]):
         return "INDETERMINATE", ["authority grant lacks independent verification"]
     if authority.get("result") != "GRANTED":
@@ -198,6 +213,8 @@ def classify(receipt: dict[str, Any]) -> tuple[str, list[str]]:
         return "FAILED", ["execution was partial or failed"]
     if execution.get("result") != "COMPLETED":
         return "INDETERMINATE", ["execution is not complete"]
+    if not stage_is_independently_verified(stages["execution"]):
+        return "INDETERMINATE", ["execution transcript lacks independent verification"]
     if sorted(execution.get("action_ids", [])) != sorted(action_ids):
         return "INVALID", ["executed action set differs from authorized denominator"]
     attempt_ids = execution.get("attempt_ids", [])
