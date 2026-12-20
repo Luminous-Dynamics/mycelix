@@ -1,0 +1,228 @@
+package correctioncone
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"testing"
+)
+
+func digestFixture(value string) string {
+	digest := sha256.Sum256([]byte(value))
+	return fmt.Sprintf("sha256:%x", digest)
+}
+
+func frontier(a, b uint64) Frontier {
+	return Frontier{
+		UniverseRef:      "universe:economic:v1",
+		RegistryEpochRef: "registry:epoch:7",
+		Cuts: []OwnerCut{
+			{OwnerRef: "owner:A", Sequence: a},
+			{OwnerRef: "owner:B", Sequence: b},
+		},
+	}
+}
+
+func stepFixture(
+	id string,
+	f Frontier,
+	consumed []string,
+	parents ...string,
+) ExecutionStep {
+	return ExecutionStep{
+		StepID:                 id,
+		Frontier:               f,
+		InputStateDigest:       digestFixture(id + ":input-state"),
+		OutputStateDigest:      digestFixture(id + ":output-state"),
+		InputProofDigest:       digestFixture(id + ":input-proof"),
+		OutputProofDigest:      digestFixture(id + ":output-proof"),
+		ReceiptPrefixDigest:    digestFixture(id + ":receipt-prefix"),
+		ProgramDigest:          digestFixture("program:v1"),
+		PolicyDigest:           digestFixture("policy:v1"),
+		QueryPlanDigest:        digestFixture("query-plan:v1"),
+		ConsumedReceiptDigests: consumed,
+		ParentStepIDs:          parents,
+	}
+}
+
+func fixture() (Correction, []ReceiptRecord, []ExecutionStep) {
+	oldReceipt := digestFixture("receipt:grant:old")
+	unrelatedReceipt := digestFixture("receipt:unrelated")
+	correctionReceipt := digestFixture("receipt:grant:correction")
+	receipts := []ReceiptRecord{
+		{Digest: oldReceipt, OwnerRef: "owner:A", OwnerSequence: 5},
+		{Digest: unrelatedReceipt, OwnerRef: "owner:B", OwnerSequence: 4},
+		{Digest: correctionReceipt, OwnerRef: "owner:A", OwnerSequence: 11},
+	}
+	f0 := frontier(10, 10)
+	f1 := frontier(11, 12)
+	correction := Correction{
+		ReceiptDigest:            correctionReceipt,
+		OwnerRef:                 "owner:A",
+		OwnerSequence:            11,
+		AcceptedFrontier:         f1,
+		SupersededReceiptDigests: []string{oldReceipt},
+		CausalDependencyDigests:  []string{oldReceipt},
+	}
+	steps := []ExecutionStep{
+		stepFixture("root", f0, nil),
+		stepFixture("direct", f0, []string{oldReceipt}, "root"),
+		stepFixture("branch-left", f0, nil, "direct"),
+		stepFixture("branch-right", f0, nil, "direct"),
+		stepFixture("unrelated-consumer", f0, []string{unrelatedReceipt}),
+		stepFixture("unrelated-descendant", f0, nil, "unrelated-consumer"),
+	}
+	return correction, receipts, steps
+}
+
+func TestImpactConeFindsExactTransitiveDAGClosure(t *testing.T) {
+	correction, receipts, steps := fixture()
+	result, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantImpact := []string{"branch-left", "branch-right", "direct"}
+	wantBoundary := []string{"root"}
+	if !equalStrings(result.ImpactStepIDs, wantImpact) {
+		t.Fatalf("impact=%v want %v", result.ImpactStepIDs, wantImpact)
+	}
+	if !equalStrings(result.BoundaryStepIDs, wantBoundary) {
+		t.Fatalf("boundary=%v want %v", result.BoundaryStepIDs, wantBoundary)
+	}
+	if result.Disposition != ImpactConeComputed || result.ImpactDigest == ([32]byte{}) {
+		t.Fatalf("unexpected impact result: %+v", result)
+	}
+}
+
+func TestImpactConeIsIndependentOfInputOrder(t *testing.T) {
+	correction, receipts, steps := fixture()
+	first, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, j := 0, len(steps)-1; i < j; i, j = i+1, j-1 {
+		steps[i], steps[j] = steps[j], steps[i]
+	}
+	for i, j := 0, len(receipts)-1; i < j; i, j = i+1, j-1 {
+		receipts[i], receipts[j] = receipts[j], receipts[i]
+	}
+	second, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.ImpactDigest != second.ImpactDigest ||
+		!equalStrings(first.ImpactStepIDs, second.ImpactStepIDs) {
+		t.Fatal("impact result changed when input iteration order changed")
+	}
+}
+
+func TestClaimedImpactMustMatchExactClosure(t *testing.T) {
+	correction, receipts, steps := fixture()
+	if _, err := VerifyClaimedImpact(correction, receipts, steps, []string{
+		"direct", "branch-left", "branch-right",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := VerifyClaimedImpact(correction, receipts, steps, []string{
+		"direct", "branch-left",
+	}); err != ErrImpactSetMismatch {
+		t.Fatalf("omitted descendant accepted: %v", err)
+	}
+	if _, err := VerifyClaimedImpact(correction, receipts, steps, []string{
+		"direct", "branch-left", "branch-right", "unrelated-descendant",
+	}); err != ErrImpactSetMismatch {
+		t.Fatalf("unrelated extra accepted: %v", err)
+	}
+	if _, err := VerifyClaimedImpact(correction, receipts, steps, []string{
+		"direct", "direct", "branch-left", "branch-right",
+	}); err != ErrDuplicateReference {
+		t.Fatalf("duplicate claimed step accepted: %v", err)
+	}
+}
+
+func TestStaleActiveHeadsMustBeRejected(t *testing.T) {
+	correction, receipts, steps := fixture()
+	result, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := VerifyNoStaleActiveHeads(result, []string{"unrelated-descendant"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := VerifyNoStaleActiveHeads(result, []string{"branch-right"}); err != ErrStaleActiveHead {
+		t.Fatalf("invalidated active head accepted: %v", err)
+	}
+}
+
+func TestMissingOrUnprovenSupersessionFailsClosed(t *testing.T) {
+	correction, receipts, steps := fixture()
+	missing := correction
+	missing.SupersededReceiptDigests = []string{digestFixture("receipt:missing")}
+	missing.CausalDependencyDigests = []string{digestFixture("receipt:missing")}
+	if _, err := ComputeImpactCone(missing, receipts, steps); err != ErrMissingSupersededReceipt {
+		t.Fatalf("missing predecessor accepted: %v", err)
+	}
+
+	unproven := correction
+	unproven.CausalDependencyDigests = nil
+	if _, err := ComputeImpactCone(unproven, receipts, steps); err != ErrCorrectionNotCausal {
+		t.Fatalf("unproven correction accepted: %v", err)
+	}
+}
+
+func TestOwnerVectorFrontierIsPartialOrderNotScalarSequence(t *testing.T) {
+	a := frontier(10, 20)
+	b := frontier(11, 19)
+	dominates, err := frontierDominates(b, a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dominates {
+		t.Fatal("incomparable owner vectors were treated as ordered")
+	}
+	if _, err := frontierStrictlyDominates(b, a); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCorrectionMustBeAfterAffectedStepInOwnerVectorOrder(t *testing.T) {
+	correction, receipts, steps := fixture()
+	correction.AcceptedFrontier = frontier(10, 10)
+	correction.OwnerSequence = 10
+	for i := range receipts {
+		if receipts[i].Digest == correction.ReceiptDigest {
+			receipts[i].OwnerSequence = 10
+		}
+	}
+	if _, err := ComputeImpactCone(correction, receipts, steps); err != ErrCorrectionNotAfterStep {
+		t.Fatalf("correction not after affected step was accepted: %v", err)
+	}
+}
+
+func TestStepGraphRejectsCyclesAndMissingParents(t *testing.T) {
+	correction, receipts, steps := fixture()
+	steps = append(steps,
+		stepFixture("cycle-a", frontier(10, 10), nil, "cycle-b"),
+		stepFixture("cycle-b", frontier(10, 10), nil, "cycle-a"),
+	)
+	if _, err := ComputeImpactCone(correction, receipts, steps); err != ErrStepDependencyCycle {
+		t.Fatalf("cycle accepted: %v", err)
+	}
+
+	_, receipts, steps = fixture()
+	steps = append(steps, stepFixture("orphan", frontier(10, 10), nil, "missing"))
+	if _, err := ComputeImpactCone(correction, receipts, steps); err != ErrStepDependencyMissing {
+		t.Fatalf("missing parent accepted: %v", err)
+	}
+}
+
+func TestFrontierUniverseAndRegistryEpochMustMatch(t *testing.T) {
+	correction, receipts, steps := fixture()
+	steps[0].Frontier.RegistryEpochRef = "registry:epoch:8"
+	if _, err := ComputeImpactCone(correction, receipts, steps); err == nil {
+		t.Fatal("changed registry epoch accepted")
+	}
+	correction.AcceptedFrontier.UniverseRef = "universe:other"
+	if _, err := ComputeImpactCone(correction, receipts, steps); err == nil {
+		t.Fatal("changed owner universe accepted")
+	}
+}
