@@ -22,8 +22,8 @@ class ProviderRetrySafetyTests(unittest.TestCase):
         schema = json.loads((ROOT / "provider-retry-safety-schema.v1.json").read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema).validate(CORPUS)
-        self.assertEqual(CORPUS["count"], 8)
-        self.assertEqual(len(CORPUS["histories"]), 8)
+        self.assertEqual(CORPUS["count"], 10)
+        self.assertEqual(len(CORPUS["histories"]), 10)
 
     def test_schema_rejects_unrecognized_authority_or_lookup_field(self):
         schema = json.loads((ROOT / "provider-retry-safety-schema.v1.json").read_text(encoding="utf-8"))
@@ -78,6 +78,16 @@ class ProviderRetrySafetyTests(unittest.TestCase):
         self.assertEqual(row["disposition"], "CONFLICT_HOLD")
         self.assertFalse(row["mutation_admitted"])
 
+
+    def test_same_key_cannot_transfer_to_different_logical_operation(self):
+        row = evaluate(next(x for x in CORPUS["histories"] if x["id"].startswith("P22")))
+        self.assertEqual(row["disposition"], "CONFLICT_HOLD")
+        self.assertFalse(row["mutation_admitted"])
+
+    def test_same_key_cannot_retry_a_changed_payload_fingerprint(self):
+        row = evaluate(next(x for x in CORPUS["histories"] if x["id"].startswith("P23")))
+        self.assertEqual(row["disposition"], "CONFLICT_HOLD")
+        self.assertFalse(row["mutation_admitted"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
