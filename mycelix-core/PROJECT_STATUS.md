@@ -202,7 +202,7 @@ mainnet preparation.
 |------|---------|
 | Platform Team | #platform-team (Slack) |
 | Security | security@luminous-dynamics.org |
-| Validators | validators@mycelix.net |
+| Validators | https://github.com/orgs/Luminous-Dynamics/discussions |
 | On-Call | PagerDuty rotation |
 
 ---
