@@ -67,7 +67,8 @@
           "required": [
             "start",
             "end",
-            "time_basis"
+            "time_basis",
+            "period_id"
           ],
           "properties": {
             "start": {
@@ -85,6 +86,10 @@
                 "fiscal_year",
                 "project_interval"
               ]
+            },
+            "period_id": {
+              "type": "string",
+              "minLength": 1
             }
           }
         },
@@ -104,7 +109,8 @@
         "catchment_boundary_id",
         "unit",
         "flows",
-        "identities"
+        "identities",
+        "period_ref"
       ],
       "properties": {
         "catchment_boundary_id": {
@@ -186,6 +192,9 @@
               "type": "boolean"
             }
           }
+        },
+        "period_ref": {
+          "type": "string"
         }
       }
     },
@@ -198,7 +207,8 @@
         "opening_stock_m3",
         "net_stock_change_m3",
         "closing_stock_m3",
-        "evidence_class"
+        "evidence_class",
+        "period_ref"
       ],
       "properties": {
         "asset_boundary_id": {
@@ -220,6 +230,9 @@
         },
         "evidence_class": {
           "type": "string"
+        },
+        "period_ref": {
+          "type": "string"
         }
       }
     },
@@ -240,7 +253,8 @@
         "water_balance_residual_m3",
         "closure_tolerance_m3",
         "closure_status",
-        "catchment_account_equivalence"
+        "catchment_account_equivalence",
+        "period_ref"
       ],
       "properties": {
         "account_boundary_id": {
@@ -297,6 +311,9 @@
         },
         "catchment_account_equivalence": {
           "const": false
+        },
+        "period_ref": {
+          "type": "string"
         }
       }
     },
@@ -309,7 +326,8 @@
         "minor_unit",
         "production_accounts",
         "transactions",
-        "public_support"
+        "public_support",
+        "period_ref"
       ],
       "properties": {
         "accounting_basis": {
@@ -447,6 +465,9 @@
               }
             }
           }
+        },
+        "period_ref": {
+          "type": "string"
         }
       }
     },
