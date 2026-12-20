@@ -1023,12 +1023,13 @@ impl ResourceBookingCoordinator {
         let before = state.schedule_revision;
         let after = Self::next_revision(before)?;
         state.schedule_revision = after;
+        let resource_id = state.config.resource_id.clone();
         Self::append_schedule_event(
             &mut state,
             before,
             after,
             OwnerScheduleEventKind::CapacityScheduleReplaced,
-            &state.config.resource_id.clone(),
+            &resource_id,
             now_micros,
             None,
         );
@@ -1129,7 +1130,7 @@ impl ResourceBookingCoordinator {
         Ok(state
             .bookings
             .get(booking_id)
-            .map(|record| record.status.clone()))
+            .map(|record| record.status))
     }
 
     pub fn execution_record(
