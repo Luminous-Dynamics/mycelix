@@ -11,13 +11,13 @@ const (
 )
 
 var (
-	ErrRFC9162EmptyTree          = errors.New("RFC 9162 inclusion proof cannot target an empty tree")
+	ErrRFC9162EmptyTree           = errors.New("RFC 9162 inclusion proof cannot target an empty tree")
 	ErrRFC9162LeafIndexOutOfRange = errors.New("RFC 9162 inclusion leaf index is outside the declared tree")
-	ErrRFC9162TreeSizeRegression = errors.New("RFC 9162 consistency new tree is smaller than old tree")
-	ErrRFC9162ProofTooLong       = errors.New("RFC 9162 proof exceeds the bounded path length")
-	ErrRFC9162EmptyConsistency   = errors.New("RFC 9162 non-trivial consistency proof is empty")
-	ErrRFC9162MalformedProof     = errors.New("RFC 9162 proof path is malformed")
-	ErrRFC9162RootMismatch       = errors.New("RFC 9162 computed root does not match expected root")
+	ErrRFC9162TreeSizeRegression  = errors.New("RFC 9162 consistency new tree is smaller than old tree")
+	ErrRFC9162ProofTooLong        = errors.New("RFC 9162 proof exceeds the bounded path length")
+	ErrRFC9162EmptyConsistency    = errors.New("RFC 9162 non-trivial consistency proof is empty")
+	ErrRFC9162MalformedProof      = errors.New("RFC 9162 proof path is malformed")
+	ErrRFC9162RootMismatch        = errors.New("RFC 9162 computed root does not match expected root")
 )
 
 // VerifyRFC9162InclusionProofV1 verifies one leaf under a supplied RFC 9162
