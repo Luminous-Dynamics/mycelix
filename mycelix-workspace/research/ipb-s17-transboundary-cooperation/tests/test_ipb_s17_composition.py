@@ -118,6 +118,16 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
         self.manifest["source_snapshot"]["source_files"][0]["path"] = "unrelated/file.json"
         self.assertTrue(any("canonical v0.1 path" in item for item in self.errors()))
 
+    def test_malformed_manifest_shape_fails_closed_without_exception(self):
+        self.manifest["source_snapshot"] = "not-an-object"
+        errors = self.errors()
+        self.assertTrue(any("schema" in item for item in errors))
+
+    def test_owner_dependency_cannot_be_promoted_without_new_receipt(self):
+        dep = next(item for item in self.manifest["owner_dependencies"] if item["dependency_id"] == "physical_basin_model")
+        dep["status"] = "QUALIFIED_DRAFT_SCOPE_LIMITED"
+        self.assertTrue(any("qualification status exceeds" in item for item in self.errors()))
+
     def test_plan_cannot_claim_baseline_execution(self):
         self.manifest["baseline_arms"][0]["execution_status"] = "PASS"
         self.assertTrue(any("schema" in item or "must remain NOT_RUN" in item for item in self.errors()))
