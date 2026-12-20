@@ -1067,9 +1067,19 @@ mod tests {
 
         let mut changed_identity = nodes.clone();
         changed_identity[1].identities[0].identity_sha256 = "f".repeat(64);
+        let mut changed_binding = binding.clone();
+        let trust_inventory = changed_binding
+            .inventories
+            .iter_mut()
+            .find(|inventory| inventory.dimension == FaultDomainDimension::TrustRoot)
+            .unwrap();
+        trust_inventory.identities[1].identity_sha256 = "f".repeat(64);
+        trust_inventory.identities.sort_by(|left, right| {
+            left.identity_sha256.cmp(&right.identity_sha256)
+        });
         assert_ne!(
             baseline,
-            canonical_dependency_closure_bytes(&binding, &changed_identity, &edges).unwrap()
+            canonical_dependency_closure_bytes(&changed_binding, &changed_identity, &edges).unwrap()
         );
     }
 
