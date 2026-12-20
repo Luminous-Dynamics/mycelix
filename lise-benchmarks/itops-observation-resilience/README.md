@@ -22,7 +22,7 @@ A recovery plan does not acquire evidence. An acquired trace is not yet qualifie
 
 ## Pinned dependencies
 
-`dependencies-v0.1.json` pins upstream PR head commits and the Git blob SHAs of the exact input, expected-plan and schema artifacts. CI does not fetch mutable branch names or dynamically trust an upstream PR. The adapter does not vendor or fork any upstream schema.
+`dependencies-v0.1.json` pins upstream PR numbers, exact head commits, artifact paths and Git blob SHAs. The focused CI job queries each immutable `refs/pull/<number>/head` ref and fails if its current head differs from the pinned commit. It downloads only the raw files at those exact commit SHAs, verifies their Git blob object IDs, and validates the original upstream Draft 2020-12 schemas. It does not fetch a mutable branch as an evaluation input, vendor upstream schemas, or trust a branch name without a commit/blob check.
 
 The crosswalk explicitly distinguishes:
 - request-attempt trace as a possible evidence path to an authenticated operation record, subject to #6883 history completeness and #6140 source verification;
@@ -53,14 +53,15 @@ From this directory:
 
 ```bash
 python3 -m pip install -r requirements.txt
+python3 verify-upstream.py
 python3 validate.py
 python3 mutation-tests.py
 ```
 
-The validator checks the Draft 2020-12 adapter schema, immutable dependency pins, crosswalk ceilings and lifecycle invariants. The mutation suite tries plan-to-evidence promotion, false independence, binding drift, missing source-class requirements, correction blindness, evidence-without-qualification promotion, and unnecessary acquisition despite decision sufficiency.
+`verify-upstream.py` confirms the current PR-head refs still resolve to the pinned commit SHAs, checks all upstream Git blob SHAs, validates the original schemas, and checks the selected recovery, decision-sufficiency, retry and temporal-frontier case semantics. The local command requires a public `origin` remote and network access to GitHub. `validate.py` checks the adapter Draft 2020-12 schema, immutable dependency pins, exact six-edge crosswalk and lifecycle invariants. The 17-mutation suite attacks plan/evidence promotion, false independence, source-class weakening, scope drift, correction blindness, decision-invariant over-acquisition, direct-effect laundering, authority conflation and mutable upstream commit/PR/path/blob pins.
 
 ## Qualification and claim ceiling
 
-The public adapter fixtures are contract tests, not a representative SRE benchmark. They do not independently re-run the #6890 optimizer or verify the actual upstream PR artifacts at runtime; they pin the artifacts and crosswalk exact case IDs. Independent Go/Rust oracle replay remains with #6875. A future end-to-end result must bind the actual selected plan, acquired artifacts, source-verifier receipts, accepted frontier, decision branch and independent postcondition receipt.
+The public adapter fixtures are contract tests, not a representative SRE benchmark. CI verifies the actual upstream case/schema bytes by exact PR head and Git blob SHA, and checks the selected semantic anchors. The adapter does not independently re-run the #6890 optimizer; independent Go/Rust solver-oracle replay remains with #6875. A future end-to-end result must bind the actual selected plan, acquired artifacts, source-verifier receipts, accepted frontier, decision branch and independent postcondition receipt.
 
 No SREGym, SWEOps-Bench, SRE-Marathon, PagerDuty or Incident Arena superiority claim is made here.
