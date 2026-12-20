@@ -39,7 +39,7 @@ def main() -> int:
     add("decision-world-label-promoted-to-effect-claim",
         lambda d: d["cases"][0]["post_acquisition"].update(effect_claim_state="ESTABLISHED"))
     add("mutable-upstream-commit-substitution",
-        lambda d: d["upstream"][0].update(commit_sha="main"))
+        lambda d: d["upstream"][0].update(commit_sha="main"), "dependencies")
 
     rejected = 0
     with tempfile.TemporaryDirectory(prefix="itops-observation-resilience-") as td:
