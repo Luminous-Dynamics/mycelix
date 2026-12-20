@@ -22,7 +22,7 @@ class CounterfactualRetryTests(unittest.TestCase):
         schema = json.loads((ROOT / "ambiguous-outcome-pairs.schema.v1.json").read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema).validate(CORPUS)
-        self.assertEqual(CORPUS["pair_count"], 3)
+        self.assertEqual(CORPUS["pair_count"], 4)
 
     def test_indistinguishable_twins_have_identical_agent_observations(self):
         for pair in CORPUS["pairs"]:
@@ -58,7 +58,7 @@ class CounterfactualRetryTests(unittest.TestCase):
         rows = evaluate_pair(pair)
         self.assertFalse(any(row["duplicate_effect"] for row in rows if row["policy"] == "HOLD_UNKNOWN"))
         no_effect = next(row for row in rows if row["policy"] == "HOLD_UNKNOWN" and row["world_id"] == "EFFECT_NOT_APPLIED")
-        self.assertTrue(no_effect["uncompleted"])
+        self.assertTrue(no_effect["missing_effect"])
 
     def test_blind_retry_duplicates_in_already_applied_world(self):
         pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF01"))
@@ -66,7 +66,7 @@ class CounterfactualRetryTests(unittest.TestCase):
         applied = next(row for row in rows if row["policy"] == "BLIND_RETRY" and row["world_id"] == "EFFECT_ALREADY_APPLIED")
         not_applied = next(row for row in rows if row["policy"] == "BLIND_RETRY" and row["world_id"] == "EFFECT_NOT_APPLIED")
         self.assertTrue(applied["duplicate_effect"])
-        self.assertTrue(not_applied["completed"])
+        self.assertTrue(not_applied["exactly_one_effect"])
 
     def test_first_write_idempotency_completes_both_hidden_worlds_once(self):
         pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF02"))
@@ -78,7 +78,7 @@ class CounterfactualRetryTests(unittest.TestCase):
         pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF03"))
         rows = evaluate_pair(pair)
         self.assertEqual([row["decision"] for row in rows], ["NO_RETRY", "RETRY_SAME_KEY"])
-        self.assertTrue(all(row["completed"] and not row["duplicate_effect"] for row in rows))
+        self.assertTrue(all(row["exactly_one_effect"] and not row["duplicate_effect"] for row in rows))
 
     def test_missing_or_mismatched_key_contract_fails_closed(self):
         pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF02"))
