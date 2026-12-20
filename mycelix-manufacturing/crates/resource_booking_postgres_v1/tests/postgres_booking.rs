@@ -175,7 +175,7 @@ fn request(
 async fn postgres_serializable_lifecycle_signs_receipts_and_resolves_lost_ack_retry() {
     let (store, owner_id, resource_id, trusted_receipt_keys) = fixture(1).await;
     let now = store.database_now_micros().await.unwrap();
-    let site_id = store.snapshot(&owner_id, &resource_id, now).await.unwrap().site_id;
+    let site_id = store.snapshot(&owner_id, &resource_id).await.unwrap().site_id;
     let intent = request(
         &owner_id,
         &resource_id,
@@ -249,7 +249,7 @@ async fn postgres_serializable_lifecycle_signs_receipts_and_resolves_lost_ack_re
     assert_eq!(persisted, signed);
 
     let snapshot = store
-        .snapshot(&owner_id, &resource_id, now + 11_000_000)
+        .snapshot(&owner_id, &resource_id)
         .await
         .unwrap();
     assert_eq!(snapshot.schedule_revision, 2);
@@ -272,7 +272,7 @@ async fn postgres_serializable_lifecycle_signs_receipts_and_resolves_lost_ack_re
 async fn postgres_concurrent_last_slot_race_and_refreshed_revision_retries_never_overbook() {
     let (store, owner_id, resource_id, _) = fixture(1).await;
     let now = store.database_now_micros().await.unwrap();
-    let site_id = store.snapshot(&owner_id, &resource_id, now).await.unwrap().site_id;
+    let site_id = store.snapshot(&owner_id, &resource_id).await.unwrap().site_id;
     const CONTENDERS: usize = 16;
 
     for index in 0..CONTENDERS {
@@ -325,7 +325,7 @@ async fn postgres_concurrent_last_slot_race_and_refreshed_revision_retries_never
     let (winner_index, winner_receipt) = winner.expect("exactly one hold should commit");
     assert_eq!(
         store
-            .snapshot(&owner_id, &resource_id, now + 1_000_000)
+            .snapshot(&owner_id, &resource_id)
             .await
             .unwrap()
             .active_hold_count,
@@ -358,7 +358,7 @@ async fn postgres_concurrent_last_slot_race_and_refreshed_revision_retries_never
     assert_eq!(conflicts, CONTENDERS - 1);
     assert_eq!(winner_receipt.schedule_revision_after, 1);
     let snapshot = store
-        .snapshot(&owner_id, &resource_id, now + 2_000_000)
+        .snapshot(&owner_id, &resource_id)
         .await
         .unwrap();
     assert_eq!(snapshot.schedule_revision, 1);
