@@ -6,7 +6,7 @@
 //! topological ordering. Authentication and source verification are separate.
 
 use crate::content_address::{
-    ContentAddressError, ContentId, Sha256Digest, ScopeId, canonical_gate_bytes,
+    ContentAddressError, ContentId, ScopeId, Sha256Digest, canonical_gate_bytes,
     canonical_scope_bytes,
 };
 use crate::witness_dag::{CircuitContext, CircuitError, ExprId, ExprNode, WitnessCircuit};
@@ -380,11 +380,12 @@ impl WitnessCircuit {
             expressions.push(expression);
         }
 
-        let mut decoded_roots: Vec<String> =
-            root_commitments.iter().map(|(root, _)| root.clone()).collect();
+        let mut decoded_roots: Vec<String> = root_commitments
+            .iter()
+            .map(|(root, _)| root.clone())
+            .collect();
         decoded_roots.sort();
-        if decoded_roots != role_root_node_ids
-            || root_commitments.len() != role_root_node_ids.len()
+        if decoded_roots != role_root_node_ids || root_commitments.len() != role_root_node_ids.len()
         {
             return Err(DurableCircuitError::RootSetMismatch);
         }
@@ -418,7 +419,10 @@ impl WitnessCircuit {
             let root = reader.read_identifier()?;
             let terminal = reader.read_identifier()?;
             let key = (root.clone(), terminal.clone());
-            if previous_terminal.as_ref().is_some_and(|prior| prior >= &key) {
+            if previous_terminal
+                .as_ref()
+                .is_some_and(|prior| prior >= &key)
+            {
                 return Err(DurableCircuitError::NonCanonicalOrder);
             }
             previous_terminal = Some(key.clone());
@@ -469,8 +473,8 @@ fn canonical_gate_order(
         match expression {
             ExprNode::Root { .. } => {}
             ExprNode::Extend { parent, .. } => {
-                let index = usize::try_from(*parent)
-                    .map_err(|_| DurableCircuitError::MissingReference)?;
+                let index =
+                    usize::try_from(*parent).map_err(|_| DurableCircuitError::MissingReference)?;
                 if index >= expressions.len() {
                     return Err(DurableCircuitError::NonTopologicalReference);
                 }
@@ -636,8 +640,8 @@ impl<'a> Reader<'a> {
     }
 
     fn read_count(&mut self, maximum: usize) -> Result<usize, DurableCircuitError> {
-        let value = usize::try_from(self.read_u32()?)
-            .map_err(|_| DurableCircuitError::InvalidCount)?;
+        let value =
+            usize::try_from(self.read_u32()?).map_err(|_| DurableCircuitError::InvalidCount)?;
         if value > maximum {
             return Err(DurableCircuitError::InvalidCount);
         }
@@ -723,14 +727,43 @@ mod tests {
             snapshot_transaction_time_unix: 125,
         };
         let nodes = vec![
-            "root".into(), "left".into(), "right".into(), "shared".into(), "leaf".into(),
+            "root".into(),
+            "left".into(),
+            "right".into(),
+            "shared".into(),
+            "leaf".into(),
         ];
         let edges = vec![
-            InputEdge { edge_id: "e-root-left".into(), edge_version: "1".into(), dependent_node_id: "root".into(), dependency_node_id: "left".into() },
-            InputEdge { edge_id: "e-root-right".into(), edge_version: "1".into(), dependent_node_id: "root".into(), dependency_node_id: "right".into() },
-            InputEdge { edge_id: "e-left-shared".into(), edge_version: "2".into(), dependent_node_id: "left".into(), dependency_node_id: "shared".into() },
-            InputEdge { edge_id: "e-right-shared".into(), edge_version: "1".into(), dependent_node_id: "right".into(), dependency_node_id: "shared".into() },
-            InputEdge { edge_id: "e-shared-leaf".into(), edge_version: "1".into(), dependent_node_id: "shared".into(), dependency_node_id: "leaf".into() },
+            InputEdge {
+                edge_id: "e-root-left".into(),
+                edge_version: "1".into(),
+                dependent_node_id: "root".into(),
+                dependency_node_id: "left".into(),
+            },
+            InputEdge {
+                edge_id: "e-root-right".into(),
+                edge_version: "1".into(),
+                dependent_node_id: "root".into(),
+                dependency_node_id: "right".into(),
+            },
+            InputEdge {
+                edge_id: "e-left-shared".into(),
+                edge_version: "2".into(),
+                dependent_node_id: "left".into(),
+                dependency_node_id: "shared".into(),
+            },
+            InputEdge {
+                edge_id: "e-right-shared".into(),
+                edge_version: "1".into(),
+                dependent_node_id: "right".into(),
+                dependency_node_id: "shared".into(),
+            },
+            InputEdge {
+                edge_id: "e-shared-leaf".into(),
+                edge_version: "1".into(),
+                dependent_node_id: "shared".into(),
+                dependency_node_id: "leaf".into(),
+            },
         ];
         WitnessCircuit::build(context, &["root".into()], &nodes, &edges).unwrap()
     }
@@ -749,7 +782,10 @@ mod tests {
         first_ids.sort();
         second_ids.sort();
         assert_eq!(first_ids, second_ids);
-        assert_eq!(original.terminal_expressions().len(), decoded.terminal_expressions().len());
+        assert_eq!(
+            original.terminal_expressions().len(),
+            decoded.terminal_expressions().len()
+        );
 
         for ((root, terminal), _) in original.terminal_expressions() {
             let expected = original.expand(root, terminal, 128).unwrap();
@@ -764,10 +800,9 @@ mod tests {
         assert_eq!(
             TestDigest.sha256(&bytes),
             [
-                0x37, 0xd2, 0xc8, 0x36, 0x6e, 0xac, 0x37, 0x2b,
-                0x31, 0x7f, 0xac, 0xd5, 0x94, 0xa9, 0xd8, 0x32,
-                0x51, 0xa4, 0x3b, 0xed, 0x64, 0xe5, 0x16, 0x77,
-                0x74, 0x66, 0xf5, 0x2e, 0x3a, 0x66, 0x84, 0xba,
+                0x37, 0xd2, 0xc8, 0x36, 0x6e, 0xac, 0x37, 0x2b, 0x31, 0x7f, 0xac, 0xd5, 0x94, 0xa9,
+                0xd8, 0x32, 0x51, 0xa4, 0x3b, 0xed, 0x64, 0xe5, 0x16, 0x77, 0x74, 0x66, 0xf5, 0x2e,
+                0x3a, 0x66, 0x84, 0xba,
             ]
         );
     }
@@ -817,8 +852,8 @@ mod tests {
     fn durable_decoder_rejects_wrong_scope_digest() {
         let circuit = sample();
         let mut bytes = circuit.to_durable_bytes(&TestDigest).unwrap();
-        let scope_offset = 8 + 2 + 1 + 4 + "binding-durable".len()
-            + (6 * 32) + 16 + 4 + 4 + "root".len();
+        let scope_offset =
+            8 + 2 + 1 + 4 + "binding-durable".len() + (6 * 32) + 16 + 4 + 4 + "root".len();
         bytes[scope_offset] ^= 0x80;
         assert_eq!(
             WitnessCircuit::from_durable_bytes(&bytes, &TestDigest),

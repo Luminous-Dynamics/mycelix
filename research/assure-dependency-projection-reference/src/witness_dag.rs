@@ -316,10 +316,10 @@ impl WitnessCircuit {
         binding_id: &str,
         digest: &D,
     ) -> Result<Self, CircuitError> {
-        let context = crate::record_commitment::circuit_context_from_projection(
-            receipt, binding_id, digest,
-        )
-        .map_err(|error| match error {
+        let context =
+            crate::record_commitment::circuit_context_from_projection(receipt, binding_id, digest)
+                .map_err(|error| {
+                    match error {
             crate::record_commitment::RecordCommitmentError::BindingNotFound => {
                 CircuitError::ProjectionBindingNotFound
             }
@@ -331,7 +331,8 @@ impl WitnessCircuit {
                 CircuitError::ProjectionContextMismatch
             }
             _ => CircuitError::InvalidProjectionCommitment,
-        })?;
+        }
+                })?;
         Self::build_from_projection(receipt, binding_id, context)
     }
 
@@ -567,8 +568,7 @@ impl WitnessCircuit {
                         || graph_snapshot_sha256 != &context.graph_snapshot_sha256
                         || relation_policy_sha256 != &context.relation_policy_sha256
                         || as_of_valid_time_unix != &context.as_of_valid_time_unix
-                        || snapshot_transaction_time_unix
-                            != &context.snapshot_transaction_time_unix
+                        || snapshot_transaction_time_unix != &context.snapshot_transaction_time_unix
                         || !valid_id(root_node_id)
                         || !roots.insert(root_node_id.clone())
                     {
@@ -581,8 +581,8 @@ impl WitnessCircuit {
                     edge_version,
                     target_node_id,
                 } => {
-                    let parent_index = usize::try_from(*parent)
-                        .map_err(|_| CircuitError::UnknownExpression)?;
+                    let parent_index =
+                        usize::try_from(*parent).map_err(|_| CircuitError::UnknownExpression)?;
                     if parent_index >= index
                         || !valid_id(edge_id)
                         || !valid_id(edge_version)
@@ -628,8 +628,8 @@ impl WitnessCircuit {
             if !valid_id(root) || !valid_id(terminal) {
                 return Err(CircuitError::InvalidIdentifier);
             }
-            let index = usize::try_from(*expression_id)
-                .map_err(|_| CircuitError::UnknownExpression)?;
+            let index =
+                usize::try_from(*expression_id).map_err(|_| CircuitError::UnknownExpression)?;
             if index >= expressions.len() || !expected_roots.contains(root) {
                 return Err(CircuitError::UnknownExpression);
             }
