@@ -88,19 +88,62 @@ def validate_crosswalk(data: dict[str, Any]) -> None:
     require(data.get("rule") == "SEMANTIC_CROSSWALK_NOT_SCHEMA_MERGE", "crosswalk rule missing")
     mappings = data.get("mappings", [])
     require(len(mappings) == 6, "crosswalk must contain six explicit semantic relations")
-    relations = {m.get("relation") for m in mappings}
-    require("NOT_EQUIVALENT" in relations, "non-equivalence relation missing")
-    require("DECISION_BRANCH_LABEL_NOT_PROOF_ATOM" in relations, "world-label proof ceiling missing")
-    require("SEPARATE_HARD_GATE" in relations, "authority/probe separation missing")
-    for m in mappings:
-        require(isinstance(m.get("conditions"), list) and len(m["conditions"]) > 0, "crosswalk relation lacks conditions")
-        require(isinstance(m.get("ceiling"), str) and m["ceiling"].strip(), "crosswalk relation lacks claim ceiling")
-        target = m.get("target", {})
-        if target.get("obligation_atom") is None:
-            require(m["relation"] in {"DECISION_BRANCH_LABEL_NOT_PROOF_ATOM", "SEPARATE_HARD_GATE", "NOT_EQUIVALENT"}, "null atom must be explicitly non-proof, a separate hard gate, or a non-equivalence")
-    labels = {s for m in mappings for s in (m.get("source", {}).get("id"), m.get("source", {}).get("probe_id")) if s}
-    require("request_attempt_trace" in labels, "decision probe is not crosswalked")
 
+    def key(mapping: dict[str, Any]) -> tuple[Any, ...]:
+        source = mapping.get("source", {})
+        target = mapping.get("target", {})
+        return (
+            source.get("owner"),
+            source.get("case_id"),
+            source.get("kind"),
+            source.get("id"),
+            target.get("owner"),
+            target.get("case_id"),
+            target.get("obligation_atom"),
+            target.get("probe_id"),
+            mapping.get("relation"),
+        )
+
+    expected = {
+        (
+            "ITOPS-EVIDENCE-ADAPT-001", "retry-collapse-decision-sensitive", "probe",
+            "request_attempt_trace", "minimum-independent-evidence-recovery", "REC-004",
+            "effect.record", None, "CONDITIONAL_EVIDENCE_PATH",
+        ),
+        (
+            "ITOPS-EVIDENCE-ADAPT-001", "retry-collapse-decision-sensitive", "probe",
+            "request_attempt_trace", "minimum-independent-evidence-recovery", "REC-004",
+            "effect.direct-observation", None, "NOT_EQUIVALENT",
+        ),
+        (
+            "ITOPS-EVIDENCE-ADAPT-001", "retry-collapse-decision-sensitive", "outcome",
+            "retry-feedback-confirmed", "minimum-independent-evidence-recovery", "REC-004",
+            None, None, "DECISION_BRANCH_LABEL_NOT_PROOF_ATOM",
+        ),
+        (
+            "ITOPS-EVIDENCE-ADAPT-001", "retry-collapse-decision-sensitive", "outcome",
+            "quota-only-confirmed", "minimum-independent-evidence-recovery", "REC-004",
+            None, None, "DECISION_BRANCH_LABEL_NOT_PROOF_ATOM",
+        ),
+        (
+            "minimum-independent-evidence-recovery", "REC-004", "obligation",
+            "authority.current", "ITOPS-EVIDENCE-ADAPT-001", "retry-collapse-decision-sensitive",
+            None, "request_attempt_trace", "SEPARATE_HARD_GATE",
+        ),
+        (
+            "minimum-independent-evidence-recovery", "REC-001", "obligation",
+            "claim.effect-applied", "ITOPS-EVIDENCE-ADAPT-001", "retry-collapse-decision-sensitive",
+            None, None, "NOT_EQUIVALENT",
+        ),
+    }
+    actual = {key(mapping) for mapping in mappings}
+    require(actual == expected, "crosswalk source/target/relation contract changed")
+
+    for mapping in mappings:
+        require(isinstance(mapping.get("conditions"), list) and len(mapping["conditions"]) > 0,
+                "crosswalk relation lacks conditions")
+        require(isinstance(mapping.get("ceiling"), str) and mapping["ceiling"].strip(),
+                "crosswalk relation lacks claim ceiling")
 
 def validate_cases(data: dict[str, Any], dependencies: dict[str, Any], crosswalk: dict[str, Any]) -> None:
     validate_dependencies(dependencies)
