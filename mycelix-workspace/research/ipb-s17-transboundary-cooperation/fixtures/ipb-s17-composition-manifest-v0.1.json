@@ -165,5 +165,47 @@
     "field_deployment": false,
     "external_effects": false,
     "comparative_superiority": "NOT_ESTABLISHED"
-  }
+  },
+  "intervention_arms": [
+    {
+      "intervention_id": "M0_NO_MECHANISM_CONTROL",
+      "method_owner": "symtropy",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "The unmodified source interaction game and its exact replay receipt are not yet pinned into the S17 composition.",
+      "output_receipt": null
+    },
+    {
+      "intervention_id": "M1_REPETITION",
+      "method_owner": "symtropy",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Symtropy #4038 specifies repetition and partner turnover but no exact mechanism execution receipt has been consumed.",
+      "output_receipt": null
+    },
+    {
+      "intervention_id": "M2_REPUTATION",
+      "method_owner": "symtropy",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Versioned reputation state, evidence age/dependency semantics, correction and appeal behavior are not yet supplied as an executable owner receipt.",
+      "output_receipt": null
+    },
+    {
+      "intervention_id": "M3_VOLUNTARY_MEDIATION",
+      "method_owner": "symtropy",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Voluntary delegation, non-delegation, revocation, mediator conflict and cost are not yet supplied as an executable owner receipt.",
+      "output_receipt": null
+    },
+    {
+      "intervention_id": "M4_OUTCOME_CONTRACTING",
+      "method_owner": "symtropy",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Opt-in terms, transfer balance, escrow/default, dispute and enforcement-failure semantics are not yet supplied as an executable owner receipt.",
+      "output_receipt": null
+    }
+  ]
 }
