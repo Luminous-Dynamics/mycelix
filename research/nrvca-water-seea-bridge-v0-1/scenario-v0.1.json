@@ -116,8 +116,8 @@
   "utility_dma_subaccount": {
     "account_boundary_id": "SYN-DMA-001",
     "method_profile": "IWA_AWWA_STYLE_SYNTHETIC_V0_1",
-    "system_input_m3": 900,
-    "billed_authorized_consumption_m3": 650,
+    "system_input_m3": 850,
+    "billed_authorized_consumption_m3": 600,
     "unbilled_authorized_consumption_m3": 20,
     "apparent_losses_m3": 30,
     "real_losses_m3": 170,
