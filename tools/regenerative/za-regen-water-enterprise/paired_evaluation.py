@@ -203,12 +203,23 @@ def evaluate_records(records: list[dict[str, Any]], bootstrap_replicates: int = 
     acceptance_changed = discordant_acceptance > 0
     reduction_percent = None if acceptance_changed else conditional_reduction_percent
 
+    all_attempt_metrics = {}
+    for metric in metrics:
+        baseline_attempts = [base[metric] for base, _ in pairs]
+        assisted_attempts = [assisted[metric] for _, assisted in pairs]
+        all_attempt_metrics[metric] = {
+            "baseline_total_all_attempts": sum(baseline_attempts),
+            "assisted_total_all_attempts": sum(assisted_attempts),
+            "baseline_mean_per_attempt": sum(baseline_attempts) / len(pairs),
+            "assisted_mean_per_attempt": sum(assisted_attempts) / len(pairs),
+        }
     all_attempt_hours = {
         "baseline_total": sum(base["prep_hours"] for base, _ in pairs),
         "assisted_total": sum(assisted["prep_hours"] for _, assisted in pairs),
         "baseline_accepted_count": baseline_accepted,
         "assisted_accepted_count": assisted_accepted,
         "paired_attempt_count": len(pairs),
+        "metrics_including_incomplete_packages": all_attempt_metrics,
     }
 
     guardrails = {
