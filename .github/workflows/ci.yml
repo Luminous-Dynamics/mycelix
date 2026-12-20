@@ -37,6 +37,7 @@ jobs:
       sdk: ${{ steps.filter.outputs.sdk }}
       prism: ${{ steps.filter.outputs.prism }}
       cos_conformance: ${{ steps.filter.outputs.cos_conformance }}
+      water: ${{ steps.filter.outputs.water }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -80,6 +81,8 @@ jobs:
               - 'mycelix-manufacturing/Cargo.lock'
               - 'docs/integral/cos-reference-node-v1.md'
               - 'mycelix-manufacturing/tests/cos_reference_conformance.md'
+            water:
+              - 'mycelix-workspace/mycelix-water/**'
 
   # Format check (always runs when CI is admitted)
   format:
@@ -104,12 +107,13 @@ jobs:
           # single CI run surfaces every cluster's violations at once,
           # exiting non-zero at the end if any were found.
           status=0
-          for dir in mycelix-commons mycelix-civic mycelix-hearth mycelix-finance mycelix-governance mycelix-identity mycelix-personal mycelix-attribution; do
+          for dir in mycelix-commons mycelix-civic mycelix-hearth mycelix-finance mycelix-governance mycelix-identity mycelix-personal mycelix-attribution mycelix-workspace/mycelix-water; do
             echo "=== Checking $dir ==="
             (cd "$dir" && cargo fmt --all --check) || status=1
           done
           (cd crates/mycelix-bridge-common && cargo fmt --all --check) || status=1
           (cd crates/mycelix-bridge-entry-types && cargo fmt --all --check) || status=1
+          (cd mycelix-workspace/mycelix-water/tests && cargo fmt --all --check) || status=1
           exit $status
 
   # Per-cluster test jobs
@@ -262,6 +266,63 @@ jobs:
       - name: Run SweetConductor integration tests
         run: |
           cd mycelix-finance && nix develop .#ci --impure --command bash -c "
+            cd tests && cargo test -- --include-ignored --test-threads=1
+          "
+
+  # Mycelix Water is a separate six-zome Holochain workspace; it was not
+  # included in the original commons filter or cluster test matrix. Keep its
+  # unit tests and Sweettest execution explicit so ignored integration tests
+  # are not silently mistaken for executed tests.
+  test-water:
+    name: Water zome unit tests
+    needs: changes
+    if: needs.changes.outputs.water == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: cachix/install-nix-action@v27
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+      - uses: cachix/cachix-action@v15
+        with:
+          name: holochain-ci
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mycelix-workspace/mycelix-water
+      - name: Test Mycelix Water zome workspace
+        run: cd mycelix-workspace/mycelix-water && nix develop .#ci --impure --command cargo test --workspace
+
+  test-water-integration:
+    name: Water Sweettest integration
+    needs: changes
+    if: needs.changes.outputs.water == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: cachix/install-nix-action@v27
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+      - uses: cachix/cachix-action@v15
+        with:
+          name: holochain-ci
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            mycelix-workspace/mycelix-water
+            mycelix-workspace/mycelix-water/tests
+      - name: Build water zomes for Holochain
+        run: cd mycelix-workspace/mycelix-water && nix develop .#ci --impure --command cargo build --release --target wasm32-unknown-unknown --workspace
+      - name: Pack water DNA
+        run: cd mycelix-workspace/mycelix-water && nix develop .#ci --impure --command hc dna pack dna/
+      - name: Run SweetConductor tests, including ignored integration tests
+        run: |
+          cd mycelix-workspace/mycelix-water && nix develop .#ci --impure --command bash -c "
             cd tests && cargo test -- --include-ignored --test-threads=1
           "
 
@@ -445,6 +506,8 @@ jobs:
       - test-hearth
       - test-finance
       - test-finance-integration
+      - test-water
+      - test-water-integration
       - test-governance
       - test-identity
       - test-personal
@@ -465,6 +528,8 @@ jobs:
           # Reported but not gated below — expected red until the finance
           # zomes/tests are synced from the monorepo. See the job's own comment.
           echo "Finance Integration (informational): ${{ needs.test-finance-integration.result }}"
+          echo "Water zome unit tests: ${{ needs.test-water.result }}"
+          echo "Water Sweettest integration: ${{ needs.test-water-integration.result }}"
           echo "Governance: ${{ needs.test-governance.result }}"
           echo "Identity: ${{ needs.test-identity.result }}"
           echo "Personal: ${{ needs.test-personal.result }}"
@@ -474,7 +539,7 @@ jobs:
           echo "Prism: ${{ needs.test-prism.result }}"
           if [ "${{ needs.format.result }}" = "failure" ]; then exit 1; fi
           # Skipped jobs are OK (path filter didn't match)
-          for result in "${{ needs.test-cos-conformance.result }}" "${{ needs.test-commons.result }}" "${{ needs.test-civic.result }}" "${{ needs.test-hearth.result }}" "${{ needs.test-finance.result }}" "${{ needs.test-governance.result }}" "${{ needs.test-identity.result }}" "${{ needs.test-personal.result }}" "${{ needs.test-attribution.result }}" "${{ needs.test-bridge.result }}" "${{ needs.test-sdk.result }}" "${{ needs.test-prism.result }}"; do
+          for result in "${{ needs.test-cos-conformance.result }}" "${{ needs.test-commons.result }}" "${{ needs.test-civic.result }}" "${{ needs.test-hearth.result }}" "${{ needs.test-finance.result }}" "${{ needs.test-water.result }}" "${{ needs.test-water-integration.result }}" "${{ needs.test-governance.result }}" "${{ needs.test-identity.result }}" "${{ needs.test-personal.result }}" "${{ needs.test-attribution.result }}" "${{ needs.test-bridge.result }}" "${{ needs.test-sdk.result }}" "${{ needs.test-prism.result }}"; do
             if [ "$result" = "failure" ]; then exit 1; fi
           done
           echo "All checks passed!"

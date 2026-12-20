@@ -75,9 +75,31 @@ pub fn get_source_readings(source_hash: ActionHash) -> ExternResult<Vec<Record>>
         LinkQuery::try_new(source_hash, LinkTypes::SourceToReading)?,
         GetStrategy::default(),
     )?;
-    let mut records = records_from_links(links)?;
-    records.sort_by(|a, b| a.action().timestamp().cmp(&b.action().timestamp()));
-    Ok(records)
+    let records = records_from_links(links)?;
+    let mut timestamped = Vec::with_capacity(records.len());
+
+    for record in records {
+        let reading: QualityReading = record
+            .entry()
+            .to_app_option()
+            .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+            .ok_or(wasm_error!(WasmErrorInner::Guest(
+                "Invalid quality reading entry".into()
+            )))?;
+
+        timestamped.push((reading.timestamp, record.action().timestamp(), record));
+    }
+
+    Ok(order_by_sample_then_commit(timestamped))
+}
+
+/// Order quality records by physical sample time, then DHT commit time.
+///
+/// The commit timestamp is only a deterministic tie-breaker. It must not
+/// override the time at which the water sample was physically collected.
+fn order_by_sample_then_commit<T>(mut records: Vec<(Timestamp, Timestamp, T)>) -> Vec<T> {
+    records.sort_by(|left, right| left.0.cmp(&right.0).then_with(|| left.1.cmp(&right.1)));
+    records.into_iter().map(|(_, _, record)| record).collect()
 }
 
 /// Check potability of a water source based on latest reading
@@ -336,4 +358,48 @@ pub struct CompleteRemediationInput {
     pub remediation_hash: ActionHash,
     pub post_treatment_reading: Option<ActionHash>,
     pub notes: Option<String>,
+}
+
+#[cfg(test)]
+mod sample_time_order_tests {
+    use super::*;
+
+    #[test]
+    fn sample_time_takes_precedence_over_dht_commit_time() {
+        let ordered = order_by_sample_then_commit(vec![
+            (
+                Timestamp::from_micros(20),
+                Timestamp::from_micros(30),
+                "older-sample-uploaded-last",
+            ),
+            (
+                Timestamp::from_micros(40),
+                Timestamp::from_micros(10),
+                "newer-sample-uploaded-first",
+            ),
+        ]);
+
+        assert_eq!(
+            ordered,
+            vec!["older-sample-uploaded-last", "newer-sample-uploaded-first"]
+        );
+    }
+
+    #[test]
+    fn dht_commit_time_is_only_a_tie_breaker_for_equal_sample_times() {
+        let ordered = order_by_sample_then_commit(vec![
+            (
+                Timestamp::from_micros(40),
+                Timestamp::from_micros(30),
+                "second-commit",
+            ),
+            (
+                Timestamp::from_micros(40),
+                Timestamp::from_micros(10),
+                "first-commit",
+            ),
+        ]);
+
+        assert_eq!(ordered, vec!["first-commit", "second-commit"]);
+    }
 }
