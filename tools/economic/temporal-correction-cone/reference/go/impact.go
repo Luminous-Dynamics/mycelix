@@ -52,16 +52,16 @@ type ParentStepBinding struct {
 // ExecutionStep binds state/proof artifacts and exact consumed evidence. Parent
 // bindings authenticate the predecessor outputs named by the DAG edges.
 type ExecutionStep struct {
-	StepID                 string
-	Frontier               Frontier
-	InputStateDigest       string
-	OutputStateDigest      string
-	InputProofDigest       string
-	OutputProofDigest      string
-	ReceiptPrefixDigest    string
-	ProgramDigest          string
-	PolicyDigest           string
-	QueryPlanDigest        string
+	StepID                   string
+	Frontier                 Frontier
+	InputStateDigest         string
+	OutputStateDigest        string
+	InputProofDigest         string
+	OutputProofDigest        string
+	ReceiptPrefixDigest      string
+	ProgramDigest            string
+	PolicyDigest             string
+	QueryPlanDigest          string
 	ConsumedReceiptDigests   []string
 	ConsumedReceiptSetDigest string
 	ParentStepIDs            []string
