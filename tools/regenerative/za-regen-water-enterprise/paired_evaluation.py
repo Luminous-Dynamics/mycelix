@@ -23,7 +23,7 @@ NUMERIC_FIELDS = (
     "invalid_promotions",
     "rework_events",
 )
-BOOLEAN_FIELDS = ("service_floor_breach", "rights_or_safety_stop")
+BOOLEAN_FIELDS = ("package_accepted", "service_floor_breach", "rights_or_safety_stop")
 REQUIRED_FIELDS = {"pair_id", "case_id", "arm", "sequence_position", "evaluator_id", *NUMERIC_FIELDS, *BOOLEAN_FIELDS}
 
 
@@ -146,14 +146,27 @@ def _bootstrap_mean_ci(values: list[float], replicates: int, seed: int) -> dict[
 
 def evaluate_records(records: list[dict[str, Any]], bootstrap_replicates: int = 5000, seed: int = 20261220) -> dict[str, Any]:
     pairs = validate_pairs(records)
+    accepted_pairs = [
+        (baseline, assisted)
+        for baseline, assisted in pairs
+        if baseline["package_accepted"] and assisted["package_accepted"]
+    ]
     metrics = ("prep_hours", "independent_review_minutes", "required_evidence_missing", "invalid_promotions", "rework_events")
-    means: dict[str, dict[str, float]] = {}
-    paired_differences: dict[str, list[float]] = {}
+    means: dict[str, dict[str, Any]] = {}
     for metric in metrics:
-        baseline_values = [base[metric] for base, _ in pairs]
-        assisted_values = [assisted[metric] for _, assisted in pairs]
-        diffs = [base[metric] - assisted[metric] for base, assisted in pairs]
-        paired_differences[metric] = diffs
+        baseline_values = [base[metric] for base, _ in accepted_pairs]
+        assisted_values = [assisted[metric] for _, assisted in accepted_pairs]
+        diffs = [base[metric] - assisted[metric] for base, assisted in accepted_pairs]
+        if not diffs:
+            means[metric] = {
+                "baseline_mean": None,
+                "assisted_mean": None,
+                "mean_paired_reduction": None,
+                "median_paired_reduction": None,
+                "bootstrap_95_ci": None,
+                "status": "NOT_ESTIMABLE_NO_BOTH_ARMS_ACCEPTED_PAIRS",
+            }
+            continue
         ordered_diffs = sorted(diffs)
         middle = len(ordered_diffs) // 2
         median_difference = (
@@ -166,15 +179,54 @@ def evaluate_records(records: list[dict[str, Any]], bootstrap_replicates: int = 
             "assisted_mean": sum(assisted_values) / len(assisted_values),
             "mean_paired_reduction": sum(diffs) / len(diffs),
             "median_paired_reduction": median_difference,
+            "bootstrap_95_ci": _bootstrap_mean_ci(diffs, bootstrap_replicates, seed + len(metric)),
+            "accepted_pair_count": len(diffs),
+            "status": "DESCRIPTIVE_ACCEPTED_PAIRS_ONLY",
         }
-        means[metric]["bootstrap_95_ci"] = _bootstrap_mean_ci(diffs, bootstrap_replicates, seed + len(metric))
+
+    baseline_accepted = sum(1 for base, _ in pairs if base["package_accepted"])
+    assisted_accepted = sum(1 for _, assisted in pairs if assisted["package_accepted"])
+    both_accepted = len(accepted_pairs)
+    baseline_only = sum(1 for base, assisted in pairs if base["package_accepted"] and not assisted["package_accepted"])
+    assisted_only = sum(1 for base, assisted in pairs if assisted["package_accepted"] and False or (not base["package_accepted"] and assisted["package_accepted"]))
+    neither_accepted = sum(1 for base, assisted in pairs if not base["package_accepted"] and not assisted["package_accepted"])
+    discordant_acceptance = baseline_only + assisted_only
+    acceptance_rate_baseline = baseline_accepted / len(pairs)
+    acceptance_rate_assisted = assisted_accepted / len(pairs)
 
     primary = means["prep_hours"]
     baseline_mean = primary["baseline_mean"]
-    reduction_percent = (primary["mean_paired_reduction"] / baseline_mean * 100.0) if baseline_mean > 0 else None
+    reduction_percent = (
+        primary["mean_paired_reduction"] / baseline_mean * 100.0
+        if baseline_mean is not None and baseline_mean > 0 else None
+    )
+    acceptance_changed = discordant_acceptance > 0
 
-    guardrails = {}
-    for metric in BOOLEAN_FIELDS:
+    all_attempt_hours = {
+        "baseline_total": sum(base["prep_hours"] for base, _ in pairs),
+        "assisted_total": sum(assisted["prep_hours"] for _, assisted in pairs),
+        "baseline_accepted_count": baseline_accepted,
+        "assisted_accepted_count": assisted_accepted,
+        "paired_attempt_count": len(pairs),
+    }
+
+    guardrails = {
+        "package_acceptance": {
+            "baseline_accepted": baseline_accepted,
+            "assisted_accepted": assisted_accepted,
+            "baseline_acceptance_rate": acceptance_rate_baseline,
+            "assisted_acceptance_rate": acceptance_rate_assisted,
+            "acceptance_rate_difference_assisted_minus_baseline": acceptance_rate_assisted - acceptance_rate_baseline,
+            "both_accepted_pairs_used_for_time_comparison": both_accepted,
+            "baseline_only_accepted_pairs": baseline_only,
+            "assisted_only_accepted_pairs": assisted_only,
+            "neither_accepted_pairs": neither_accepted,
+            "discordant_acceptance_pairs": discordant_acceptance,
+            "acceptance_mismatch_present": acceptance_changed,
+            "interpretation": "time comparison is conditional on both arms producing an accepted package; any acceptance-rate difference must be reported and prevents an unqualified speed claim",
+        }
+    }
+    for metric in ("service_floor_breach", "rights_or_safety_stop"):
         guardrails[metric] = {
             "baseline_breaches": sum(1 for base, _ in pairs if base[metric]),
             "assisted_breaches": sum(1 for _, assisted in pairs if assisted[metric]),
@@ -182,19 +234,22 @@ def evaluate_records(records: list[dict[str, Any]], bootstrap_replicates: int = 
         }
 
     return {
-        "protocol_version": "0.1.0",
+        "protocol_version": "0.2.0",
         "pairs": len(pairs),
-        "primary_estimand": "paired reduction in preparation person-hours per frozen case",
+        "primary_estimand": "paired preparation person-hours among cases where both baseline and assisted packages are independently accepted",
         "primary_outcome": {
             **primary,
             "reduction_percent_of_baseline_mean": reduction_percent,
             "bootstrap_seed": seed,
-            "bootstrap_replicates": bootstrap_replicates,
+            "bootstrap_replicates": bootstrap_replicates if both_accepted else None,
+            "claim_guard": "DO_NOT_CLAIM_SPEED_ADVANTAGE_IF_PACKAGE_ACCEPTANCE_DIFFERS",
         },
+        "package_acceptance": guardrails["package_acceptance"],
+        "all_attempt_effort": all_attempt_hours,
         "secondary_metrics": {k: v for k, v in means.items() if k != "prep_hours"},
         "guardrails": guardrails,
         "sample_status": "exploratory_small_sample" if len(pairs) < 30 else "requires_preregistered_design_review",
-        "interpretation": "descriptive paired workflow comparison only; pairing and bootstrap do not by themselves identify a field causal effect",
+        "interpretation": "descriptive paired workflow comparison only; time summaries are conditional on both arms being accepted; report all attempts and acceptance coverage; pairing and bootstrap do not identify field causal effects",
         "claim_ceiling": "SYNTHETIC_OR_MATCHED_WORKFLOW_SUMMARY_ONLY_NO_PROJECT_IMPACT_OR_MARKET_ADDITIONALITY",
     }
 
