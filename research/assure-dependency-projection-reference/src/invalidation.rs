@@ -460,7 +460,7 @@ mod tests {
         assert_eq!(plan.affected_claim_roots.len(), 1);
         assert_eq!(
             plan.affected_claim_roots[0].affected_consumer_node_ids,
-            vec!["a", "b", "root"]
+            vec!["a".to_owned(), "b".to_owned(), "root".to_owned()]
         );
     }
 
@@ -481,7 +481,7 @@ mod tests {
         assert_eq!(plan.affected_claim_roots.len(), 1);
         assert_eq!(
             plan.affected_claim_roots[0].affected_consumer_node_ids,
-            vec!["root"]
+            vec!["root".to_owned()]
         );
     }
 
@@ -517,7 +517,7 @@ mod tests {
         let plan = index
             .plan(&roots, &BTreeSet::new(), &BTreeSet::new(), &scope_changed, false)
             .unwrap();
-        assert_eq!(plan.reissue_all_bindings, vec!["binding-1"]);
+        assert_eq!(plan.reissue_all_bindings, vec!["binding-1".to_owned()]);
         assert!(plan.full_rebuild_bindings.is_empty());
         assert!(plan.affected_terminals.is_empty());
     }
@@ -538,8 +538,18 @@ mod tests {
                 true,
             )
             .unwrap();
-        assert_eq!(plan.full_rebuild_bindings, vec!["binding-a", "binding-b"]);
-        assert_eq!(plan.reissue_all_bindings, vec!["binding-a", "binding-b"]);
+        assert_eq!(
+            plan.full_rebuild_bindings,
+            vec!["binding-a".to_owned(), "binding-b".to_owned()]
+        );
+        assert_eq!(
+            plan.reissue_all_bindings,
+            vec!["binding-a".to_owned(), "binding-b".to_owned()]
+        );
+        assert_eq!(plan.affected_claim_roots.len(), 2);
+        assert!(plan.affected_claim_roots.iter().all(|root| {
+            root.causes == vec![ImpactCause::GlobalSemantics]
+        }));
     }
 
     #[test]
