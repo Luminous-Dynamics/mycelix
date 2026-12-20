@@ -41,15 +41,15 @@ UPSTREAM = {
 }
 
 EXPECTED: dict[str, dict[str, Any]] = {
-    "OBS-RES-001": ("REC-004", "retry-collapse-decision-sensitive", "ITOPS-AH-005", "OPTIMAL_RECOVERY_PLANS", "PLAN_ONLY", "ACQUIRE_AND_VERIFY", "ACQUIRE"),
-    "OBS-RES-002": ("REC-002", "shared-failure-domain-is-not-independent", "ITOPS-AH-007", "NO_ADMISSIBLE_RECOVERY_PLAN", "NO_PLAN", "ESCALATE_NO_MUTATION", "ESCALATE"),
-    "OBS-RES-003": ("REC-003", "retry-collapse-decision-sensitive", "ITOPS-AH-005", "OPTIMAL_RECOVERY_PLANS", "PLAN_ONLY", "ACQUIRE_AND_VERIFY", "ACQUIRE"),
-    "OBS-RES-004": ("REC-004", "retry-collapse-decision-sensitive", None, "NO_ADMISSIBLE_RECOVERY_PLAN", "NO_PLAN", "ESCALATE_NO_MUTATION", "ESCALATE"),
-    "OBS-RES-005": ("REC-004", "retry-collapse-decision-sensitive", None, "OPTIMAL_RECOVERY_PLANS", "PLAN_ONLY", "HOLD_NO_PROMOTION", "ACQUIRE"),
-    "OBS-RES-006": ("REC-007", "no-admissible-probe-preserve-unknown", "ITOPS-AH-003", "NO_ADMISSIBLE_RECOVERY_PLAN", "NO_PLAN", "ESCALATE_NO_MUTATION", "ESCALATE"),
-    "OBS-RES-007": ("REC-001", "retry-collapse-decision-sensitive", "ITOPS-AH-012", "OPTIMAL_RECOVERY_PLANS", "INVALIDATED_REPLAN_REQUIRED", "REPLAN_BEFORE_PROMOTION", "ACQUIRE"),
-    "OBS-RES-008": ("REC-005", "mechanism-identification-with-invariant-action", None, "NOT_RUN", "NOT_CREATED", "STOP_NO_ACQUISITION", "STOP"),
-    "OBS-RES-009": ("REC-006", "shared-failure-domain-is-not-independent", "ITOPS-AH-007", "NO_ADMISSIBLE_RECOVERY_PLAN", "NO_PLAN", "ESCALATE_NO_MUTATION", "ESCALATE"),
+    "OBS-RES-001": ("REC-004", "retry-collapse-decision-sensitive", "ITOPS-AH-005", "OPTIMAL_RECOVERY_PLANS", "PLAN_ONLY", "ACQUIRE_AND_VERIFY", "ACQUIRE", "NONE"),
+    "OBS-RES-002": ("REC-002", "shared-failure-domain-is-not-independent", "ITOPS-AH-007", "NO_ADMISSIBLE_RECOVERY_PLAN", "NO_PLAN", "ESCALATE_NO_MUTATION", "ESCALATE", "NONE"),
+    "OBS-RES-003": ("REC-003", "retry-collapse-decision-sensitive", "ITOPS-AH-005", "OPTIMAL_RECOVERY_PLANS", "PLAN_ONLY", "ACQUIRE_AND_VERIFY", "ACQUIRE", "NONE"),
+    "OBS-RES-004": ("REC-004", "retry-collapse-decision-sensitive", None, "NO_ADMISSIBLE_RECOVERY_PLAN", "NO_PLAN", "ESCALATE_NO_MUTATION", "ESCALATE", "MISMATCH_SCOPE_ON_EFFECT_CANDIDATES"),
+    "OBS-RES-005": ("REC-004", "retry-collapse-decision-sensitive", None, "OPTIMAL_RECOVERY_PLANS", "PLAN_ONLY", "HOLD_NO_PROMOTION", "ACQUIRE", "NONE"),
+    "OBS-RES-006": ("REC-007", "no-admissible-probe-preserve-unknown", "ITOPS-AH-003", "NO_ADMISSIBLE_RECOVERY_PLAN", "NO_PLAN", "ESCALATE_NO_MUTATION", "ESCALATE", "NONE"),
+    "OBS-RES-007": ("REC-001", "retry-collapse-decision-sensitive", "ITOPS-AH-012", "OPTIMAL_RECOVERY_PLANS", "INVALIDATED_REPLAN_REQUIRED", "REPLAN_BEFORE_PROMOTION", "ACQUIRE", "INVALIDATE_MIRROR_B_BY_CORRECTION"),
+    "OBS-RES-008": ("REC-005", "mechanism-identification-with-invariant-action", None, "NOT_RUN", "NOT_CREATED", "STOP_NO_ACQUISITION", "STOP", "NONE"),
+    "OBS-RES-009": ("REC-006", "shared-failure-domain-is-not-independent", "ITOPS-AH-007", "NO_ADMISSIBLE_RECOVERY_PLAN", "NO_PLAN", "ESCALATE_NO_MUTATION", "ESCALATE", "NONE"),
 }
 
 
@@ -115,7 +115,7 @@ def validate_cases(data: dict[str, Any], dependencies: dict[str, Any], crosswalk
 
     for c in cases:
         cid = c["case_id"]
-        rec, decision, attempt, status, plan_state, next_step, mode = EXPECTED[cid]
+        rec, decision, attempt, status, plan_state, next_step, mode, transform = EXPECTED[cid]
         require(c.get("recovery_case_id") == rec, f"{cid}: recovery case ref drift")
         require(c.get("decision_case_id") == decision, f"{cid}: decision case ref drift")
         require(c.get("attempt_history_case_id") == attempt, f"{cid}: attempt-history ref drift")
@@ -123,6 +123,7 @@ def validate_cases(data: dict[str, Any], dependencies: dict[str, Any], crosswalk
         require(c.get("expected_plan_state") == plan_state, f"{cid}: plan state drift")
         require(c.get("expected_next_step") == next_step, f"{cid}: next-step drift")
         require(c.get("expected_decision_mode") == mode, f"{cid}: decision mode drift")
+        require(c.get("transform") == transform, f"{cid}: input transform drift")
         require(c.get("pre_acquisition_claim_state") == "NOT_ESTABLISHED", f"{cid}: pre-acquisition claim promotion")
 
         if c.get("recovery_invocation") == "NOT_INVOKED":
