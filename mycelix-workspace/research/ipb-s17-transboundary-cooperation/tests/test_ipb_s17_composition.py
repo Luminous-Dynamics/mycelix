@@ -180,6 +180,21 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
         report["arms"].pop()
         self.assertTrue(any("schema" in item or "exact ordered 13" in item for item in validate_run_report_payload(report)))
 
+    def test_allocation_oracle_contract_pins_are_present_and_control_only(self):
+        contract = self.manifest["allocation_oracle_contract"]
+        self.assertEqual(contract["expected_control_count"], 5)
+        self.assertEqual(contract["baseline_arms_executed"], 0)
+        self.assertEqual(contract["mechanism_arms_executed"], 0)
+        self.assertEqual(contract["scope"], "ORACLE_CONTROL_SUITE_ONLY")
+
+    def test_manifest_rejects_stale_allocation_outcome_schema_pin(self):
+        self.manifest["allocation_oracle_contract"]["outcome_schema_git_blob_sha"] = "0" * 40
+        self.assertTrue(any("outcome_schema_git_blob_sha" in item for item in self.errors()))
+
+    def test_manifest_rejects_claim_that_oracle_controls_executed_a_baseline(self):
+        self.manifest["allocation_oracle_contract"]["baseline_arms_executed"] = 1
+        self.assertTrue(any("baseline_arms_executed" in item for item in self.errors()))
+
     def test_report_source_pins_must_match_manifest(self):
         report = self.load_not_run_report()
         report["source_snapshot"]["protocol_git_blob_sha"] = "0" * 40
