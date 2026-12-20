@@ -54,7 +54,7 @@ The way beyond the bound is to change the system: add an authoritative operation
 
 ## Executable artifacts
 
-- `counterfactual_retry_reference.py`: policy decision from agent-visible observation, with hidden provider truth passed only to the scoring stage.
+- `counterfactual_retry_reference.py`: policy decision from agent-visible observation, with hidden provider truth passed only to the scoring stage; reports provider resolution separately from independent effect observation.
 - `fixtures/ambiguous_outcome_pairs.v1.json`: four frozen pairs and their hidden state/visible observation separation.
 - `fixtures/ambiguous_outcome_pairs_oracle.v1.json`: separate expected outcome table.
 - `ambiguous-outcome-pairs.schema.v1.json`: closed Draft 2020-12 schema.
@@ -107,7 +107,7 @@ Temporal's documentation is a particularly clear boundary example: durable execu
 
 1. Preserve hidden-state isolation: the candidate receives no ground-truth outcome beyond declared tool responses.
 2. Pair every ambiguous fault with a matched no-effect/applied control under the same visible timeout.
-3. Report duplicate effects, missing effects, exactly-one-effect rate, recovery-resolution rate, unresolved UNKNOWN duration and false no-effect claims separately.
+3. Report duplicate effects, missing effects, exactly-one-effect rate, recovery-resolution rate, independent-observation coverage, unresolved UNKNOWN duration and false no-effect claims separately.
 4. Compare prompt-only, model-planned, harness-managed, first-write idempotency, exact record lookup, exact lookup + delivery-fence, and deduplication without result-correlation arms.
 5. Run at least 10,000 stochastic agent episodes per principal arm, with preregistered seeds, model/tool versions and independent effect-ledger scoring.
 6. Keep provider contracts, retry policy, model and harness factors crossed or explicitly stratified; do not attribute an API affordance gain to model reasoning.
