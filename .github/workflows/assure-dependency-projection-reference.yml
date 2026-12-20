@@ -12,6 +12,8 @@ on:
       - 'research/verify_witness_content_address_reference.py'
       - 'research/verify_assure_witness_dag_reference.py'
       - 'research/verify_durable_circuit_format_v1.py'
+      - 'research/verify_assure_invalidation_reference.py'
+      - 'research/verify_assure_invalidation_reference.py'
       - 'research/verify_durable_circuit_format_v1.py'
       - '.github/workflows/assure-dependency-projection-reference.yml'
   push:
@@ -131,6 +133,7 @@ jobs:
           python research/verify_witness_content_address_reference.py
           python research/verify_assure_witness_dag_reference.py
           python research/verify_durable_circuit_format_v1.py
+          python research/verify_assure_invalidation_reference.py
       - name: Check locked Rust targets
         run: cargo check --locked --all-targets --manifest-path "$MANIFEST"
       - name: Run locked Rust tests
