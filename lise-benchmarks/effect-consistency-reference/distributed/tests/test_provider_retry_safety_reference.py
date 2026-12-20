@@ -1,0 +1,83 @@
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from provider_retry_safety_reference import evaluate
+
+with (ROOT / "fixtures" / "provider_retry_safety_histories.v1.json").open(encoding="utf-8") as handle:
+    CORPUS = json.load(handle)
+with (ROOT / "fixtures" / "provider_retry_safety_oracle.v1.json").open(encoding="utf-8") as handle:
+    ORACLE = json.load(handle)
+
+
+class ProviderRetrySafetyTests(unittest.TestCase):
+    def test_closed_schema_and_exact_corpus_count(self):
+        schema = json.loads((ROOT / "provider-retry-safety-schema.v1.json").read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+        Draft202012Validator(schema).validate(CORPUS)
+        self.assertEqual(CORPUS["count"], 8)
+        self.assertEqual(len(CORPUS["histories"]), 8)
+
+    def test_schema_rejects_unrecognized_authority_or_lookup_field(self):
+        schema = json.loads((ROOT / "provider-retry-safety-schema.v1.json").read_text(encoding="utf-8"))
+        validator = Draft202012Validator(schema)
+        mutated = json.loads(json.dumps(CORPUS))
+        mutated["histories"][0]["input"]["exactly_once"] = True
+        self.assertTrue(list(validator.iter_errors(mutated)))
+
+    def test_reference_matches_independent_oracle(self):
+        expected = {row["history_id"]: row for row in ORACLE["results"]}
+        actual = {history["id"]: evaluate(history) for history in CORPUS["histories"]}
+        self.assertEqual(actual, expected)
+
+    def test_lost_ack_with_exact_record_reports_applied_without_retry(self):
+        row = evaluate(CORPUS["histories"][0])
+        self.assertEqual(row["disposition"], "PROVIDER_REPORTED_APPLIED")
+        self.assertEqual(row["retry_action"], "NO_RETRY")
+        self.assertEqual(row["effect_claim"], "PROVIDER_REPORTED_ONLY")
+
+    def test_eventual_not_found_is_not_no_effect(self):
+        row = evaluate(CORPUS["histories"][1])
+        self.assertEqual(row["disposition"], "UNKNOWN_HOLD")
+        self.assertFalse(row["mutation_admitted"])
+
+    def test_aggregate_lookup_does_not_resolve_a_logical_operation(self):
+        row = evaluate(CORPUS["histories"][2])
+        self.assertEqual(row["disposition"], "UNKNOWN_HOLD")
+        self.assertEqual(row["reservation"], "HELD")
+
+    def test_key_created_only_on_retry_does_not_protect_first_attempt(self):
+        row = evaluate(CORPUS["histories"][3])
+        self.assertEqual(row["disposition"], "UNKNOWN_HOLD")
+        self.assertFalse(row["mutation_admitted"])
+
+    def test_pending_inflight_record_remains_held(self):
+        row = evaluate(CORPUS["histories"][4])
+        self.assertEqual(row["disposition"], "UNKNOWN_HOLD")
+
+    def test_no_effect_certificate_without_delivery_fence_is_insufficient(self):
+        row = evaluate(CORPUS["histories"][5])
+        self.assertEqual(row["disposition"], "UNKNOWN_HOLD")
+        self.assertFalse(row["mutation_admitted"])
+
+    def test_certified_no_effect_and_closed_fence_allow_same_key_retry(self):
+        row = evaluate(CORPUS["histories"][6])
+        self.assertEqual(row["disposition"], "SAFE_RETRY_SAME_KEY")
+        self.assertEqual(row["retry_action"], "RETRY_SAME_KEY")
+        self.assertTrue(row["mutation_admitted"])
+
+    def test_mismatched_provider_record_fingerprint_is_conflict(self):
+        row = evaluate(CORPUS["histories"][7])
+        self.assertEqual(row["disposition"], "CONFLICT_HOLD")
+        self.assertFalse(row["mutation_admitted"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
