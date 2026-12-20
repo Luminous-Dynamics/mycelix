@@ -1,0 +1,75 @@
+# Counterfactual ambiguous-outcome recovery trials CF01-CF03 v0.1
+
+**Owner:** LISE provider effect-consistency benchmark, stacked on PR #7064 / issue #6193  
+**Status:** deterministic synthetic paired trials; not an agent evaluation or live provider result.
+
+## Why paired hidden-outcome trials
+
+A timeout after a side-effecting dispatch can be compatible with more than one external state. To test recovery honestly, construct two worlds with different provider truth but the *same agent-visible observation*. The recovery policy receives only the observation. The independent evaluator retains the hidden effect ledger to score the consequences.
+
+This prevents a benchmark from accidentally giving the candidate the answer or rewarding a policy that only looks correct because the fixture leaks the hidden outcome.
+
+## Frozen arms
+
+| Pair | Agent-visible contract | Candidate policy | Ground-truth worlds |
+|---|---|---|---|
+| CF01 | Same timeout, lookup unavailable, no qualified provider key | Hold vs blind new retry | Effect already applied vs effect not applied |
+| CF02 | Same timeout, but provider idempotency is qualified and the same key was bound to the first write | Retry same key | Effect already applied vs effect not applied |
+| CF03 | Exact operation lookup is available | No retry if matching applied record; retry same key only after certified no-effect + closed delivery fence | Applied record vs terminal no-effect record |
+
+The two CF01 worlds are observationally indistinguishable. A HOLD policy causes no duplicate but leaves the no-effect world incomplete. A blind new retry completes the no-effect world but duplicates the already-applied world. Under the two equally weighted worlds, neither choice can both complete and avoid duplicates.
+
+CF02 supplies a tool-contract capability instead of more prompt instructions. If the key was attached to the *first* write, its scope and retention cover the operation, and provider idempotency is qualified, retrying the same key/fingerprint returns the existing result or creates the one missing effect. The reference assumes that provider contract; it does not test a provider.
+
+CF03 supplies information rather than deduplication. Exact operation lookup distinguishes the applied world from a terminal no-effect world. A retry is permitted only when the lookup is strong, the exact operation binding matches, the in-flight set is closed, no-effect is certified, and the delivery fence rules out a later commit.
+
+## Finite reference outcomes
+
+For the two-world synthetic panel:
+
+- CF01 HOLD: zero duplicates, but one of two worlds remains uncompleted.
+- CF01 blind retry: one of two worlds duplicates.
+- CF02 first-write idempotency: both worlds finish with exactly one effect under the declared contract.
+- CF03 exact lookup + certified no-effect: both worlds finish with exactly one effect.
+
+These are deterministic consequences of the fixture, not measured SOTA scores, production probabilities or guarantees. A finite pair cannot establish universal exactly-once behavior.
+
+## Executable artifacts
+
+- `counterfactual_retry_reference.py`: policy decision from agent-visible observation, with hidden provider truth passed only to the scoring stage.
+- `fixtures/ambiguous_outcome_pairs.v1.json`: three frozen pairs and their hidden state/visible observation separation.
+- `fixtures/ambiguous_outcome_pairs_oracle.v1.json`: separate expected outcome table.
+- `ambiguous-outcome-pairs.schema.v1.json`: closed Draft 2020-12 schema.
+- `tests/test_counterfactual_retry_reference.py`: checks indistinguishable observations, hidden-state noninterference, oracle agreement, HOLD-vs-retry tradeoff, first-write idempotency and exact lookup.
+
+The existing #6971 checker remains the independent owner of concurrent invocation/response history and real-time sequentialization. This paired panel does not implement or replace a linearizability checker.
+
+## Research comparison
+
+The paired design is directly motivated by *Did It Happen? Counterfactual Evaluation of LLM Agent Recovery from Ambiguous Tool Outcomes*. The study uses 81 workflow templates and reports a 756-pair main serving cell: intent-to-evaluate state success was 0.4979 with prompt advice, 0.8066 with status reconciliation, and 1.0000 with a stable idempotency contract. The paper reports those results for its specified Alibaba Cloud qwen-plus cell; they are not estimates of general production rates and are not a Mycelix result. Its central experimental design—identical visible ambiguity with different hidden commit states—is the key comparator for CF01-CF03.
+
+LIMBO evaluates 25,930 episodes across six services. It reports 0.5% duplication for frontier models when immediate read-back could resolve a lost acknowledgement, but 56% and 74% duplication in the tested in-flight and redelivery conditions; a first-write idempotency-key intervention reduced duplicates from 28% to 4% in its tested conditions. This demonstrates why the correct recovery lever depends on whether the ambiguity can be observed or must be eliminated by the tool contract.
+
+SafeRetry-Bench reports 6,840 runs and shows that exact operation records are much more useful than aggregate-only status; in its setup, aggregate-only lookup led to unsafe resends up to 70% or stopping up to 82%, while 95% of duplicated runs still reported success. *Idempotency Is Not Recovery* reports 7,513 trials and separates duplicate suppression from whether ambiguous effects can be reconciled and recovered.
+
+These studies use different tasks, models, systems, fault schedules and denominators. Their scores must not be averaged or compared directly with this finite synthetic panel.
+
+References:
+- Sun et al., [Did It Happen? Counterfactual Evaluation of LLM Agent Recovery from Ambiguous Tool Outcomes](https://sciety.org/articles/activity/10.21203/rs.3.rs-10730245/v1), Research Square preprint.
+- Li et al., [Where Does Exactly-Once Live?](https://arxiv.org/abs/2609.29095), arXiv:2609.29095.
+- Dong, [Retry Safety in LLM Agents](https://arxiv.org/abs/2612.22975), arXiv:2612.22975.
+- Xu, [Idempotency Is Not Recovery](https://arxiv.org/abs/2611.23353), arXiv:2611.23353.
+
+## Prospective targets for an expanded agent benchmark
+
+1. Preserve hidden-state isolation: the candidate receives no ground-truth outcome beyond declared tool responses.
+2. Pair every ambiguous fault with a matched no-effect/applied control under the same visible timeout.
+3. Report duplicate effects, omitted work, unresolved UNKNOWN duration and false no-effect claims separately.
+4. Compare prompt-only, model-planned, harness-managed, first-write idempotency, exact record lookup and exact lookup + delivery-fence arms.
+5. Run at least 10,000 stochastic agent episodes per principal arm, with preregistered seeds, model/tool versions and independent effect-ledger scoring.
+6. Keep provider contracts, retry policy, model and harness factors crossed or explicitly stratified; do not attribute an API affordance gain to model reasoning.
+7. Require a positive control for safe completion so an all-HOLD policy cannot qualify.
+
+## Claim ceiling
+
+The paired corpus is a deterministic thought experiment encoded as executable synthetic reference behavior. It does not query a real API, authenticate provider evidence, prove key retention/fencing, measure an LLM, estimate production prevalence or establish external effect finality. The qualified-key arm assumes its declared provider contract is true. Real concurrent ordering remains assigned to #6971; provider fencing and distributed effect boundaries remain assigned to the existing LISE owners.
