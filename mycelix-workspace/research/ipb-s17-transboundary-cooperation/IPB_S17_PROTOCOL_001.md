@@ -71,6 +71,7 @@ Every comparison uses the same physical trajectories, initial conditions, actor 
 | B1 | Static entitlement or fixed quota | Reference for existing rules where supplied |
 | B2 | Classical allocation rules | Proportional, constrained equal awards/losses, bankruptcy-family rules, Shapley/nucleolus where assumptions hold |
 | B3 | One-shot Nash/Rubinstein bargaining | Source-aligned single-negotiation reference |
+| B3a | Stochastic/dynamic Rubinstein bargaining | Forecast-error, dynamic discount, negotiation-time and water-loss reference where its assumptions fit |
 | B4 | Repeated-game or fixed-trigger reciprocity | Tests cooperation under repeated interaction |
 | B5 | Centralized perfect-information constrained optimum | Diagnostic upper bound only; not a fair operational comparator |
 | B6 | Adaptive polycentric compact | Local mandates, hard floors, state-contingent terms, scoped evidence exchange, monitoring, appeal, remedy and safe exit |
@@ -99,7 +100,7 @@ At minimum:
 1. Normal hydrological regime and stable institutions.
 2. Single-year drought with asymmetric storage and outside options.
 3. Multi-year drought with recovery and replenishment.
-4. Forecast disagreement and model-form uncertainty.
+4. Forecast disagreement, model-form uncertainty and stochastic inflow errors.
 5. Upstream planned measure requiring notification/consultation under the supplied legal profile.
 6. Infrastructure failure that reduces conveyance or treatment capacity.
 7. Essential household-service floor at risk.
