@@ -16,12 +16,20 @@ func endpointFixtureV1(
 	scope IntervalScopeV1,
 	fixtures []endpointFixtureReceiptV1,
 ) (OwnerIntervalIndexBindingV1, AcceptedReceiptInventoryV1, []TemporalIntervalProjectionV1) {
+	return endpointFixtureForOwnerV1(t, scope, fixtures, "owner:temporal-fixture", "history:temporal-fixture:v1")
+}
+
+func endpointFixtureForOwnerV1(
+	t *testing.T,
+	scope IntervalScopeV1,
+	fixtures []endpointFixtureReceiptV1,
+	owner string,
+	history string,
+) (OwnerIntervalIndexBindingV1, AcceptedReceiptInventoryV1, []TemporalIntervalProjectionV1) {
 	t.Helper()
 	if len(fixtures) == 0 {
 		t.Fatal("endpoint fixture must contain at least one receipt")
 	}
-	owner := "owner:temporal-fixture"
-	history := "history:temporal-fixture:v1"
 	logLeaves := make([]OwnerLogLeafV1, 0, len(fixtures))
 	receipts := make([]AcceptedReceiptProjectionV1, 0, len(fixtures))
 	logEntries := make([][]byte, 0, len(fixtures))
