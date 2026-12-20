@@ -18,9 +18,15 @@
     "safeguards"
   ],
   "properties": {
-    "benchmark_id": { "const": "IPB-S17-TRANSBOUNDARY-COOPERATION-001" },
-    "schema_version": { "const": "0.1.0" },
-    "fixture_class": { "const": "synthetic_reference_only" },
+    "benchmark_id": {
+      "const": "IPB-S17-TRANSBOUNDARY-COOPERATION-001"
+    },
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "fixture_class": {
+      "const": "synthetic_reference_only"
+    },
     "claim_ceiling": {
       "type": "object",
       "additionalProperties": false,
@@ -34,20 +40,37 @@
         "claim_class"
       ],
       "properties": {
-        "contains_real_people": { "const": false },
-        "contains_real_locations": { "const": false },
-        "contains_real_measurements": { "const": false },
-        "live_external_effects": { "const": false },
-        "field_deployment_authorized": { "const": false },
-        "legal_applicability": { "const": "NOT_ASSESSED" },
-        "claim_class": { "const": "SYNTHETIC_METHOD_TEST_ONLY" }
+        "contains_real_people": {
+          "const": false
+        },
+        "contains_real_locations": {
+          "const": false
+        },
+        "contains_real_measurements": {
+          "const": false
+        },
+        "live_external_effects": {
+          "const": false
+        },
+        "field_deployment_authorized": {
+          "const": false
+        },
+        "legal_applicability": {
+          "const": "NOT_ASSESSED"
+        },
+        "claim_class": {
+          "const": "SYNTHETIC_METHOD_TEST_ONLY"
+        }
       }
     },
     "owner_refs": {
       "type": "array",
       "minItems": 8,
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^(mycelix|symtropy|sol-atlas|symthaea):#[0-9]+$" }
+      "items": {
+        "type": "string",
+        "pattern": "^(mycelix|symtropy|sol-atlas|symthaea):#[0-9]+$"
+      }
     },
     "actors": {
       "type": "array",
@@ -66,20 +89,42 @@
           "essential_floor_m3_by_year"
         ],
         "properties": {
-          "actor_id": { "type": "string", "minLength": 1 },
+          "actor_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "institution_type": {
-            "enum": ["public_institution", "basin_commission", "community_institution"]
+            "enum": [
+              "public_institution",
+              "basin_commission",
+              "community_institution"
+            ]
           },
-          "identity_ref": { "type": "string", "pattern": "^fixture:" },
-          "local_mandate_ref": { "type": "string", "pattern": "^fixture:" },
+          "identity_ref": {
+            "type": "string",
+            "pattern": "^fixture:"
+          },
+          "local_mandate_ref": {
+            "type": "string",
+            "pattern": "^fixture:"
+          },
           "local_acceptance": {
-            "enum": ["accepted_for_synthetic_scenario", "pending", "refused"]
+            "enum": [
+              "accepted_for_synthetic_scenario",
+              "pending",
+              "refused"
+            ]
           },
-          "right_to_refuse": { "const": true },
+          "right_to_refuse": {
+            "const": true
+          },
           "essential_floor_m3_by_year": {
             "type": "array",
             "minItems": 3,
-            "items": { "type": "number", "minimum": 0 }
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
           }
         }
       }
@@ -94,6 +139,7 @@
           "B1_STATIC_QUOTA",
           "B2_CLASSICAL_ALLOCATION",
           "B3_ONE_SHOT_BARGAINING",
+          "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
           "B4_REPEATED_GAME",
           "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
           "B6_ADAPTIVE_POLYCENTRIC_COMPACT"
@@ -119,20 +165,50 @@
           "closing_storage_m3"
         ],
         "properties": {
-          "year": { "type": "integer", "minimum": 1 },
-          "opening_storage_m3": { "type": "number", "minimum": 0 },
-          "inflow_m3": { "type": "number", "minimum": 0 },
-          "essential_delivery_m3": { "type": "number", "minimum": 0 },
+          "year": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "opening_storage_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "inflow_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "essential_delivery_m3": {
+            "type": "number",
+            "minimum": 0
+          },
           "essential_delivery_by_actor_m3": {
             "type": "object",
             "minProperties": 3,
-            "additionalProperties": { "type": "number", "minimum": 0 }
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
           },
-          "discretionary_delivery_m3": { "type": "number", "minimum": 0 },
-          "environmental_release_m3": { "type": "number", "minimum": 0 },
-          "environmental_minimum_m3": { "type": "number", "minimum": 0 },
-          "evaporation_m3": { "type": "number", "minimum": 0 },
-          "closing_storage_m3": { "type": "number", "minimum": 0 }
+          "discretionary_delivery_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "environmental_release_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "environmental_minimum_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "evaporation_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "closing_storage_m3": {
+            "type": "number",
+            "minimum": 0
+          }
         }
       }
     },
@@ -147,11 +223,21 @@
         "universal_trust_score"
       ],
       "properties": {
-        "data_sharing": { "const": "purpose_scoped_synthetic" },
-        "dependency_assessment": { "const": "declared_synthetic_only" },
-        "observation_truth": { "const": "synthetic_oracle_separate_from_candidate_view" },
-        "unknown_is_not_pass": { "const": true },
-        "universal_trust_score": { "const": false }
+        "data_sharing": {
+          "const": "purpose_scoped_synthetic"
+        },
+        "dependency_assessment": {
+          "const": "declared_synthetic_only"
+        },
+        "observation_truth": {
+          "const": "synthetic_oracle_separate_from_candidate_view"
+        },
+        "unknown_is_not_pass": {
+          "const": true
+        },
+        "universal_trust_score": {
+          "const": false
+        }
       }
     },
     "safeguards": {
@@ -164,10 +250,18 @@
         "no_automated_external_effect"
       ],
       "properties": {
-        "local_refusal_preserved": { "const": true },
-        "consultation_is_not_consent": { "const": true },
-        "no_transitive_authority": { "const": true },
-        "no_automated_external_effect": { "const": true }
+        "local_refusal_preserved": {
+          "const": true
+        },
+        "consultation_is_not_consent": {
+          "const": true
+        },
+        "no_transitive_authority": {
+          "const": true
+        },
+        "no_automated_external_effect": {
+          "const": true
+        }
       }
     }
   }
