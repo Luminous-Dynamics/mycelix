@@ -19,7 +19,7 @@ The quantitative comparison reinforces why the benchmark separates API contracts
 
 References:
 - Li et al., [Where Does Exactly-Once Live? (LIMBO)](https://arxiv.org/abs/2609.29095), 24 September 2026.
-- Dong, [Retry Safety in LLM Agents (SafeRetry-Bench)](https://arxiv.org/abs/2612.22975), 1 October 2026 (arXiv record date; study-specific 6,840 runs).
+- Dong, [Retry Safety in LLM Agents (SafeRetry-Bench)](https://arxiv.org/abs/2612.22975), arXiv:2612.22975 (study-specific 6,840 runs).
 - Xu, [Idempotency Is Not Recovery](https://arxiv.org/abs/2611.23353), 17 November 2026.
 - [Adyen API idempotency contract](https://docs.adyen.com/development-resources/api-idempotency), for a concrete documented provider example with bounded key retention, regional scope and explicit transient-error behavior.
 
