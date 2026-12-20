@@ -476,8 +476,6 @@ mod tests {
             role_root_node_ids: vec!["root".into()],
             graph_snapshot_sha256: "b".repeat(64),
             relation_policy_sha256: "c".repeat(64),
-            relation_policy_record_sha256: "e".repeat(64),
-            projection_records_sha256: "f".repeat(64),
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 120,
         };
