@@ -646,7 +646,7 @@ func consumedReceiptSetDigestV1(digests []string) string {
 	canonical := append([]string(nil), digests...)
 	sort.Strings(canonical)
 	digest := sha256.New()
-	_, _ = io.WriteString(digest, "MYCELIX-STEP-CONSUMED-RECEIPTS-V1\\x00")
+	_, _ = io.WriteString(digest, "MYCELIX-STEP-CONSUMED-RECEIPTS-V1\x00")
 	writeUint32(digest, uint32(len(canonical)))
 	for _, receiptDigest := range canonical {
 		writeString(digest, receiptDigest)
