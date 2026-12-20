@@ -124,7 +124,7 @@ Documentation contributions are highly valued! See [CONTRIBUTING.md](../CONTRIBU
 
 - **Discord**: [Join #docs channel](https://discord.gg/mycelix)
 - **GitHub Issues**: [Report doc issues](https://github.com/YOUR_ORG/mycelix-music/issues)
-- **Email**: docs@mycelix.net
+- **Documentation issues**: https://github.com/Luminous-Dynamics/mycelix/issues
 
 ---
 
