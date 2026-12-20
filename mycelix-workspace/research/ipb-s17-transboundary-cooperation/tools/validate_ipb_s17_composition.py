@@ -15,6 +15,7 @@ from jsonschema import Draft202012Validator
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "fixtures" / "ipb-s17-composition-manifest-v0.1.json"
 SCHEMA_PATH = ROOT / "schema" / "ipb-s17-composition-manifest-v0.1.schema.json"
+OWNER_RECEIPT_SCHEMA_PATH = ROOT / "schema" / "ipb-s17-owner-receipt-v0.1.schema.json"
 
 EXPECTED_ROLES = {
     "scenario_fixture",
@@ -50,6 +51,7 @@ def git_blob_sha1(data: bytes) -> str:
 def validate_manifest_payload(manifest: dict, root: Path = ROOT) -> list[str]:
     errors: list[str] = []
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
     for error in sorted(validator.iter_errors(manifest), key=lambda item: str(item.path)):
         location = "/".join(str(part) for part in error.path) or "$"
@@ -126,6 +128,18 @@ def validate_manifest_payload(manifest: dict, root: Path = ROOT) -> list[str]:
     if ceiling.get("field_deployment") is not False:
         errors.append("field deployment must remain unauthorized")
     return errors
+
+
+
+def validate_owner_receipt_payload(receipt: dict) -> list[str]:
+    """Validate one owner-native receipt without upgrading its claim ceiling."""
+    schema = json.loads(OWNER_RECEIPT_SCHEMA_PATH.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema)
+    return [
+        error.message
+        for error in sorted(validator.iter_errors(receipt), key=lambda item: str(item.path))
+    ]
 
 
 def main() -> int:
