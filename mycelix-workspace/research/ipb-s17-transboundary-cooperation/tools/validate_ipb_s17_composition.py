@@ -92,6 +92,29 @@ EXPECTED_RESULT_CONTRACT = {
     "not_run_report_fixture_commit_sha": "733f15803ad88faf63ac9fa0efdece85d591626f",
     "not_run_report_fixture_git_blob_sha": "fc849f8de12c0bfa0916d72e0c9cfe3caf6a70dd",
 }
+EXPECTED_EXTERNAL_TRACE_REFERENCE = {
+    "repository": "Luminous-Dynamics/mycelix",
+    "owner_issue": 6978,
+    "owner_pr": 6979,
+    "owner_branch": "research/extrel-compose-001",
+    "owner_commit_sha": "f6b8c22e0832642530b37ec93400184708f3b5d4",
+    "trace_path": "mycelix-workspace/research/extrel-compose-001/EXTREL_COMPOSITION_TRACE_001.json",
+    "trace_git_blob_sha": "43b467b7c254eb110e06c4a6029bd65902b82b42",
+    "trace_schema_path": "mycelix-workspace/research/extrel-compose-001/EXTREL_COMPOSITION_TRACE_001.schema.json",
+    "trace_schema_git_blob_sha": "cfb23c2aeb9511e13cae2ae9ad2a0aeac6e2c7ec",
+    "profile_path": "mycelix-workspace/research/extrel-compose-001/EXTREL_COMPOSITION_PROFILE_001.md",
+    "profile_git_blob_sha": "65ba48d1c0f2399ee0eb36f1f0aa642e11679331",
+    "benchmark_path": "mycelix-workspace/research/extrel-compose-001/TRACE_COMPOSITION_BENCHMARK_001.md",
+    "benchmark_git_blob_sha": "b9c7fb16e8e8dc24dbca4f9b3110e75c6e44bf05",
+    "owner_validation_run_id": 50110719514,
+    "owner_validation_conclusion": "success",
+    "owner_validation_test_count": 87,
+    "owner_stream_count": 10,
+    "event_count": 18,
+    "scope": "PARTIAL_ORDER_TRACE_STRUCTURE_ONLY",
+    "integration_status": "NOT_CONSUMED",
+    "claim_ceiling": "NO_LEGAL_APPLICABILITY_NO_AUTHORITY_NO_FIELD_EFFECT",
+}
 EXPECTED_ALLOCATION_ORACLE_CONTRACT = {
     "scope": "ORACLE_CONTROL_SUITE_ONLY",
     "proposal_schema_path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-allocation-proposal-v0.1.schema.json",
@@ -184,6 +207,10 @@ def validate_manifest_payload(manifest: dict, root: Path = ROOT) -> list[str]:
     for field in ("scope", "expected_control_count", "expected_dispositions", "baseline_arms_executed", "mechanism_arms_executed"):
         if allocation_contract.get(field) != EXPECTED_ALLOCATION_ORACLE_CONTRACT[field]:
             errors.append(f"allocation-oracle {field} differs from the reviewed control-only contract")
+
+    external_trace = manifest.get("external_trace_reference", {})
+    if external_trace != EXPECTED_EXTERNAL_TRACE_REFERENCE:
+        errors.append("external_trace_reference must exactly match the reviewed reference-only EXTREL owner pin and remain NOT_CONSUMED")
 
     snapshot = manifest.get("source_snapshot", {})
     commit_sha = snapshot.get("commit_sha")
