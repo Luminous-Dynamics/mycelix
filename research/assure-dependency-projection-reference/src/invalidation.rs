@@ -457,6 +457,11 @@ mod tests {
             .map(|item| item.terminal_node_id.as_str())
             .collect();
         assert_eq!(affected, BTreeSet::from(["b", "leaf"]));
+        assert_eq!(plan.affected_claim_roots.len(), 1);
+        assert_eq!(
+            plan.affected_claim_roots[0].affected_consumer_node_ids,
+            vec!["a", "b", "root"]
+        );
     }
 
     #[test]
@@ -473,6 +478,11 @@ mod tests {
             .map(|item| item.terminal_node_id.as_str())
             .collect();
         assert_eq!(affected, BTreeSet::from(["a", "b", "leaf"]));
+        assert_eq!(plan.affected_claim_roots.len(), 1);
+        assert_eq!(
+            plan.affected_claim_roots[0].affected_consumer_node_ids,
+            vec!["root"]
+        );
     }
 
     #[test]
