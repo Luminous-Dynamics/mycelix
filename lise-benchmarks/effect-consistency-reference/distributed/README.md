@@ -84,6 +84,12 @@ See [RETRY_SAFETY_BENCHMARK_P14_P23_V0_1.md](RETRY_SAFETY_BENCHMARK_P14_P23_V0_1
 
 The reference is synthetic. It does not query providers, authenticate lookup evidence, prove a delivery fence, or establish cross-host linearizability. See #6971 for the independent concurrent-history checker; do not substitute this finite provider-contract panel for it.
 
+## Counterfactual ambiguous-outcome trials CF01-CF03
+
+See [COUNTERFACTUAL_RECOVERY_TRIALS_CF01_CF03_V0_1.md](COUNTERFACTUAL_RECOVERY_TRIALS_CF01_CF03_V0_1.md). Three paired arms separate hidden provider truth from the agent-visible observation: ambiguous timeout without a key, same timeout with a first-write qualified idempotency key, and exact operation lookup with certified no-effect plus a closed delivery fence. The evaluator scores the hidden effect ledger separately from the policy decision. This is not a second concurrency checker; #6971 remains the owner of concurrent invocation/response histories.
+
+The deterministic paired results demonstrate the finite safety/availability tradeoff only; no LLM, provider or production rates are measured.
+
 ## Assumptions and claim ceiling
 
 - Three replica identities and a static quorum threshold of two.
