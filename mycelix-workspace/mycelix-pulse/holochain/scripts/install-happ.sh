@@ -124,6 +124,7 @@ ADMIN_PORT=$ADMIN_PORT APP_PORT=$APP_PORT APP_ID=$APP_ID HAPP_PATH="$(pwd)/../$H
 
 echo ""
 echo "Next steps:"
-echo "  1. Open https://mail.mycelix.net"
+echo "  1. The public Pulse UI is not yet published under a verified host."
+echo "     See docs/DOMAIN_MIGRATION.md before attempting remote access."
 echo "  2. The app should auto-detect the conductor and switch from mock to real data"
 echo "  3. If not, check browser console for '[Mail]' logs"
