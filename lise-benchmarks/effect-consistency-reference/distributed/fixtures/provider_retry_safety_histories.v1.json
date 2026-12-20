@@ -17,7 +17,11 @@
         "delivery_fence_closed": false,
         "late_commit_possible": false,
         "logical_operation_id_matches": true,
-        "retry_fingerprint_matches": true
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
       }
     },
     {
@@ -35,7 +39,11 @@
         "delivery_fence_closed": false,
         "late_commit_possible": true,
         "logical_operation_id_matches": true,
-        "retry_fingerprint_matches": true
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
       }
     },
     {
@@ -53,7 +61,11 @@
         "delivery_fence_closed": false,
         "late_commit_possible": true,
         "logical_operation_id_matches": true,
-        "retry_fingerprint_matches": true
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
       }
     },
     {
@@ -71,7 +83,11 @@
         "delivery_fence_closed": false,
         "late_commit_possible": true,
         "logical_operation_id_matches": true,
-        "retry_fingerprint_matches": true
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "UNKNOWN",
+        "concurrent_duplicate_behavior": "UNKNOWN",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
       }
     },
     {
@@ -89,7 +105,11 @@
         "delivery_fence_closed": false,
         "late_commit_possible": true,
         "logical_operation_id_matches": true,
-        "retry_fingerprint_matches": true
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
       }
     },
     {
@@ -107,7 +127,11 @@
         "delivery_fence_closed": false,
         "late_commit_possible": true,
         "logical_operation_id_matches": true,
-        "retry_fingerprint_matches": true
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
       }
     },
     {
@@ -125,7 +149,11 @@
         "delivery_fence_closed": true,
         "late_commit_possible": false,
         "logical_operation_id_matches": true,
-        "retry_fingerprint_matches": true
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
       }
     },
     {
@@ -143,7 +171,11 @@
         "delivery_fence_closed": false,
         "late_commit_possible": false,
         "logical_operation_id_matches": true,
-        "retry_fingerprint_matches": true
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
       }
     },
     {
@@ -161,7 +193,11 @@
         "delivery_fence_closed": true,
         "late_commit_possible": false,
         "logical_operation_id_matches": false,
-        "retry_fingerprint_matches": true
+        "retry_fingerprint_matches": true,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
       }
     },
     {
@@ -179,7 +215,11 @@
         "delivery_fence_closed": true,
         "late_commit_possible": false,
         "logical_operation_id_matches": true,
-        "retry_fingerprint_matches": false
+        "retry_fingerprint_matches": false,
+        "provider_idempotency_contract": "QUALIFIED",
+        "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+        "provider_scope_matches": true,
+        "key_retention_valid": true
       }
     }
   ]
