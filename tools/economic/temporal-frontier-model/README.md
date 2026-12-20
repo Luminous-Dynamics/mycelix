@@ -1,6 +1,6 @@
 # Mycelix Verifier-Relative Causal Frontier Model
 
-This Rust crate models verifier-specific frontiers over owner-scoped append-only receipt histories. It builds on the timestamp-relative query kernel in `tools/economic/temporal-evidence` and moves the distributed-knowledge selector from a wall-clock cutoff K toward an accepted causal frontier F.
+This document specifies verifier-specific frontiers over owner-scoped append-only receipt histories. The RFC 9162 cryptographic primitive is implemented separately in `tools/economic/rfc9162-proof-verifier`; this directory is a model specification, not yet a buildable Rust crate. The model moves the distributed-knowledge selector from a wall-clock cutoff K toward an accepted causal frontier F.
 
     (subject, valid-time V, verifier X, accepted causal frontier F)
 
@@ -8,14 +8,14 @@ A wall-clock K remains useful for reporting. It is not proof that a verifier's r
 
 ## Cryptographic proof path
 
-The crate depends on `mycelix-rfc9162-proof-verifier`, which uses RustCrypto `sha2 = 0.10.9`. It verifies actual RFC 9162 SHA-256 inclusion and append-only consistency paths:
+The standalone crate at `tools/economic/rfc9162-proof-verifier` uses RustCrypto `sha2 = 0.10.9`. Its initial implementation provides RFC 9162 SHA-256 tree hashing, inclusion verification, and append-only consistency verification:
 
 - Each canonical owner-cut entry is included under the aggregate checkpoint root.
 - Each canonical verifier-acceptance receipt is included under its owner-history root.
 - Changed owner-history roots are comparable only with a valid RFC 9162 consistency proof and matching tree sizes.
 - Receipt digests are recomputed from canonical receipt bytes before their inclusion paths are accepted.
 
-A successful result is named `MerkleInclusionProofValid`: this means the supplied path recomputes to the supplied root. It does **not** mean the root itself is trusted or authenticated.
+A successful primitive verification means the supplied path recomputes to the supplied root. It does **not** mean the root itself is trusted or authenticated. The model-to-crate integration, canonical receipt encoding adapter, owner-cut and verifier-frontier types remain future work.
 
 ## Model
 
@@ -66,6 +66,6 @@ Not implemented here:
 
 RFC 9162 itself warns that a misbehaving log can show inconsistent views to different clients; Merkle proofs alone do not provide split-view detection. Treat the tree-head signer and witness policy as an independent trust boundary.
 
-This crate verifies proof paths relative to supplied roots. It is not production-qualified and makes no legal, financial, authorization or performance claim.
+The RFC 9162 crate verifies proof paths relative to supplied roots. This model specification is not a buildable crate yet. Neither is production-qualified; neither makes legal, financial, authorization or performance claims.
 
 Related tracking: https://github.com/Luminous-Dynamics/mycelix/issues/6680
