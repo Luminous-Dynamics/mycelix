@@ -41,7 +41,15 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
                 "workflow": {"status": "NOT_RUN", "run_id": None, "url": None},
             },
             "inputs": [],
-            "outputs": [],
+            "outputs": [
+                {
+                    "artifact_id": "test-output",
+                    "media_type": "application/json",
+                    "sha256": "c" * 64,
+                    "git_blob_sha": None,
+                    "uri": None,
+                }
+            ],
             "claim_ceiling": {
                 "real_world_data": False,
                 "legal_applicability": "NOT_ASSESSED",
@@ -69,6 +77,11 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
     def test_owner_receipt_schema_rejects_external_effect(self):
         receipt = self.sample_owner_receipt()
         receipt["authority_effects"]["external_effects"] = True
+        self.assertTrue(validate_owner_receipt_payload(receipt))
+
+    def test_owner_receipt_requires_sha256_output_digest(self):
+        receipt = self.sample_owner_receipt()
+        receipt["outputs"][0]["sha256"] = "not-a-sha256"
         self.assertTrue(validate_owner_receipt_payload(receipt))
 
     def test_pinned_plan_passes_preflight_without_claiming_execution(self):
