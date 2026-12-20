@@ -15,10 +15,13 @@ const (
 	MaxCorrectionSupersededReceipts = 10_000
 	MaxCorrectionDependencyReceipts = 100_000
 	MaxReceiptInventoryRecords      = 1_000_000
-	MaxExecutionSteps               = 100_000
-	MaxStepParents                  = 1_000
-	MaxStepConsumedReceipts         = 100_000
-	MaxFrontierOwners               = 100_000
+	MaxExecutionSteps                   = 100_000
+	MaxStepParents                      = 1_000
+	MaxStepConsumedReceipts             = 100_000
+	MaxTotalExecutionEdges              = 2_000_000
+	MaxTotalConsumedReceiptReferences   = 5_000_000
+	MaxFrontierOwners                   = 100_000
+	MaxTotalFrontierCoordinates         = 2_000_000
 	MaxReferenceBytes               = 1_024
 )
 
@@ -374,10 +377,18 @@ func validateInput(
 		}
 	}
 
+	totalConsumedReferences := 0
+	totalFrontierCoordinates := len(correction.AcceptedFrontier.Cuts)
 	for _, step := range steps {
 		if len(step.ConsumedReceiptDigests) > MaxStepConsumedReceipts ||
 			len(step.ParentStepIDs) > MaxStepParents ||
 			len(step.ParentStepBindings) > MaxStepParents {
+			return input, ErrMalformed
+		}
+		totalConsumedReferences += len(step.ConsumedReceiptDigests)
+		totalFrontierCoordinates += len(step.Frontier.Cuts)
+		if totalConsumedReferences > MaxTotalConsumedReceiptReferences ||
+			totalFrontierCoordinates > MaxTotalFrontierCoordinates {
 			return input, ErrMalformed
 		}
 		if !validReference(step.StepID) {
@@ -453,7 +464,6 @@ func validateInput(
 	}
 
 	stepCount := len(input.steps)
-	indegree := make([]int, stepCount)
 	childCounts := make([]int, stepCount)
 	edgeCount := 0
 	for childIndex, step := range input.steps {
@@ -479,9 +489,11 @@ func validateInput(
 				step.ParentStepBindings[bindingIndex].OutputProofDigest != parent.OutputProofDigest {
 				return input, ErrParentOutputMismatch
 			}
-			childCounts[parentIndex]++
-			indegree[childIndex]++
 			edgeCount++
+			if edgeCount > MaxTotalExecutionEdges {
+				return input, ErrMalformed
+			}
+			childCounts[parentIndex]++
 		}
 	}
 
