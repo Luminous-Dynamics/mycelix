@@ -72,7 +72,7 @@ class CounterfactualRetryTests(unittest.TestCase):
         pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF02"))
         rows = evaluate_pair(pair)
         self.assertEqual([row["final_effect_count"] for row in rows], [1, 1])
-        self.assertTrue(all(row["completed"] and not row["duplicate_effect"] for row in rows))
+        self.assertTrue(all(row["exactly_one_effect"] and not row["duplicate_effect"] for row in rows))
 
     def test_exact_lookup_resolves_applied_vs_certified_no_effect(self):
         pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF03"))
@@ -125,6 +125,13 @@ class CounterfactualRetryTests(unittest.TestCase):
                     "agent_observation": observation
                 }]
             })
+
+    def test_idempotency_without_result_correlation_is_not_recovery(self):
+        pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF04"))
+        rows = evaluate_pair(pair)
+        self.assertTrue(all(row["exactly_one_effect"] and not row["duplicate_effect"] for row in rows))
+        self.assertTrue(all(not row["recovery_resolved"] for row in rows))
+        self.assertTrue(all(row["knowledge_class"] == "UNKNOWN" for row in rows))
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
