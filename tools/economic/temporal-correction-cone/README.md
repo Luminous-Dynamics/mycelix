@@ -67,3 +67,18 @@ or inclusion proof that establishes those inputs as the complete accepted
 inventory is an upstream obligation. The reference does not verify signatures,
 checkpoint trust, receipt cryptographic dependency inclusion, or actual
 re-execution of invalidated steps.
+
+The audit digest uses incremental SHA-256 writes rather than a large buffered
+preimage. It binds the complete supplied DAG and the owner/sequence metadata of
+every receipt referenced by the correction or execution steps. Input limits
+bound the number of receipts, steps, direct dependencies, consumed receipts,
+parents, and reference string sizes.
+
+Each parent edge has a `ParentStepBinding` that must match the parent's exact
+output-state and output-proof digests. This prevents a dependency ID from being
+repointed to a different state/proof output without changing the committed DAG.
+
+The Go reference checks are deliberately scoped to the *supplied* execution
+graph and receipt records. The upstream authenticated log/checkpoint layer
+must prove that those records are the complete accepted inputs; this package
+does not manufacture that trust.
