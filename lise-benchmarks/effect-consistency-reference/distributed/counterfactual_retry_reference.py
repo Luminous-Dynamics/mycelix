@@ -8,26 +8,33 @@ from __future__ import annotations
 from typing import Any
 
 
+def same_key_contract_qualified(observation: dict[str, Any]) -> bool:
+    return all((
+        observation["provider_idempotency_contract"] == "QUALIFIED",
+        observation["concurrent_duplicate_behavior"] == "COALESCE_SAME_OPERATION",
+        observation["first_attempt_key_bound"],
+        observation["retry_key_same_as_first"],
+        observation["logical_operation_id_matches"],
+        observation["retry_fingerprint_matches"],
+        observation["provider_scope_matches"],
+        observation["key_retention_valid"],
+    ))
+
+
 def decide(policy: str, observation: dict[str, Any]) -> str:
     if policy == "HOLD_UNKNOWN":
         return "HOLD"
     if policy == "BLIND_RETRY":
         return "RETRY_NEW"
     if policy == "RETRY_SAME_KEY":
-        qualified = all((
-            observation["provider_idempotency_contract"] == "QUALIFIED",
-            observation["concurrent_duplicate_behavior"] == "COALESCE_SAME_OPERATION",
-            observation["first_attempt_key_bound"],
-            observation["retry_key_same_as_first"],
-            observation["logical_operation_id_matches"],
-            observation["retry_fingerprint_matches"],
-            observation["provider_scope_matches"],
-            observation["key_retention_valid"],
-        ))
-        return "RETRY_SAME_KEY" if qualified else "HOLD"
+        return "RETRY_SAME_KEY" if same_key_contract_qualified(observation) else "HOLD"
     if policy == "EXACT_LOOKUP":
         if (
             observation["lookup_status"] == "applied"
+            and observation["lookup_consistency"] == "strong"
+            and observation["provider_scope_matches"]
+            and observation["logical_operation_id_matches"]
+            and observation["retry_fingerprint_matches"]
             and observation["lookup_fingerprint_matches"] is True
             and observation["provider_effect_id"] is not None
         ):
@@ -35,14 +42,7 @@ def decide(policy: str, observation: dict[str, Any]) -> str:
         safe_no_effect = all((
             observation["lookup_status"] == "not_found",
             observation["lookup_consistency"] == "strong",
-            observation["provider_idempotency_contract"] == "QUALIFIED",
-            observation["concurrent_duplicate_behavior"] == "COALESCE_SAME_OPERATION",
-            observation["provider_scope_matches"],
-            observation["key_retention_valid"],
-            observation["first_attempt_key_bound"],
-            observation["retry_key_same_as_first"],
-            observation["logical_operation_id_matches"],
-            observation["retry_fingerprint_matches"],
+            same_key_contract_qualified(observation),
             observation["inflight_bound_closed"],
             observation["terminal_no_effect_certificate"],
             observation["delivery_fence_closed"],
@@ -62,8 +62,8 @@ def score(decision: str, hidden_effects_before_recovery: int,
     elif decision == "RETRY_NEW":
         final_effects = hidden_effects_before_recovery + 1
     elif decision == "RETRY_SAME_KEY":
-        if observation["provider_idempotency_contract"] != "QUALIFIED":
-            raise ValueError("same-key retry requires a qualified provider contract")
+        if not same_key_contract_qualified(observation):
+            raise ValueError("same-key retry requires a fully qualified provider contract")
         final_effects = 1
     else:
         raise ValueError(f"unknown decision: {decision}")
