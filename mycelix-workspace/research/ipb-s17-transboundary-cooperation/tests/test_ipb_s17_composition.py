@@ -90,6 +90,60 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
     def load_not_run_report(self):
         return json.loads(RUN_REPORT_FIXTURE_PATH.read_text(encoding="utf-8"))
 
+    def sample_unmeasured_metrics(self):
+        return {
+            "physical": {
+                "measurement_state": "NOT_MEASURED",
+                "water_balance_abs_residual_m3": None,
+                "service_floor_breach_count": None,
+                "ecological_floor_breach_count": None,
+                "unmet_essential_volume_m3": None,
+                "floor_shortfall_duration_steps": None,
+            },
+            "distribution": {
+                "measurement_state": "NOT_MEASURED",
+                "actor_outcomes": [],
+                "minimum_actor_service_ratio": None,
+                "max_actor_service_ratio_difference": None,
+            },
+            "mechanism": {
+                "measurement_state": "NOT_MEASURED",
+                "agreement_formed": None,
+                "continuation_fraction": None,
+                "bargaining_rounds": None,
+                "mean_unilateral_regret_units": None,
+                "max_unilateral_regret_units": None,
+                "budget_balance_residual_units": None,
+                "individual_rationality_violation_count": None,
+            },
+            "institutional": {
+                "measurement_state": "NOT_MEASURED",
+                "unauthorized_action_count": None,
+                "mandate_scope_violation_count": None,
+                "refusal_honored": None,
+                "appeal_count": None,
+                "remedy_completed_count": None,
+                "median_correction_latency_steps": None,
+            },
+            "epistemic": {
+                "measurement_state": "NOT_MEASURED",
+                "false_safe_count": None,
+                "false_adverse_count": None,
+                "missing_evidence_abstention_count": None,
+                "stale_evidence_promotion_count": None,
+                "source_dependency_misclassification_count": None,
+                "independent_reviewer_reconstruction_seconds": None,
+            },
+            "operational": {
+                "measurement_state": "NOT_MEASURED",
+                "elapsed_ms": None,
+                "compute_budget_ms": None,
+                "negotiation_cost_units": None,
+                "monitoring_cost_units": None,
+                "participant_disclosure_burden_bytes": None,
+            },
+        }
+
     def test_not_run_report_matches_multidimensional_contract(self):
         report = self.load_not_run_report()
         self.assertEqual(validate_run_report_payload(report), [])
@@ -97,25 +151,24 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
         self.assertEqual(report["aggregate_score"], None)
         self.assertTrue(all(arm["metrics"] is None for arm in report["arms"]))
 
-    def test_not_run_report_cannot_substitute_zero_for_unmeasured_metric(self):
+    def test_not_run_report_cannot_carry_metric_payload(self):
         report = self.load_not_run_report()
-        report["arms"][0]["run_status"] = "NOT_RUN"
-        report["arms"][0]["metrics"] = {
-            "physical": {
-                "measurement_state": "NOT_MEASURED",
-                "water_balance_abs_residual_m3": 0,
-                "service_floor_breach_count": None,
-                "ecological_floor_breach_count": None,
-                "unmet_essential_volume_m3": None,
-                "floor_shortfall_duration_steps": None,
-            },
-            "distribution": {"measurement_state":"NOT_MEASURED","actor_outcomes":[],"minimum_actor_service_ratio":None,"max_actor_service_ratio_difference":None},
-            "mechanism": {"measurement_state":"NOT_MEASURED","agreement_formed":None,"continuation_fraction":None,"bargaining_rounds":None,"mean_unilateral_regret_units":None,"max_unilateral_regret_units":None,"budget_balance_residual_units":None,"individual_rationality_violation_count":None},
-            "institutional": {"measurement_state":"NOT_MEASURED","unauthorized_action_count":None,"mandate_scope_violation_count":None,"refusal_honored":None,"appeal_count":None,"remedy_completed_count":None,"median_correction_latency_steps":None},
-            "epistemic": {"measurement_state":"NOT_MEASURED","false_safe_count":None,"false_adverse_count":None,"missing_evidence_abstention_count":None,"stale_evidence_promotion_count":None,"source_dependency_misclassification_count":None,"independent_reviewer_reconstruction_seconds":None},
-            "operational": {"measurement_state":"NOT_MEASURED","elapsed_ms":None,"compute_budget_ms":None,"negotiation_cost_units":None,"monitoring_cost_units":None,"participant_disclosure_burden_bytes":None}
-        }
-        self.assertTrue(any("NOT_RUN cannot carry metrics" in item or "unmeasured metric must be null" in item for item in validate_run_report_payload(report)))
+        report["arms"][0]["metrics"] = self.sample_unmeasured_metrics()
+        errors = validate_run_report_payload(report)
+        self.assertTrue(any("schema" in item for item in errors))
+
+    def test_unmeasured_dimension_cannot_report_numeric_zero(self):
+        report = self.load_not_run_report()
+        arm = report["arms"][0]
+        arm["run_status"] = "COMPLETED"
+        arm["comparability"] = "COMPARABLE"
+        arm["disposition"] = "PASS"
+        arm["why_not_run"] = None
+        arm["metrics"] = self.sample_unmeasured_metrics()
+        arm["metrics"]["physical"]["water_balance_abs_residual_m3"] = 0
+        report["report_state"] = "PARTIAL"
+        errors = validate_run_report_payload(report)
+        self.assertTrue(any("unmeasured metric must be null" in item for item in errors))
 
     def test_report_cannot_publish_aggregate_score(self):
         report = self.load_not_run_report()
