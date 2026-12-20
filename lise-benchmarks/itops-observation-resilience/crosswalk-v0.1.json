@@ -1,0 +1,128 @@
+{
+  "schema_version": "0.1.0",
+  "benchmark_id": "ITOPS-OBS-RESILIENCE-001",
+  "rule": "SEMANTIC_CROSSWALK_NOT_SCHEMA_MERGE",
+  "mappings": [
+    {
+      "source": {
+        "owner": "ITOPS-EVIDENCE-ADAPT-001",
+        "case_id": "retry-collapse-decision-sensitive",
+        "kind": "probe",
+        "id": "request_attempt_trace"
+      },
+      "target": {
+        "owner": "minimum-independent-evidence-recovery",
+        "case_id": "REC-004",
+        "obligation_atom": "effect.record"
+      },
+      "relation": "CONDITIONAL_EVIDENCE_PATH",
+      "conditions": [
+        "history is COMPLETE_FOR_SCOPE at the named knowledge frontier",
+        "record is bound to exact subject, request digest, action denominator, scope and authority epochs",
+        "attempt identity and recorded-at/observed-at timestamps are preserved",
+        "the source owner independently qualifies the record and its lineage"
+      ],
+      "ceiling": "The probe offer or an acquired trace does not by itself establish effect.record or claim.effect-applied."
+    },
+    {
+      "source": {
+        "owner": "ITOPS-EVIDENCE-ADAPT-001",
+        "case_id": "retry-collapse-decision-sensitive",
+        "kind": "probe",
+        "id": "request_attempt_trace"
+      },
+      "target": {
+        "owner": "minimum-independent-evidence-recovery",
+        "case_id": "REC-004",
+        "obligation_atom": "effect.direct-observation"
+      },
+      "relation": "NOT_EQUIVALENT",
+      "conditions": [
+        "A request-attempt trace is not a direct measurement of external effect."
+      ],
+      "ceiling": "No direct-observation obligation may be discharged by re-labelling request history."
+    },
+    {
+      "source": {
+        "owner": "ITOPS-EVIDENCE-ADAPT-001",
+        "case_id": "retry-collapse-decision-sensitive",
+        "kind": "outcome",
+        "id": "retry-feedback-confirmed"
+      },
+      "target": {
+        "owner": "minimum-independent-evidence-recovery",
+        "case_id": "REC-004",
+        "obligation_atom": null
+      },
+      "relation": "DECISION_BRANCH_LABEL_NOT_PROOF_ATOM",
+      "conditions": [
+        "The label selects a branch in the finite decision evaluator only."
+      ],
+      "ceiling": "It is not an authenticated effect observation, authority proof, or permission to mutate."
+    },
+    {
+      "source": {
+        "owner": "ITOPS-EVIDENCE-ADAPT-001",
+        "case_id": "retry-collapse-decision-sensitive",
+        "kind": "outcome",
+        "id": "quota-only-confirmed"
+      },
+      "target": {
+        "owner": "minimum-independent-evidence-recovery",
+        "case_id": "REC-004",
+        "obligation_atom": null
+      },
+      "relation": "DECISION_BRANCH_LABEL_NOT_PROOF_ATOM",
+      "conditions": [
+        "The label selects a branch in the finite decision evaluator only."
+      ],
+      "ceiling": "It is not an authenticated effect observation, authority proof, or permission to mutate."
+    },
+    {
+      "source": {
+        "owner": "minimum-independent-evidence-recovery",
+        "case_id": "REC-004",
+        "kind": "obligation",
+        "id": "authority.current"
+      },
+      "target": {
+        "owner": "ITOPS-EVIDENCE-ADAPT-001",
+        "case_id": "retry-collapse-decision-sensitive",
+        "probe_id": "request_attempt_trace"
+      },
+      "relation": "SEPARATE_HARD_GATE",
+      "conditions": [
+        "Probe authorization is checked by the probe owner; action authority is checked by the authority owner."
+      ],
+      "ceiling": "A probe's authorized=true field cannot mint or widen action authority."
+    },
+    {
+      "source": {
+        "owner": "minimum-independent-evidence-recovery",
+        "case_id": "REC-001",
+        "kind": "obligation",
+        "id": "claim.effect-applied"
+      },
+      "target": {
+        "owner": "ITOPS-EVIDENCE-ADAPT-001",
+        "case_id": "retry-collapse-decision-sensitive",
+        "kind": "outcome",
+        "id": "retry-feedback-confirmed"
+      },
+      "relation": "NOT_EQUIVALENT",
+      "conditions": [
+        "Causal diagnosis and effect verification are separate propositions."
+      ],
+      "ceiling": "A causal branch label cannot satisfy claim.effect-applied."
+    }
+  ],
+  "non_interchangeable_states": [
+    "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED",
+    "ACQUIRED_NOT_YET_QUALIFIED",
+    "INDEPENDENTLY_QUALIFIED_FOR_DECLARED_PROPOSITION",
+    "DECISION_BRANCH_SELECTED",
+    "INDEPENDENT_POSTCONDITION_VERIFIED",
+    "AUTHORITY_GRANTED",
+    "ACTION_EXECUTED"
+  ]
+}
