@@ -101,6 +101,7 @@ Use frozen parent snapshots and deterministic update scripts:
 - global change to a shared trust root or policy;
 - cache corruption, scope mismatch, stale entry and replay from another role/snapshot;
 - durable archive truncation, trailing bytes, unknown version/tag, oversized count, duplicate ContentId, missing/forward gate reference, Choice endpoint mismatch, terminal mismatch, altered gate digest and scope digest;
+- dependency node and edge insertion/removal/endpoint replacement/currentness changes, verifying both terminal path-family suffixes and reverse consumer/claim cones against explicit previous/next graph traversal;
 - deterministic binary archive versus RFC 8949 core deterministic CBOR encoding of the same fields;
 - dependency node and edge insertion/removal/endpoint replacement/currentness changes, verifying both terminal path-family suffixes and reverse consumer/claim cones against explicit previous/next graph traversal.
 
