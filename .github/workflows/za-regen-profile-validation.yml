@@ -35,11 +35,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compile validator and tests
+      - name: Compile validators and tests
         run: |
-          python -m py_compile \
-            tools/regenerative/za-regen-water-enterprise/validate.py \
-            tools/regenerative/za-regen-water-enterprise/test_validate.py
+          python -m py_compile tools/regenerative/za-regen-water-enterprise/*.py
       - name: Run adversarial unit tests
         run: |
           python -m unittest discover \
@@ -51,3 +49,12 @@ jobs:
             --scenario research/za-regen-water-enterprise-v0-1/scenario-v0.1.json \
             --schema research/za-regen-water-enterprise-v0-1/schema/scenario-v0.1.schema.json \
             --hostile research/za-regen-water-enterprise-v0-1/hostile-panel-v0.1.json
+      - name: Validate regional portfolio stress corpus
+        run: |
+          python tools/regenerative/za-regen-water-enterprise/validate_portfolio.py \
+            --input research/za-regen-water-enterprise-v0-1/portfolio-stress-v0.1.json
+      - name: Run paired workflow smoke evaluation
+        run: |
+          python tools/regenerative/za-regen-water-enterprise/paired_evaluation.py \
+            --input research/za-regen-water-enterprise-v0-1/paired-smoke-v0.1.csv \
+            --bootstrap-replicates 1000 --seed 20261220
