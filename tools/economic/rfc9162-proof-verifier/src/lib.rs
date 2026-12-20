@@ -447,6 +447,32 @@ mod tests {
     }
 
     #[test]
+    fn proof_size_and_empty_tree_bounds_are_enforced() {
+        let entry = b"bounded-proof";
+        let root = hash_leaf(entry);
+        assert_eq!(
+            verify_inclusion(entry, 0, 0, &[], &root),
+            Err(ProofError::EmptyTree)
+        );
+        let too_long_inclusion = vec![[0x11; HASH_SIZE]; MAX_INCLUSION_PROOF_NODES + 1];
+        assert_eq!(
+            verify_inclusion(entry, 0, 1, &too_long_inclusion, &root),
+            Err(ProofError::ProofTooLong)
+        );
+
+        let empty: Hash = Sha256::digest([]).into();
+        let too_long_consistency = vec![[0x22; HASH_SIZE]; MAX_CONSISTENCY_PROOF_NODES + 1];
+        assert_eq!(
+            verify_consistency(1, 2, &root, &hash_node(&root, &root), &too_long_consistency),
+            Err(ProofError::ProofTooLong)
+        );
+        assert_eq!(
+            verify_consistency(0, 0, &empty, &empty, &[]),
+            Ok(())
+        );
+    }
+
+    #[test]
     fn consistency_boundary_cases_are_explicit() {
         let entries = fixture_entries(5);
         let empty: Hash = Sha256::digest([]).into();
