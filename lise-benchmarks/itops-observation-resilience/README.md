@@ -65,3 +65,40 @@ python3 mutation-tests.py
 The public adapter fixtures are contract tests, not a representative SRE benchmark. CI verifies the actual upstream case/schema bytes by exact PR head and Git blob SHA, and checks the selected semantic anchors. The adapter does not independently re-run the #6890 optimizer; independent Go/Rust solver-oracle replay remains with #6875. A future end-to-end result must bind the actual selected plan, acquired artifacts, source-verifier receipts, accepted frontier, decision branch and independent postcondition receipt.
 
 No SREGym, SWEOps-Bench, SRE-Marathon, PagerDuty or Incident Arena superiority claim is made here.
+
+
+## Stage-separated composition receipts
+
+The receipt profile is an ITOPS-specific adapter over the canonical owners; it is **not** a replacement for Mycelix's general Decision Justification Composition Certificate (DJCC) in [#6821](https://github.com/Luminous-Dynamics/mycelix/issues/6821), nor a second operation/outcome ledger. It composes:
+
+- #6821: the general stage-output certificate, edge binding, claim ceilings and replayable composition contract;
+- #6357: verifier-created `VerifiedOutcomeLedger` and per-operation outcome authenticity;
+- #6140: evidence kind, external-effect proposition, source relationship, completeness and temporal coverage;
+- #4835: independent evaluator/oracle separation.
+
+The nine ordered stages are:
+
+1. decision input and immutable denominators;
+2. recovery plan (must remain plan-only);
+3. actual acquisition;
+4. independent evidence qualification;
+5. decision-sufficiency result;
+6. separately granted action authority;
+7. execution transcript and attempt identities;
+8. independently verified, offer-complete outcome ledger;
+9. independent postcondition verification over a declared observation horizon.
+
+Each stage carries producer/verifier identities and artifact digests, a common binding digest, a payload digest, an output receipt digest, and the exact predecessor receipt digest it consumes. The verifier recomputes the digest chain, checks the action/operation denominators, and derives the final disposition. It never consumes a caller-supplied `PASS`, `restored=true`, or final-success label.
+
+Run the receipt contract checks with:
+
+```bash
+python3 verify-receipts.py
+python3 mutation-tests-receipts.py
+```
+
+The deterministic fixture builder (`receipt_reference.py`) generates 12 synthetic stage chains; `expected-dispositions.v0.1.json` is a separately authored oracle. The receipt verifier checks a verified restoration, plan-only hold, no-plan escalation, provider-ack-only indeterminacy, authority denial, unknown execution, missing outcome, correction invalidation, duplicate effect, failed postcondition, binding drift and self-certification.
+
+**Important evidence ceiling:** fixture digests commit to synthetic payloads created by the builder. They test canonicalization, binding and composition semantics; they are not signed provider artifacts, real external observations, production #6357 `VerifiedOutcomeLedger` instances, or proof of physical service restoration. An implementation backed by real owner receipts must consume those opaque verifier-created artifacts and preserve their original claim ceilings.
+
+The receipt verifier has 16 additional adversarial mutations, including provider-ack laundering, action-denominator drift, unknown execution, missing/duplicate operations, shared postcondition verifier, artifact/attempt substitution, correction and postcondition failures.
