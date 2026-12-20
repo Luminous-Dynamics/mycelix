@@ -80,6 +80,22 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
         self.assertTrue(all(arm["execution_status"] == "NOT_RUN" for arm in arms))
         self.assertTrue(all(arm["output_receipt"] is None for arm in arms))
 
+    def test_all_intervention_families_are_declared_but_not_run(self):
+        arms = self.manifest["intervention_arms"]
+        expected = [
+            "M0_NO_MECHANISM_CONTROL",
+            "M1_REPETITION",
+            "M2_REPUTATION",
+            "M3_VOLUNTARY_MEDIATION",
+            "M4_OUTCOME_CONTRACTING",
+        ]
+        self.assertEqual([arm["intervention_id"] for arm in arms], expected)
+        self.assertTrue(all(arm["execution_status"] == "NOT_RUN" for arm in arms))
+
+    def test_intervention_cannot_claim_execution(self):
+        self.manifest["intervention_arms"][2]["execution_status"] = "PASS"
+        self.assertTrue(any("intervention plan must remain NOT_RUN" in item or "schema" in item for item in self.errors()))
+
     def test_stochastic_dynamic_baseline_is_pinned(self):
         ids = [arm["baseline_id"] for arm in self.manifest["baseline_arms"]]
         self.assertIn("B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN", ids)
