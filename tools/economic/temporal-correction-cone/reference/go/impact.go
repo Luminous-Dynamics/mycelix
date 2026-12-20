@@ -42,16 +42,15 @@ type ReceiptRecord struct {
 	OwnerSequence uint64
 }
 
-// ExecutionStep binds the state/proof artifacts and exact evidence consumed by
-// one deterministic execution. ParentStepIDs define the causal dependency DAG.
+// ParentStepBinding authenticates the predecessor outputs named by one DAG edge.
 type ParentStepBinding struct {
 	ParentStepID      string
 	OutputStateDigest string
 	OutputProofDigest string
 }
 
-// ExecutionStep binds state/proof artifacts and exact consumed evidence.
-// Parent bindings authenticate the predecessor outputs named by the DAG edges.
+// ExecutionStep binds state/proof artifacts and exact consumed evidence. Parent
+// bindings authenticate the predecessor outputs named by the DAG edges.
 type ExecutionStep struct {
 	StepID                 string
 	Frontier               Frontier
