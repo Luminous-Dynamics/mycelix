@@ -1,0 +1,11 @@
+A2A surface,source field,projection category,permitted conclusion,prohibited conclusion,verification still required
+AgentCard,name,discovery metadata,The card declares a human-readable agent name,PrincipalId or authenticated identity,independent workload identity binding
+AgentCard,supportedInterfaces,protocol compatibility metadata,The card declares a transport URL and protocol version,The endpoint is reachable or authentic,endpoint validation and transport security
+AgentCard,securitySchemes/securityRequirements,authentication requirements metadata,The card declares an authentication scheme,Credential possession or authorization,credential verification and authorization policy
+AgentCard,signatures,JWS-presence candidate evidence,A signature object is present,Signature is valid or issuer is trusted,JWS verification against an independently selected trust policy
+AgentCard,capabilities.extensions,extension declaration metadata,The card declares extension URIs and required flags,Extension semantics are trusted or authority-bearing,exact extension profile and version validation
+Message,messageId/role/parts,requested interaction evidence,A message with this creator-generated ID and role was supplied,Intent was approved or action authorized,Mycelix intent and exact-action qualification
+Message,taskId,existing-task reference,Message references an existing task,Client may choose a task ID for a newly created task,A2A lifecycle validation
+Task,id/status,protocol lifecycle evidence,Task object declares this ID and protocol state,External side effect committed or obligation fulfilled,AGENT effect and outcome evidence
+Task,metadata,untrusted extension data,Metadata bytes/values were present,Metadata creates identity authority acceptance or agreement,registered extension parser and independent authority chain
+Artifact,artifactId/parts/metadata,task-output candidate evidence,Artifact content/reference was returned as task output,Artifact proves an external effect or truthful claim,content digest provenance and independent verifier
