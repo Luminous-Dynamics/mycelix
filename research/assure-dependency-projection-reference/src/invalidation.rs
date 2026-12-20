@@ -21,6 +21,7 @@ pub struct RootTerminalSet {
 pub enum ImpactCause {
     Node(String),
     Edge(String),
+    GlobalSemantics,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -32,14 +33,26 @@ pub struct AffectedTerminal {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AffectedClaimRoot {
+    pub binding_id: String,
+    pub root_node_id: String,
+    /// Reverse dependency cone: the changed record and its upstream consumers
+    /// that depend on it, including this root when its claim is affected.
+    pub affected_consumer_node_ids: Vec<String>,
+    pub causes: Vec<ImpactCause>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct InvalidationPlan {
     /// Scope/authority changes require all old references to be reissued with
     /// the next ScopeId, but need not by themselves change structural IDs.
     pub reissue_all_bindings: Vec<String>,
     /// Global semantic changes require a full owner projection/circuit rebuild.
     pub full_rebuild_bindings: Vec<String>,
-    /// Conservative terminal path families intersecting changed source records.
+    /// Terminal path families whose structural witness expressions intersect a change.
     pub affected_terminals: Vec<AffectedTerminal>,
+    /// Upstream role roots/claims whose transitive dependency closure includes a change.
+    pub affected_claim_roots: Vec<AffectedClaimRoot>,
 }
 
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -67,7 +80,10 @@ pub enum InvalidationError {
 /// roots that can reach the edge's dependent endpoint in either snapshot.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ReverseDependencyIndex {
+    /// Forward adjacency, dependent -> dependency, used to find changed path suffixes.
     adjacency: BTreeMap<String, BTreeSet<String>>,
+    /// Reverse adjacency, dependency -> dependent, used to find impacted consumers/claims.
+    reverse_adjacency: BTreeMap<String, BTreeSet<String>>,
     changed_edge_endpoints: BTreeMap<String, BTreeSet<ChangedEdgeEndpoints>>,
 }
 
@@ -93,8 +109,19 @@ impl ReverseDependencyIndex {
             &mut changed_edge_endpoints,
         )?;
 
+        let mut reverse_adjacency: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for (dependent, dependencies) in &adjacency {
+            for dependency in dependencies {
+                reverse_adjacency
+                    .entry(dependency.clone())
+                    .or_default()
+                    .insert(dependent.clone());
+            }
+        }
+
         Ok(Self {
             adjacency,
+            reverse_adjacency,
             changed_edge_endpoints,
         })
     }
@@ -164,11 +191,24 @@ impl ReverseDependencyIndex {
                 reissue_all_bindings,
                 full_rebuild_bindings,
                 affected_terminals: Vec::new(),
+                affected_claim_roots: roots
+                    .iter()
+                    .map(|root| AffectedClaimRoot {
+                        binding_id: root.binding_id.clone(),
+                        root_node_id: root.root_node_id.clone(),
+                        affected_consumer_node_ids: vec![root.root_node_id.clone()],
+                        causes: vec![ImpactCause::GlobalSemantics],
+                    })
+                    .collect(),
             });
         }
 
-        let mut reasons: BTreeMap<(String, String, String), BTreeSet<ImpactCause>> =
+        let mut terminal_reasons: BTreeMap<(String, String, String), BTreeSet<ImpactCause>> =
             BTreeMap::new();
+        let mut claim_reasons: BTreeMap<
+            (String, String),
+            BTreeMap<ImpactCause, BTreeSet<String>>,
+        > = BTreeMap::new();
 
         for root in roots {
             let reachable_from_root = self.reachable_from(&root.root_node_id);
@@ -182,14 +222,24 @@ impl ReverseDependencyIndex {
             for changed_node_id in changed_node_ids {
                 if reachable_from_root.contains(changed_node_id) {
                     let cone = self.reachable_from(changed_node_id);
+                    let cause = ImpactCause::Node(changed_node_id.clone());
                     record_affected(
-                        &mut reasons,
+                        &mut terminal_reasons,
                         &root.binding_id,
                         &root.root_node_id,
                         &terminals,
                         &cone,
-                        ImpactCause::Node(changed_node_id.clone()),
+                        cause.clone(),
                     );
+                    let consumers = self.consumers_of(changed_node_id);
+                    if consumers.contains(&root.root_node_id) {
+                        claim_reasons
+                            .entry((root.binding_id.clone(), root.root_node_id.clone()))
+                            .or_default()
+                            .entry(cause)
+                            .or_default()
+                            .extend(consumers);
+                    }
                 }
             }
 
@@ -201,20 +251,30 @@ impl ReverseDependencyIndex {
                 for endpoint in endpoints {
                     if reachable_from_root.contains(&endpoint.dependent_node_id) {
                         let cone = self.reachable_from(&endpoint.dependency_node_id);
+                        let cause = ImpactCause::Edge(edge_id.clone());
                         record_affected(
-                            &mut reasons,
+                            &mut terminal_reasons,
                             &root.binding_id,
                             &root.root_node_id,
                             &terminals,
                             &cone,
-                            ImpactCause::Edge(edge_id.clone()),
+                            cause.clone(),
                         );
+                        let consumers = self.consumers_of(&endpoint.dependent_node_id);
+                        if consumers.contains(&root.root_node_id) {
+                            claim_reasons
+                                .entry((root.binding_id.clone(), root.root_node_id.clone()))
+                                .or_default()
+                                .entry(cause)
+                                .or_default()
+                                .extend(consumers);
+                        }
                     }
                 }
             }
         }
 
-        let affected_terminals = reasons
+        let affected_terminals = terminal_reasons
             .into_iter()
             .map(
                 |((binding_id, root_node_id, terminal_node_id), causes)| AffectedTerminal {
@@ -226,6 +286,24 @@ impl ReverseDependencyIndex {
             )
             .collect();
 
+        let affected_claim_roots = claim_reasons
+            .into_iter()
+            .map(|((binding_id, root_node_id), causes_by_cause)| {
+                let mut consumer_nodes = BTreeSet::new();
+                let mut causes = Vec::new();
+                for (cause, consumers) in causes_by_cause {
+                    causes.push(cause);
+                    consumer_nodes.extend(consumers);
+                }
+                AffectedClaimRoot {
+                    binding_id,
+                    root_node_id,
+                    affected_consumer_node_ids: consumer_nodes.into_iter().collect(),
+                    causes,
+                }
+            })
+            .collect();
+
         reissue_all_bindings.sort();
         full_rebuild_bindings.sort();
 
@@ -233,7 +311,21 @@ impl ReverseDependencyIndex {
             reissue_all_bindings,
             full_rebuild_bindings,
             affected_terminals,
+            affected_claim_roots,
         })
+    }
+
+    fn consumers_of(&self, dependency: &str) -> BTreeSet<String> {
+        let mut reached = BTreeSet::new();
+        let mut pending = VecDeque::from([dependency.to_owned()]);
+        while let Some(node_id) = pending.pop_front() {
+            if reached.insert(node_id.clone()) {
+                if let Some(consumers) = self.reverse_adjacency.get(&node_id) {
+                    pending.extend(consumers.iter().cloned());
+                }
+            }
+        }
+        reached
     }
 
     fn reachable_from(&self, start: &str) -> BTreeSet<String> {
