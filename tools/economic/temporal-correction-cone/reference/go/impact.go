@@ -874,6 +874,103 @@ func hashCorrection(correction Correction) [32]byte {
 	return hashSum(b)
 }
 
+func cloneGraphAdmissionContextV1(context GraphAdmissionContextV1) GraphAdmissionContextV1 {
+	context.AcceptedFrontier.Cuts = append([]OwnerCut(nil), context.AcceptedFrontier.Cuts...)
+	context.Owners = append([]OwnerHistoryBindingV1(nil), context.Owners...)
+	for i := range context.Owners {
+		context.Owners[i].Gaps = append([]OwnerGapRangeV1(nil), context.Owners[i].Gaps...)
+	}
+	return context
+}
+
+func validateGraphAdmissionContextV1(context GraphAdmissionContextV1) error {
+	if !validReference(context.VerifierRef) ||
+		!validReference(context.PolicyEpochRef) ||
+		!validDigest(context.FrontierDigest) ||
+		validateFrontier(context.AcceptedFrontier) != nil ||
+		len(context.Owners) != len(context.AcceptedFrontier.Cuts) {
+		return ErrMalformed
+	}
+	if len(context.Owners) > MaxFrontierOwners {
+		return ErrMalformed
+	}
+	totalGaps := 0
+	for i, owner := range context.Owners {
+		if !validReference(owner.OwnerRef) ||
+			!validReference(owner.OwnerHistoryRef) ||
+			!validDigest(owner.OwnerLogRootDigest) ||
+			owner.SequenceCut == 0 ||
+			owner.TreeSize > owner.SequenceCut ||
+			len(owner.Gaps) > MaxStepConsumedReceipts {
+			return ErrMalformed
+		}
+		if context.AcceptedFrontier.Cuts[i].OwnerRef != owner.OwnerRef ||
+			context.AcceptedFrontier.Cuts[i].Sequence != owner.SequenceCut ||
+			(i > 0 && context.Owners[i-1].OwnerRef >= owner.OwnerRef) {
+			return ErrFrontierIncomparable
+		}
+		var missing uint64
+		var previousLast uint64
+		for gapIndex, gap := range owner.Gaps {
+			if gap.First == 0 || gap.Last < gap.First || gap.Last > owner.SequenceCut ||
+				(gapIndex > 0 && (gap.First <= previousLast || gap.First == previousLast+1)) {
+				return ErrMalformed
+			}
+			width := gap.Last - gap.First + 1
+			if ^uint64(0)-missing < width {
+				return ErrMalformed
+			}
+			missing += width
+			previousLast = gap.Last
+		}
+		if owner.TreeSize+missing != owner.SequenceCut {
+			return ErrMalformed
+		}
+		totalGaps += len(owner.Gaps)
+		if totalGaps > MaxCorrectionDependencyReceipts {
+			return ErrMalformed
+		}
+	}
+	return nil
+}
+
+func graphOwnerBindingV1(context GraphAdmissionContextV1, ownerRef string) (OwnerHistoryBindingV1, bool) {
+	index := sort.Search(len(context.Owners), func(i int) bool {
+		return context.Owners[i].OwnerRef >= ownerRef
+	})
+	if index >= len(context.Owners) || context.Owners[index].OwnerRef != ownerRef {
+		return OwnerHistoryBindingV1{}, false
+	}
+	return context.Owners[index], true
+}
+
+func sequenceIsInGapV1(gaps []OwnerGapRangeV1, sequence uint64) bool {
+	index := sort.Search(len(gaps), func(i int) bool {
+		return gaps[i].Last >= sequence
+	})
+	return index < len(gaps) && gaps[index].First <= sequence
+}
+
+func writeGraphAdmissionContextV1(dst io.Writer, context GraphAdmissionContextV1) {
+	writeString(dst, context.VerifierRef)
+	writeString(dst, context.PolicyEpochRef)
+	writeString(dst, context.FrontierDigest)
+	writeFrontier(dst, context.AcceptedFrontier)
+	writeUint32(dst, uint32(len(context.Owners)))
+	for _, owner := range context.Owners {
+		writeString(dst, owner.OwnerRef)
+		writeString(dst, owner.OwnerHistoryRef)
+		writeUint64(dst, owner.SequenceCut)
+		writeUint64(dst, owner.TreeSize)
+		writeString(dst, owner.OwnerLogRootDigest)
+		writeUint32(dst, uint32(len(owner.Gaps)))
+		for _, gap := range owner.Gaps {
+			writeUint64(dst, gap.First)
+			writeUint64(dst, gap.Last)
+		}
+	}
+}
+
 func hashExecutionGraphV1(
 	context GraphAdmissionContextV1,
 	steps []ExecutionStep,
