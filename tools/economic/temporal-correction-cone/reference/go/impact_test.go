@@ -578,7 +578,9 @@ func TestValidatedExecutionGraphMatchesOneShotImpactResult(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if reused.GraphDigest != oneShot.GraphDigest ||
+	if len(reused.StepIDs) != 0 || reused.StepCount != len(steps) ||
+		len(oneShot.StepIDs) != len(steps) ||
+		reused.GraphDigest != oneShot.GraphDigest ||
 		reused.CorrectionDigest != oneShot.CorrectionDigest ||
 		reused.ImpactDigest != oneShot.ImpactDigest ||
 		!equalStrings(reused.ImpactStepIDs, oneShot.ImpactStepIDs) ||
@@ -728,5 +730,55 @@ func TestValidatedExecutionGraphQueriesAreRepeatableAndIndependent(t *testing.T)
 		firstA.GraphDigest != firstB.GraphDigest ||
 		firstA.GraphDigest != graph.GraphDigest() {
 		t.Fatal("repeated queries changed validated graph state or result")
+	}
+}
+
+
+func TestReusableGraphChecksStaleHeadsWithoutMaterializingAllStepIDs(t *testing.T) {
+	correction, receipts, steps := fixture()
+	graph, err := BuildValidatedExecutionGraphV1(receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := graph.ComputeImpactCone(correction)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.StepIDs) != 0 || result.StepCount != len(steps) {
+		t.Fatalf("reusable query materialized all step IDs: count=%d ids=%d", result.StepCount, len(result.StepIDs))
+	}
+	if err := graph.VerifyNoStaleActiveHeads(result, []string{"unrelated-descendant"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := graph.VerifyNoStaleActiveHeads(result, []string{"branch-right"}); !errors.Is(err, ErrStaleActiveHead) {
+		t.Fatalf("stale active head accepted: %v", err)
+	}
+	if err := graph.VerifyNoStaleActiveHeads(result, []string{"unknown-step"}); err != ErrMalformed {
+		t.Fatalf("unknown active head accepted: %v", err)
+	}
+}
+
+func TestReusableGraphQueryIsInvariantToCallerCorrectionSliceMutation(t *testing.T) {
+	correction, receipts, steps := fixture()
+	graph, err := BuildValidatedExecutionGraphV1(receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	superseded := append([]string(nil), correction.SupersededReceiptDigests...)
+	dependencies := append([]string(nil), correction.CausalDependencyDigests...)
+	first, err := graph.ComputeImpactCone(correction)
+	if err != nil {
+		t.Fatal(err)
+	}
+	correction.SupersededReceiptDigests[0] = digestFixture("mutated-after-call")
+	correction.CausalDependencyDigests[0] = digestFixture("mutated-dependency")
+	correction.SupersededReceiptDigests = superseded
+	correction.CausalDependencyDigests = dependencies
+	second, err := graph.ComputeImpactCone(correction)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.ImpactDigest != second.ImpactDigest {
+		t.Fatal("caller correction slice mutation changed reusable graph query result")
 	}
 }
