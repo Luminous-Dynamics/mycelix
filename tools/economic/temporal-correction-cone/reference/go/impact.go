@@ -456,8 +456,8 @@ func validateInput(
 		if len(step.ParentStepBindings) == 0 {
 			continue
 		}
-		expectedState := parentOutputSetDigestV1("MYCELIX-STEP-PARENT-STATE-SET-V1\\x00", step.ParentStepBindings, true)
-		expectedProof := parentOutputSetDigestV1("MYCELIX-STEP-PARENT-PROOF-SET-V1\\x00", step.ParentStepBindings, false)
+		expectedState := parentOutputSetDigestV1("MYCELIX-STEP-PARENT-STATE-SET-V1\x00", step.ParentStepBindings, true)
+		expectedProof := parentOutputSetDigestV1("MYCELIX-STEP-PARENT-PROOF-SET-V1\x00", step.ParentStepBindings, false)
 		if step.InputStateDigest != expectedState || step.InputProofDigest != expectedProof {
 			return input, ErrParentOutputMismatch
 		}
