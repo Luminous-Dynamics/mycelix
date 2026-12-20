@@ -542,6 +542,105 @@ impl WitnessCircuit {
         Self::build(context, &roots, &topological_nodes, &input_edges)
     }
 
+    pub(crate) fn from_validated_components(
+        context: CircuitContext,
+        expressions: Vec<ExprNode>,
+        terminal_expressions: BTreeMap<(String, String), ExprId>,
+    ) -> Result<Self, CircuitError> {
+        if expressions.is_empty() || terminal_expressions.is_empty() {
+            return Err(CircuitError::EmptyTopology);
+        }
+        let mut interned = BTreeMap::new();
+        let mut roots = BTreeSet::new();
+
+        for (index, expression) in expressions.iter().enumerate() {
+            match expression {
+                ExprNode::Root {
+                    binding_id,
+                    root_node_id,
+                    graph_snapshot_sha256,
+                    relation_policy_sha256,
+                    as_of_valid_time_unix,
+                    snapshot_transaction_time_unix,
+                } => {
+                    if binding_id != &context.binding_id
+                        || graph_snapshot_sha256 != &context.graph_snapshot_sha256
+                        || relation_policy_sha256 != &context.relation_policy_sha256
+                        || as_of_valid_time_unix != &context.as_of_valid_time_unix
+                        || snapshot_transaction_time_unix
+                            != &context.snapshot_transaction_time_unix
+                        || !valid_id(root_node_id)
+                        || !roots.insert(root_node_id.clone())
+                    {
+                        return Err(CircuitError::ProjectionContextMismatch);
+                    }
+                }
+                ExprNode::Extend {
+                    parent,
+                    edge_id,
+                    edge_version,
+                    target_node_id,
+                } => {
+                    let parent_index = usize::try_from(*parent)
+                        .map_err(|_| CircuitError::UnknownExpression)?;
+                    if parent_index >= index
+                        || !valid_id(edge_id)
+                        || !valid_id(edge_version)
+                        || !valid_id(target_node_id)
+                    {
+                        return Err(CircuitError::UnknownExpression);
+                    }
+                }
+                ExprNode::Choice { alternatives } => {
+                    if alternatives.len() < 2 {
+                        return Err(CircuitError::UnknownExpression);
+                    }
+                    let mut unique = BTreeSet::new();
+                    for alternative in alternatives {
+                        let alternative_index = usize::try_from(*alternative)
+                            .map_err(|_| CircuitError::UnknownExpression)?;
+                        if alternative_index >= index || !unique.insert(*alternative) {
+                            return Err(CircuitError::UnknownExpression);
+                        }
+                    }
+                }
+            }
+
+            let expr_id = u64::try_from(index).map_err(|_| CircuitError::ExpressionIdOverflow)?;
+            if interned.insert(expression.clone(), expr_id).is_some() {
+                return Err(CircuitError::DuplicateNode);
+            }
+        }
+
+        let mut expected_roots = context.role_root_node_ids.clone();
+        expected_roots.sort();
+        let actual_roots: Vec<_> = roots.into_iter().collect();
+        if expected_roots.is_empty()
+            || expected_roots.windows(2).any(|pair| pair[0] == pair[1])
+            || actual_roots != expected_roots
+        {
+            return Err(CircuitError::RoleRootSetMismatch);
+        }
+
+        for ((root, terminal), expression_id) in &terminal_expressions {
+            if !valid_id(root) || !valid_id(terminal) {
+                return Err(CircuitError::InvalidIdentifier);
+            }
+            let index = usize::try_from(*expression_id)
+                .map_err(|_| CircuitError::UnknownExpression)?;
+            if index >= expressions.len() || !expected_roots.contains(root) {
+                return Err(CircuitError::UnknownExpression);
+            }
+        }
+
+        Ok(Self {
+            context,
+            expressions,
+            interned,
+            terminal_expressions,
+        })
+    }
+
     fn intern(&mut self, node: ExprNode) -> Result<ExprId, CircuitError> {
         if let Some(id) = self.interned.get(&node) {
             return Ok(*id);
