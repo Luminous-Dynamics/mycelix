@@ -3,6 +3,8 @@ package correctioncone
 import (
 	"crypto/sha256"
 	"fmt"
+	"math/rand"
+	"sort"
 	"testing"
 )
 
@@ -366,5 +368,69 @@ func TestEveryDeclaredCausalDependencyMustBeInInventoryAndFrontier(t *testing.T)
 	)
 	if _, err := ComputeImpactCone(correction, receipts, steps); err != ErrMissingSupersededReceipt {
 		t.Fatalf("missing causal dependency receipt accepted: %v", err)
+	}
+}
+
+
+func TestImpactConeMatchesIndependentRandomizedDAGOracle(t *testing.T) {
+	random := rand.New(rand.NewSource(20261220))
+	for trial := 0; trial < 250; trial++ {
+		correction, receipts, _ := fixture()
+		oldReceipt := correction.SupersededReceiptDigests[0]
+		steps := make([]ExecutionStep, 1+random.Intn(80))
+		steps[0] = stepFixture("step-000", frontier(10, 10), []string{oldReceipt})
+		expected := map[string]struct{}{"step-000": {}}
+
+		for i := 1; i < len(steps); i++ {
+			id := fmt.Sprintf("step-%03d", i)
+			parentCount := random.Intn(4)
+			parentSet := map[int]struct{}{}
+			for j := 0; j < parentCount; j++ {
+				parentSet[random.Intn(i)] = struct{}{}
+			}
+			parentIndexes := make([]int, 0, len(parentSet))
+			for parent := range parentSet {
+				parentIndexes = append(parentIndexes, parent)
+			}
+			sort.Ints(parentIndexes)
+			parentIDs := make([]string, 0, len(parentIndexes))
+			impactedParent := false
+			for _, parent := range parentIndexes {
+				parentID := fmt.Sprintf("step-%03d", parent)
+				parentIDs = append(parentIDs, parentID)
+				if _, ok := expected[parentID]; ok {
+					impactedParent = true
+				}
+			}
+			var consumed []string
+			consumeOld := random.Intn(9) == 0
+			if consumeOld {
+				consumed = []string{oldReceipt}
+			}
+			steps[i] = stepFixture(id, frontier(10, 10), consumed, parentIDs...)
+			if consumeOld || impactedParent {
+				expected[id] = struct{}{}
+			}
+		}
+
+		result, err := ComputeImpactCone(correction, receipts, steps)
+		if err != nil {
+			t.Fatalf("trial %d: %v", trial, err)
+		}
+		want := sortedKeys(expected)
+		if !equalStrings(result.ImpactStepIDs, want) {
+			t.Fatalf("trial %d: impact=%v oracle=%v", trial, result.ImpactStepIDs, want)
+		}
+	}
+}
+
+func TestCorrectionResourceBoundsRejectOversizedSupersessionList(t *testing.T) {
+	correction, receipts, steps := fixture()
+	correction.SupersededReceiptDigests = make([]string, MaxCorrectionSupersededReceipts+1)
+	for i := range correction.SupersededReceiptDigests {
+		correction.SupersededReceiptDigests[i] = digestFixture(fmt.Sprintf("oversized:%d", i))
+	}
+	if _, err := ComputeImpactCone(correction, receipts, steps); err != ErrMalformed {
+		t.Fatalf("oversized supersession list accepted: %v", err)
 	}
 }
