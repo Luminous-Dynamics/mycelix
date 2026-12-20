@@ -444,9 +444,16 @@ func validateCorrectionAgainstGraphV1(
 	// intentionally avoids copies, but a validated query must not alias them.
 	correction.SupersededReceiptDigests = append([]string(nil), correction.SupersededReceiptDigests...)
 	correction.CausalDependencyDigests = append([]string(nil), correction.CausalDependencyDigests...)
+	// Own caller-provided slices before any normalization or digesting.
+	correction.SupersededReceiptDigests = append([]string(nil), correction.SupersededReceiptDigests...)
+	correction.CausalDependencyDigests = append([]string(nil), correction.CausalDependencyDigests...)
 	input := &graph.input
-	if len(input.steps) > 0 && !frontiersCompatible(correction.AcceptedFrontier, input.steps[0].Frontier) {
+	if !frontiersCompatible(correction.AcceptedFrontier, input.context.AcceptedFrontier) {
 		return Correction{}, ErrFrontierIncomparable
+	}
+	graphCoversCorrection, err := frontierDominates(input.context.AcceptedFrontier, correction.AcceptedFrontier)
+	if err != nil || !graphCoversCorrection {
+		return Correction{}, ErrFrontierNotCovered
 	}
 	correctionReceipt, ok := input.receipts[correction.ReceiptDigest]
 	if !ok || correctionReceipt.OwnerRef != correction.OwnerRef ||
@@ -569,6 +576,11 @@ func validateExecutionGraphV1(
 		if !validReference(receipt.OwnerRef) || receipt.OwnerSequence == 0 {
 			return input, ErrMalformed
 		}
+		ownerBinding, exists := graphOwnerBindingV1(context, receipt.OwnerRef)
+		if !exists || receipt.OwnerSequence > ownerBinding.SequenceCut ||
+			sequenceIsInGapV1(ownerBinding.Gaps, receipt.OwnerSequence) {
+			return input, ErrFrontierNotCovered
+		}
 		if _, exists := input.receipts[receipt.Digest]; exists {
 			return input, ErrDuplicateReference
 		}
@@ -657,8 +669,12 @@ func validateExecutionGraphV1(
 			return input, ErrDuplicateReference
 		}
 		input.stepIndex[step.StepID] = i
-		if i > 0 && !frontiersCompatible(input.steps[0].Frontier, step.Frontier) {
+		if !frontiersCompatible(context.AcceptedFrontier, step.Frontier) {
 			return input, ErrFrontierIncomparable
+		}
+		covered, err := frontierDominates(context.AcceptedFrontier, step.Frontier)
+		if err != nil || !covered {
+			return input, ErrFrontierNotCovered
 		}
 	}
 
@@ -859,12 +875,14 @@ func hashCorrection(correction Correction) [32]byte {
 }
 
 func hashExecutionGraphV1(
+	context GraphAdmissionContextV1,
 	steps []ExecutionStep,
 	receiptOrder []string,
 	receipts map[string]ReceiptRecord,
 ) [32]byte {
 	digest := sha256.New()
 	_, _ = io.WriteString(digest, "MYCELIX-VALIDATED-EXECUTION-GRAPH-V1\x00")
+	writeGraphAdmissionContextV1(digest, context)
 	writeUint32(digest, uint32(len(steps)))
 	for _, step := range steps {
 		writeExecutionStep(digest, step)
