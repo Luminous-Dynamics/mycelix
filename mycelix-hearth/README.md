@@ -1,6 +1,6 @@
 # Mycelix Hearth
 
-Family, household, and kinship coordination on [Holochain](https://www.holochain.org/). Part of the [Mycelix](https://mycelix.net) distributed governance platform.
+Family, household, and kinship coordination on [Holochain](https://www.holochain.org/). Part of the [Mycelix](https://luminousdynamics.io/projects/) distributed governance platform.
 
 Hearth is a single-DNA cluster containing 11 domain zomes + 1 unified bridge, providing relationship-aware family governance with graduated autonomy, gratitude tracking, care scheduling, and cross-cluster integration.
 
