@@ -228,7 +228,7 @@ pub fn assess_capacity(
         .min()
         .unwrap_or(0);
     let mut peak_overage_units = 0_u64;
-    let mut conflicts = Vec::new();
+    let mut conflicts: Vec<CapacityConflict> = Vec::new();
     let mut segment_index = 0_usize;
 
     for pair in points.windows(2) {
