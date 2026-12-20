@@ -20,7 +20,7 @@
 - Draft 2020-12 schema self-validation: **3/3 passed**.
 - JSON files in the local release tree: **16 parsed**.
 - The synthetic route is `ELIGIBLE_FOR_OWNER_BOOKING`; partial owner outcomes are `UNKNOWN_REQUIRES_RECONCILIATION`.
-- Local synthetic Pareto comparison at 64/256/1,024 candidates showed exact frontier equivalence and 2.20×/3.49×/4.86× p95 speedups for incremental skyline vs exhaustive oracle on this host. At 256 candidates, incremental skyline p95 was 8.99 ms; at 1,024 it was 58.51 ms. This is not a network/SOTA performance claim.
+- Local synthetic Pareto comparison at 64/256/1,024 candidates showed exact frontier equivalence and 2.30×/2.39×/7.09× p95 speedups for optimized Pareto dispatcher vs exhaustive oracle on this host. At 256 candidates, optimized Pareto p95 was 10.46 ms; at 1,024 it was 44.35 ms. This is not a network/SOTA performance claim.
 - No full Cargo workspace, live ION/SABR/CGR/IRF, SMURF/SPDF, BPv7, router, physical or provider test was executed.
 
 ## Claim limits
