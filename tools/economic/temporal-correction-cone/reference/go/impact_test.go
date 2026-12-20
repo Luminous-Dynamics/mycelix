@@ -49,16 +49,16 @@ func stepFixture(
 		)
 	}
 	return ExecutionStep{
-		StepID:                 id,
-		Frontier:               f,
-		InputStateDigest:       inputStateDigest,
-		OutputStateDigest:      digestFixture(id + ":output-state"),
-		InputProofDigest:       inputProofDigest,
-		OutputProofDigest:      digestFixture(id + ":output-proof"),
-		ReceiptPrefixDigest:    digestFixture(id + ":receipt-prefix"),
-		ProgramDigest:          digestFixture("program:v1"),
-		PolicyDigest:           digestFixture("policy:v1"),
-		QueryPlanDigest:        digestFixture("query-plan:v1"),
+		StepID:                   id,
+		Frontier:                 f,
+		InputStateDigest:         inputStateDigest,
+		OutputStateDigest:        digestFixture(id + ":output-state"),
+		InputProofDigest:         inputProofDigest,
+		OutputProofDigest:        digestFixture(id + ":output-proof"),
+		ReceiptPrefixDigest:      digestFixture(id + ":receipt-prefix"),
+		ProgramDigest:            digestFixture("program:v1"),
+		PolicyDigest:             digestFixture("policy:v1"),
+		QueryPlanDigest:          digestFixture("query-plan:v1"),
 		ConsumedReceiptDigests:   consumed,
 		ConsumedReceiptSetDigest: consumedReceiptSetDigestV1(consumed),
 		ParentStepIDs:            parents,
@@ -517,7 +517,6 @@ func TestImpactDigestCommitsToEntireSuppliedReceiptInventory(t *testing.T) {
 		t.Fatal("impact digest did not commit to the complete supplied receipt inventory")
 	}
 }
-
 
 func TestConsumedReceiptSetMustMatchCanonicalStepCommitment(t *testing.T) {
 	correction, receipts, steps := fixture()
