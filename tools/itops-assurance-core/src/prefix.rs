@@ -106,7 +106,7 @@ fn parse_time(s: &str) -> Result<DateTime<Utc>, String> {
         .map_err(|e| format!("invalid RFC3339 timestamp {s}: {e}"))
 }
 fn unique<'a, T, F>(rows: &'a [T], id: F, label: &str) -> Result<BTreeMap<String, &'a T>, String>
-where F: Fn(&T) -> &'a str {
+where F: Fn(&'a T) -> &'a str {
     let mut out = BTreeMap::new();
     for row in rows {
         let key = id(row);
