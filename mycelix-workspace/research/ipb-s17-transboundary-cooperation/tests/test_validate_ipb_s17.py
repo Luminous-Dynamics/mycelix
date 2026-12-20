@@ -65,6 +65,33 @@ class IPBS17Tests(unittest.TestCase):
         control_types = {case["control_type"] for case in self.cases}
         self.assertTrue({"positive", "negative", "benign", "indeterminate"}.issubset(control_types))
 
+    def test_casebook_has_exact_v0_1_identity_set(self):
+        self.assertEqual(len(self.cases), 37)
+        self.assertEqual(
+            [case["case_id"] for case in self.cases],
+            [f"S17-{index:03d}" for index in range(1, 38)],
+        )
+
+    def test_missing_case_fails_closed(self):
+        cases = copy.deepcopy(self.cases)
+        cases.pop()
+        self.assertTrue(any("v0.1 requires 37" in error for error in validate_casebook(cases)))
+
+    def test_unknown_severity_fails_closed(self):
+        cases = copy.deepcopy(self.cases)
+        cases[0]["severity"] = "catastrophic-but-untyped"
+        self.assertTrue(any("unknown severity" in error for error in validate_casebook(cases)))
+
+    def test_unknown_control_type_fails_closed(self):
+        cases = copy.deepcopy(self.cases)
+        cases[0]["control_type"] = "oracle-positive"
+        self.assertTrue(any("unknown control type" in error for error in validate_casebook(cases)))
+
+    def test_blank_required_casebook_field_fails_closed(self):
+        cases = copy.deepcopy(self.cases)
+        cases[0]["mutation"] = " "
+        self.assertTrue(any("mutation must not be empty" in error for error in validate_casebook(cases)))
+
 
 if __name__ == "__main__":
     unittest.main()
