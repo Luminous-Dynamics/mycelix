@@ -19,3 +19,5 @@ The profile composes existing owners. It does not create another ledger, water m
 Both are synthetic-only. The paired runner provides descriptive workflow comparison; neither file establishes field impact or market additionality.
 
 - Fair industry comparator matrix: [ZA_REGEN_WATER_ENTERPRISE_BENCHMARK_COMPARATOR_MATRIX_V0_1.md](../ZA_REGEN_WATER_ENTERPRISE_BENCHMARK_COMPARATOR_MATRIX_V0_1.md)
+
+- Portfolio-to-owner execution coverage map: [ZA_REGEN_WATER_ENTERPRISE_PORTFOLIO_OWNER_COVERAGE_V0_1.md](../ZA_REGEN_WATER_ENTERPRISE_PORTFOLIO_OWNER_COVERAGE_V0_1.md)
