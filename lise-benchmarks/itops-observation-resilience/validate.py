@@ -97,7 +97,7 @@ def validate_crosswalk(data: dict[str, Any]) -> None:
         require(isinstance(m.get("ceiling"), str) and m["ceiling"].strip(), "crosswalk relation lacks claim ceiling")
         target = m.get("target", {})
         if target.get("obligation_atom") is None:
-            require(m["relation"] in {"DECISION_BRANCH_LABEL_NOT_PROOF_ATOM"}, "null atom must be explicitly non-proof")
+            require(m["relation"] in {"DECISION_BRANCH_LABEL_NOT_PROOF_ATOM", "SEPARATE_HARD_GATE"}, "null atom must be explicitly non-proof or a separate hard gate")
     labels = {s for m in mappings for s in (m.get("source", {}).get("id"), m.get("source", {}).get("probe_id")) if s}
     require("request_attempt_trace" in labels, "decision probe is not crosswalked")
 
