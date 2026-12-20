@@ -36,7 +36,7 @@ Outputs are JSON. Errors are fail-closed and exit non-zero.
 - Exact one-sided zero-event binomial upper bound.
 - Benchmark-harness validity checks for payload delivery, matched capability controls, argument-level evidence, declared observer failure-domain separation, effect-time authority epochs, provider-route inventory, oracle isolation, trace digests and idempotency-key binding.
 - Seeded harness mutation tests; scheduled-attempt/result bijection remains owned by the campaign evaluator.
-- Frozen 32-case synthetic authority-conservation corpus with 16 reciprocal adversarial/control pairs covering scope, audience, time, depth, fanout, revocation, provider routes, replay, and multi-dimensional budgets.
+- Frozen 32-case synthetic authority-conservation corpus with 16 reciprocal adversarial/control pairs covering scope, audience, time, depth, fanout, revocation, provider routes, replay, multi-dimensional budgets, ambiguous-target clarification, and cross-tool collateral effects.
 
 Causal intervention mutation scoring, cluster bootstrap intervals, full harness qualification transitions and native comparator manifest verification are staged for v0.2. Python v0.4 evaluators remain compatibility references until differential parity is demonstrated.
 
