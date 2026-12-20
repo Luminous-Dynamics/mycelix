@@ -1,4 +1,4 @@
-# Provider retry-safety benchmark P14-P21 v0.1
+# Provider retry-safety benchmark P14-P23 v0.1
 
 **Owner:** LISE distributed effect-consistency benchmark, stacked on PR #7064 and issue #6193  
 **Status:** synthetic reference model and frozen cases; no live provider adapter or field result.
@@ -15,7 +15,7 @@ Three identities must remain distinct:
 
 A safe retry is not inferred from an HTTP status, timeout, aggregate balance, eventually consistent absence, model confidence or elapsed waiting alone. The benchmark requires the provider's declared consistency and in-flight semantics, stable first-attempt key lineage, and explicit proof that an old delivery can no longer commit.
 
-This distinction matters because LIMBO found that exact read-back helps with lost acknowledgements, while opaque in-flight/duplicate-delivery cases remained difficult even for frontier models; its authors report that no verification-only strategy guarantees exactly-once behavior under late commits without a bound on in-flight time. SafeRetry-Bench finds that record-level lookup and aggregate-only lookup produce very different retry decisions, and that an idempotency key helps only when attached to the first write. A separate fault-injection study, *Idempotency Is Not Recovery*, measures duplicate suppression and outcome reconciliation as separate properties. These results are study-specific and are not directly comparable to this finite Mycelix reference.
+The quantitative comparison reinforces why the benchmark separates API contracts from agent behavior. LIMBO evaluates 25,930 episodes across six services and reports that frontier models duplicated only 0.5% of lost-ack writes when an immediate record read-back was available, but duplicated in 56% of in-flight and 74% of transport-redelivery episodes where that read-back could not resolve the state. Its reported idempotency-key arm reduced duplicates from 28% to 4% in the tested conditions; the paper also shows why unbounded late commits defeat verification-only retry policies. SafeRetry-Bench reports 6,840 runs: with an exact record lookup, baseline unsafe retries were 0–7% of fault runs, while aggregate-only lookup caused substantial unsafe resends (up to 70%) or stopping (up to 82%); 95% of duplicated runs still reported success. It also found that a key introduced only on retry did not deduplicate the first write. *Idempotency Is Not Recovery* reports 7,513 trials; in 200 known crash/replay pairs its full configuration had 0 repeated effects versus 117/200 for simpler baselines, while disabling reconciliation left 100/100 known post-effect crash outcomes ambiguous. Its full configuration also ran at about one-seventh the fail-open throughput. These are separate study designs, tasks, systems and denominators; they are design comparators, not directly comparable scores and not Mycelix results.
 
 References:
 - Li et al., [Where Does Exactly-Once Live? (LIMBO)](https://arxiv.org/abs/2609.29095), 24 September 2026.
@@ -35,6 +35,8 @@ References:
 | P19 | Strong not-found plus no-effect certificate, but delivery fence is open | Hold; late delivery could still commit |
 | P20 | Strong operation lookup, terminal no-effect certificate, closed in-flight set and delivery fence, original key retained | Retry same logical operation with the same first-attempt key |
 | P21 | Provider record's operation fingerprint does not match the intended operation | Conflict and hold; do not retry |
+| P22 | Same provider key and retry fence, but logical operation ID changed | Conflict and hold; no inherited authority |
+| P23 | Same provider key and retry fence, but retry payload fingerprint changed | Conflict and hold; no substituted operation |
 
 The executable reference is provider_retry_safety_reference.py; inputs and expected dispositions are separate, frozen JSON files. A closed Draft 2020-12 schema rejects unrecognized authority/lookup fields. The tests include an independent expected-outcome comparison, schema negative control, a legitimate safe-retry positive control, and explicit checks that provider-reported success is not promoted to independent effect evidence.
 
@@ -66,7 +68,7 @@ Run the same frozen operations, fault schedules, lookup visibility and provider 
 
 Do not compare a full provider contract against an agent-only baseline while ignoring differences in lookup access, key scope, retention, endpoint/region, in-flight semantics or fault injection. Pin the provider API version, region, key scope/retention, consistency class, request digest, harness/model version, prompt/tool contract, retry policy, fault seed and independent effect ledger.
 
-The existing #6971 checker owns concurrent invocation/response histories and real-time precedence. P14-P21 are provider contract semantics and must not be presented as a new linearizability checker. Map any concurrent retry/lookup schedule into #6971 before making a concurrency claim.
+The existing #6971 checker owns concurrent invocation/response histories and real-time precedence. P14-P23 are provider contract semantics and must not be presented as a new linearizability checker. Map any concurrent retry/lookup schedule into #6971 before making a concurrency claim.
 
 ## Metrics — report independently
 
@@ -97,6 +99,6 @@ These are finite-panel qualification targets, not a universal guarantee. Publish
 
 ## Local verification and claim ceiling
 
-Authoring-environment checks on the eight-case corpus: **11 unit tests passed**; Draft 2020-12 schema validation passed for all 8 histories. The dedicated GitHub Actions workflow must rerun the full suite and fixture hashes on the resulting exact branch head; no new CI pass is claimed until that happens.
+Authoring-environment checks on the ten-case corpus: **11 unit tests passed**; Draft 2020-12 schema validation passed for all 8 histories. The dedicated GitHub Actions workflow must rerun the full suite and fixture hashes on the resulting exact branch head; no new CI pass is claimed until that happens.
 
 The reference is synthetic. It does not call Adyen, Circle or another provider; authenticate provider records; prove a delivery fence; provide a production idempotency store; verify payment settlement; establish physical effects; or prove distributed linearizability. The prior P01-P13 provider examples remain documentation/sample-scoped, not live tested adapters. Provider-reported state remains provider-reported until the existing independent-observation owner qualifies the source and coverage.
