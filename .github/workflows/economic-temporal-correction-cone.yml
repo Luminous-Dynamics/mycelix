@@ -1,0 +1,56 @@
+name: Economic OS temporal correction impact cone
+
+on:
+  push:
+    branches:
+      - 'research/economic-correction-cone-v1'
+  pull_request:
+    paths:
+      - 'tools/economic/temporal-correction-cone/**'
+      - '.github/workflows/economic-temporal-correction-cone.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  correction-cone-go:
+    name: Correction impact cone Go exact-head qualification
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Assert exact source revision
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          printf 'Expected source SHA: %s\n' "$EXPECTED_SHA"
+          printf 'Checked out source SHA: %s\n' "$actual"
+          test "$actual" = "$EXPECTED_SHA"
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.23.2'
+          cache: false
+
+      - name: Formatting
+        working-directory: tools/economic/temporal-correction-cone/reference/go
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            printf 'Files requiring gofmt:\n%s\n' "$unformatted"
+            gofmt -d $unformatted
+            exit 1
+          fi
+
+      - name: Tests with race detector
+        working-directory: tools/economic/temporal-correction-cone/reference/go
+        run: go test -race -count=1 -v ./...
+
+      - name: Static analysis
+        working-directory: tools/economic/temporal-correction-cone/reference/go
+        run: go vet ./...
