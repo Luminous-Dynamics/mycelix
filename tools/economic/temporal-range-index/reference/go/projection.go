@@ -32,9 +32,10 @@ const (
 	ReceiptIsNonTemporalV1             ReceiptProjectionClassV1 = 2
 )
 
-// AcceptedReceiptProjectionV1 is the claimed semantic projection of one canonical knowledge
-// receipt leaf. Receipt bytes and the full owner-log RFC 9162 root are recomputed; derivation
-// of interval fields from the underlying assertion payload remains an external obligation.
+// AcceptedReceiptProjectionV1 carries supplied projection metadata for one canonical
+// knowledge receipt leaf. The generic V1 replay validates receipt and payload bytes but reports
+// interval semantics as NotEvaluated. The MYCITAE1 endpoint mapper requires legacy AssertionRef,
+// ValidFrom and ValidTo fields to be zero and derives interval records from exact payload bytes.
 type AcceptedReceiptProjectionV1 struct {
 	ReceiptLogLeafIndex        uint64
 	OwnerSequence              uint64
