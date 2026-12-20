@@ -23,7 +23,6 @@ impl BookingWriteLeaseProvider for StaticLeaseProvider {
         owner_id: &str,
         resource_id: &str,
         scope: BookingWriteScope,
-        _now_micros: i64,
     ) -> Result<SignedBookingWriteLeaseV1, DurableBookingError> {
         if self.lease.claims.owner_id != owner_id
             || self.lease.claims.resource_id != resource_id
@@ -58,6 +57,12 @@ async fn fixture(
     .expect("read PostgreSQL system identifier and timeline");
     let system_identifier: String = identity.try_get("system_identifier").unwrap();
     let timeline_id: i32 = identity.try_get("timeline_id").unwrap();
+    let base_now_micros: i64 = sqlx::query_scalar(
+        "(EXTRACT(EPOCH FROM clock_timestamp()) * 1000000)::bigint"
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
 
     let suffix = Uuid::new_v4().to_string();
     let owner_id = format!("owner:{suffix}");
@@ -77,8 +82,8 @@ async fn fixture(
             database_system_identifier: system_identifier,
             timeline_id: u32::try_from(timeline_id).unwrap(),
             generation: 1,
-            valid_from_micros: 0,
-            expires_at_micros: i64::MAX,
+            valid_from_micros: base_now_micros - 1_000_000,
+            expires_at_micros: base_now_micros + 100_000_000,
             scopes: vec![
                 BookingWriteScope::ProvisionResource,
                 BookingWriteScope::SubmitIntent,
@@ -126,16 +131,15 @@ async fn fixture(
                 capacity: CapacityPool {
                     resource_id: resource_id.clone(),
                     unit: "parallel_test_slots".into(),
-                    window_start_micros: 0,
-                    window_end_micros: 100,
+                    window_start_micros: base_now_micros - 1_000_000,
+                    window_end_micros: base_now_micros + 100_000_000,
                     segments: vec![CapacitySegment {
-                        start_micros: 0,
-                        end_micros: 100,
+                        start_micros: base_now_micros - 1_000_000,
+                        end_micros: base_now_micros + 100_000_000,
                         capacity_units,
                     }],
                 },
             },
-            0,
         )
         .await
         .unwrap();
@@ -169,11 +173,19 @@ fn request(
 #[tokio::test]
 async fn postgres_serializable_lifecycle_signs_receipts_and_resolves_lost_ack_retry() {
     let (store, owner_id, resource_id, trusted_receipt_keys) = fixture(1).await;
-    let site_id = store.snapshot(&owner_id, &resource_id, 0).await.unwrap().site_id;
-    let intent = request(&owner_id, &resource_id, &site_id, "durable-job-1", 10, 20);
+    let now = store.database_now_micros().await.unwrap();
+    let site_id = store.snapshot(&owner_id, &resource_id, now).await.unwrap().site_id;
+    let intent = request(
+        &owner_id,
+        &resource_id,
+        &site_id,
+        "durable-job-1",
+        now + 10_000_000,
+        now + 20_000_000,
+    );
 
     store
-        .submit_intent(intent, "submit:durable-job-1", 0)
+        .submit_intent(intent, "submit:durable-job-1")
         .await
         .unwrap();
 
@@ -184,8 +196,7 @@ async fn postgres_serializable_lifecycle_signs_receipts_and_resolves_lost_ack_re
             "durable-job-1",
             "hold:durable-job-1",
             0,
-            1,
-            30,
+            now + 30_000_000,
         )
         .await
         .unwrap();
@@ -199,8 +210,7 @@ async fn postgres_serializable_lifecycle_signs_receipts_and_resolves_lost_ack_re
             "durable-job-1",
             "hold:durable-job-1",
             0,
-            2,
-            30,
+            now + 30_000_000,
         )
         .await
         .unwrap();
@@ -213,7 +223,6 @@ async fn postgres_serializable_lifecycle_signs_receipts_and_resolves_lost_ack_re
             &hold.hold_id,
             "accept:durable-job-1",
             1,
-            10,
         )
         .await
         .unwrap();
@@ -225,7 +234,6 @@ async fn postgres_serializable_lifecycle_signs_receipts_and_resolves_lost_ack_re
             &hold.hold_id,
             "accept:durable-job-1",
             1,
-            10,
         )
         .await
         .unwrap();
@@ -239,7 +247,10 @@ async fn postgres_serializable_lifecycle_signs_receipts_and_resolves_lost_ack_re
     persisted.verify(&trusted_receipt_keys).unwrap();
     assert_eq!(persisted, signed);
 
-    let snapshot = store.snapshot(&owner_id, &resource_id, 11).await.unwrap();
+    let snapshot = store
+        .snapshot(&owner_id, &resource_id, now + 11_000_000)
+        .await
+        .unwrap();
     assert_eq!(snapshot.schedule_revision, 2);
     assert_eq!(snapshot.active_hold_count, 0);
     assert_eq!(snapshot.accepted_booking_count, 1);
@@ -259,16 +270,23 @@ async fn postgres_serializable_lifecycle_signs_receipts_and_resolves_lost_ack_re
 #[tokio::test]
 async fn postgres_concurrent_last_slot_race_and_refreshed_revision_retries_never_overbook() {
     let (store, owner_id, resource_id, _) = fixture(1).await;
-    let site_id = store.snapshot(&owner_id, &resource_id, 0).await.unwrap().site_id;
+    let now = store.database_now_micros().await.unwrap();
+    let site_id = store.snapshot(&owner_id, &resource_id, now).await.unwrap().site_id;
     const CONTENDERS: usize = 16;
 
     for index in 0..CONTENDERS {
         let id = format!("durable-race-{index}");
         store
             .submit_intent(
-                request(&owner_id, &resource_id, &site_id, &id, 10, 20),
+                request(
+                    &owner_id,
+                    &resource_id,
+                    &site_id,
+                    &id,
+                    now + 10_000_000,
+                    now + 20_000_000,
+                ),
                 &format!("submit:{id}"),
-                0,
             )
             .await
             .unwrap();
@@ -291,8 +309,7 @@ async fn postgres_concurrent_last_slot_race_and_refreshed_revision_retries_never
                     &id,
                     &format!("hold:{id}"),
                     0,
-                    1,
-                    50,
+                    now + 50_000_000,
                 )
                 .await
         }));
@@ -307,7 +324,7 @@ async fn postgres_concurrent_last_slot_race_and_refreshed_revision_retries_never
     let (winner_index, winner_receipt) = winner.expect("exactly one hold should commit");
     assert_eq!(
         store
-            .snapshot(&owner_id, &resource_id, 1)
+            .snapshot(&owner_id, &resource_id, now + 1_000_000)
             .await
             .unwrap()
             .active_hold_count,
@@ -329,8 +346,7 @@ async fn postgres_concurrent_last_slot_race_and_refreshed_revision_retries_never
                 &id,
                 &format!("hold:{id}:retry"),
                 1,
-                2,
-                50,
+                now + 50_000_000,
             )
             .await
             .unwrap_err();
@@ -340,7 +356,10 @@ async fn postgres_concurrent_last_slot_race_and_refreshed_revision_retries_never
     }
     assert_eq!(conflicts, CONTENDERS - 1);
     assert_eq!(winner_receipt.schedule_revision_after, 1);
-    let snapshot = store.snapshot(&owner_id, &resource_id, 2).await.unwrap();
+    let snapshot = store
+        .snapshot(&owner_id, &resource_id, now + 2_000_000)
+        .await
+        .unwrap();
     assert_eq!(snapshot.schedule_revision, 1);
     assert_eq!(snapshot.active_hold_count, 1);
     assert!(
