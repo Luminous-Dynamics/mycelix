@@ -182,7 +182,7 @@ func ComputeImpactCone(
 		allStepIDs = append(allStepIDs, id)
 	}
 	sort.Strings(allStepIDs)
-	impactDigest := hashImpactResult(correctionDigest, correction.AcceptedFrontier, impactIDs, boundaryIDs)
+	impactDigest := hashImpactResult(correctionDigest, correction.AcceptedFrontier, impactIDs, boundaryIDs, allStepIDs, input.steps)
 	return Result{
 		Disposition:      disposition,
 		CorrectionDigest: correctionDigest,
@@ -512,11 +512,22 @@ func hashCorrection(correction Correction) [32]byte {
 	return sha256.Sum256(b.Bytes())
 }
 
-func hashImpactResult(correctionDigest [32]byte, frontier Frontier, impact, boundary []string) [32]byte {
+func hashImpactResult(
+	correctionDigest [32]byte,
+	frontier Frontier,
+	impact []string,
+	boundary []string,
+	allStepIDs []string,
+	steps map[string]ExecutionStep,
+) [32]byte {
 	var b bytes.Buffer
 	b.WriteString("MYCELIX-TEMPORAL-IMPACT-RESULT-V1\x00")
 	b.Write(correctionDigest[:])
 	writeFrontier(&b, frontier)
+	writeUint32(&b, uint32(len(allStepIDs)))
+	for _, id := range allStepIDs {
+		writeExecutionStep(&b, steps[id])
+	}
 	writeUint32(&b, uint32(len(impact)))
 	for _, id := range impact {
 		writeString(&b, id)
@@ -526,6 +537,27 @@ func hashImpactResult(correctionDigest [32]byte, frontier Frontier, impact, boun
 		writeString(&b, id)
 	}
 	return sha256.Sum256(b.Bytes())
+}
+
+func writeExecutionStep(b *bytes.Buffer, step ExecutionStep) {
+	writeString(b, step.StepID)
+	writeFrontier(b, step.Frontier)
+	writeString(b, step.InputStateDigest)
+	writeString(b, step.OutputStateDigest)
+	writeString(b, step.InputProofDigest)
+	writeString(b, step.OutputProofDigest)
+	writeString(b, step.ReceiptPrefixDigest)
+	writeString(b, step.ProgramDigest)
+	writeString(b, step.PolicyDigest)
+	writeString(b, step.QueryPlanDigest)
+	writeUint32(b, uint32(len(step.ConsumedReceiptDigests)))
+	for _, digest := range step.ConsumedReceiptDigests {
+		writeString(b, digest)
+	}
+	writeUint32(b, uint32(len(step.ParentStepIDs)))
+	for _, parentID := range step.ParentStepIDs {
+		writeString(b, parentID)
+	}
 }
 
 func writeFrontier(b *bytes.Buffer, frontier Frontier) {
