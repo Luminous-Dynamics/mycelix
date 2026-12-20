@@ -20,7 +20,7 @@ def fixture():
         },
         "physical_asset_account":{"opening_stock_m3":5000,"net_stock_change_m3":-100,"closing_stock_m3":4900},
         "utility_dma_subaccount":{
-            "system_input_m3":900,"billed_authorized_consumption_m3":650,
+            "system_input_m3":850,"billed_authorized_consumption_m3":600,
             "unbilled_authorized_consumption_m3":20,"apparent_losses_m3":30,"real_losses_m3":170,
             "derived_nrw_m3":250,"classified_nrw_components_m3":220,"unallocated_nrw_component_gap_m3":30,
             "water_balance_residual_m3":30,"closure_tolerance_m3":10,"closure_status":"not_closed","catchment_account_equivalence":False
