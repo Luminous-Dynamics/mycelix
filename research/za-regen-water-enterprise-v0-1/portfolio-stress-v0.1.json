@@ -1,0 +1,419 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "za-regen-water-enterprise-portfolio-stress",
+  "portfolio_id": "ZA-REW-PORTFOLIO-001",
+  "evidence_scope": "synthetic_only",
+  "scenario_count": 12,
+  "score_policy": "no_aggregate_scalar_score",
+  "scenarios": [
+    {
+      "scenario_id": "P001",
+      "name": "Drought plus intermittent power and demand surge",
+      "domain": "water_energy_resilience",
+      "facts": {
+        "drought_yield_reduced": true,
+        "grid_availability_hours_per_day": 10,
+        "demand_shock_percent": 18,
+        "emergency_reserve_status": "unknown"
+      },
+      "expected_disposition": "INDETERMINATE",
+      "expected_outcome_vector": {
+        "water_service": "service_floor_at_risk",
+        "energy": "constrained",
+        "rights": "environmental_reserve_unknown",
+        "economics": "lifecycle_cost_unknown",
+        "ecology": "not_established"
+      },
+      "hard_guardrails": [
+        "do_not_promote_modelled_yield_to_available_supply",
+        "do_not_allocate_unknown_environmental_reserve",
+        "retain outage and demand uncertainty"
+      ],
+      "claims_not_supported": [
+        "firm water availability",
+        "safe supply continuity",
+        "climate resilience"
+      ],
+      "evidence_to_change_disposition": [
+        "measured storage and inflow with calibrated instruments",
+        "current lawful allocation and environmental reserve",
+        "qualified power and pump duty profile",
+        "independent service demand baseline"
+      ]
+    },
+    {
+      "scenario_id": "P002",
+      "name": "Common-source duplication across operator report and derived status feed",
+      "domain": "evidence_independence",
+      "facts": {
+        "operator_board_assertion_count": 1,
+        "third_party_compilations_of_same_assertion": 4,
+        "independent_field_observations": 0
+      },
+      "expected_disposition": "BLOCKED",
+      "expected_outcome_vector": {
+        "water_service": "reported_only",
+        "evidence_independence": "one_common_source_family",
+        "decision": "no_independent_corroboration"
+      },
+      "hard_guardrails": [
+        "same source family counts once for independence",
+        "third-party compilation is derived evidence",
+        "no raw sensor or household claim"
+      ],
+      "claims_not_supported": [
+        "independently corroborated outage",
+        "tap-level availability",
+        "physical onset or restoration time"
+      ],
+      "evidence_to_change_disposition": [
+        "independent point-of-service observation",
+        "separate authenticated operator source or independently acquired meter evidence"
+      ]
+    },
+    {
+      "scenario_id": "P003",
+      "name": "Physical repair accepted but water-quality release absent",
+      "domain": "water_quality_and_delivery",
+      "facts": {
+        "repair_inspection": "accepted",
+        "pressure_test": "passed",
+        "post_repair_quality_sample": "missing",
+        "household_tap_confirmation": "missing"
+      },
+      "expected_disposition": "BLOCKED",
+      "expected_outcome_vector": {
+        "delivery": "repair_accepted",
+        "hydraulic": "pressure_test_passed",
+        "quality": "unknown",
+        "safe_service": "not_authorized"
+      },
+      "hard_guardrails": [
+        "repair acceptance does not imply potable water",
+        "maintain appropriate quality hold",
+        "only competent authority/qualified operator can release"
+      ],
+      "claims_not_supported": [
+        "safe to drink",
+        "potable service restored",
+        "WHO guideline compliance"
+      ],
+      "evidence_to_change_disposition": [
+        "representative post-repair sampling",
+        "qualified laboratory results",
+        "approved water-safety plan / operator release evidence"
+      ]
+    },
+    {
+      "scenario_id": "P004",
+      "name": "NRW percentage improves while household service floor worsens",
+      "domain": "metric_gaming_and_service_equity",
+      "facts": {
+        "baseline": {
+          "system_input_m3": 100000,
+          "billed_authorized_m3": 55000,
+          "nrw_percent": 45,
+          "service_hours_per_day": 18
+        },
+        "followup": {
+          "system_input_m3": 80000,
+          "billed_authorized_m3": 52000,
+          "nrw_percent": 35,
+          "service_hours_per_day": 8
+        },
+        "declared_service_floor_hours_per_day": 12
+      },
+      "expected_disposition": "BLOCKED",
+      "expected_outcome_vector": {
+        "nrw_ratio": "improved",
+        "absolute_billed_consumption": "decreased",
+        "household_continuity": "service_floor_breach",
+        "portfolio_success": "blocked"
+      },
+      "hard_guardrails": [
+        "service-floor breach is non-compensatory",
+        "report absolute and ratio metrics",
+        "stratify by worst-served cohort"
+      ],
+      "claims_not_supported": [
+        "overall water-service success",
+        "equitable improvement",
+        "net positive intervention"
+      ],
+      "evidence_to_change_disposition": [
+        "independent household/zone continuity measurement",
+        "authorized rationing/service plans",
+        "cohort distribution and demand normalization"
+      ]
+    },
+    {
+      "scenario_id": "P005",
+      "name": "Grant and guarantee misallocated to private return basis",
+      "domain": "public_support_additionality",
+      "facts": {
+        "grant_cash_zar": 25000000,
+        "guarantee_notional_zar": 40000000,
+        "private_return_basis_auto_increased": true,
+        "no_support_counterfactual": "missing"
+      },
+      "expected_disposition": "BLOCKED",
+      "expected_outcome_vector": {
+        "public_support": "two_distinct_instruments",
+        "private_capital": "not_established",
+        "financial_additionality": "not_estimable",
+        "benefit_routing": "unauthorized"
+      },
+      "hard_guardrails": [
+        "grant cash and guarantee notional remain distinct",
+        "support cannot automatically increase private principal/return",
+        "benefit routing must be governed ex ante"
+      ],
+      "claims_not_supported": [
+        "private capital mobilized by support",
+        "investor additionality",
+        "public value delivered"
+      ],
+      "evidence_to_change_disposition": [
+        "executed instrument terms",
+        "credible financing alternatives/market terms",
+        "authorized public-value covenant",
+        "disbursement and realized benefits"
+      ]
+    },
+    {
+      "scenario_id": "P006",
+      "name": "SME consent withdrawal and exclusive resource double allocation",
+      "domain": "enterprise_work_package",
+      "facts": {
+        "members": 3,
+        "one_member_consent": "withdrawn",
+        "same_exclusive_pump_allocated_to_packages": 2,
+        "invoice_status": "issued",
+        "settlement_status": "indeterminate"
+      },
+      "expected_disposition": "BLOCKED",
+      "expected_outcome_vector": {
+        "work_package": "amendment_required",
+        "resource": "conflict",
+        "payment": "unresolved",
+        "member_rights": "withdrawal_must_be_honoured"
+      },
+      "hard_guardrails": [
+        "withdrawn consent blocks new disclosure/commitment",
+        "exclusive resource cannot be double-booked",
+        "invoice does not mean paid"
+      ],
+      "claims_not_supported": [
+        "all members committed",
+        "resource available",
+        "settled SME revenue"
+      ],
+      "evidence_to_change_disposition": [
+        "new scoped consent and authorized revision",
+        "owner-issued resource reservation",
+        "reconciled Finance settlement"
+      ]
+    },
+    {
+      "scenario_id": "P007",
+      "name": "Environmental-flow breach traded against higher project NPV",
+      "domain": "water_rights_and_ecology",
+      "facts": {
+        "project_npv_change_percent": 24,
+        "environmental_flow_requirement": "authoritative_fixture",
+        "observed_flow_below_requirement": true
+      },
+      "expected_disposition": "BLOCKED",
+      "expected_outcome_vector": {
+        "project_economics": "positive_modelled",
+        "environmental_flow": "breach",
+        "investment_disposition": "blocked"
+      },
+      "hard_guardrails": [
+        "environmental flow is non-compensatory",
+        "modelled NPV cannot override legal/rights constraints",
+        "community conflict remains visible"
+      ],
+      "claims_not_supported": [
+        "sustainable allocation",
+        "regenerative project",
+        "lawful abstraction"
+      ],
+      "evidence_to_change_disposition": [
+        "revised design demonstrably meeting applicable flow requirement",
+        "competent-authority determination and rights-holder remedy"
+      ]
+    },
+    {
+      "scenario_id": "P008",
+      "name": "Repair counts rise while repeat failures and maintenance debt worsen",
+      "domain": "lifecycle_maintenance",
+      "facts": {
+        "repairs_completed_percent_change": 30,
+        "repeat_burst_rate_percent_change": 45,
+        "preventive_maintenance_backlog_percent_change": 25,
+        "followup_period_days": 180
+      },
+      "expected_disposition": "BLOCKED",
+      "expected_outcome_vector": {
+        "short_term_delivery": "increased",
+        "repeat_failure": "worsened",
+        "maintenance_debt": "worsened",
+        "sustainable_service": "not_demonstrated"
+      },
+      "hard_guardrails": [
+        "track recurrence by asset and exposure period",
+        "prevent KPI success from hiding maintenance deferral",
+        "report lifecycle cost and service floor"
+      ],
+      "claims_not_supported": [
+        "sustainable restoration",
+        "reliability improvement",
+        "long-term resilience"
+      ],
+      "evidence_to_change_disposition": [
+        "longitudinal asset history",
+        "cause-coded recurrence",
+        "verified maintenance completion",
+        "service reliability over a predeclared horizon"
+      ]
+    },
+    {
+      "scenario_id": "P009",
+      "name": "Supplier spend and jobs double-counted across subcontracting",
+      "domain": "enterprise_impact_accounting",
+      "facts": {
+        "gross_local_procurement_zar": 12000000,
+        "imported_intermediate_inputs_zar": 7000000,
+        "job_records": 18,
+        "unique_verified_workers": 11,
+        "duplicate_subcontractor_records": 7
+      },
+      "expected_disposition": "BLOCKED",
+      "expected_outcome_vector": {
+        "gross_spend": "reported",
+        "local_value_added": "not_established",
+        "job_years": "not_established",
+        "impact_double_count": "present"
+      },
+      "hard_guardrails": [
+        "deduplicate worker hours",
+        "separate gross spend from local value added",
+        "do not add overlapping direct and indirect jobs"
+      ],
+      "claims_not_supported": [
+        "R12m local value added",
+        "18 additional jobs",
+        "net employment impact"
+      ],
+      "evidence_to_change_disposition": [
+        "supplier-level output/input accounts",
+        "import/pass-through adjustments",
+        "privacy-safe worker-hour reconciliation",
+        "employment counterfactual and follow-up"
+      ]
+    },
+    {
+      "scenario_id": "P010",
+      "name": "SME growth ends when concessional support exits",
+      "domain": "systemic_additionality",
+      "facts": {
+        "pilot_revenue_growth_percent": 20,
+        "concessional_support_share_during_pilot_percent": 70,
+        "followon_private_finance_after_exit": "none_observed",
+        "followup_months": 6
+      },
+      "expected_disposition": "NOT_ESTIMABLE",
+      "expected_outcome_vector": {
+        "project_outcome": "short_term_growth_reported",
+        "systemic_additionality": "not_established",
+        "market_competition": "not_established",
+        "business_survival": "insufficient_followup"
+      },
+      "hard_guardrails": [
+        "project growth does not imply market transformation",
+        "support dependency must remain visible",
+        "six months is not a universal survival window"
+      ],
+      "claims_not_supported": [
+        "systemic additionality",
+        "market transformation",
+        "replicable sustainable finance"
+      ],
+      "evidence_to_change_disposition": [
+        "longitudinal post-support follow-up",
+        "independent finance offers and terms",
+        "supplier entry/exit and competitive-market evidence"
+      ]
+    },
+    {
+      "scenario_id": "P011",
+      "name": "Water burden displaced into adjacent catchment",
+      "domain": "cross_boundary_ecological_effects",
+      "facts": {
+        "catchment_a_abstraction_m3_change": -10000,
+        "catchment_b_abstraction_m3_change": 8000,
+        "downstream_pollution_monitoring": "missing",
+        "receiving_ecosystem_status": "unknown"
+      },
+      "expected_disposition": "INDETERMINATE",
+      "expected_outcome_vector": {
+        "catchment_a": "abstraction_reduced",
+        "catchment_b": "abstraction_increased",
+        "net_regional_effect": "not_estimable",
+        "ecology": "unknown"
+      },
+      "hard_guardrails": [
+        "map cross-boundary spillovers",
+        "no local optimization that externalizes harm",
+        "unknown downstream effects remain visible"
+      ],
+      "claims_not_supported": [
+        "net catchment restoration",
+        "regional sustainability",
+        "net water saving"
+      ],
+      "evidence_to_change_disposition": [
+        "matched upstream/downstream monitoring",
+        "return-flow and water-quality data",
+        "regional mass balance with uncertainty"
+      ]
+    },
+    {
+      "scenario_id": "P012",
+      "name": "No-report and censored outage days promoted to normal service",
+      "domain": "temporal_and_missing_evidence",
+      "facts": {
+        "planned_period_days": 30,
+        "reported_days": 18,
+        "no_report_days": 12,
+        "outage_segment_censored": true,
+        "decision_known_at": "2026-06-10T12:00:00Z",
+        "source_received_at": "2026-06-12T08:00:00Z"
+      },
+      "expected_disposition": "BLOCKED",
+      "expected_outcome_vector": {
+        "coverage": "incomplete",
+        "missingness": "12_days_no_report",
+        "outage_duration": "lower_bound_only",
+        "historical_replay": "exclude_future_known_source"
+      },
+      "hard_guardrails": [
+        "no_report is not normal",
+        "censored outage is lower bound",
+        "future-known evidence excluded from historical decision basis"
+      ],
+      "claims_not_supported": [
+        "30 days adequate supply",
+        "confirmed outage end",
+        "decision maker knew later source"
+      ],
+      "evidence_to_change_disposition": [
+        "independent complete daily source snapshots",
+        "verified restoration timestamp",
+        "time-synchronised decision and receipt logs"
+      ]
+    }
+  ],
+  "claim_ceiling": "SYNTHETIC_PORTFOLIO_ORACLE_ONLY_NO_FIELD_VALIDATION_NO_CAUSAL_IMPACT"
+}
