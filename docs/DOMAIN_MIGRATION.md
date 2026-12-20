@@ -47,7 +47,7 @@ The second column contains **candidates**, not live hostnames or claims of deplo
 
 ## Immediate source changes in this migration
 
-The accompanying branch removes retired Mycelix hosts from public cluster navigation, uses the owned organization project index as a safe temporary destination, removes old .mycelix.net hosts from Prism and DeSci CORS defaults, removes the former Pulse host from browser host selection and desktop CSP, makes Pulse public endpoint verification opt-in and restricted to the candidate mail.luminousdynamics.io, and changes current Pulse/Praxis status descriptions so former public hosts are not advertised as live.
+The accompanying branch removes retired Mycelix hosts from public cluster navigation, uses the owned organization project index as a safe temporary destination, removes old .mycelix.net hosts from Prism and DeSci CORS defaults, removes the former Pulse host from browser host selection and desktop CSP, makes Pulse public endpoint verification opt-in and restricted to the candidate mail.luminousdynamics.io, changes current Pulse/Praxis status descriptions so former public hosts are not advertised as live, removes the former hostname from the SDK RTC example, requires an explicitly configured validator bootstrap URL instead of compiling a former-domain default, and replaces the old multi-node public Nginx reverse proxy with a retired HTTP 410 response.
 
 ## Host migration is not just DNS
 
