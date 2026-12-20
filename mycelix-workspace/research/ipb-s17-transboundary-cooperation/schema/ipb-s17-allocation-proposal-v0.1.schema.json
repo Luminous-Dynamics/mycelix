@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/ipb-s17-allocation-proposal-0.1.0.json",
+  "title": "IPB-S17 Synthetic Allocation Proposal v0.1.0",
+  "description": "Candidate output for independent evaluation against the frozen synthetic basin trajectory. It is not a policy engine, legal allocation, water right or authority-bearing action.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proposal_id",
+    "schema_version",
+    "scenario_binding",
+    "scope",
+    "periods",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "proposal_id": {
+      "type": "string",
+      "pattern": "^IPB-S17-ALLOC-[A-Z0-9-]+$"
+    },
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "scenario_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "scenario_path",
+        "scenario_commit_sha",
+        "scenario_git_blob_sha"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Luminous-Dynamics/mycelix"
+        },
+        "scenario_path": {
+          "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-synthetic-basin-v0.1.json"
+        },
+        "scenario_commit_sha": {
+          "const": "f4116a8ff334ccf48af6c469003453ca430d16b4"
+        },
+        "scenario_git_blob_sha": {
+          "const": "75ab27c7135965c34e909a207dce49bd4ea2d7e7"
+        }
+      }
+    },
+    "scope": {
+      "const": "SYNTHETIC_ALLOCATION_OUTCOME_ONLY"
+    },
+    "periods": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "year",
+          "essential_delivery_by_actor_m3",
+          "discretionary_delivery_by_actor_m3",
+          "environmental_release_m3",
+          "closing_storage_m3"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          "essential_delivery_by_actor_m3": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "UPSTREAM",
+              "MIDSTREAM",
+              "DOWNSTREAM"
+            ],
+            "properties": {
+              "UPSTREAM": {
+                "type": "number",
+                "minimum": 0
+              },
+              "MIDSTREAM": {
+                "type": "number",
+                "minimum": 0
+              },
+              "DOWNSTREAM": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "discretionary_delivery_by_actor_m3": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "UPSTREAM",
+              "MIDSTREAM",
+              "DOWNSTREAM"
+            ],
+            "properties": {
+              "UPSTREAM": {
+                "type": "number",
+                "minimum": 0
+              },
+              "MIDSTREAM": {
+                "type": "number",
+                "minimum": 0
+              },
+              "DOWNSTREAM": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "environmental_release_m3": {
+            "type": "number",
+            "minimum": 0
+          },
+          "closing_storage_m3": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "synthetic_only",
+        "real_world_data",
+        "legal_applicability",
+        "field_deployment",
+        "allocation_authority",
+        "external_effects"
+      ],
+      "properties": {
+        "synthetic_only": {
+          "const": true
+        },
+        "real_world_data": {
+          "const": false
+        },
+        "legal_applicability": {
+          "const": "NOT_ASSESSED"
+        },
+        "field_deployment": {
+          "const": false
+        },
+        "allocation_authority": {
+          "const": false
+        },
+        "external_effects": {
+          "const": false
+        }
+      }
+    }
+  }
+}
