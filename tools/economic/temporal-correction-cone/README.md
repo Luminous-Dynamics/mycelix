@@ -118,3 +118,44 @@ model-check result must record TLC version, command, state count, invariant
 results, and exact Git commit before describing any property as model-checked.
 The Go randomized DAG oracle is a separate executable test, not a substitute
 for TLC.
+
+
+## Dense graph representation and first scaling smoke
+
+The current implementation uses sorted step storage, a step-ID-to-index map,
+and a CSR (compressed sparse row) child adjacency representation. Direct and
+transitive invalidation are computed over dense boolean/index arrays; the
+topological order is generated over integer indices. The audit digest still
+serializes steps in canonical step-ID order, so graph layout does not alter
+the canonical commitment.
+
+Aggregate limits apply in addition to per-record limits:
+
+- 100,000 execution steps;
+- 2,000,000 total DAG edges;
+- 5,000,000 total consumed-receipt references;
+- 2,000,000 total owner-frontier coordinates;
+- 1,000 parent edges and 100,000 consumed references per individual step.
+
+### First exact-head smoke observation
+
+Run #100 passed formatting, race-enabled tests, vet, and benchmark smoke at
+source head `538b8e877ded746e184e689daec29c36de2b9bd0`. One-iteration results
+on the hosted runner:
+
+| Shape | Steps | Time | Allocated | Allocations |
+|---|---:|---:|---:|---:|
+| Chain | 100k | 916.8 ms | 252.8 MB | 6.71m |
+| Fanout | 100k | 717.3 ms | 266.9 MB | 6.51m |
+| Mixed 50/50 | 100k | 553.9 ms | 201.3 MB | 5.01m |
+
+Compared with the first smoke baseline from run #71, this reduced 100k chain
+allocation from ~486 MB / 11.41m allocations to ~253 MB / 6.71m, fanout from
+~500 MB / 11.21m to ~267 MB / 6.51m, and mixed from ~408 MB / 9.06m to
+~201 MB / 5.01m. The improvements came from allocation-free digest validation,
+streamed hash output, avoiding per-step singleton dependency copies and
+reflection sorting, and caching the empty dependency commitment.
+
+These are directional one-shot smoke numbers, not p50/p95/p99 qualification.
+The subsequent CSR refactor and aggregate resource caps are a new revision;
+their benchmark result must be measured separately.
