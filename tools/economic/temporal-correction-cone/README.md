@@ -159,3 +159,30 @@ reflection sorting, and caching the empty dependency commitment.
 These are directional one-shot smoke numbers, not p50/p95/p99 qualification.
 The subsequent CSR refactor and aggregate resource caps are a new revision;
 their benchmark result must be measured separately.
+
+
+### CSR graph result and remaining bottleneck
+
+The next exact-head run (#110, head `93fdc83fd25f8b406abd87f769d3f534c541db53`)
+passed formatting, race tests, vet and benchmark smoke after the flat CSR
+adjacency refactor.
+
+One-iteration 100k-step results:
+
+| Shape | Runtime | Allocated | Allocations |
+|---|---:|---:|---:|
+| Chain | 643.9 ms | 237.1 MB | 6.40m |
+| Fanout | 525.4 ms | 237.1 MB | 6.40m |
+| Mixed 50/50 | 440.3 ms | 183.9 MB | 4.90m |
+
+Relative to the immediately preceding map-based version, runtime fell about
+27–30% and allocation fell about 6–11%. Relative to the original smoke
+baseline, chain allocation is down roughly 51%. These remain single-iteration
+hosted-runner smoke observations, not stable latency distributions.
+
+The graph is still fully validated and rebuilt for each correction call. The
+next optimization, tracked in #7117, is to admit an immutable validated graph
+once and then answer repeated corrections via a reverse receipt-consumer
+index plus the CSR descendant traversal. This must be invalidated whenever
+the receipt inventory, graph, owner-history identity, frontier universe or
+profile digest changes.
