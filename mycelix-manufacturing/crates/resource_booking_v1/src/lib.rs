@@ -1143,10 +1143,7 @@ impl ResourceBookingCoordinator {
 
     pub fn booking_status(&self, booking_id: &str) -> Result<Option<BookingStatus>, BookingError> {
         let state = self.lock()?;
-        Ok(state
-            .bookings
-            .get(booking_id)
-            .map(|record| record.status))
+        Ok(state.bookings.get(booking_id).map(|record| record.status))
     }
 
     pub fn execution_record(
@@ -1176,8 +1173,8 @@ impl ResourceBookingCoordinator {
         let mut revision = 0_u64;
         let mut valid = true;
         for (index, event) in state.schedule_events.iter().enumerate() {
-            let expected_index = u64::try_from(index + 1)
-                .map_err(|_| BookingError::RevisionOverflow)?;
+            let expected_index =
+                u64::try_from(index + 1).map_err(|_| BookingError::RevisionOverflow)?;
             let expected_after = event.revision_before.checked_add(1);
             if event.event_index != expected_index
                 || event.revision_before != revision
@@ -1585,10 +1582,19 @@ mod tests {
             service.accept_hold(&hold.hold_id, "accept:expired", 1, 5),
             Err(BookingError::HoldExpired(hold.hold_id.clone()))
         );
-        assert_eq!(service.hold_status(&hold.hold_id, 5).unwrap(), Some(HoldStatus::Expired));
-        assert_eq!(service.intent_status("expires", 5).unwrap(), Some(IntentStatus::Expired));
         assert_eq!(
-            service.expire_hold(&hold.hold_id, "expire:1", 1, 5).unwrap().disposition,
+            service.hold_status(&hold.hold_id, 5).unwrap(),
+            Some(HoldStatus::Expired)
+        );
+        assert_eq!(
+            service.intent_status("expires", 5).unwrap(),
+            Some(IntentStatus::Expired)
+        );
+        assert_eq!(
+            service
+                .expire_hold(&hold.hold_id, "expire:1", 1, 5)
+                .unwrap()
+                .disposition,
             TransitionDisposition::HoldExpired
         );
         assert_eq!(service.hold_status(&hold.hold_id, 5).unwrap(), Some(HoldStatus::Expired));
@@ -1686,7 +1692,10 @@ mod tests {
         ));
         assert_eq!(service.snapshot(2).unwrap().active_hold_count, 2);
         assert_eq!(service.snapshot(2).unwrap().schedule_revision, 2);
-        assert_eq!(service.hold_status(&first.hold_id, 2).unwrap(), Some(HoldStatus::Active));
+        assert_eq!(
+            service.hold_status(&first.hold_id, 2).unwrap(),
+            Some(HoldStatus::Active)
+        );
     }
 
     #[test]
@@ -1739,8 +1748,14 @@ mod tests {
         let events = service.schedule_events().unwrap();
         assert_eq!(events[0].event_kind, OwnerScheduleEventKind::HoldPlaced);
         assert_eq!(events[1].event_kind, OwnerScheduleEventKind::HoldAccepted);
-        assert_eq!(events[2].event_kind, OwnerScheduleEventKind::ExecutionRecorded);
-        assert_eq!(service.execution_record(&booking.booking_id).unwrap(), Some(("execution:history-proof".into(), 11)));
+        assert_eq!(
+            events[2].event_kind,
+            OwnerScheduleEventKind::ExecutionRecorded
+        );
+        assert_eq!(
+            service.execution_record(&booking.booking_id).unwrap(),
+            Some(("execution:history-proof".into(), 11))
+        );
     }
 
     #[test]
