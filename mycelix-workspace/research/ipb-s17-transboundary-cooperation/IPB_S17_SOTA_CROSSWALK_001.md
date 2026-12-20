@@ -94,15 +94,17 @@ For physical work, compare like-for-like task contracts, model suitability, boun
 
 Tewolde et al., “CoopEval: Benchmarking Cooperation-Sustaining Mechanisms and LLM Agents in Social Dilemmas,” *Proceedings of ICML 2026*, PMLR 306:120222–120287. https://proceedings.mlr.press/v306/tewolde26a.html
 
-CoopEval compares four mechanism families across four social dilemmas: repeated interaction, reputation, third-party mediation and outcome-contingent contracts. In its tested LLM populations and game settings, mediation and contracting were most effective at producing cooperative outcomes, while repetition-induced cooperation degraded when co-players varied. The authors also report mechanism effects under evolutionary payoff pressure.
+CoopEval compares repetition, reputation, third-party mediation and outcome-contingent contracting across four social dilemmas. In its tested LLM populations and game settings, contracting and mediation were most effective, while repetition-induced cooperation degraded when co-players varied. Its authors frame this as a comparative research starting point, not a universal mechanism ranking.
+
+The Cooperative AI Institute's research-agenda discussion explicitly cautions that its results compare specific implementations, not entire mechanism families: different proposal/voting rules, reputation semantics, norms and enforcement can change relative performance. https://www.cooperativeai.org/post/a-science-of-cooperation-infrastructure-enabling-rational-cooperation-among-llm-agents
 
 IPB-S17 should:
-- include these four mechanism families as separate intervention semantics, not as labels for an opaque “cooperative policy”;
-- test stable partners, partner turnover and held-out partner types with matched seeds;
-- record delegation, contract opt-in, settlement, default, reputation evidence age/error, and mechanism operating cost;
-- include adversarial and benign cases, including revoked delegation, non-delegation, contract default, stale reputation evidence and legitimate partner exit.
+- expose M0 no-mechanism control, M1 repetition, M2 reputation, M3 voluntary mediation and M4 opt-in outcome-contingent contracting as separate intervention arms;
+- test each isolated mechanism before factorial combinations;
+- measure partner turnover, unfamiliar partners, stale/correlated evidence, mediator capture/delegation revocation, contract default/settlement, and appeal/remedy;
+- carry distributional, rights, privacy and local-authority outcomes separately from cooperation rate.
 
-Do not copy headline results as targets or directly compare scores. CoopEval's social-dilemma games, agent population and utility definitions differ from a physically constrained transboundary basin. Symtropy #4038 is the owner-native implementation point for executable intervention semantics; IPB-S17 should consume its qualified receipts.
+Do not copy CoopEval's headline percentages as targets or directly compare scores: its social-dilemma game forms, agent populations and utility semantics differ from a physically constrained transboundary basin. Symtropy #4038 remains the owner for executable intervention semantics; S17 consumes its qualified receipts.
 
 ### DeepMind Melting Pot — held-out social generalization
 
