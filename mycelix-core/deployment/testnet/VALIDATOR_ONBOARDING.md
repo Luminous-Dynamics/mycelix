@@ -49,7 +49,7 @@ participate in consensus and FL aggregation.
 - [ ] **Join validator communication channels**
   - Discord: #validators
   - Telegram: @mycelix_validators
-  - Mailing list: validators@mycelix.net
+  - Mailing list: https://github.com/orgs/Luminous-Dynamics/discussions
 
 ### Phase 2: Setup (Week 2)
 
@@ -221,7 +221,7 @@ curl http://localhost:8080/trust/score
 
 - **Documentation**: https://docs.mycelix.io/validators
 - **Discord**: https://discord.gg/mycelix
-- **Email**: validators@mycelix.net
+- **Email**: https://github.com/orgs/Luminous-Dynamics/discussions
 - **Emergency**: Use PagerDuty (genesis validators only)
 
 ## Document History
