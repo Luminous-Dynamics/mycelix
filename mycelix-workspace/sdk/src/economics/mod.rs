@@ -16,6 +16,14 @@ pub mod decay_garden;
 pub mod metabolic_oracle;
 pub mod poc;
 pub mod recognition;
+/// Typed evidence and model-output assurance contracts (non-normative).
+pub mod model_assurance;
+
+pub use model_assurance::{
+    AssuranceStatus, ClaimKind, CompiledPlanDescriptor, DataProvenance, EvidenceBasis,
+    EvidenceContext, EvidenceUpdate, ModelAssuranceError, ModelAssuranceReceipt,
+    ModelQueryContract, UncertaintyComponent, UncertaintySource, VerificationMethod,
+};
 
 pub use commons::{CommonsContribution, CommonsPool, CommonsResult};
 pub use decay_garden::{
