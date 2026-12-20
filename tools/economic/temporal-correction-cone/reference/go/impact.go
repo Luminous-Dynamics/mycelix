@@ -67,6 +67,7 @@ const (
 type Result struct {
 	Disposition       Disposition
 	CorrectionDigest  [32]byte
+	StepIDs           []string
 	ImpactStepIDs     []string
 	BoundaryStepIDs   []string
 	ImpactDigest      [32]byte
@@ -104,6 +105,17 @@ func ComputeImpactCone(
 	receipts []ReceiptRecord,
 	steps []ExecutionStep,
 ) (Result, error) {
+	superseded, err := normalizeUniqueDigests(correction.SupersededReceiptDigests)
+	if err != nil || len(superseded) == 0 {
+		return Result{}, ErrMalformed
+	}
+	dependencies, err := normalizeUniqueDigests(correction.CausalDependencyDigests)
+	if err != nil {
+		return Result{}, err
+	}
+	correction.SupersededReceiptDigests = superseded
+	correction.CausalDependencyDigests = dependencies
+
 	input, err := validateInput(correction, receipts, steps)
 	if err != nil {
 		return Result{}, err
@@ -165,10 +177,16 @@ func ComputeImpactCone(
 	if len(impactIDs) == 0 {
 		disposition = NoDependentSteps
 	}
+	allStepIDs := make([]string, 0, len(input.steps))
+	for id := range input.steps {
+		allStepIDs = append(allStepIDs, id)
+	}
+	sort.Strings(allStepIDs)
 	impactDigest := hashImpactResult(correctionDigest, correction.AcceptedFrontier, impactIDs, boundaryIDs)
 	return Result{
 		Disposition:      disposition,
 		CorrectionDigest: correctionDigest,
+		StepIDs:          allStepIDs,
 		ImpactStepIDs:    impactIDs,
 		BoundaryStepIDs:  boundaryIDs,
 		ImpactDigest:     impactDigest,
@@ -201,6 +219,14 @@ func VerifyClaimedImpact(
 // head is inside the recomputed invalidation cone. Historical nodes remain in
 // the immutable DAG; callers must move the active head to a requalified branch.
 func VerifyNoStaleActiveHeads(result Result, activeHeadStepIDs []string) error {
+	all, err := normalizeUniqueIDs(result.StepIDs)
+	if err != nil {
+		return err
+	}
+	known := make(map[string]struct{}, len(all))
+	for _, id := range all {
+		known[id] = struct{}{}
+	}
 	impact, err := normalizeUniqueIDs(result.ImpactStepIDs)
 	if err != nil {
 		return err
@@ -214,6 +240,9 @@ func VerifyNoStaleActiveHeads(result Result, activeHeadStepIDs []string) error {
 		return err
 	}
 	for _, id := range active {
+		if _, exists := known[id]; !exists {
+			return ErrMalformed
+		}
 		if _, stale := impacted[id]; stale {
 			return fmt.Errorf("%w: %s", ErrStaleActiveHead, id)
 		}
@@ -310,8 +339,12 @@ func validateInput(
 			return input, err
 		}
 		for _, digest := range consumed {
-			if _, exists := input.receipts[digest]; !exists {
+			receipt, exists := input.receipts[digest]
+			if !exists {
 				return input, ErrMissingSupersededReceipt
+			}
+			if !frontierCoversReceipt(step.Frontier, receipt) {
+				return input, ErrFrontierNotCovered
 			}
 		}
 		parents, err := normalizeUniqueIDs(step.ParentStepIDs)
@@ -321,6 +354,12 @@ func validateInput(
 		step.ConsumedReceiptDigests = consumed
 		step.ParentStepIDs = parents
 		input.steps[step.StepID] = step
+	}
+
+	for _, step := range input.steps {
+		if !frontiersCompatible(correction.AcceptedFrontier, step.Frontier) {
+			return input, ErrFrontierIncomparable
+		}
 	}
 
 	for stepID, step := range input.steps {
@@ -363,15 +402,13 @@ func topologicalOrder(steps map[string]ExecutionStep, children map[string][]stri
 	}
 	sort.Strings(ready)
 	order := make([]string, 0, len(steps))
-	for len(ready) > 0 {
-		current := ready[0]
-		ready = ready[1:]
+	for next := 0; next < len(ready); next++ {
+		current := ready[next]
 		order = append(order, current)
 		for _, child := range children[current] {
 			indegree[child]--
 			if indegree[child] == 0 {
 				ready = append(ready, child)
-				sort.Strings(ready)
 			}
 		}
 	}
@@ -394,6 +431,21 @@ func validateFrontier(frontier Frontier) error {
 		}
 	}
 	return nil
+}
+
+func frontiersCompatible(a, b Frontier) bool {
+	if validateFrontier(a) != nil || validateFrontier(b) != nil ||
+		a.UniverseRef != b.UniverseRef ||
+		a.RegistryEpochRef != b.RegistryEpochRef ||
+		len(a.Cuts) != len(b.Cuts) {
+		return false
+	}
+	for i := range a.Cuts {
+		if a.Cuts[i].OwnerRef != b.Cuts[i].OwnerRef {
+			return false
+		}
+	}
+	return true
 }
 
 func frontierDominates(later, earlier Frontier) (bool, error) {
@@ -449,9 +501,11 @@ func hashCorrection(correction Correction) [32]byte {
 	writeString(&b, correction.OwnerRef)
 	writeUint64(&b, correction.OwnerSequence)
 	writeFrontier(&b, correction.AcceptedFrontier)
+	writeUint32(&b, uint32(len(correction.SupersededReceiptDigests)))
 	for _, digest := range correction.SupersededReceiptDigests {
 		writeString(&b, digest)
 	}
+	writeUint32(&b, uint32(len(correction.CausalDependencyDigests)))
 	for _, digest := range correction.CausalDependencyDigests {
 		writeString(&b, digest)
 	}
