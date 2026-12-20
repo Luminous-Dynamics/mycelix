@@ -504,7 +504,7 @@ impl PostgresResourceBookingStore {
         .bind(&config.resource_id)
         .bind(&config.site_id)
         .bind(&config.authority_reference)
-        .bind(now_micros)
+        .bind(database_now_micros)
         .execute(&mut *transaction)
         .await
         .map_err(map_sql)?;
@@ -638,15 +638,9 @@ impl PostgresResourceBookingStore {
         intent_id: &str,
         idempotency_key: &str,
         expected_schedule_revision: u64,
-        now_micros: i64,
         expires_at_micros: i64,
     ) -> Result<HoldReceipt, DurableBookingError> {
         validate_idempotency_key(idempotency_key)?;
-        if expires_at_micros <= now_micros {
-            return Err(DurableBookingError::InvalidRequest(
-                "hold expiry must be later than issue time",
-            ));
-        }
         let fingerprint = digest_json(&json!({
             "intent_id": intent_id,
             "expires_at_micros": expires_at_micros
@@ -663,7 +657,6 @@ impl PostgresResourceBookingStore {
                     idempotency_key,
                     fingerprint,
                     expected_schedule_revision,
-                    now_micros,
                     expires_at_micros,
                     &resource_key,
                 )
@@ -689,7 +682,6 @@ impl PostgresResourceBookingStore {
         idempotency_key: &str,
         fingerprint: [u8; 32],
         expected_schedule_revision: u64,
-        now_micros: i64,
         expires_at_micros: i64,
         resource_key: &str,
     ) -> Result<HoldReceipt, DurableBookingError> {
@@ -714,7 +706,6 @@ impl PostgresResourceBookingStore {
             owner_id,
             resource_id,
             BookingWriteScope::PlaceHold,
-            now_micros,
         )?;
         self.enforce_write_lease(
             &mut transaction,
@@ -722,9 +713,14 @@ impl PostgresResourceBookingStore {
             owner_id,
             resource_id,
             BookingWriteScope::PlaceHold,
-            now_micros,
         )
         .await?;
+        let database_now_micros = database_now_from_transaction(&mut transaction).await?;
+        if expires_at_micros <= database_now_micros {
+            return Err(DurableBookingError::InvalidRequest(
+                "hold expiry must be later than database time",
+            ));
+        }
 
         let resource = self.load_resource(&mut transaction, owner_id, resource_id).await?;
         check_revision(resource.schedule_revision, expected_schedule_revision)?;
@@ -751,7 +747,7 @@ impl PostgresResourceBookingStore {
         let request: IntentRequest = serde_json::from_value(request_value)
             .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
         validate_request_against_resource(&request, &resource)?;
-        if request.start_micros < now_micros {
+        if request.start_micros < database_now_micros {
             return Err(DurableBookingError::InvalidRequest(
                 "a new hold cannot begin in the past",
             ));
@@ -798,7 +794,7 @@ impl PostgresResourceBookingStore {
         .bind(request.end_micros)
         .bind(i64::try_from(request.units).map_err(|_| DurableBookingError::InvalidRequest("units exceed PostgreSQL BIGINT"))?)
         .bind(&request.unit)
-        .bind(now_micros)
+        .bind(database_now_micros)
         .bind(expires_at_micros)
         .execute(&mut *transaction)
         .await
@@ -825,7 +821,7 @@ impl PostgresResourceBookingStore {
             owner_id: owner_id.to_owned(),
             resource_id: resource_id.to_owned(),
             expires_at_micros,
-            issued_at_micros: now_micros,
+            issued_at_micros: database_now_micros,
             schedule_revision_before: before,
             schedule_revision_after: after,
         };
@@ -837,7 +833,7 @@ impl PostgresResourceBookingStore {
             after,
             "hold_placed",
             &hold_id,
-            now_micros,
+            database_now_micros,
             None,
             json!({"receipt": receipt}),
         )
@@ -850,7 +846,7 @@ impl PostgresResourceBookingStore {
             idempotency_key,
             &fingerprint,
             &receipt,
-            now_micros,
+            database_now_micros,
         )
         .await?;
         transaction.commit().await.map_err(map_commit)?;
