@@ -71,5 +71,5 @@ jobs:
         run: |
           sha256sum "$CROSS_CORE_WORKSPACE/Cargo.lock"
           cat "$CROSS_CORE_WORKSPACE/source-receipt.tsv"
-          printf '%s\n' 'PASS = seven exact pinned owner sources, 18 canonical action-denominator tests, and 11 executable cross-core tests across seven named WSR cases; formatting, tests and Clippy pass.'
-          printf '%s\n' 'NONCLAIM = seven named WSR cases are exercised; nine WSR cases and most registered metamorphic mutations remain unqualified. Issuer authentication, source truth, real field completion and field-service outcomes remain unauthenticated/unqualified.'
+          printf '%s\n' 'PASS = seven exact pinned owner sources, 18 canonical action-denominator tests, and 12 executable cross-core harness tests, including seven named WSR cases and one P006 consent/action-denominator portfolio micro-slice; formatting, tests and Clippy pass.'
+          printf '%s\n' 'NONCLAIM = seven named WSR cases are exercised; nine WSR cases and most registered metamorphic mutations remain unqualified. The P006 micro-slice does not qualify Manufacturing resource reservation or capacity-conflict authority. Issuer authentication, source truth, real field completion and field-service outcomes remain unauthenticated/unqualified.'
