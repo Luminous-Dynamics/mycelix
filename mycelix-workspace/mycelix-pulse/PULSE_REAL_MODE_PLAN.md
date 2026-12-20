@@ -1,7 +1,6 @@
 # Pulse — Out of Mock Mode
 
-> **Domain migration notice (2026-12-20):** the former `mail.luminousdynamics.io` host is no longer controlled by Luminous Dynamics. Do not visit it or use it as an Origin/Referer test target. `mail.luminousdynamics.io` is the candidate replacement, not a live-service claim. The historical checks below require fresh verification against the owned host before deployment or security claims are made.
-
+> **Domain migration notice (2026-12-20):** the former `mail.mycelix.net` hostname is no longer controlled by Luminous Dynamics. Do not visit it or use it as an Origin/Referer test target. `mail.luminousdynamics.io` is only a candidate replacement, not a live-service claim. The technical observations below were recorded in April 2026 and are historical until repeated against a controlled environment. Re-verify tunnel, WebSocket, authentication, token-broker and security behaviour before using them as deployment evidence.
 
 How to take remote visitors at `mail.luminousdynamics.io` from mock data to a real
 Holochain conductor connection. Companion to `PULSE_READINESS_PLAN.md`.
