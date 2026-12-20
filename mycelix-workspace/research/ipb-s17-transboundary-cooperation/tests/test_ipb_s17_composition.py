@@ -180,6 +180,32 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
         report["arms"].pop()
         self.assertTrue(any("schema" in item or "exact ordered 13" in item for item in validate_run_report_payload(report)))
 
+    def test_extrel_source_dependency_reference_pinned_but_not_consumed(self):
+        ref = self.manifest["source_dependency_reference"]
+        self.assertEqual(ref["case_count"], 804)
+        self.assertEqual(ref["random_case_count"], 800)
+        self.assertEqual(ref["axis_check_count"], 4020)
+        self.assertEqual(ref["dependency_axes"], [
+            "observation_lineage",
+            "measurement_process",
+            "chain_of_custody",
+            "analysis_process",
+            "governance_influence",
+        ])
+        self.assertEqual(ref["visible_shared_detected"], 802)
+        self.assertEqual(ref["visible_shared_total"], 802)
+        self.assertEqual(ref["hidden_common_causes"], 378)
+        self.assertEqual(ref["hidden_common_causes_abstained"], 378)
+        self.assertEqual(ref["hidden_common_causes_false_cleared"], 0)
+        self.assertEqual(ref["independence_claim"], "NOT_ESTABLISHED")
+        self.assertEqual(ref["integration_status"], "NOT_CONSUMED")
+
+    def test_source_dependency_reference_cannot_claim_independence_or_consumption(self):
+        self.manifest["source_dependency_reference"]["independence_claim"] = "PROVEN_INDEPENDENT"
+        self.manifest["source_dependency_reference"]["integration_status"] = "CONSUMED"
+        errors = self.errors()
+        self.assertTrue(any("source_dependency_reference" in item or "independence" in item for item in errors))
+
     def test_extrel_trace_reference_is_pinned_but_not_consumed(self):
         ref = self.manifest["external_trace_reference"]
         self.assertEqual(ref["owner_commit_sha"], "f6b8c22e0832642530b37ec93400184708f3b5d4")
