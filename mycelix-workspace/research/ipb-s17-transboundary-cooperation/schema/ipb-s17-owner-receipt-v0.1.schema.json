@@ -190,7 +190,9 @@
         "required": [
           "artifact_id",
           "media_type",
-          "git_blob_sha"
+          "sha256",
+          "git_blob_sha",
+          "uri"
         ],
         "properties": {
           "artifact_id": {
@@ -201,9 +203,23 @@
             "type": "string",
             "minLength": 1
           },
-          "git_blob_sha": {
+          "sha256": {
             "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "git_blob_sha": {
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "^[0-9a-f]{40}$"
+          },
+          "uri": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
           }
         }
       }
