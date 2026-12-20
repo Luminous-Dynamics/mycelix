@@ -88,6 +88,27 @@ Symtropy #8278 already owns a task-specific physical-model qualification protoco
 
 For physical work, compare like-for-like task contracts, model suitability, boundary conditions, calibration, spatial/temporal holdouts, conservation, uncertainty and operational envelope. A governance benchmark result cannot prove hydrological forecast skill.
 
+### Scenario-neutral robust Pareto treaty design — an E1 comparator
+
+Kryston et al., “Addressing climate uncertainty and incomplete information in transboundary river treaties: A scenario-neutral dimensionality reduction approach,” *Journal of Hydrology* 612 (September 2022), 128004. DOI: https://doi.org/10.1016/j.jhydrol.2022.128004
+
+The study treats treaty design as multi-objective optimization under two distinct uncertainties: uncertain future climate conditions and incomplete knowledge of stakeholders' objective priorities. It applies hierarchical clustering to identify governing objective trade-offs, then scenario-neutral sensitivity analysis to test the robustness of Pareto-optimal allocations. For its Ganges illustration it enumerates 25,121 feasible treaty solutions and identifies 16 solutions that are Pareto-optimal under most of the considered sea-level and dry-season-flow combinations. These are study-specific results, not expected S17 outputs.
+
+IPB-S17 should add a **separate E1 robust Pareto allocation comparator** only when a qualified basin model, feasible decision space and objective definitions are available. Do not conflate it with:
+- B2 classical bankruptcy/allocation rules;
+- B3/B3a bargaining mechanisms;
+- B6 adaptive polycentric institutional compact.
+
+The E1 comparison should:
+- freeze the objective inventory and explain how objective redundancy/dimensionality reduction is selected;
+- preserve per-actor and ecological outcomes rather than turn them into one scalar welfare objective;
+- run the same feasible decision space over a declared climate/model ensemble;
+- report Pareto-set coverage, solution stability across futures, worst-case floor violations and distributional trade-offs;
+- measure sensitivity to objective framing and omitted stakeholder priorities;
+- reserve held-out climate/model combinations for confirmatory robustness testing.
+
+Pareto-optimality is a mathematical non-dominance property under the declared objectives. It does not establish local consent, legal authority, fair distribution, treaty applicability or legitimacy. S17's hard human-service, ecological, authority and due-process constraints remain non-compensatory. This comparator is **not part of the current E0 NOT_RUN arm set** and is not implemented by the synthetic three-period fixture.
+
 ## 5. Cooperation mechanism and social-generalization benchmarks
 
 ### CoopEval (ICML 2026)
@@ -176,6 +197,7 @@ Do not claim that IPB-S17 is better than commercial hydrological platforms. Its 
 ## 8. Primary references
 
 - Yuan et al. (2026), DOI 10.1016/j.ejrh.2025.102989.
+- Kryston et al. (2022), DOI 10.1016/j.jhydrol.2022.128004.
 - Tewolde et al. (2026), CoopEval, https://proceedings.mlr.press/v306/tewolde26a.html.
 - Kim et al. (2026), Nature Machine Intelligence, https://www.nature.com/articles/s42256-026-01268-y.
 - Sun et al. (2026), AgendaFlow, https://aclanthology.org/2026.findings-emnlp.322/.
