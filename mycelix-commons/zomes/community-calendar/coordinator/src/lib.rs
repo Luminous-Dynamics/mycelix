@@ -153,10 +153,31 @@ pub fn get_events_by_category(category: String) -> ExternResult<Vec<Record>> {
     records_from_links(links)
 }
 
-/// Get upcoming events (most recent first, up to `limit`).
+/// Return future events in chronological order (soonest first).
 ///
-/// NOTE: Returns all events and truncates to `limit`. For production
-/// use, a time-bucketed index would be more efficient.
+/// This query scans the all-events index and filters against the conductor's
+/// current time. It is correct for the current index size, but a time-bucketed
+/// index should replace the full scan before large-scale deployment.
+fn is_upcoming_event(start_time: &Timestamp, now: &Timestamp) -> bool {
+    start_time >= now
+}
+
+fn compare_event_start_times(
+    a: &Timestamp,
+    b: &Timestamp,
+) -> std::cmp::Ordering {
+    a.cmp(b)
+}
+
+fn order_and_limit_events<T>(mut events: Vec<(Timestamp, T)>, limit: u32) -> Vec<T> {
+    events.sort_by(|(a, _), (b, _)| compare_event_start_times(a, b));
+    events
+        .into_iter()
+        .take(limit as usize)
+        .map(|(_, event)| event)
+        .collect()
+}
+
 #[hdk_extern]
 pub fn get_upcoming_events(limit: u32) -> ExternResult<Vec<Record>> {
     mycelix_zome_helpers::require_civic(
@@ -164,32 +185,30 @@ pub fn get_upcoming_events(limit: u32) -> ExternResult<Vec<Record>> {
         &civic_requirement_basic(),
         "get_upcoming_events",
     )?;
+    let now = sys_time()?;
     let anchor = anchor_hash("all_events")?;
     let links = get_links(
         LinkQuery::try_new(anchor, LinkTypes::AllEvents)?,
         GetStrategy::default(),
     )?;
-    let mut records = records_from_links(links)?;
-    // Sort by start_time descending (newest first)
-    records.sort_by(|a, b| {
-        let ts_a = a
+
+    let records = records_from_links(links)?;
+    let mut upcoming: Vec<(Timestamp, Record)> = Vec::new();
+    for record in records {
+        let event: CalendarEvent = record
             .entry()
             .to_app_option::<CalendarEvent>()
-            .ok()
-            .flatten()
-            .map(|e| e.start_time)
-            .unwrap_or(Timestamp::from_micros(0));
-        let ts_b = b
-            .entry()
-            .to_app_option::<CalendarEvent>()
-            .ok()
-            .flatten()
-            .map(|e| e.start_time)
-            .unwrap_or(Timestamp::from_micros(0));
-        ts_b.cmp(&ts_a)
-    });
-    records.truncate(limit as usize);
-    Ok(records)
+            .map_err(|e| wasm_error!(WasmErrorInner::Guest(e.to_string())))?
+            .ok_or(wasm_error!(WasmErrorInner::Guest(
+                "AllEvents index contains a non-calendar-event record".into()
+            )))?;
+        let start_time = event.start_time;
+        if is_upcoming_event(&start_time, &now) {
+            upcoming.push((start_time, record));
+        }
+    }
+
+    Ok(order_and_limit_events(upcoming, limit))
 }
 
 // ============================================================================
@@ -375,6 +394,64 @@ mod tests {
         assert_eq!(date.len(), 10);
         assert_eq!(&date[4..5], "-");
         assert_eq!(&date[7..8], "-");
+    }
+
+    #[test]
+    fn upcoming_event_includes_start_exactly_at_now() {
+        let now = Timestamp::from_micros(10_000_000);
+        assert!(is_upcoming_event(&now, &now));
+    }
+
+    #[test]
+    fn upcoming_event_excludes_past_events() {
+        let now = Timestamp::from_micros(10_000_000);
+        let past = Timestamp::from_micros(9_999_999);
+        assert!(!is_upcoming_event(&past, &now));
+    }
+
+    #[test]
+    fn upcoming_event_includes_future_events() {
+        let now = Timestamp::from_micros(10_000_000);
+        let future = Timestamp::from_micros(10_000_001);
+        assert!(is_upcoming_event(&future, &now));
+    }
+
+    #[test]
+    fn upcoming_events_sort_soonest_first() {
+        let earliest = Timestamp::from_micros(20);
+        let middle = Timestamp::from_micros(30);
+        let latest = Timestamp::from_micros(40);
+        let starts = vec![latest.clone(), earliest.clone(), middle.clone()];
+        let ordered = order_and_limit_events(
+            starts.into_iter().map(|ts| (ts.clone(), ts)).collect(),
+            10,
+        );
+        assert_eq!(ordered, vec![earliest, middle, latest]);
+    }
+
+    #[test]
+    fn upcoming_events_apply_limit_after_chronological_sort() {
+        let latest = Timestamp::from_micros(40);
+        let earliest = Timestamp::from_micros(20);
+        let middle = Timestamp::from_micros(30);
+        let events = vec![
+            (latest, "latest"),
+            (earliest, "earliest"),
+            (middle, "middle"),
+        ];
+        assert_eq!(
+            order_and_limit_events(events, 2),
+            vec!["earliest", "middle"],
+        );
+    }
+
+    #[test]
+    fn upcoming_events_zero_limit_returns_empty() {
+        let events = vec![
+            (Timestamp::from_micros(20), "first"),
+            (Timestamp::from_micros(30), "second"),
+        ];
+        assert!(order_and_limit_events(events, 0).is_empty());
     }
 
     #[test]
