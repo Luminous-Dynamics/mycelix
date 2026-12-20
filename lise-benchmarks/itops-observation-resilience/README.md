@@ -93,7 +93,7 @@ Each stage carries producer/verifier identities and artifact digests, a common b
 Run the receipt contract checks with:
 
 ```bash
-python3 verify-receipts.py
+python3 verify_receipts.py
 python3 mutation-tests-receipts.py
 ```
 
