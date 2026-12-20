@@ -1,10 +1,11 @@
 # Pulse Routing Research Agenda: From Path Selection to Delivery Economics
 
 - **Status:** Research/qualification plan; targets below are proposed, not measured
-- **Reviewed:** 2026-10-16
+- **Reviewed:** 2026-12-20
 - **Scope:** Public Mycelix Pulse transport-neutral routing; no dependency on the private monorepo
 - **Parent design:** [Multi-Transport Interoperability RFC](MULTI_TRANSPORT_INTEROPERABILITY_RFC.md)
 - **Benchmark gates:** [Transport Benchmarks](TRANSPORT_BENCHMARKS.md)
+- **Regional DTN federation:** [Service-Offer Federation Profile v0.1](REGIONAL_DTN_FEDERATION_PROFILE_V0_1.md) · [Benchmark plan](REGIONAL_DTN_FEDERATION_BENCHMARKS_V0_1.md)
 
 ## Executive thesis
 
@@ -199,3 +200,32 @@ These references are architecture inputs, not implementation/conformance evidenc
 - No learned policy bypassing consent, security, or legal constraints.
 - No claim that simulated paths imply actual availability or authenticated delivery.
 - No claim of hardware, interoperability, certification, or achieved resilience targets from this research plan.
+
+
+## 8. Regional DTN service-offer federation (reviewed 2026-12-20)
+
+The next extension is a federation contract above existing local DTN routing, not a second contact-graph router or resource booking service.
+
+### Existing baseline and integration boundary
+
+- **CCSDS 734.3-B-1 SABR** remains the baseline for scheduled-contact route computation. The federation consumes local route/service results; it must not claim to replace SABR.
+- **ION CGR and the open ION-DTN IRF work in PR #111** are local/inter-regional forwarding implementations to integrate with and benchmark at a pinned commit. PR #111's description identifies missing path-cost selection, membership-change propagation and explicit bridge-refusal feedback as follow-up gaps; its tests/irf description-level result is not GitHub CI evidence.
+- **CCSDS 902.9-B-1 SMURF** and **902.4-B-1 SPDF** provide current service-management request and service-package/resource-allocation formats. Mycelix should map to them where their mission/service semantics match rather than inventing a competing provider request API.
+- **CCSDS 734.6-O-1** and the active BPv7 custody-transfer I-D are custody/status references. Custody acceptance, BP-agent delivery, application processing and external effect remain separate claims.
+- Existing Mycelix work owns the surrounding primitives: [#436](https://github.com/Luminous-Dynamics/mycelix/issues/436) graph semantics, [#437](https://github.com/Luminous-Dynamics/mycelix/issues/437) semantic adapters, [#7119](https://github.com/Luminous-Dynamics/mycelix/pull/7119) owner booking, [#5062](https://github.com/Luminous-Dynamics/mycelix/issues/5062)/[#5091](https://github.com/Luminous-Dynamics/mycelix/issues/5091) durable delivery and interleaving, [#5066](https://github.com/Luminous-Dynamics/mycelix/issues/5066) failure-domain calibration, and [#6376](https://github.com/Luminous-Dynamics/mycelix/issues/6376) cross-layer qualification.
+
+### Narrow contribution
+
+A regional operator publishes a privacy-preserving offer containing opaque boundaries, local planner/profile and revision, service window, time scale, rate, volume, transit/uncertainty, resource owner/revision, cost vector, plan digest and evidence references. Passageway offers include a separate membership-epoch authorization. The federation composes a fixed sequence, applies hard feasibility constraints, preserves a Pareto frontier, then calls each resource owner.
+
+The resource owner remains authoritative. A partial booking is never rolled back or declared failed by assumption: a held offer plus a rejected or missing owner response becomes PARTIAL_HOLD_REQUIRES_RECONCILIATION or UNKNOWN_REQUIRES_RECONCILIATION. All owner holds only produce HELD_NOT_ARMED; activation and delivery are outside this profile.
+
+### Qualification plan
+
+- Compare the adapter against pinned SABR/CGR/IRF outputs, not against them as if it were a route optimizer.
+- Exercise 3/10/64/256/1,024 offers, 2–20 regions, multiple passageway alternatives, payloads from 1 KiB to offered maximum, stale plan/bridge evidence, mixed time scales, rate/volume/deadline overruns and partial booking responses.
+- Proposed local screening target: p95 ≤10 ms for 64 offers and ≤40 ms for 256 offers on a pinned reference host. This is a target, not a measured result or service-level guarantee.
+- Reuse the end-to-end routing agenda's +20% verified-delivery resilience target and ≤2 percentage-point stable-network regression only for matched message-delivery experiments; do not apply those claims to the route-composition microbenchmark.
+- Treat missing physical dependency inventories as unknown. Provider/ASN/region/offer count does not prove path diversity.
+
+The reference profile, schemas, fixtures and local tests are in [the v0.1 research kit](../research/regional-dtn-federation/v0.1/README.md). Its 58 tests are synthetic/local checks; no ION, SABR, SMURF/SPDF, BPv7, owner booking API, router or physical link was exercised.
