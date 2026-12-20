@@ -257,7 +257,7 @@ enum Fingerprint {
 enum StoredResult {
     Intent(IntentReceipt),
     Hold(HoldReceipt),
-    Booking(BookingReceipt),
+    Booking(Box<BookingReceipt>),
     Transition(TransitionReceipt),
 }
 
@@ -573,7 +573,7 @@ impl ResourceBookingCoordinator {
             idempotency_key,
             &fingerprint,
             |stored| match stored {
-                StoredResult::Booking(value) => Some(value.clone()),
+                StoredResult::Booking(value) => Some((**value).clone()),
                 _ => None,
             },
         )? {
@@ -653,7 +653,7 @@ impl ResourceBookingCoordinator {
             Operation::AcceptHold,
             idempotency_key,
             fingerprint,
-            StoredResult::Booking(receipt.clone()),
+            StoredResult::Booking(Box::new(receipt.clone())),
         );
         Ok(receipt)
     }
@@ -1310,13 +1310,14 @@ impl ResourceBookingCoordinator {
     fn active_reservations(state: &CoordinatorState, now_micros: i64) -> Vec<CapacityReservation> {
         let mut reservations = Vec::new();
         for hold in state.holds.values() {
-            if hold.status == HoldStatus::Active && now_micros < hold.expires_at_micros {
-                if let Some(intent) = state.intents.get(&hold.request_id) {
-                    reservations.push(Self::reservation_from_request(
-                        &hold.hold_id,
-                        &intent.request,
-                    ));
-                }
+            if hold.status == HoldStatus::Active
+                && now_micros < hold.expires_at_micros
+                && let Some(intent) = state.intents.get(&hold.request_id)
+            {
+                reservations.push(Self::reservation_from_request(
+                    &hold.hold_id,
+                    &intent.request,
+                ));
             }
         }
         for booking in state.bookings.values() {
