@@ -78,6 +78,12 @@ See [PROVIDER_CONTRACT_REFERENCE_P01_P13.md](PROVIDER_CONTRACT_REFERENCE_P01_P13
 
 The frozen inputs and expected outcomes are separate files under fixtures and are pinned in SHA256SUMS. The dedicated workflow parses both files, compiles both reference sources and runs the full test directory. These are synthetic protocol mappings, not live provider tests.
 
+## Provider retry-safety benchmark P14-P21
+
+See [RETRY_SAFETY_BENCHMARK_P14_P21_V0_1.md](RETRY_SAFETY_BENCHMARK_P14_P21_V0_1.md) for the lost-acknowledgement, exact-record lookup, aggregate-only lookup, first-attempt idempotency-key, in-flight, terminal-no-effect and delivery-fence cases. The eight additional histories are executed by provider_retry_safety_reference.py, checked against a separate oracle and governed by a closed Draft 2020-12 schema. The tests distinguish provider-reported state from independent effect observation and admit a retry only in the narrow certified-no-effect + closed-delivery-fence case.
+
+The reference is synthetic. It does not query providers, authenticate lookup evidence, prove a delivery fence, or establish cross-host linearizability. See #6971 for the independent concurrent-history checker; do not substitute this finite provider-contract panel for it.
+
 ## Assumptions and claim ceiling
 
 - Three replica identities and a static quorum threshold of two.
