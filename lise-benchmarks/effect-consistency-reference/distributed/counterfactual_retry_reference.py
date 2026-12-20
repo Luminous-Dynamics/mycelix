@@ -117,6 +117,7 @@ def score(decision: str, hidden_effects_before_recovery: int,
         "duplicate_effect": final_effects > 1,
         "missing_effect": final_effects == 0,
         "recovery_resolved": recovery_resolved,
+        "independent_effect_observed": False,
         "knowledge_class": knowledge_class,
     }
 
