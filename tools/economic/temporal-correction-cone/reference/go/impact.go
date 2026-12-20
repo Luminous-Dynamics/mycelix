@@ -15,12 +15,12 @@ import (
 const (
 	MaxCorrectionSupersededReceipts = 10_000
 	MaxCorrectionDependencyReceipts = 100_000
-	MaxReceiptInventoryRecords = 1_000_000
-	MaxExecutionSteps = 100_000
-	MaxStepParents = 1_000
-	MaxStepConsumedReceipts = 100_000
-	MaxFrontierOwners = 100_000
-	MaxReferenceBytes = 1_024
+	MaxReceiptInventoryRecords      = 1_000_000
+	MaxExecutionSteps               = 100_000
+	MaxStepParents                  = 1_000
+	MaxStepConsumedReceipts         = 100_000
+	MaxFrontierOwners               = 100_000
+	MaxReferenceBytes               = 1_024
 )
 
 type OwnerCut struct {
@@ -71,12 +71,12 @@ type ExecutionStep struct {
 // Correction describes a newly accepted receipt and the exact receipts it
 // supersedes. Every superseded digest must also appear in CausalDependencyDigests.
 type Correction struct {
-	ReceiptDigest             string
-	OwnerRef                  string
-	OwnerSequence             uint64
-	AcceptedFrontier          Frontier
-	SupersededReceiptDigests  []string
-	CausalDependencyDigests   []string
+	ReceiptDigest            string
+	OwnerRef                 string
+	OwnerSequence            uint64
+	AcceptedFrontier         Frontier
+	SupersededReceiptDigests []string
+	CausalDependencyDigests  []string
 }
 
 type Disposition string
@@ -87,29 +87,29 @@ const (
 )
 
 type Result struct {
-	Disposition       Disposition
-	CorrectionDigest  [32]byte
-	StepIDs           []string
-	ImpactStepIDs     []string
-	BoundaryStepIDs   []string
-	ImpactDigest      [32]byte
+	Disposition      Disposition
+	CorrectionDigest [32]byte
+	StepIDs          []string
+	ImpactStepIDs    []string
+	BoundaryStepIDs  []string
+	ImpactDigest     [32]byte
 }
 
 var (
-	ErrMalformed                  = errors.New("malformed correction-impact input")
-	ErrDigestMalformed            = errors.New("malformed sha256 digest")
-	ErrFrontierIncomparable       = errors.New("frontiers have incompatible owner universes or registry epochs")
-	ErrFrontierNotCovered         = errors.New("accepted frontier does not cover required owner cut")
-	ErrCorrectionNotCausal        = errors.New("correction does not causally depend on every superseded receipt")
-	ErrMissingSupersededReceipt   = errors.New("superseded receipt is absent from the authenticated receipt inventory")
-	ErrCorrectionSequence         = errors.New("correction sequence does not follow same-owner superseded receipt")
-	ErrCorrectionNotAfterStep     = errors.New("correction frontier does not strictly advance beyond an affected step frontier")
-	ErrStepDependencyMissing      = errors.New("execution step references a missing parent step")
-	ErrStepDependencyCycle        = errors.New("execution step dependency graph contains a cycle")
-	ErrImpactSetMismatch          = errors.New("claimed correction impact set differs from independently computed closure")
-	ErrStaleActiveHead            = errors.New("active state/proof head depends on superseded evidence")
-	ErrDuplicateReference         = errors.New("duplicate identity or dependency reference")
-	ErrParentOutputMismatch       = errors.New("parent state/proof binding does not match referenced execution step")
+	ErrMalformed                = errors.New("malformed correction-impact input")
+	ErrDigestMalformed          = errors.New("malformed sha256 digest")
+	ErrFrontierIncomparable     = errors.New("frontiers have incompatible owner universes or registry epochs")
+	ErrFrontierNotCovered       = errors.New("accepted frontier does not cover required owner cut")
+	ErrCorrectionNotCausal      = errors.New("correction does not causally depend on every superseded receipt")
+	ErrMissingSupersededReceipt = errors.New("superseded receipt is absent from the authenticated receipt inventory")
+	ErrCorrectionSequence       = errors.New("correction sequence does not follow same-owner superseded receipt")
+	ErrCorrectionNotAfterStep   = errors.New("correction frontier does not strictly advance beyond an affected step frontier")
+	ErrStepDependencyMissing    = errors.New("execution step references a missing parent step")
+	ErrStepDependencyCycle      = errors.New("execution step dependency graph contains a cycle")
+	ErrImpactSetMismatch        = errors.New("claimed correction impact set differs from independently computed closure")
+	ErrStaleActiveHead          = errors.New("active state/proof head depends on superseded evidence")
+	ErrDuplicateReference       = errors.New("duplicate identity or dependency reference")
+	ErrParentOutputMismatch     = errors.New("parent state/proof binding does not match referenced execution step")
 )
 
 type normalizedInput struct {
