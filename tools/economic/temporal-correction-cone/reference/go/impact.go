@@ -117,14 +117,64 @@ var (
 )
 
 type normalizedInput struct {
-	receipts     map[string]ReceiptRecord
-	receiptOrder []string
-	steps        []ExecutionStep
-	stepIndex    map[string]int
-	childOffsets []int
-	childIndices []int
-	order        []int
+	receipts         map[string]ReceiptRecord
+	receiptOrder     []string
+	steps            []ExecutionStep
+	stepIndex        map[string]int
+	childOffsets     []int
+	childIndices     []int
+	receiptConsumers map[string][]int
+	order            []int
 }
+
+// ValidatedExecutionGraphV1 is an immutable, admitted execution transcript.
+// Its fields are private and its constructor deep-copies all caller-owned slices.
+// The graph digest commits the complete supplied receipt inventory and DAG;
+// upstream checkpoint verification must still authenticate those inputs.
+type ValidatedExecutionGraphV1 struct {
+	input      normalizedInput
+	graphDigest [32]byte
+}
+
+func (g *ValidatedExecutionGraphV1) GraphDigest() [32]byte {
+	if g == nil {
+		return [32]byte{}
+	}
+	return g.graphDigest
+}
+
+func cloneExecutionStepsV1(steps []ExecutionStep) []ExecutionStep {
+	cloned := make([]ExecutionStep, len(steps))
+	for i, step := range steps {
+		step.Frontier.Cuts = append([]OwnerCut(nil), step.Frontier.Cuts...)
+		step.ConsumedReceiptDigests = append([]string(nil), step.ConsumedReceiptDigests...)
+		step.ParentStepIDs = append([]string(nil), step.ParentStepIDs...)
+		step.ParentStepBindings = append([]ParentStepBinding(nil), step.ParentStepBindings...)
+		cloned[i] = step
+	}
+	return cloned
+}
+
+// BuildValidatedExecutionGraphV1 authenticates internal consistency of the
+// supplied receipt inventory and execution DAG once, then stores immutable
+// indexed structures for repeated correction-impact queries.
+func BuildValidatedExecutionGraphV1(
+	receipts []ReceiptRecord,
+	steps []ExecutionStep,
+) (*ValidatedExecutionGraphV1, error) {
+	if len(receipts) > MaxReceiptInventoryRecords || len(steps) > MaxExecutionSteps {
+		return nil, ErrMalformed
+	}
+	ownedReceipts := append([]ReceiptRecord(nil), receipts...)
+	ownedSteps := cloneExecutionStepsV1(steps)
+	input, err := validateExecutionGraphV1(ownedReceipts, ownedSteps)
+	if err != nil {
+		return nil, err
+	}
+	digest := hashExecutionGraphV1(input.steps, input.receiptOrder, input.receipts)
+	return &ValidatedExecutionGraphV1{input: input, graphDigest: digest}, nil
+}
+
 
 // ComputeImpactCone validates the receipt, frontier and step evidence, then
 // computes the exact transitive descendant closure of steps that consumed a
@@ -135,39 +185,32 @@ func ComputeImpactCone(
 	receipts []ReceiptRecord,
 	steps []ExecutionStep,
 ) (Result, error) {
-	if len(receipts) > MaxReceiptInventoryRecords || len(steps) > MaxExecutionSteps ||
-		len(correction.SupersededReceiptDigests) > MaxCorrectionSupersededReceipts ||
-		len(correction.CausalDependencyDigests) > MaxCorrectionDependencyReceipts {
-		return Result{}, ErrMalformed
-	}
-	superseded, err := normalizeUniqueDigests(correction.SupersededReceiptDigests)
-	if err != nil || len(superseded) == 0 {
-		return Result{}, ErrMalformed
-	}
-	dependencies, err := normalizeUniqueDigests(correction.CausalDependencyDigests)
+	graph, err := BuildValidatedExecutionGraphV1(receipts, steps)
 	if err != nil {
 		return Result{}, err
 	}
-	correction.SupersededReceiptDigests = superseded
-	correction.CausalDependencyDigests = dependencies
+	return graph.ComputeImpactCone(correction)
+}
 
-	input, err := validateInput(correction, receipts, steps)
+// ComputeImpactCone evaluates a correction against an already admitted graph.
+// Its direct-consumer lookup is indexed by receipt digest; descendants are
+// traversed in the CSR graph. The admitted graph is not mutated.
+func (g *ValidatedExecutionGraphV1) ComputeImpactCone(correction Correction) (Result, error) {
+	if g == nil {
+		return Result{}, ErrMalformed
+	}
+	correction, err := validateCorrectionAgainstGraphV1(correction, g)
 	if err != nil {
 		return Result{}, err
 	}
-
+	input := &g.input
 	stepCount := len(input.steps)
 	correctionDigest := hashCorrection(correction)
 
-	// Use flat boolean/adjacency arrays for the hot path. Step IDs are sorted
-	// once during validation, so emitted sets and digest order stay canonical.
 	direct := make([]bool, stepCount)
-	for i, step := range input.steps {
-		for _, digest := range step.ConsumedReceiptDigests {
-			if containsDigest(correction.SupersededReceiptDigests, digest) {
-				direct[i] = true
-				break
-			}
+	for _, digest := range correction.SupersededReceiptDigests {
+		for _, stepIndex := range input.receiptConsumers[digest] {
+			direct[stepIndex] = true
 		}
 	}
 
@@ -234,18 +277,77 @@ func ComputeImpactCone(
 		disposition = NoDependentSteps
 	}
 	impactDigest := hashImpactResult(
-		correctionDigest, correction.AcceptedFrontier, impactIDs, requalificationOrder,
-		boundaryIDs, input.steps, input.receiptOrder, input.receipts,
+		correctionDigest, g.graphDigest, correction.AcceptedFrontier,
+		impactIDs, requalificationOrder, boundaryIDs,
 	)
 	return Result{
 		Disposition:          disposition,
 		CorrectionDigest:     correctionDigest,
+		GraphDigest:          g.graphDigest,
 		StepIDs:              allStepIDs,
 		ImpactStepIDs:        impactIDs,
 		RequalificationOrder: requalificationOrder,
 		BoundaryStepIDs:      boundaryIDs,
 		ImpactDigest:         impactDigest,
 	}, nil
+}
+
+func validateCorrectionAgainstGraphV1(
+	correction Correction,
+	graph *ValidatedExecutionGraphV1,
+) (Correction, error) {
+	if len(correction.SupersededReceiptDigests) > MaxCorrectionSupersededReceipts ||
+		len(correction.CausalDependencyDigests) > MaxCorrectionDependencyReceipts {
+		return Correction{}, ErrMalformed
+	}
+	if validateFrontier(correction.AcceptedFrontier) != nil ||
+		!validDigest(correction.ReceiptDigest) ||
+		!validReference(correction.OwnerRef) ||
+		correction.OwnerSequence == 0 {
+		return Correction{}, ErrMalformed
+	}
+	input := &graph.input
+	if len(input.steps) > 0 && !frontiersCompatible(correction.AcceptedFrontier, input.steps[0].Frontier) {
+		return Correction{}, ErrFrontierIncomparable
+	}
+	correctionReceipt, ok := input.receipts[correction.ReceiptDigest]
+	if !ok || correctionReceipt.OwnerRef != correction.OwnerRef ||
+		correctionReceipt.OwnerSequence != correction.OwnerSequence {
+		return Correction{}, ErrMalformed
+	}
+	if !frontierCoversReceipt(correction.AcceptedFrontier, correctionReceipt) {
+		return Correction{}, ErrFrontierNotCovered
+	}
+
+	superseded, err := normalizeUniqueDigests(correction.SupersededReceiptDigests)
+	if err != nil || len(superseded) == 0 || len(superseded) > MaxCorrectionSupersededReceipts {
+		return Correction{}, ErrMalformed
+	}
+	dependencies, err := normalizeUniqueDigests(correction.CausalDependencyDigests)
+	if err != nil || len(dependencies) > MaxCorrectionDependencyReceipts {
+		return Correction{}, ErrMalformed
+	}
+	for _, digest := range dependencies {
+		record, exists := input.receipts[digest]
+		if !exists {
+			return Correction{}, ErrMissingSupersededReceipt
+		}
+		if !frontierCoversReceipt(correction.AcceptedFrontier, record) {
+			return Correction{}, ErrFrontierNotCovered
+		}
+	}
+	for _, digest := range superseded {
+		record := input.receipts[digest]
+		if !containsDigest(dependencies, digest) {
+			return Correction{}, ErrCorrectionNotCausal
+		}
+		if record.OwnerRef == correction.OwnerRef && correction.OwnerSequence <= record.OwnerSequence {
+			return Correction{}, ErrCorrectionSequence
+		}
+	}
+	correction.SupersededReceiptDigests = superseded
+	correction.CausalDependencyDigests = dependencies
+	return correction, nil
 }
 
 // VerifyClaimedImpact independently recomputes the impact cone and rejects
@@ -305,26 +407,17 @@ func VerifyNoStaleActiveHeads(result Result, activeHeadStepIDs []string) error {
 	return nil
 }
 
-func validateInput(
-	correction Correction,
+func validateExecutionGraphV1(
 	receipts []ReceiptRecord,
 	steps []ExecutionStep,
 ) (normalizedInput, error) {
-	if len(receipts) > MaxReceiptInventoryRecords || len(steps) > MaxExecutionSteps ||
-		len(correction.SupersededReceiptDigests) > MaxCorrectionSupersededReceipts ||
-		len(correction.CausalDependencyDigests) > MaxCorrectionDependencyReceipts {
+	if len(receipts) > MaxReceiptInventoryRecords || len(steps) > MaxExecutionSteps {
 		return normalizedInput{}, ErrMalformed
 	}
 	input := normalizedInput{
-		receipts:     make(map[string]ReceiptRecord, len(receipts)),
-		receiptOrder: make([]string, 0, len(receipts)),
-		steps:        make([]ExecutionStep, 0, len(steps)),
-	}
-	if err := validateFrontier(correction.AcceptedFrontier); err != nil {
-		return input, err
-	}
-	if !validDigest(correction.ReceiptDigest) || !validReference(correction.OwnerRef) || correction.OwnerSequence == 0 {
-		return input, ErrMalformed
+		receipts:         make(map[string]ReceiptRecord, len(receipts)),
+		receiptOrder:     make([]string, 0, len(receipts)),
+		steps:            make([]ExecutionStep, 0, len(steps)),
 	}
 	for _, receipt := range receipts {
 		if !validDigest(receipt.Digest) {
@@ -341,44 +434,8 @@ func validateInput(
 	}
 	sort.Strings(input.receiptOrder)
 
-	correctionReceipt, ok := input.receipts[correction.ReceiptDigest]
-	if !ok || correctionReceipt.OwnerRef != correction.OwnerRef ||
-		correctionReceipt.OwnerSequence != correction.OwnerSequence {
-		return input, ErrMalformed
-	}
-	if !frontierCoversReceipt(correction.AcceptedFrontier, correctionReceipt) {
-		return input, ErrFrontierNotCovered
-	}
-
-	superseded, err := normalizeUniqueDigests(correction.SupersededReceiptDigests)
-	if err != nil || len(superseded) == 0 || len(superseded) > MaxCorrectionSupersededReceipts {
-		return input, ErrMalformed
-	}
-	dependencies, err := normalizeUniqueDigests(correction.CausalDependencyDigests)
-	if err != nil || len(dependencies) > MaxCorrectionDependencyReceipts {
-		return input, ErrMalformed
-	}
-	for _, digest := range dependencies {
-		record, exists := input.receipts[digest]
-		if !exists {
-			return input, ErrMissingSupersededReceipt
-		}
-		if !frontierCoversReceipt(correction.AcceptedFrontier, record) {
-			return input, ErrFrontierNotCovered
-		}
-	}
-	for _, digest := range superseded {
-		record := input.receipts[digest]
-		if !containsDigest(dependencies, digest) {
-			return input, ErrCorrectionNotCausal
-		}
-		if record.OwnerRef == correction.OwnerRef && correction.OwnerSequence <= record.OwnerSequence {
-			return input, ErrCorrectionSequence
-		}
-	}
-
 	totalConsumedReferences := 0
-	totalFrontierCoordinates := len(correction.AcceptedFrontier.Cuts)
+	totalFrontierCoordinates := 0
 	for _, step := range steps {
 		if len(step.ConsumedReceiptDigests) > MaxStepConsumedReceipts ||
 			len(step.ParentStepIDs) > MaxStepParents ||
@@ -448,7 +505,6 @@ func validateInput(
 		input.steps = append(input.steps, step)
 	}
 
-	// Canonicalize once, then use dense integer indices for graph operations.
 	sort.Slice(input.steps, func(i, j int) bool {
 		return input.steps[i].StepID < input.steps[j].StepID
 	})
@@ -458,7 +514,7 @@ func validateInput(
 			return input, ErrDuplicateReference
 		}
 		input.stepIndex[step.StepID] = i
-		if !frontiersCompatible(correction.AcceptedFrontier, step.Frontier) {
+		if i > 0 && !frontiersCompatible(input.steps[0].Frontier, step.Frontier) {
 			return input, ErrFrontierIncomparable
 		}
 	}
@@ -508,8 +564,6 @@ func validateInput(
 		}
 	}
 
-	// CSR (compressed sparse row) adjacency avoids one map entry and one
-	// child slice allocation per execution step.
 	input.childOffsets = make([]int, stepCount+1)
 	for i, count := range childCounts {
 		input.childOffsets[i+1] = input.childOffsets[i] + count
@@ -527,6 +581,13 @@ func validateInput(
 	input.order, err = topologicalOrder(input.steps, input.childOffsets, input.childIndices)
 	if err != nil {
 		return input, err
+	}
+
+	input.receiptConsumers = make(map[string][]int)
+	for stepIndex, step := range input.steps {
+		for _, digest := range step.ConsumedReceiptDigests {
+			input.receiptConsumers[digest] = append(input.receiptConsumers[digest], stepIndex)
+		}
 	}
 	return input, nil
 }
@@ -653,47 +714,53 @@ func hashCorrection(correction Correction) [32]byte {
 	return hashSum(b)
 }
 
-func hashImpactResult(
-	correctionDigest [32]byte,
-	frontier Frontier,
-	impact []string,
-	requalificationOrder []string,
-	boundary []string,
+func hashExecutionGraphV1(
 	steps []ExecutionStep,
 	receiptOrder []string,
 	receipts map[string]ReceiptRecord,
 ) [32]byte {
-	b := sha256.New()
-	_, _ = io.WriteString(b, "MYCELIX-TEMPORAL-IMPACT-RESULT-V1\x00")
-	_, _ = b.Write(correctionDigest[:])
-	writeFrontier(b, frontier)
-	writeUint32(b, uint32(len(steps)))
+	digest := sha256.New()
+	_, _ = io.WriteString(digest, "MYCELIX-VALIDATED-EXECUTION-GRAPH-V1\x00")
+	writeUint32(digest, uint32(len(steps)))
 	for _, step := range steps {
-		writeExecutionStep(b, step)
+		writeExecutionStep(digest, step)
 	}
-	// Commit the complete supplied receipt inventory, not just the receipts
-	// directly referenced by the correction or steps. The upstream log layer
-	// must still authenticate that this supplied inventory is complete.
-	writeUint32(b, uint32(len(receiptOrder)))
-	for _, digest := range receiptOrder {
-		receipt := receipts[digest]
-		writeString(b, receipt.Digest)
-		writeString(b, receipt.OwnerRef)
-		writeUint64(b, receipt.OwnerSequence)
+	writeUint32(digest, uint32(len(receiptOrder)))
+	for _, receiptDigest := range receiptOrder {
+		receipt := receipts[receiptDigest]
+		writeString(digest, receipt.Digest)
+		writeString(digest, receipt.OwnerRef)
+		writeUint64(digest, receipt.OwnerSequence)
 	}
-	writeUint32(b, uint32(len(impact)))
+	return hashSum(digest)
+}
+
+func hashImpactResult(
+	correctionDigest [32]byte,
+	graphDigest [32]byte,
+	frontier Frontier,
+	impact []string,
+	requalificationOrder []string,
+	boundary []string,
+) [32]byte {
+	digest := sha256.New()
+	_, _ = io.WriteString(digest, "MYCELIX-TEMPORAL-IMPACT-RESULT-V2\x00")
+	_, _ = digest.Write(correctionDigest[:])
+	_, _ = digest.Write(graphDigest[:])
+	writeFrontier(digest, frontier)
+	writeUint32(digest, uint32(len(impact)))
 	for _, id := range impact {
-		writeString(b, id)
+		writeString(digest, id)
 	}
-	writeUint32(b, uint32(len(requalificationOrder)))
+	writeUint32(digest, uint32(len(requalificationOrder)))
 	for _, id := range requalificationOrder {
-		writeString(b, id)
+		writeString(digest, id)
 	}
-	writeUint32(b, uint32(len(boundary)))
+	writeUint32(digest, uint32(len(boundary)))
 	for _, id := range boundary {
-		writeString(b, id)
+		writeString(digest, id)
 	}
-	return hashSum(b)
+	return hashSum(digest)
 }
 
 const emptyConsumedReceiptSetDigestV1 = "sha256:b8838ff94a30c04128a6184261bf3ad631f251eabcb39e0ed9ed663c9a0ec377"
