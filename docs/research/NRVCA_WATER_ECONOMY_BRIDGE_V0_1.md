@@ -64,7 +64,7 @@ NRW is system input less billed authorized consumption. NRW is not the same as c
 
 Records service actually delivered at a named point of use, and the associated economic production and transactions. An invoice, utility output, SME output, purchaser intermediate use, wage payment, grant or guarantee has its own accounting semantics.
 
-The bridge may link these three boundaries by exact source and mapping references. It may not assert they are equivalent.
+The bridge may link these three boundaries by exact source and mapping references. It may not assert they are equivalent. Every participating account must resolve to the same period ID for a direct comparison; a different hydrological, calendar or fiscal period requires an explicit reviewed temporal transformation and loss/uncertainty report.
 
 ## 5. Exact owner map — do not duplicate
 
@@ -91,6 +91,7 @@ No adapter may copy an owner's types or algorithm when an owner receipt or mappi
 ### A. Physical flow crosswalk
 
 Every physical flow binds:
+- a period ID that resolves to the same immutable period registry entry as the account;
 - source account ID and exact control-volume boundary;
 - source/destination (environment, water supplier, industry, household, receiving environment);
 - flow concept and SEEA mapping disposition;
