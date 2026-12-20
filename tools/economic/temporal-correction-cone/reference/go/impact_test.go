@@ -62,7 +62,7 @@ func stepFixture(
 		ConsumedReceiptDigests:   consumed,
 		ConsumedReceiptSetDigest: consumedReceiptSetDigestV1(consumed),
 		ParentStepIDs:            parents,
-		ParentStepBindings:     bindings,
+		ParentStepBindings:       bindings,
 	}
 }
 
