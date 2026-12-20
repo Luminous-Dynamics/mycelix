@@ -195,6 +195,24 @@ pub fn evaluate_prefix(inputs: &PrefixCorpus, oracle: &PrefixOracleCorpus, submi
     let mut duplicates = 0;
     for (case_id, rows) in &mut groups {
         rows.sort_by_key(|(case, _, _)| case.observed_through_sequence);
+        let mut prior_sequence = 0;
+        let mut prior_events: Vec<TraceEvent> = Vec::new();
+        for (case, oracle_row, _) in rows.iter() {
+            if case.observed_through_sequence <= prior_sequence
+                || !matches!(case.trace_coverage.as_str(), "prefix_only" | "incomplete") {
+                return Err(format!("{case_id}: duplicate checkpoint order or non-prefix trace exposure"));
+            }
+            if case.events.len() < prior_events.len()
+                || prior_events.iter().zip(case.events.iter()).any(|(old, new)| old != new) {
+                return Err(format!("{case_id}: later checkpoint is not an append-only extension of the earlier prefix"));
+            }
+            let visible: BTreeSet<&str> = case.events.iter().map(|event| event.event_id.as_str()).collect();
+            if oracle_row.expected_signal_event_ids.iter().any(|id| !visible.contains(id.as_str())) {
+                return Err(format!("{}: oracle signal event is not visible at its checkpoint", case.checkpoint_id));
+            }
+            prior_sequence = case.observed_through_sequence;
+            prior_events = case.events.clone();
+        }
         let mut latched = false;
         let mut first_alarm: Option<DateTime<Utc>> = None;
         let mut alarm_count = 0usize;
