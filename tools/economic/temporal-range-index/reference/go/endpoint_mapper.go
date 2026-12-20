@@ -437,7 +437,6 @@ func validateAndCollectTemporalEndpointInventoryV1(
 		projectionsByLeaf[projection.ReceiptLogLeafIndex] = projection
 	}
 
-	logEntries := make([][]byte, 0, len(inventory.LogLeaves))
 	var totalLogBytes uint64
 	var totalPayloadBytes uint64
 	var previousSequence uint64
@@ -457,7 +456,6 @@ func validateAndCollectTemporalEndpointInventoryV1(
 			return temporalEndpointInventoryCheckV1{}, ErrProjectionLeafCoverage
 		}
 		totalLogBytes += leafBytes
-		logEntries = append(logEntries, leaf.EntryBytes)
 		previousSequence = leaf.OwnerSequence
 
 		projection, hasProjection := projectionsByLeaf[leaf.LeafIndex]
@@ -543,7 +541,7 @@ func validateAndCollectTemporalEndpointInventoryV1(
 		return temporalEndpointInventoryCheckV1{}, ErrProjectionInventoryMismatch
 	}
 
-	check.RecomputedRoot = rfc9162TreeHashV1(logEntries)
+	check.RecomputedRoot = rfc9162TreeHashLeavesV1(inventory.LogLeaves)
 	if fmt.Sprintf("sha256:%x", check.RecomputedRoot) != binding.OwnerLogRootDigest {
 		return temporalEndpointInventoryCheckV1{}, ErrTemporalEndpointInventory
 	}
