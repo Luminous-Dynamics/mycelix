@@ -59,8 +59,9 @@ func stepFixture(
 		ProgramDigest:          digestFixture("program:v1"),
 		PolicyDigest:           digestFixture("policy:v1"),
 		QueryPlanDigest:        digestFixture("query-plan:v1"),
-		ConsumedReceiptDigests: consumed,
-		ParentStepIDs:          parents,
+		ConsumedReceiptDigests:   consumed,
+		ConsumedReceiptSetDigest: consumedReceiptSetDigestV1(consumed),
+		ParentStepIDs:            parents,
 		ParentStepBindings:     bindings,
 	}
 }
@@ -514,5 +515,18 @@ func TestImpactDigestCommitsToEntireSuppliedReceiptInventory(t *testing.T) {
 	}
 	if first.ImpactDigest == second.ImpactDigest {
 		t.Fatal("impact digest did not commit to the complete supplied receipt inventory")
+	}
+}
+
+
+func TestConsumedReceiptSetMustMatchCanonicalStepCommitment(t *testing.T) {
+	correction, receipts, steps := fixture()
+	for i := range steps {
+		if steps[i].StepID == "direct" {
+			steps[i].ConsumedReceiptDigests = nil
+		}
+	}
+	if _, err := ComputeImpactCone(correction, receipts, steps); err != ErrConsumedReceiptSetMismatch {
+		t.Fatalf("changed consumed-receipt list accepted without updating commitment: %v", err)
 	}
 }
