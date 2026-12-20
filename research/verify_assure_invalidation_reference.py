@@ -105,12 +105,14 @@ def make_plan(
     for edge_id in changed_edge_ids:
         for candidate in union_edges:
             if candidate[0] == edge_id:
-                changed_endpoint_seeds.add(candidate[2])
                 dependent = candidate[1]
                 if dependent in root_reachable:
                     planned_terminals.update(
                         reachable(candidate[2], forward) & terminal_universe
                     )
+                    # The changed edge can affect a root claim only when
+                    # that root can reach the edge's dependent endpoint.
+                    # Its dependency endpoint alone is not a path predicate.
                     changed_endpoint_seeds.add(dependent)
 
     # A role-root claim is impacted when the changed node or the changed
