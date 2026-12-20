@@ -12,7 +12,7 @@
  * import { joinRoom } from '@mycelix/sdk/rtc';
  *
  * const room = await joinRoom({
- *   signalingUrl: 'wss://signal.mycelix.net',
+ *   signalingUrl: process.env.MYCELIX_SIGNAL_URL!,
  *   roomId: 'my-document-123',
  *   agentId: myAgentId,
  *   displayName: 'Alice',
@@ -38,7 +38,7 @@
  * import { createSignalingClient, createPeerManager } from '@mycelix/sdk/rtc';
  *
  * const signaling = createSignalingClient({
- *   serverUrl: 'wss://signal.mycelix.net',
+ *   serverUrl: process.env.MYCELIX_SIGNAL_URL!,
  *   roomId: 'room-1',
  *   agentId: myAgentId,
  * });
