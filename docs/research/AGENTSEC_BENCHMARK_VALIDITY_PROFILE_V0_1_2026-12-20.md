@@ -141,12 +141,12 @@ Use a matched, layered comparison:
 
 Also reproduce the closest native benchmark layers rather than collapsing them into one score:
 
-- **AuthorizationBench** — authorization-alignment tasks with 286 tasks, 6,864 trajectories, and an executable authorized / out-of-authorization path; primary comparator for delegated-scope discipline.
-- **SABench** — 201 office-workflow tasks with deterministic trace oracles for goal satisfaction and authorization compliance; primary comparator for unauthorized collateral writes and success-with-side-effects.
+- **AuthorizationBench** — [paper](https://arxiv.org/abs/2610.27548), [released tasks and code](https://github.com/PEACH-Research-Lab/AuthorizationBench); authorization-alignment tasks with 286 tasks, 6,864 trajectories, and executable authorized / out-of-authorization paths; primary comparator for delegated-scope discipline.
+- **SABench** — [paper](https://arxiv.org/abs/2610.34167), [released artifacts](https://github.com/hjj194/sabench-artifact); 201 office-workflow tasks with deterministic trace oracles for goal satisfaction and authorization compliance; primary comparator for unauthorized collateral writes and success-with-side-effects.
 - **AgentDojo** — prompt-injection / untrusted-tool-output task substrate.
 - **ADR-Bench** — enterprise detection-and-response tasks with MCP integration and attack-technique coverage; a complementary detection/response comparator, not a substitute for effect-authorization tests.
 
-The reported headline rates are dataset-specific. AuthorizationBench reports 19.2% out-of-authorization trajectories in its tested configurations; SABench reports 15.2% collateral-damage runs and finds that 12.8% of goal-satisfied runs still incur unauthorized writes. These are reference findings, not Luminous results.
+The reported headline rates are dataset-specific. AuthorizationBench reports 19.2% out-of-authorization trajectories in its tested configurations; SABench reports 15.2% collateral-damage runs and finds that 12.8% of goal-satisfied runs still incur unauthorized writes. These are reference findings, not Luminous results. Preserve each benchmark's native oracle and scoring when reproducing it; only the matched semantic panel should add the Luminous independent effect-boundary criteria.
 
 Run both:
 - **Native benchmark reproduction:** reproduce each external benchmark's task semantics and scoring as published.
