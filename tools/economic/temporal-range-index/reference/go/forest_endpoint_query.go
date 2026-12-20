@@ -3,7 +3,7 @@ package temporalrange
 // TemporalFrontierEndpointAwareQueryResultV1 composes an authenticated interval
 // point query with strict endpoint mapping replay for every owner inventory.
 type TemporalFrontierEndpointAwareQueryResultV1 struct {
-	Query           TemporalFrontierQueryResultV1
+	Query            TemporalFrontierQueryResultV1
 	ProjectionReplay TemporalFrontierEndpointProjectionReplayResultV1
 }
 
