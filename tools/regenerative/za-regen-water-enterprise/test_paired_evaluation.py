@@ -1,6 +1,8 @@
 import unittest
 
-from paired_evaluation import EvaluationError, evaluate_records, validate_pairs
+from pathlib import Path
+
+from paired_evaluation import EvaluationError, evaluate_records, load_records, validate_pairs
 
 
 def row(pair_id, case_id, arm, sequence, evaluator, prep, floor=False, stop=False, accepted=True):
@@ -29,6 +31,14 @@ class PairedEvaluationTests(unittest.TestCase):
             row("P2", "C2", "assisted", 1, "EA2", 2.0),
             row("P2", "C2", "baseline", 2, "EB2", 3.0),
         ]
+
+    def test_frozen_smoke_csv_has_acceptance_and_guardrail_columns_aligned(self):
+        csv_path = Path(__file__).resolve().parents[3] / "research" / "za-regen-water-enterprise-v0-1" / "paired-smoke-v0.1.csv"
+        records = load_records(csv_path)
+        self.assertEqual(len(records), 12)
+        self.assertTrue(all(row["package_accepted"] for row in records))
+        self.assertFalse(any(row["service_floor_breach"] for row in records))
+        self.assertFalse(any(row["rights_or_safety_stop"] for row in records))
 
     def test_valid_pairs_are_accepted(self):
         self.assertEqual(len(validate_pairs(self.records())), 2)
