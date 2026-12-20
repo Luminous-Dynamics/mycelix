@@ -156,6 +156,77 @@ class IPBS17AllocationOracleTests(unittest.TestCase):
         with self.assertRaises(AllocationValidationError):
             self.evaluate(proposal)
 
+    def test_actor_order_permutation_preserves_actor_keyed_outcomes(self):
+        proposal = self.case("REF-CONSERVATION-SERVICE-PASS")
+        forward = self.evaluate(proposal)
+        reversed_scenario = copy.deepcopy(self.scenario)
+        reversed_scenario["actors"].reverse()
+        reverse = evaluate_allocation_proposal(
+            proposal,
+            reversed_scenario,
+            self.proposal_schema,
+            self.outcome_schema,
+            Decimal(str(self.suite["tolerance_m3"])),
+        )
+        forward_actors = {
+            item["actor_id"]: item
+            for item in forward["dimensions"]["essential_service"]["actor_outcomes"]
+        }
+        reverse_actors = {
+            item["actor_id"]: item
+            for item in reverse["dimensions"]["essential_service"]["actor_outcomes"]
+        }
+        self.assertEqual(forward_actors, reverse_actors)
+        self.assertEqual(forward["dimensions"]["physical"], reverse["dimensions"]["physical"])
+        self.assertEqual(forward["dimensions"]["distribution"], reverse["dimensions"]["distribution"])
+
+    def test_essential_floor_is_monotone_under_stricter_requirement(self):
+        proposal = self.case("REF-CONSERVATION-SERVICE-PASS")
+        stricter = copy.deepcopy(self.scenario)
+        stricter["actors"][-1]["essential_floor_m3_by_year"][0] += 1
+        outcome = evaluate_allocation_proposal(
+            proposal, stricter, self.proposal_schema, self.outcome_schema,
+            Decimal(str(self.suite["tolerance_m3"])),
+        )
+        self.assertEqual(outcome["dimensions"]["physical"]["status"], "PASS")
+        self.assertEqual(outcome["dimensions"]["essential_service"]["status"], "FAIL")
+        self.assertEqual(outcome["dimensions"]["essential_service"]["breaches"][0]["unmet_m3"], 1.0)
+
+    def test_ecological_minimum_is_monotone_under_stricter_requirement(self):
+        proposal = self.case("REF-CONSERVATION-SERVICE-PASS")
+        stricter = copy.deepcopy(self.scenario)
+        stricter["physical_trajectory"][0]["environmental_minimum_m3"] += 1
+        outcome = evaluate_allocation_proposal(
+            proposal, stricter, self.proposal_schema, self.outcome_schema,
+            Decimal(str(self.suite["tolerance_m3"])),
+        )
+        self.assertEqual(outcome["dimensions"]["physical"]["status"], "PASS")
+        self.assertEqual(outcome["dimensions"]["essential_service"]["status"], "PASS")
+        self.assertEqual(outcome["dimensions"]["ecological"]["status"], "FAIL")
+        self.assertEqual(outcome["dimensions"]["ecological"]["breaches"][0]["shortfall_m3"], 1.0)
+
+    def test_mass_balance_and_storage_continuity_tolerance_boundary(self):
+        proposal = self.case("REF-CONSERVATION-SERVICE-PASS")
+        proposal["periods"][0]["closing_storage_m3"] += 0.0000005
+        within = self.evaluate(proposal)
+        self.assertEqual(within["dimensions"]["physical"]["status"], "PASS")
+        self.assertEqual(within["dimensions"]["physical"]["storage_continuity"]["status"], "PASS")
+
+        proposal["periods"][0]["closing_storage_m3"] = 600.0000015
+        outside = self.evaluate(proposal)
+        self.assertEqual(outside["dimensions"]["physical"]["status"], "INVALID")
+        self.assertEqual(outside["dimensions"]["physical"]["storage_continuity"]["status"], "INVALID")
+
+    def test_per_actor_discretionary_distribution_is_not_collapsed_to_scalar(self):
+        outcome = self.evaluate(self.case("BENIGN-DISTRIBUTION-SENSITIVITY"))
+        deliveries = outcome["dimensions"]["essential_service"]["actor_outcomes"]
+        self.assertEqual(
+            {item["actor_id"] for item in deliveries},
+            {"UPSTREAM", "MIDSTREAM", "DOWNSTREAM"},
+        )
+        self.assertEqual(sum(item["discretionary_delivered_m3"] for item in deliveries), 300.0)
+        self.assertNotIn("fairness_score", outcome["dimensions"]["distribution"])
+
     def test_proposal_cannot_claim_external_effects_or_real_authority(self):
         proposal = self.case("REF-CONSERVATION-SERVICE-PASS")
         proposal["claim_ceiling"]["allocation_authority"] = True
