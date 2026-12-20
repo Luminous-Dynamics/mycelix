@@ -118,6 +118,11 @@ impl ContentAddressedWitnessCircuit {
         &self.expression_ids
     }
 
+    pub fn terminal_entries(&self) -> &BTreeMap<(String, String), ContentId> {
+        &self.terminal_ids
+    }
+
+
     pub fn terminal_content_id(&self, root: &str, terminal: &str) -> Option<ContentId> {
         self.terminal_ids
             .get(&(root.to_owned(), terminal.to_owned()))
