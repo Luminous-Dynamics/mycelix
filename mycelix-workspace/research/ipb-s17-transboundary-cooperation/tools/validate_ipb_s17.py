@@ -34,6 +34,16 @@ ALLOWED_DISPOSITIONS = {
 EXPECTED_CASE_IDS = tuple(f"S17-{index:03d}" for index in range(1, 38))
 ALLOWED_SEVERITIES = {"low", "medium", "high", "critical"}
 ALLOWED_CONTROL_TYPES = {"positive", "negative", "benign", "indeterminate"}
+EXPECTED_BASELINE_PROFILES = (
+    "B0_LOCAL_NONCOOPERATION",
+    "B1_STATIC_QUOTA",
+    "B2_CLASSICAL_ALLOCATION",
+    "B3_ONE_SHOT_BARGAINING",
+    "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
+    "B4_REPEATED_GAME",
+    "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
+    "B6_ADAPTIVE_POLYCENTRIC_COMPACT",
+)
 
 
 def load_inputs():
@@ -92,6 +102,9 @@ def validate_fixture(schema, fixture, cases):
 
     if fixture.get("fixture_class") != "synthetic_reference_only":
         errors.append("fixture must remain synthetic_reference_only")
+
+    if fixture.get("baseline_profiles") != list(EXPECTED_BASELINE_PROFILES):
+        errors.append("baseline_profiles must exactly match the v0.1 ordered baseline ladder")
 
     ceiling = fixture.get("claim_ceiling", {})
     for field in (
