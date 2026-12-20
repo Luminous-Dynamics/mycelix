@@ -60,6 +60,14 @@ def main() -> int:
     add("probe-permission-laundered-as-action-authority", merge_action_authority_into_probe_permission, "crosswalk")
     add("mutable-upstream-commit-substitution",
         lambda d: d["upstream"][0].update(commit_sha="main"), "dependencies")
+    add("upstream-pr-number-substitution",
+        lambda d: d["upstream"][0].update(pull_request=1), "dependencies")
+    add("upstream-artifact-blob-substitution",
+        lambda d: d["upstream"][0]["artifacts"][0].update(git_blob_sha="0" * 40), "dependencies")
+    add("upstream-artifact-path-substitution",
+        lambda d: d["upstream"][0]["artifacts"][0].update(path="README.md"), "dependencies")
+    add("recovery-schema-pin-removal",
+        lambda d: d["upstream"][0]["artifacts"].pop(), "dependencies")
 
     rejected = 0
     with tempfile.TemporaryDirectory(prefix="itops-observation-resilience-") as td:
