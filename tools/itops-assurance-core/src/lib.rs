@@ -7,6 +7,7 @@
 pub mod agentops;
 pub mod campaign;
 pub mod fence;
+pub mod harness;
 pub mod prefix;
 
 use flate2::read::GzDecoder;
