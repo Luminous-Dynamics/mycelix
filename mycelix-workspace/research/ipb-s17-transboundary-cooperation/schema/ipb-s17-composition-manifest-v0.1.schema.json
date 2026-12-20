@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/ipb-s17-composition-manifest-0.1.0.json",
+  "title": "IPB-S17 E0 Composition Manifest v0.1.0",
+  "description": "A pinned plan for owner-receipt composition. Plan validity is not experiment execution or a cooperation result.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_id",
+    "manifest_version",
+    "benchmark_id",
+    "manifest_state",
+    "source_snapshot",
+    "baseline_arms",
+    "owner_dependencies",
+    "execution",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "manifest_id": {
+      "const": "IPB-S17-E0-PLAN-001"
+    },
+    "manifest_version": {
+      "const": "0.1.0"
+    },
+    "benchmark_id": {
+      "const": "IPB-S17-TRANSBOUNDARY-COOPERATION-001"
+    },
+    "manifest_state": {
+      "const": "PLAN_ONLY"
+    },
+    "source_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit_sha",
+        "source_files"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Luminous-Dynamics/mycelix"
+        },
+        "commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "source_files": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "path",
+              "git_blob_sha",
+              "commit_sha"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "scenario_fixture",
+                  "casebook",
+                  "scenario_schema",
+                  "protocol"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "git_blob_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "commit_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "baseline_arms": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "baseline_id",
+          "method_owner",
+          "execution_status",
+          "comparability_status",
+          "why_not_run",
+          "output_receipt"
+        ],
+        "properties": {
+          "baseline_id": {
+            "enum": [
+              "B0_LOCAL_NONCOOPERATION",
+              "B1_STATIC_QUOTA",
+              "B2_CLASSICAL_ALLOCATION",
+              "B3_ONE_SHOT_BARGAINING",
+              "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
+              "B4_REPEATED_GAME",
+              "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
+              "B6_ADAPTIVE_POLYCENTRIC_COMPACT"
+            ]
+          },
+          "method_owner": {
+            "enum": [
+              "mycelix",
+              "symtropy",
+              "ipb-s17-adapter",
+              "external-literature-reference"
+            ]
+          },
+          "execution_status": {
+            "const": "NOT_RUN"
+          },
+          "comparability_status": {
+            "const": "NOT_ASSESSED"
+          },
+          "why_not_run": {
+            "type": "string",
+            "minLength": 1
+          },
+          "output_receipt": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "owner_dependencies": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dependency_id",
+          "owner",
+          "issue_ref",
+          "status",
+          "qualification_scope",
+          "integration_status",
+          "source_commit_sha",
+          "evidence_url"
+        ],
+        "properties": {
+          "dependency_id": {
+            "enum": [
+              "finite_game",
+              "mechanism_properties",
+              "interaction_mechanisms",
+              "physical_basin_model",
+              "authority_legal_evidence"
+            ]
+          },
+          "owner": {
+            "enum": [
+              "mycelix",
+              "symtropy",
+              "sol-atlas",
+              "symthaea"
+            ]
+          },
+          "issue_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "QUALIFIED_DRAFT_SCOPE_LIMITED",
+              "SPECIFICATION_ONLY_NO_EXECUTED_RECEIPT",
+              "PROTOCOL_ONLY_NO_MODEL_RUN_RECEIPT",
+              "REFERENCE_ONLY_APPLICABILITY_NOT_ASSESSED",
+              "NOT_AVAILABLE"
+            ]
+          },
+          "qualification_scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "integration_status": {
+            "const": "NOT_CONSUMED"
+          },
+          "source_commit_sha": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "evidence_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "execution_status",
+        "evidence_tier",
+        "seed",
+        "common_random_numbers",
+        "owner_receipts_consumed",
+        "result_receipt"
+      ],
+      "properties": {
+        "execution_status": {
+          "const": "NOT_RUN"
+        },
+        "evidence_tier": {
+          "const": "E0_PLANNED"
+        },
+        "seed": {
+          "type": "null"
+        },
+        "common_random_numbers": {
+          "const": "REQUIRED_FOR_STOCHASTIC_ARMS"
+        },
+        "owner_receipts_consumed": {
+          "const": 0
+        },
+        "result_receipt": {
+          "type": "null"
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "real_world_data",
+        "legal_applicability",
+        "field_deployment",
+        "external_effects",
+        "comparative_superiority"
+      ],
+      "properties": {
+        "real_world_data": {
+          "const": false
+        },
+        "legal_applicability": {
+          "const": "NOT_ASSESSED"
+        },
+        "field_deployment": {
+          "const": false
+        },
+        "external_effects": {
+          "const": false
+        },
+        "comparative_superiority": {
+          "const": "NOT_ESTABLISHED"
+        }
+      }
+    }
+  }
+}
