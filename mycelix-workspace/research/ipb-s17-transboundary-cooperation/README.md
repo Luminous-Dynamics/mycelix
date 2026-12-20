@@ -21,10 +21,10 @@ The first scenario family is a synthetic shared-water basin. Its purpose is to c
 - A three-period synthetic basin trajectory with hand-checkable water-balance identities.
 - A 37-case public adversarial/benign casebook with stable case IDs and typed dispositions.
 - A standard-library semantic validator (with pinned jsonschema for schema validation).
-- An independent candidate-allocation outcome oracle with versioned proposal/outcome schemas and five synthetic controls (reference pass, essential-service breach, ecological-flow breach, mass-balance invalidity and benign distribution shift).
+- An independent candidate-allocation outcome oracle with versioned proposal/outcome schemas and six synthetic controls (reference pass, essential-service breach, ecological-flow breach, mass-balance invalidity, benign distribution shift and inter-period storage discontinuity).
 - A manifest-pinned allocation-oracle control suite and evaluator source; these controls do not count as execution of any B0–B6 or M0–M4 mechanism arm.
 - Mutation tests and a path-scoped GitHub Actions workflow.
-- **63 test methods** across the fixture validator, composition/report contract and independent allocation oracle.
+- **64 test methods** across the fixture validator, composition/report contract and independent allocation oracle.
 
 ## Reproduce
 
