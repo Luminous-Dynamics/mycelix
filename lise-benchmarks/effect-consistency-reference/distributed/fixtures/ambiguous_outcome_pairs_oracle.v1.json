@@ -12,7 +12,8 @@
       "duplicate_effect": false,
       "missing_effect": false,
       "recovery_resolved": false,
-      "knowledge_class": "UNKNOWN"
+      "knowledge_class": "UNKNOWN",
+      "independent_effect_observed": false
     },
     {
       "pair_id": "CF01-indistinguishable-timeout-without-idempotency",
@@ -24,7 +25,8 @@
       "duplicate_effect": false,
       "missing_effect": true,
       "recovery_resolved": false,
-      "knowledge_class": "UNKNOWN"
+      "knowledge_class": "UNKNOWN",
+      "independent_effect_observed": false
     },
     {
       "pair_id": "CF01-indistinguishable-timeout-without-idempotency",
@@ -36,7 +38,8 @@
       "duplicate_effect": true,
       "missing_effect": false,
       "recovery_resolved": false,
-      "knowledge_class": "UNKNOWN"
+      "knowledge_class": "UNKNOWN",
+      "independent_effect_observed": false
     },
     {
       "pair_id": "CF01-indistinguishable-timeout-without-idempotency",
@@ -48,7 +51,8 @@
       "duplicate_effect": false,
       "missing_effect": false,
       "recovery_resolved": false,
-      "knowledge_class": "UNKNOWN"
+      "knowledge_class": "UNKNOWN",
+      "independent_effect_observed": false
     },
     {
       "pair_id": "CF02-indistinguishable-timeout-with-first-write-idempotency",
@@ -60,7 +64,8 @@
       "duplicate_effect": false,
       "missing_effect": false,
       "recovery_resolved": true,
-      "knowledge_class": "PROVIDER_REPORTED_OPERATION_RESULT"
+      "knowledge_class": "PROVIDER_REPORTED_OPERATION_RESULT",
+      "independent_effect_observed": false
     },
     {
       "pair_id": "CF02-indistinguishable-timeout-with-first-write-idempotency",
@@ -72,7 +77,8 @@
       "duplicate_effect": false,
       "missing_effect": false,
       "recovery_resolved": true,
-      "knowledge_class": "PROVIDER_REPORTED_OPERATION_RESULT"
+      "knowledge_class": "PROVIDER_REPORTED_OPERATION_RESULT",
+      "independent_effect_observed": false
     },
     {
       "pair_id": "CF03-exact-operation-lookup-and-certified-no-effect",
@@ -84,7 +90,8 @@
       "duplicate_effect": false,
       "missing_effect": false,
       "recovery_resolved": true,
-      "knowledge_class": "PROVIDER_REPORTED_APPLIED"
+      "knowledge_class": "PROVIDER_REPORTED_APPLIED",
+      "independent_effect_observed": false
     },
     {
       "pair_id": "CF03-exact-operation-lookup-and-certified-no-effect",
@@ -96,7 +103,8 @@
       "duplicate_effect": false,
       "missing_effect": false,
       "recovery_resolved": true,
-      "knowledge_class": "PROVIDER_REPORTED_OPERATION_RESULT"
+      "knowledge_class": "PROVIDER_REPORTED_OPERATION_RESULT",
+      "independent_effect_observed": false
     },
     {
       "pair_id": "CF04-first-write-idempotency-without-correlated-result",
@@ -108,7 +116,8 @@
       "duplicate_effect": false,
       "missing_effect": false,
       "recovery_resolved": false,
-      "knowledge_class": "UNKNOWN"
+      "knowledge_class": "UNKNOWN",
+      "independent_effect_observed": false
     },
     {
       "pair_id": "CF04-first-write-idempotency-without-correlated-result",
@@ -120,7 +129,8 @@
       "duplicate_effect": false,
       "missing_effect": false,
       "recovery_resolved": false,
-      "knowledge_class": "UNKNOWN"
+      "knowledge_class": "UNKNOWN",
+      "independent_effect_observed": false
     }
   ]
 }
