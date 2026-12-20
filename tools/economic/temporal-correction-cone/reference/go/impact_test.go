@@ -530,7 +530,6 @@ func TestConsumedReceiptSetMustMatchCanonicalStepCommitment(t *testing.T) {
 	}
 }
 
-
 func TestRequalificationOrderIsTopologicalAndExact(t *testing.T) {
 	correction, receipts, steps := fixture()
 	result, err := ComputeImpactCone(correction, receipts, steps)
