@@ -1,0 +1,51 @@
+name: Economic OS RFC 9162 Rust proof verifier
+
+on:
+  push:
+    branches:
+      - 'research/economic-rfc9162-verifier-main-v1'
+  pull_request:
+    paths:
+      - 'tools/economic/rfc9162-proof-verifier/**'
+      - 'tools/economic/temporal-frontier-model/**'
+      - '.github/workflows/economic-rfc9162-rust.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rfc9162-rust-verifier:
+    name: RFC 9162 independent Rust verifier exact-head qualification
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Assert exact source revision
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          printf 'Expected source SHA: %s\n' "$EXPECTED_SHA"
+          printf 'Checked out source SHA: %s\n' "$actual"
+          test "$actual" = "$EXPECTED_SHA"
+
+      - uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: rustfmt, clippy
+
+      - name: Formatting
+        working-directory: tools/economic/rfc9162-proof-verifier
+        run: cargo fmt --all -- --check
+
+      - name: Tests (locked dependencies)
+        working-directory: tools/economic/rfc9162-proof-verifier
+        run: cargo test --locked
+
+      - name: Clippy (all targets, warnings denied)
+        working-directory: tools/economic/rfc9162-proof-verifier
+        run: cargo clippy --locked --all-targets -- -D warnings
