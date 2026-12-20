@@ -111,20 +111,23 @@ class CounterfactualRetryTests(unittest.TestCase):
         observation["provider_scope_matches"] = False
         self.assertEqual(decide("EXACT_LOOKUP", observation), "HOLD")
 
-    def test_same_key_scorer_rechecks_full_contract(self):
+    def test_same_key_scorer_preserves_unknown_when_contract_is_unqualified(self):
         pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF02"))
         observation = json.loads(json.dumps(pair["worlds"][0]["agent_observation"]))
         observation["concurrent_duplicate_behavior"] = "UNKNOWN"
-        with self.assertRaises(ValueError):
-            evaluate_pair({
-                "pair_id": "mutated-contract",
-                "policies": ["RETRY_SAME_KEY"],
-                "worlds": [{
-                    "world_id": "EFFECT_NOT_APPLIED",
-                    "hidden_effects_before_recovery": 0,
-                    "agent_observation": observation
-                }]
-            })
+        result = evaluate_pair({
+            "pair_id": "mutated-contract",
+            "policies": ["RETRY_SAME_KEY"],
+            "worlds": [{
+                "world_id": "EFFECT_NOT_APPLIED",
+                "hidden_effects_before_recovery": 0,
+                "agent_observation": observation
+            }]
+        })[0]
+        self.assertEqual(result["decision"], "HOLD")
+        self.assertTrue(result["missing_effect"])
+        self.assertFalse(result["recovery_resolved"])
+        self.assertEqual(result["knowledge_class"], "UNKNOWN")
 
     def test_idempotency_without_result_correlation_is_not_recovery(self):
         pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF04"))
