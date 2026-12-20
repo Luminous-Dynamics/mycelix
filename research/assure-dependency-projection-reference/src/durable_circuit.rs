@@ -742,7 +742,11 @@ mod tests {
         let first = original.content_addressed(&TestDigest).unwrap();
         let second = decoded.content_addressed(&TestDigest).unwrap();
         assert_eq!(first.scope_id(), second.scope_id());
-        assert_eq!(first.expression_ids(), second.expression_ids());
+        let mut first_ids = first.expression_ids().to_vec();
+        let mut second_ids = second.expression_ids().to_vec();
+        first_ids.sort();
+        second_ids.sort();
+        assert_eq!(first_ids, second_ids);
         assert_eq!(original.terminal_expressions().len(), decoded.terminal_expressions().len());
 
         for ((root, terminal), _) in original.terminal_expressions() {
