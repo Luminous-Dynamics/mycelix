@@ -1,0 +1,55 @@
+; ASSURE durable witness circuit, deterministic CBOR comparison profile v1.
+; This is a proposed application profile, not an IANA-registered media type.
+; Apply RFC 8949 Section 4.2 core deterministic encoding requirements.
+; Set-like arrays MUST already be sorted by the application rules in the format note.
+
+assure-circuit-v1 = [
+  magic: "MYCIRCU1",
+  format-version: 1,
+  hash-algorithm: 1,        ; 1 = SHA-256
+  binding-id: identifier,
+  snapshot-header-digest: digest,
+  role-binding-digest: digest,
+  graph-snapshot-digest: digest,
+  owner-relation-policy-digest: digest,
+  canonical-relation-policy-digest: digest,
+  projection-records-digest: digest,
+  as-of-valid-time: uint,
+  snapshot-transaction-time: uint,
+  role-roots: [+ identifier],
+  scope-id: digest,
+  gates: [+ gate],
+  terminals: [+ terminal-index]
+]
+
+identifier = tstr .size (1..256)
+digest = bstr .size 32
+
+gate = root-gate / extend-gate / choice-gate
+
+root-gate = [
+  1,                        ; Root tag
+  content-id: digest,
+  root-node-id: identifier
+]
+
+extend-gate = [
+  2,                        ; Extend tag
+  content-id: digest,
+  parent-content-id: digest,
+  edge-id: identifier,
+  edge-version: identifier,
+  target-node-id: identifier
+]
+
+choice-gate = [
+  3,                        ; Choice tag
+  content-id: digest,
+  alternatives: [2* digest]
+]
+
+terminal-index = [
+  root-node-id: identifier,
+  terminal-node-id: identifier,
+  terminal-content-id: digest
+]
