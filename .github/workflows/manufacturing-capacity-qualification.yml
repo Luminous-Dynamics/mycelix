@@ -1,0 +1,67 @@
+name: Manufacturing capacity arithmetic qualification
+
+on:
+  push:
+    branches:
+      - research/temporal-capacity-reservations-pcn-v1
+    paths:
+      - 'mycelix-manufacturing/Cargo.toml'
+      - 'mycelix-manufacturing/crates/manufacturing_common/**'
+      - '.github/workflows/manufacturing-capacity-qualification.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mycelix-manufacturing/Cargo.toml'
+      - 'mycelix-manufacturing/crates/manufacturing_common/**'
+      - '.github/workflows/manufacturing-capacity-qualification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capacity:
+    name: Manufacturing common temporal-capacity exact-head checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Assert exact source revision
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          printf 'Expected source SHA: %s\n' "$EXPECTED_SHA"
+          printf 'Checked out source SHA: %s\n' "$actual"
+          test "$actual" = "$EXPECTED_SHA"
+
+      - name: Install pinned Rust toolchain and components
+        run: |
+          rustup toolchain install 1.96.0 --profile minimal
+          rustup component add rustfmt clippy --toolchain 1.96.0
+
+      - name: Generate workspace lock for exact source tree
+        run: cargo +1.96.0 generate-lockfile --manifest-path mycelix-manufacturing/Cargo.toml
+
+      - name: Check committed formatting
+        run: cargo +1.96.0 fmt --manifest-path mycelix-manufacturing/Cargo.toml -p manufacturing_common -- --check
+
+      - name: Run manufacturing common tests
+        run: cargo +1.96.0 test --manifest-path mycelix-manufacturing/Cargo.toml --locked -p manufacturing_common
+
+      - name: Run strict manufacturing common Clippy
+        run: cargo +1.96.0 clippy --manifest-path mycelix-manufacturing/Cargo.toml --locked -p manufacturing_common --all-targets -- -D warnings
+
+      - name: Emit scoped qualification receipt
+        run: |
+          sha256sum mycelix-manufacturing/Cargo.lock
+          printf '%s\n' 'PASS = exact pinned manufacturing_common source formatted, tested and linted under Rust 1.96.0.'
+          printf '%s\n' 'NONCLAIM = snapshot arithmetic only; no evidence authentication, capacity-owner booking authority, concurrent commit safety, scheduler feasibility, physical manufacturing or production result is established.'
