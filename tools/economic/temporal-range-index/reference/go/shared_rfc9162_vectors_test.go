@@ -120,7 +120,6 @@ func TestSharedRFC9162LeafAndTreeHashVectorsV1(t *testing.T) {
 	}
 }
 
-
 func TestRFC9162ProofVerifiersRejectTamperingAndResourceAbuseV1(t *testing.T) {
 	entry := []byte("mycelix-rfc9162-fixture:00000000")
 	root := rfc9162TreeHashV1([][]byte{entry})
