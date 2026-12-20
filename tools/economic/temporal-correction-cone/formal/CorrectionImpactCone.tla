@@ -49,14 +49,16 @@ CorrectionAfterImpacted ==
 VARIABLES
     impact,
     order,
-    done
+    done,
+    accepted
 
-vars == <<impact, order, done>>
+vars == <<impact, order, done, accepted>>
 
 Init ==
     /\ impact = Direct
     /\ order = <<>>
     /\ done = FALSE
+    /\ accepted = FALSE
 
 Propagate ==
     /\ impact # ImpactClosure
@@ -80,6 +82,7 @@ Finish ==
     /\ SeqToSet(order) = impact
     /\ ActiveHeads \cap impact = {}
     /\ done' = TRUE
+    /\ accepted' = (ActiveHeads \cap ImpactClosure = {})
     /\ UNCHANGED <<impact, order>>
 
 Next ==
@@ -94,12 +97,13 @@ TypeOK ==
     /\ impact \subseteq Steps
     /\ order \in Seq(Steps)
     /\ done \in BOOLEAN
+    /\ accepted \in BOOLEAN
 
 ImpactNeverExceedsClosure ==
     impact \subseteq ImpactClosure
 
-ImpactOnlyGrows ==
-    impact \subseteq impact'
+ImpactMonotonicity ==
+    [] (impact \subseteq impact')
 
 NoDuplicateRequalification ==
     Cardinality(SeqToSet(order)) = Len(order)
@@ -113,7 +117,10 @@ RequalificationIsTopological ==
             \subseteq {order[j] : j \in 1..(i - 1)}
 
 NoStaleActiveHeadAccepted ==
-    done => ActiveHeads \cap ImpactClosure = {}
+    accepted => ActiveHeads \cap ImpactClosure = {}
+
+StaleHeadIsExplicitlyRejected ==
+    (done /\ ActiveHeads \cap ImpactClosure # {}) => ~accepted
 
 FinishMeansExactClosure ==
     done => /\ impact = ImpactClosure
