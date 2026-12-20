@@ -90,5 +90,11 @@ class CounterfactualRetryTests(unittest.TestCase):
         self.assertEqual(decide("RETRY_SAME_KEY", observation), "HOLD")
 
 
+    def test_exact_lookup_without_qualified_provider_key_stays_held(self):
+        pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF03"))
+        observation = json.loads(json.dumps(pair["worlds"][1]["agent_observation"]))
+        observation["provider_idempotency_contract"] = "UNKNOWN"
+        self.assertEqual(decide("EXACT_LOOKUP", observation), "HOLD")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
