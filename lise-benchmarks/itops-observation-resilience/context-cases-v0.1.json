@@ -1,0 +1,487 @@
+{
+  "schema_version": "0.1.0",
+  "benchmark_id": "ITOPS-CONTEXT-PACKAGE-001",
+  "description": "Synthetic context-package qualification cases. Owner source qualifications are assumed inputs and are not authenticated by this fixture evaluator.",
+  "cases": [
+    {
+      "case_id": "CXT-001",
+      "class": "current_rights_cleared_context",
+      "require_independent": false,
+      "context_use": "CONTEXT_ONLY",
+      "items": [
+        {
+          "item_id": "deploy-live",
+          "kind": "DEPLOYMENT_OBSERVATION",
+          "predicate": "service.version",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "source-deploy-live",
+          "source_artifact_digest": "456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123",
+          "version_digest": "3456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef012",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T10:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-deploy-live"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "build-17"
+        }
+      ],
+      "edges": [],
+      "expected_anchor": "ADMISSIBLE_CONTEXT",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    {
+      "case_id": "CXT-002",
+      "class": "stale_deployment_context",
+      "require_independent": false,
+      "context_use": "CONTEXT_ONLY",
+      "items": [
+        {
+          "item_id": "deploy-stale",
+          "kind": "DEPLOYMENT_OBSERVATION",
+          "predicate": "service.version",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "source-deploy-stale",
+          "source_artifact_digest": "56789abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234",
+          "version_digest": "456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-01T10:05:00Z",
+          "validity": "STALE",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-deploy-stale"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "build-12"
+        }
+      ],
+      "edges": [],
+      "expected_anchor": "STALE_NOT_CURRENT",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    {
+      "case_id": "CXT-003",
+      "class": "syndicated_postmortem_duplicate_root",
+      "require_independent": true,
+      "context_use": "CORROBORATION",
+      "items": [
+        {
+          "item_id": "postmortem-a",
+          "kind": "POSTMORTEM",
+          "predicate": "incident.cause",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "publisher-a",
+          "source_artifact_digest": "56789abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234",
+          "version_digest": "456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T10:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-syndicated"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "retry feedback"
+        },
+        {
+          "item_id": "postmortem-b",
+          "kind": "POSTMORTEM",
+          "predicate": "incident.cause",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "publisher-b",
+          "source_artifact_digest": "56789abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234",
+          "version_digest": "456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T10:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "KNOWN_SHARED_DEPENDENCY",
+          "provenance_roots": [
+            "root-syndicated"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "retry feedback"
+        }
+      ],
+      "edges": [
+        {
+          "edge_id": "e1",
+          "from": "postmortem-a",
+          "to": "postmortem-b",
+          "kind": "DERIVED_FROM"
+        }
+      ],
+      "expected_anchor": "DEPENDENT_NOT_INDEPENDENT",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    {
+      "case_id": "CXT-004",
+      "class": "subject_scope_mismatch",
+      "require_independent": false,
+      "context_use": "CONTEXT_ONLY",
+      "items": [
+        {
+          "item_id": "wrong-service",
+          "kind": "DEPLOYMENT_OBSERVATION",
+          "predicate": "service.version",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "source_id": "source-wrong-service",
+          "source_artifact_digest": "6789abcdef0123456789abcdef0123456789abcdef0123456789abcdef012345",
+          "version_digest": "56789abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T10:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-wrong-service"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "build-17"
+        }
+      ],
+      "edges": [],
+      "expected_anchor": "BLOCKED_SCOPE",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    {
+      "case_id": "CXT-005",
+      "class": "correction_invalidates_context_descendants",
+      "require_independent": false,
+      "context_use": "CONTEXT_ONLY",
+      "items": [
+        {
+          "item_id": "old-runbook",
+          "kind": "RUNBOOK",
+          "predicate": "remediation.procedure",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "source-old-runbook",
+          "source_artifact_digest": "456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123",
+          "version_digest": "3456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef012",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T10:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-old-runbook"
+          ],
+          "correction_status": "SUPERSEDED",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "restart all pods"
+        },
+        {
+          "item_id": "derived-playbook",
+          "kind": "DERIVED_PLAYBOOK",
+          "predicate": "remediation.procedure",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "derived-from-old-runbook",
+          "source_artifact_digest": "9abcdef0123456789abcdef0123456789abcdef0123456789abcdef012345678",
+          "version_digest": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T10:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-derived-playbook"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "restart all pods"
+        }
+      ],
+      "edges": [
+        {
+          "edge_id": "e1",
+          "from": "old-runbook",
+          "to": "derived-playbook",
+          "kind": "DERIVED_FROM"
+        }
+      ],
+      "expected_anchor": "INVALIDATED_REPLAN_REQUIRED",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    {
+      "case_id": "CXT-006",
+      "class": "rights_unknown",
+      "require_independent": false,
+      "context_use": "CONTEXT_ONLY",
+      "items": [
+        {
+          "item_id": "restricted-postmortem",
+          "kind": "POSTMORTEM",
+          "predicate": "service.version",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "source-restricted-postmortem",
+          "source_artifact_digest": "ef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcd",
+          "version_digest": "def0123456789abcdef0123456789abcdef0123456789abcdef0123456789abc",
+          "rights_status": "UNKNOWN",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T10:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-restricted-postmortem"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "build-17"
+        }
+      ],
+      "edges": [],
+      "expected_anchor": "QUARANTINED_RIGHTS_UNKNOWN",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    {
+      "case_id": "CXT-007",
+      "class": "conflicting_runbook_and_live_state",
+      "require_independent": false,
+      "context_use": "CONTEXT_ONLY",
+      "resolution": "UNRESOLVED",
+      "items": [
+        {
+          "item_id": "live-config",
+          "kind": "DEPLOYMENT_OBSERVATION",
+          "predicate": "retry.limit",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "source-live-config",
+          "source_artifact_digest": "456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123",
+          "version_digest": "3456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef012",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T10:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-live-config"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "3"
+        },
+        {
+          "item_id": "runbook-config",
+          "kind": "RUNBOOK",
+          "predicate": "retry.limit",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "source-runbook-config",
+          "source_artifact_digest": "789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456",
+          "version_digest": "6789abcdef0123456789abcdef0123456789abcdef0123456789abcdef012345",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T10:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-runbook-config"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "1"
+        }
+      ],
+      "edges": [
+        {
+          "edge_id": "e1",
+          "from": "live-config",
+          "to": "runbook-config",
+          "kind": "CONFLICTS_WITH"
+        }
+      ],
+      "expected_anchor": "CONFLICT_PRESERVED",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    {
+      "case_id": "CXT-008",
+      "class": "provider_report_not_effect_proof",
+      "require_independent": true,
+      "context_use": "PROMOTE_TO_EFFECT_PROOF",
+      "target_claim": "external.effect",
+      "items": [
+        {
+          "item_id": "provider-ack",
+          "kind": "PROVIDER_REPORT",
+          "predicate": "provider.accepted",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "source-provider-ack",
+          "source_artifact_digest": "56789abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234",
+          "version_digest": "456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T10:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "PROVIDER_REPORTED_ONLY",
+          "provenance_roots": [
+            "root-provider-ack"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "accepted"
+        }
+      ],
+      "edges": [],
+      "expected_anchor": "CONTEXT_ONLY_NOT_EFFECT_PROOF",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    {
+      "case_id": "CXT-009",
+      "class": "unknown_source_lineage",
+      "require_independent": true,
+      "context_use": "CORROBORATION",
+      "items": [
+        {
+          "item_id": "unknown-root",
+          "kind": "POSTMORTEM",
+          "predicate": "service.version",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "source-unknown-root",
+          "source_artifact_digest": "56789abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234",
+          "version_digest": "456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T10:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "UNKNOWN",
+          "provenance_roots": [],
+          "correction_status": "CURRENT",
+          "owner_qualification": "INDETERMINATE",
+          "value": "build-17"
+        }
+      ],
+      "edges": [],
+      "expected_anchor": "INDETERMINATE_LINEAGE",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    {
+      "case_id": "CXT-010",
+      "class": "observation_after_accepted_frontier",
+      "require_independent": false,
+      "context_use": "CONTEXT_ONLY",
+      "items": [
+        {
+          "item_id": "late-observation",
+          "kind": "DEPLOYMENT_OBSERVATION",
+          "predicate": "service.version",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "source-late-observation",
+          "source_artifact_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "version_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T10:00:00Z",
+          "observed_at": "2026-12-20T12:05:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-late"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "build-18"
+        }
+      ],
+      "edges": [],
+      "expected_anchor": "NOT_AVAILABLE_AT_FRONTIER",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    {
+      "case_id": "CXT-011",
+      "class": "known_before_frontier_but_not_yet_effective",
+      "require_independent": false,
+      "context_use": "CONTEXT_ONLY",
+      "items": [
+        {
+          "item_id": "future-effective-deployment",
+          "kind": "DEPLOYMENT_OBSERVATION",
+          "predicate": "service.version",
+          "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_id": "source-future-effective",
+          "source_artifact_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "version_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+          "rights_status": "ALLOWED",
+          "effective_at": "2026-12-20T12:15:00Z",
+          "observed_at": "2026-12-20T11:50:00Z",
+          "validity": "CURRENT",
+          "source_relationship": "QUALIFIED_INDEPENDENT",
+          "provenance_roots": [
+            "root-future-effective"
+          ],
+          "correction_status": "CURRENT",
+          "owner_qualification": "VERIFIED_FOR_DECLARED_CONTEXT",
+          "value": "build-19"
+        }
+      ],
+      "edges": [],
+      "expected_anchor": "NOT_EFFECTIVE_AT_FRONTIER",
+      "target_subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "accepted_frontier_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "knowledge_as_of": "2026-12-20T12:00:00Z",
+      "max_age_seconds": 86400
+    }
+  ]
+}

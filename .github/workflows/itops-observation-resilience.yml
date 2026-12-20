@@ -1,0 +1,57 @@
+name: ITOPS Observation Resilience Adapter
+on:
+  pull_request:
+    paths:
+      - "lise-benchmarks/itops-observation-resilience/**"
+      - ".github/workflows/itops-observation-resilience.yml"
+  push:
+    branches:
+      - research/itops-observation-resilience-v0-1
+    paths:
+      - "lise-benchmarks/itops-observation-resilience/**"
+      - ".github/workflows/itops-observation-resilience.yml"
+permissions:
+  contents: read
+concurrency:
+  group: itops-observation-resilience-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Resolve exact revision
+        id: revision
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          expected_sha="${PR_HEAD_SHA:-${GITHUB_SHA}}"
+          test -n "$expected_sha"
+          echo "sha=$expected_sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ steps.revision.outputs.sha }}
+          persist-credentials: false
+      - name: Verify exact checked-out revision
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ steps.revision.outputs.sha }}"
+          test -z "$(git status --porcelain)"
+      - name: Install pinned validator dependency
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-input -r lise-benchmarks/itops-observation-resilience/requirements.txt
+      - name: Fetch and verify exact upstream PR artifacts
+        run: python3 lise-benchmarks/itops-observation-resilience/verify-upstream.py
+      - name: Validate pinned crosswalk and known answers
+        run: python3 lise-benchmarks/itops-observation-resilience/validate.py
+      - name: Verify stage-separated composition receipts
+        run: python3 lise-benchmarks/itops-observation-resilience/verify_receipts.py
+      - name: Reject receipt semantic mutations
+        run: python3 lise-benchmarks/itops-observation-resilience/mutation-tests-receipts.py
+      - name: Validate operational context package fixtures
+        run: python3 lise-benchmarks/itops-observation-resilience/validate_context.py
+      - name: Reject context package mutations
+        run: python3 lise-benchmarks/itops-observation-resilience/mutation-tests-context.py
+      - name: Reject composition mutations
+        run: python3 lise-benchmarks/itops-observation-resilience/mutation-tests.py
+      - name: Check patch whitespace
+        run: git diff --check

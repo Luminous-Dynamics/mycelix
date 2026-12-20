@@ -1,0 +1,85 @@
+{
+  "schema_version": "0.1.0",
+  "benchmark_id": "ITOPS-OBS-RESILIENCE-001",
+  "dependency_policy": "PINNED_PUBLIC_PR_REFS_AND_COMMIT_BLOBS_VERIFIED",
+  "upstream": [
+    {
+      "id": "recovery_planner",
+      "repository": "Luminous-Dynamics/mycelix",
+      "pull_request": 6890,
+      "commit_sha": "95d9fe727c842a956acacdcdedc4cbed861d68fa",
+      "artifacts": [
+        {
+          "role": "recovery_inputs",
+          "path": "tools/evidence-recovery-reference/fixtures/known-answers.v0.1.json",
+          "git_blob_sha": "ba6ad2aff8b85f6ae01eeaa10e4a65ca43caa752"
+        },
+        {
+          "role": "independent_expected_plans",
+          "path": "tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json",
+          "git_blob_sha": "09ab3be814f16b881f56af25a82752f919bc9b8e"
+        },
+        {
+          "role": "recovery_fixture_schema",
+          "path": "tools/evidence-recovery-reference/fixtures/fixtures.schema.json",
+          "git_blob_sha": "4dcbad4d5269a5b78bf19dad9d89181075f9dcb7"
+        }
+      ]
+    },
+    {
+      "id": "decision_sufficiency",
+      "repository": "Luminous-Dynamics/mycelix",
+      "pull_request": 6892,
+      "commit_sha": "319a0fdb40ad0fb8dea1ddee326053ab8b9891bb",
+      "artifacts": [
+        {
+          "role": "decision_worlds_probes_and_expected_modes",
+          "path": "lise-benchmarks/itops-decision-sufficiency/cases-v0.1.json",
+          "git_blob_sha": "5e78a629192d5b7c785b07db5c702ead62a69709"
+        },
+        {
+          "role": "decision_schema",
+          "path": "lise-benchmarks/itops-decision-sufficiency/schema-v0.1.json",
+          "git_blob_sha": "8e34e9527f1abbef85e8d55d705708c799e062ee"
+        }
+      ]
+    },
+    {
+      "id": "attempt_history",
+      "repository": "Luminous-Dynamics/mycelix",
+      "pull_request": 6883,
+      "commit_sha": "bb9550e1d967d933b0eca42923b75b6a1d6b0848",
+      "artifacts": [
+        {
+          "role": "attempt_history_cases",
+          "path": "lise-benchmarks/itops-attempt-history-overlay/attempt-history-cases-v0.1.json",
+          "git_blob_sha": "7056ec058b69edf42cbef45d1fc6f230a9503373"
+        },
+        {
+          "role": "attempt_history_schema",
+          "path": "lise-benchmarks/itops-attempt-history-overlay/attempt-history-cases-v0.1.schema.json",
+          "git_blob_sha": "5cd915eab3155602c1335490b97e170fa517c215"
+        }
+      ]
+    }
+  ],
+  "owner_contracts": [
+    {
+      "issue": 6140,
+      "owner": "observer provenance, independence, freshness, completeness and temporal semantics"
+    },
+    {
+      "issue": 6817,
+      "owner": "correction impact cone and replanning trigger"
+    },
+    {
+      "issue": 4835,
+      "owner": "independent evaluator/oracle separation"
+    },
+    {
+      "issue": 6875,
+      "owner": "cross-runtime independent oracle and fixture custody"
+    }
+  ],
+  "note": "Exact upstream PR refs are fetched during the focused CI job only to verify that each ref still resolves to the pinned commit SHA and that every referenced artifact has the pinned Git blob SHA. The adapter then validates the actual upstream fixture contents and crosswalks the pinned case IDs. No mutable branch name is used as an evaluation input."
+}

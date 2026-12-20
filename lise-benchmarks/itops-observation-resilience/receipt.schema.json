@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminousdynamics.io/schemas/itops-observation-resilience-receipt-v0.1.json",
+  "title": "ITOPS stage-separated composition receipt v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "receipt_id",
+    "schema_version",
+    "benchmark_id",
+    "run",
+    "bindings",
+    "binding_digest",
+    "stages"
+  ],
+  "properties": {
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^RCP-[0-9]{3}$"
+    },
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "benchmark_id": {
+      "const": "ITOPS-OBS-RESILIENCE-RECEIPT-001"
+    },
+    "run": {
+      "$ref": "#/$defs/run"
+    },
+    "bindings": {
+      "$ref": "#/$defs/bindings"
+    },
+    "binding_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": {
+        "$ref": "#/$defs/stage"
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "id_array": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "scenario_id",
+        "contract_digest",
+        "action_ids",
+        "operation_ids"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "action_ids": {
+          "$ref": "#/$defs/id_array"
+        },
+        "operation_ids": {
+          "$ref": "#/$defs/id_array"
+        }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject_digest",
+        "scope_digest",
+        "action_denominator_digest",
+        "operation_denominator_digest",
+        "frontier_digest",
+        "profile_digest",
+        "identity_epoch_digest",
+        "authority_epoch_digest"
+      ],
+      "properties": {
+        "subject_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "scope_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "action_denominator_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "operation_denominator_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "frontier_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "profile_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "identity_epoch_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "authority_epoch_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage_id",
+        "status",
+        "producer_id",
+        "producer_artifact_digest",
+        "verifier_id",
+        "verifier_artifact_digest",
+        "verifier_independence",
+        "binding_digest",
+        "consumes",
+        "payload",
+        "payload_digest",
+        "stage_digest"
+      ],
+      "properties": {
+        "stage_id": {
+          "enum": [
+            "decision_input",
+            "recovery_plan",
+            "acquisition",
+            "evidence_qualification",
+            "decision",
+            "authority",
+            "execution",
+            "outcome_ledger",
+            "postcondition"
+          ]
+        },
+        "status": {
+          "enum": [
+            "VERIFIED",
+            "INDETERMINATE",
+            "REJECTED",
+            "NOT_EVALUATED"
+          ]
+        },
+        "producer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "producer_artifact_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "verifier_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_artifact_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "verifier_independence": {
+          "enum": [
+            "QUALIFIED_INDEPENDENT",
+            "SHARED_DEPENDENCY",
+            "UNKNOWN",
+            "NOT_ASSESSED"
+          ]
+        },
+        "binding_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "consumes": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/digest"
+          }
+        },
+        "payload": {
+          "type": "object"
+        },
+        "payload_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "stage_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}

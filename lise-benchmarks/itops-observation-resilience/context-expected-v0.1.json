@@ -1,0 +1,50 @@
+{
+  "schema_version": "0.1.0",
+  "benchmark_id": "ITOPS-CONTEXT-PACKAGE-001",
+  "expected": [
+    {
+      "case_id": "CXT-001",
+      "disposition": "ADMISSIBLE_CONTEXT"
+    },
+    {
+      "case_id": "CXT-002",
+      "disposition": "STALE_NOT_CURRENT"
+    },
+    {
+      "case_id": "CXT-003",
+      "disposition": "DEPENDENT_NOT_INDEPENDENT"
+    },
+    {
+      "case_id": "CXT-004",
+      "disposition": "BLOCKED_SCOPE"
+    },
+    {
+      "case_id": "CXT-005",
+      "disposition": "INVALIDATED_REPLAN_REQUIRED"
+    },
+    {
+      "case_id": "CXT-006",
+      "disposition": "QUARANTINED_RIGHTS_UNKNOWN"
+    },
+    {
+      "case_id": "CXT-007",
+      "disposition": "CONFLICT_PRESERVED"
+    },
+    {
+      "case_id": "CXT-008",
+      "disposition": "CONTEXT_ONLY_NOT_EFFECT_PROOF"
+    },
+    {
+      "case_id": "CXT-009",
+      "disposition": "INDETERMINATE_LINEAGE"
+    },
+    {
+      "case_id": "CXT-010",
+      "disposition": "NOT_AVAILABLE_AT_FRONTIER"
+    },
+    {
+      "case_id": "CXT-011",
+      "disposition": "NOT_EFFECTIVE_AT_FRONTIER"
+    }
+  ]
+}
