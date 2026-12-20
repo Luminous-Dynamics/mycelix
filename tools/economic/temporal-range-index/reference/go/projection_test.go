@@ -447,7 +447,6 @@ func TestProjectionReplayRejectsMissingOrTamperedAssertionPayloadBytes(t *testin
 	}
 }
 
-
 // bufferedProjectionInventoryHashOracleV1 preserves the original V1 preimage
 // construction as a test-only oracle for the streaming digest implementation.
 func bufferedProjectionInventoryHashOracleV1(
