@@ -212,11 +212,11 @@ The v0.2 circuit now has an experimental portable binary package format:
 - Format specification: DURABLE_WITNESS_CIRCUIT_FORMAT_V1.md
 - Independent standard-library model: research/verify_durable_circuit_format_v1.py
 
-The MYCIRCU01 v1 archive persists the complete CircuitContext commitments, declared role-root set, content-addressed Root/Extend/Choice gates, ScopeId and root/terminal index. It deliberately does not embed selected graph/source records; the full assurance package must preserve those separately and the attestation layer must bind the complete package or its immutable manifest.
+The MYCIRCU1 v1 archive persists the complete CircuitContext commitments, declared role-root set, content-addressed Root/Extend/Choice gates, ScopeId and root/terminal index. It deliberately does not embed selected graph/source records; the full assurance package must preserve those separately and the attestation layer must bind the complete package or its immutable manifest.
 
 The encoder writes deterministic topological gate order with ContentId tie-breaking, not build-local ExprId values. The strict decoder bounds input to 64 MiB, gates and terminal entries to 1,000,000 each, validates all references and endpoints, recomputes every gate ContentId and ScopeId, rejects noncanonical ordering and trailing bytes, and requires every gate to be reachable from a terminal entry. The binary format is application-specific and experimental, not a registered standard or signature envelope.
 
-Six authored Rust tests cover round-trip path/scope preservation, stable reserialization, a Python-derived golden vector, tampered terminal IDs, truncation, unsupported versions, wrong scope IDs, invalid magic and trailing bytes. The Python reference checks a fixed 1,153-byte sample archive, five terminal indexes, seven gates, and four malformed-package controls. These are authored/reference checks; exact-head Rust execution is still required.
+Seven authored Rust tests cover round-trip path/scope preservation, stable reserialization, a Python-derived golden vector, tampered terminal IDs, truncation, unsupported versions, wrong scope IDs, invalid magic and trailing bytes. The Python reference checks a fixed 1,153-byte sample archive, five terminal indexes, seven gates, and four malformed-package controls. These are authored/reference checks; exact-head Rust execution is still required.
 
 ## V0.2 path-provenance research
 
@@ -250,7 +250,7 @@ research/verify_witness_content_address_reference.py checks fixed Root/Extend/Ch
 - Caller/source authentication, signature verification and trust in the receipt producer are not implemented. Valid-looking digests do not establish source authenticity.
 - The circuit adapter rejects incomplete bindings. It does not compute cut sets, probabilities, independence claims, authorization decisions or recovery evidence.
 
-The current crate contains **72 authored Rust unit tests**: 30 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing, 12 canonical-record and 6 durable-circuit tests. Four new owner-receipt integration tests compare every compressed terminal path against the explicit owner witness set and reject incomplete bindings, root mismatches and unreachable closure nodes. Authored tests are not executed.
+The current crate contains **73 authored Rust unit tests**: 30 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing, 12 canonical-record and 7 durable-circuit tests. Four new owner-receipt integration tests compare every compressed terminal path against the explicit owner witness set and reject incomplete bindings, root mismatches and unreachable closure nodes. Authored tests are not executed.
 
 ## Authentication and trust boundary
 
