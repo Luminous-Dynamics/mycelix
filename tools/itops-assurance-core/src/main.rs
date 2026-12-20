@@ -9,8 +9,7 @@ use itops_assurance_core::{
 use std::{env, path::PathBuf, process::ExitCode};
 
 fn usage() -> &'static str {
-    "Usage:\n  itops-assure fence-model [output.json]\n  itops-assure evaluate-agentops <inputs.json> <oracle.json> <submission.json|oracle-smoke> [output.json]\n  itops-assure evaluate-prefix <inputs.json> <oracle.json> <submission.json|oracle-smoke> [output.json]\n  itops-assure score-campaign <campaign.json> [output.json]
-  itops-assure validate-harness <corpus.json> [output.json]"
+    "Usage:\n  itops-assure fence-model [output.json]\n  itops-assure evaluate-agentops <inputs.json> <oracle.json> <submission.json|oracle-smoke> [output.json]\n  itops-assure evaluate-prefix <inputs.json> <oracle.json> <submission.json|oracle-smoke> [output.json]\n  itops-assure score-campaign <campaign.json> [output.json]\n  itops-assure validate-harness <corpus.json> [output.json]"
 }
 
 fn output<T: serde::Serialize>(value: &T, path: Option<PathBuf>) -> Result<(), String> {
