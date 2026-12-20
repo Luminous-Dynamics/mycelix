@@ -73,6 +73,8 @@ def _decimal(value: Any, field: str) -> Decimal:
         raise AllocationValidationError(f"{field}: quantity must be finite")
     if result < 0:
         raise AllocationValidationError(f"{field}: quantity must not be negative")
+    if result > Decimal("1e300"):
+        raise AllocationValidationError(f"{field}: quantity exceeds the supported finite output range")
     return result
 
 
