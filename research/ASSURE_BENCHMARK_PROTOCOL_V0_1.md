@@ -82,6 +82,7 @@ Include these edge classes independently: dependency, correlation-only, independ
 | Q11 | Durable archive encode/decode | Byte-identical reserialization, identical ScopeId and terminal WitnessReferences, strict rejection of tampered/truncated/noncanonical packages. |
 | Q12 | Exact full-rebuild circuit diff | Reused/added/removed ContentIds, changed terminal families, scope reissue requirements and equality with a fresh full rebuild. This is the oracle target for future incremental maintenance, not itself an incremental benchmark result. |
 | Q13 | Reverse dependency impact planning | Affected terminal path suffixes, upstream claim/consumer roots, scope-only reissue, and global-semantic full-rebuild classification. Compare with explicit old/new path enumeration. |
+| Q14 | Versioned delta application | Apply authenticated insert/replace/revoke/coverage/time deltas to an exact base snapshot; verify predecessor chaining, version monotonicity, stale-verdict withdrawal and byte-equivalent full-rebuild reconciliation. |
 
 When a baseline cannot perform a query with the same semantics, mark it unsupported. Do not substitute a nearby metric.
 
@@ -103,7 +104,8 @@ Use frozen parent snapshots and deterministic update scripts:
 - durable archive truncation, trailing bytes, unknown version/tag, oversized count, duplicate ContentId, missing/forward gate reference, Choice endpoint mismatch, terminal mismatch, altered gate digest and scope digest;
 - dependency node and edge insertion/removal/endpoint replacement/currentness changes, verifying both terminal path-family suffixes and reverse consumer/claim cones against explicit previous/next graph traversal;
 - deterministic binary archive versus RFC 8949 core deterministic CBOR encoding of the same fields;
-- dependency node and edge insertion/removal/endpoint replacement/currentness changes, verifying both terminal path-family suffixes and reverse consumer/claim cones against explicit previous/next graph traversal.
+- dependency node and edge insertion/removal/endpoint replacement/currentness changes, verifying both terminal path-family suffixes and reverse consumer/claim cones against explicit previous/next graph traversal;
+- delta-log duplication, missing predecessor, wrong base digest, out-of-order version, stale/revoked issuer, time correction, policy/profile change and unknown-remainder introduction.
 
 For every mutation compare:
 1. full v0.1 projection;
@@ -143,6 +145,10 @@ Compare both with the explicit enumerated-witness package containing the *same* 
 ### Serialization and durability
 
 Record circuit archive bytes, full assurance-package bytes, encode/decode p50/p95/p99, peak decode RSS, validation steps, cold/warm behavior and cross-language equality. The circuit-only archive MUST NOT be reported as the full assurance package because it omits selected source records and evidence payloads. Compare the v1 fixed binary archive with a deterministic-CBOR reference using an explicit schema and the same data.
+
+### Versioned delta application
+
+Replay delta batches of 1, 10, 100 and 1,000 changes. Record base-snapshot verification, predecessor checks, authenticated update-material verification, delta processing latency, requalification latency, fallback/full-rebuild rate, stale-verdict withdrawal latency and reconciliation equality. Deliberately inject duplicated, reordered, missing and wrong-base deltas; they must fail closed. The delta ledger must preserve old/new record digests and bitemporal coordinates.
 
 ### Structural diff and dependency invalidation
 
