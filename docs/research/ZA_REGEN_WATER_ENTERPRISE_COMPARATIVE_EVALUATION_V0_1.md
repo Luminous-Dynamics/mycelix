@@ -115,7 +115,7 @@ Each episode declares expected disposition, hard guardrails, a separate outcome 
 | OECD DAC / IFC AIMM | Additionality and development-impact logic; Luminous must interoperate and make source/time provenance auditable |
 | Xero, Sage, Zoho Books, Yoco and ERPNext | Accounting/POS/settlement hand-offs and all-in lifecycle cost; not a claim that Luminous replaces these systems |
 
-The DWS 2023 No Drop report, released 5 December 2023, reported national NRW at approximately 47% and contrasted it with a 30% international average. This is a dated national sector benchmark, not a 2026 municipal reading and not a Johannesburg-specific baseline. Use current utility-specific measurements when admitted.
+The latest official progress reporting found in this review is the 2025 No Drop progress reporting issued at the end of March 2026. DWS's 15 May 2026 Budget and Policy Statement reports national NRW at 47% across WSAs against a 25% DWS benchmark, citing the 2023 full No Drop and 2025 No Drop progress reports. Separately, the 2023 full No Drop release reported 47% and compared it with a 30% international average. Do not conflate the DWS 25% benchmark with the 2023 report's 30% international-average comparator. These national aggregates are not Johannesburg-specific or real-time system readings. Use current utility-specific data, preserve the exact WSA/WSS and period, and tag DWS-extrapolated values separately from measured observations.
 
 AWWA describes its IWA/AWWA water audit method and Free Water Audit Software as standard water-loss-control tools. The profile should match these on the water-audit task, not claim to replace them.
 
@@ -140,6 +140,9 @@ AWWA describes its IWA/AWWA water audit method and Free Water Audit Software as 
 
 ## References
 
+- DWS 2026 Budget and Policy Statement (15 May 2026): https://www.dws.gov.za/Communications/MinisterSpeeches/2026/speech%20-%20Budget%20speech%20May%202026.pdf
+- SAnews announcement of 2025 No Drop progress release (30 March 2026): https://www.sanews.gov.za/node/80518
+- DWS 2024/25 Annual Report: https://www.dws.gov.za/Documents/AnnualReports/DWS_2024-25AnnualReport_30Sep2025_v27.pdf
 - DWS 2023 No Drop: https://www.gov.za/news/media-statements/water-and-sanitation-releases-2023-full-blue-drop-report-05-dec-2023
 - AWWA water loss control: https://www.awwa.org/resource/water-loss-control/
 - WHO GDWQ 2026: https://www.who.int/publications/i/item/9789240121225
