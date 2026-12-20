@@ -1476,10 +1476,7 @@ mod tests {
 
     /// Deliberately simple independent tick-by-tick capacity oracle.
     /// It does not call manufacturing_common::assess_capacity.
-    fn discrete_capacity_oracle(
-        service: &ResourceBookingCoordinator,
-        now_micros: i64,
-    ) -> bool {
+    fn discrete_capacity_oracle(service: &ResourceBookingCoordinator, now_micros: i64) -> bool {
         let state = service.lock().unwrap();
         let pool = &state.config.capacity;
         for tick in pool.window_start_micros..pool.window_end_micros {
@@ -1959,12 +1956,7 @@ mod tests {
             if service.hold_status(&hold_id, 100).unwrap() == Some(HoldStatus::Expired) {
                 let revision = service.snapshot(100).unwrap().schedule_revision;
                 service
-                    .expire_hold(
-                        &hold_id,
-                        &format!("expire:{hold_id}"),
-                        revision,
-                        100,
-                    )
+                    .expire_hold(&hold_id, &format!("expire:{hold_id}"), revision, 100)
                     .unwrap();
             }
             assert!(discrete_capacity_oracle(&service, 100));
