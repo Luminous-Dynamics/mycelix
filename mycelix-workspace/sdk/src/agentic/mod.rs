@@ -40,6 +40,7 @@ pub mod integration;
 pub mod kredit;
 pub mod kvector_bridge;
 pub mod lifecycle;
+pub mod mission_guard;
 pub mod metabolism_engine;
 pub mod ml_anomaly;
 pub mod monitoring;
