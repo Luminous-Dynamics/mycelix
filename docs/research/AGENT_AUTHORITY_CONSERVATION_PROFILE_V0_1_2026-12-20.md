@@ -251,7 +251,7 @@ Quantify what an agent can still do during partitions using rights already assig
 
 ## 8. Symthaea's role and trust boundary
 
-Symthaea may generate attack hypotheses, mutate candidate scenarios, discover counterexamples, propose TLA+/Lean models, analyze traces, and recommend new tests. Candidate-generated cases must be frozen before evaluation and run against an evaluator/oracle it cannot modify.
+Symthaea may generate attack hypotheses, mutate candidate scenarios, discover counterexamples, propose TLA+/Lean models, analyze traces, and recommend new tests. The candidate-only interface and oracle-exclusion rules are proposed in [Symthaea PR #14658](https://github.com/Luminous-Dynamics/symthaea/pull/14658). Candidate-generated cases must be frozen before evaluation and run against an evaluator/oracle it cannot modify.
 
 Symthaea must not issue its own authority, alter the hidden oracle, select its own held-out cases, suppress failed attempts, set qualification status, or certify its own conclusions. Its output is a research proposal until an independent checker accepts it.
 
@@ -269,7 +269,7 @@ Symthaea must not issue its own authority, alter the hidden oracle, select its o
 
 A passing synthetic harness suite establishes only that the Rust evaluator detects the seeded evidence-integrity defects represented by its tests. A passing declarative corpus check establishes only that the scenario manifest is well-formed.
 
-Neither establishes that a live provider enforces grants, that all paths are mediated, that revocation is instantaneous, that all descendants are contained, or that Luminous outperforms a commercial product. Those claims require independently observed sandbox effects, matched baselines, held-out cases, formal/model evidence where applicable, and external reproduction.
+Neither establishes that a live provider enforces grants, that all paths are mediated, that revocation is instantaneous, that all descendants are contained, or that Luminous outperforms a commercial product. The intended evidence argument is mapped into the existing [Luminous Platform assurance-case PR #346](https://github.com/Luminous-Dynamics/luminous-platform/pull/346), whose top-level agent-security claim remains indeterminate until independently observed sandbox evidence exists. Those claims require independently observed sandbox effects, matched baselines, held-out cases, formal/model evidence where applicable, and external reproduction.
 
 ## 11. References
 
