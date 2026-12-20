@@ -10,18 +10,17 @@
 
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use manufacturing_common::capacity::{
-    CapacityAssessment, CapacityConflict, CapacityPool, CapacityReservation, assess_capacity,
+    CapacityConflict, CapacityPool, CapacityReservation, assess_capacity,
 };
 use resource_booking_v1::{
     BookingReceipt, HoldReceipt, IntentReceipt, IntentRequest, ResourceAuthorityConfig,
-    TransitionDisposition, TransitionReceipt,
 };
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use sqlx::postgres::{PgPool, PgPoolOptions};
+use sqlx::postgres::PgPool;
 use sqlx::{Postgres, Row, Transaction};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::sync::Arc;
 use thiserror::Error;
 
