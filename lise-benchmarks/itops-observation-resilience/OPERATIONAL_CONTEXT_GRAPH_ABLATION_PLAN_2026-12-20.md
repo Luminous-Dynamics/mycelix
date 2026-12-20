@@ -7,9 +7,9 @@
 
 Sphinx's November 15, 2026 SREGym report claims 86/90 end-to-end resolutions on the full 90-fault SREGym cohort for GPT-6.1 Sol with its in-context operational context graph. The report describes a context built from production repositories, deployment/Helm configuration, alert rules, incident reports, postmortems, synthetic agent traces and team practices. It says the training data did not include SREGym faults, grader logic or answers, and evaluates on one attempt per fault without ambient noise.
 
-This is an important competitive signal: operational context can move performance substantially without changing the underlying model. It is not yet evidence that a provenance-aware graph, temporal correction model or evidence-resilience workflow improves on Sphinx. That requires a matched experiment.
+This is an important competitive signal: operational context can move performance substantially without changing the underlying model. The report's own ablation says an "open-book" condition that exposed raw Helm charts, configuration and documentation did not improve its baseline, while Sphinx's structured context graph added **7.8 points on average across five models**. It also describes future work on continual context learning as services, alerts and team practices change. These are vendor-reported ablations, but they make a strong matched hypothesis: graph structure, curation and update semantics may matter more than raw retrieval volume. It is not yet evidence that a provenance-aware graph, temporal correction model or evidence-resilience workflow improves on Sphinx. That requires a matched experiment.
 
-Source: [Sphinx, *Sphinx sets a new state-of-the-art on SREGym*, 2026-11-15](https://sphinx.ai/blog/sphinx-sets-a-new-state-of-the-art-on-sregym).
+Source: [Sphinx, *Sphinx sets a new state-of-the-art on SREGym*, 2026-11-15](https://sphinx.ai/blog/sphinx-sets-a-new-state-of-the-art-on-sregym), especially its setup/ablation and future-work sections.
 
 ## 2. Ownership: benchmark the context, do not create another graph
 
@@ -51,7 +51,7 @@ Run paired, same-task, same-model, same-harness, same-prompt/inference and same-
 - **C4 — C3 plus evidence-resilience composition:** #6890 recovery planning and #6892 decision-sufficient observation selection after source loss, with #6883 attempt history and #6140 source qualification.
 - **C5 — C4 plus end-to-end receipt qualification:** #7103 stage-separated receipt composition, consuming #6821/#6357 owner outputs when available, with independent postcondition verification.
 
-The key comparisons are C2−C1 (structure vs retrieval), C3−C2 (provenance/temporal qualification), C4−C3 (active evidence resilience and decision sufficiency), and C5−C4 (outcome/receipt verification). Keep C0 as the baseline and compare each change without changing the base model/harness.
+The key comparisons are C2−C1 (structure vs retrieval), C3−C2 (provenance/temporal qualification), C4−C3 (active evidence resilience and decision sufficiency), and C5−C4 (outcome/receipt verification). Keep C0 as the baseline and compare each change without changing the base model/harness. Add a context-update transition arm under #6877 to measure whether the graph adapts correctly when a deployment, alert, ownership edge, runbook, tool schema or permission epoch changes. Measure retained-task performance, stale-context use, false invalidation, correction latency and the cost of graph refresh.
 
 ## 5. Context robustness panel
 
