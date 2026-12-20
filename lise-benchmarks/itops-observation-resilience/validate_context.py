@@ -116,6 +116,8 @@ def classify(case: dict[str, Any]) -> str:
     # Event/effective time does not make an item known at an earlier frontier.
     if any(parse_time(item["observed_at"]) > as_of for item in items):
         return "NOT_AVAILABLE_AT_FRONTIER"
+    if any(parse_time(item["effective_at"]) > as_of for item in items):
+        return "NOT_EFFECTIVE_AT_FRONTIER"
 
     for item in items:
         age_seconds = (as_of - parse_time(item["observed_at"])).total_seconds()
