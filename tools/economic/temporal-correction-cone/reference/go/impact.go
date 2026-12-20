@@ -63,8 +63,9 @@ type ExecutionStep struct {
 	ProgramDigest          string
 	PolicyDigest           string
 	QueryPlanDigest        string
-	ConsumedReceiptDigests []string
-	ParentStepIDs          []string
+	ConsumedReceiptDigests   []string
+	ConsumedReceiptSetDigest string
+	ParentStepIDs            []string
 	ParentStepBindings     []ParentStepBinding
 }
 
@@ -82,8 +83,8 @@ type Correction struct {
 type Disposition string
 
 const (
-	ImpactConeComputed Disposition = "ImpactConeComputed"
-	NoDependentSteps   Disposition = "NoDependentSteps"
+	ImpactConeComputed Disposition = "ImpactConeComputedForSuppliedDAG"
+	NoDependentSteps   Disposition = "NoDependentStepsInSuppliedDAG"
 )
 
 type Result struct {
@@ -374,8 +375,8 @@ func validateInput(
 		for _, digest := range []string{
 			step.InputStateDigest, step.OutputStateDigest,
 			step.InputProofDigest, step.OutputProofDigest,
-			step.ReceiptPrefixDigest, step.ProgramDigest,
-			step.PolicyDigest, step.QueryPlanDigest,
+			step.ReceiptPrefixDigest, step.ConsumedReceiptSetDigest,
+			step.ProgramDigest, step.PolicyDigest, step.QueryPlanDigest,
 		} {
 			if !validDigest(digest) {
 				return input, ErrDigestMalformed
@@ -418,6 +419,9 @@ func validateInput(
 			}
 		}
 		step.ConsumedReceiptDigests = consumed
+		if step.ConsumedReceiptSetDigest != consumedReceiptSetDigestV1(consumed) {
+			return input, ErrConsumedReceiptSetMismatch
+		}
 		step.ParentStepIDs = parents
 		step.ParentStepBindings = bindings
 		input.steps[step.StepID] = step
@@ -638,6 +642,18 @@ func hashImpactResult(
 	return hashSum(b)
 }
 
+func consumedReceiptSetDigestV1(digests []string) string {
+	canonical := append([]string(nil), digests...)
+	sort.Strings(canonical)
+	digest := sha256.New()
+	_, _ = io.WriteString(digest, "MYCELIX-STEP-CONSUMED-RECEIPTS-V1\\x00")
+	writeUint32(digest, uint32(len(canonical)))
+	for _, receiptDigest := range canonical {
+		writeString(digest, receiptDigest)
+	}
+	return fmt.Sprintf("sha256:%x", hashSum(digest))
+}
+
 func parentOutputSetDigestV1(domain string, bindings []ParentStepBinding, state bool) string {
 	digest := sha256.New()
 	_, _ = io.WriteString(digest, domain)
@@ -661,6 +677,7 @@ func writeExecutionStep(b io.Writer, step ExecutionStep) {
 	writeString(b, step.InputProofDigest)
 	writeString(b, step.OutputProofDigest)
 	writeString(b, step.ReceiptPrefixDigest)
+	writeString(b, step.ConsumedReceiptSetDigest)
 	writeString(b, step.ProgramDigest)
 	writeString(b, step.PolicyDigest)
 	writeString(b, step.QueryPlanDigest)
