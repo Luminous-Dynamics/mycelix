@@ -94,6 +94,15 @@ class PairedEvaluationTests(unittest.TestCase):
             "CONDITIONAL_ONLY_ACCEPTANCE_DIFFERED",
         )
 
+    def test_incomplete_attempt_remains_in_all_attempt_metrics(self):
+        rows = self.records()
+        rows[1]["package_accepted"] = False
+        rows[1]["required_evidence_missing"] = 3.0
+        result = evaluate_records(rows, bootstrap_replicates=500)
+        all_metrics = result["all_attempt_effort"]["metrics_including_incomplete_packages"]
+        self.assertEqual(all_metrics["required_evidence_missing"]["assisted_total_all_attempts"], 3.0)
+        self.assertEqual(all_metrics["prep_hours"]["assisted_total_all_attempts"], 5.0)
+
     def test_no_both_accepted_pairs_returns_not_estimable(self):
         rows = self.records()
         rows[0]["package_accepted"] = False
