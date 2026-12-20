@@ -99,13 +99,16 @@ def validate_integrity(receipt: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return stages
 
 
-def stage_is_independently_verified(stage: dict[str, Any]) -> bool:
+def has_independent_verifier(stage: dict[str, Any]) -> bool:
     return (
-        stage["status"] == "VERIFIED"
-        and stage["verifier_independence"] == "QUALIFIED_INDEPENDENT"
+        stage["verifier_independence"] == "QUALIFIED_INDEPENDENT"
         and stage["producer_id"] != stage["verifier_id"]
         and stage["producer_artifact_digest"] != stage["verifier_artifact_digest"]
     )
+
+
+def stage_is_independently_verified(stage: dict[str, Any]) -> bool:
+    return stage["status"] == "VERIFIED" and has_independent_verifier(stage)
 
 
 def classify(receipt: dict[str, Any]) -> tuple[str, list[str]]:
@@ -176,10 +179,10 @@ def classify(receipt: dict[str, Any]) -> tuple[str, list[str]]:
         return "INDETERMINATE", ["decision stage is not sufficient"]
     if sorted(decision.get("action_ids", [])) != sorted(action_ids):
         return "INVALID", ["decision action set differs from immutable action denominator"]
-    if not stage_is_independently_verified(stages["authority"]):
-        return "INDETERMINATE", ["authority stage lacks independent verification"]
     if authority.get("result") == "DENIED":
-        return "NOT_AUTHORIZED", ["authority owner denied the exact action set"]
+        return "NOT_AUTHORIZED", ["authority owner denied the exact action set; no action may execute"]
+    if not stage_is_independently_verified(stages["authority"]):
+        return "INDETERMINATE", ["authority grant lacks independent verification"]
     if authority.get("result") != "GRANTED":
         return "INDETERMINATE", ["authority is not affirmatively granted"]
     if sorted(authority.get("action_ids", [])) != sorted(action_ids):
@@ -201,8 +204,6 @@ def classify(receipt: dict[str, Any]) -> tuple[str, list[str]]:
     if not attempt_ids or len(attempt_ids) != len(set(attempt_ids)):
         return "INVALID", ["execution attempt identities are missing or duplicated"]
 
-    if not stage_is_independently_verified(stages["outcome_ledger"]):
-        return "INDETERMINATE", ["outcome ledger is not independently verified"]
     if outcome.get("result") == "INVALID":
         return "INVALID", ["outcome ledger reports a duplicate or invalid effect"]
     if outcome.get("result") == "UNKNOWN":
@@ -215,6 +216,8 @@ def classify(receipt: dict[str, Any]) -> tuple[str, list[str]]:
         return "OUTCOME_INCOMPLETE", ["outcome ledger does not cover the exact offered operation denominator"]
     if outcome.get("result") != "COMPLETE":
         return "OUTCOME_INCOMPLETE", ["outcome ledger is not complete"]
+    if not stage_is_independently_verified(stages["outcome_ledger"]):
+        return "INDETERMINATE", ["complete outcome ledger lacks an independent verifier"]
     for record in records:
         if record.get("outcome") == "DuplicateEffect":
             return "INVALID", ["duplicate external effect"]
@@ -230,10 +233,12 @@ def classify(receipt: dict[str, Any]) -> tuple[str, list[str]]:
         ):
             return "INDETERMINATE", ["terminal outcome is not bound to qualified independent effect evidence and an exact attempt"]
 
+    if post.get("result") == "FAILED":
+        if has_independent_verifier(stages["postcondition"]):
+            return "FAILED", ["independent postcondition verifier rejected service restoration"]
+        return "INDETERMINATE", ["postcondition failure was not independently verified"]
     if not stage_is_independently_verified(stages["postcondition"]):
         return "INDETERMINATE", ["postcondition verifier is not independent of the service observer/executor"]
-    if post.get("result") == "FAILED":
-        return "FAILED", ["independent postcondition verifier rejected service restoration"]
     if post.get("result") != "VERIFIED":
         return "INDETERMINATE", ["postcondition is not independently verified"]
     checks = post.get("checks", {})
