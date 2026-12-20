@@ -22,7 +22,9 @@ The first scenario family is a synthetic shared-water basin. Its purpose is to c
 - A 37-case public adversarial/benign casebook with stable case IDs and typed dispositions.
 - A standard-library semantic validator (with pinned jsonschema for schema validation).
 - An independent candidate-allocation outcome oracle with versioned proposal/outcome schemas and five synthetic controls (reference pass, essential-service breach, ecological-flow breach, mass-balance invalidity and benign distribution shift).
+- A manifest-pinned allocation-oracle control suite and evaluator source; these controls do not count as execution of any B0–B6 or M0–M4 mechanism arm.
 - Mutation tests and a path-scoped GitHub Actions workflow.
+- **63 test methods** across the fixture validator, composition/report contract and independent allocation oracle.
 
 ## Reproduce
 
@@ -56,7 +58,7 @@ A proposal can specify only actor-level essential/discretionary deliveries, envi
 
 The five control cases include physically conserving positive controls, separate essential-service and ecological failures, a mass-balance-invalid proposal, and a benign redistribution of discretionary water. This ensures that a closed water ledger cannot conceal a service failure, and a service-compliant proposal cannot conceal an ecological breach. Distribution is exposed rather than collapsed into a fairness score.
 
-The control suite is **not** an execution of B0–B6 or M0–M4. It validates the independent outcome evaluator against transparent synthetic inputs. No policy is recommended; no real allocation, legal right, human consent, hydrological forecast or field outcome is inferred.
+The control suite is **not** an execution of B0–B6 or M0–M4. It validates the independent outcome evaluator against transparent synthetic inputs. The controls include a service-floor breach and an ecological-floor breach that each preserve water-balance closure, plus a separate mass-balance-invalid proposal. A corrected ecological control preserves exact physical closure while releasing 199 m³ against a 200 m³ minimum. No policy is recommended; no real allocation, legal right, human consent, hydrological forecast or field outcome is inferred.
 
 ## E0 composition plan
 
