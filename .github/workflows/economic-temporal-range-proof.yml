@@ -6,7 +6,6 @@ on:
       - 'docs/economic/temporal/AUTHENTICATED_INTERVAL_QUERY_V0.1.md'
       - 'docs/economic/temporal/TEMPORAL_FRONTIER_FOREST_V0.1.md'
       - 'tools/economic/temporal-range-index/**'
-      - '.github/workflows/economic-temporal-range-proof.yml'
   workflow_dispatch:
 
 permissions:
@@ -82,6 +81,22 @@ jobs:
         env:
           GOTOOLCHAIN: local
         run: go test -run '^$' -bench '^BenchmarkOwnerProjectionReplayV1$' -benchtime=1x -benchmem
+
+      - name: RFC 9162 streaming hash allocation comparison (not a performance qualification)
+        working-directory: tools/economic/temporal-range-index/reference/go
+        env:
+          GOTOOLCHAIN: local
+        run: go test -run '^        run: |
+          printf '%s\n' \
+            'PASS = the Go reference reconstructs scoped interval roots, full owner-log RFC 9162 roots, and projection replay for the frozen tests.' \
+            'BENCHMARK = one-iteration harness smoke only; no stable latency, SOTA or production claim.' \
+            'NOT TESTED = Rust parity, trusted checkpoint/key/witness verification, assertion-payload-to-interval semantic mapping, or external-effect authority.'
+ -bench '^BenchmarkRFC9162TreeHashImplementationsV1        run: |
+          printf '%s\n' \
+            'PASS = the Go reference reconstructs scoped interval roots, full owner-log RFC 9162 roots, and projection replay for the frozen tests.' \
+            'BENCHMARK = one-iteration harness smoke only; no stable latency, SOTA or production claim.' \
+            'NOT TESTED = Rust parity, trusted checkpoint/key/witness verification, assertion-payload-to-interval semantic mapping, or external-effect authority.'
+ -benchtime=1x -benchmem
 
       - name: Report claim ceiling
         run: |
