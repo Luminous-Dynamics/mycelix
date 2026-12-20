@@ -1960,6 +1960,11 @@ mod tests {
             dimension: FaultDomainDimension::Runtime,
             identity_sha256: d('2'),
         });
+        g.coverage
+            .iter_mut()
+            .find(|item| item.dimension == FaultDomainDimension::Runtime)
+            .unwrap()
+            .disposition = CoverageDisposition::Complete;
 
         let receipt = project(&g).unwrap();
         let a = receipt.bindings[0]
@@ -2295,10 +2300,12 @@ mod tests {
 
     #[test]
     fn unreferenced_node_fails_when_projection_is_otherwise_complete() {
+        let mut orphan = node("orphan", FaultDomainDimension::TrustRoot, '2');
+        orphan.identities.clear();
         let g = graph(
             vec![
                 node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
-                node("orphan", FaultDomainDimension::TrustRoot, '2'),
+                orphan,
             ],
             vec![],
         );
