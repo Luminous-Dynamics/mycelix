@@ -119,5 +119,12 @@ class ProviderRetrySafetyTests(unittest.TestCase):
             )
             self.assertFalse(result["mutation_admitted"], field)
 
+    def test_schema_requires_qualified_provider_scope_and_key_lifetime_fields(self):
+        schema = json.loads((ROOT / "provider-retry-safety-schema.v1.json").read_text(encoding="utf-8"))
+        validator = Draft202012Validator(schema)
+        mutated = json.loads(json.dumps(CORPUS))
+        mutated["histories"][6]["input"].pop("provider_scope_matches")
+        self.assertTrue(list(validator.iter_errors(mutated)))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
