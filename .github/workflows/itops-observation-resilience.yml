@@ -47,6 +47,10 @@ jobs:
         run: python3 lise-benchmarks/itops-observation-resilience/verify_receipts.py
       - name: Reject receipt semantic mutations
         run: python3 lise-benchmarks/itops-observation-resilience/mutation-tests-receipts.py
+      - name: Validate operational context package fixtures
+        run: python3 lise-benchmarks/itops-observation-resilience/validate_context.py
+      - name: Reject context package mutations
+        run: python3 lise-benchmarks/itops-observation-resilience/mutation-tests-context.py
       - name: Reject composition mutations
         run: python3 lise-benchmarks/itops-observation-resilience/mutation-tests.py
       - name: Check patch whitespace
