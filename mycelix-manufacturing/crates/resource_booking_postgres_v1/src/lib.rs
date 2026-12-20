@@ -33,6 +33,8 @@ const BOOKING_RECEIPT_DOMAIN: &[u8] = b"mycelix-resource-booking-receipt-v1\0";
 pub enum DurableBookingError {
     #[error("PostgreSQL operation failed: {0}")]
     Sql(String),
+    #[error("transaction serialization failed; retry the complete transaction: {0}")]
+    RetryableTransaction(String),
     #[error("transaction serialization failed after bounded retry: {0}")]
     SerializationExhausted(String),
     #[error("commit outcome is indeterminate; query the exact idempotency key: {0}")]
@@ -124,6 +126,34 @@ pub struct SignedBookingWriteLeaseV1 {
     pub issuer_key_id: String,
     pub issuer_public_key: [u8; 32],
     pub signature: Vec<u8>,
+}
+
+impl SignedBookingWriteLeaseV1 {
+    pub fn sign(
+        claims: BookingWriteLeaseClaimsV1,
+        issuer_key_id: impl Into<String>,
+        key: &SigningKey,
+    ) -> Result<Self, DurableBookingError> {
+        let issuer_key_id = issuer_key_id.into();
+        if issuer_key_id.trim().is_empty() || issuer_key_id.len() > 256 {
+            return Err(DurableBookingError::InvalidRequest(
+                "write lease issuer key id must contain 1-256 bytes",
+            ));
+        }
+        let message = lease_signing_bytes(&claims)?;
+        Ok(Self {
+            claims,
+            issuer_key_id,
+            issuer_public_key: key.verifying_key().to_bytes(),
+            signature: key.sign(&message).to_bytes().to_vec(),
+        })
+    }
+
+    fn digest(&self) -> Result<[u8; 32], DurableBookingError> {
+        let encoded = serde_json::to_vec(self)
+            .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
+        Ok(Sha256::digest(encoded).into())
+    }
 }
 
 impl SignedBookingWriteLeaseV1 {
@@ -307,9 +337,7 @@ struct ResourceRow {
     site_id: String,
     authority_reference: String,
     schedule_revision: u64,
-    capacity_version: i64,
     capacity: CapacityPool,
-    capacity_digest: [u8; 32],
 }
 
 pub struct PostgresResourceBookingStore {
@@ -436,16 +464,17 @@ impl PostgresResourceBookingStore {
             .map_err(map_sql)?;
             if site_id != config.site_id
                 || authority_reference != config.authority_reference
-                || stored_digest.as_slice() != capacity_digest
+                || stored_digest.as_slice() != capacity_digest.as_slice()
             {
                 return Err(DurableBookingError::ResourceConfigurationConflict);
             }
+            let schedule_revision: i64 = row.try_get("schedule_revision").map_err(map_sql)?;
             transaction.commit().await.map_err(map_commit)?;
             return Ok(ResourceRegistrationReceipt {
                 owner_id: config.owner_id,
                 resource_id: config.resource_id,
                 site_id: config.site_id,
-                initial_schedule_revision: 0,
+                initial_schedule_revision: to_u64(schedule_revision)?,
                 capacity_digest,
             });
         }
@@ -1441,16 +1470,11 @@ impl PostgresResourceBookingStore {
         let capacity_json: Value = capacity_row.try_get("capacity_json").map_err(map_sql)?;
         let capacity: CapacityPool = serde_json::from_value(capacity_json)
             .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
-        let capacity_digest: Vec<u8> = capacity_row.try_get("capacity_digest").map_err(map_sql)?;
         Ok(ResourceRow {
             site_id,
             authority_reference,
             schedule_revision: to_u64(schedule_revision)?,
-            capacity_version,
             capacity,
-            capacity_digest: capacity_digest.try_into().map_err(|_| {
-                DurableBookingError::Sql("capacity digest must be 32 bytes".into())
-            })?,
         })
     }
 
