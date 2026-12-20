@@ -78,7 +78,24 @@ Every comparison uses the same physical trajectories, initial conditions, actor 
 
 A baseline is marked NOT_COMPARABLE when its assumptions do not hold. Do not silently transform a multi-party basin into a two-party coalition or treat incompatible notions of rights as equivalent.
 
-### 4.2 Matched experiment controls
+### 4.2 Disaggregate cooperation mechanisms instead of hiding them in one repeated-game arm
+
+Treat B4 as a family of distinct, independently testable interventions. The initial intervention set is:
+
+| Intervention | Mechanism change | Required stress tests |
+|---|---|---|
+| M0 | No additional cooperation mechanism; preserve the source game | Exact replay of the unmodified reference |
+| M1 | Repetition / direct reciprocity | Stable roster, partner turnover, delayed response, defection and recovery |
+| M2 | Reputation / indirect reciprocity | Stale or false reports, source dependence, identity discontinuity, correction and appeal |
+| M3 | Voluntary third-party mediation | Delegation scope, non-delegation, revocation, mediator conflict/capture and mediator cost |
+| M4 | Opt-in outcome-contingent contracting | Acceptance/refusal, transfer balance, escrow/default, missing evidence, dispute and enforcement failure |
+
+Do not combine these interventions in the first comparison. Test each alone against M0 under identical underlying game, actor population, initial resource trajectory, information budget and evaluation horizon. Factorial combinations are a later phase after the isolated interventions have independent controls and counterexamples.
+
+This is an infrastructure-design paradigm: alter interaction topology, information access, voluntary delegation and settlement rules rather than assuming that participants' preferences can or should be rewritten. A mechanism may improve average cooperation while worsening distribution, privacy, due process, local autonomy or exit; all remain separate result dimensions.
+
+
+### 4.3 Matched experiment controls
 
 Freeze before each run:
 
@@ -93,7 +110,7 @@ Freeze before each run:
 
 Use common random numbers for paired comparisons. Tune only on training scenarios. Hold out climate trajectories, basin topologies, actor compositions, information regimes and institutional profiles.
 
-### 4.3 Scenario families
+### 4.4 Scenario families
 
 At minimum:
 
