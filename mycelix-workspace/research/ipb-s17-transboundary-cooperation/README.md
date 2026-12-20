@@ -21,6 +21,7 @@ The first scenario family is a synthetic shared-water basin. Its purpose is to c
 - A three-period synthetic basin trajectory with hand-checkable water-balance identities.
 - A 37-case public adversarial/benign casebook with stable case IDs and typed dispositions.
 - A standard-library semantic validator (with pinned jsonschema for schema validation).
+- An independent candidate-allocation outcome oracle with versioned proposal/outcome schemas and five synthetic controls (reference pass, essential-service breach, ecological-flow breach, mass-balance invalidity and benign distribution shift).
 - Mutation tests and a path-scoped GitHub Actions workflow.
 
 ## Reproduce
@@ -31,6 +32,7 @@ From this directory:
 python -m pip install "jsonschema==4.26.0"
 python tools/validate_ipb_s17.py
 python tools/validate_ipb_s17_composition.py
+python tools/evaluate_ipb_s17_allocation.py
 python -m unittest discover -s tests -v
 ```
 
@@ -39,6 +41,22 @@ The fixture is deliberately small enough to hand-check. It is not intended to be
 ## Current execution boundary
 
 The v0.1 validator checks the schema, synthetic fixture invariants, water-balance identities, actor-level service floors, environmental minimums and casebook structure/identity. The 37 casebook rows are a specified conformance and challenge inventory; **they are not yet 37 executed mechanism experiments**. This increment does not execute B0–B6, solve a bargaining game, run a hydrological model, or produce comparative policy-effect results. Those require qualified owner-native game and basin execution receipts plus an independent outcome oracle.
+
+## Independent allocation outcome oracle
+
+`tools/evaluate_ipb_s17_allocation.py` evaluates candidate allocation outputs against the frozen synthetic trajectory. It does **not** generate an allocation, run a bargaining mechanism, model hydrology, or authorize a water transfer.
+
+A proposal can specify only actor-level essential/discretionary deliveries, environmental release and closing storage. Opening storage, inflow, evaporation, actor floors and ecological minima are read from the pinned scenario and cannot be overridden by the candidate. The oracle independently computes:
+
+- period-by-period water conservation residuals;
+- each actor's essential-service floor shortfall;
+- environmental-flow shortfall;
+- per-actor essential and discretionary deliveries;
+- minimum service ratio and between-actor service-ratio difference.
+
+The five control cases include physically conserving positive controls, separate essential-service and ecological failures, a mass-balance-invalid proposal, and a benign redistribution of discretionary water. This ensures that a closed water ledger cannot conceal a service failure, and a service-compliant proposal cannot conceal an ecological breach. Distribution is exposed rather than collapsed into a fairness score.
+
+The control suite is **not** an execution of B0–B6 or M0–M4. It validates the independent outcome evaluator against transparent synthetic inputs. No policy is recommended; no real allocation, legal right, human consent, hydrological forecast or field outcome is inferred.
 
 ## E0 composition plan
 
