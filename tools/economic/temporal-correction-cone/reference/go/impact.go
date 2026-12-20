@@ -452,6 +452,16 @@ func validateInput(
 			input.children[parentID] = append(input.children[parentID], stepID)
 		}
 	}
+	for _, step := range input.steps {
+		if len(step.ParentStepBindings) == 0 {
+			continue
+		}
+		expectedState := parentOutputSetDigestV1("MYCELIX-STEP-PARENT-STATE-SET-V1\\x00", step.ParentStepBindings, true)
+		expectedProof := parentOutputSetDigestV1("MYCELIX-STEP-PARENT-PROOF-SET-V1\\x00", step.ParentStepBindings, false)
+		if step.InputStateDigest != expectedState || step.InputProofDigest != expectedProof {
+			return input, ErrParentOutputMismatch
+		}
+	}
 	for parentID := range input.children {
 		sort.Strings(input.children[parentID])
 	}
@@ -641,6 +651,21 @@ func referencedReceiptBindings(
 		out = append(out, receipts[digest])
 	}
 	return out
+}
+
+func parentOutputSetDigestV1(domain string, bindings []ParentStepBinding, state bool) string {
+	digest := sha256.New()
+	_, _ = io.WriteString(digest, domain)
+	writeUint32(digest, uint32(len(bindings)))
+	for _, binding := range bindings {
+		writeString(digest, binding.ParentStepID)
+		if state {
+			writeString(digest, binding.OutputStateDigest)
+		} else {
+			writeString(digest, binding.OutputProofDigest)
+		}
+	}
+	return fmt.Sprintf("sha256:%x", hashSum(digest))
 }
 
 func writeExecutionStep(b io.Writer, step ExecutionStep) {
