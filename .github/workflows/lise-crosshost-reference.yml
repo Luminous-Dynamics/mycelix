@@ -47,5 +47,5 @@ jobs:
           python3 -m json.tool ambiguous-outcome-pairs.schema.v1.json > /dev/null
       - name: Compile reference sources
         run: python3 -m py_compile cross_host_reference.py provider_effect_reference.py provider_retry_safety_reference.py counterfactual_retry_reference.py
-      - name: Run independent history and provider contract tests
+      - name: Run independent history, provider and counterfactual tests
         run: python3 -m unittest discover -s tests -v
