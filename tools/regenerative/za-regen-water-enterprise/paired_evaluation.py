@@ -147,11 +147,18 @@ def evaluate_records(records: list[dict[str, Any]], bootstrap_replicates: int = 
         assisted_values = [assisted[metric] for _, assisted in pairs]
         diffs = [base[metric] - assisted[metric] for base, assisted in pairs]
         paired_differences[metric] = diffs
+        ordered_diffs = sorted(diffs)
+        middle = len(ordered_diffs) // 2
+        median_difference = (
+            ordered_diffs[middle]
+            if len(ordered_diffs) % 2
+            else (ordered_diffs[middle - 1] + ordered_diffs[middle]) / 2.0
+        )
         means[metric] = {
             "baseline_mean": sum(baseline_values) / len(baseline_values),
             "assisted_mean": sum(assisted_values) / len(assisted_values),
             "mean_paired_reduction": sum(diffs) / len(diffs),
-            "median_paired_reduction": sorted(diffs)[len(diffs) // 2],
+            "median_paired_reduction": median_difference,
         }
         means[metric]["bootstrap_95_ci"] = _bootstrap_mean_ci(diffs, bootstrap_replicates, seed + len(metric))
 
