@@ -488,9 +488,6 @@ func TestMergedStepInputCommitsToAllParentOutputs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := result.ImpactStepIDs[0:0], false; ok {
-		t.Fatal("unreachable")
-	}
 	for _, id := range result.ImpactStepIDs {
 		if id == "merge-result" {
 			t.Fatal("independent merge parents must not be invalidated by unrelated receipt correction")
