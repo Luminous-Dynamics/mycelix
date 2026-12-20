@@ -683,3 +683,50 @@ func TestValidatedExecutionGraphDigestChangesOnTranscriptMutation(t *testing.T) 
 		t.Fatal(err)
 	}
 }
+
+
+func TestValidatedExecutionGraphQueriesAreRepeatableAndIndependent(t *testing.T) {
+	correctionA, receipts, steps := fixture()
+	oldB := digestFixture("receipt:unrelated")
+	correctionReceiptB := digestFixture("receipt:owner-b:correction")
+	receipts = append(receipts, ReceiptRecord{
+		Digest: correctionReceiptB, OwnerRef: "owner:B", OwnerSequence: 8,
+	})
+	for i := range steps {
+		steps[i].Frontier = frontier(10, 4)
+	}
+	graph, err := BuildValidatedExecutionGraphV1(receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	correctionB := Correction{
+		ReceiptDigest: correctionReceiptB,
+		OwnerRef: "owner:B",
+		OwnerSequence: 8,
+		AcceptedFrontier: frontier(11, 8),
+		SupersededReceiptDigests: []string{oldB},
+		CausalDependencyDigests: []string{oldB},
+	}
+	firstA, err := graph.ComputeImpactCone(correctionA)
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstB, err := graph.ComputeImpactCone(correctionB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondA, err := graph.ComputeImpactCone(correctionA)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondB, err := graph.ComputeImpactCone(correctionB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if firstA.ImpactDigest != secondA.ImpactDigest ||
+		firstB.ImpactDigest != secondB.ImpactDigest ||
+		firstA.GraphDigest != firstB.GraphDigest ||
+		firstA.GraphDigest != graph.GraphDigest() {
+		t.Fatal("repeated queries changed validated graph state or result")
+	}
+}
