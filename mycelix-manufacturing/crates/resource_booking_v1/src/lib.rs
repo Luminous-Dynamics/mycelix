@@ -123,6 +123,35 @@ pub enum TransitionDisposition {
     CapacityScheduleReplaced,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum OwnerScheduleEventKind {
+    HoldPlaced,
+    HoldAccepted,
+    HoldExpired,
+    HoldCancelled,
+    BookingCancelled,
+    ExecutionRecorded,
+    CapacityScheduleReplaced,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OwnerScheduleEvent {
+    pub event_index: u64,
+    pub revision_before: u64,
+    pub revision_after: u64,
+    pub event_kind: OwnerScheduleEventKind,
+    pub entity_id: String,
+    pub occurred_at_micros: i64,
+    pub reason: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ScheduleHistoryReceipt {
+    pub valid: bool,
+    pub event_count: usize,
+    pub reconstructed_revision: u64,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TransitionReceipt {
     pub entity_id: String,
@@ -267,6 +296,7 @@ struct CoordinatorState {
     holds: HashMap<String, HoldRecord>,
     bookings: HashMap<String, BookingRecord>,
     idempotency: HashMap<OperationKey, IdempotencyEntry>,
+    schedule_events: Vec<OwnerScheduleEvent>,
 }
 
 /// A single-resource, single-process serialized reference coordinator.
@@ -311,6 +341,7 @@ impl ResourceBookingCoordinator {
                 holds: HashMap::new(),
                 bookings: HashMap::new(),
                 idempotency: HashMap::new(),
+                schedule_events: Vec::new(),
             }),
         })
     }
@@ -421,6 +452,15 @@ impl ResourceBookingCoordinator {
         let before = state.schedule_revision;
         let after = Self::next_revision(before)?;
         state.schedule_revision = after;
+        Self::append_schedule_event(
+            &mut state,
+            before,
+            after,
+            OwnerScheduleEventKind::HoldPlaced,
+            &hold_id,
+            now_micros,
+            None,
+        );
         state.holds.insert(
             hold_id.clone(),
             HoldRecord {
@@ -562,6 +602,15 @@ impl ResourceBookingCoordinator {
         let before = state.schedule_revision;
         let after = Self::next_revision(before)?;
         state.schedule_revision = after;
+        Self::append_schedule_event(
+            &mut state,
+            before,
+            after,
+            OwnerScheduleEventKind::HoldAccepted,
+            hold_id,
+            accepted_at_micros,
+            None,
+        );
         if let Some(record) = state.holds.get_mut(hold_id) {
             record.status = HoldStatus::Accepted;
         }
@@ -654,6 +703,15 @@ impl ResourceBookingCoordinator {
         let before = state.schedule_revision;
         let after = Self::next_revision(before)?;
         state.schedule_revision = after;
+        Self::append_schedule_event(
+            &mut state,
+            before,
+            after,
+            OwnerScheduleEventKind::HoldCancelled,
+            hold_id,
+            now_micros,
+            Some(reason.to_owned()),
+        );
         if let Some(record) = state.holds.get_mut(hold_id) {
             record.status = HoldStatus::Cancelled;
         }
@@ -719,6 +777,15 @@ impl ResourceBookingCoordinator {
         let before = state.schedule_revision;
         let after = Self::next_revision(before)?;
         state.schedule_revision = after;
+        Self::append_schedule_event(
+            &mut state,
+            before,
+            after,
+            OwnerScheduleEventKind::HoldExpired,
+            hold_id,
+            now_micros,
+            None,
+        );
         if let Some(record) = state.holds.get_mut(hold_id) {
             record.status = HoldStatus::Expired;
         }
@@ -795,6 +862,15 @@ impl ResourceBookingCoordinator {
         let before = state.schedule_revision;
         let after = Self::next_revision(before)?;
         state.schedule_revision = after;
+        Self::append_schedule_event(
+            &mut state,
+            before,
+            after,
+            OwnerScheduleEventKind::BookingCancelled,
+            booking_id,
+            now_micros,
+            Some(reason.to_owned()),
+        );
         if let Some(record) = state.bookings.get_mut(booking_id) {
             record.status = BookingStatus::Cancelled;
         }
@@ -864,6 +940,15 @@ impl ResourceBookingCoordinator {
         let before = state.schedule_revision;
         let after = Self::next_revision(before)?;
         state.schedule_revision = after;
+        Self::append_schedule_event(
+            &mut state,
+            before,
+            after,
+            OwnerScheduleEventKind::ExecutionRecorded,
+            booking_id,
+            executed_at_micros,
+            Some(execution_reference.to_owned()),
+        );
         if let Some(record) = state.bookings.get_mut(booking_id) {
             record.status = BookingStatus::Executed;
             record.execution_reference = Some(execution_reference.to_owned());
@@ -938,6 +1023,15 @@ impl ResourceBookingCoordinator {
         let before = state.schedule_revision;
         let after = Self::next_revision(before)?;
         state.schedule_revision = after;
+        Self::append_schedule_event(
+            &mut state,
+            before,
+            after,
+            OwnerScheduleEventKind::CapacityScheduleReplaced,
+            &state.config.resource_id.clone(),
+            now_micros,
+            None,
+        );
         state.config.capacity = new_capacity;
         let receipt = Self::transition_receipt(
             &state,
@@ -1012,12 +1106,22 @@ impl ResourceBookingCoordinator {
 
     pub fn intent_status(&self, intent_id: &str) -> Result<Option<IntentStatus>, BookingError> {
         let state = self.lock()?;
-        Ok(state.intents.get(intent_id).map(|record| record.status.clone()))
+        Ok(state.intents.get(intent_id).map(|record| record.status))
     }
 
-    pub fn hold_status(&self, hold_id: &str) -> Result<Option<HoldStatus>, BookingError> {
+    pub fn hold_status(
+        &self,
+        hold_id: &str,
+        now_micros: i64,
+    ) -> Result<Option<HoldStatus>, BookingError> {
         let state = self.lock()?;
-        Ok(state.holds.get(hold_id).map(|record| record.status.clone()))
+        Ok(state.holds.get(hold_id).map(|record| {
+            if record.status == HoldStatus::Active && now_micros >= record.expires_at_micros {
+                HoldStatus::Expired
+            } else {
+                record.status
+            }
+        }))
     }
 
     pub fn booking_status(&self, booking_id: &str) -> Result<Option<BookingStatus>, BookingError> {
@@ -1042,8 +1146,65 @@ impl ResourceBookingCoordinator {
             .zip(record.executed_at_micros))
     }
 
+    pub fn schedule_events(&self) -> Result<Vec<OwnerScheduleEvent>, BookingError> {
+        let state = self.lock()?;
+        Ok(state.schedule_events.clone())
+    }
+
+    /// Reconstructs the monotonic schedule frontier from the local event stream.
+    /// This detects missing/reordered transitions in this process snapshot; it
+    /// does not authenticate the issuer or prove durable storage.
+    pub fn verify_schedule_history(&self) -> Result<ScheduleHistoryReceipt, BookingError> {
+        let state = self.lock()?;
+        let mut revision = 0_u64;
+        let mut valid = true;
+        for (index, event) in state.schedule_events.iter().enumerate() {
+            let expected_index = u64::try_from(index + 1)
+                .map_err(|_| BookingError::RevisionOverflow)?;
+            let expected_after = event.revision_before.checked_add(1);
+            if event.event_index != expected_index
+                || event.revision_before != revision
+                || expected_after != Some(event.revision_after)
+            {
+                valid = false;
+                break;
+            }
+            revision = event.revision_after;
+        }
+        if revision != state.schedule_revision {
+            valid = false;
+        }
+        Ok(ScheduleHistoryReceipt {
+            valid,
+            event_count: state.schedule_events.len(),
+            reconstructed_revision: revision,
+        })
+    }
+
     fn lock(&self) -> Result<MutexGuard<'_, CoordinatorState>, BookingError> {
         self.state.lock().map_err(|_| BookingError::LockPoisoned)
+    }
+
+    fn append_schedule_event(
+        state: &mut CoordinatorState,
+        before: u64,
+        after: u64,
+        event_kind: OwnerScheduleEventKind,
+        entity_id: &str,
+        occurred_at_micros: i64,
+        reason: Option<String>,
+    ) {
+        let event_index = u64::try_from(state.schedule_events.len() + 1)
+            .expect("schedule event count fits in u64");
+        state.schedule_events.push(OwnerScheduleEvent {
+            event_index,
+            revision_before: before,
+            revision_after: after,
+            event_kind,
+            entity_id: entity_id.to_owned(),
+            occurred_at_micros,
+            reason,
+        });
     }
 
     fn validate_idempotency_key(key: &str) -> Result<(), BookingError> {
@@ -1413,7 +1574,7 @@ mod tests {
             service.expire_hold(&hold.hold_id, "expire:1", 1, 5).unwrap().disposition,
             TransitionDisposition::HoldExpired
         );
-        assert_eq!(service.hold_status(&hold.hold_id).unwrap(), Some(HoldStatus::Expired));
+        assert_eq!(service.hold_status(&hold.hold_id, 5).unwrap(), Some(HoldStatus::Expired));
         assert_eq!(service.snapshot(5).unwrap().active_hold_count, 0);
     }
 
@@ -1491,7 +1652,7 @@ mod tests {
         ));
         assert_eq!(service.snapshot(2).unwrap().active_hold_count, 2);
         assert_eq!(service.snapshot(2).unwrap().schedule_revision, 2);
-        assert_eq!(service.hold_status(&first.hold_id).unwrap(), Some(HoldStatus::Active));
+        assert_eq!(service.hold_status(&first.hold_id, 2).unwrap(), Some(HoldStatus::Active));
     }
 
     #[test]
@@ -1517,6 +1678,37 @@ mod tests {
             })
         );
         assert_eq!(service.snapshot(2).unwrap().active_hold_count, 1);
+    }
+
+    #[test]
+    fn owner_schedule_history_reconstructs_every_capacity_revision() {
+        let service = coordinator(1);
+        submit(&service, "history", 10, 20);
+        let hold = service
+            .place_hold("history", "hold:history", 0, 1, 40)
+            .unwrap();
+        let booking = service
+            .accept_hold(&hold.hold_id, "accept:history", 1, 2)
+            .unwrap();
+        service
+            .record_execution(
+                &booking.booking_id,
+                "execute:history",
+                2,
+                "execution:history-proof",
+                11,
+            )
+            .unwrap();
+
+        let history = service.verify_schedule_history().unwrap();
+        assert!(history.valid);
+        assert_eq!(history.event_count, 3);
+        assert_eq!(history.reconstructed_revision, 3);
+        let events = service.schedule_events().unwrap();
+        assert_eq!(events[0].event_kind, OwnerScheduleEventKind::HoldPlaced);
+        assert_eq!(events[1].event_kind, OwnerScheduleEventKind::HoldAccepted);
+        assert_eq!(events[2].event_kind, OwnerScheduleEventKind::ExecutionRecorded);
+        assert_eq!(service.execution_record(&booking.booking_id).unwrap(), Some(("execution:history-proof".into(), 11)));
     }
 
     #[test]
