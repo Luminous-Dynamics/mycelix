@@ -250,7 +250,19 @@ research/verify_witness_content_address_reference.py checks fixed Root/Extend/Ch
 - Caller/source authentication, signature verification and trust in the receipt producer are not implemented. Valid-looking digests do not establish source authenticity.
 - The circuit adapter rejects incomplete bindings. It does not compute cut sets, probabilities, independence claims, authorization decisions or recovery evidence.
 
-The current crate contains **73 authored Rust unit tests**: 30 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing, 12 canonical-record and 7 durable-circuit tests. Four new owner-receipt integration tests compare every compressed terminal path against the explicit owner witness set and reject incomplete bindings, root mismatches and unreachable closure nodes. Authored tests are not executed.
+The current crate contains **77 authored Rust unit tests**: 30 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing, 12 canonical-record, 7 durable-circuit and 4 full-rebuild circuit-diff tests. Four new owner-receipt integration tests compare every compressed terminal path against the explicit owner witness set and reject incomplete bindings, root mismatches and unreachable closure nodes. Authored tests are not executed.
+
+## Full-rebuild circuit diff oracle
+
+The new src/circuit_diff.rs module provides a typed, exact comparison between two fully rebuilt, content-addressed circuits:
+- reused, added and removed structural ContentIds;
+- previous and next ScopeIds and a separate scope-changed flag;
+- changed/added/removed terminal families;
+- an explicit reissue-all-terminal-references flag whenever the ScopeId changes.
+
+This distinguishes structural reuse from attestation scope. A metadata-only snapshot change may preserve every structural ContentId while requiring every WitnessReference to be reissued under the new ScopeId. A local edge-version change can alter only the terminal path families that depend on that edge, while unaffected terminal ContentIds remain identical.
+
+This is a **full-rebuild diff oracle**, not an incremental cache, partial rebuild engine, reverse dependency index or stale-entry invalidator. It gives the eventual incremental implementation an exact output oracle: its post-update circuit must equal the full rebuild and its reuse candidates must agree with the structural diff. Four new authored Rust tests cover metadata-only scope change, local edge mutation, independent scope/structure axes and identical circuits.
 
 ## Authentication and trust boundary
 
