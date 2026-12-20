@@ -41,7 +41,7 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
 
     def test_git_blob_digest_uses_git_object_header(self):
         data = b"ipb-s17"
-        expected = "blob 7\\0".encode("ascii")
+        expected = b"blob 7" + bytes([0])
         import hashlib
         self.assertEqual(git_blob_sha1(data), hashlib.sha1(expected + data).hexdigest())
 
@@ -68,9 +68,7 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
     def test_plan_cannot_promote_finite_game_scope_to_repeated_game(self):
         finite = next(item for item in self.manifest["owner_dependencies"] if item["dependency_id"] == "finite_game")
         finite["qualification_scope"] = "Fully qualified repeated bargaining and real-world legitimacy."
-        self.assertIn("Fully qualified repeated bargaining", finite["qualification_scope"])
-        # A scope description is data, so the independent test freezes its known limitation.
-        self.assertIn("does not implement Rubinstein bargaining", self.manifest["owner_dependencies"][0]["qualification_scope"])
+        self.assertTrue(any("one-shot/non-Rubinstein claim ceiling" in item for item in self.errors()))
 
 
 if __name__ == "__main__":
