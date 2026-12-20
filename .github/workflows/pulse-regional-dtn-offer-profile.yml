@@ -38,4 +38,4 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r mycelix-workspace/mycelix-pulse/research/regional-dtn-federation/v0.1/requirements-dev.txt
       - name: Run schema, fixture, and negative-control tests
         working-directory: mycelix-workspace/mycelix-pulse/research/regional-dtn-federation/v0.1
-        run: ./run-tests.sh
+        run: bash run-tests.sh
