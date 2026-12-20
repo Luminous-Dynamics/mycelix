@@ -2,7 +2,7 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Luminous-Dynamics/Mycelix-Core?quickstart=1)
 [![Tests](https://img.shields.io/badge/tests-62%20passed-brightgreen.svg)](libs/fl-aggregator/tests/)
-[![Docs](https://img.shields.io/badge/docs-mycelix.net-6f2dbd.svg)](https://mycelix.net)
+[Documentation source](docs/README.md)
 [![Improvement Plan](https://img.shields.io/badge/roadmap-Jan%202026-orange.svg)](docs/CRITICAL_REVIEW_AND_ROADMAP.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/)
