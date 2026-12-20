@@ -1,6 +1,6 @@
 # Water Service Repair cross-core benchmark protocol V1
 
-Status: proposed qualification protocol with an eleven-test executable cross-core harness slice. No field pilot, real service outcome, or comparative performance result is claimed.
+Status: proposed qualification protocol with an twelve-test executable cross-core harness slice. No field pilot, real service outcome, or comparative performance result is claimed.
 
 ## 1. Research question
 
@@ -91,8 +91,9 @@ Current executable slice:
 - WSR-011: a repeat burst is a new episode; it does not rewrite the prior episode's closure.
 - WSR-012: unresolved high-consequence water-quality evidence blocks review eligibility.
 - Two observations sharing one independence group do not satisfy a two-independent-source rule.
+- P006 portfolio micro-slice (not a WSR case): the exact Project Formation owner API accepts the same SME contribution immediately before its declared withdrawal time and rejects it at/after that time, while the separate immutable Action Denominator owner can still report complete coverage for its sealed action plan. The cross-owner regression preserves both results and proves that complete action coverage cannot override withdrawn consent.
 
-The eleven harness tests exercise the six domain-owner APIs and the separate action-denominator owner. The service-level oracle is separately authored and does not call the owner evaluators. Seven of the 16 known-answer WSR cases are represented in the executable slice; the remaining nine cases and most other metamorphic relations are not yet run through the adapters.
+The twelve harness tests exercise the six domain-owner APIs and the separate action-denominator owner. The service-level oracle is separately authored and does not call the owner evaluators. Seven of the 16 known-answer WSR cases are represented in the executable slice; the remaining nine WSR cases and most other WSR metamorphic relations are not yet run through the adapters. P006 is one bounded portfolio composition check, not a full Foundry integration: Manufacturing resource reservation/conflict ownership is not pinned or executed in this harness and remains unqualified.
 
 ## 4. Correctness gates
 
