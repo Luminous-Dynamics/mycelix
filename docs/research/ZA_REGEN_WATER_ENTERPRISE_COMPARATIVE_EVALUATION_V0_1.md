@@ -112,13 +112,18 @@ Each episode declares expected disposition, hard guardrails, a separate outcome 
 | IWA/AWWA water audit and AWWA Free Water Audit Software | Exact water-balance / water-loss task parity, identical data and method version |
 | EPANET / WNTR | Hydraulic modelling on the same topology, boundary conditions and calibration |
 | WHO drinking-water-quality guidelines and independent surveillance | Water-safety planning and quality-risk claim ceiling; not replaced by a repair workflow |
-| Utility GIS/EAM/SCADA/runbooks | Incumbent operating workflow and total human effort |
+| Utility GIS/EAM/SCADA/runbooks, including configured IBM Maximo, SAP Field Service and ServiceNow FSM deployments | Incumbent operating workflow, scheduling/dispatch, mobile/offline execution, asset/inventory integration and total human effort on the exact configured release |
+| OCEL 2.0 / 2.1 pre-release | Lossless object-centric event interchange and process-mining compatibility; compare round-trip identity, relationships, temporal changes and explicit lossy exports, not trust or authority semantics |
 | OECD DAC / IFC AIMM | Additionality and development-impact logic; Luminous must interoperate and make source/time provenance auditable |
 | Xero, Sage, Zoho Books, Yoco and ERPNext | Accounting/POS/settlement hand-offs and all-in lifecycle cost; not a claim that Luminous replaces these systems |
 
 The latest official progress reporting found in this review is the 2025 No Drop progress reporting issued at the end of March 2026. DWS's 15 May 2026 Budget and Policy Statement reports national NRW at 47% across WSAs against a 25% DWS benchmark, citing the 2023 full No Drop and 2025 No Drop progress reports. Separately, the 2023 full No Drop release reported 47% and compared it with a 30% international average. Do not conflate the DWS 25% benchmark with the 2023 report's 30% international-average comparator. These national aggregates are not Johannesburg-specific or real-time system readings. Use current utility-specific data, preserve the exact WSA/WSS and period, and tag DWS-extrapolated values separately from measured observations.
 
-AWWA describes its IWA/AWWA water audit method and Free Water Audit Software as standard water-loss-control tools. The profile should match these on the water-audit task, not claim to replace them.
+AWWA's Free Water Audit Software is currently published as v6.1 (2025), retaining v6.0 functionality and adding the Leakage Emissions Initiative carbon calculations and a carbon balance. The benchmark should pin v6.1 when testing the current AWWA software path, separately report whether the LEI carbon fields are in scope, and retain exact IWA/AWWA water-balance parity. It must not claim to replace the water-audit method.
+
+IBM Maximo documents work-order management, automated scheduling/approvals, mobile EAM with offline operation, inventory linkage and AI-assisted missing-data / duplicate-work-order analysis. SAP documents demand/capacity planning, AI scheduling using skills, availability, location and priority, and mobile guided workflows. ServiceNow's Australia-release documentation describes skill/territory/inventory-based task matching, scheduling/dispatch, appointments, contractor workflows and mobile/offline execution. These are capability baselines, not measured competitor results. A fair study must pin the exact configured edition, release, licensed modules, integrations, staffing and offline setup; a missing capability in one configuration is `NOT_EVALUATED`, not zero.
+
+OCEL 2.1.0pre5 (dated 1 October 2026) is a pre-release specification. Keep OCEL 2.0 as the stable compatibility baseline and treat 2.1.0pre5 as a forward-compatibility experiment. Measure round-trip object/event relationships, identity, temporal changes, deterministic export and explicit lossy-field disclosure. Neither version establishes source authenticity, consent, authority or evidence independence.
 
 ## 8. Proposed gates and claim boundaries
 
