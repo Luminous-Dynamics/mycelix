@@ -494,7 +494,6 @@ func TestMergedStepInputCommitsToAllParentOutputs(t *testing.T) {
 	}
 }
 
-
 func TestImpactDigestCommitsToEntireSuppliedReceiptInventory(t *testing.T) {
 	correction, receipts, steps := fixture()
 	first, err := ComputeImpactCone(correction, receipts, steps)
@@ -502,8 +501,8 @@ func TestImpactDigestCommitsToEntireSuppliedReceiptInventory(t *testing.T) {
 		t.Fatal(err)
 	}
 	receipts = append(receipts, ReceiptRecord{
-		Digest: digestFixture("receipt:unrelated:late-added"),
-		OwnerRef: "owner:B",
+		Digest:        digestFixture("receipt:unrelated:late-added"),
+		OwnerRef:      "owner:B",
 		OwnerSequence: 7,
 	})
 	second, err := ComputeImpactCone(correction, receipts, steps)
