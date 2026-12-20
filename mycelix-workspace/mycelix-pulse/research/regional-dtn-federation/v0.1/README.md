@@ -31,10 +31,14 @@ The test suite is deterministic and uses no network access. The example has thre
 - `regional_offer.schema.json` — opaque, versioned regional offer envelope.
 - `route_request.schema.json` — fixed candidate route request with explicit time and offer-plan digests.
 - `booking_receipt.schema.json` — resource-owner receipt bound to exact transaction, route, offer, resource revision and time basis.
-- `tools/regional_federation.py` — structural/evidence-scope validation, fixed-route feasibility, Pareto frontier, and receipt reconciliation.
+- `tools/regional_federation.py` — structural/evidence-scope validation, fixed-route feasibility, incremental Pareto skyline, and receipt reconciliation.
+- `tools/bench_route_composition.py` — same-candidate comparison of exhaustive Pareto ranking vs incremental skyline; synthetic reference microbenchmark only.
+- `reports/benchmark-comparison-v0.1.json` — measured local scale sweep.
 - `fixtures/` — entirely synthetic three-region route and partial-booking case.
 - `benchmark-plan-v0.1.md` — industry baselines and proposed qualification gates.
 - `REGIONAL_DTN_FEDERATION_PROFILE_V0_1.md` — full protocol and interoperability boundaries.
+
+Run the optional local microbenchmark with `python3 tools/bench_route_composition.py --counts 3,10,64,256,1024 --repeats 3 --output reports/benchmark-comparison-v0.1.json`.
 
 ## Claim boundaries
 
@@ -45,3 +49,4 @@ The test suite is deterministic and uses no network access. The example has thre
 - Route eligibility is not capacity booking. Booking receipts are checked for structure and scope; the resource owner remains the authority for local holds.
 - `HELD_NOT_ARMED` is not activated, forwarding, or delivery. `UNKNOWN_REQUIRES_RECONCILIATION` and `PARTIAL_HOLD_REQUIRES_RECONCILIATION` must not be converted into rejection or automatic release.
 - No ION IRF, CCSDS SABR, BPv7, BPsec, SMURF, SPDF, gNMI, NETCONF, Holochain or physical-radio protocol is implemented here.
+- The Pareto microbenchmark compares only two Python implementations on deterministic synthetic candidates. It is not an industry/SOTA/network benchmark. The incremental skyline remains worst-case quadratic when candidates are mutually non-dominated.
