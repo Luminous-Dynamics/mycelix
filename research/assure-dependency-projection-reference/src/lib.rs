@@ -1896,7 +1896,7 @@ mod tests {
             dimension: FaultDomainDimension::ExecutionProvider,
             identity_sha256: d('5'),
         });
-        let mut g = graph(
+        let g = graph(
             vec![
                 node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
                 source_a,
@@ -2012,7 +2012,7 @@ mod tests {
     fn stale_dependency_edge_is_reported_and_inventory_abstains() {
         let mut e = edge("e1", "root", "source");
         e.currentness = Currentness::Stale;
-        let mut g = graph(
+        let g = graph(
             vec![
                 node("root", FaultDomainDimension::EvaluatorIdentity, '1'),
                 node("source", FaultDomainDimension::TrustRoot, '2'),
