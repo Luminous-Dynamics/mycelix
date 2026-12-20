@@ -39,7 +39,10 @@ jobs:
         run: |
           python3 -m json.tool fixtures/provider_contract_histories.v1.json > /dev/null
           python3 -m json.tool fixtures/provider_contract_oracle.v1.json > /dev/null
+          python3 -m json.tool fixtures/provider_retry_safety_histories.v1.json > /dev/null
+          python3 -m json.tool fixtures/provider_retry_safety_oracle.v1.json > /dev/null
+          python3 -m json.tool provider-retry-safety-schema.v1.json > /dev/null
       - name: Compile reference sources
-        run: python3 -m py_compile cross_host_reference.py provider_effect_reference.py
+        run: python3 -m py_compile cross_host_reference.py provider_effect_reference.py provider_retry_safety_reference.py
       - name: Run independent history and provider contract tests
         run: python3 -m unittest discover -s tests -v
