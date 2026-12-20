@@ -36,6 +36,34 @@ jobs:
       - name: Validate E0 composition manifest and source pins
         run: python tools/validate_ipb_s17_composition.py
       - name: Execute independent allocation oracle controls
-        run: python tools/evaluate_ipb_s17_allocation.py
+        run: python tools/evaluate_ipb_s17_allocation.py --output allocation-oracle-results.json
+      - name: Write exact allocation-oracle qualification receipt
+        run: |
+          set -euo pipefail
+          result_sha256=$(sha256sum allocation-oracle-results.json | awk '{print $1}')
+          {
+            echo "status=PASS"
+            echo "repository=Luminous-Dynamics/mycelix"
+            echo "subject_commit=$(git rev-parse HEAD)"
+            echo "workflow_run_id=${{ github.run_id }}"
+            echo "workflow_run_attempt=${{ github.run_attempt }}"
+            echo "evaluator_blob=$(git hash-object tools/evaluate_ipb_s17_allocation.py)"
+            echo "proposal_schema_blob=$(git hash-object schema/ipb-s17-allocation-proposal-v0.1.schema.json)"
+            echo "outcome_schema_blob=$(git hash-object schema/ipb-s17-allocation-outcome-v0.1.schema.json)"
+            echo "control_suite_blob=$(git hash-object fixtures/ipb-s17-allocation-oracle-controls-v0.1.json)"
+            echo "result_sha256=${result_sha256}"
+            echo "control_cases=6"
+            echo "baseline_arms_executed=0"
+            echo "mechanism_arms_executed=0"
+          } > allocation-oracle-qualification-receipt.txt
+      - name: Upload allocation-oracle result and receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ipb-s17-allocation-oracle-${{ github.run_id }}
+          path: |
+            mycelix-workspace/research/ipb-s17-transboundary-cooperation/allocation-oracle-results.json
+            mycelix-workspace/research/ipb-s17-transboundary-cooperation/allocation-oracle-qualification-receipt.txt
+          if-no-files-found: error
+          retention-days: 30
       - name: Run mutation tests
         run: python -m unittest discover -s tests -v
