@@ -9,6 +9,8 @@
 use hdi::prelude::*;
 use serde::{Deserialize, Serialize};
 
+pub mod capacity;
+
 // ============================================================================
 // Work Orders
 // ============================================================================
@@ -270,7 +272,9 @@ pub fn validate_bom(bom: &BillOfMaterials) -> Result<(), String> {
     }
     for (i, item) in bom.items.iter().enumerate() {
         if item.part_id.is_empty() && item.sub_assembly_bom_hash.is_none() {
-            return Err(format!("item {i}: part_id or sub_assembly_bom_hash required"));
+            return Err(format!(
+                "item {i}: part_id or sub_assembly_bom_hash required"
+            ));
         }
         if item.quantity_per == 0 {
             return Err(format!("item {i}: quantity_per must be > 0"));
@@ -364,13 +368,19 @@ mod tests {
     #[test]
     fn test_validate_work_order_empty_product() {
         let wo = make_work_order("", 100);
-        assert_eq!(validate_work_order(&wo).unwrap_err(), "product_id is required");
+        assert_eq!(
+            validate_work_order(&wo).unwrap_err(),
+            "product_id is required"
+        );
     }
 
     #[test]
     fn test_validate_work_order_zero_qty() {
         let wo = make_work_order("W", 0);
-        assert_eq!(validate_work_order(&wo).unwrap_err(), "quantity must be > 0");
+        assert_eq!(
+            validate_work_order(&wo).unwrap_err(),
+            "quantity must be > 0"
+        );
     }
 
     #[test]
@@ -398,7 +408,11 @@ mod tests {
             items: vec![],
             created_at: test_timestamp(),
         };
-        assert!(validate_bom(&bom).unwrap_err().contains("at least one item"));
+        assert!(
+            validate_bom(&bom)
+                .unwrap_err()
+                .contains("at least one item")
+        );
     }
 
     #[test]
@@ -428,7 +442,11 @@ mod tests {
             current_work_order: None,
             registered_at: test_timestamp(),
         };
-        assert!(validate_machine(&m).unwrap_err().contains("name is required"));
+        assert!(
+            validate_machine(&m)
+                .unwrap_err()
+                .contains("name is required")
+        );
     }
 
     #[test]
