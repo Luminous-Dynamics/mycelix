@@ -32,6 +32,11 @@ def main() -> int:
         "NOT_AVAILABLE_AT_FRONTIER",
     )
     add(
+        "pre-frontier-knowledge-does-not-override-future-effective-time", "CXT-011",
+        lambda c: c["items"][0].update(validity="CURRENT"),
+        "NOT_EFFECTIVE_AT_FRONTIER",
+    )
+    add(
         "superseded-source-invalidates-derived-descendant", "CXT-005",
         lambda c: c["items"][1].update(correction_status="CURRENT"),
         "INVALIDATED_REPLAN_REQUIRED",
