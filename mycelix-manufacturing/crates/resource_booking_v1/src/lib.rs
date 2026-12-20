@@ -443,6 +443,11 @@ impl ResourceBookingCoordinator {
             return Err(BookingError::IntentNotPending(intent_id.to_owned()));
         }
         Self::validate_request(&state.config, &intent.request)?;
+        if intent.request.start_micros < now_micros {
+            return Err(BookingError::InvalidRequest(
+                "a new hold cannot begin in the past",
+            ));
+        }
         let hold_id = format!("hold:{}", intent.request.request_id);
         let candidate = Self::reservation_from_request(&hold_id, &intent.request);
         let mut reservations = Self::active_reservations(&state, now_micros);
@@ -598,6 +603,9 @@ impl ResourceBookingCoordinator {
             .ok_or_else(|| BookingError::UnknownIntent(hold.request_id.clone()))?;
         if intent.status != IntentStatus::Held {
             return Err(BookingError::IntentNotPending(hold.request_id.clone()));
+        }
+        if accepted_at_micros > intent.request.start_micros {
+            return Err(BookingError::BookingAlreadyStarted(hold_id.to_owned()));
         }
         let before = state.schedule_revision;
         let after = Self::next_revision(before)?;
@@ -1533,6 +1541,32 @@ mod tests {
         assert_eq!(stale, contenders - 1);
         assert_eq!(service.snapshot(1).unwrap().active_hold_count, 1);
         assert_eq!(service.snapshot(1).unwrap().schedule_revision, 1);
+
+        // The stale contenders refresh the owner revision and retry. The
+        // compare-and-set now succeeds, but the arithmetic owner rejects the
+        // actual last-slot conflict for every contender.
+        let retry_barrier = Arc::new(Barrier::new(contenders - 1));
+        let mut retry_workers = Vec::new();
+        for index in 1..contenders {
+            let service = Arc::clone(&service);
+            let barrier = Arc::clone(&retry_barrier);
+            retry_workers.push(thread::spawn(move || {
+                let id = format!("race-{index}");
+                barrier.wait();
+                service.place_hold(&id, &format!("hold:{id}:retry"), 1, 2, 30)
+            }));
+        }
+        let retries = retry_workers
+            .into_iter()
+            .map(|worker| worker.join().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(retries.len(), contenders - 1);
+        assert!(retries.iter().all(|result| matches!(
+            result,
+            Err(BookingError::CapacityConflict(_))
+        )));
+        assert_eq!(service.snapshot(2).unwrap().active_hold_count, 1);
+        assert_eq!(service.snapshot(2).unwrap().schedule_revision, 1);
     }
 
     #[test]
@@ -1554,13 +1588,13 @@ mod tests {
     #[test]
     fn half_open_touching_bookings_do_not_conflict() {
         let service = coordinator(1);
-        submit(&service, "first", 0, 10);
+        submit(&service, "first", 10, 20);
         let hold_a = service.place_hold("first", "hold:first", 0, 0, 50).unwrap();
         let booking_a = service
             .accept_hold(&hold_a.hold_id, "accept:first", 1, 1)
             .unwrap();
 
-        submit(&service, "second", 10, 20);
+        submit(&service, "second", 20, 30);
         let hold_b = service
             .place_hold("second", "hold:second", 2, 2, 50)
             .unwrap();
