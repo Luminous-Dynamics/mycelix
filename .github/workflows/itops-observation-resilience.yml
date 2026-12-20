@@ -44,7 +44,7 @@ jobs:
       - name: Validate pinned crosswalk and known answers
         run: python3 lise-benchmarks/itops-observation-resilience/validate.py
       - name: Verify stage-separated composition receipts
-        run: python3 lise-benchmarks/itops-observation-resilience/verify-receipts.py
+        run: python3 lise-benchmarks/itops-observation-resilience/verify_receipts.py
       - name: Reject receipt semantic mutations
         run: python3 lise-benchmarks/itops-observation-resilience/mutation-tests-receipts.py
       - name: Reject composition mutations
