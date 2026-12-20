@@ -35,5 +35,7 @@ jobs:
         run: python tools/validate_ipb_s17.py
       - name: Validate E0 composition manifest and source pins
         run: python tools/validate_ipb_s17_composition.py
+      - name: Execute independent allocation oracle controls
+        run: python tools/evaluate_ipb_s17_allocation.py
       - name: Run mutation tests
         run: python -m unittest discover -s tests -v
