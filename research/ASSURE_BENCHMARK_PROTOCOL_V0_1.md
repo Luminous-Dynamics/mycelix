@@ -27,6 +27,8 @@ Purpose: compare owner-side dependency assurance and compressed witness provenan
 | Neo4j / indexed graph database | General-purpose graph query baseline | Record indexes, constraints, query plans, cache state, storage layout and full graph/evidence payload. |
 | Dehydrator / LEONARD | Provenance compression and lossless-reconstruction baselines | Measure storage, calibration/training, reconstruction, supported query cost and any auxiliary model/data. Exclude no calibration cost. |
 | IMP provenance sketches | Incremental approximate-provenance baseline | Report stale-sketch detection, maintenance cost and safe over-approximation separately. A data-skipping sketch is not an exact path witness. |
+| ASSURE fixed binary archive v1 | Experimental compact durable circuit package | Include encode/decode time, bytes, validation and cross-version rejection. |
+| Deterministic CBOR (RFC 8949 core deterministic encoding) | Interoperable structured binary serialization baseline | Use an explicit CDDL schema, identical semantic fields, deterministic ordering and strict decoding. Compare package size, encode/decode latency, memory and independent-language support. |
 
 **Current literature boundary:** ProvSQL 1.14.0 introduced canonical structural-form reuse for compiled d-DNNFs and independent-component folding; 1.14.1 added further shared-circuit evaluation improvements and reported about 3× faster `add_provenance` on one 500,000-row/two-index workload. The default compiled-structure cache is per session and 64 MiB. IMP studies incremental maintenance of over-approximating provenance sketches under updates. SPARSECALIB specializes storage and query execution for POI filtering and forward/backward tracing. None of these results directly establishes the performance of owner-scoped, bitemporal, fail-closed dependency assurance.
 
@@ -77,6 +79,7 @@ Include these edge classes independently: dependency, correlation-only, independ
 | Q8 | Resolve correlation/independence references | Separate evidence records without dependency traversal. |
 | Q9 | Reverse dependency-impact cone | Exact affected nodes/edges/claims after an update. |
 | Q10 | Rebuild at historical valid-time / recorded-time pair | Exact bitemporal result and scope ID. |
+| Q11 | Durable archive encode/decode | Byte-identical reserialization, identical ScopeId and terminal WitnessReferences, strict rejection of tampered/truncated/noncanonical packages. |
 
 When a baseline cannot perform a query with the same semantics, mark it unsupported. Do not substitute a nearby metric.
 
@@ -94,7 +97,9 @@ Use frozen parent snapshots and deterministic update scripts:
 - graph schema and canonicalization-version changes;
 - local change outside a root's dependency cone;
 - global change to a shared trust root or policy;
-- cache corruption, scope mismatch, stale entry and replay from another role/snapshot.
+- cache corruption, scope mismatch, stale entry and replay from another role/snapshot;
+- durable archive truncation, trailing bytes, unknown version/tag, oversized count, duplicate ContentId, missing/forward gate reference, Choice endpoint mismatch, terminal mismatch, altered gate digest and scope digest;
+- deterministic binary archive versus RFC 8949 core deterministic CBOR encoding of the same fields.
 
 For every mutation compare:
 1. full v0.1 projection;
@@ -130,6 +135,10 @@ Also record CPU time, core count, peak RSS, allocation count where available, GC
 **Ledger B — full assurance package:** Ledger A plus SnapshotHeader, RoleBinding, relation policy, complete selected node/edge records, all source-evidence references and payloads, role inventories, unresolved-remainder records, signature/authentication material when implemented, and any external calibration/model/index artifacts.
 
 Compare both with the explicit enumerated-witness package containing the *same* node/edge/evidence records and the same query capability. Report both compression ratios. A small circuit that omits evidence is not a smaller equivalent assurance package.
+
+### Serialization and durability
+
+Record circuit archive bytes, full assurance-package bytes, encode/decode p50/p95/p99, peak decode RSS, validation steps, cold/warm behavior and cross-language equality. The circuit-only archive MUST NOT be reported as the full assurance package because it omits selected source records and evidence payloads. Compare the v1 fixed binary archive with a deterministic-CBOR reference using an explicit schema and the same data.
 
 ### Incremental reuse
 
