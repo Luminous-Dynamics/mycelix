@@ -70,10 +70,12 @@ pub fn diff_circuits<D: Sha256Digest>(
     let next_scope_id = next_addressed.scope_id();
     let scope_changed = previous_scope_id != next_scope_id;
 
-    let previous_gates: BTreeSet<ContentId> =
-        previous_addressed.expression_ids().iter().copied().collect();
-    let next_gates: BTreeSet<ContentId> =
-        next_addressed.expression_ids().iter().copied().collect();
+    let previous_gates: BTreeSet<ContentId> = previous_addressed
+        .expression_ids()
+        .iter()
+        .copied()
+        .collect();
+    let next_gates: BTreeSet<ContentId> = next_addressed.expression_ids().iter().copied().collect();
 
     let reused_content_ids = previous_gates.intersection(&next_gates).copied().collect();
     let added_content_ids = next_gates.difference(&previous_gates).copied().collect();
@@ -184,12 +186,7 @@ mod tests {
             as_of_valid_time_unix: 100,
             snapshot_transaction_time_unix: 200,
         };
-        let nodes = vec![
-            "root".into(),
-            "left".into(),
-            "right".into(),
-            "leaf".into(),
-        ];
+        let nodes = vec!["root".into(), "left".into(), "right".into(), "leaf".into()];
         let edges = vec![
             InputEdge {
                 edge_id: "e-root-left".into(),

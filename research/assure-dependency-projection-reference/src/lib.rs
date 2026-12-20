@@ -10,8 +10,8 @@
 //! explicitly classify every relation as a dependency edge, correlation-only
 //! evidence, independence evidence, unknown, or unsupported.
 
-pub mod content_address;
 pub mod circuit_diff;
+pub mod content_address;
 pub mod durable_circuit;
 pub mod record_commitment;
 pub mod witness_dag;
