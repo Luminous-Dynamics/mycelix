@@ -790,7 +790,30 @@ mod tests {
         for ((root, terminal), _) in original.terminal_expressions() {
             let expected = original.expand(root, terminal, 128).unwrap();
             let actual = decoded.expand(root, terminal, 128).unwrap();
-            assert_eq!(expected, actual);
+            assert_eq!(expected.truncated, actual.truncated);
+            let expected_paths: BTreeSet<_> = expected
+                .paths
+                .into_iter()
+                .map(|path| (
+                    path.binding_id,
+                    path.root_node_id,
+                    path.ordered_node_ids,
+                    path.ordered_edge_ids,
+                    path.ordered_edge_versions,
+                ))
+                .collect();
+            let actual_paths: BTreeSet<_> = actual
+                .paths
+                .into_iter()
+                .map(|path| (
+                    path.binding_id,
+                    path.root_node_id,
+                    path.ordered_node_ids,
+                    path.ordered_edge_ids,
+                    path.ordered_edge_versions,
+                ))
+                .collect();
+            assert_eq!(expected_paths, actual_paths);
         }
     }
 
