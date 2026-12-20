@@ -318,13 +318,36 @@ def dominates(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
 
 
 def pareto_frontier(candidates: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
+    """Return the exact non-dominated set using an incremental skyline.
+
+    Sorting by arrival time means a later candidate cannot strictly dominate an
+    earlier one on the first metric. Each new candidate is compared only with
+    the current frontier; candidates it dominates are removed. This preserves
+    the exhaustive Pareto definition while avoiding comparisons against points
+    already known to be dominated. Worst-case complexity remains quadratic
+    when every point is non-dominated.
+    """
+    eligible = [c for c in candidates if c.get("status") == "ELIGIBLE_FOR_OWNER_BOOKING"]
+    currencies = {c["metrics"]["currency"] for c in eligible}
+    if len(currencies) > 1:
+        raise FederationError("cannot_rank_candidates_with_different_currencies")
+    # Tiny sets use the exhaustive implementation because the simple loop has
+    # lower constant overhead than sorting and maintaining a skyline.
+    if len(eligible) <= 8:
+        return sorted(
+            [candidate for candidate in eligible
+             if not any(other is not candidate and dominates(other["metrics"], candidate["metrics"])
+                        for other in eligible)],
+            key=lambda c: c["route_id"],
+        )
+    ordered = sorted(eligible, key=lambda c: (c["metrics"]["predicted_arrival_ns"], c["route_id"]))
     frontier: list[Mapping[str, Any]] = []
-    for candidate in candidates:
-        if candidate.get("status") != "ELIGIBLE_FOR_OWNER_BOOKING":
+    for candidate in ordered:
+        metrics = candidate["metrics"]
+        if any(dominates(existing["metrics"], metrics) for existing in frontier):
             continue
-        if any(dominates(other["metrics"], candidate["metrics"])
-               for other in candidates if other is not candidate and other.get("status") == "ELIGIBLE_FOR_OWNER_BOOKING"):
-            continue
+        frontier = [existing for existing in frontier
+                    if not dominates(metrics, existing["metrics"])]
         frontier.append(candidate)
     return sorted(frontier, key=lambda c: c["route_id"])
 
