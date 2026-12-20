@@ -43,7 +43,7 @@ def fixture():
         ],
         "claim_disposition":{"official_statistical_status":"not_claimed","national_account_claim":"not_estimable","causal_additionality":"not_estimable"}
     }
-    hostile={"count":1,"cases":[{"id":"H001","expected_disposition":"BLOCKED"}]}
+    hostile={"evidence_scope":"synthetic_only","count":1,"cases":[{"id":"H001","expected_disposition":"BLOCKED"}]}
     return scenario, hostile
 
 
