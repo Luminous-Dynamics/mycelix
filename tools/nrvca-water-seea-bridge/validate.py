@@ -103,6 +103,25 @@ def validate_semantics(scenario: dict[str, Any], hostile: dict[str, Any]) -> lis
     if scenario.get("evidence_scope") != "synthetic_only":
         errors.append("scenario must remain synthetic_only")
     metadata = scenario.get("metadata", {})
+    period = metadata.get("period", {})
+    period_id = period.get("period_id")
+    period_refs = {
+        "physical_accounts": scenario.get("physical_accounts", {}).get("period_ref"),
+        "physical_asset_account": scenario.get("physical_asset_account", {}).get("period_ref"),
+        "utility_dma_subaccount": scenario.get("utility_dma_subaccount", {}).get("period_ref"),
+        "economic_accounts": scenario.get("economic_accounts", {}).get("period_ref"),
+    }
+    for account_name, account_period in period_refs.items():
+        if account_period != period_id:
+            errors.append(f"{account_name}: period_ref must match scenario period or use an explicit reviewed temporal bridge")
+    if period.get("time_basis") == "hydrological_year_october_september":
+        try:
+            start = date.fromisoformat(period["start"])
+            end = date.fromisoformat(period["end"])
+            if (start.month, start.day) != (10, 1) or (end.month, end.day) != (9, 30) or end.year != start.year + 1:
+                errors.append("hydrological-year period must run from 1 October through 30 September of the next year")
+        except (KeyError, ValueError):
+            errors.append("hydrological-year boundaries must be valid ISO dates")
     if metadata.get("can_aggregate_nationally") is not False:
         errors.append("single synthetic catchment cannot be aggregated nationally")
     if metadata.get("source_vintage_status") != "synthetic_fixture_no_external_source_bytes_ingested":
