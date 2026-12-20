@@ -232,8 +232,8 @@ Personal data sovereignty through Holochain:
 
 - **Documentation**: You're here! Explore the navigation above
 - **GitHub Issues**: [Report bugs or request features](https://github.com/Luminous-Dynamics/mycelix/issues)
-- **Email**: tristan.stoltz@evolvingresonantcocreationism.com
-- **Website**: [https://mycelix.net](https://mycelix.net)
+- **Questions and issues**: https://github.com/Luminous-Dynamics/mycelix/issues
+- **Project index**: [Luminous Dynamics](https://luminousdynamics.io/projects/)
 
 ---
 
