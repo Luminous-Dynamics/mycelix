@@ -4,36 +4,111 @@
   "title": "LISE provider retry-safety histories v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "count", "histories"],
+  "required": [
+    "schema",
+    "count",
+    "histories"
+  ],
   "properties": {
-    "schema": {"const": "LISE-PROVIDER-RETRY-SAFETY-HISTORIES-1"},
-    "count": {"const": 8},
+    "schema": {
+      "const": "LISE-PROVIDER-RETRY-SAFETY-HISTORIES-1"
+    },
+    "count": {
+      "const": 10
+    },
     "histories": {
       "type": "array",
-      "minItems": 8,
-      "maxItems": 8,
+      "minItems": 10,
+      "maxItems": 10,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "input"],
+        "required": [
+          "id",
+          "input"
+        ],
         "properties": {
-          "id": {"type": "string", "minLength": 1},
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
           "input": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["lookup_kind","lookup_status","lookup_fingerprint_matches","provider_effect_id","first_attempt_key_bound","retry_key_same_as_first","lookup_consistency","inflight_bound_closed","terminal_no_effect_certificate","delivery_fence_closed","late_commit_possible"],
+            "required": [
+              "lookup_kind",
+              "lookup_status",
+              "lookup_fingerprint_matches",
+              "provider_effect_id",
+              "first_attempt_key_bound",
+              "retry_key_same_as_first",
+              "lookup_consistency",
+              "inflight_bound_closed",
+              "terminal_no_effect_certificate",
+              "delivery_fence_closed",
+              "late_commit_possible",
+              "logical_operation_id_matches",
+              "retry_fingerprint_matches"
+            ],
             "properties": {
-              "lookup_kind": {"enum": ["record","aggregate","none"]},
-              "lookup_status": {"enum": ["applied","not_found","pending","unknown"]},
-              "lookup_fingerprint_matches": {"type": ["boolean","null"]},
-              "provider_effect_id": {"type": ["string","null"]},
-              "first_attempt_key_bound": {"type": "boolean"},
-              "retry_key_same_as_first": {"type": "boolean"},
-              "lookup_consistency": {"enum": ["strong","eventual","unavailable"]},
-              "inflight_bound_closed": {"type": "boolean"},
-              "terminal_no_effect_certificate": {"type": "boolean"},
-              "delivery_fence_closed": {"type": "boolean"},
-              "late_commit_possible": {"type": "boolean"}
+              "lookup_kind": {
+                "enum": [
+                  "record",
+                  "aggregate",
+                  "none"
+                ]
+              },
+              "lookup_status": {
+                "enum": [
+                  "applied",
+                  "not_found",
+                  "pending",
+                  "unknown"
+                ]
+              },
+              "lookup_fingerprint_matches": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "provider_effect_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "first_attempt_key_bound": {
+                "type": "boolean"
+              },
+              "retry_key_same_as_first": {
+                "type": "boolean"
+              },
+              "lookup_consistency": {
+                "enum": [
+                  "strong",
+                  "eventual",
+                  "unavailable"
+                ]
+              },
+              "inflight_bound_closed": {
+                "type": "boolean"
+              },
+              "terminal_no_effect_certificate": {
+                "type": "boolean"
+              },
+              "delivery_fence_closed": {
+                "type": "boolean"
+              },
+              "late_commit_possible": {
+                "type": "boolean"
+              },
+              "logical_operation_id_matches": {
+                "type": "boolean"
+              },
+              "retry_fingerprint_matches": {
+                "type": "boolean"
+              }
             }
           }
         }
