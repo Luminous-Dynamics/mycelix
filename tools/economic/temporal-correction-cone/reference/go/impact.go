@@ -1,6 +1,7 @@
 package correctioncone
 
 import (
+	"container/heap"
 	"crypto/sha256"
 	"encoding/binary"
 	"errors"
@@ -92,6 +93,7 @@ type Result struct {
 	Disposition          Disposition
 	CorrectionDigest     [32]byte
 	GraphDigest          [32]byte
+	StepCount            int
 	StepIDs              []string
 	ImpactStepIDs        []string
 	RequalificationOrder []string
@@ -190,7 +192,15 @@ func ComputeImpactCone(
 	if err != nil {
 		return Result{}, err
 	}
-	return graph.ComputeImpactCone(correction)
+	result, err := graph.ComputeImpactCone(correction)
+	if err != nil {
+		return Result{}, err
+	}
+	result.StepIDs = make([]string, len(graph.input.steps))
+	for i, step := range graph.input.steps {
+		result.StepIDs[i] = step.StepID
+	}
+	return result, nil
 }
 
 // ComputeImpactCone evaluates a correction against an already admitted graph.
@@ -208,41 +218,41 @@ func (g *ValidatedExecutionGraphV1) ComputeImpactCone(correction Correction) (Re
 	stepCount := len(input.steps)
 	correctionDigest := hashCorrection(correction)
 
-	direct := make([]bool, stepCount)
+	// The reverse receipt-consumer index seeds only direct consumers. A sparse
+	// map tracks the cone so a small correction does not allocate O(total steps).
+	impacted := make(map[int]struct{})
+	queue := make([]int, 0)
 	for _, digest := range correction.SupersededReceiptDigests {
 		for _, stepIndex := range input.receiptConsumers[digest] {
-			direct[stepIndex] = true
-		}
-	}
-
-	impacted := make([]bool, stepCount)
-	queue := make([]int, 0, stepCount)
-	for i, isDirect := range direct {
-		if isDirect {
-			impacted[i] = true
-			queue = append(queue, i)
+			if _, exists := impacted[stepIndex]; exists {
+				continue
+			}
+			impacted[stepIndex] = struct{}{}
+			queue = append(queue, stepIndex)
 		}
 	}
 	for head := 0; head < len(queue); head++ {
 		current := queue[head]
 		for edge := input.childOffsets[current]; edge < input.childOffsets[current+1]; edge++ {
 			child := input.childIndices[edge]
-			if impacted[child] {
+			if _, exists := impacted[child]; exists {
 				continue
 			}
-			impacted[child] = true
+			impacted[child] = struct{}{}
 			queue = append(queue, child)
 		}
 	}
 
-	allStepIDs := make([]string, 0, stepCount)
-	impactIDs := make([]string, 0, stepCount)
-	boundary := make([]bool, stepCount)
-	for i, step := range input.steps {
-		allStepIDs = append(allStepIDs, step.StepID)
-		if !impacted[i] {
-			continue
-		}
+	impactIndexes := make([]int, 0, len(impacted))
+	for index := range impacted {
+		impactIndexes = append(impactIndexes, index)
+	}
+	sort.Ints(impactIndexes)
+
+	boundary := make(map[int]struct{})
+	impactIDs := make([]string, 0, len(impactIndexes))
+	for _, index := range impactIndexes {
+		step := input.steps[index]
 		impactIDs = append(impactIDs, step.StepID)
 		strictlyAfter, err := frontierStrictlyDominates(correction.AcceptedFrontier, step.Frontier)
 		if err != nil {
@@ -253,24 +263,29 @@ func (g *ValidatedExecutionGraphV1) ComputeImpactCone(correction Correction) (Re
 		}
 		for _, parentID := range step.ParentStepIDs {
 			parentIndex := input.stepIndex[parentID]
-			if !impacted[parentIndex] {
-				boundary[parentIndex] = true
+			if _, invalidated := impacted[parentIndex]; !invalidated {
+				boundary[parentIndex] = struct{}{}
 			}
 		}
 	}
 
-	boundaryIDs := make([]string, 0)
-	for i, isBoundary := range boundary {
-		if isBoundary {
-			boundaryIDs = append(boundaryIDs, input.steps[i].StepID)
-		}
+	boundaryIndexes := make([]int, 0, len(boundary))
+	for index := range boundary {
+		boundaryIndexes = append(boundaryIndexes, index)
+	}
+	sort.Ints(boundaryIndexes)
+	boundaryIDs := make([]string, len(boundaryIndexes))
+	for i, index := range boundaryIndexes {
+		boundaryIDs[i] = input.steps[index].StepID
 	}
 
-	requalificationOrder := make([]string, 0, len(impactIDs))
-	for _, stepIndex := range input.order {
-		if impacted[stepIndex] {
-			requalificationOrder = append(requalificationOrder, input.steps[stepIndex].StepID)
-		}
+	requalificationIndexes, err := topologicalOrderSubsetV1(input, impacted)
+	if err != nil {
+		return Result{}, err
+	}
+	requalificationOrder := make([]string, len(requalificationIndexes))
+	for i, index := range requalificationIndexes {
+		requalificationOrder[i] = input.steps[index].StepID
 	}
 
 	disposition := ImpactConeComputed
@@ -285,12 +300,103 @@ func (g *ValidatedExecutionGraphV1) ComputeImpactCone(correction Correction) (Re
 		Disposition:          disposition,
 		CorrectionDigest:     correctionDigest,
 		GraphDigest:          g.graphDigest,
-		StepIDs:              allStepIDs,
+		StepCount:            stepCount,
 		ImpactStepIDs:        impactIDs,
 		RequalificationOrder: requalificationOrder,
 		BoundaryStepIDs:      boundaryIDs,
 		ImpactDigest:         impactDigest,
 	}, nil
+}
+
+// VerifyNoStaleActiveHeads checks active IDs against a reusable graph without
+// materializing every step ID into the result.
+func (g *ValidatedExecutionGraphV1) VerifyNoStaleActiveHeads(
+	result Result,
+	activeHeadStepIDs []string,
+) error {
+	if g == nil || result.GraphDigest != g.graphDigest || result.StepCount != len(g.input.steps) {
+		return ErrMalformed
+	}
+	impact, err := normalizeUniqueIDs(result.ImpactStepIDs)
+	if err != nil {
+		return err
+	}
+	impacted := make(map[string]struct{}, len(impact))
+	for _, id := range impact {
+		if _, known := g.input.stepIndex[id]; !known {
+			return ErrMalformed
+		}
+		impacted[id] = struct{}{}
+	}
+	active, err := normalizeUniqueIDs(activeHeadStepIDs)
+	if err != nil {
+		return err
+	}
+	for _, id := range active {
+		if _, known := g.input.stepIndex[id]; !known {
+			return ErrMalformed
+		}
+		if _, stale := impacted[id]; stale {
+			return fmt.Errorf("%w: %s", ErrStaleActiveHead, id)
+		}
+	}
+	return nil
+}
+
+type intMinHeap []int
+
+func (h intMinHeap) Len() int           { return len(h) }
+func (h intMinHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h intMinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *intMinHeap) Push(value any)    { *h = append(*h, value.(int)) }
+func (h *intMinHeap) Pop() any {
+	old := *h
+	last := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return last
+}
+
+// topologicalOrderSubsetV1 computes a deterministic parent-before-child order
+// only for impacted nodes; work scales with the affected subgraph, not all steps.
+func topologicalOrderSubsetV1(
+	input *normalizedInput,
+	impacted map[int]struct{},
+) ([]int, error) {
+	indegree := make(map[int]int, len(impacted))
+	ready := &intMinHeap{}
+	heap.Init(ready)
+	for index := range impacted {
+		count := 0
+		for _, parentID := range input.steps[index].ParentStepIDs {
+			parentIndex := input.stepIndex[parentID]
+			if _, parentImpacted := impacted[parentIndex]; parentImpacted {
+				count++
+			}
+		}
+		indegree[index] = count
+		if count == 0 {
+			heap.Push(ready, index)
+		}
+	}
+	order := make([]int, 0, len(impacted))
+	for ready.Len() > 0 {
+		current := heap.Pop(ready).(int)
+		order = append(order, current)
+		for edge := input.childOffsets[current]; edge < input.childOffsets[current+1]; edge++ {
+			child := input.childIndices[edge]
+			if _, childImpacted := impacted[child]; !childImpacted {
+				continue
+			}
+			indegree[child]--
+			if indegree[child] == 0 {
+				heap.Push(ready, child)
+			}
+		}
+	}
+	if len(order) != len(impacted) {
+		return nil, ErrStepDependencyCycle
+	}
+	return order, nil
 }
 
 func validateCorrectionAgainstGraphV1(
