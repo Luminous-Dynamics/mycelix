@@ -38,3 +38,32 @@ go vet ./...
 This first slice assumes receipt inventory and frontier inputs have already been authenticated by their upstream owners. It does not verify signed checkpoints, key rotation, receipt-envelope signatures, or a cryptographic supersession proof itself. It verifies that the supplied correction's causal dependency set covers the supplied superseded digests.
 
 The DAG model is a reference contract for the broader Economic OS and IVC execution transcript integration. It does not itself update a decision, proof, payment, journal, or external system.
+
+## Qualification and digest semantics
+
+The impact digest binds:
+
+- the correction receipt, owner sequence, accepted owner-vector frontier,
+  superseded receipt digests, and explicit causal dependency digests;
+- every execution step in the supplied DAG, including its frontier, input /
+  output state and proof digests, receipt-prefix digest, program/policy/query
+  plan digests, consumed receipt digests, and parent edges;
+- each parent edge's exact output-state and output-proof digest;
+- owner identity and owner-local sequence metadata for every referenced receipt;
+- the exact sorted impact set and unaffected recomputation boundary.
+
+The graph is validated for missing parents, cycles, frontier regression,
+uncovered consumed receipts, parent-output substitution, missing causal
+dependencies, and duplicate identities. The result's impact list is compared
+to an independently recomputed descendant closure.
+
+Benchmarks cover 1k / 10k / 100k steps with chain and high-fanout DAG shapes.
+The CI invocation uses one iteration only as a harness regression check; it is
+not a p50/p95/p99 performance qualification.
+
+**Trust boundary:** the function computes the impact cone relative to the
+supplied receipt inventory and complete execution DAG. The authenticated root
+or inclusion proof that establishes those inputs as the complete accepted
+inventory is an upstream obligation. The reference does not verify signatures,
+checkpoint trust, receipt cryptographic dependency inclusion, or actual
+re-execution of invalidated steps.
