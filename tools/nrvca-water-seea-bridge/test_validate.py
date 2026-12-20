@@ -6,8 +6,9 @@ from validate import validate_schema_subset, validate_semantics
 def fixture():
     scenario = {
         "evidence_scope": "synthetic_only",
-        "metadata": {"can_aggregate_nationally": False, "source_vintage_status": "synthetic_fixture_no_external_source_bytes_ingested"},
+        "metadata": {"can_aggregate_nationally": False, "source_vintage_status": "synthetic_fixture_no_external_source_bytes_ingested", "period": {"period_id":"HYDRO-2025-26","start":"2025-10-01","end":"2026-09-30","time_basis":"hydrological_year_october_september"}},
         "physical_accounts": {
+            "period_ref":"HYDRO-2025-26",
             "flows": [
                 {"flow_id":"F1","concept":"abstraction_from_environment","quantity":1000,"unit":"m3","from":"environment","to":"water_supplier","mapping_status":"exact","target_account":"SEEA_WATER_PHYSICAL_FLOW","mapping_loss":""},
                 {"flow_id":"F2","concept":"distribution_loss_operational_subaccount","quantity":100,"unit":"m3","from":"water_supplier","to":"unallocated_distribution_loss","mapping_status":"narrower","target_account":"UTILITY_OPERATIONAL_SUBACCOUNT","mapping_loss":"subaccount"},
@@ -18,14 +19,16 @@ def fixture():
                 {"flow_id":"F7","concept":"derived_consumptive_use","quantity":500,"unit":"m3","from":"economy","to":"consumptive_use","mapping_status":"narrower","target_account":"DERIVED_PHYSICAL_INDICATOR","mapping_loss":"derived"}
             ]
         },
-        "physical_asset_account":{"opening_stock_m3":5000,"net_stock_change_m3":-100,"closing_stock_m3":4900},
+        "physical_asset_account":{"period_ref":"HYDRO-2025-26","opening_stock_m3":5000,"net_stock_change_m3":-100,"closing_stock_m3":4900},
         "utility_dma_subaccount":{
+            "period_ref":"HYDRO-2025-26",
             "system_input_m3":850,"billed_authorized_consumption_m3":600,
             "unbilled_authorized_consumption_m3":20,"apparent_losses_m3":30,"real_losses_m3":170,
             "derived_nrw_m3":250,"classified_nrw_components_m3":220,"unallocated_nrw_component_gap_m3":30,
             "water_balance_residual_m3":30,"closure_tolerance_m3":10,"closure_status":"not_closed","catchment_account_equivalence":False
         },
         "economic_accounts":{
+            "period_ref":"HYDRO-2025-26",
             "currency":"ZAR",
             "production_accounts":[
                 {"account_id":"WATER-SUPPLIER-001","gross_output_minor":30000000,"intermediate_consumption_minor":17000000,"gross_value_added_minor":13000000},
@@ -97,6 +100,24 @@ class NRVCAWaterBridgeTests(unittest.TestCase):
         scenario, hostile = fixture()
         scenario["metadata"]["can_aggregate_nationally"] = True
         self.assertTrue(any("cannot be aggregated nationally" in x for x in validate_semantics(scenario, hostile)))
+
+    def test_mismatched_economic_period_is_rejected(self):
+        scenario, hostile = fixture()
+        scenario["metadata"]["period"] = {"period_id":"HYDRO-2025-26","start":"2025-10-01","end":"2026-09-30","time_basis":"hydrological_year_october_september"}
+        scenario["physical_accounts"]["period_ref"] = "HYDRO-2025-26"
+        scenario["physical_asset_account"]["period_ref"] = "HYDRO-2025-26"
+        scenario["utility_dma_subaccount"]["period_ref"] = "HYDRO-2025-26"
+        scenario["economic_accounts"]["period_ref"] = "FY-2025-26"
+        self.assertTrue(any("economic_accounts: period_ref" in x for x in validate_semantics(scenario, hostile)))
+
+    def test_hydrological_period_boundaries_are_checked(self):
+        scenario, hostile = fixture()
+        scenario["metadata"]["period"] = {"period_id":"HYDRO-2025-26","start":"2025-01-01","end":"2025-12-31","time_basis":"hydrological_year_october_september"}
+        scenario["physical_accounts"]["period_ref"] = "HYDRO-2025-26"
+        scenario["physical_asset_account"]["period_ref"] = "HYDRO-2025-26"
+        scenario["utility_dma_subaccount"]["period_ref"] = "HYDRO-2025-26"
+        scenario["economic_accounts"]["period_ref"] = "HYDRO-2025-26"
+        self.assertTrue(any("hydrological-year period must run" in x for x in validate_semantics(scenario, hostile)))
 
     def test_official_statistical_status_not_claimed(self):
         scenario, hostile = fixture()
