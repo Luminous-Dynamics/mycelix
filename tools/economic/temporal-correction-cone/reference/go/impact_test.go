@@ -234,3 +234,84 @@ func TestFrontierUniverseAndRegistryEpochMustMatch(t *testing.T) {
 		t.Fatal("changed owner universe accepted")
 	}
 }
+
+
+func TestStepCannotClaimReceiptOutsideItsAcceptedFrontier(t *testing.T) {
+	correction, receipts, steps := fixture()
+	oldReceipt := correction.SupersededReceiptDigests[0]
+	badConsumer := stepFixture("bad-consumer", frontier(4, 10), []string{oldReceipt})
+	steps = append(steps, badConsumer)
+	if _, err := ComputeImpactCone(correction, receipts, steps); err != ErrFrontierNotCovered {
+		t.Fatalf("step consuming receipt beyond its frontier was accepted: %v", err)
+	}
+}
+
+func TestMultipleSupersededReceiptsAreCanonicalized(t *testing.T) {
+	correction, receipts, steps := fixture()
+	oldA := correction.SupersededReceiptDigests[0]
+	oldB := digestFixture("receipt:other-owner:old")
+	receipts = append(receipts, ReceiptRecord{
+		Digest: oldB, OwnerRef: "owner:B", OwnerSequence: 3,
+	})
+	correction.SupersededReceiptDigests = []string{oldB, oldA}
+	correction.CausalDependencyDigests = []string{oldB, oldA}
+	steps = append(steps, stepFixture("two-receipt-consumer", frontier(10, 10), []string{oldA, oldB}))
+	result, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !equalStrings(result.ImpactStepIDs, []string{
+		"branch-left", "branch-right", "direct", "two-receipt-consumer",
+	}) {
+		t.Fatalf("multiple superseded receipts not fully propagated: %v", result.ImpactStepIDs)
+	}
+}
+
+func TestNoDirectConsumerProducesExplicitNoDependentSteps(t *testing.T) {
+	correction, receipts, steps := fixture()
+	for i := range steps {
+		steps[i].ConsumedReceiptDigests = nil
+	}
+	result, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Disposition != NoDependentSteps || len(result.ImpactStepIDs) != 0 ||
+		len(result.BoundaryStepIDs) != 0 {
+		t.Fatalf("unexpected empty impact result: %+v", result)
+	}
+}
+
+func TestImpactDigestCommitsToTheCompleteDAG(t *testing.T) {
+	correction, receipts, steps := fixture()
+	first, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range steps {
+		if steps[i].StepID == "unrelated-descendant" {
+			steps[i].OutputStateDigest = digestFixture("unrelated-descendant:changed-output")
+		}
+	}
+	second, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !equalStrings(first.ImpactStepIDs, second.ImpactStepIDs) {
+		t.Fatal("fixture mutation unexpectedly changed the impact set")
+	}
+	if first.ImpactDigest == second.ImpactDigest {
+		t.Fatal("impact digest did not bind the complete execution DAG")
+	}
+}
+
+func TestUnknownActiveHeadIsRejected(t *testing.T) {
+	correction, receipts, steps := fixture()
+	result, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := VerifyNoStaleActiveHeads(result, []string{"unknown-step"}); err != ErrMalformed {
+		t.Fatalf("unknown active head accepted: %v", err)
+	}
+}
