@@ -81,6 +81,7 @@ Include these edge classes independently: dependency, correlation-only, independ
 | Q10 | Rebuild at historical valid-time / recorded-time pair | Exact bitemporal result and scope ID. |
 | Q11 | Durable archive encode/decode | Byte-identical reserialization, identical ScopeId and terminal WitnessReferences, strict rejection of tampered/truncated/noncanonical packages. |
 | Q12 | Exact full-rebuild circuit diff | Reused/added/removed ContentIds, changed terminal families, scope reissue requirements and equality with a fresh full rebuild. This is the oracle target for future incremental maintenance, not itself an incremental benchmark result. |
+| Q13 | Reverse dependency impact planning | Affected terminal path suffixes, upstream claim/consumer roots, scope-only reissue, and global-semantic full-rebuild classification. Compare with explicit old/new path enumeration. |
 
 When a baseline cannot perform a query with the same semantics, mark it unsupported. Do not substitute a nearby metric.
 
@@ -100,7 +101,8 @@ Use frozen parent snapshots and deterministic update scripts:
 - global change to a shared trust root or policy;
 - cache corruption, scope mismatch, stale entry and replay from another role/snapshot;
 - durable archive truncation, trailing bytes, unknown version/tag, oversized count, duplicate ContentId, missing/forward gate reference, Choice endpoint mismatch, terminal mismatch, altered gate digest and scope digest;
-- deterministic binary archive versus RFC 8949 core deterministic CBOR encoding of the same fields.
+- deterministic binary archive versus RFC 8949 core deterministic CBOR encoding of the same fields;
+- dependency node and edge insertion/removal/endpoint replacement/currentness changes, verifying both terminal path-family suffixes and reverse consumer/claim cones against explicit previous/next graph traversal.
 
 For every mutation compare:
 1. full v0.1 projection;
@@ -141,7 +143,11 @@ Compare both with the explicit enumerated-witness package containing the *same* 
 
 Record circuit archive bytes, full assurance-package bytes, encode/decode p50/p95/p99, peak decode RSS, validation steps, cold/warm behavior and cross-language equality. The circuit-only archive MUST NOT be reported as the full assurance package because it omits selected source records and evidence payloads. Compare the v1 fixed binary archive with a deterministic-CBOR reference using an explicit schema and the same data.
 
-### Structural diff and incremental reuse
+### Structural diff and dependency invalidation
+
+For every generated old/new DAG pair, compare planned affected terminal families and affected claim roots with explicit path enumeration on both snapshots. The safety target is 100% recall: zero missed terminals and zero missed impacted role roots. Report precision/over-invalidation separately, since conservative over-invalidation is safer than stale positive claims but can damage performance.
+
+Also report reverse-cone size, forward dependency-suffix size, affected claim count, affected terminal count, planner p50/p95/p99, and work saved versus a full rebuild. Do not call the planner an incremental cache. Only report actual reuse after an updater consumes the plan and its post-update circuit matches a fresh full rebuild.
 
 For two fully rebuilt circuits, report the exact reused/added/removed ContentId sets, changed terminal families and whether ScopeId changed. Distinguish structural reuse from terminal-reference reissuance: a metadata-only scope change can reuse every gate while invalidating every old `(ScopeId, ContentId)` witness reference.
 
