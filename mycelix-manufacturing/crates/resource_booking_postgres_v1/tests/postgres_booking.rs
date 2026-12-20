@@ -1,10 +1,9 @@
 use ed25519_dalek::SigningKey;
 use manufacturing_common::capacity::{CapacityPool, CapacitySegment};
 use resource_booking_postgres_v1::{
-    BookingReceiptSigner, BookingWriteLeaseClaimsV1, BookingWriteLeaseProvider,
-    BookingWriteScope, DurableBookingError, PostgresBookingConfig,
-    PostgresResourceBookingStore, SignedBookingReceiptV1, SignedBookingWriteLeaseV1,
-    SoftwareBookingReceiptSigner,
+    BookingWriteLeaseClaimsV1, BookingWriteLeaseProvider, BookingWriteScope,
+    DurableBookingError, PostgresBookingConfig, PostgresResourceBookingStore,
+    SignedBookingWriteLeaseV1, SoftwareBookingReceiptSigner,
 };
 use resource_booking_v1::{IntentRequest, ResourceAuthorityConfig};
 use sqlx::postgres::PgPoolOptions;
