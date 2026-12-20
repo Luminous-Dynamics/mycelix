@@ -1,0 +1,568 @@
+package correctioncone
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"sort"
+)
+
+type OwnerCut struct {
+	OwnerRef string
+	Sequence uint64
+}
+
+// Frontier is an owner-coordinate vector, never a scalar global sequence.
+// UniverseRef and RegistryEpochRef must match before two vectors are compared.
+type Frontier struct {
+	UniverseRef      string
+	RegistryEpochRef string
+	Cuts             []OwnerCut
+}
+
+type ReceiptRecord struct {
+	Digest        string
+	OwnerRef      string
+	OwnerSequence uint64
+}
+
+// ExecutionStep binds the state/proof artifacts and exact evidence consumed by
+// one deterministic execution. ParentStepIDs define the causal dependency DAG.
+type ExecutionStep struct {
+	StepID               string
+	Frontier             Frontier
+	InputStateDigest     string
+	OutputStateDigest    string
+	InputProofDigest     string
+	OutputProofDigest    string
+	ReceiptPrefixDigest  string
+	ProgramDigest        string
+	PolicyDigest         string
+	QueryPlanDigest      string
+	ConsumedReceiptDigests []string
+	ParentStepIDs          []string
+}
+
+// Correction describes a newly accepted receipt and the exact receipts it
+// supersedes. Every superseded digest must also appear in CausalDependencyDigests.
+type Correction struct {
+	ReceiptDigest             string
+	OwnerRef                  string
+	OwnerSequence             uint64
+	AcceptedFrontier          Frontier
+	SupersededReceiptDigests  []string
+	CausalDependencyDigests   []string
+}
+
+type Disposition string
+
+const (
+	ImpactConeComputed Disposition = "ImpactConeComputed"
+	NoDependentSteps   Disposition = "NoDependentSteps"
+)
+
+type Result struct {
+	Disposition       Disposition
+	CorrectionDigest  [32]byte
+	ImpactStepIDs     []string
+	BoundaryStepIDs   []string
+	ImpactDigest      [32]byte
+}
+
+var (
+	ErrMalformed                  = errors.New("malformed correction-impact input")
+	ErrDigestMalformed            = errors.New("malformed sha256 digest")
+	ErrFrontierIncomparable       = errors.New("frontiers have incompatible owner universes or registry epochs")
+	ErrFrontierNotCovered         = errors.New("accepted frontier does not cover required owner cut")
+	ErrCorrectionNotCausal        = errors.New("correction does not causally depend on every superseded receipt")
+	ErrMissingSupersededReceipt   = errors.New("superseded receipt is absent from the authenticated receipt inventory")
+	ErrCorrectionSequence         = errors.New("correction sequence does not follow same-owner superseded receipt")
+	ErrCorrectionNotAfterStep     = errors.New("correction frontier does not strictly advance beyond an affected step frontier")
+	ErrStepDependencyMissing      = errors.New("execution step references a missing parent step")
+	ErrStepDependencyCycle        = errors.New("execution step dependency graph contains a cycle")
+	ErrImpactSetMismatch          = errors.New("claimed correction impact set differs from independently computed closure")
+	ErrStaleActiveHead            = errors.New("active state/proof head depends on superseded evidence")
+	ErrDuplicateReference         = errors.New("duplicate identity or dependency reference")
+)
+
+type normalizedInput struct {
+	receipts map[string]ReceiptRecord
+	steps    map[string]ExecutionStep
+	children map[string][]string
+	order    []string
+}
+
+// ComputeImpactCone validates the receipt, frontier and step evidence, then
+// computes the exact transitive descendant closure of steps that consumed a
+// superseded receipt. The returned boundary is the set of unaffected parent
+// steps from which a recomputation may safely resume.
+func ComputeImpactCone(
+	correction Correction,
+	receipts []ReceiptRecord,
+	steps []ExecutionStep,
+) (Result, error) {
+	input, err := validateInput(correction, receipts, steps)
+	if err != nil {
+		return Result{}, err
+	}
+
+	correctionDigest := hashCorrection(correction)
+	direct := make(map[string]struct{})
+	for _, step := range input.steps {
+		for _, digest := range step.ConsumedReceiptDigests {
+			if containsDigest(correction.SupersededReceiptDigests, digest) {
+				direct[step.StepID] = struct{}{}
+				break
+			}
+		}
+	}
+
+	impacted := make(map[string]struct{}, len(direct))
+	queue := make([]string, 0, len(direct))
+	for stepID := range direct {
+		impacted[stepID] = struct{}{}
+		queue = append(queue, stepID)
+	}
+	sort.Strings(queue)
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+		for _, child := range input.children[current] {
+			if _, exists := impacted[child]; exists {
+				continue
+			}
+			impacted[child] = struct{}{}
+			queue = append(queue, child)
+		}
+	}
+
+	impactIDs := sortedKeys(impacted)
+	for _, stepID := range impactIDs {
+		step := input.steps[stepID]
+		strictlyAfter, err := frontierStrictlyDominates(correction.AcceptedFrontier, step.Frontier)
+		if err != nil {
+			return Result{}, err
+		}
+		if !strictlyAfter {
+			return Result{}, ErrCorrectionNotAfterStep
+		}
+	}
+
+	boundary := make(map[string]struct{})
+	for _, stepID := range impactIDs {
+		for _, parentID := range input.steps[stepID].ParentStepIDs {
+			if _, invalidated := impacted[parentID]; !invalidated {
+				boundary[parentID] = struct{}{}
+			}
+		}
+	}
+	boundaryIDs := sortedKeys(boundary)
+
+	disposition := ImpactConeComputed
+	if len(impactIDs) == 0 {
+		disposition = NoDependentSteps
+	}
+	impactDigest := hashImpactResult(correctionDigest, correction.AcceptedFrontier, impactIDs, boundaryIDs)
+	return Result{
+		Disposition:      disposition,
+		CorrectionDigest: correctionDigest,
+		ImpactStepIDs:    impactIDs,
+		BoundaryStepIDs:  boundaryIDs,
+		ImpactDigest:     impactDigest,
+	}, nil
+}
+
+// VerifyClaimedImpact independently recomputes the impact cone and rejects
+// missing, extra, duplicated or non-canonical claimed step identities.
+func VerifyClaimedImpact(
+	correction Correction,
+	receipts []ReceiptRecord,
+	steps []ExecutionStep,
+	claimedImpactStepIDs []string,
+) (Result, error) {
+	result, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		return Result{}, err
+	}
+	claimed, err := normalizeUniqueIDs(claimedImpactStepIDs)
+	if err != nil {
+		return Result{}, err
+	}
+	if !equalStrings(result.ImpactStepIDs, claimed) {
+		return Result{}, ErrImpactSetMismatch
+	}
+	return result, nil
+}
+
+// VerifyNoStaleActiveHeads ensures no currently advertised active state/proof
+// head is inside the recomputed invalidation cone. Historical nodes remain in
+// the immutable DAG; callers must move the active head to a requalified branch.
+func VerifyNoStaleActiveHeads(result Result, activeHeadStepIDs []string) error {
+	impact, err := normalizeUniqueIDs(result.ImpactStepIDs)
+	if err != nil {
+		return err
+	}
+	impacted := make(map[string]struct{}, len(impact))
+	for _, id := range impact {
+		impacted[id] = struct{}{}
+	}
+	active, err := normalizeUniqueIDs(activeHeadStepIDs)
+	if err != nil {
+		return err
+	}
+	for _, id := range active {
+		if _, stale := impacted[id]; stale {
+			return fmt.Errorf("%w: %s", ErrStaleActiveHead, id)
+		}
+	}
+	return nil
+}
+
+func validateInput(
+	correction Correction,
+	receipts []ReceiptRecord,
+	steps []ExecutionStep,
+) (normalizedInput, error) {
+	input := normalizedInput{
+		receipts: make(map[string]ReceiptRecord, len(receipts)),
+		steps:    make(map[string]ExecutionStep, len(steps)),
+		children: make(map[string][]string, len(steps)),
+	}
+	if err := validateFrontier(correction.AcceptedFrontier); err != nil {
+		return input, err
+	}
+	if !validDigest(correction.ReceiptDigest) || correction.OwnerRef == "" || correction.OwnerSequence == 0 {
+		return input, ErrMalformed
+	}
+	for _, receipt := range receipts {
+		if !validDigest(receipt.Digest) {
+			return input, ErrDigestMalformed
+		}
+		if receipt.OwnerRef == "" || receipt.OwnerSequence == 0 {
+			return input, ErrMalformed
+		}
+		if _, exists := input.receipts[receipt.Digest]; exists {
+			return input, ErrDuplicateReference
+		}
+		input.receipts[receipt.Digest] = receipt
+	}
+
+	correctionReceipt, ok := input.receipts[correction.ReceiptDigest]
+	if !ok || correctionReceipt.OwnerRef != correction.OwnerRef ||
+		correctionReceipt.OwnerSequence != correction.OwnerSequence {
+		return input, ErrMalformed
+	}
+	if !frontierCoversReceipt(correction.AcceptedFrontier, correctionReceipt) {
+		return input, ErrFrontierNotCovered
+	}
+
+	superseded, err := normalizeUniqueDigests(correction.SupersededReceiptDigests)
+	if err != nil || len(superseded) == 0 {
+		return input, ErrMalformed
+	}
+	dependencies, err := normalizeUniqueDigests(correction.CausalDependencyDigests)
+	if err != nil {
+		return input, ErrMalformed
+	}
+	for _, digest := range superseded {
+		record, exists := input.receipts[digest]
+		if !exists {
+			return input, ErrMissingSupersededReceipt
+		}
+		if !containsDigest(dependencies, digest) {
+			return input, ErrCorrectionNotCausal
+		}
+		if !frontierCoversReceipt(correction.AcceptedFrontier, record) {
+			return input, ErrFrontierNotCovered
+		}
+		if record.OwnerRef == correction.OwnerRef && correction.OwnerSequence <= record.OwnerSequence {
+			return input, ErrCorrectionSequence
+		}
+	}
+	correction.SupersededReceiptDigests = superseded
+	correction.CausalDependencyDigests = dependencies
+
+	for _, step := range steps {
+		if step.StepID == "" {
+			return input, ErrMalformed
+		}
+		if _, exists := input.steps[step.StepID]; exists {
+			return input, ErrDuplicateReference
+		}
+		if err := validateFrontier(step.Frontier); err != nil {
+			return input, err
+		}
+		for _, digest := range []string{
+			step.InputStateDigest, step.OutputStateDigest,
+			step.InputProofDigest, step.OutputProofDigest,
+			step.ReceiptPrefixDigest, step.ProgramDigest,
+			step.PolicyDigest, step.QueryPlanDigest,
+		} {
+			if !validDigest(digest) {
+				return input, ErrDigestMalformed
+			}
+		}
+		consumed, err := normalizeUniqueDigests(step.ConsumedReceiptDigests)
+		if err != nil {
+			return input, err
+		}
+		for _, digest := range consumed {
+			if _, exists := input.receipts[digest]; !exists {
+				return input, ErrMissingSupersededReceipt
+			}
+		}
+		parents, err := normalizeUniqueIDs(step.ParentStepIDs)
+		if err != nil {
+			return input, err
+		}
+		step.ConsumedReceiptDigests = consumed
+		step.ParentStepIDs = parents
+		input.steps[step.StepID] = step
+	}
+
+	for stepID, step := range input.steps {
+		for _, parentID := range step.ParentStepIDs {
+			parent, exists := input.steps[parentID]
+			if !exists {
+				return input, ErrStepDependencyMissing
+			}
+			dominates, err := frontierDominates(step.Frontier, parent.Frontier)
+			if err != nil {
+				return input, err
+			}
+			if !dominates {
+				return input, ErrFrontierNotCovered
+			}
+			input.children[parentID] = append(input.children[parentID], stepID)
+		}
+	}
+	for parentID := range input.children {
+		sort.Strings(input.children[parentID])
+	}
+	order, err := topologicalOrder(input.steps, input.children)
+	if err != nil {
+		return input, err
+	}
+	input.order = order
+	return input, nil
+}
+
+func topologicalOrder(steps map[string]ExecutionStep, children map[string][]string) ([]string, error) {
+	indegree := make(map[string]int, len(steps))
+	for id, step := range steps {
+		indegree[id] = len(step.ParentStepIDs)
+	}
+	ready := make([]string, 0, len(steps))
+	for id, degree := range indegree {
+		if degree == 0 {
+			ready = append(ready, id)
+		}
+	}
+	sort.Strings(ready)
+	order := make([]string, 0, len(steps))
+	for len(ready) > 0 {
+		current := ready[0]
+		ready = ready[1:]
+		order = append(order, current)
+		for _, child := range children[current] {
+			indegree[child]--
+			if indegree[child] == 0 {
+				ready = append(ready, child)
+				sort.Strings(ready)
+			}
+		}
+	}
+	if len(order) != len(steps) {
+		return nil, ErrStepDependencyCycle
+	}
+	return order, nil
+}
+
+func validateFrontier(frontier Frontier) error {
+	if frontier.UniverseRef == "" || frontier.RegistryEpochRef == "" || len(frontier.Cuts) == 0 {
+		return ErrMalformed
+	}
+	for i, cut := range frontier.Cuts {
+		if cut.OwnerRef == "" {
+			return ErrMalformed
+		}
+		if i > 0 && frontier.Cuts[i-1].OwnerRef >= cut.OwnerRef {
+			return ErrMalformed
+		}
+	}
+	return nil
+}
+
+func frontierDominates(later, earlier Frontier) (bool, error) {
+	if err := validateFrontier(later); err != nil {
+		return false, err
+	}
+	if err := validateFrontier(earlier); err != nil {
+		return false, err
+	}
+	if later.UniverseRef != earlier.UniverseRef ||
+		later.RegistryEpochRef != earlier.RegistryEpochRef ||
+		len(later.Cuts) != len(earlier.Cuts) {
+		return false, ErrFrontierIncomparable
+	}
+	for i := range later.Cuts {
+		if later.Cuts[i].OwnerRef != earlier.Cuts[i].OwnerRef ||
+			later.Cuts[i].Sequence < earlier.Cuts[i].Sequence {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
+func frontierStrictlyDominates(later, earlier Frontier) (bool, error) {
+	dominates, err := frontierDominates(later, earlier)
+	if err != nil || !dominates {
+		return false, err
+	}
+	for i := range later.Cuts {
+		if later.Cuts[i].Sequence > earlier.Cuts[i].Sequence {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+func frontierCoversReceipt(frontier Frontier, receipt ReceiptRecord) bool {
+	if validateFrontier(frontier) != nil {
+		return false
+	}
+	index := sort.Search(len(frontier.Cuts), func(i int) bool {
+		return frontier.Cuts[i].OwnerRef >= receipt.OwnerRef
+	})
+	return index < len(frontier.Cuts) &&
+		frontier.Cuts[index].OwnerRef == receipt.OwnerRef &&
+		frontier.Cuts[index].Sequence >= receipt.OwnerSequence
+}
+
+func hashCorrection(correction Correction) [32]byte {
+	var b bytes.Buffer
+	b.WriteString("MYCELIX-TEMPORAL-CORRECTION-CONE-V1\x00")
+	writeString(&b, correction.ReceiptDigest)
+	writeString(&b, correction.OwnerRef)
+	writeUint64(&b, correction.OwnerSequence)
+	writeFrontier(&b, correction.AcceptedFrontier)
+	for _, digest := range correction.SupersededReceiptDigests {
+		writeString(&b, digest)
+	}
+	for _, digest := range correction.CausalDependencyDigests {
+		writeString(&b, digest)
+	}
+	return sha256.Sum256(b.Bytes())
+}
+
+func hashImpactResult(correctionDigest [32]byte, frontier Frontier, impact, boundary []string) [32]byte {
+	var b bytes.Buffer
+	b.WriteString("MYCELIX-TEMPORAL-IMPACT-RESULT-V1\x00")
+	b.Write(correctionDigest[:])
+	writeFrontier(&b, frontier)
+	writeUint32(&b, uint32(len(impact)))
+	for _, id := range impact {
+		writeString(&b, id)
+	}
+	writeUint32(&b, uint32(len(boundary)))
+	for _, id := range boundary {
+		writeString(&b, id)
+	}
+	return sha256.Sum256(b.Bytes())
+}
+
+func writeFrontier(b *bytes.Buffer, frontier Frontier) {
+	writeString(b, frontier.UniverseRef)
+	writeString(b, frontier.RegistryEpochRef)
+	writeUint32(b, uint32(len(frontier.Cuts)))
+	for _, cut := range frontier.Cuts {
+		writeString(b, cut.OwnerRef)
+		writeUint64(b, cut.Sequence)
+	}
+}
+
+func writeString(b *bytes.Buffer, value string) {
+	writeUint32(b, uint32(len(value)))
+	_, _ = b.WriteString(value)
+}
+
+func writeUint32(b *bytes.Buffer, value uint32) {
+	var out [4]byte
+	binary.BigEndian.PutUint32(out[:], value)
+	_, _ = b.Write(out[:])
+}
+
+func writeUint64(b *bytes.Buffer, value uint64) {
+	var out [8]byte
+	binary.BigEndian.PutUint64(out[:], value)
+	_, _ = b.Write(out[:])
+}
+
+func validDigest(value string) bool {
+	if len(value) != len("sha256:")+64 || value[:7] != "sha256:" {
+		return false
+	}
+	_, err := hex.DecodeString(value[7:])
+	return err == nil && value == "sha256:"+value[7:]
+}
+
+func normalizeUniqueDigests(values []string) ([]string, error) {
+	out := append([]string(nil), values...)
+	for _, value := range out {
+		if !validDigest(value) {
+			return nil, ErrDigestMalformed
+		}
+	}
+	sort.Strings(out)
+	for i := 1; i < len(out); i++ {
+		if out[i] == out[i-1] {
+			return nil, ErrDuplicateReference
+		}
+	}
+	return out, nil
+}
+
+func normalizeUniqueIDs(values []string) ([]string, error) {
+	out := append([]string(nil), values...)
+	for _, value := range out {
+		if value == "" {
+			return nil, ErrMalformed
+		}
+	}
+	sort.Strings(out)
+	for i := 1; i < len(out); i++ {
+		if out[i] == out[i-1] {
+			return nil, ErrDuplicateReference
+		}
+	}
+	return out, nil
+}
+
+func containsDigest(values []string, digest string) bool {
+	index := sort.SearchStrings(values, digest)
+	return index < len(values) && values[index] == digest
+}
+
+func sortedKeys(values map[string]struct{}) []string {
+	out := make([]string, 0, len(values))
+	for key := range values {
+		out = append(out, key)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func equalStrings(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
