@@ -706,7 +706,7 @@ impl PostgresResourceBookingStore {
         check_revision(resource.schedule_revision, expected_schedule_revision)?;
         let intent_row = sqlx::query(
             r#"
-            SELECT request_json, status
+            SELECT request_json, request_digest, status
             FROM resource_booking_intents
             WHERE request_id = $1 AND owner_id = $2 AND resource_id = $3
             FOR UPDATE
@@ -726,6 +726,19 @@ impl PostgresResourceBookingStore {
         let request_value: Value = intent_row.try_get("request_json").map_err(map_sql)?;
         let request: IntentRequest = serde_json::from_value(request_value)
             .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
+        let stored_request_digest: Vec<u8> =
+            intent_row.try_get("request_digest").map_err(map_sql)?;
+        let computed_request_digest = digest_json(&request)?;
+        if stored_request_digest.as_slice() != computed_request_digest.as_slice() {
+            return Err(DurableBookingError::InvalidRequest(
+                "stored intent request digest mismatch",
+            ));
+        }
+        if request.owner_id != owner_id || request.resource_id != resource_id {
+            return Err(DurableBookingError::InvalidRequest(
+                "intent owner/resource identity does not match booking authority",
+            ));
+        }
         validate_request_against_resource(&request, &resource)?;
         if request.start_micros < database_now_micros {
             return Err(DurableBookingError::InvalidRequest(
@@ -950,9 +963,11 @@ impl PostgresResourceBookingStore {
         }
         let request_id: String = hold_row.try_get("request_id").map_err(map_sql)?;
         let request_row = sqlx::query(
-            "SELECT request_json, status FROM resource_booking_intents WHERE request_id = $1 FOR UPDATE",
+            "SELECT request_json, request_digest, status FROM resource_booking_intents WHERE request_id = $1 AND owner_id = $2 AND resource_id = $3 FOR UPDATE",
         )
         .bind(&request_id)
+        .bind(owner_id)
+        .bind(resource_id)
         .fetch_one(&mut *transaction)
         .await
         .map_err(map_sql)?;
@@ -963,6 +978,32 @@ impl PostgresResourceBookingStore {
         let request_json: Value = request_row.try_get("request_json").map_err(map_sql)?;
         let request: IntentRequest = serde_json::from_value(request_json)
             .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
+        let stored_request_digest: Vec<u8> =
+            request_row.try_get("request_digest").map_err(map_sql)?;
+        let computed_request_digest = digest_json(&request)?;
+        if stored_request_digest.as_slice() != computed_request_digest.as_slice() {
+            return Err(DurableBookingError::InvalidRequest(
+                "stored intent request digest mismatch",
+            ));
+        }
+        if request.owner_id != owner_id || request.resource_id != resource_id {
+            return Err(DurableBookingError::InvalidRequest(
+                "intent owner/resource identity does not match booking authority",
+            ));
+        }
+        let hold_start: i64 = hold_row.try_get("start_micros").map_err(map_sql)?;
+        let hold_end: i64 = hold_row.try_get("end_micros").map_err(map_sql)?;
+        let hold_units: i64 = hold_row.try_get("units").map_err(map_sql)?;
+        let hold_unit: String = hold_row.try_get("unit").map_err(map_sql)?;
+        if hold_start != request.start_micros
+            || hold_end != request.end_micros
+            || u64::try_from(hold_units).ok() != Some(request.units)
+            || hold_unit != request.unit
+        {
+            return Err(DurableBookingError::InvalidRequest(
+                "active hold payload differs from immutable intent",
+            ));
+        }
         if database_now_micros > request.start_micros {
             return Err(DurableBookingError::BookingAlreadyStarted(hold_id.to_owned()));
         }
