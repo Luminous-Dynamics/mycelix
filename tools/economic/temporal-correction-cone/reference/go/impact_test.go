@@ -179,8 +179,16 @@ func TestOwnerVectorFrontierIsPartialOrderNotScalarSequence(t *testing.T) {
 	if dominates {
 		t.Fatal("incomparable owner vectors were treated as ordered")
 	}
-	if _, err := frontierStrictlyDominates(b, a); err != nil {
+	strict, err := frontierStrictlyDominates(b, a)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if strict {
+		t.Fatal("incomparable owner vectors treated as a strict advance")
+	}
+	dominatesLater, err := frontierDominates(frontier(11, 21), a)
+	if err != nil || !dominatesLater {
+		t.Fatal("coordinate-wise later frontier should dominate")
 	}
 }
 
