@@ -745,7 +745,8 @@ mod tests {
             expected.peak_overage_units * factor
         );
         assert_eq!(actual.conflicts.len(), expected.conflicts.len());
-        for (actual_conflict, expected_conflict) in actual.conflicts.iter().zip(&expected.conflicts) {
+        for (actual_conflict, expected_conflict) in actual.conflicts.iter().zip(&expected.conflicts)
+        {
             assert_eq!(actual_conflict.start_micros, expected_conflict.start_micros);
             assert_eq!(actual_conflict.end_micros, expected_conflict.end_micros);
             assert_eq!(
