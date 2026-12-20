@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/ipb-s17-owner-receipt-0.1.0.json",
+  "title": "IPB-S17 Owner Evidence Receipt v0.1.0",
+  "description": "A provenance-bound receipt emitted by an owner-native component. PASS applies only to its declared component scope and does not confer cross-owner authority or field validity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "receipt_id",
+    "receipt_version",
+    "producer",
+    "source",
+    "qualification",
+    "inputs",
+    "outputs",
+    "claim_ceiling",
+    "authority_effects"
+  ],
+  "properties": {
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^IPB-S17-RECEIPT-[A-Z0-9-]+$"
+    },
+    "receipt_version": {
+      "const": "0.1.0"
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "repository",
+        "component"
+      ],
+      "properties": {
+        "owner": {
+          "enum": [
+            "mycelix",
+            "symtropy",
+            "sol-atlas",
+            "symthaea",
+            "ipb-s17-adapter"
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "component": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commit_sha",
+        "path",
+        "git_blob_sha"
+      ],
+      "properties": {
+        "commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "git_blob_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "evidence_tier",
+        "scope",
+        "limitations",
+        "workflow"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INDETERMINATE",
+            "NOT_COMPARABLE",
+            "NOT_RUN"
+          ]
+        },
+        "evidence_tier": {
+          "enum": [
+            "E0",
+            "E1",
+            "E2",
+            "E3",
+            "UNCLASSIFIED"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "workflow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "run_id",
+            "url"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "PASSED",
+                "FAILED",
+                "SKIPPED",
+                "QUEUED",
+                "NOT_RUN",
+                "NOT_APPLICABLE"
+              ]
+            },
+            "run_id": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uri"
+            }
+          }
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository",
+          "commit_sha",
+          "path",
+          "git_blob_sha"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string",
+            "minLength": 1
+          },
+          "commit_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "git_blob_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_id",
+          "media_type",
+          "git_blob_sha"
+        ],
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "media_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "git_blob_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          }
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "real_world_data",
+        "legal_applicability",
+        "field_deployment",
+        "predictive_validity",
+        "scope_statement"
+      ],
+      "properties": {
+        "real_world_data": {
+          "const": false
+        },
+        "legal_applicability": {
+          "const": "NOT_ASSESSED"
+        },
+        "field_deployment": {
+          "const": false
+        },
+        "predictive_validity": {
+          "const": "NOT_ESTABLISHED"
+        },
+        "scope_statement": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "authority_effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "external_effects",
+        "allocations",
+        "sanctions",
+        "authority_grants"
+      ],
+      "properties": {
+        "external_effects": {
+          "const": false
+        },
+        "allocations": {
+          "const": false
+        },
+        "sanctions": {
+          "const": false
+        },
+        "authority_grants": {
+          "const": false
+        }
+      }
+    }
+  }
+}
