@@ -3,7 +3,6 @@ package correctioncone
 import (
 	"crypto/sha256"
 	"encoding/binary"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -410,16 +409,15 @@ func validateInput(
 		if err != nil {
 			return input, err
 		}
-		bindings := append([]ParentStepBinding(nil), step.ParentStepBindings...)
-		sort.Slice(bindings, func(i, j int) bool {
-			return bindings[i].ParentStepID < bindings[j].ParentStepID
-		})
+		// Parent IDs and bindings must already be in canonical lexical order.
+		// Reject noncanonical input instead of copying/sorting each step's slice.
+		bindings := step.ParentStepBindings
 		if len(bindings) != len(parents) {
 			return input, ErrParentOutputMismatch
 		}
 		for i, binding := range bindings {
 			if binding.ParentStepID == "" ||
-				(i > 0 && bindings[i-1].ParentStepID == binding.ParentStepID) ||
+				(i > 0 && bindings[i-1].ParentStepID >= binding.ParentStepID) ||
 				!validDigest(binding.OutputStateDigest) ||
 				!validDigest(binding.OutputProofDigest) ||
 				binding.ParentStepID != parents[i] {
@@ -655,16 +653,26 @@ func hashImpactResult(
 	return hashSum(b)
 }
 
+const emptyConsumedReceiptSetDigestV1 = "sha256:b8838ff94a30c04128a6184261bf3ad631f251eabcb39e0ed9ed663c9a0ec377"
+
 func consumedReceiptSetDigestV1(digests []string) string {
-	canonical := append([]string(nil), digests...)
-	sort.Strings(canonical)
+	if len(digests) == 0 {
+		return emptyConsumedReceiptSetDigestV1
+	}
+	var canonical []string
+	if len(digests) == 1 {
+		canonical = digests
+	} else {
+		canonical = append([]string(nil), digests...)
+		sort.Strings(canonical)
+	}
 	digest := sha256.New()
 	_, _ = io.WriteString(digest, "MYCELIX-STEP-CONSUMED-RECEIPTS-V1\x00")
 	writeUint32(digest, uint32(len(canonical)))
 	for _, receiptDigest := range canonical {
 		writeString(digest, receiptDigest)
 	}
-	return fmt.Sprintf("sha256:%x", hashSum(digest))
+	return formatSHA256DigestV1(hashSum(digest))
 }
 
 func parentOutputSetDigestV1(domain string, bindings []ParentStepBinding, state bool) string {
@@ -679,7 +687,18 @@ func parentOutputSetDigestV1(domain string, bindings []ParentStepBinding, state 
 			writeString(digest, binding.OutputProofDigest)
 		}
 	}
-	return fmt.Sprintf("sha256:%x", hashSum(digest))
+	return formatSHA256DigestV1(hashSum(digest))
+}
+
+func formatSHA256DigestV1(digest [32]byte) string {
+	var encoded [len("sha256:") + 64]byte
+	copy(encoded[:], "sha256:")
+	const hexDigits = "0123456789abcdef"
+	for i, value := range digest {
+		encoded[len("sha256:")+2*i] = hexDigits[value>>4]
+		encoded[len("sha256:")+2*i+1] = hexDigits[value&0x0f]
+	}
+	return string(encoded[:])
 }
 
 func writeExecutionStep(b io.Writer, step ExecutionStep) {
@@ -741,8 +760,13 @@ func validDigest(value string) bool {
 	if len(value) != len("sha256:")+64 || value[:7] != "sha256:" {
 		return false
 	}
-	decoded, err := hex.DecodeString(value[7:])
-	return err == nil && hex.EncodeToString(decoded) == value[7:]
+	for i := 7; i < len(value); i++ {
+		ch := value[i]
+		if !((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f')) {
+			return false
+		}
+	}
+	return true
 }
 
 func validReference(value string) bool {
@@ -754,13 +778,23 @@ func validReference(value string) bool {
 
 func hashSum(digest interface{ Sum([]byte) []byte }) [32]byte {
 	var result [32]byte
-	copy(result[:], digest.Sum(nil))
+	// The 32-byte result fits in result's backing array; this avoids Sum(nil)'s
+	// temporary allocation on the hot per-step commitment path.
+	digest.Sum(result[:0])
 	return result
 }
 
 func normalizeUniqueDigests(values []string) ([]string, error) {
 	if len(values) > MaxCorrectionDependencyReceipts {
 		return nil, ErrMalformed
+	}
+	if len(values) <= 1 {
+		for _, value := range values {
+			if !validDigest(value) {
+				return nil, ErrDigestMalformed
+			}
+		}
+		return values, nil
 	}
 	out := append([]string(nil), values...)
 	for _, value := range out {
@@ -780,6 +814,14 @@ func normalizeUniqueDigests(values []string) ([]string, error) {
 func normalizeUniqueIDs(values []string) ([]string, error) {
 	if len(values) > MaxExecutionSteps {
 		return nil, ErrMalformed
+	}
+	if len(values) <= 1 {
+		for _, value := range values {
+			if !validReference(value) {
+				return nil, ErrMalformed
+			}
+		}
+		return values, nil
 	}
 	out := append([]string(nil), values...)
 	for _, value := range out {
