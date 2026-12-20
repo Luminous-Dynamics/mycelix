@@ -14,7 +14,7 @@ Primary estimand:
 
 `ΔH = mean(preparation person-hours_baseline − preparation person-hours_assisted)`
 
-The primary outcome is total human preparation effort per package independently adjudicated as complete. Include caseworker, engineer, procurement, finance, SME, field-data and review labour. Report elapsed waiting time separately. Include training, integration, hosting, support, data acquisition, correction and exit/migration costs in lifecycle cost.
+The primary time comparison is calculated only across paired cases where both baseline and assisted packages were independently adjudicated as complete. The acceptance rate in each arm, discordant pairs and total effort spent on all attempted packages are always reported. If acceptance differs between arms, the time reduction is conditional and must not be represented as an unqualified speed advantage. If no both-accepted pairs exist, the primary time contrast is NOT_ESTIMABLE. Include caseworker, engineer, procurement, finance, SME, field-data and review labour. Report elapsed waiting time separately. Include training, integration, hosting, support, data acquisition, correction and exit/migration costs in lifecycle cost.
 
 This estimates workflow performance only. It does not establish better water service, enterprise growth, environmental outcomes or market transformation.
 
