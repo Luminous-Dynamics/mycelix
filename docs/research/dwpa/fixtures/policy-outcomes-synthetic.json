@@ -1,0 +1,32 @@
+{
+  "fixture_status": "synthetic_only",
+  "note": "Mechanics fixture. Values are arbitrary and must not be interpreted as estimated policy effects.",
+  "outcomes": [
+    {
+      "policy_id": "P-BASELINE",
+      "scenario_id": "S-BASE",
+      "qualification": "guardrails_passed",
+      "evidence_class": "synthetic",
+      "assumption_set_id": "SYN-A1",
+      "outcomes": {
+        "productive_investment": {"lower": 1.0, "upper": 2.0, "unit": "index_points", "direction": "max"},
+        "wealth_concentration": {"lower": 4.0, "upper": 5.0, "unit": "index_points", "direction": "min"}
+      },
+      "causal_claims_qualified": false,
+      "single_global_score": false
+    },
+    {
+      "policy_id": "P-CAP100M",
+      "scenario_id": "S-BASE",
+      "qualification": "guardrail_indeterminate",
+      "evidence_class": "synthetic",
+      "assumption_set_id": "SYN-A1",
+      "outcomes": {
+        "productive_investment": {"lower": 0.5, "upper": 2.5, "unit": "index_points", "direction": "max"},
+        "wealth_concentration": {"lower": 2.0, "upper": 4.0, "unit": "index_points", "direction": "min"}
+      },
+      "causal_claims_qualified": false,
+      "single_global_score": false
+    }
+  ]
+}

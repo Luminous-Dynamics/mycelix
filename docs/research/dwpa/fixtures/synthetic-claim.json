@@ -1,0 +1,18 @@
+{
+  "claim_id": "SYN-CLAIM-001",
+  "statement": "Synthetic household net wealth fixture has a stated ZAR value interval.",
+  "claim_type": "descriptive",
+  "scope": {
+    "geography": "ZA-synthetic",
+    "population": "synthetic households",
+    "unit_of_analysis": "household",
+    "period": "2025"
+  },
+  "estimand": "synthetic household net wealth value",
+  "evidence_ids": ["SYN-OBS-001"],
+  "independent_replication_required": 1,
+  "causal_design_id": null,
+  "evaluation_status": "synthetic_or_modelled_only",
+  "limitations": ["synthetic fixture; not a South African estimate"],
+  "reviewed_at": "2026-12-16"
+}
