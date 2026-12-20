@@ -36,7 +36,11 @@
       "local_mandate_ref": "fixture:mandate:upstream",
       "local_acceptance": "accepted_for_synthetic_scenario",
       "right_to_refuse": true,
-      "essential_floor_m3_by_year": [100, 100, 100]
+      "essential_floor_m3_by_year": [
+        100,
+        100,
+        100
+      ]
     },
     {
       "actor_id": "MIDSTREAM",
@@ -45,7 +49,11 @@
       "local_mandate_ref": "fixture:mandate:midstream",
       "local_acceptance": "accepted_for_synthetic_scenario",
       "right_to_refuse": true,
-      "essential_floor_m3_by_year": [150, 150, 150]
+      "essential_floor_m3_by_year": [
+        150,
+        150,
+        150
+      ]
     },
     {
       "actor_id": "DOWNSTREAM",
@@ -54,7 +62,11 @@
       "local_mandate_ref": "fixture:mandate:downstream",
       "local_acceptance": "accepted_for_synthetic_scenario",
       "right_to_refuse": true,
-      "essential_floor_m3_by_year": [250, 250, 250]
+      "essential_floor_m3_by_year": [
+        250,
+        250,
+        250
+      ]
     }
   ],
   "baseline_profiles": [
@@ -62,6 +74,7 @@
     "B1_STATIC_QUOTA",
     "B2_CLASSICAL_ALLOCATION",
     "B3_ONE_SHOT_BARGAINING",
+    "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
     "B4_REPEATED_GAME",
     "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
     "B6_ADAPTIVE_POLYCENTRIC_COMPACT"
