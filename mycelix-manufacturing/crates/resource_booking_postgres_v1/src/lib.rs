@@ -1472,6 +1472,14 @@ impl PostgresResourceBookingStore {
         let capacity_json: Value = capacity_row.try_get("capacity_json").map_err(map_sql)?;
         let capacity: CapacityPool = serde_json::from_value(capacity_json)
             .map_err(|error| DurableBookingError::Sql(error.to_string()))?;
+        let stored_capacity_digest: Vec<u8> =
+            capacity_row.try_get("capacity_digest").map_err(map_sql)?;
+        let computed_capacity_digest = digest_json(&capacity)?;
+        if stored_capacity_digest.as_slice() != computed_capacity_digest.as_slice() {
+            return Err(DurableBookingError::InvalidCapacity(
+                "versioned capacity snapshot digest mismatch".into(),
+            ));
+        }
         Ok(ResourceRow {
             site_id,
             authority_reference,
