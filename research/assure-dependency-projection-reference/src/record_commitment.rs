@@ -212,7 +212,7 @@ pub fn canonical_dependency_closure_bytes(
     out.push(0x01); // Complete projection only.
     append_count(&mut out, node_ids.len())?;
 
-    for node_id in node_ids {
+    for node_id in &node_ids {
         let node = node_map
             .get(node_id.as_str())
             .ok_or(RecordCommitmentError::MissingClosureRecord)?;
@@ -674,7 +674,8 @@ fn relation_disposition_tag(value: RelationDisposition) -> u8 {
 mod tests {
     use super::*;
     use crate::{
-        CanonicalIdentity, DependencyEdge, DependencyNode, RelationKind, RelationRule, TimeInterval,
+        CanonicalIdentity, DependencyEdge, DependencyNode, IdentityInventoryEntry, RelationKind,
+        RelationRule, RoleDimensionInventory, TimeInterval,
     };
 
     struct TestDigest;
