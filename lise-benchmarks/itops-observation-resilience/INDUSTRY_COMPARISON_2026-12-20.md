@@ -29,6 +29,24 @@ The most important near-term result is not a higher diagnosis score. It is **mor
 - SRE-Marathon, 2026-09-26: https://arxiv.org/abs/2609.33023
 - Incident-Arena, 2026-09-30: https://arxiv.org/abs/2610.00648
 
+## 1A. December 18–20 frontier changes
+
+Two developments materially change the target-setting:
+
+- The official SREGym-Lite leaderboard, accessed **December 20, 2026**, now shows at least eight entries at 100% diagnosis, mitigation and same-run end-to-end success on its 17-fault cohort. The current top rows include Radar + Claude Code, Chiron + Claude Code, Cortex XCOR, Devin Oncall, Talos and CloudThinker. Cortex XCOR's December 16 vendor report says its own 100% result covered 51 scheduled runs (17 faults × 3 attempts), with a reported 331K average tokens per attempt and 110s/222.1s mean diagnosis/fix times. This illustrates both saturation and the need to keep attempts, tokens and harness identity visible. Lite is a regression/compatibility anchor—not a sufficient frontier objective.  
+  Sources: [live SREGym leaderboard](https://www.sregym.com/leaderboard); [Cortex XCOR report, 2026-12-16](https://www.paloaltonetworks.com/blog/observability/sregym-lite/).
+- **SREGym 2.0** was published in Harbor on **December 18, 2026**. Its public Harbor release lists 14 tasks across 10 application configurations; four additional tasks in the full suite require native infrastructure. The official Harbor evaluation configuration specifies three samples per task (42 scheduled trials for the public 14-task set) and a 30-minute task budget, with setup/grading outside that budget. This is a new native regression/reproduction target, not interchangeable with either SREGym-Lite-1004's 17 faults or SREGym-0508's 90-fault cohort. Pin dataset version/revision/content hash and include the native-infrastructure tasks only when the required environment is available.  
+  Source: [SREGym 2.0 Harbor dataset, revision 5, published 2026-12-18](https://hub.harborframework.com/orgs/sregym/datasets/sregym-2.0).
+
+For the full 90-fault SREGym-0508 cohort, the latest external numerical result located in this review is still a **November 5, 2026 vendor report**: Radar + Claude Code reported 95.2% same-run E2E over 90 faults × 3 attempts, with 98.9% diagnosis and 95.9% fix. Treat this as a vendor-reported comparison that links to SREGym's public board, not as a freshly reproduced Luminous result or a model-only score.  
+Source: [Radar's SREGym full-suite report, 2026-11-05](https://radarhq.io/blog/sregym-leaderboard).
+
+Do not claim SREGym-Lite is solved by our system, or that a reported vendor score proves a general capability outside the named cohort/harness. The practical hierarchy is now:
+1. SREGym-Lite-1004 — small regression control;
+2. SREGym-0508 — 90-fault broad episodic benchmark;
+3. SREGym 2.0 Harbor — newer 14-task/42-sample track plus four native-infrastructure problems;
+4. SRE-Marathon and Incident-Arena — separate long-horizon/functional-repair capability challenges.
+
 ## 2. Where the existing evaluations leave room
 
 ### A. Evidence channels are part of the system under attack
