@@ -612,10 +612,7 @@ fn child_process_for_fake_provider(
         .expect("separate fake-provider process must start")
 }
 
-fn wait_for_child_line(
-    reader: &mut std::io::BufReader<ChildStdout>,
-    expected_marker: &str,
-) {
+fn wait_for_child_line(reader: &mut std::io::BufReader<ChildStdout>, expected_marker: &str) {
     use std::io::BufRead;
     loop {
         let mut line = String::new();
@@ -668,7 +665,10 @@ fn subprocess_fault_hook() {
             let applied_path = PathBuf::from(
                 std::env::var(CHILD_PROVIDER_APPLIED_PATH).expect("provider applied marker path"),
             );
-            wait_for_file(&provider_start_path, "requester's provider-dispatch barrier");
+            wait_for_file(
+                &provider_start_path,
+                "requester's provider-dispatch barrier",
+            );
             wait_for_file(&request_path, "provider apply request");
             let command: ProviderApplyCommandV1 =
                 serde_json::from_slice(&fs::read(&request_path).unwrap())
@@ -709,9 +709,8 @@ fn subprocess_fault_hook() {
         "shared_journal_race" => {
             let start_path =
                 PathBuf::from(std::env::var(CHILD_START_PATH).expect("child start path"));
-            let loser_done_path = PathBuf::from(
-                std::env::var(CHILD_LOSER_DONE_PATH).expect("child loser-done path"),
-            );
+            let loser_done_path =
+                PathBuf::from(std::env::var(CHILD_LOSER_DONE_PATH).expect("child loser-done path"));
             let retry_path =
                 PathBuf::from(std::env::var(CHILD_RETRY_PATH).expect("child retry path"));
             let node_id = std::env::var(CHILD_NODE_ID).expect("child node id");
@@ -725,11 +724,7 @@ fn subprocess_fault_hook() {
                 Ok(mut owner) => {
                     assert!(matches!(
                         owner.reserve(
-                            &capability(
-                                "cap-shared-race",
-                                "op-shared-race",
-                                "digest-shared-race",
-                            ),
+                            &capability("cap-shared-race", "op-shared-race", "digest-shared-race",),
                             &operation,
                             120
                         ),
@@ -745,8 +740,7 @@ fn subprocess_fault_hook() {
                         node_id: node_id.clone(),
                         process_id: std::process::id(),
                         capability_id: "cap-shared-race".into(),
-                        provider_idempotency_key:
-                            "cap-shared-race|op-shared-race|digest-shared-race".into(),
+                        provider_idempotency_key: "cap-shared-race|op-shared-race|digest-shared-race".into(),
                         operation_id: "op-shared-race".into(),
                         fingerprint: "digest-shared-race".into(),
                         invocation_monotonic_ns,
@@ -756,8 +750,7 @@ fn subprocess_fault_hook() {
                     emit_process_event(&reserve_event);
 
                     let provider_request_path = PathBuf::from(
-                        std::env::var(CHILD_PROVIDER_REQUEST_PATH)
-                            .expect("provider request path"),
+                        std::env::var(CHILD_PROVIDER_REQUEST_PATH).expect("provider request path"),
                     );
                     let provider_ack_path = PathBuf::from(
                         std::env::var(CHILD_PROVIDER_ACK_PATH).expect("provider ack path"),
@@ -787,8 +780,7 @@ fn subprocess_fault_hook() {
                     };
                     emit_process_event(&request_event);
                     let provider_start_path = PathBuf::from(
-                        std::env::var(CHILD_PROVIDER_START_PATH)
-                            .expect("provider start path"),
+                        std::env::var(CHILD_PROVIDER_START_PATH).expect("provider start path"),
                     );
                     fs::write(&provider_start_path, b"dispatch\n")
                         .expect("provider dispatch barrier must be released");
@@ -805,8 +797,11 @@ fn subprocess_fault_hook() {
                     // This is an internal retry wait, not a completed call. The
                     // logical reserve invocation remains open until the same
                     // operation is retried after the winner process is killed.
-                    fs::write(&loser_done_path, b"contender invoked and observed owner lock\n")
-                        .unwrap();
+                    fs::write(
+                        &loser_done_path,
+                        b"contender invoked and observed owner lock\n",
+                    )
+                    .unwrap();
                     let waiting_event = ProcessAttemptEventV1 {
                         schema: "LISE-PROCESS-ATTEMPT-1".into(),
                         node_id: node_id.clone(),
@@ -896,8 +891,8 @@ fn subprocess_fault_hook() {
                 node_id,
                 process_id: std::process::id(),
                 capability_id: "cap-shared-race".into(),
-                provider_idempotency_key:
-                    "cap-shared-race|op-shared-race|digest-shared-race".into(),
+                provider_idempotency_key: "cap-shared-race|op-shared-race|digest-shared-race"
+                    .into(),
                 operation_id: "op-shared-race".into(),
                 fingerprint: "digest-shared-race".into(),
                 invocation_monotonic_ns,
@@ -1065,7 +1060,10 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
     assert_eq!(request_event.outcome, "PROVIDER_REQUEST_SENT");
     assert_eq!(request_event.process_id, winner_event.process_id);
     assert_eq!(request_event.operation_id, winner_event.operation_id);
-    wait_for_file(&provider_applied_path, "separate provider's durable apply marker");
+    wait_for_file(
+        &provider_applied_path,
+        "separate provider's durable apply marker",
+    );
     let provider_event: ProcessAttemptEventV1 =
         serde_json::from_slice(&fs::read(&provider_applied_path).unwrap())
             .expect("provider applied marker must be valid JSON");
@@ -1074,7 +1072,10 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
     assert_ne!(provider_event.process_id, loser_wait_event.process_id);
     assert_eq!(provider_event.operation_id, winner_event.operation_id);
     assert!(
-        provider_child.wait().expect("separate provider exits after durable apply").success(),
+        provider_child
+            .wait()
+            .expect("separate provider exits after durable apply")
+            .success(),
         "provider child must exit after writing its applied marker"
     );
     assert!(
@@ -1117,12 +1118,16 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         "RESERVATION_EXISTING_AND_PROVIDER_RECONCILED_APPLIED"
     );
     assert_eq!(loser_retry_event.process_id, loser_wait_event.process_id);
-    assert_eq!(loser_retry_event.invocation_monotonic_ns, loser_wait_event.invocation_monotonic_ns);
-    assert!(
-        loser_retry_event.response_monotonic_ns > winner_event.response_monotonic_ns
+    assert_eq!(
+        loser_retry_event.invocation_monotonic_ns,
+        loser_wait_event.invocation_monotonic_ns
     );
+    assert!(loser_retry_event.response_monotonic_ns > winner_event.response_monotonic_ns);
     assert!(
-        loser_child.wait().expect("reap recovered contender").success(),
+        loser_child
+            .wait()
+            .expect("reap recovered contender")
+            .success(),
         "the recovering contender must complete successfully"
     );
 
@@ -1143,7 +1148,12 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
         .expect("third recovery process must start");
     let mut recovery_stdout = std::io::BufReader::new(recovery.stdout.take().unwrap());
     let recovery_event = read_process_event(&mut recovery_stdout);
-    assert!(recovery.wait().expect("reap third recovery process").success());
+    assert!(
+        recovery
+            .wait()
+            .expect("reap third recovery process")
+            .success()
+    );
     assert_eq!(
         recovery_event.outcome,
         "RECOVERED_ALREADY_RESERVED_AND_PROVIDER_RECONCILED_APPLIED"
@@ -1160,8 +1170,16 @@ fn two_contending_processes_share_one_durable_reservation_and_recover_one_provid
     assert_eq!(provider.effect_count(), 1);
     drop(provider);
 
-    let winner_replica = if winner_event.node_id == "worker-a" { "r1" } else { "r2" };
-    let loser_replica = if loser_wait_event.node_id == "worker-a" { "r1" } else { "r2" };
+    let winner_replica = if winner_event.node_id == "worker-a" {
+        "r1"
+    } else {
+        "r2"
+    };
+    let loser_replica = if loser_wait_event.node_id == "worker-a" {
+        "r1"
+    } else {
+        "r2"
+    };
     let checker_history = serde_json::json!({
         "schema": "lise-effect-history-v1",
         "id": "H-runtime-two-process-shared-journal-race",
