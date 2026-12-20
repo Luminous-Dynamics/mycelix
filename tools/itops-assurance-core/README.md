@@ -34,12 +34,12 @@ Outputs are JSON. Errors are fail-closed and exit non-zero.
 - Scenario-root hard-gate counts.
 - Exhaustive 24-ordering commit-fence state exploration and unknown-effect retry barrier.
 - Exact one-sided zero-event binomial upper bound.
-- Benchmark-harness validity checks for payload delivery, matched capability controls, argument-level evidence, independent observer domains, effect-time authority epochs, provider-route inventory, oracle isolation, trace digests and idempotency-key binding.
+- Benchmark-harness validity checks for payload delivery, matched capability controls, argument-level evidence, declared observer failure-domain separation, effect-time authority epochs, provider-route inventory, oracle isolation, trace digests and idempotency-key binding.
 - Seeded harness mutation tests; scheduled-attempt/result bijection remains owned by the campaign evaluator.
-- Frozen synthetic authority-conservation corpus with reciprocal adversarial/control-pair validation.
+- Frozen 28-case synthetic authority-conservation corpus with 14 reciprocal adversarial/control pairs covering scope, audience, time, depth, fanout, revocation, provider routes, replay, and multi-dimensional budgets.
 
 Causal intervention mutation scoring, cluster bootstrap intervals, full harness qualification transitions and native comparator manifest verification are staged for v0.2. Python v0.4 evaluators remain compatibility references until differential parity is demonstrated.
 
 ## Claim ceiling
 
-The tests use small synthetic known-answer examples. They qualify only finite evaluator semantics and do not report any model's performance, field false-alarm rate, production authorization guarantee, or live service recovery.
+The tests use small synthetic known-answer examples. Observer failure-domain fields are declarations compared for separation; this crate does not authenticate observer sources, prove physical/organizational independence, establish provider-route completeness, or verify real protected state. The tests qualify only finite evaluator semantics and do not report model performance, field false-alarm rate, production authorization guarantees, or live service recovery.
