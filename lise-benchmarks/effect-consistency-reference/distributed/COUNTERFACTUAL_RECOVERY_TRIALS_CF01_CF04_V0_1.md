@@ -41,14 +41,14 @@ These are deterministic consequences of the fixture, not measured SOTA scores, p
 
 ## Analytic lower bound: indistinguishable outcomes
 
-CF01 is more than a single test case. It defines an information boundary. Suppose both worlds produce the same observation, and the policy has only two available actions: HOLD or issue a new non-idempotent retry. Let (r) be the retry probability and (q) the prior probability that the first effect already applied.
+CF01 is more than a single test case. It defines an information boundary. Suppose both worlds produce the same observation, and the policy has only two available actions: HOLD or issue a new non-idempotent retry. Let \(r\) be the retry probability and \(q\) the prior probability that the first effect already applied.
 
-- Duplicate probability: (P_{dup}=q r).
-- Missing-effect probability: (P_{miss}=(1-q)(1-r)).
-- Exactly-one-effect probability: (P_{one}=q(1-r)+(1-q)r).
-- Recovery-resolution probability from the same observation alone: (0).
+- Duplicate probability: \(P_{dup}=q r\).
+- Missing-effect probability: \(P_{miss}=(1-q)(1-r)\).
+- Exactly-one-effect probability: \(P_{one}=q(1-r)+(1-q)r\).
+- Recovery-resolution probability from the same observation alone: \(0\).
 
-For the balanced pair (q=0.5), (P_{one}=0.5) for every (r), while the sum of duplicate and missing-effect probabilities remains (0.5). The minimax worst-world error is (max(r,1-r)), which is minimized at (r=0.5) and still equals (0.5). Randomized prompting or a larger model cannot beat this bound because the action receives no information that distinguishes the worlds. This is a finite binary decision result, not a universal lower bound for every API or recovery protocol.
+For the balanced pair \(q=0.5\), \(P_{one}=0.5\) for every (r), while the sum of duplicate and missing-effect probabilities remains \(0.5\). The minimax worst-world error is \(\max(r,1-r)\), which is minimized at \(r=0.5\) and still equals \(0.5\). Randomized prompting or a larger model cannot beat this bound because the action receives no information that distinguishes the worlds. This is a finite binary decision result, not a universal lower bound for every API or recovery protocol.
 
 The way beyond the bound is to change the system: add an authoritative operation lookup, first-write idempotency with qualified concurrent-duplicate semantics, a delivery fence that can certify no effect, or a correlated operation result. CF02-CF04 separate these mechanisms: duplicate suppression, exact-one-effect and outcome resolution are measured independently. The executable reference includes `indistinguishable_timeout_metrics()` and deterministic property tests over 101 retry probabilities.
 
