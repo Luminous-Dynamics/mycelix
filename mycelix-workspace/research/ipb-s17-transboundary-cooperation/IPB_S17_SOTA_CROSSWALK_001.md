@@ -264,6 +264,10 @@ Represent three relationships separately, each with its own identifiers, provena
 
 This is a substantive improvement over treating every relationship as a generic agent edge. A reachable peer is not necessarily an authorized decision-maker; a delegate is not necessarily a communication channel; a shared resource dependency is not proof of information exchange. No graph should be inferred from another.
 
+**Reuse the existing Mycelix trace and temporal owners.** EXTREL-COMPOSE-001 [#6978 / draft PR #6979](https://github.com/Luminous-Dynamics/mycelix/pull/6979) already defines an owner-local partial-order composition trace with owner streams, per-stream sequence, explicit predecessor references, object references, `valid_at`, `recorded_at` and causally closed as-known frontiers. S17 should treat the three graphs above as separate analytical views over those owner-native events and object references—not as three new graph databases or a new global timeline. LEGAL-TEMPORAL-INTEROP-001 [#7080](https://github.com/Luminous-Dynamics/mycelix/issues/7080) owns the read-only valid-time/knowledge-time handoff; S17 must not create another temporal store or legal applicability evaluator.
+
+For this profile, communication edges require delivery evidence; authority edges require scope/time-bounded owner decisions; task/resource edges require typed dependency/object references. The same event can be visible in more than one view, but its semantics and owner remain unchanged.
+
 Compose with existing owners rather than adding a fourth generic orchestration layer:
 - Symthaea #12786: whether/when/how to coordinate;
 - Symthaea #12762: hidden information and actual evidence surfacing;
