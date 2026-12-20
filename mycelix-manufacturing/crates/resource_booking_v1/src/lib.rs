@@ -1607,6 +1607,41 @@ mod tests {
     }
 
     #[test]
+    fn hold_and_acceptance_respect_the_exact_booking_start_boundary() {
+        let service = coordinator(1);
+        submit(&service, "past-start", 10, 20);
+        assert_eq!(
+            service.place_hold("past-start", "hold:past", 0, 11, 30),
+            Err(BookingError::InvalidRequest(
+                "a new hold cannot begin in the past"
+            ))
+        );
+        assert_eq!(service.snapshot(11).unwrap().schedule_revision, 0);
+
+        submit(&service, "start-boundary", 10, 20);
+        let hold = service
+            .place_hold("start-boundary", "hold:start", 0, 1, 30)
+            .unwrap();
+        assert_eq!(
+            service.accept_hold(&hold.hold_id, "accept:after-start", 1, 11),
+            Err(BookingError::BookingAlreadyStarted(hold.hold_id.clone()))
+        );
+        assert_eq!(
+            service.hold_status(&hold.hold_id, 10).unwrap(),
+            Some(HoldStatus::Active)
+        );
+
+        let booking = service
+            .accept_hold(&hold.hold_id, "accept:at-start", 1, 10)
+            .unwrap();
+        assert_eq!(booking.accepted_at_micros, booking.start_micros);
+        assert_eq!(
+            service.booking_status(&booking.booking_id).unwrap(),
+            Some(BookingStatus::Accepted)
+        );
+    }
+
+    #[test]
     fn expired_hold_can_be_released_but_cannot_be_accepted() {
         let service = coordinator(1);
         submit(&service, "expires", 10, 20);
