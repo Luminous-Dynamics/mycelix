@@ -86,7 +86,7 @@ func BenchmarkValidatedExecutionGraphReuseV1(b *testing.B) {
 	for _, count := range []int{1_000, 10_000, 100_000} {
 		b.Run(fmt.Sprintf("mixed/%d_steps", count), func(b *testing.B) {
 			correction, receipts, steps := correctionConeBenchmarkFixture(b, count, "mixed")
-			graph, err := BuildValidatedExecutionGraphV1(receipts, steps)
+			graph, err := BuildValidatedExecutionGraphV1(graphContextFixture(2, 2), receipts, steps)
 			if err != nil {
 				b.Fatal(err)
 			}
@@ -95,7 +95,7 @@ func BenchmarkValidatedExecutionGraphReuseV1(b *testing.B) {
 				b.ReportAllocs()
 				b.ResetTimer()
 				for i := 0; i < b.N; i++ {
-					if _, err := BuildValidatedExecutionGraphV1(receipts, steps); err != nil {
+					if _, err := BuildValidatedExecutionGraphV1(graphContextFixture(2, 2), receipts, steps); err != nil {
 						b.Fatal(err)
 					}
 				}
