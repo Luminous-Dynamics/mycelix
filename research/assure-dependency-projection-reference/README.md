@@ -202,6 +202,7 @@ From the repository root, run the following checks:
 - python3 research/verify_witness_content_address_reference.py
 - python3 research/verify_assure_witness_dag_reference.py
 - python3 research/verify_durable_circuit_format_v1.py
+- python3 research/verify_assure_invalidation_reference.py
 
 The crate has no third-party Rust dependencies and pins Rust 1.98.1. The workflow separately validates the fixture schema under JSON Schema Draft 2020-12.
 
@@ -250,7 +251,7 @@ research/verify_witness_content_address_reference.py checks fixed Root/Extend/Ch
 - Caller/source authentication, signature verification and trust in the receipt producer are not implemented. Valid-looking digests do not establish source authenticity.
 - The circuit adapter rejects incomplete bindings. It does not compute cut sets, probabilities, independence claims, authorization decisions or recovery evidence.
 
-The current crate contains **77 authored Rust unit tests**: 30 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing, 12 canonical-record, 7 durable-circuit and 4 full-rebuild circuit-diff tests. Four new owner-receipt integration tests compare every compressed terminal path against the explicit owner witness set and reject incomplete bindings, root mismatches and unreachable closure nodes. Authored tests are not executed.
+The current crate contains **85 authored Rust unit tests**: 30 owner exporter/receipt adapter, 13 witness-DAG, 11 content-addressing, 12 canonical-record, 7 durable-circuit, 4 full-rebuild circuit-diff and 8 dependency-invalidation tests. Four new owner-receipt integration tests compare every compressed terminal path against the explicit owner witness set and reject incomplete bindings, root mismatches and unreachable closure nodes. Authored tests are not executed.
 
 ## Full-rebuild circuit diff oracle
 
@@ -263,6 +264,19 @@ The new src/circuit_diff.rs module provides a typed, exact comparison between tw
 This distinguishes structural reuse from attestation scope. A metadata-only snapshot change may preserve every structural ContentId while requiring every WitnessReference to be reissued under the new ScopeId. A local edge-version change can alter only the terminal path families that depend on that edge, while unaffected terminal ContentIds remain identical.
 
 This is a **full-rebuild diff oracle**, not an incremental cache, partial rebuild engine, reverse dependency index or stale-entry invalidator. It gives the eventual incremental implementation an exact output oracle: its post-update circuit must equal the full rebuild and its reuse candidates must agree with the structural diff. Four new authored Rust tests cover metadata-only scope change, local edge mutation, independent scope/structure axes and identical circuits.
+
+## Conservative dependency invalidation planner
+
+The new src/invalidation.rs module separates two consequences of an evidence change:
+
+1. **Witness path-family impact:** terminal paths that traverse the changed node or changed edge are included in a conservative dependency suffix cone.
+2. **Upstream claim/consumer impact:** the reverse dependency cone identifies role roots and intermediate consumers whose closures depend on the changed record.
+
+The planner builds a union of the previous and next dependency-edge snapshots. That deliberately errs toward conservative invalidation when an edge is inserted, removed or changes endpoint. It reports affected terminals and affected claim roots separately; it does not mutate caches or rebuild the circuit.
+
+Scope-only changes have a separate reissue-all-bindings output and do not imply structural gate changes. Global semantic changes require a full binding rebuild. Unknown changed edge IDs and unknown scope bindings fail closed.
+
+Eight authored Rust tests cover changed nodes, changed edges, endpoint replacement, role-scope reissue, global semantic rebuilds, unrelated nodes, unknown changes and input-order invariance. An independent standard-library model checks 10,000 generated previous/next DAG pairs against explicit path enumeration; the target is zero missed terminal families and zero missed affected claim roots. It is an algorithmic model check, not Rust execution or proof that an incremental cache has been implemented.
 
 ## Authentication and trust boundary
 
