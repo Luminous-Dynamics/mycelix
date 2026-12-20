@@ -37,6 +37,10 @@
     {
       "case_id": "CXT-009",
       "disposition": "INDETERMINATE_LINEAGE"
+    },
+    {
+      "case_id": "CXT-010",
+      "disposition": "NOT_AVAILABLE_AT_FRONTIER"
     }
   ]
 }
