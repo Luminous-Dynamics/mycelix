@@ -196,11 +196,12 @@ def evaluate_records(records: list[dict[str, Any]], bootstrap_replicates: int = 
 
     primary = means["prep_hours"]
     baseline_mean = primary["baseline_mean"]
-    reduction_percent = (
+    conditional_reduction_percent = (
         primary["mean_paired_reduction"] / baseline_mean * 100.0
         if baseline_mean is not None and baseline_mean > 0 else None
     )
     acceptance_changed = discordant_acceptance > 0
+    reduction_percent = None if acceptance_changed else conditional_reduction_percent
 
     all_attempt_hours = {
         "baseline_total": sum(base["prep_hours"] for base, _ in pairs),
@@ -240,6 +241,8 @@ def evaluate_records(records: list[dict[str, Any]], bootstrap_replicates: int = 
         "primary_outcome": {
             **primary,
             "reduction_percent_of_baseline_mean": reduction_percent,
+            "conditional_reduction_percent_on_both_accepted_pairs": conditional_reduction_percent,
+            "interpretation_status": "CONDITIONAL_ONLY_ACCEPTANCE_DIFFERED" if acceptance_changed else "NO_ACCEPTANCE_DISCORDANCE_IN_THIS_SAMPLE",
             "bootstrap_seed": seed,
             "bootstrap_replicates": bootstrap_replicates if both_accepted else None,
             "claim_guard": "DO_NOT_CLAIM_SPEED_ADVANTAGE_IF_PACKAGE_ACCEPTANCE_DIFFERS",
