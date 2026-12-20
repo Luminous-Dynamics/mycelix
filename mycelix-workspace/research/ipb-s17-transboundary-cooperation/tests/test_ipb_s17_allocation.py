@@ -150,6 +150,12 @@ class IPBS17AllocationOracleTests(unittest.TestCase):
         with self.assertRaises(AllocationValidationError):
             self.evaluate(proposal)
 
+    def test_unrepresentably_large_physical_quantity_is_rejected(self):
+        proposal = self.case("REF-CONSERVATION-SERVICE-PASS")
+        proposal["periods"][0]["closing_storage_m3"] = 1e400
+        with self.assertRaises(AllocationValidationError):
+            self.evaluate(proposal)
+
     def test_proposal_cannot_claim_external_effects_or_real_authority(self):
         proposal = self.case("REF-CONSERVATION-SERVICE-PASS")
         proposal["claim_ceiling"]["allocation_authority"] = True
