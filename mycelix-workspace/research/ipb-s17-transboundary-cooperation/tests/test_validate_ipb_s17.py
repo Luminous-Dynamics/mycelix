@@ -92,6 +92,11 @@ class IPBS17Tests(unittest.TestCase):
         cases[0]["mutation"] = " "
         self.assertTrue(any("mutation must not be empty" in error for error in validate_casebook(cases)))
 
+    def test_unexpected_casebook_column_fails_closed(self):
+        cases = copy.deepcopy(self.cases)
+        cases[0]["unexpected_column"] = "not-in-v0.1"
+        self.assertTrue(any("unexpected columns" in error for error in validate_casebook(cases)))
+
 
 if __name__ == "__main__":
     unittest.main()
