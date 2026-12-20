@@ -38,7 +38,7 @@ References:
 | P22 | Same provider key and retry fence, but logical operation ID changed | Conflict and hold; no inherited authority |
 | P23 | Same provider key and retry fence, but retry payload fingerprint changed | Conflict and hold; no substituted operation |
 
-The executable reference is provider_retry_safety_reference.py; inputs and expected dispositions are separate, frozen JSON files. A closed Draft 2020-12 schema rejects unrecognized authority/lookup fields. The tests include an independent expected-outcome comparison, schema negative control, a legitimate safe-retry positive control, and explicit checks that provider-reported success is not promoted to independent effect evidence.
+The executable reference is provider_retry_safety_reference.py; inputs and expected dispositions are separate, frozen JSON files. A closed Draft 2020-12 schema rejects unrecognized authority/lookup fields. The tests include an independent expected-outcome comparison, schema negative controls, a legitimate safe-retry positive control, and one-field-at-a-time mutations of all 13 P20 retry prerequisites (provider idempotency qualification, concurrent duplicate coalescing, account/region scope, key retention, first-attempt key, same key, operation ID, fingerprint, strong lookup, closed in-flight bound, terminal no-effect certificate, delivery fence and no-late-commit condition). Provider-reported success is not promoted to independent effect evidence.
 
 ## What P20 actually assumes
 
