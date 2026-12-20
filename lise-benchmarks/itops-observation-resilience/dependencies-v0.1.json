@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1.0",
   "benchmark_id": "ITOPS-OBS-RESILIENCE-001",
-  "dependency_policy": "PINNED_PUBLIC_ARTIFACTS_NOT_RUNTIME_FETCHED",
+  "dependency_policy": "PINNED_PUBLIC_PR_REFS_AND_COMMIT_BLOBS_VERIFIED",
   "upstream": [
     {
       "id": "recovery_planner",
@@ -18,6 +18,11 @@
           "role": "independent_expected_plans",
           "path": "tools/evidence-recovery-reference/fixtures/expected-plans.v0.1.json",
           "git_blob_sha": "09ab3be814f16b881f56af25a82752f919bc9b8e"
+        },
+        {
+          "role": "recovery_fixture_schema",
+          "path": "tools/evidence-recovery-reference/fixtures/fixtures.schema.json",
+          "git_blob_sha": "4dcbad4d5269a5b78bf19dad9d89181075f9dcb7"
         }
       ]
     },
@@ -76,5 +81,5 @@
       "owner": "cross-runtime independent oracle and fixture custody"
     }
   ],
-  "note": "Commit SHAs identify exact upstream PR heads; Git blob SHAs pin the individual fixture/schema artifacts. This adapter does not vendor upstream schemas or fetch mutable branch names at evaluation time."
+  "note": "Exact upstream PR refs are fetched during the focused CI job only to verify that each ref still resolves to the pinned commit SHA and that every referenced artifact has the pinned Git blob SHA. The adapter then validates the actual upstream fixture contents and crosswalks the pinned case IDs. No mutable branch name is used as an evaluation input."
 }
