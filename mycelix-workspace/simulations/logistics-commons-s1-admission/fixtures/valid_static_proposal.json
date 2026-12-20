@@ -1,0 +1,203 @@
+{
+  "assignments": [
+    {
+      "demand_id": "d-001",
+      "route_edge_ids": [
+        "e-common",
+        "e-d1"
+      ]
+    },
+    {
+      "demand_id": "d-002",
+      "route_edge_ids": [
+        "e-common",
+        "e-d2"
+      ]
+    }
+  ],
+  "candidate_pools": [
+    {
+      "completeness": "HeuristicSubset",
+      "demand_id": "d-001",
+      "routes": [
+        [
+          "e-common",
+          "e-d1"
+        ],
+        [
+          "e-common",
+          "e-d2"
+        ]
+      ],
+      "search_domain_id": null
+    },
+    {
+      "completeness": "ParetoFrontierOnly",
+      "demand_id": "d-002",
+      "routes": [
+        [
+          "e-common",
+          "e-d2"
+        ]
+      ],
+      "search_domain_id": null
+    }
+  ],
+  "claim_ceiling": "FEASIBLE_WITHIN_DECLARED_STATIC_EDGE_MODEL_AND_SUPPLIED_CANDIDATE_POOLS",
+  "currency": "ZAR",
+  "demands": [
+    {
+      "destination": "B",
+      "id": "d-001",
+      "origin": "A",
+      "quantity": 2,
+      "quantity_unit": "Passengers"
+    },
+    {
+      "destination": "C",
+      "id": "d-002",
+      "origin": "A",
+      "quantity": 1,
+      "quantity_unit": "Passengers"
+    }
+  ],
+  "evidence_class": "synthetic",
+  "generated_at_ms": 1050,
+  "model_profile": {
+    "id": "multimodal-static-v0",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "version": "0.1"
+  },
+  "network_snapshot": {
+    "edges": [
+      {
+        "capacity": 5,
+        "capacity_unit": "Passengers",
+        "from": "A",
+        "id": "e-common",
+        "metrics": {
+          "disruption_risk_micro_units": 5,
+          "distance_metres": 1000,
+          "elapsed_seconds": 100,
+          "energy_wh": 250,
+          "external_cost_minor_units": 50,
+          "ghg_grams_co2e": 20,
+          "operator_cost_minor_units": 200,
+          "safety_risk_micro_units": 10,
+          "user_cash_cost_minor_units": 125
+        },
+        "to": "H"
+      },
+      {
+        "capacity": 3,
+        "capacity_unit": "Passengers",
+        "from": "H",
+        "id": "e-d1",
+        "metrics": {
+          "disruption_risk_micro_units": 7,
+          "distance_metres": 1500,
+          "elapsed_seconds": 150,
+          "energy_wh": 375,
+          "external_cost_minor_units": 75,
+          "ghg_grams_co2e": 30,
+          "operator_cost_minor_units": 300,
+          "safety_risk_micro_units": 15,
+          "user_cash_cost_minor_units": 187
+        },
+        "to": "B"
+      },
+      {
+        "capacity": 3,
+        "capacity_unit": "Passengers",
+        "from": "H",
+        "id": "e-d2",
+        "metrics": {
+          "disruption_risk_micro_units": 10,
+          "distance_metres": 2000,
+          "elapsed_seconds": 200,
+          "energy_wh": 500,
+          "external_cost_minor_units": 100,
+          "ghg_grams_co2e": 40,
+          "operator_cost_minor_units": 400,
+          "safety_risk_micro_units": 20,
+          "user_cash_cost_minor_units": 250
+        },
+        "to": "C"
+      }
+    ],
+    "id": "synthetic-network-01",
+    "revision": "r7"
+  },
+  "objective": "OperatorCostMinorUnits",
+  "objective_value": 1600,
+  "optimality_scope": "ExactOverSuppliedCandidatePools",
+  "producer": {
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "crate": "symtropy-transport-optimization",
+    "repository": "Luminous-Dynamics/symtropy"
+  },
+  "proposal_id": "proposal-0001",
+  "proposal_state": "PROPOSAL_ONLY",
+  "reported_capacity_uses": [
+    {
+      "capacity_limit": 5,
+      "demand_ids": [
+        "d-001",
+        "d-002"
+      ],
+      "edge_id": "e-common",
+      "quantity_unit": "Passengers",
+      "quantity_used": 3
+    },
+    {
+      "capacity_limit": 3,
+      "demand_ids": [
+        "d-001"
+      ],
+      "edge_id": "e-d1",
+      "quantity_unit": "Passengers",
+      "quantity_used": 2
+    },
+    {
+      "capacity_limit": 3,
+      "demand_ids": [
+        "d-002"
+      ],
+      "edge_id": "e-d2",
+      "quantity_unit": "Passengers",
+      "quantity_used": 1
+    }
+  ],
+  "reported_metrics": {
+    "disruption_risk_micro_units": 39,
+    "distance_metres": 5500,
+    "elapsed_seconds": 550,
+    "energy_wh": 2000,
+    "external_cost_minor_units": 400,
+    "ghg_grams_co2e": 160,
+    "operator_cost_minor_units": 1600,
+    "safety_risk_micro_units": 80,
+    "user_cash_cost_minor_units": 999
+  },
+  "scenario": {
+    "id": "scenario-01",
+    "manifest": {
+      "evidence_class": "synthetic",
+      "generator": "fixed-fixture-v1",
+      "seed": 7
+    },
+    "sha256": "44783c958b3a2dba29f6b3e4e29c0490c4810e874aeb8b5c24449977eedcfdab"
+  },
+  "schema": "log-commons/symtropy-transport-proposal/v0.1",
+  "search_steps": 17,
+  "source_snapshot": {
+    "candidate_pools_sha256": "7f2da477c5b148b833fe34ed7152a69f0eb35a0397c1c2a52da4c4a61961b3c3",
+    "demand_set_sha256": "6fd19b6fc4a77a1c94925ff3b0e5bcce92bedf05847c9093a2ae41bd0a21c66b",
+    "id": "network-snapshot-01",
+    "observed_at_ms": 1000,
+    "sha256": "23179c44fa2b01822d6b9127dd7517ce84c5d50c4887a3b4d5efb8249713089c",
+    "valid_until_ms": 2000
+  },
+  "unserved": [],
+  "valid_until_ms": 1900
+}

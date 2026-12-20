@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Luminous-Dynamics/mycelix/blob/main/mycelix-workspace/simulations/logistics-commons-s1-admission/schemas/symtropy-transport-proposal-v0.1.schema.json",
+  "title": "LOG-COMMONS-S1 Symtropy Transport Proposal v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "proposal_id", "evidence_class", "generated_at_ms", "valid_until_ms", "search_steps", "producer", "model_profile", "scenario", "source_snapshot", "network_snapshot", "demands", "currency", "objective", "objective_value", "optimality_scope", "candidate_pools", "assignments", "unserved", "reported_metrics", "reported_capacity_uses", "proposal_state", "claim_ceiling"],
+  "properties": {
+    "schema": {"const": "log-commons/symtropy-transport-proposal/v0.1"},
+    "proposal_id": {"type": "string", "minLength": 1},
+    "evidence_class": {"enum": ["synthetic", "replayed", "measured", "derived"]},
+    "generated_at_ms": {"$ref": "#/$defs/u64"},
+    "valid_until_ms": {"$ref": "#/$defs/u64"},
+    "search_steps": {"type": "integer", "minimum": 1, "maximum": 18446744073709551615},
+    "producer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["repository", "commit", "crate"],
+      "properties": {
+        "repository": {"const": "Luminous-Dynamics/symtropy"},
+        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "crate": {"type": "string", "minLength": 1}
+      }
+    },
+    "model_profile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "sha256"],
+      "properties": {"id": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "scenario": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "manifest", "sha256"],
+      "properties": {"id": {"type": "string", "minLength": 1}, "manifest": {"type": "object"}, "sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "source_snapshot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "observed_at_ms", "valid_until_ms", "sha256", "demand_set_sha256", "candidate_pools_sha256"],
+      "properties": {"id": {"type": "string", "minLength": 1}, "observed_at_ms": {"$ref": "#/$defs/u64"}, "valid_until_ms": {"$ref": "#/$defs/u64"}, "sha256": {"$ref": "#/$defs/sha256"}, "demand_set_sha256": {"$ref": "#/$defs/sha256"}, "candidate_pools_sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "network_snapshot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "revision", "edges"],
+      "properties": {"id": {"type": "string", "minLength": 1}, "revision": {"type": "string", "minLength": 1}, "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}}}
+    },
+    "demands": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/demand"}},
+    "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+    "objective": {"enum": ["OperatorCostMinorUnits", "UserCashCostMinorUnits", "ExternalCostMinorUnits", "EnergyWattHours", "GreenhouseGasGramsCo2e", "SafetyRiskMicroUnits", "DisruptionRiskMicroUnits"]},
+    "objective_value": {"$ref": "#/$defs/u64"},
+    "optimality_scope": {"enum": ["ExactOverSuppliedCandidatePools", "ExactOverCallerAssertedSearchDomains"]},
+    "candidate_pools": {"type": "array", "items": {"$ref": "#/$defs/candidatePool"}},
+    "assignments": {"type": "array", "items": {"$ref": "#/$defs/assignment"}},
+    "unserved": {"type": "array", "items": {"$ref": "#/$defs/unserved"}},
+    "reported_metrics": {"$ref": "#/$defs/metrics"},
+    "reported_capacity_uses": {"type": "array", "items": {"$ref": "#/$defs/capacityUse"}},
+    "proposal_state": {"const": "PROPOSAL_ONLY"},
+    "claim_ceiling": {"const": "FEASIBLE_WITHIN_DECLARED_STATIC_EDGE_MODEL_AND_SUPPLIED_CANDIDATE_POOLS"}
+  },
+  "$defs": {
+    "u64": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "quantityUnit": {"enum": ["Passengers", "Tonnes", "Teu", "Pallets", "Shipments"]},
+    "metrics": {
+      "type": "object", "additionalProperties": false,
+      "required": ["distance_metres", "elapsed_seconds", "operator_cost_minor_units", "user_cash_cost_minor_units", "external_cost_minor_units", "energy_wh", "ghg_grams_co2e", "safety_risk_micro_units", "disruption_risk_micro_units"],
+      "properties": {
+        "distance_metres": {"$ref": "#/$defs/u64"}, "elapsed_seconds": {"$ref": "#/$defs/u64"},
+        "operator_cost_minor_units": {"$ref": "#/$defs/u64"}, "user_cash_cost_minor_units": {"$ref": "#/$defs/u64"},
+        "external_cost_minor_units": {"$ref": "#/$defs/u64"}, "energy_wh": {"$ref": "#/$defs/u64"},
+        "ghg_grams_co2e": {"$ref": "#/$defs/u64"}, "safety_risk_micro_units": {"$ref": "#/$defs/u64"},
+        "disruption_risk_micro_units": {"$ref": "#/$defs/u64"}
+      }
+    },
+    "edge": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "from", "to", "capacity", "capacity_unit", "metrics"],
+      "properties": {"id": {"type": "string", "minLength": 1}, "from": {"type": "string", "minLength": 1}, "to": {"type": "string", "minLength": 1}, "capacity": {"type": "integer", "minimum": 1, "maximum": 18446744073709551615}, "capacity_unit": {"$ref": "#/$defs/quantityUnit"}, "metrics": {"$ref": "#/$defs/metrics"}}
+    },
+    "demand": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "origin", "destination", "quantity", "quantity_unit"],
+      "properties": {"id": {"type": "string", "minLength": 1}, "origin": {"type": "string", "minLength": 1}, "destination": {"type": "string", "minLength": 1}, "quantity": {"type": "integer", "minimum": 1, "maximum": 18446744073709551615}, "quantity_unit": {"$ref": "#/$defs/quantityUnit"}}
+    },
+    "candidatePool": {
+      "type": "object", "additionalProperties": false,
+      "required": ["demand_id", "completeness", "search_domain_id", "routes"],
+      "properties": {"demand_id": {"type": "string", "minLength": 1}, "completeness": {"enum": ["ExhaustiveWithinDeclaredSearch", "ParetoFrontierOnly", "HeuristicSubset", "Unknown"]}, "search_domain_id": {"type": ["string", "null"]}, "routes": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}}}
+    },
+    "assignment": {"type": "object", "additionalProperties": false, "required": ["demand_id", "route_edge_ids"], "properties": {"demand_id": {"type": "string", "minLength": 1}, "route_edge_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}}},
+    "unserved": {"type": "object", "additionalProperties": false, "required": ["demand_id", "reason"], "properties": {"demand_id": {"type": "string", "minLength": 1}, "reason": {"type": "string", "minLength": 1}}},
+    "capacityUse": {"type": "object", "additionalProperties": false, "required": ["edge_id", "quantity_unit", "quantity_used", "capacity_limit", "demand_ids"], "properties": {"edge_id": {"type": "string", "minLength": 1}, "quantity_unit": {"$ref": "#/$defs/quantityUnit"}, "quantity_used": {"$ref": "#/$defs/u64"}, "capacity_limit": {"$ref": "#/$defs/u64"}, "demand_ids": {"type": "array", "items": {"type": "string", "minLength": 1}}}}
+  }
+}
