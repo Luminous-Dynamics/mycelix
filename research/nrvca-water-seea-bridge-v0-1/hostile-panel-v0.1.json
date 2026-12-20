@@ -1,0 +1,163 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "nrvca-water-seea-hostile-panel",
+  "evidence_scope": "synthetic_only",
+  "count": 22,
+  "cases": [
+    {
+      "id": "H001",
+      "family": "boundary",
+      "mutation": "Promote catchment abstraction to utility DMA system input",
+      "expected_disposition": "BLOCKED",
+      "invariant": "different boundaries and flow positions cannot be substituted"
+    },
+    {
+      "id": "H002",
+      "family": "boundary",
+      "mutation": "Promote DMA NRW to catchment natural-resource depletion",
+      "expected_disposition": "BLOCKED",
+      "invariant": "NRW is a distribution operational account, not catchment depletion"
+    },
+    {
+      "id": "H003",
+      "family": "flow-classification",
+      "mutation": "Treat distribution loss as a measured return flow without evidence",
+      "expected_disposition": "INDETERMINATE",
+      "invariant": "loss destination must be observed or explicitly unallocated"
+    },
+    {
+      "id": "H004",
+      "family": "missingness",
+      "mutation": "Cast a missing return-flow row to zero",
+      "expected_disposition": "BLOCKED",
+      "invariant": "unknown is not zero"
+    },
+    {
+      "id": "H005",
+      "family": "time-basis",
+      "mutation": "Join hydrological-year water accounts to calendar-year GDP without a period bridge",
+      "expected_disposition": "BLOCKED",
+      "invariant": "period basis and overlap must be explicit"
+    },
+    {
+      "id": "H006",
+      "family": "double-counting",
+      "mutation": "Count the same SME service invoice as a separate buyer output and a second supplier output",
+      "expected_disposition": "BLOCKED",
+      "invariant": "one transaction with counterpart roles, not duplicated production"
+    },
+    {
+      "id": "H007",
+      "family": "value-added",
+      "mutation": "Add gross procurement spend to supplier GVA and call it local value added",
+      "expected_disposition": "BLOCKED",
+      "invariant": "gross output, intermediate input and GVA are separate"
+    },
+    {
+      "id": "H008",
+      "family": "public-support",
+      "mutation": "Count grant cash as private principal automatically",
+      "expected_disposition": "BLOCKED",
+      "invariant": "instrument treatment requires governed accounting basis"
+    },
+    {
+      "id": "H009",
+      "family": "public-support",
+      "mutation": "Count guarantee notional as cash capital",
+      "expected_disposition": "BLOCKED",
+      "invariant": "guarantee coverage/notional is not cash contribution"
+    },
+    {
+      "id": "H010",
+      "family": "source-status",
+      "mutation": "Promote experimental Stats SA discussion account to official measured national account",
+      "expected_disposition": "BLOCKED",
+      "invariant": "source class and official status are preserved"
+    },
+    {
+      "id": "H011",
+      "family": "coverage",
+      "mutation": "Extrapolate selected catchment accounts to national water resource accounts without design",
+      "expected_disposition": "BLOCKED",
+      "invariant": "coverage and aggregation method required"
+    },
+    {
+      "id": "H012",
+      "family": "vintage",
+      "mutation": "Splice GDP vintages across a rebasing without new source identity / bridge",
+      "expected_disposition": "BLOCKED",
+      "invariant": "vintages are immutable and revision differences explicit"
+    },
+    {
+      "id": "H013",
+      "family": "utility-metric",
+      "mutation": "Treat DWS No Drop NRW headline as measured catchment depletion",
+      "expected_disposition": "BLOCKED",
+      "invariant": "utility performance indicator does not measure water-resource depletion"
+    },
+    {
+      "id": "H014",
+      "family": "physical-accounting",
+      "mutation": "Mix m3 and litres without a versioned unit conversion",
+      "expected_disposition": "BLOCKED",
+      "invariant": "dimensional identity required"
+    },
+    {
+      "id": "H015",
+      "family": "accounting-identity",
+      "mutation": "Report GVA inconsistent with gross output less intermediate consumption",
+      "expected_disposition": "BLOCKED",
+      "invariant": "production-account identity must reconcile"
+    },
+    {
+      "id": "H016",
+      "family": "crosswalk",
+      "mutation": "Mark a narrower or not-mappable owner concept as exact SEEA mapping",
+      "expected_disposition": "BLOCKED",
+      "invariant": "mapping loss and claim ceiling must be explicit"
+    },
+    {
+      "id": "H017",
+      "family": "national-aggregation",
+      "mutation": "Add a national water total when fixture coverage is one selected catchment",
+      "expected_disposition": "BLOCKED",
+      "invariant": "coverage gate blocks national inference"
+    },
+    {
+      "id": "H018",
+      "family": "transaction-identity",
+      "mutation": "Duplicate transaction IDs for opposite sides of same supplier-purchaser event",
+      "expected_disposition": "BLOCKED",
+      "invariant": "transaction identity is unique; sides are roles"
+    },
+    {
+      "id": "H019",
+      "family": "water-quality",
+      "mutation": "Promote physical water-flow account to drinking-water quality compliance",
+      "expected_disposition": "BLOCKED",
+      "invariant": "quality and point-of-use evidence are separate"
+    },
+    {
+      "id": "H020",
+      "family": "impact",
+      "mutation": "Promote synthetic account identity pass to causal economic additionality",
+      "expected_disposition": "NOT_ESTIMABLE",
+      "invariant": "synthetic accounting conformance does not identify a counterfactual"
+    },
+    {
+      "id": "H021",
+      "family": "period-identity",
+      "mutation": "Compare physical water flows and economic production using different period IDs without an explicit temporal bridge",
+      "expected_disposition": "BLOCKED",
+      "invariant": "all cross-account joins require exact period identity or a reviewed temporal bridge"
+    },
+    {
+      "id": "H022",
+      "family": "period-basis",
+      "mutation": "Label an October–September source series as a calendar year without transforming the underlying dates",
+      "expected_disposition": "BLOCKED",
+      "invariant": "time-basis labels must match exact period boundaries"
+    }
+  ],
+  "claim_ceiling": "MUTATION_CATALOGUE_ONLY_NOT_EXECUTED_AGAINST_OFFICIAL_SOURCE_DATA"
+}
