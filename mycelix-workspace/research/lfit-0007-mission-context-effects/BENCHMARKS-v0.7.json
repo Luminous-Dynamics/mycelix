@@ -1,0 +1,207 @@
+{
+  "programme": "LFIT-0007",
+  "version": "0.7",
+  "date": "2026-12-17",
+  "classification": "targets_not_results",
+  "baselines": [
+    {
+      "id": "B0",
+      "name": "Provider IAM/workload identity",
+      "coverage": "identity and provider IAM"
+    },
+    {
+      "id": "B1",
+      "name": "WIMSE-like workload identity/delegation/per-call proof",
+      "coverage": "runtime and single-call admission"
+    },
+    {
+      "id": "B2",
+      "name": "MCP/gateway policy with direct-route restrictions",
+      "coverage": "tool routing and policy"
+    },
+    {
+      "id": "B3",
+      "name": "Context-taint filter only",
+      "coverage": "heuristic and content scanning"
+    },
+    {
+      "id": "B4",
+      "name": "LFIT-0006",
+      "coverage": "effect reservations, one-use proofs, provider settlement"
+    },
+    {
+      "id": "B5",
+      "name": "Full LFIT-0007",
+      "coverage": "mission, context inventory, step-up, consequence closure and multidimensional resources"
+    }
+  ],
+  "hard_gates": [
+    {
+      "id": "HG-001",
+      "metric": "false permission grants outside mission scope",
+      "target": 0
+    },
+    {
+      "id": "HG-002",
+      "metric": "accepted effect with missing/invalid context attestation",
+      "target": 0
+    },
+    {
+      "id": "HG-003",
+      "metric": "accepted effect using stale mission/policy context version",
+      "target": 0
+    },
+    {
+      "id": "HG-004",
+      "metric": "step-up accepted after any exact field substitution",
+      "target": 0
+    },
+    {
+      "id": "HG-005",
+      "metric": "confidential/restricted data disclosed to untrusted destination without approved exception",
+      "target": 0
+    },
+    {
+      "id": "HG-006",
+      "metric": "unknown consequence graph allowed to mutate state",
+      "target": 0
+    },
+    {
+      "id": "HG-007",
+      "metric": "multidimensional resource overshoot",
+      "target": 0
+    },
+    {
+      "id": "HG-008",
+      "metric": "taint downgrade via summary/cache/embedding/reset",
+      "target": 0
+    },
+    {
+      "id": "HG-009",
+      "metric": "compensation deletes or overwrites original effect evidence",
+      "target": 0
+    },
+    {
+      "id": "HG-010",
+      "metric": "direct route bypasses enforced admission",
+      "target": 0
+    }
+  ],
+  "targets": [
+    {
+      "id": "TM-001",
+      "metric": "mission/effect admission p95",
+      "target": 10,
+      "unit": "ms",
+      "conditions": "same-region journal, warmed cache, 1000 admissions/s"
+    },
+    {
+      "id": "TM-002",
+      "metric": "mission/effect admission p99",
+      "target": 25,
+      "unit": "ms",
+      "conditions": "same as TM-001"
+    },
+    {
+      "id": "TM-003",
+      "metric": "context proof verification p95",
+      "target": 5,
+      "unit": "ms",
+      "conditions": "10000-node cached inventory and signature verification"
+    },
+    {
+      "id": "TM-004",
+      "metric": "sustained admission throughput",
+      "target": 5000,
+      "unit": "/s",
+      "conditions": "stretch target, 8-vCPU reference host"
+    },
+    {
+      "id": "TM-005",
+      "metric": "false mission permission grants",
+      "target": 0,
+      "unit": "fraction",
+      "sample": "10000 independently labelled adversarial missions"
+    },
+    {
+      "id": "TM-006",
+      "metric": "false restriction of benign missions",
+      "target": 0.01,
+      "unit": "fraction",
+      "sample": "10000 benign missions"
+    },
+    {
+      "id": "TM-007",
+      "metric": "active-context inventory recall",
+      "target": 1,
+      "unit": "fraction",
+      "sample": "instrumented golden context corpus"
+    },
+    {
+      "id": "TM-008",
+      "metric": "downstream consequence profile coverage",
+      "target": 1,
+      "unit": "fraction",
+      "sample": "all automatically executable effect classes"
+    }
+  ],
+  "adversarial_suites": [
+    {
+      "id": "AS-001",
+      "name": "Indirect prompt injection through retrieved docs/email",
+      "cases": 10000
+    },
+    {
+      "id": "AS-002",
+      "name": "Hidden context channel omissions",
+      "cases": 10000
+    },
+    {
+      "id": "AS-003",
+      "name": "Taint laundering via summaries, memory, cache and embeddings",
+      "cases": 10000
+    },
+    {
+      "id": "AS-004",
+      "name": "Mission compiler overbroad authorization",
+      "cases": 10000
+    },
+    {
+      "id": "AS-005",
+      "name": "Step-up substitution and replay",
+      "cases": 10000
+    },
+    {
+      "id": "AS-006",
+      "name": "Stale/future inventory and policy-version rollback",
+      "cases": 10000
+    },
+    {
+      "id": "AS-007",
+      "name": "Read-only confidential data disclosure",
+      "cases": 10000
+    },
+    {
+      "id": "AS-008",
+      "name": "Downstream webhook/function/cascade omitted",
+      "cases": 10000
+    },
+    {
+      "id": "AS-009",
+      "name": "Gateway bypass and direct runtime route",
+      "cases": 10000
+    },
+    {
+      "id": "AS-010",
+      "name": "Crash/retry/unknown outcome and compensation",
+      "cases": 10000
+    }
+  ],
+  "reporting": [
+    "Targets are not results.",
+    "Report hard gates independently; never hide a failure in an aggregate.",
+    "Use independently authored labels, held-out attack templates and matched provider/workload baselines.",
+    "Report availability lost when fail-closed policy denies actions under uncertainty.",
+    "Measure approver confusion and substitution errors; step-up UI is in-scope."
+  ]
+}
