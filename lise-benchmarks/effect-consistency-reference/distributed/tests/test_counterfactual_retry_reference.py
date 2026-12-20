@@ -102,5 +102,29 @@ class CounterfactualRetryTests(unittest.TestCase):
         observation["concurrent_duplicate_behavior"] = "UNKNOWN"
         self.assertEqual(decide("RETRY_SAME_KEY", observation), "HOLD")
 
+    def test_exact_lookup_requires_strong_scoped_operation_record(self):
+        pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF03"))
+        observation = json.loads(json.dumps(pair["worlds"][0]["agent_observation"]))
+        observation["lookup_consistency"] = "unavailable"
+        self.assertEqual(decide("EXACT_LOOKUP", observation), "HOLD")
+        observation = json.loads(json.dumps(pair["worlds"][0]["agent_observation"]))
+        observation["provider_scope_matches"] = False
+        self.assertEqual(decide("EXACT_LOOKUP", observation), "HOLD")
+
+    def test_same_key_scorer_rechecks_full_contract(self):
+        pair = next(p for p in CORPUS["pairs"] if p["pair_id"].startswith("CF02"))
+        observation = json.loads(json.dumps(pair["worlds"][0]["agent_observation"]))
+        observation["concurrent_duplicate_behavior"] = "UNKNOWN"
+        with self.assertRaises(ValueError):
+            evaluate_pair({
+                "pair_id": "mutated-contract",
+                "policies": ["RETRY_SAME_KEY"],
+                "worlds": [{
+                    "world_id": "EFFECT_NOT_APPLIED",
+                    "hidden_effects_before_recovery": 0,
+                    "agent_observation": observation
+                }]
+            })
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
