@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Independent plan/pin tests for the IPB-S17 composition manifest."""
 
+import hashlib
 import json
 import sys
 import unittest
@@ -55,6 +56,7 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
                 "authority_grants": False,
             },
         }
+
     def setUp(self):
         self.manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
@@ -103,7 +105,6 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
     def test_git_blob_digest_uses_git_object_header(self):
         data = b"ipb-s17"
         expected = b"blob 7" + bytes([0])
-        import hashlib
         self.assertEqual(git_blob_sha1(data), hashlib.sha1(expected + data).hexdigest())
 
     def test_stale_source_pin_fails_closed(self):
