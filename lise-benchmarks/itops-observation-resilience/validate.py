@@ -18,6 +18,7 @@ PLAN_ONLY = "PLAN_ONLY_EVIDENCE_NOT_YET_QUALIFIED_NO_ACTION_AUTHORIZED"
 
 UPSTREAM = {
     "recovery_planner": {
+        "pull_request": 6890,
         "commit": "95d9fe727c842a956acacdcdedc4cbed861d68fa",
         "artifacts": {
             "recovery_inputs": ("tools/evidence-recovery-reference/fixtures/known-answers.v0.1.json", "ba6ad2aff8b85f6ae01eeaa10e4a65ca43caa752"),
@@ -26,6 +27,7 @@ UPSTREAM = {
         },
     },
     "decision_sufficiency": {
+        "pull_request": 6892,
         "commit": "319a0fdb40ad0fb8dea1ddee326053ab8b9891bb",
         "artifacts": {
             "decision_worlds_probes_and_expected_modes": ("lise-benchmarks/itops-decision-sufficiency/cases-v0.1.json", "5e78a629192d5b7c785b07db5c702ead62a69709"),
@@ -33,6 +35,7 @@ UPSTREAM = {
         },
     },
     "attempt_history": {
+        "pull_request": 6883,
         "commit": "bb9550e1d967d933b0eca42923b75b6a1d6b0848",
         "artifacts": {
             "attempt_history_cases": ("lise-benchmarks/itops-attempt-history-overlay/attempt-history-cases-v0.1.json", "7056ec058b69edf42cbef45d1fc6f230a9503373"),
@@ -73,6 +76,7 @@ def validate_dependencies(data: dict[str, Any]) -> None:
     require(set(upstream) == set(UPSTREAM), "upstream dependency set mismatch")
     for key, expected in UPSTREAM.items():
         item = upstream[key]
+        require(item.get("pull_request") == expected["pull_request"], f"{key}: upstream PR ownership changed")
         require(item.get("commit_sha") == expected["commit"], f"{key}: upstream commit moved")
         require(re.fullmatch(r"[0-9a-f]{40}", item["commit_sha"]) is not None, f"{key}: invalid commit SHA")
         actual_artifacts = {a.get("role"): a for a in item.get("artifacts", [])}
