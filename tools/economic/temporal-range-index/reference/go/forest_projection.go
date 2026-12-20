@@ -108,7 +108,6 @@ func VerifyTemporalFrontierProjectionReplayV1(
 	return result, nil
 }
 
-
 // TemporalFrontierEndpointProjectionReplayResultV1 is the forest-wide result for
 // strict MYCITAE1 payload-to-interval mapping. The generic legacy replay above
 // deliberately retains MappingAuthentication=NotEvaluated.
