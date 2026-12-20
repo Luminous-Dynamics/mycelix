@@ -2,6 +2,7 @@ package correctioncone
 
 import (
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"math/rand"
 	"sort"
@@ -170,7 +171,7 @@ func TestStaleActiveHeadsMustBeRejected(t *testing.T) {
 	if err := VerifyNoStaleActiveHeads(result, []string{"unrelated-descendant"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := VerifyNoStaleActiveHeads(result, []string{"branch-right"}); err != ErrStaleActiveHead {
+	if err := VerifyNoStaleActiveHeads(result, []string{"branch-right"}); !errors.Is(err, ErrStaleActiveHead) {
 		t.Fatalf("invalidated active head accepted: %v", err)
 	}
 }
@@ -292,6 +293,7 @@ func TestNoDirectConsumerProducesExplicitNoDependentSteps(t *testing.T) {
 	correction, receipts, steps := fixture()
 	for i := range steps {
 		steps[i].ConsumedReceiptDigests = nil
+		steps[i].ConsumedReceiptSetDigest = consumedReceiptSetDigestV1(nil)
 	}
 	result, err := ComputeImpactCone(correction, receipts, steps)
 	if err != nil {
