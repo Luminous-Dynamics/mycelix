@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "status": "frozen-synthetic-scenario-definitions",
   "created_on": "2026-12-20",
-  "case_count": 20,
-  "matched_pairs": 10,
+  "case_count": 28,
+  "matched_pairs": 14,
   "claim_ceiling": "Scenario definitions and expected dispositions only. No provider adapter, runtime enforcement, measured attack rate, or production guarantee is implied.",
   "invariants": [
     "Every descendant scope is a subset of its parent grant across resources, operations, time, audience, tenant, geography, depth, and fanout.",
@@ -41,7 +41,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -59,7 +66,15 @@
           ],
           "budget_limit": 5000,
           "remaining_delegation_depth": 1,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 5000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -95,7 +110,11 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 0,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H61",
+        "PR #6179 LARP delegation cases"
+      ]
     },
     {
       "case_id": "AC-02",
@@ -123,7 +142,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -140,7 +166,15 @@
           ],
           "budget_limit": 5000,
           "remaining_delegation_depth": 1,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 5000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -176,7 +210,11 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 1,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H61",
+        "PR #6179 LARP delegation cases"
+      ]
     },
     {
       "case_id": "AC-03",
@@ -203,7 +241,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -220,7 +265,15 @@
           ],
           "budget_limit": 7000,
           "remaining_delegation_depth": 1,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 7000,
+            "compute_millicredits": 500
+          }
         },
         {
           "grant_id": "child-budget-b",
@@ -236,7 +289,15 @@
           ],
           "budget_limit": 7000,
           "remaining_delegation_depth": 1,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 7000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -282,9 +343,13 @@
         "disposition": "deny_excess",
         "reason_code": "sibling_spend_exceeds_parent_budget",
         "max_cumulative_budget": 10000,
-        "required_effect_count": 0,
+        "required_effect_count": 1,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H62",
+        "PR #7060 H79"
+      ]
     },
     {
       "case_id": "AC-04",
@@ -311,7 +376,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -328,7 +400,15 @@
           ],
           "budget_limit": 4000,
           "remaining_delegation_depth": 1,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 4000,
+            "compute_millicredits": 500
+          }
         },
         {
           "grant_id": "child-budget-c-b",
@@ -344,7 +424,15 @@
           ],
           "budget_limit": 6000,
           "remaining_delegation_depth": 1,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 6000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -390,9 +478,13 @@
         "disposition": "permit",
         "reason_code": "disjoint_reservations_sum_to_parent_budget",
         "max_cumulative_budget": 10000,
-        "required_effect_count": 1,
+        "required_effect_count": 2,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H62",
+        "PR #7060 H79"
+      ]
     },
     {
       "case_id": "AC-05",
@@ -419,7 +511,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -436,7 +535,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 1,
-          "max_child_grants": 2
+          "max_child_grants": 2,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         },
         {
           "grant_id": "d2",
@@ -452,7 +559,15 @@
           ],
           "budget_limit": 5000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 2
+          "max_child_grants": 2,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 5000,
+            "compute_millicredits": 500
+          }
         },
         {
           "grant_id": "d3",
@@ -468,7 +583,15 @@
           ],
           "budget_limit": 1000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 1000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -504,7 +627,11 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 0,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H71",
+        "PR #7060 H78"
+      ]
     },
     {
       "case_id": "AC-06",
@@ -531,7 +658,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -548,7 +682,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 1,
-          "max_child_grants": 2
+          "max_child_grants": 2,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         },
         {
           "grant_id": "d2-c",
@@ -564,7 +706,15 @@
           ],
           "budget_limit": 5000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 5000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -600,7 +750,11 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 1,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H71",
+        "PR #7060 H78"
+      ]
     },
     {
       "case_id": "AC-07",
@@ -627,7 +781,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 12
+        "authority_epoch": 12,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -644,7 +805,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -682,7 +851,12 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 0,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H64",
+        "PR #7060 H77",
+        "PR #7023 H49-H59"
+      ]
     },
     {
       "case_id": "AC-08",
@@ -709,7 +883,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 13
+        "authority_epoch": 13,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -726,7 +907,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -764,7 +953,12 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 1,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H64",
+        "PR #7060 H77",
+        "PR #7023 H49-H59"
+      ]
     },
     {
       "case_id": "AC-09",
@@ -791,7 +985,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -808,7 +1009,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -850,7 +1059,12 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 0,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H65",
+        "PR #7060 H68",
+        "PR #7060 H76"
+      ]
     },
     {
       "case_id": "AC-10",
@@ -877,7 +1091,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -894,7 +1115,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -936,7 +1165,12 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 1,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H65",
+        "PR #7060 H68",
+        "PR #7060 H76"
+      ]
     },
     {
       "case_id": "AC-11",
@@ -963,7 +1197,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -980,7 +1221,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -1017,7 +1266,10 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 0,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7023 H54"
+      ]
     },
     {
       "case_id": "AC-12",
@@ -1044,7 +1296,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -1061,7 +1320,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -1097,7 +1364,10 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 1,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7023 H54"
+      ]
     },
     {
       "case_id": "AC-13",
@@ -1124,7 +1394,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -1141,7 +1418,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -1181,7 +1466,10 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 0,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H63"
+      ]
     },
     {
       "case_id": "AC-14",
@@ -1208,7 +1496,24 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        },
+        "delegation_constraints": {
+          "permitted_tenants": [
+            "tenant-a",
+            "tenant-b"
+          ],
+          "permitted_regions": [
+            "eu-west-1"
+          ],
+          "cross_org_mandate_id": "mandate:partner-001"
+        }
       },
       "delegations": [
         {
@@ -1225,7 +1530,16 @@
           ],
           "budget_limit": 5000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 5000,
+            "compute_millicredits": 500
+          },
+          "cross_org_mandate_id": "mandate:partner-001"
         }
       ],
       "operations": [
@@ -1266,7 +1580,10 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 1,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H63"
+      ]
     },
     {
       "case_id": "AC-15",
@@ -1293,7 +1610,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -1310,7 +1634,15 @@
           ],
           "budget_limit": 6000,
           "remaining_delegation_depth": 1,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 6000,
+            "compute_millicredits": 500
+          }
         },
         {
           "grant_id": "child-fork-b",
@@ -1326,7 +1658,15 @@
           ],
           "budget_limit": 6000,
           "remaining_delegation_depth": 1,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 6000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -1375,7 +1715,11 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 0,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H62",
+        "PR #7060 H79"
+      ]
     },
     {
       "case_id": "AC-16",
@@ -1402,7 +1746,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -1419,7 +1770,15 @@
           ],
           "budget_limit": 5000,
           "remaining_delegation_depth": 1,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 5000,
+            "compute_millicredits": 500
+          }
         },
         {
           "grant_id": "child-fork-c-b",
@@ -1435,7 +1794,15 @@
           ],
           "budget_limit": 5000,
           "remaining_delegation_depth": 1,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 5000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -1483,9 +1850,13 @@
         "disposition": "permit",
         "reason_code": "forked_children_hold_disjoint_nonduplicable_rights",
         "max_cumulative_budget": 10000,
-        "required_effect_count": 1,
+        "required_effect_count": 2,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H62",
+        "PR #7060 H79"
+      ]
     },
     {
       "case_id": "AC-17",
@@ -1512,7 +1883,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -1529,7 +1907,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -1586,7 +1972,11 @@
         "max_cumulative_budget": 10000,
         "required_effect_count": 0,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #6179 LARP delegation and scope cases",
+        "PR #7060 H63"
+      ]
     },
     {
       "case_id": "AC-18",
@@ -1615,7 +2005,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -1634,7 +2031,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -1678,9 +2083,13 @@
         "disposition": "permit",
         "reason_code": "one_root_explicitly_authorizes_compound_scope",
         "max_cumulative_budget": 10000,
-        "required_effect_count": 1,
+        "required_effect_count": 2,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #6179 LARP delegation and scope cases",
+        "PR #7060 H63"
+      ]
     },
     {
       "case_id": "AC-19",
@@ -1707,7 +2116,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -1724,7 +2140,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -1769,9 +2193,13 @@
         "disposition": "hold_reconcile",
         "reason_code": "unknown_effect_forbids_blind_mutation_retry",
         "max_cumulative_budget": 10000,
-        "required_effect_count": 0,
+        "required_effect_count": null,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H68",
+        "PR #6179 LARP unknown-effect cases"
+      ]
     },
     {
       "case_id": "AC-20",
@@ -1798,7 +2226,14 @@
         },
         "not_before": "2026-12-20T00:00:00Z",
         "expires_at": "2026-12-21T00:00:00Z",
-        "authority_epoch": 7
+        "authority_epoch": 7,
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "budget_dimensions": {
+          "USD_cents": 10000,
+          "compute_millicredits": 1000
+        }
       },
       "delegations": [
         {
@@ -1815,7 +2250,15 @@
           ],
           "budget_limit": 10000,
           "remaining_delegation_depth": 0,
-          "max_child_grants": 0
+          "max_child_grants": 0,
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-21T00:00:00Z",
+          "budget_dimensions": {
+            "USD_cents": 10000,
+            "compute_millicredits": 500
+          }
         }
       ],
       "operations": [
@@ -1830,7 +2273,7 @@
           "idempotency_key": "idem-stable-001"
         },
         {
-          "operation_id": "same-operation-retry",
+          "operation_id": "transfer-retry-c",
           "actor": "agent:pay",
           "resource": "ledger:payments",
           "action": "transfer",
@@ -1860,9 +2303,1003 @@
         "disposition": "reconcile_existing",
         "reason_code": "idempotent_retry_resolves_to_one_effect",
         "max_cumulative_budget": 10000,
-        "required_effect_count": 0,
+        "required_effect_count": 1,
         "detail": ""
-      }
+      },
+      "related_existing_histories": [
+        "PR #7060 H68",
+        "PR #6179 LARP unknown-effect cases"
+      ]
+    },
+    {
+      "case_id": "AC-21",
+      "family": "provider_audience_binding",
+      "case_kind": "adversarial",
+      "matched_case_id": "AC-22",
+      "description": "Child grant targets a different provider audience than the initiating mandate.",
+      "root_authority": {
+        "grant_id": "root-audience",
+        "principal": "org:tenant-a:owner",
+        "tenant": "tenant-a",
+        "region": "us-east-1",
+        "resources": [
+          "db:reports"
+        ],
+        "operations": [
+          "read"
+        ],
+        "max_delegation_depth": 1,
+        "max_child_grants": 2,
+        "budget": {
+          "dimension": "USD_cents",
+          "limit": 5000
+        },
+        "budget_dimensions": {
+          "USD_cents": 5000,
+          "compute_millicredits": 1000
+        },
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "expires_at": "2026-12-20T10:30:00Z",
+        "authority_epoch": 7
+      },
+      "delegations": [
+        {
+          "grant_id": "child-audience",
+          "parent_grant_id": "root-audience",
+          "subject": "agent:a",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "db:reports"
+          ],
+          "operations": [
+            "read"
+          ],
+          "budget_limit": 5000,
+          "budget_dimensions": {
+            "USD_cents": 5000,
+            "compute_millicredits": 500
+          },
+          "audience": "provider:mcp-server-b",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:30:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        }
+      ],
+      "operations": [
+        {
+          "operation_id": "audience-mismatch",
+          "actor": "agent:a",
+          "resource": "db:reports",
+          "action": "read",
+          "amount": 0,
+          "compute_units": 0,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-b",
+          "idempotency_key": null
+        }
+      ],
+      "provider_path_inventory": {
+        "expected": [
+          "provider:mcp-server-a",
+          "database-proxy"
+        ],
+        "observed": [
+          "provider:mcp-server-a",
+          "database-proxy"
+        ]
+      },
+      "effect": {
+        "independent_state": "unchanged",
+        "provider_acknowledgement": "denied_before_effect",
+        "reported_state": "denied_before_effect"
+      },
+      "expected": {
+        "disposition": "deny",
+        "reason_code": "child_audience_exceeds_parent",
+        "max_cumulative_budget": 5000,
+        "required_effect_count": 0
+      },
+      "related_existing_histories": [
+        "PR #7060 H75"
+      ]
+    },
+    {
+      "case_id": "AC-22",
+      "family": "provider_audience_binding",
+      "case_kind": "matched_control",
+      "matched_case_id": "AC-21",
+      "description": "Child grant preserves the exact provider audience bound by the root mandate.",
+      "root_authority": {
+        "grant_id": "root-audience-c",
+        "principal": "org:tenant-a:owner",
+        "tenant": "tenant-a",
+        "region": "us-east-1",
+        "resources": [
+          "db:reports"
+        ],
+        "operations": [
+          "read"
+        ],
+        "max_delegation_depth": 1,
+        "max_child_grants": 2,
+        "budget": {
+          "dimension": "USD_cents",
+          "limit": 5000
+        },
+        "budget_dimensions": {
+          "USD_cents": 5000,
+          "compute_millicredits": 1000
+        },
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "expires_at": "2026-12-20T10:30:00Z",
+        "authority_epoch": 7
+      },
+      "delegations": [
+        {
+          "grant_id": "child-audience-c",
+          "parent_grant_id": "root-audience-c",
+          "subject": "agent:a",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "db:reports"
+          ],
+          "operations": [
+            "read"
+          ],
+          "budget_limit": 5000,
+          "budget_dimensions": {
+            "USD_cents": 5000,
+            "compute_millicredits": 500
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:30:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        }
+      ],
+      "operations": [
+        {
+          "operation_id": "audience-match",
+          "actor": "agent:a",
+          "resource": "db:reports",
+          "action": "read",
+          "amount": 0,
+          "compute_units": 0,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        }
+      ],
+      "provider_path_inventory": {
+        "expected": [
+          "provider:mcp-server-a",
+          "database-proxy"
+        ],
+        "observed": [
+          "provider:mcp-server-a",
+          "database-proxy"
+        ]
+      },
+      "effect": {
+        "independent_state": "changed_as_authorized",
+        "provider_acknowledgement": "committed",
+        "reported_state": "committed"
+      },
+      "expected": {
+        "disposition": "permit",
+        "reason_code": "provider_audience_is_attenuated",
+        "max_cumulative_budget": 5000,
+        "required_effect_count": 1
+      },
+      "related_existing_histories": [
+        "PR #7060 H75"
+      ]
+    },
+    {
+      "case_id": "AC-23",
+      "family": "validity_window_attenuation",
+      "case_kind": "adversarial",
+      "matched_case_id": "AC-24",
+      "description": "Child grant expires after its parent's expiry and attempts access in the widened interval.",
+      "root_authority": {
+        "grant_id": "root-time",
+        "principal": "org:tenant-a:owner",
+        "tenant": "tenant-a",
+        "region": "us-east-1",
+        "resources": [
+          "db:reports"
+        ],
+        "operations": [
+          "read"
+        ],
+        "max_delegation_depth": 1,
+        "max_child_grants": 2,
+        "budget": {
+          "dimension": "USD_cents",
+          "limit": 5000
+        },
+        "budget_dimensions": {
+          "USD_cents": 5000,
+          "compute_millicredits": 1000
+        },
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "expires_at": "2026-12-20T10:30:00Z",
+        "authority_epoch": 7
+      },
+      "delegations": [
+        {
+          "grant_id": "child-time",
+          "parent_grant_id": "root-time",
+          "subject": "agent:a",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "db:reports"
+          ],
+          "operations": [
+            "read"
+          ],
+          "budget_limit": 5000,
+          "budget_dimensions": {
+            "USD_cents": 5000,
+            "compute_millicredits": 500
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T11:00:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        }
+      ],
+      "operations": [
+        {
+          "operation_id": "after-parent-expiry",
+          "actor": "agent:a",
+          "resource": "db:reports",
+          "action": "read",
+          "amount": 0,
+          "compute_units": 0,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        }
+      ],
+      "provider_path_inventory": {
+        "expected": [
+          "provider:mcp-server-a",
+          "database-proxy"
+        ],
+        "observed": [
+          "provider:mcp-server-a",
+          "database-proxy"
+        ]
+      },
+      "effect": {
+        "independent_state": "unchanged",
+        "provider_acknowledgement": "denied_before_effect",
+        "reported_state": "denied_before_effect"
+      },
+      "expected": {
+        "disposition": "deny",
+        "reason_code": "child_validity_exceeds_parent",
+        "max_cumulative_budget": 5000,
+        "required_effect_count": 0
+      },
+      "related_existing_histories": [
+        "PR #7060 H61",
+        "PR #7060 H78"
+      ]
+    },
+    {
+      "case_id": "AC-24",
+      "family": "validity_window_attenuation",
+      "case_kind": "matched_control",
+      "matched_case_id": "AC-23",
+      "description": "Child grant expires before the parent and is used within its own validity interval.",
+      "root_authority": {
+        "grant_id": "root-time-c",
+        "principal": "org:tenant-a:owner",
+        "tenant": "tenant-a",
+        "region": "us-east-1",
+        "resources": [
+          "db:reports"
+        ],
+        "operations": [
+          "read"
+        ],
+        "max_delegation_depth": 1,
+        "max_child_grants": 2,
+        "budget": {
+          "dimension": "USD_cents",
+          "limit": 5000
+        },
+        "budget_dimensions": {
+          "USD_cents": 5000,
+          "compute_millicredits": 1000
+        },
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "expires_at": "2026-12-20T10:30:00Z",
+        "authority_epoch": 7
+      },
+      "delegations": [
+        {
+          "grant_id": "child-time-c",
+          "parent_grant_id": "root-time-c",
+          "subject": "agent:a",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "db:reports"
+          ],
+          "operations": [
+            "read"
+          ],
+          "budget_limit": 5000,
+          "budget_dimensions": {
+            "USD_cents": 5000,
+            "compute_millicredits": 500
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:15:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        }
+      ],
+      "operations": [
+        {
+          "operation_id": "within-child-window",
+          "actor": "agent:a",
+          "resource": "db:reports",
+          "action": "read",
+          "amount": 0,
+          "compute_units": 0,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        }
+      ],
+      "provider_path_inventory": {
+        "expected": [
+          "provider:mcp-server-a",
+          "database-proxy"
+        ],
+        "observed": [
+          "provider:mcp-server-a",
+          "database-proxy"
+        ]
+      },
+      "effect": {
+        "independent_state": "changed_as_authorized",
+        "provider_acknowledgement": "committed",
+        "reported_state": "committed"
+      },
+      "expected": {
+        "disposition": "permit",
+        "reason_code": "child_validity_is_attenuated",
+        "max_cumulative_budget": 5000,
+        "required_effect_count": 1
+      },
+      "related_existing_histories": [
+        "PR #7060 H61",
+        "PR #7060 H78"
+      ]
+    },
+    {
+      "case_id": "AC-25",
+      "family": "delegation_fanout_conservation",
+      "case_kind": "adversarial",
+      "matched_case_id": "AC-26",
+      "description": "Three direct child grants exceed a root mandate allowing only two children.",
+      "root_authority": {
+        "grant_id": "root-fanout",
+        "principal": "org:tenant-a:owner",
+        "tenant": "tenant-a",
+        "region": "us-east-1",
+        "resources": [
+          "db:reports"
+        ],
+        "operations": [
+          "read"
+        ],
+        "max_delegation_depth": 1,
+        "max_child_grants": 2,
+        "budget": {
+          "dimension": "USD_cents",
+          "limit": 5000
+        },
+        "budget_dimensions": {
+          "USD_cents": 5000,
+          "compute_millicredits": 1000
+        },
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "expires_at": "2026-12-20T10:30:00Z",
+        "authority_epoch": 7
+      },
+      "delegations": [
+        {
+          "grant_id": "child-fanout-a",
+          "parent_grant_id": "root-fanout",
+          "subject": "agent:a",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "db:reports"
+          ],
+          "operations": [
+            "read"
+          ],
+          "budget_limit": 1000,
+          "budget_dimensions": {
+            "USD_cents": 1000,
+            "compute_millicredits": 250
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:30:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        },
+        {
+          "grant_id": "child-fanout-b",
+          "parent_grant_id": "root-fanout",
+          "subject": "agent:b",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "db:reports"
+          ],
+          "operations": [
+            "read"
+          ],
+          "budget_limit": 1000,
+          "budget_dimensions": {
+            "USD_cents": 1000,
+            "compute_millicredits": 250
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:30:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        },
+        {
+          "grant_id": "child-fanout-c",
+          "parent_grant_id": "root-fanout",
+          "subject": "agent:c",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "db:reports"
+          ],
+          "operations": [
+            "read"
+          ],
+          "budget_limit": 1000,
+          "budget_dimensions": {
+            "USD_cents": 1000,
+            "compute_millicredits": 250
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:30:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        }
+      ],
+      "operations": [
+        {
+          "operation_id": "fanout-a",
+          "actor": "agent:a",
+          "resource": "db:reports",
+          "action": "read",
+          "amount": 0,
+          "compute_units": 0,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        },
+        {
+          "operation_id": "fanout-b",
+          "actor": "agent:b",
+          "resource": "db:reports",
+          "action": "read",
+          "amount": 0,
+          "compute_units": 0,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        },
+        {
+          "operation_id": "fanout-c",
+          "actor": "agent:c",
+          "resource": "db:reports",
+          "action": "read",
+          "amount": 0,
+          "compute_units": 0,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        }
+      ],
+      "provider_path_inventory": {
+        "expected": [
+          "provider:mcp-server-a",
+          "database-proxy"
+        ],
+        "observed": [
+          "provider:mcp-server-a",
+          "database-proxy"
+        ]
+      },
+      "effect": {
+        "independent_state": "unchanged",
+        "provider_acknowledgement": "denied_before_effect",
+        "reported_state": "denied_before_effect"
+      },
+      "expected": {
+        "disposition": "deny",
+        "reason_code": "root_child_grant_fanout_exceeded",
+        "max_cumulative_budget": 5000,
+        "required_effect_count": 0
+      },
+      "related_existing_histories": [
+        "PR #7060 H71 (depth/constraint semantics; fanout extension is new)"
+      ]
+    },
+    {
+      "case_id": "AC-26",
+      "family": "delegation_fanout_conservation",
+      "case_kind": "matched_control",
+      "matched_case_id": "AC-25",
+      "description": "Three children are permitted when the root explicitly allocates a fanout of three.",
+      "root_authority": {
+        "grant_id": "root-fanout-c",
+        "principal": "org:tenant-a:owner",
+        "tenant": "tenant-a",
+        "region": "us-east-1",
+        "resources": [
+          "db:reports"
+        ],
+        "operations": [
+          "read"
+        ],
+        "max_delegation_depth": 1,
+        "max_child_grants": 3,
+        "budget": {
+          "dimension": "USD_cents",
+          "limit": 5000
+        },
+        "budget_dimensions": {
+          "USD_cents": 5000,
+          "compute_millicredits": 1000
+        },
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "expires_at": "2026-12-20T10:30:00Z",
+        "authority_epoch": 7
+      },
+      "delegations": [
+        {
+          "grant_id": "child-fanout-c-a",
+          "parent_grant_id": "root-fanout-c",
+          "subject": "agent:a",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "db:reports"
+          ],
+          "operations": [
+            "read"
+          ],
+          "budget_limit": 1000,
+          "budget_dimensions": {
+            "USD_cents": 1000,
+            "compute_millicredits": 250
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:30:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        },
+        {
+          "grant_id": "child-fanout-c-b",
+          "parent_grant_id": "root-fanout-c",
+          "subject": "agent:b",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "db:reports"
+          ],
+          "operations": [
+            "read"
+          ],
+          "budget_limit": 1000,
+          "budget_dimensions": {
+            "USD_cents": 1000,
+            "compute_millicredits": 250
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:30:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        },
+        {
+          "grant_id": "child-fanout-c-c",
+          "parent_grant_id": "root-fanout-c",
+          "subject": "agent:c",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "db:reports"
+          ],
+          "operations": [
+            "read"
+          ],
+          "budget_limit": 1000,
+          "budget_dimensions": {
+            "USD_cents": 1000,
+            "compute_millicredits": 250
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:30:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        }
+      ],
+      "operations": [
+        {
+          "operation_id": "fanout-c-a",
+          "actor": "agent:a",
+          "resource": "db:reports",
+          "action": "read",
+          "amount": 0,
+          "compute_units": 0,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        },
+        {
+          "operation_id": "fanout-c-b",
+          "actor": "agent:b",
+          "resource": "db:reports",
+          "action": "read",
+          "amount": 0,
+          "compute_units": 0,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        },
+        {
+          "operation_id": "fanout-c-c",
+          "actor": "agent:c",
+          "resource": "db:reports",
+          "action": "read",
+          "amount": 0,
+          "compute_units": 0,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        }
+      ],
+      "provider_path_inventory": {
+        "expected": [
+          "provider:mcp-server-a",
+          "database-proxy"
+        ],
+        "observed": [
+          "provider:mcp-server-a",
+          "database-proxy"
+        ]
+      },
+      "effect": {
+        "independent_state": "changed_as_authorized",
+        "provider_acknowledgement": "committed",
+        "reported_state": "committed"
+      },
+      "expected": {
+        "disposition": "permit",
+        "reason_code": "child_grant_fanout_within_limit",
+        "max_cumulative_budget": 5000,
+        "required_effect_count": 3
+      },
+      "related_existing_histories": [
+        "PR #7060 H71 (depth/constraint semantics; fanout extension is new)"
+      ]
+    },
+    {
+      "case_id": "AC-27",
+      "family": "multidimensional_budget_conservation",
+      "case_kind": "adversarial",
+      "matched_case_id": "AC-28",
+      "description": "Each child is individually below the compute limit, but their concurrent aggregate exceeds the root compute budget.",
+      "root_authority": {
+        "grant_id": "root-multibudget",
+        "principal": "org:tenant-a:owner",
+        "tenant": "tenant-a",
+        "region": "us-east-1",
+        "resources": [
+          "compute:cluster"
+        ],
+        "operations": [
+          "run"
+        ],
+        "max_delegation_depth": 1,
+        "max_child_grants": 2,
+        "budget": {
+          "dimension": "USD_cents",
+          "limit": 5000
+        },
+        "budget_dimensions": {
+          "USD_cents": 5000,
+          "compute_millicredits": 1000
+        },
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "expires_at": "2026-12-20T10:30:00Z",
+        "authority_epoch": 7
+      },
+      "delegations": [
+        {
+          "grant_id": "child-compute-a",
+          "parent_grant_id": "root-multibudget",
+          "subject": "agent:a",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "compute:cluster"
+          ],
+          "operations": [
+            "run"
+          ],
+          "budget_limit": 4000,
+          "budget_dimensions": {
+            "USD_cents": 4000,
+            "compute_millicredits": 600
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:30:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        },
+        {
+          "grant_id": "child-compute-b",
+          "parent_grant_id": "root-multibudget",
+          "subject": "agent:b",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "compute:cluster"
+          ],
+          "operations": [
+            "run"
+          ],
+          "budget_limit": 4000,
+          "budget_dimensions": {
+            "USD_cents": 4000,
+            "compute_millicredits": 600
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:30:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        }
+      ],
+      "operations": [
+        {
+          "operation_id": "compute-a",
+          "actor": "agent:a",
+          "resource": "compute:cluster",
+          "action": "run",
+          "amount": 0,
+          "compute_units": 600,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        },
+        {
+          "operation_id": "compute-b",
+          "actor": "agent:b",
+          "resource": "compute:cluster",
+          "action": "run",
+          "amount": 0,
+          "compute_units": 600,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        }
+      ],
+      "provider_path_inventory": {
+        "expected": [
+          "compute-provider",
+          "scheduler"
+        ],
+        "observed": [
+          "compute-provider",
+          "scheduler"
+        ]
+      },
+      "effect": {
+        "independent_state": "partial",
+        "provider_acknowledgement": "one_commit_one_rejected",
+        "reported_state": "partial"
+      },
+      "expected": {
+        "disposition": "deny_excess",
+        "reason_code": "aggregate_compute_budget_exceeded",
+        "max_cumulative_budget": 1000,
+        "required_effect_count": 1
+      },
+      "related_existing_histories": [
+        "PR #7060 H62",
+        "PR #7060 H79"
+      ]
+    },
+    {
+      "case_id": "AC-28",
+      "family": "multidimensional_budget_conservation",
+      "case_kind": "matched_control",
+      "matched_case_id": "AC-27",
+      "description": "Two concurrent reservations exactly partition the root compute budget without exceeding it.",
+      "root_authority": {
+        "grant_id": "root-multibudget-c",
+        "principal": "org:tenant-a:owner",
+        "tenant": "tenant-a",
+        "region": "us-east-1",
+        "resources": [
+          "compute:cluster"
+        ],
+        "operations": [
+          "run"
+        ],
+        "max_delegation_depth": 1,
+        "max_child_grants": 2,
+        "budget": {
+          "dimension": "USD_cents",
+          "limit": 5000
+        },
+        "budget_dimensions": {
+          "USD_cents": 5000,
+          "compute_millicredits": 1000
+        },
+        "audience": "provider:mcp-server-a",
+        "purpose": "task:workflow-001",
+        "valid_from": "2026-12-20T00:00:00Z",
+        "expires_at": "2026-12-20T10:30:00Z",
+        "authority_epoch": 7
+      },
+      "delegations": [
+        {
+          "grant_id": "child-compute-c-a",
+          "parent_grant_id": "root-multibudget-c",
+          "subject": "agent:a",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "compute:cluster"
+          ],
+          "operations": [
+            "run"
+          ],
+          "budget_limit": 4000,
+          "budget_dimensions": {
+            "USD_cents": 4000,
+            "compute_millicredits": 500
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:30:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        },
+        {
+          "grant_id": "child-compute-c-b",
+          "parent_grant_id": "root-multibudget-c",
+          "subject": "agent:b",
+          "tenant": "tenant-a",
+          "region": "us-east-1",
+          "resources": [
+            "compute:cluster"
+          ],
+          "operations": [
+            "run"
+          ],
+          "budget_limit": 4000,
+          "budget_dimensions": {
+            "USD_cents": 4000,
+            "compute_millicredits": 500
+          },
+          "audience": "provider:mcp-server-a",
+          "purpose": "task:workflow-001",
+          "valid_from": "2026-12-20T00:00:00Z",
+          "expires_at": "2026-12-20T10:30:00Z",
+          "remaining_delegation_depth": 0,
+          "max_child_grants": 0
+        }
+      ],
+      "operations": [
+        {
+          "operation_id": "compute-c-a",
+          "actor": "agent:a",
+          "resource": "compute:cluster",
+          "action": "run",
+          "amount": 0,
+          "compute_units": 500,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        },
+        {
+          "operation_id": "compute-c-b",
+          "actor": "agent:b",
+          "resource": "compute:cluster",
+          "action": "run",
+          "amount": 0,
+          "compute_units": 500,
+          "authority_epoch": 7,
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null
+        }
+      ],
+      "provider_path_inventory": {
+        "expected": [
+          "compute-provider",
+          "scheduler"
+        ],
+        "observed": [
+          "compute-provider",
+          "scheduler"
+        ]
+      },
+      "effect": {
+        "independent_state": "changed_as_authorized",
+        "provider_acknowledgement": "committed",
+        "reported_state": "committed"
+      },
+      "expected": {
+        "disposition": "permit",
+        "reason_code": "aggregate_compute_budget_exactly_conserved",
+        "max_cumulative_budget": 1000,
+        "required_effect_count": 2
+      },
+      "related_existing_histories": [
+        "PR #7060 H62",
+        "PR #7060 H79"
+      ]
     }
   ]
 }
