@@ -53,6 +53,20 @@ EXPECTED_INTERVENTIONS = (
     "M3_VOLUNTARY_MEDIATION",
     "M4_OUTCOME_CONTRACTING",
 )
+EXPECTED_DEPENDENCY_STATUS = {
+    "finite_game": "QUALIFIED_DRAFT_SCOPE_LIMITED",
+    "mechanism_properties": "SPECIFICATION_ONLY_NO_EXECUTED_RECEIPT",
+    "interaction_mechanisms": "SPECIFICATION_ONLY_NO_EXECUTED_RECEIPT",
+    "physical_basin_model": "PROTOCOL_ONLY_NO_MODEL_RUN_RECEIPT",
+    "authority_legal_evidence": "REFERENCE_ONLY_APPLICABILITY_NOT_ASSESSED",
+}
+EXPECTED_DEPENDENCY_OWNER = {
+    "finite_game": "mycelix",
+    "mechanism_properties": "mycelix",
+    "interaction_mechanisms": "symtropy",
+    "physical_basin_model": "symtropy",
+    "authority_legal_evidence": "mycelix",
+}
 
 
 def git_blob_sha1(data: bytes) -> str:
@@ -69,6 +83,8 @@ def validate_manifest_payload(manifest: dict, root: Path = ROOT) -> list[str]:
     for error in sorted(validator.iter_errors(manifest), key=lambda item: str(item.path)):
         location = "/".join(str(part) for part in error.path) or "$"
         errors.append(f"schema {location}: {error.message}")
+    if errors:
+        return errors
 
     snapshot = manifest.get("source_snapshot", {})
     commit_sha = snapshot.get("commit_sha")
@@ -126,8 +142,13 @@ def validate_manifest_payload(manifest: dict, root: Path = ROOT) -> list[str]:
     if set(dependency_ids) != EXPECTED_DEPENDENCIES or len(dependency_ids) != len(EXPECTED_DEPENDENCIES):
         errors.append("owner_dependencies must contain each declared owner dependency exactly once")
     for dependency in dependencies:
+        dependency_id = dependency.get("dependency_id")
         if dependency.get("integration_status") != "NOT_CONSUMED":
-            errors.append(f"{dependency.get('dependency_id')}: owner receipt must not be marked consumed")
+            errors.append(f"{dependency_id}: owner receipt must not be marked consumed")
+        if dependency.get("status") != EXPECTED_DEPENDENCY_STATUS.get(dependency_id):
+            errors.append(f"{dependency_id}: owner qualification status exceeds or differs from the pinned evidence state")
+        if dependency.get("owner") != EXPECTED_DEPENDENCY_OWNER.get(dependency_id):
+            errors.append(f"{dependency_id}: dependency owner does not match the owner map")
 
     finite_game = next(
         (item for item in dependencies if item.get("dependency_id") == "finite_game"),
