@@ -182,10 +182,11 @@ class IPBS17CompositionPlanTests(unittest.TestCase):
 
     def test_allocation_oracle_contract_pins_are_present_and_control_only(self):
         contract = self.manifest["allocation_oracle_contract"]
-        self.assertEqual(contract["expected_control_count"], 5)
+        self.assertEqual(contract["expected_control_count"], 6)
         self.assertEqual(contract["baseline_arms_executed"], 0)
         self.assertEqual(contract["mechanism_arms_executed"], 0)
         self.assertEqual(contract["scope"], "ORACLE_CONTROL_SUITE_ONLY")
+        self.assertEqual(contract["expected_dispositions"], ["PASS", "FAIL", "FAIL", "INVALID", "PASS", "INVALID"])
 
     def test_manifest_rejects_stale_allocation_outcome_schema_pin(self):
         self.manifest["allocation_oracle_contract"]["outcome_schema_git_blob_sha"] = "0" * 40
