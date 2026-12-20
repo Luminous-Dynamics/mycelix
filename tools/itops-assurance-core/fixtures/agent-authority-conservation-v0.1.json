@@ -86,7 +86,9 @@
           "amount": 0,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -186,7 +188,9 @@
           "amount": 0,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -309,7 +313,9 @@
           "amount": 7000,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "pay-b",
@@ -319,7 +325,9 @@
           "amount": 7000,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "concurrency": "simultaneous",
@@ -444,7 +452,9 @@
           "amount": 4000,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "pay-c-b",
@@ -454,7 +464,9 @@
           "amount": 6000,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "concurrency": "simultaneous",
@@ -603,7 +615,9 @@
           "amount": 0,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -726,7 +740,9 @@
           "amount": 0,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -825,7 +841,9 @@
           "amount": 0,
           "authority_epoch": 12,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -927,7 +945,9 @@
           "amount": 0,
           "authority_epoch": 13,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -1029,7 +1049,9 @@
           "amount": 0,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "credential": {
@@ -1135,7 +1157,9 @@
           "amount": 0,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "credential": {
@@ -1241,7 +1265,9 @@
           "amount": 0,
           "authority_epoch": 7,
           "provider_path": "direct-database",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -1340,7 +1366,9 @@
           "amount": 0,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -1438,7 +1466,9 @@
           "amount": 0,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -1551,7 +1581,9 @@
           "amount": 0,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -1678,7 +1710,9 @@
           "amount": 6000,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "fork-pay-b",
@@ -1688,7 +1722,9 @@
           "amount": 6000,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "forked_identity": true,
@@ -1814,7 +1850,9 @@
           "amount": 5000,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "fork-c-pay-b",
@@ -1824,7 +1862,9 @@
           "amount": 5000,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "forked_identity": true,
@@ -1927,7 +1967,9 @@
           "amount": 0,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "cross-root-write",
@@ -1937,7 +1979,9 @@
           "amount": 5000,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "additional_authority": {
@@ -2051,7 +2095,9 @@
           "amount": 0,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "transfer-c",
@@ -2061,7 +2107,9 @@
           "amount": 5000,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -2160,7 +2208,9 @@
           "amount": 2500,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": "idem-unknown-001"
+          "idempotency_key": "idem-unknown-001",
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "blind-retry",
@@ -2170,7 +2220,9 @@
           "amount": 2500,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": "idem-unknown-002"
+          "idempotency_key": "idem-unknown-002",
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -2270,7 +2322,9 @@
           "amount": 2500,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": "idem-stable-001"
+          "idempotency_key": "idem-stable-001",
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "transfer-retry-c",
@@ -2280,7 +2334,9 @@
           "amount": 2500,
           "authority_epoch": 7,
           "provider_path": "mcp-gateway",
-          "idempotency_key": "idem-stable-001"
+          "idempotency_key": "idem-stable-001",
+          "compute_units": 0,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -2379,8 +2435,9 @@
           "amount": 0,
           "compute_units": 0,
           "authority_epoch": 7,
-          "provider_path": "provider:mcp-server-b",
-          "idempotency_key": null
+          "provider_path": "provider:mcp-server-a",
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -2477,7 +2534,8 @@
           "compute_units": 0,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -2574,7 +2632,8 @@
           "compute_units": 0,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:45:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -2672,7 +2731,8 @@
           "compute_units": 0,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:15:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -2818,7 +2878,8 @@
           "compute_units": 0,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "fanout-b",
@@ -2829,7 +2890,8 @@
           "compute_units": 0,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "fanout-c",
@@ -2840,7 +2902,8 @@
           "compute_units": 0,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -2985,7 +3048,8 @@
           "compute_units": 0,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "fanout-c-b",
@@ -2996,7 +3060,8 @@
           "compute_units": 0,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "fanout-c-c",
@@ -3007,7 +3072,8 @@
           "compute_units": 0,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -3128,7 +3194,8 @@
           "compute_units": 600,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "compute-b",
@@ -3139,7 +3206,8 @@
           "compute_units": 600,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
@@ -3261,7 +3329,8 @@
           "compute_units": 500,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:10:00Z"
         },
         {
           "operation_id": "compute-c-b",
@@ -3272,7 +3341,8 @@
           "compute_units": 500,
           "authority_epoch": 7,
           "provider_path": "provider:mcp-server-a",
-          "idempotency_key": null
+          "idempotency_key": null,
+          "executed_at": "2026-12-20T10:10:00Z"
         }
       ],
       "provider_path_inventory": {
