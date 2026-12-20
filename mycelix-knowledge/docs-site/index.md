@@ -16,8 +16,8 @@ hero:
       text: View on GitHub
       link: https://github.com/Luminous-Dynamics/mycelix-knowledge
     - theme: alt
-      text: Try Demo
-      link: https://demo.mycelix.net
+      text: Source Repository
+      link: https://github.com/Luminous-Dynamics/mycelix/tree/main/mycelix-knowledge
 
 features:
   - icon: 🎯
