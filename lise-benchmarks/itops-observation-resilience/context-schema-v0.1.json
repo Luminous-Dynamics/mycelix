@@ -8,11 +8,7 @@
     "schema_version",
     "benchmark_id",
     "description",
-    "cases",
-    "target_subject_digest",
-    "target_scope_digest",
-    "accepted_frontier_digest",
-    "knowledge_as_of"
+    "cases"
   ],
   "properties": {
     "schema_version": {
