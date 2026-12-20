@@ -195,7 +195,9 @@ class IPBS17AllocationOracleTests(unittest.TestCase):
     def test_ecological_minimum_is_monotone_under_stricter_requirement(self):
         proposal = self.case("REF-CONSERVATION-SERVICE-PASS")
         stricter = copy.deepcopy(self.scenario)
-        stricter["physical_trajectory"][0]["environmental_minimum_m3"] += 1
+        stricter["physical_trajectory"][0]["environmental_minimum_m3"] = (
+            proposal["periods"][0]["environmental_release_m3"] + 1
+        )
         outcome = evaluate_allocation_proposal(
             proposal, stricter, self.proposal_schema, self.outcome_schema,
             Decimal(str(self.suite["tolerance_m3"])),
