@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1.0",
-  "benchmark_id": "ITOPS-OBSERVATION-RESILIENCE-RECEIPT-001",
+  "benchmark_id": "ITOPS-OBS-RESILIENCE-RECEIPT-001",
   "cases": [
     {
       "case_id": "RCP-001",
