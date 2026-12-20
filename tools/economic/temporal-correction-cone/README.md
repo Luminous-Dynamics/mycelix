@@ -95,3 +95,26 @@ The package requires every step's `ConsumedReceiptSetDigest` to match the
 canonical sorted list of receipt digests the step claims to consume. The
 execution-proof owner must still establish that these claimed dependencies
 reflect actual execution; this reference does not replay the program.
+
+
+## Bounded formal model
+
+The `formal/` directory contains `CorrectionImpactCone.tla` and two small
+TLC configurations:
+
+- `CorrectionImpactCone.cfg`: a normal three-step chain with two owner
+  frontier coordinates.
+- `CorrectionImpactConeStaleHead.cfg`: the same DAG but an advertised active
+  head lies inside the impact closure; completion must report the stale head
+  as rejected, not accepted.
+
+The model covers direct consumers, transitive descendant closure, monotonic
+impact growth, parent-before-child requalification ordering, exact closure at
+completion, coordinate-wise frontier advance, and stale active-head exclusion.
+The stale-head case is represented as an explicit rejected completion state.
+
+**Formal status:** model/configuration authored but TLC has not been run. A
+model-check result must record TLC version, command, state count, invariant
+results, and exact Git commit before describing any property as model-checked.
+The Go randomized DAG oracle is a separate executable test, not a substitute
+for TLC.
