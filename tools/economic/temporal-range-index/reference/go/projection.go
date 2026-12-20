@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"hash"
 	"io"
 	"strings"
 	"unicode/utf8"
@@ -160,7 +161,6 @@ func ComputeOwnerProjectionReplayAuditV1(
 	}
 
 	records := make([]IntervalRecordV1, 0, len(inventory.Receipts))
-	logEntries := make([][]byte, 0, len(inventory.LogLeaves))
 	var totalLogBytes uint64
 	var totalAssertionPayloadBytes uint64
 	var nonTemporal uint64
@@ -183,7 +183,6 @@ func ComputeOwnerProjectionReplayAuditV1(
 			return OwnerProjectionReplayAuditV1{}, ErrProjectionLeafCoverage
 		}
 		totalLogBytes += leafBytes
-		logEntries = append(logEntries, leaf.EntryBytes)
 		previousSequence = leaf.OwnerSequence
 
 		projection, hasProjection := projectionsByLeaf[leaf.LeafIndex]
@@ -262,7 +261,7 @@ func ComputeOwnerProjectionReplayAuditV1(
 		return OwnerProjectionReplayAuditV1{}, ErrProjectionInventoryMismatch
 	}
 
-	recomputedLogRoot := rfc9162TreeHashV1(logEntries)
+	recomputedLogRoot := rfc9162TreeHashLeavesV1(inventory.LogLeaves)
 	if fmt.Sprintf("sha256:%x", recomputedLogRoot) != binding.OwnerLogRootDigest {
 		return OwnerProjectionReplayAuditV1{}, ErrProjectionInventoryMismatch
 	}
@@ -337,38 +336,41 @@ func hashAcceptedReceiptInventoryV1(
 	binding OwnerIntervalIndexBindingV1,
 	inventory AcceptedReceiptInventoryV1,
 ) [32]byte {
-	var preimage bytes.Buffer
-	preimage.WriteByte(0x50)
-	preimage.WriteString(projectionInventoryDomainV1)
-	appendIntervalScopeBytesV1(&preimage, scope)
-	appendForestStringV1(&preimage, binding.OwnerRef)
-	appendForestStringV1(&preimage, binding.OwnerHistoryRef)
-	_ = binary.Write(&preimage, binary.BigEndian, binding.OwnerSequence)
-	_ = binary.Write(&preimage, binary.BigEndian, binding.TreeSize)
-	appendForestStringV1(&preimage, binding.OwnerLogRootDigest)
+	// Stream the canonical V1 preimage directly into SHA-256. The byte order and
+	// field framing intentionally match the original bytes.Buffer implementation.
+	digest := sha256.New()
+	writeProjectionByteV1(digest, 0x50)
+	_, _ = io.WriteString(digest, projectionInventoryDomainV1)
+	writeProjectionScopeV1(digest, scope)
+	writeProjectionStringV1(digest, binding.OwnerRef)
+	writeProjectionStringV1(digest, binding.OwnerHistoryRef)
+	writeProjectionUint64V1(digest, binding.OwnerSequence)
+	writeProjectionUint64V1(digest, binding.TreeSize)
+	writeProjectionStringV1(digest, binding.OwnerLogRootDigest)
 
-	// Commit the complete owner-log leaf sequence, including entries that do not use the V1 knowledge-receipt envelope.
-	_ = binary.Write(&preimage, binary.BigEndian, uint64(len(inventory.LogLeaves)))
+	// Commit every owner-log leaf, including non-knowledge events, without
+	// materializing a second copy of the entire inventory preimage.
+	writeProjectionUint64V1(digest, uint64(len(inventory.LogLeaves)))
 	for _, leaf := range inventory.LogLeaves {
-		_ = binary.Write(&preimage, binary.BigEndian, leaf.LeafIndex)
-		_ = binary.Write(&preimage, binary.BigEndian, leaf.OwnerSequence)
-		_ = binary.Write(&preimage, binary.BigEndian, uint32(len(leaf.EntryBytes)))
-		preimage.Write(leaf.EntryBytes)
+		writeProjectionUint64V1(digest, leaf.LeafIndex)
+		writeProjectionUint64V1(digest, leaf.OwnerSequence)
+		writeProjectionUint32V1(digest, uint32(len(leaf.EntryBytes)))
+		_, _ = digest.Write(leaf.EntryBytes)
 	}
 
-	// Then commit the explicit semantic projection assigned to receipt leaves.
-	_ = binary.Write(&preimage, binary.BigEndian, uint64(len(inventory.Receipts)))
+	// Commit each explicit semantic projection in its supplied canonical order.
+	writeProjectionUint64V1(digest, uint64(len(inventory.Receipts)))
 	for _, receipt := range inventory.Receipts {
-		_ = binary.Write(&preimage, binary.BigEndian, receipt.ReceiptLogLeafIndex)
-		_ = binary.Write(&preimage, binary.BigEndian, receipt.OwnerSequence)
-		appendForestStringV1(&preimage, receipt.ReceiptDigest)
-		appendForestStringV1(&preimage, receipt.AssertionDigest)
-		_ = binary.Write(&preimage, binary.BigEndian, uint32(len(receipt.AssertionPayloadBytes)))
-		preimage.Write(receipt.AssertionPayloadBytes)
-		_ = binary.Write(&preimage, binary.BigEndian, uint32(len(receipt.CanonicalReceiptEntryBytes)))
-		preimage.Write(receipt.CanonicalReceiptEntryBytes)
-		appendForestStringV1(&preimage, receipt.AssertionID)
-		preimage.WriteByte(byte(receipt.Class))
+		writeProjectionUint64V1(digest, receipt.ReceiptLogLeafIndex)
+		writeProjectionUint64V1(digest, receipt.OwnerSequence)
+		writeProjectionStringV1(digest, receipt.ReceiptDigest)
+		writeProjectionStringV1(digest, receipt.AssertionDigest)
+		writeProjectionUint32V1(digest, uint32(len(receipt.AssertionPayloadBytes)))
+		_, _ = digest.Write(receipt.AssertionPayloadBytes)
+		writeProjectionUint32V1(digest, uint32(len(receipt.CanonicalReceiptEntryBytes)))
+		_, _ = digest.Write(receipt.CanonicalReceiptEntryBytes)
+		writeProjectionStringV1(digest, receipt.AssertionID)
+		writeProjectionByteV1(digest, byte(receipt.Class))
 		if receipt.Class == ReceiptProjectsIntervalAssertionV1 {
 			record := IntervalRecordV1{
 				AssertionRef:  receipt.AssertionRef,
@@ -376,10 +378,10 @@ func hashAcceptedReceiptInventoryV1(
 				ValidTo:       receipt.ValidTo,
 				ReceiptDigest: receipt.ReceiptDigest,
 			}
-			appendIntervalRecordBytesV1(&preimage, record)
+			writeProjectionRecordV1(digest, record)
 		}
 	}
-	return sha256.Sum256(preimage.Bytes())
+	return projectionHashSumV1(digest)
 }
 
 func hashOwnerProjectionAuditV1(
@@ -392,27 +394,82 @@ func hashOwnerProjectionAuditV1(
 	intervalCount uint64,
 	nonTemporalCount uint64,
 ) [32]byte {
-	var preimage bytes.Buffer
-	preimage.WriteByte(0x51)
-	preimage.WriteString(projectionAuditDomainV1)
-	appendIntervalScopeBytesV1(&preimage, scope)
-	appendForestStringV1(&preimage, binding.OwnerRef)
-	appendForestStringV1(&preimage, binding.OwnerHistoryRef)
-	_ = binary.Write(&preimage, binary.BigEndian, binding.OwnerSequence)
-	_ = binary.Write(&preimage, binary.BigEndian, binding.TreeSize)
-	appendForestStringV1(&preimage, binding.OwnerLogRootDigest)
-	preimage.Write(inventoryDigest[:])
-	preimage.Write(indexRoot[:])
-	_ = binary.Write(&preimage, binary.BigEndian, receiptCount)
-	_ = binary.Write(&preimage, binary.BigEndian, nonKnowledgeReceiptLeafCount)
-	_ = binary.Write(&preimage, binary.BigEndian, intervalCount)
-	_ = binary.Write(&preimage, binary.BigEndian, nonTemporalCount)
-	_ = binary.Write(&preimage, binary.BigEndian, uint32(len(binding.Gaps)))
+	digest := sha256.New()
+	writeProjectionByteV1(digest, 0x51)
+	_, _ = io.WriteString(digest, projectionAuditDomainV1)
+	writeProjectionScopeV1(digest, scope)
+	writeProjectionStringV1(digest, binding.OwnerRef)
+	writeProjectionStringV1(digest, binding.OwnerHistoryRef)
+	writeProjectionUint64V1(digest, binding.OwnerSequence)
+	writeProjectionUint64V1(digest, binding.TreeSize)
+	writeProjectionStringV1(digest, binding.OwnerLogRootDigest)
+	_, _ = digest.Write(inventoryDigest[:])
+	_, _ = digest.Write(indexRoot[:])
+	writeProjectionUint64V1(digest, receiptCount)
+	writeProjectionUint64V1(digest, nonKnowledgeReceiptLeafCount)
+	writeProjectionUint64V1(digest, intervalCount)
+	writeProjectionUint64V1(digest, nonTemporalCount)
+	writeProjectionUint32V1(digest, uint32(len(binding.Gaps)))
 	for _, gap := range binding.Gaps {
-		_ = binary.Write(&preimage, binary.BigEndian, gap.First)
-		_ = binary.Write(&preimage, binary.BigEndian, gap.Last)
+		writeProjectionUint64V1(digest, gap.First)
+		writeProjectionUint64V1(digest, gap.Last)
 	}
-	return sha256.Sum256(preimage.Bytes())
+	return projectionHashSumV1(digest)
+}
+
+func writeProjectionByteV1(dst hash.Hash, value byte) {
+	var encoded [1]byte
+	encoded[0] = value
+	_, _ = dst.Write(encoded[:])
+}
+
+func writeProjectionUint32V1(dst hash.Hash, value uint32) {
+	var encoded [4]byte
+	binary.BigEndian.PutUint32(encoded[:], value)
+	_, _ = dst.Write(encoded[:])
+}
+
+func writeProjectionUint64V1(dst hash.Hash, value uint64) {
+	var encoded [8]byte
+	binary.BigEndian.PutUint64(encoded[:], value)
+	_, _ = dst.Write(encoded[:])
+}
+
+func writeProjectionInt64V1(dst hash.Hash, value int64) {
+	writeProjectionUint64V1(dst, uint64(value))
+}
+
+func writeProjectionStringV1(dst hash.Hash, value string) {
+	writeProjectionUint32V1(dst, uint32(len(value)))
+	_, _ = io.WriteString(dst, value)
+}
+
+func writeProjectionScopeV1(dst hash.Hash, scope IntervalScopeV1) {
+	writeProjectionStringV1(dst, scope.VerifierRef)
+	writeProjectionStringV1(dst, scope.PolicyEpochRef)
+	writeProjectionStringV1(dst, scope.NamespaceRef)
+	writeProjectionStringV1(dst, scope.SubjectRef)
+	writeProjectionStringV1(dst, scope.ClaimID)
+	writeProjectionStringV1(dst, scope.SourceFrontierDigest)
+}
+
+func writeProjectionRecordV1(dst hash.Hash, record IntervalRecordV1) {
+	writeProjectionStringV1(dst, record.AssertionRef)
+	writeProjectionInt64V1(dst, record.ValidFrom.Seconds)
+	writeProjectionUint32V1(dst, record.ValidFrom.Nanos)
+	if record.ValidTo.Open {
+		writeProjectionByteV1(dst, 1)
+		return
+	}
+	writeProjectionByteV1(dst, 0)
+	writeProjectionInt64V1(dst, record.ValidTo.At.Seconds)
+	writeProjectionUint32V1(dst, record.ValidTo.At.Nanos)
+}
+
+func projectionHashSumV1(digest hash.Hash) [32]byte {
+	var result [32]byte
+	copy(result[:], digest.Sum(nil))
+	return result
 }
 
 func appendIntervalScopeBytesV1(dst *bytes.Buffer, scope IntervalScopeV1) {
@@ -590,4 +647,39 @@ func rfc9162TreeHashV1(entries [][]byte) [32]byte {
 		}
 	}
 	return treeHash(leaves)
+}
+
+// rfc9162TreeHashLeavesV1 computes the RFC 9162 Merkle Tree Hash in one pass.
+// It retains only the uncombined binary peaks, so auxiliary hash memory is O(log n).
+// The input order is significant and must already be the canonical leaf-index order.
+func rfc9162TreeHashLeavesV1(leaves []OwnerLogLeafV1) [32]byte {
+	if len(leaves) == 0 {
+		return sha256.Sum256(nil)
+	}
+
+	peaks := make([][32]byte, 0, 64)
+	for leafIndex, leaf := range leaves {
+		node := rfc9162LeafHashV1(leaf.EntryBytes)
+		carry := uint64(leafIndex)
+		for carry&1 == 1 {
+			if len(peaks) == 0 {
+				// This cannot occur for a valid append sequence, but fail closed
+				// instead of indexing outside the peak stack.
+				return [32]byte{}
+			}
+			left := peaks[len(peaks)-1]
+			peaks = peaks[:len(peaks)-1]
+			node = rfc9162NodeHashV1(left, node)
+			carry >>= 1
+		}
+		peaks = append(peaks, node)
+	}
+
+	// The remaining peaks represent descending left-to-right power-of-two
+	// subtrees. Fold right-to-left to match RFC 9162's largest-power split.
+	root := peaks[len(peaks)-1]
+	for i := len(peaks) - 2; i >= 0; i-- {
+		root = rfc9162NodeHashV1(peaks[i], root)
+	}
+	return root
 }
