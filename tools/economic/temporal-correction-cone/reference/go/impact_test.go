@@ -337,3 +337,37 @@ func TestParentEdgesMustBindExactStateAndProofOutputs(t *testing.T) {
 		t.Fatalf("forged parent output binding accepted: %v", err)
 	}
 }
+
+
+func TestImpactDigestCommitsToConsumedReceiptMetadata(t *testing.T) {
+	correction, receipts, steps := fixture()
+	first, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range receipts {
+		if receipts[i].Digest == digestFixture("receipt:unrelated") {
+			receipts[i].OwnerSequence = 3
+		}
+	}
+	second, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !equalStrings(first.ImpactStepIDs, second.ImpactStepIDs) {
+		t.Fatal("receipt metadata fixture unexpectedly changed affected descendants")
+	}
+	if first.ImpactDigest == second.ImpactDigest {
+		t.Fatal("impact digest did not commit to consumed receipt owner/sequence metadata")
+	}
+}
+
+func TestEveryDeclaredCausalDependencyMustBeInInventoryAndFrontier(t *testing.T) {
+	correction, receipts, steps := fixture()
+	correction.CausalDependencyDigests = append(
+		correction.CausalDependencyDigests, digestFixture("receipt:unavailable-dependency"),
+	)
+	if _, err := ComputeImpactCone(correction, receipts, steps); err != ErrMissingSupersededReceipt {
+		t.Fatalf("missing causal dependency receipt accepted: %v", err)
+	}
+}
