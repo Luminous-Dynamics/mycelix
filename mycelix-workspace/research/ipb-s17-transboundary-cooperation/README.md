@@ -12,7 +12,9 @@ The first scenario family is a synthetic shared-water basin. Its purpose is to c
 
 - A benchmark protocol and matched-baseline ladder.
 - A source-pinned state-of-the-art and standards crosswalk.
-- A Draft 2020-12 scenario schema.
+- Draft 2020-12 scenario, composition-manifest and owner-receipt schemas.
+- A pinned E0 composition-plan manifest with exact Git blob references to the scenario, casebook, schema and protocol.
+- An independent preflight tool that verifies source pins and keeps all eight baseline arms NOT_RUN until owner receipts exist.
 - A three-period synthetic basin trajectory with hand-checkable water-balance identities.
 - A 37-case public adversarial/benign casebook with stable case IDs and typed dispositions.
 - A standard-library semantic validator (with pinned jsonschema for schema validation).
@@ -25,6 +27,7 @@ From this directory:
 ```bash
 python -m pip install "jsonschema==4.26.0"
 python tools/validate_ipb_s17.py
+python tools/validate_ipb_s17_composition.py
 python -m unittest discover -s tests -v
 ```
 
@@ -33,6 +36,12 @@ The fixture is deliberately small enough to hand-check. It is not intended to be
 ## Current execution boundary
 
 The v0.1 validator checks the schema, synthetic fixture invariants, water-balance identities, actor-level service floors, environmental minimums and casebook structure/identity. The 37 casebook rows are a specified conformance and challenge inventory; **they are not yet 37 executed mechanism experiments**. This increment does not execute B0–B6, solve a bargaining game, run a hydrological model, or produce comparative policy-effect results. Those require qualified owner-native game and basin execution receipts plus an independent outcome oracle.
+
+## E0 composition plan
+
+`fixtures/ipb-s17-composition-manifest-v0.1.json` pins the v0.1 scenario, 37-case casebook, schema and protocol to one immutable source commit and their Git blob IDs. The owner-receipt schema defines the minimum provenance, qualification, input/output and claim-ceiling envelope for future Mycelix, Symtropy, Sol-Atlas and Symthaea outputs.
+
+The current manifest is deliberately `PLAN_ONLY`: it records eight baseline arms as `NOT_RUN`, five owner dependencies as not consumed, zero consumed receipts and no result receipt. `validate_ipb_s17_composition.py` checks the schema, exact source Git blob IDs and this non-execution boundary. A successful preflight means only that the plan and its source pins are internally consistent; it does not mean any baseline or cooperation mechanism ran.
 
 ## Ownership boundaries
 
