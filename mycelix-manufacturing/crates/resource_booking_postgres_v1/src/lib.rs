@@ -758,7 +758,7 @@ impl PostgresResourceBookingStore {
                 &mut transaction,
                 owner_id,
                 resource_id,
-                now_micros,
+                database_now_micros,
             )
             .await?;
         let hold_id = format!("hold:{}", request.request_id);
