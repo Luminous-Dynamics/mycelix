@@ -173,6 +173,11 @@ pub fn validate_create_usage_attestation(
     {
         return Ok(ValidateCallbackResult::Invalid(msg));
     }
+    if att.verified || att.verifier_pubkey.is_some() || att.verifier_signature.is_some() {
+        return Ok(ValidateCallbackResult::Invalid(
+            "New usage attestations must be unverified and contain no verifier metadata".into(),
+        ));
+    }
     if att.witness_commitment.len() != 32 {
         return Ok(ValidateCallbackResult::Invalid(
             "witness_commitment must be exactly 32 bytes (Blake3)".into(),
@@ -189,21 +194,70 @@ pub fn validate_create_usage_attestation(
             UsageAttestation::MAX_PROOF_SIZE
         )));
     }
-    if let Some(ref pk) = att.verifier_pubkey {
-        if pk.len() != 32 {
-            return Ok(ValidateCallbackResult::Invalid(
-                "verifier_pubkey must be exactly 32 bytes (Ed25519)".into(),
-            ));
-        }
-    }
-    if let Some(ref sig) = att.verifier_signature {
-        if sig.len() != 64 {
-            return Ok(ValidateCallbackResult::Invalid(
-                "verifier_signature must be exactly 64 bytes".into(),
-            ));
-        }
-    }
     Ok(ValidateCallbackResult::Valid)
+}
+
+/// Validate the only permitted UsageAttestation update transition.
+///
+/// The source assertion and proof material are immutable. The original author
+/// may attach verifier metadata to an unverified predecessor. This is a
+/// per-update transition check: it does not prove that no competing sibling
+/// update references the same predecessor. It also does not establish that the
+/// supplied verifier key is trusted or that its signature is cryptographically
+/// valid; those are separate outstanding requirements.
+fn validate_usage_attestation_update(
+    original_author: &AgentPubKey,
+    update_author: &AgentPubKey,
+    original: &UsageAttestation,
+    updated: &UsageAttestation,
+) -> ValidateCallbackResult {
+    if original_author != update_author {
+        return ValidateCallbackResult::Invalid(
+            "Only the original attestation author may attach verification metadata".into(),
+        );
+    }
+
+    if original.verified
+        || original.verifier_pubkey.is_some()
+        || original.verifier_signature.is_some()
+    {
+        return ValidateCallbackResult::Invalid(
+            "UsageAttestation already has verification metadata".into(),
+        );
+    }
+
+    if original.id != updated.id
+        || original.dependency_id != updated.dependency_id
+        || original.user_did != updated.user_did
+        || original.witness_commitment != updated.witness_commitment
+        || original.proof_bytes != updated.proof_bytes
+        || original.generated_at != updated.generated_at
+        || original.expires_at != updated.expires_at
+    {
+        return ValidateCallbackResult::Invalid(
+            "UsageAttestation identity, proof, and lifetime fields are immutable".into(),
+        );
+    }
+
+    if !updated.verified {
+        return ValidateCallbackResult::Invalid(
+            "UsageAttestation verification transition must set verified=true".into(),
+        );
+    }
+
+    match (&updated.verifier_pubkey, &updated.verifier_signature) {
+        (Some(public_key), Some(signature)) if public_key.len() == 32 && signature.len() == 64 => {
+            ValidateCallbackResult::Valid
+        }
+        (Some(public_key), Some(signature)) => ValidateCallbackResult::Invalid(format!(
+            "Verifier metadata has invalid lengths: public key {} bytes (expected 32), signature {} bytes (expected 64)",
+            public_key.len(),
+            signature.len()
+        )),
+        _ => ValidateCallbackResult::Invalid(
+            "Verifier public key and signature must be supplied together".into(),
+        ),
+    }
 }
 
 // ── HDI Validation Callback ──────────────────────────────────────────
@@ -219,20 +273,34 @@ pub fn validate(op: Op) -> ExternResult<ValidateCallbackResult> {
             },
             OpEntry::UpdateEntry {
                 app_entry,
-                action: _,
-                original_action_hash: _,
+                action,
+                original_action_hash,
                 original_entry_hash: _,
             } => match app_entry {
                 EntryTypes::Anchor(_) => Ok(ValidateCallbackResult::Valid),
                 EntryTypes::UsageReceipt(_) => Ok(ValidateCallbackResult::Invalid(
                     "Usage receipts are immutable and cannot be updated".into(),
                 )),
-                EntryTypes::UsageAttestation(_att) => {
-                    // Allow updates only for verification fields.
-                    // Full verification requires host access (must_get_valid_record),
-                    // so we permit the update here — the coordinator enforces
-                    // that only verified/verifier fields change.
-                    Ok(ValidateCallbackResult::Valid)
+                EntryTypes::UsageAttestation(updated) => {
+                    // DHT peers must enforce the transition. Coordinator-only
+                    // checks are bypassable by a peer with a different coordinator.
+                    let original_record = must_get_valid_record(original_action_hash)?;
+                    let original_att: Option<UsageAttestation> = original_record
+                        .entry()
+                        .to_app_option()
+                        .map_err(|error| wasm_error!(WasmErrorInner::Guest(error.to_string())))?;
+                    let Some(original_att) = original_att else {
+                        return Ok(ValidateCallbackResult::Invalid(
+                            "UsageAttestation update must reference an existing UsageAttestation"
+                                .into(),
+                        ));
+                    };
+                    Ok(validate_usage_attestation_update(
+                        original_record.action().author(),
+                        &action.author,
+                        &original_att,
+                        &updated,
+                    ))
                 }
             },
             _ => Ok(ValidateCallbackResult::Valid),
@@ -547,12 +615,12 @@ mod tests {
     }
 
     #[test]
-    fn test_attestation_valid_verifier_fields() {
-        let mut a = valid_attestation();
-        a.verifier_pubkey = Some(vec![0u8; 32]);
-        a.verifier_signature = Some(vec![0u8; 64]);
-        let result = validate_create_usage_attestation(test_action(), a).unwrap();
-        assert_eq!(result, ValidateCallbackResult::Valid);
+    fn test_attestation_verifier_fields_rejected_at_creation() {
+        let mut att = valid_attestation();
+        att.verifier_pubkey = Some(vec![0u8; 32]);
+        att.verifier_signature = Some(vec![0u8; 64]);
+        let result = validate_create_usage_attestation(test_action(), att).unwrap();
+        assert!(matches!(result, ValidateCallbackResult::Invalid(_)));
     }
 
     #[test]
@@ -625,6 +693,163 @@ mod tests {
         a.user_did = "did:mycelix:someone-else-entirely".into();
         let result = validate_create_usage_attestation(test_action(), a).unwrap();
         assert!(matches!(result, ValidateCallbackResult::Invalid(_)));
+    }
+
+    fn verified_update(original: &UsageAttestation) -> UsageAttestation {
+        let mut updated = original.clone();
+        updated.verified = true;
+        updated.verifier_pubkey = Some(vec![0x42; 32]);
+        updated.verifier_signature = Some(vec![0x99; 64]);
+        updated
+    }
+
+    fn assert_update_rejected(original: &UsageAttestation, updated: &UsageAttestation) {
+        let author = test_action().author;
+        assert!(matches!(
+            validate_usage_attestation_update(&author, &author, original, updated),
+            ValidateCallbackResult::Invalid(_)
+        ));
+    }
+
+    #[test]
+    fn test_new_attestation_cannot_claim_preverified_state() {
+        let mut att = valid_attestation();
+        att.verified = true;
+        att.verifier_pubkey = Some(vec![0x42; 32]);
+        att.verifier_signature = Some(vec![0x99; 64]);
+        let result = validate_create_usage_attestation(test_action(), att).unwrap();
+        assert!(matches!(result, ValidateCallbackResult::Invalid(_)));
+    }
+
+    #[test]
+    fn test_new_attestation_cannot_include_partial_verifier_metadata() {
+        let mut att = valid_attestation();
+        att.verifier_pubkey = Some(vec![0x42; 32]);
+        let result = validate_create_usage_attestation(test_action(), att).unwrap();
+        assert!(matches!(result, ValidateCallbackResult::Invalid(_)));
+    }
+
+    #[test]
+    fn test_valid_verification_transition_is_accepted() {
+        let original = valid_attestation();
+        let updated = verified_update(&original);
+        let author = test_action().author;
+        assert_eq!(
+            validate_usage_attestation_update(&author, &author, &original, &updated),
+            ValidateCallbackResult::Valid
+        );
+    }
+
+    #[test]
+    fn test_usage_attestation_update_requires_original_author() {
+        let original = valid_attestation();
+        let updated = verified_update(&original);
+        let original_author = test_action().author;
+        let other_author = AgentPubKey::from_raw_36(vec![1u8; 36]);
+        assert!(matches!(
+            validate_usage_attestation_update(&original_author, &other_author, &original, &updated),
+            ValidateCallbackResult::Invalid(_)
+        ));
+    }
+
+    #[test]
+    fn test_update_cannot_change_attestation_id() {
+        let original = valid_attestation();
+        let mut updated = verified_update(&original);
+        updated.id.push_str("-substituted");
+        assert_update_rejected(&original, &updated);
+    }
+
+    #[test]
+    fn test_update_cannot_change_dependency_id() {
+        let original = valid_attestation();
+        let mut updated = verified_update(&original);
+        updated.dependency_id.push_str("-substituted");
+        assert_update_rejected(&original, &updated);
+    }
+
+    #[test]
+    fn test_update_cannot_change_user_did() {
+        let original = valid_attestation();
+        let mut updated = verified_update(&original);
+        updated.user_did.push_str("-substituted");
+        assert_update_rejected(&original, &updated);
+    }
+
+    #[test]
+    fn test_update_cannot_change_witness_commitment() {
+        let original = valid_attestation();
+        let mut updated = verified_update(&original);
+        updated.witness_commitment[0] ^= 0xff;
+        assert_update_rejected(&original, &updated);
+    }
+
+    #[test]
+    fn test_update_cannot_change_proof_bytes() {
+        let original = valid_attestation();
+        let mut updated = verified_update(&original);
+        updated.proof_bytes[0] ^= 0xff;
+        assert_update_rejected(&original, &updated);
+    }
+
+    #[test]
+    fn test_update_cannot_change_generated_at() {
+        let original = valid_attestation();
+        let mut updated = verified_update(&original);
+        updated.generated_at = Timestamp::from_micros(1);
+        assert_update_rejected(&original, &updated);
+    }
+
+    #[test]
+    fn test_update_cannot_change_expires_at() {
+        let original = valid_attestation();
+        let mut updated = verified_update(&original);
+        updated.expires_at = Some(Timestamp::from_micros(1));
+        assert_update_rejected(&original, &updated);
+    }
+
+    #[test]
+    fn test_update_cannot_leave_verified_false() {
+        let original = valid_attestation();
+        let mut updated = verified_update(&original);
+        updated.verified = false;
+        assert_update_rejected(&original, &updated);
+    }
+
+    #[test]
+    fn test_update_requires_both_verifier_fields() {
+        let original = valid_attestation();
+
+        let mut missing_key = verified_update(&original);
+        missing_key.verifier_pubkey = None;
+        assert_update_rejected(&original, &missing_key);
+
+        let mut missing_signature = verified_update(&original);
+        missing_signature.verifier_signature = None;
+        assert_update_rejected(&original, &missing_signature);
+    }
+
+    #[test]
+    fn test_update_rejects_invalid_verifier_field_lengths() {
+        let original = valid_attestation();
+
+        let mut bad_key = verified_update(&original);
+        bad_key.verifier_pubkey = Some(vec![0x42; 31]);
+        assert_update_rejected(&original, &bad_key);
+
+        let mut bad_signature = verified_update(&original);
+        bad_signature.verifier_signature = Some(vec![0x99; 63]);
+        assert_update_rejected(&original, &bad_signature);
+    }
+
+    #[test]
+    fn test_update_rejects_preverified_original() {
+        let mut original = valid_attestation();
+        original.verified = true;
+        original.verifier_pubkey = Some(vec![0x42; 32]);
+        original.verifier_signature = Some(vec![0x99; 64]);
+        let updated = verified_update(&original);
+        assert_update_rejected(&original, &updated);
     }
 
     #[test]
