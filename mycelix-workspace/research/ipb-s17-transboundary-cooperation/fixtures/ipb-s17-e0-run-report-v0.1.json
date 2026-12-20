@@ -1,0 +1,162 @@
+{
+  "report_id": "IPB-S17-REPORT-E0-PLAN-001",
+  "schema_version": "0.1.0",
+  "benchmark_id": "IPB-S17-TRANSBOUNDARY-COOPERATION-001",
+  "report_state": "NOT_RUN",
+  "source_snapshot": {
+    "repository": "Luminous-Dynamics/mycelix",
+    "commit_sha": "f4116a8ff334ccf48af6c469003453ca430d16b4",
+    "scenario_fixture_git_blob_sha": "75ab27c7135965c34e909a207dce49bd4ea2d7e7",
+    "casebook_git_blob_sha": "972f0e03cad0792ca7a63b5c2dba8ce7d711ee8d",
+    "scenario_schema_git_blob_sha": "c945cf0b1957e1404c10029e8cde28b587cc9b1f",
+    "protocol_git_blob_sha": "a9b50df290aae535bc62bdd31768446948b6ecef"
+  },
+  "evaluation_design": {
+    "design_status": "NOT_RUN",
+    "paired_scenarios": "REQUIRED",
+    "common_random_numbers": "REQUIRED_FOR_STOCHASTIC_ARMS",
+    "held_out_split": "NOT_RUN",
+    "resource_budget": null
+  },
+  "arms": [
+    {
+      "arm_id": "B0_LOCAL_NONCOOPERATION",
+      "arm_kind": "BASELINE",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "No independently specified local policy baseline has been executed.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    },
+    {
+      "arm_id": "B1_STATIC_QUOTA",
+      "arm_kind": "BASELINE",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "No frozen quota/entitlement rule and shortage semantics have been executed.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    },
+    {
+      "arm_id": "B2_CLASSICAL_ALLOCATION",
+      "arm_kind": "BASELINE",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "No assumption-compatible classical allocation rule has been executed.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    },
+    {
+      "arm_id": "B3_ONE_SHOT_BARGAINING",
+      "arm_kind": "BASELINE",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "The consumed Mycelix finite-game receipt does not implement a bargaining protocol; no S17 bargaining execution exists.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    },
+    {
+      "arm_id": "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
+      "arm_kind": "BASELINE",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "No source-aligned stochastic/dynamic Rubinstein implementation and calibrated forecast run has been executed.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    },
+    {
+      "arm_id": "B4_REPEATED_GAME",
+      "arm_kind": "BASELINE",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "No Symtropy repeated-game execution receipt has been consumed.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    },
+    {
+      "arm_id": "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
+      "arm_kind": "BASELINE",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "No independent constrained upper-bound oracle has been executed.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    },
+    {
+      "arm_id": "B6_ADAPTIVE_POLYCENTRIC_COMPACT",
+      "arm_kind": "BASELINE",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "No frozen executable compact policy or authority-transition trace has been executed.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    },
+    {
+      "arm_id": "M0_NO_MECHANISM_CONTROL",
+      "arm_kind": "INTERVENTION",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "The unmodified source interaction game has not been replayed in S17.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    },
+    {
+      "arm_id": "M1_REPETITION",
+      "arm_kind": "INTERVENTION",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "No executable repetition/partner-turnover intervention receipt has been consumed.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    },
+    {
+      "arm_id": "M2_REPUTATION",
+      "arm_kind": "INTERVENTION",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "No executable reputation/evidence-age/dependency intervention receipt has been consumed.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    },
+    {
+      "arm_id": "M3_VOLUNTARY_MEDIATION",
+      "arm_kind": "INTERVENTION",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "No executable voluntary mediation/delegation intervention receipt has been consumed.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    },
+    {
+      "arm_id": "M4_OUTCOME_CONTRACTING",
+      "arm_kind": "INTERVENTION",
+      "run_status": "NOT_RUN",
+      "comparability": "NOT_ASSESSED",
+      "disposition": "NOT_RUN",
+      "why_not_run": "No executable opt-in contract/settlement intervention receipt has been consumed.",
+      "consumed_receipt_ids": [],
+      "metrics": null
+    }
+  ],
+  "aggregate_score": null,
+  "claim_ceiling": {
+    "synthetic_only": true,
+    "legal_applicability": "NOT_ASSESSED",
+    "field_deployment": false,
+    "predictive_validity": "NOT_ESTABLISHED",
+    "comparative_superiority": "NOT_ESTABLISHED",
+    "external_effects": false
+  }
+}
