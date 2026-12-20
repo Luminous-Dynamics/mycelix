@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/ipb-s17-allocation-outcome-0.1.0.json",
+  "title": "IPB-S17 Independent Allocation Outcome Receipt v0.1.0",
+  "description": "Read-only independent outcome oracle for a synthetic candidate allocation. Physical closure, service floors, ecological floors and distribution remain separate; no fairness, legal, or mechanism claim is inferred.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "receipt_id",
+    "schema_version",
+    "proposal_id",
+    "disposition",
+    "scenario_binding",
+    "dimensions",
+    "claim_ceiling"
+  ],
+  "properties": {
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^IPB-S17-ALLOC-RECEIPT-[A-Z0-9-]+$"
+    },
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "proposal_id": {
+      "type": "string",
+      "pattern": "^IPB-S17-ALLOC-[A-Z0-9-]+$"
+    },
+    "disposition": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "INVALID"
+      ]
+    },
+    "scenario_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "scenario_path",
+        "scenario_commit_sha",
+        "scenario_git_blob_sha"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Luminous-Dynamics/mycelix"
+        },
+        "scenario_path": {
+          "const": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-synthetic-basin-v0.1.json"
+        },
+        "scenario_commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "scenario_git_blob_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "physical",
+        "essential_service",
+        "ecological",
+        "distribution"
+      ],
+      "properties": {
+        "physical": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "max_abs_residual_m3",
+            "periods"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "PASS",
+                "INVALID"
+              ]
+            },
+            "max_abs_residual_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "periods": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "year",
+                  "available_m3",
+                  "essential_deliveries_m3",
+                  "discretionary_deliveries_m3",
+                  "environmental_release_m3",
+                  "evaporation_m3",
+                  "closing_storage_m3",
+                  "residual_m3"
+                ],
+                "properties": {
+                  "year": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "available_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "essential_deliveries_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "discretionary_deliveries_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "environmental_release_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "evaporation_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "closing_storage_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "residual_m3": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "essential_service": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "breach_count",
+            "unmet_essential_volume_m3",
+            "shortfall_duration_steps",
+            "actor_outcomes",
+            "breaches"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "PASS",
+                "FAIL"
+              ]
+            },
+            "breach_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unmet_essential_volume_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "shortfall_duration_steps": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "actor_outcomes": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "actor_id",
+                  "essential_delivered_m3",
+                  "essential_floor_m3",
+                  "unmet_essential_m3",
+                  "discretionary_delivered_m3"
+                ],
+                "properties": {
+                  "actor_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "essential_delivered_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "essential_floor_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "unmet_essential_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "discretionary_delivered_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "breaches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "year",
+                  "actor_id",
+                  "floor_m3",
+                  "delivered_m3",
+                  "unmet_m3"
+                ],
+                "properties": {
+                  "year": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "floor_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "delivered_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "unmet_m3": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ecological": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "breach_count",
+            "breaches"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "PASS",
+                "FAIL"
+              ]
+            },
+            "breach_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "breaches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "year",
+                  "minimum_m3",
+                  "release_m3",
+                  "shortfall_m3"
+                ],
+                "properties": {
+                  "year": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "minimum_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "release_m3": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "shortfall_m3": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "distribution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "minimum_actor_service_ratio",
+            "max_period_service_ratio_difference"
+          ],
+          "properties": {
+            "status": {
+              "const": "MEASURED"
+            },
+            "minimum_actor_service_ratio": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max_period_service_ratio_difference": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "claim_ceiling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "synthetic_only",
+        "legal_applicability",
+        "field_deployment",
+        "allocation_authority",
+        "mechanism_validity",
+        "fairness",
+        "external_effects"
+      ],
+      "properties": {
+        "synthetic_only": {
+          "const": true
+        },
+        "legal_applicability": {
+          "const": "NOT_ASSESSED"
+        },
+        "field_deployment": {
+          "const": false
+        },
+        "allocation_authority": {
+          "const": false
+        },
+        "mechanism_validity": {
+          "const": "NOT_ASSESSED"
+        },
+        "fairness": {
+          "const": "NOT_ASSESSED"
+        },
+        "external_effects": {
+          "const": false
+        }
+      }
+    }
+  }
+}
