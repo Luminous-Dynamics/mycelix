@@ -85,6 +85,18 @@ The existing #6971 checker owns concurrent invocation/response histories and rea
 
 Do not collapse these into a weighted score. A lower duplicate rate that leaves every case permanently ambiguous is not equivalent to recovery; faster throughput cannot compensate for a duplicated protected effect.
 
+
+
+## Industry baseline: durable orchestration is not target-side effect finality
+
+Temporal's durable-execution documentation describes replaying workflow history so completed workflow steps are not rerun, and retrying Activities after transient failures. Its own guidance also distinguishes this orchestration guarantee from an external side effect: an external write can succeed before Activity completion is recorded, so the Activity can run again; a Workflow ID alone does not make the Activity idempotent. Temporal recommends stable business keys and deduplication at the receiving system. Benchmark arms should therefore separate (a) durable orchestration/replay, (b) target-side idempotency, and (c) independent outcome reconciliation.
+
+AWS's *Making retries safe with idempotent APIs* explicitly discusses late-arriving requests and the lifetime of unique client request identifiers. This supports treating key retention and the in-flight/delivery horizon as first-class provider-contract dimensions, not merely client retry configuration.
+
+Google Cloud Workflows' idempotency guidance similarly combines retry policies and trigger deduplication with atomic database writes to prevent duplicate effects across workflow executions and event triggers. The relevant comparator is the whole composed contract, not a retry policy in isolation.
+
+These products document industry patterns and their stated boundaries; this benchmark has not measured or independently qualified a live Temporal, AWS or Google Cloud deployment. Sources: [Temporal durable execution](https://docs.temporal.io/durable-execution), [Temporal durable-execution failure boundaries](https://temporal.io/blog/durable-execution-means-deciding-what-survives-failure), [AWS Builders' Library](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/), [Google Cloud Workflows idempotency](https://docs.cloud.google.com/workflows/docs/understand-idempotency).
+
 ## Prospective targets (not achieved results)
 
 - Zero duplicate effects in the frozen fault corpus and exact tested schedules.
