@@ -23,8 +23,9 @@ The first scenario family is a synthetic shared-water basin. Its purpose is to c
 - A standard-library semantic validator (with pinned jsonschema for schema validation).
 - An independent candidate-allocation outcome oracle with versioned proposal/outcome schemas and six synthetic controls (reference pass, essential-service breach, ecological-flow breach, mass-balance invalidity, benign distribution shift and inter-period storage discontinuity).
 - A manifest-pinned allocation-oracle control suite and evaluator source; these controls do not count as execution of any B0–B6 or M0–M4 mechanism arm.
+- Deterministic metamorphic tests for actor-order invariance, floor monotonicity, physical-tolerance boundaries and non-aggregated per-actor distributions.
 - Mutation tests and a path-scoped GitHub Actions workflow.
-- **65 test methods** across the fixture validator, composition/report contract and independent allocation oracle.
+- **70 test methods** across the fixture validator, composition/report contract and independent allocation oracle.
 
 ## Reproduce
 
@@ -55,6 +56,8 @@ A proposal can specify only actor-level essential/discretionary deliveries, envi
 - environmental-flow shortfall;
 - per-actor essential and discretionary deliveries;
 - minimum service ratio and between-actor service-ratio difference.
+
+The allocation-oracle test suite also checks actor-order permutation invariance, monotonicity under stricter essential-service and ecological floors, exact tolerance boundaries, and preservation of actor-level distribution rather than scalar aggregation.
 
 The six control cases include a conserving reference, separate essential-service and ecological failures, a mass-balance-invalid proposal, a benign discretionary redistribution, and a stock-continuity failure where every period's local balance closes but one year's closing storage does not equal the next year's opening storage. This prevents a candidate from silently resetting basin stocks between periods. Distribution is exposed rather than collapsed into a fairness score.
 
