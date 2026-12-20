@@ -95,7 +95,7 @@ Relevant standards and integration precedents:
 
 - **EIDR:** audiovisual work/version identifiers; useful for resolving title and edition identity. https://www.eidr.org/
 - **DVB-I:** internet service discovery and programme metadata; includes a model for presenting broadcast and broadband linear services in a coherent receiver UI. https://dvb.org/solutions/service-discovery-metadata/
-- **HbbTV 2.0.4:** connected-TV applications, accessibility, DVB-I and voice-assistant integration. https://www.hbbtv.org/resource-library/specifications/
+- **HbbTV 2.0.5:** connected-TV applications, accessibility, DVB-I and voice-assistant integration. https://www.hbbtv.org/resource-library/specifications/
 - **ATSC 3.0:** US-oriented IP-based terrestrial TV system, interactive applications, emergency information and personalization. https://www.atsc.org/atsc-documents/type/3-0-standards/
 - **MPEG-DASH:** adaptive streaming over HTTP; relevant to first-party or licensed playback pipelines, not a way to access a commercial service. https://www.mpeg.org/standards/MPEG-DASH/
 - **Android TV / Google TV:** media actions, Watch Next and media sessions depend on app integration and platform support. https://developer.android.com/training/tv/get-started/google-tv
