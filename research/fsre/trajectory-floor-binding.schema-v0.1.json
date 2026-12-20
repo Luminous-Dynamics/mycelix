@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mycelix.net/schemas/fsre/trajectory-floor-binding-v0.1.json",
+  "title": "FSRE Service Trajectory Floor Binding v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile_version", "fixture_status", "claim_ceiling", "cases"],
+  "properties": {
+    "profile_version": {"const": "0.1.0"},
+    "fixture_status": {"const": "SYNTHETIC_PUBLIC_DEVELOPMENT_ONLY"},
+    "claim_ceiling": {"type": "string", "minLength": 1},
+    "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "manifest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["service_id", "cohort_id", "scenario_id", "scenario_digest", "interval_id", "interval_start_seconds", "interval_end_seconds", "time_basis_id", "source_manifest_digest"],
+      "properties": {
+        "service_id": {"type": "string", "minLength": 1},
+        "cohort_id": {"type": "string", "minLength": 1},
+        "scenario_id": {"type": "string", "minLength": 1},
+        "scenario_digest": {"$ref": "#/$defs/digest"},
+        "interval_id": {"type": "string", "minLength": 1},
+        "interval_start_seconds": {"type": "integer", "minimum": 0},
+        "interval_end_seconds": {"type": "integer", "minimum": 1},
+        "time_basis_id": {"type": "string", "minLength": 1},
+        "source_manifest_digest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_id", "schema_version", "service_id", "cohort_id", "scenario_id", "scenario_digest", "interval_id", "interval_start_seconds", "interval_end_seconds", "time_basis_id", "safe_service_floor_ref", "minimum_safe_service_fraction", "quality_policy_ref", "quality_required", "trajectory_kind", "model_owner", "model_ref", "model_version", "model_domain_disposition", "model_domain_evidence_ref", "trajectory_report_ref", "trajectory_report_digest", "source_manifest_digest", "decision_cutoff_seconds", "source_frontier_max_available_at_seconds", "future_information_used"],
+      "properties": {
+        "schema_id": {"const": "luminous.fsre.trajectory-floor-binding"},
+        "schema_version": {"const": "0.1.0"},
+        "service_id": {"type": "string", "minLength": 1},
+        "cohort_id": {"type": "string", "minLength": 1},
+        "scenario_id": {"type": "string", "minLength": 1},
+        "scenario_digest": {"$ref": "#/$defs/digest"},
+        "interval_id": {"type": "string", "minLength": 1},
+        "interval_start_seconds": {"type": "integer", "minimum": 0},
+        "interval_end_seconds": {"type": "integer", "minimum": 1},
+        "time_basis_id": {"type": "string", "minLength": 1},
+        "safe_service_floor_ref": {"type": "string"},
+        "minimum_safe_service_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "quality_policy_ref": {"type": "string"},
+        "quality_required": {"type": "boolean"},
+        "trajectory_kind": {"enum": ["SCENARIO_SIMULATION", "FORECAST", "OBSERVED"]},
+        "model_owner": {"type": "string", "minLength": 1},
+        "model_ref": {"type": "string", "minLength": 1},
+        "model_version": {"type": "string", "minLength": 1},
+        "model_domain_disposition": {"enum": ["QUALIFIED_FOR_SCOPE", "OUT_OF_DOMAIN", "NOT_QUALIFIED", "NOT_APPLICABLE", "UNKNOWN"]},
+        "model_domain_evidence_ref": {"type": "string", "minLength": 1},
+        "trajectory_report_ref": {"type": "string", "minLength": 1},
+        "trajectory_report_digest": {"$ref": "#/$defs/digest"},
+        "source_manifest_digest": {"$ref": "#/$defs/digest"},
+        "decision_cutoff_seconds": {"type": "integer", "minimum": 0},
+        "source_frontier_max_available_at_seconds": {"type": "integer", "minimum": 0},
+        "future_information_used": {"type": "boolean"}
+      }
+    },
+    "substitutability": {
+      "type": "object", "additionalProperties": false,
+      "required": ["disposition", "transfer_accepted", "current_owner_before", "current_owner_after", "service_delivery_established"],
+      "properties": {
+        "disposition": {"enum": ["QUALIFIED_STANDBY_OPTION_WITHIN_DECLARED_SCOPE", "QUALIFIED_ACCEPTED_HANDOFF_OPTION_WITHIN_DECLARED_SCOPE", "UNKNOWN", "UNAVAILABLE_FOR_SCENARIO", "INVALID_INPUT"]},
+        "transfer_accepted": {"type": "boolean"},
+        "current_owner_before": {"type": "string", "minLength": 1},
+        "current_owner_after": {"type": "string", "minLength": 1},
+        "service_delivery_established": {"type": "boolean"}
+      }
+    },
+    "expected": {
+      "type": "object", "additionalProperties": false,
+      "required": ["disposition", "reason_codes"],
+      "properties": {
+        "disposition": {"enum": ["PROSPECTIVE_SUBSTITUTE_FLOOR_MET_WITHIN_MODEL_SCOPE", "PROSPECTIVE_ACCEPTED_HANDOFF_FLOOR_MET_WITHIN_MODEL_SCOPE", "OBSERVED_HISTORY_FLOOR_MET_ONLY", "SERVICE_FLOOR_BREACHED", "UNKNOWN", "SUBSTITUTE_UNAVAILABLE_FOR_SCENARIO", "INVALID_INPUT"]},
+        "reason_codes": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      }
+    },
+    "case": {
+      "type": "object", "additionalProperties": false,
+      "required": ["case_id", "manifest", "binding", "substitutability", "trajectory_report", "expected"],
+      "properties": {
+        "case_id": {"type": "string", "pattern": "^TRJ-[0-9]{3}$"},
+        "manifest": {"$ref": "#/$defs/manifest"},
+        "binding": {"$ref": "#/$defs/binding"},
+        "substitutability": {"$ref": "#/$defs/substitutability"},
+        "trajectory_report": {"type": "string", "minLength": 1},
+        "expected": {"$ref": "#/$defs/expected"}
+      }
+    }
+  }
+}
