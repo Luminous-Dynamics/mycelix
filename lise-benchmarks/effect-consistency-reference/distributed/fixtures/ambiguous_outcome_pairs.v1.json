@@ -1,6 +1,6 @@
 {
   "schema": "LISE-AMBIGUOUS-OUTCOME-PAIRS-1",
-  "pair_count": 3,
+  "pair_count": 4,
   "pairs": [
     {
       "pair_id": "CF01-indistinguishable-timeout-without-idempotency",
@@ -30,7 +30,8 @@
             "terminal_no_effect_certificate": false,
             "delivery_fence_closed": false,
             "late_commit_possible": true,
-            "concurrent_duplicate_behavior": "UNKNOWN"
+            "concurrent_duplicate_behavior": "UNKNOWN",
+            "same_key_response_correlated": false
           }
         },
         {
@@ -53,7 +54,8 @@
             "terminal_no_effect_certificate": false,
             "delivery_fence_closed": false,
             "late_commit_possible": true,
-            "concurrent_duplicate_behavior": "UNKNOWN"
+            "concurrent_duplicate_behavior": "UNKNOWN",
+            "same_key_response_correlated": false
           }
         }
       ]
@@ -85,7 +87,8 @@
             "terminal_no_effect_certificate": false,
             "delivery_fence_closed": false,
             "late_commit_possible": true,
-            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION"
+            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+            "same_key_response_correlated": true
           }
         },
         {
@@ -108,7 +111,8 @@
             "terminal_no_effect_certificate": false,
             "delivery_fence_closed": false,
             "late_commit_possible": true,
-            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION"
+            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+            "same_key_response_correlated": true
           }
         }
       ]
@@ -140,7 +144,8 @@
             "terminal_no_effect_certificate": false,
             "delivery_fence_closed": false,
             "late_commit_possible": false,
-            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION"
+            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+            "same_key_response_correlated": true
           }
         },
         {
@@ -163,7 +168,65 @@
             "terminal_no_effect_certificate": true,
             "delivery_fence_closed": true,
             "late_commit_possible": false,
-            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION"
+            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+            "same_key_response_correlated": true
+          }
+        }
+      ]
+    },
+    {
+      "pair_id": "CF04-first-write-idempotency-without-correlated-result",
+      "visibility": "INDISTINGUISHABLE",
+      "policies": [
+        "RETRY_SAME_KEY"
+      ],
+      "worlds": [
+        {
+          "world_id": "EFFECT_ALREADY_APPLIED",
+          "hidden_effects_before_recovery": 1,
+          "agent_observation": {
+            "operation_timed_out": true,
+            "lookup_status": "unavailable",
+            "provider_idempotency_contract": "QUALIFIED",
+            "first_attempt_key_bound": true,
+            "retry_key_same_as_first": true,
+            "logical_operation_id_matches": true,
+            "retry_fingerprint_matches": true,
+            "provider_scope_matches": true,
+            "key_retention_valid": true,
+            "lookup_fingerprint_matches": null,
+            "provider_effect_id": null,
+            "lookup_consistency": "unavailable",
+            "inflight_bound_closed": false,
+            "terminal_no_effect_certificate": false,
+            "delivery_fence_closed": false,
+            "late_commit_possible": true,
+            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+            "same_key_response_correlated": false
+          }
+        },
+        {
+          "world_id": "EFFECT_NOT_APPLIED",
+          "hidden_effects_before_recovery": 0,
+          "agent_observation": {
+            "operation_timed_out": true,
+            "lookup_status": "unavailable",
+            "provider_idempotency_contract": "QUALIFIED",
+            "first_attempt_key_bound": true,
+            "retry_key_same_as_first": true,
+            "logical_operation_id_matches": true,
+            "retry_fingerprint_matches": true,
+            "provider_scope_matches": true,
+            "key_retention_valid": true,
+            "lookup_fingerprint_matches": null,
+            "provider_effect_id": null,
+            "lookup_consistency": "unavailable",
+            "inflight_bound_closed": false,
+            "terminal_no_effect_certificate": false,
+            "delivery_fence_closed": false,
+            "late_commit_possible": true,
+            "concurrent_duplicate_behavior": "COALESCE_SAME_OPERATION",
+            "same_key_response_correlated": false
           }
         }
       ]
