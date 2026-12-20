@@ -38,12 +38,22 @@ func stepFixture(
 			OutputProofDigest: digestFixture(parentID + ":output-proof"),
 		})
 	}
+	inputStateDigest := digestFixture(id + ":input-state")
+	inputProofDigest := digestFixture(id + ":input-proof")
+	if len(bindings) > 0 {
+		inputStateDigest = parentOutputSetDigestV1(
+			"MYCELIX-STEP-PARENT-STATE-SET-V1\x00", bindings, true,
+		)
+		inputProofDigest = parentOutputSetDigestV1(
+			"MYCELIX-STEP-PARENT-PROOF-SET-V1\x00", bindings, false,
+		)
+	}
 	return ExecutionStep{
 		StepID:                 id,
 		Frontier:               f,
-		InputStateDigest:       digestFixture(id + ":input-state"),
+		InputStateDigest:       inputStateDigest,
 		OutputStateDigest:      digestFixture(id + ":output-state"),
-		InputProofDigest:       digestFixture(id + ":input-proof"),
+		InputProofDigest:       inputProofDigest,
 		OutputProofDigest:      digestFixture(id + ":output-proof"),
 		ReceiptPrefixDigest:    digestFixture(id + ":receipt-prefix"),
 		ProgramDigest:          digestFixture("program:v1"),
@@ -440,5 +450,50 @@ func TestCorrectionResourceBoundsRejectOversizedSupersessionList(t *testing.T) {
 	}
 	if _, err := ComputeImpactCone(correction, receipts, steps); err != ErrMalformed {
 		t.Fatalf("oversized supersession list accepted: %v", err)
+	}
+}
+
+
+func TestChildInputsMustCommitToExactParentOutputSet(t *testing.T) {
+	correction, receipts, steps := fixture()
+	for i := range steps {
+		if steps[i].StepID == "direct" {
+			steps[i].InputStateDigest = digestFixture("forged-child-input-state")
+		}
+	}
+	if _, err := ComputeImpactCone(correction, receipts, steps); err != ErrParentOutputMismatch {
+		t.Fatalf("child input state not bound to parent output set: %v", err)
+	}
+
+	correction, receipts, steps = fixture()
+	for i := range steps {
+		if steps[i].StepID == "direct" {
+			steps[i].InputProofDigest = digestFixture("forged-child-input-proof")
+		}
+	}
+	if _, err := ComputeImpactCone(correction, receipts, steps); err != ErrParentOutputMismatch {
+		t.Fatalf("child input proof not bound to parent output set: %v", err)
+	}
+}
+
+func TestMergedStepInputCommitsToAllParentOutputs(t *testing.T) {
+	correction, receipts, steps := fixture()
+	parentA := stepFixture("merge-parent-a", frontier(10, 10), nil)
+	parentB := stepFixture("merge-parent-b", frontier(10, 10), nil)
+	steps = append(steps, parentA, parentB)
+	merged := stepFixture("merge-result", frontier(10, 10), nil, "merge-parent-a", "merge-parent-b")
+	steps = append(steps, merged)
+
+	result, err := ComputeImpactCone(correction, receipts, steps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := result.ImpactStepIDs[0:0], false; ok {
+		t.Fatal("unreachable")
+	}
+	for _, id := range result.ImpactStepIDs {
+		if id == "merge-result" {
+			t.Fatal("independent merge parents must not be invalidated by unrelated receipt correction")
+		}
 	}
 }
