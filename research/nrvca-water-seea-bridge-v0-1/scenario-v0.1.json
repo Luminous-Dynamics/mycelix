@@ -12,7 +12,8 @@
     "period": {
       "start": "2025-10-01",
       "end": "2026-09-30",
-      "time_basis": "hydrological_year_october_september"
+      "time_basis": "hydrological_year_october_september",
+      "period_id": "HYDRO-2025-26"
     },
     "currency": "ZAR",
     "currency_minor_unit": "cent"
@@ -103,7 +104,8 @@
       "abstraction_equals_distribution_loss_plus_supply_to_economy": true,
       "supply_to_economy_equals_household_plus_industry_use": true,
       "supply_to_economy_equals_return_flow_plus_consumptive_use": true
-    }
+    },
+    "period_ref": "HYDRO-2025-26"
   },
   "physical_asset_account": {
     "asset_boundary_id": "SYN-CATCHMENT-ASSET-001",
@@ -111,7 +113,8 @@
     "opening_stock_m3": 5000,
     "net_stock_change_m3": -100,
     "closing_stock_m3": 4900,
-    "evidence_class": "synthetic_known_answer"
+    "evidence_class": "synthetic_known_answer",
+    "period_ref": "HYDRO-2025-26"
   },
   "utility_dma_subaccount": {
     "account_boundary_id": "SYN-DMA-001",
@@ -127,7 +130,8 @@
     "water_balance_residual_m3": 30,
     "closure_tolerance_m3": 10,
     "closure_status": "not_closed",
-    "catchment_account_equivalence": false
+    "catchment_account_equivalence": false,
+    "period_ref": "HYDRO-2025-26"
   },
   "economic_accounts": {
     "accounting_basis": "synthetic_sna_compatible_production_accounts",
@@ -178,7 +182,8 @@
         "cash_contribution": false,
         "counts_as_private_principal": false
       }
-    ]
+    ],
+    "period_ref": "HYDRO-2025-26"
   },
   "crosswalk": [
     {
