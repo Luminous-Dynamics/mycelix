@@ -23,10 +23,10 @@ The first scenario family is a synthetic shared-water basin. Its purpose is to c
 - A standard-library semantic validator (with pinned jsonschema for schema validation).
 - An independent candidate-allocation outcome oracle with versioned proposal/outcome schemas and six synthetic controls (reference pass, essential-service breach, ecological-flow breach, mass-balance invalidity, benign distribution shift and inter-period storage discontinuity).
 - A manifest-pinned allocation-oracle control suite and evaluator source; these controls do not count as execution of any B0–B6 or M0–M4 mechanism arm.
-- A reference-only pin to EXTREL-COMPOSE-001's owner-local partial-order trace (10 owner streams, 18 events, exact commit/schema/trace blobs, 87 structural tests); it remains NOT_CONSUMED and is not copied into a second trace store.
+- Reference-only pins to EXTREL-COMPOSE-001's owner-local partial-order trace (10 owner streams, 18 events, exact commit/schema/trace blobs, 87 structural tests) and five-axis source-dependency assurance (804 cases, 4,020 axis checks, exact evaluator/schema/results pins); both remain NOT_CONSUMED and are not copied into duplicate S17 stores/evaluators.
 - Deterministic metamorphic tests for actor-order invariance, floor monotonicity, physical-tolerance boundaries and non-aggregated per-actor distributions.
 - Mutation tests and a path-scoped GitHub Actions workflow.
-- **72 test methods** across the fixture validator, composition/report contract and independent allocation oracle.
+- **74 test methods** across the fixture validator, composition/report contract and independent allocation oracle.
 
 ## Reproduce
 
@@ -75,6 +75,20 @@ The current manifest is deliberately `PLAN_ONLY`: it records eight baseline arms
 `schema/ipb-s17-run-report-v0.1.schema.json` defines the eventual comparison-report shape for all 13 arms. Each arm reports separate physical/service, distribution, mechanism, institutional/legal-process, epistemic and operational vectors. Unmeasured dimensions keep a typed `measurement_state`; absent values remain `null`, not zero. There is no aggregate cooperation/fairness/trust score (`aggregate_score` is required to be `null`).
 
 `fixtures/ipb-s17-e0-run-report-v0.1.json` is a schema-valid **NOT_RUN** report: every arm is `NOT_RUN`, no metrics are present and no result is implied. The preflight checks its 13 ordered arm IDs and source pins against the plan manifest. This defines what future run reports must look like; it does not execute the arms.
+
+## Source-dependency assurance and common-cause limits
+
+The composition manifest also pins EXTREL-SOURCE-DEPENDENCY-001 from the exact owner commit `f6b8c22e0832642530b37ec93400184708f3b5d4`. That owner profile checks five separate dependency axes: observation lineage, measurement process, chain of custody, analysis process, and governance influence. It reports declared overlaps conservatively and retains incomplete, unknown and disputed inventory states. It never emits `independent=true`.
+
+The referenced synthetic adversarial benchmark contains 804 cases (800 generated) and 4,020 typed-axis checks. In its published results:
+- 802/802 explicitly represented shared dependencies were detected;
+- 378/378 hidden common causes absent from the observed graph were left as abstentions;
+- zero of 105 deliberately false “complete inventory” claims were cleared;
+- 48 false-declared overlaps occurred among 2,840 true-negative axes (1.69%).
+
+Two observationally identical twin groups had opposite latent truth and identical evaluator predictions. This is an important identifiability limit: hidden common causes cannot be recovered from graph intersection when the necessary lineage is not present. The right result is UNKNOWN/ABSTAIN, not a guessed independence claim.
+
+This is a public, deterministic, oracle-separated synthetic benchmark, **not an independent blind trial, statistical independence proof, vendor comparison or real water-evidence assessment**. Its five-axis evaluator remains owned by EXTREL; S17 pins its exact source/results and consumes no receipt. The reference result can inform future S17 scenario design, especially S17-015, but does not change E0 mechanism execution status.
 
 ## External-relations and temporal composition
 
