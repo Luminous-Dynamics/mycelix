@@ -14,7 +14,8 @@
     "baseline_arms",
     "owner_dependencies",
     "execution",
-    "claim_ceiling"
+    "claim_ceiling",
+    "intervention_arms"
   ],
   "properties": {
     "manifest_id": {
@@ -263,6 +264,50 @@
         },
         "comparative_superiority": {
           "const": "NOT_ESTABLISHED"
+        }
+      }
+    },
+    "intervention_arms": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "intervention_id",
+          "method_owner",
+          "execution_status",
+          "comparability_status",
+          "why_not_run",
+          "output_receipt"
+        ],
+        "properties": {
+          "intervention_id": {
+            "enum": [
+              "M0_NO_MECHANISM_CONTROL",
+              "M1_REPETITION",
+              "M2_REPUTATION",
+              "M3_VOLUNTARY_MEDIATION",
+              "M4_OUTCOME_CONTRACTING"
+            ]
+          },
+          "method_owner": {
+            "const": "symtropy"
+          },
+          "execution_status": {
+            "const": "NOT_RUN"
+          },
+          "comparability_status": {
+            "const": "NOT_ASSESSED"
+          },
+          "why_not_run": {
+            "type": "string",
+            "minLength": 1
+          },
+          "output_receipt": {
+            "type": "null"
+          }
         }
       }
     }
