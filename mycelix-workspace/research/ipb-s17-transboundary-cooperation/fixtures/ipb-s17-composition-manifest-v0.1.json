@@ -1,0 +1,169 @@
+{
+  "manifest_id": "IPB-S17-E0-PLAN-001",
+  "manifest_version": "0.1.0",
+  "benchmark_id": "IPB-S17-TRANSBOUNDARY-COOPERATION-001",
+  "manifest_state": "PLAN_ONLY",
+  "source_snapshot": {
+    "repository": "Luminous-Dynamics/mycelix",
+    "commit_sha": "aef3ee9f8ef76cac7b365ca7a8016a3214427996",
+    "source_files": [
+      {
+        "role": "scenario_fixture",
+        "path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/ipb-s17-synthetic-basin-v0.1.json",
+        "git_blob_sha": "75ab27c7135965c34e909a207dce49bd4ea2d7e7",
+        "commit_sha": "aef3ee9f8ef76cac7b365ca7a8016a3214427996"
+      },
+      {
+        "role": "casebook",
+        "path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/fixtures/IPB_S17_CASEBOOK_001.csv",
+        "git_blob_sha": "972f0e03cad0792ca7a63b5c2dba8ce7d711ee8d",
+        "commit_sha": "aef3ee9f8ef76cac7b365ca7a8016a3214427996"
+      },
+      {
+        "role": "scenario_schema",
+        "path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/schema/ipb-s17-scenario-v0.1.schema.json",
+        "git_blob_sha": "c945cf0b1957e1404c10029e8cde28b587cc9b1f",
+        "commit_sha": "aef3ee9f8ef76cac7b365ca7a8016a3214427996"
+      },
+      {
+        "role": "protocol",
+        "path": "mycelix-workspace/research/ipb-s17-transboundary-cooperation/IPB_S17_PROTOCOL_001.md",
+        "git_blob_sha": "553195fd08086a3e9badc98a58b21a169ab55281",
+        "commit_sha": "aef3ee9f8ef76cac7b365ca7a8016a3214427996"
+      }
+    ]
+  },
+  "baseline_arms": [
+    {
+      "baseline_id": "B0_LOCAL_NONCOOPERATION",
+      "method_owner": "ipb-s17-adapter",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Local policy functions, outside options and service consequences are not yet represented by an independently checked executable baseline.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B1_STATIC_QUOTA",
+      "method_owner": "ipb-s17-adapter",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Quota rule, entitlement source and shortage/curtailment semantics require an explicit frozen method contract.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B2_CLASSICAL_ALLOCATION",
+      "method_owner": "ipb-s17-adapter",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Each bankruptcy/Shapley-family rule needs its own applicability assumptions and independent calculation oracle; not all rules are comparable to the current three-actor fixture.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B3_ONE_SHOT_BARGAINING",
+      "method_owner": "mycelix",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "The finite-game draft qualifies a bounded pure-strategy normal-form analysis, not a Rubinstein bargaining implementation or a complete allocation mechanism.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B3A_STOCHASTIC_DYNAMIC_RUBINSTEIN",
+      "method_owner": "external-literature-reference",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "A source-aligned implementation, parameter/forecast model and reproducible source data are not pinned; literature alone is not an executable receipt.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B4_REPEATED_GAME",
+      "method_owner": "symtropy",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "Symtropy #4038 defines intervention work but no exact mechanism execution receipt has been consumed.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B5_CENTRALIZED_PERFECT_INFO_UPPER_BOUND",
+      "method_owner": "ipb-s17-adapter",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "A constrained diagnostic optimizer/oracle and objective-boundary specification are not yet implemented; this arm must remain a non-operational upper bound.",
+      "output_receipt": null
+    },
+    {
+      "baseline_id": "B6_ADAPTIVE_POLYCENTRIC_COMPACT",
+      "method_owner": "ipb-s17-adapter",
+      "execution_status": "NOT_RUN",
+      "comparability_status": "NOT_ASSESSED",
+      "why_not_run": "The compact's executable state-transition rules, mandate semantics, appeal/remedy paths and safe-exit rules are not yet frozen as an executable policy.",
+      "output_receipt": null
+    }
+  ],
+  "owner_dependencies": [
+    {
+      "dependency_id": "finite_game",
+      "owner": "mycelix",
+      "issue_ref": "#6813 / draft PR #6814",
+      "status": "QUALIFIED_DRAFT_SCOPE_LIMITED",
+      "qualification_scope": "Pure-strategy Nash analysis for complete finite normal-form games under the declared finite domain; the source remains in an open draft PR. It does not implement Rubinstein bargaining, stochastic/dynamic bargaining, repeated-game equilibria or mechanism-property proofs.",
+      "integration_status": "NOT_CONSUMED",
+      "source_commit_sha": "70ac4d36053b7173b187390ebf47babd10d58ee9",
+      "evidence_url": "https://github.com/Luminous-Dynamics/mycelix/actions/runs/50197712036"
+    },
+    {
+      "dependency_id": "mechanism_properties",
+      "owner": "mycelix",
+      "issue_ref": "#6820",
+      "status": "SPECIFICATION_ONLY_NO_EXECUTED_RECEIPT",
+      "qualification_scope": "Budget-balance and individual-rationality evidence is separately specified; no receipt has been consumed by S17.",
+      "integration_status": "NOT_CONSUMED",
+      "source_commit_sha": null,
+      "evidence_url": "https://github.com/Luminous-Dynamics/mycelix/issues/6820"
+    },
+    {
+      "dependency_id": "interaction_mechanisms",
+      "owner": "symtropy",
+      "issue_ref": "#4038",
+      "status": "SPECIFICATION_ONLY_NO_EXECUTED_RECEIPT",
+      "qualification_scope": "Repetition, reputation, mediation, contracting and partner-turnover semantics are in the research specification; S17 has no exact mechanism run receipt.",
+      "integration_status": "NOT_CONSUMED",
+      "source_commit_sha": null,
+      "evidence_url": "https://github.com/Luminous-Dynamics/symtropy/issues/4038"
+    },
+    {
+      "dependency_id": "physical_basin_model",
+      "owner": "symtropy",
+      "issue_ref": "#8278",
+      "status": "PROTOCOL_ONLY_NO_MODEL_RUN_RECEIPT",
+      "qualification_scope": "AquaFabric task-specific model qualification protocol exists; no calibrated basin model or physical-run receipt is consumed. E0 fixture remains synthetic.",
+      "integration_status": "NOT_CONSUMED",
+      "source_commit_sha": null,
+      "evidence_url": "https://github.com/Luminous-Dynamics/symtropy/issues/8278"
+    },
+    {
+      "dependency_id": "authority_legal_evidence",
+      "owner": "mycelix",
+      "issue_ref": "#7077 / #7085 / #7101",
+      "status": "REFERENCE_ONLY_APPLICABILITY_NOT_ASSESSED",
+      "qualification_scope": "Owner references identify legal-source, temporal and federated-water work; no jurisdiction-specific legal applicability, local authority, consent or real-world right is asserted by this plan.",
+      "integration_status": "NOT_CONSUMED",
+      "source_commit_sha": null,
+      "evidence_url": "https://github.com/Luminous-Dynamics/mycelix/issues/7101"
+    }
+  ],
+  "execution": {
+    "execution_status": "NOT_RUN",
+    "evidence_tier": "E0_PLANNED",
+    "seed": null,
+    "common_random_numbers": "REQUIRED_FOR_STOCHASTIC_ARMS",
+    "owner_receipts_consumed": 0,
+    "result_receipt": null
+  },
+  "claim_ceiling": {
+    "real_world_data": false,
+    "legal_applicability": "NOT_ASSESSED",
+    "field_deployment": false,
+    "external_effects": false,
+    "comparative_superiority": "NOT_ESTABLISHED"
+  }
+}
