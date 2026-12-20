@@ -212,7 +212,70 @@ S17 should use this distinction to improve scenario construction:
 
 This is a benchmark-construction and verification methodology, not a water-allocation or legal-governance baseline. S17 should not reproduce MAC-Bench's business/software tasks or import its task scores. It can borrow the dependency-graph discipline for future richer E1/E2 scenarios once owner-native water, authority and evidence receipts are available.
 
-## 8. What is and is not a fair SOTA claim
+## 8. Decentralized institutional collaboration and ask–wait–tell behavior
+
+### Cooperation Bench — asking, waiting for decisions, and notifying affected parties
+
+Dumitru et al., “Cooperation Bench: Tools Are Easy, People Are Hard,” arXiv (9 December 2026). https://arxiv.org/abs/2612.15271
+
+Cooperation Bench studies 75 long-horizon workplace tasks in a simulated property-management company with 11 office services, 287 tools and live colleagues who hold private information or decision authority. It evaluates 22 models from 12 providers over three runs per task. The best reported model passes 57.3% of single runs but reliably solves only 38.7% of tasks under the paper's three-consecutive-run criterion. The authors identify three recurring failure classes: agents do not ask, do not wait for the required decision, and do not tell affected colleagues. In 69 of 75 tasks, failure to ask is the most common issue. Source: https://arxiv.org/abs/2612.15271
+
+This is a single simulated workplace domain, not a treaty, physical-resource or legal benchmark. The scores must not be transferred to S17. Its useful contribution is the event structure: tool correctness can coexist with institutional process failure.
+
+S17 should model three distinct communication/decision events:
+1. **Ask:** a participant requests specific information or a decision from an identified holder/authority, for a declared purpose and deadline.
+2. **Wait:** the participant does not treat a pending decision as granted; it records the response window, timeout, refusal or escalation disposition.
+3. **Tell:** affected participants receive the required notice or result, with actual delivery evidence and time.
+
+A request, a delivered response, a competent decision and a notice to affected parties are different events. Sending a request does not prove receipt; receipt does not prove a decision; a decision does not prove that affected parties were notified. Track request precision, answerability, response latency, lawful non-response/withholding, decision authority, notice coverage, missed deadlines and reversible versus irreversible actions separately.
+
+### DecArena — discover and compose capability across decentralized networks
+
+Cheng et al., “DecArena: Evaluating Large-Scale Decentralized Multi-Agent Collaboration,” arXiv (11 November 2026). https://arxiv.org/abs/2611.15521
+
+DecArena frames decentralized discovery as a graph-constrained Dec-POMDP: agents observe local state and immediate neighbors, not a global registry; they must discover remote capabilities through multi-hop neighbor requests and compose them. Its benchmark contains 160 tasks, 100,000+ distributed tools, five network scales and three topologies. The paper reports that evaluated LLM agents struggle with remote capability discovery. Its GraphHarness baseline reports gains in task success, collaboration quality and efficiency in its own tool-discovery setting; those numerical effects are not expected S17 gains. Source: https://arxiv.org/abs/2611.15521
+
+The institutional analogue is that an upstream, downstream, basin, community or monitoring institution may know about a capability or dataset without sharing the same global view. S17 should test:
+- locally visible versus multi-hop evidence/capability discovery;
+- network partitions, churn, unavailable intermediaries and stale capability advertisements;
+- privacy-preserving remote execution versus copying data into a shared registry;
+- whether a request reaches the holder and whether the response is actually delivered;
+- cost and latency of discovery separately from the quality and lawful use of the returned result.
+
+Graph reachability is not authority, permission, consent, source independence or evidence truth. DecArena is a discovery/topology comparator, not a water-governance baseline.
+
+### LLawCo — behavioral laws for timely cooperation
+
+Zhou, Gan and Cherian, “LLawCo: Learning Laws of Cooperation for Modeling Embodied Multi-Agent Behavior,” *Proceedings of ICML 2026*, PMLR 306:164849–164866. https://proceedings.mlr.press/v306/zhou26i.html
+
+LLawCo derives behavioral rules from failures in decentralized, partially observable embodied collaboration. Its examples include “talk when necessary” and “wait for partner.” It introduces PARTNR-Dialog and reports average success improvements of 4.5% on PARTNR-Dialog and 6.8% on TDW-MAT over the compared open-source communicative-agent frameworks across four backbones. These are task- and method-specific results, not S17 estimates. Source: https://proceedings.mlr.press/v306/zhou26i.html
+
+S17 can use these principles to design controls for over-communication, premature action, missed coordination windows and failure to wait for a competent response. Do not turn such learned behavioral rules into authority rules or hard-code them as universal governance policy. Mycelix mandate/decision authority remains separate from Symthaea's coordination policy.
+
+### The three-graph separation — a design rule for S17
+
+Represent three relationships separately, each with its own identifiers, provenance, time and mutation controls:
+
+| Graph | Edge meaning | What it does **not** imply |
+|---|---|---|
+| Information/communication graph | Who can observe, request, receive or disclose a record through a permitted channel | Authority to decide, consent, truth or legal applicability |
+| Authority/mandate graph | Who may decide, delegate, refuse, ratify, appeal or remedy within a declared scope and time | That information was delivered or a task was completed |
+| Task/resource dependency graph | Which obligations, work branches, physical stocks, transfers and prerequisites depend on which others | Permission to act, institutional consent or evidentiary independence |
+
+This is a substantive improvement over treating every relationship as a generic agent edge. A reachable peer is not necessarily an authorized decision-maker; a delegate is not necessarily a communication channel; a shared resource dependency is not proof of information exchange. No graph should be inferred from another.
+
+Compose with existing owners rather than adding a fourth generic orchestration layer:
+- Symthaea #12786: whether/when/how to coordinate;
+- Symthaea #12762: hidden information and actual evidence surfacing;
+- Symthaea #11383: within-process request/verify/wait/stop policy;
+- Symthaea #10637: process adherence, human-agent handoff and shared situational awareness;
+- Mycelix: identity, mandates, permissions, local acceptance/refusal and appeal;
+- Symtropy: physical stock/resource dependencies and deterministic consequences.
+
+Future S17 scenario extensions should include paired counterfactuals: same physical task with/without a needed request; same request with/without delivery; same pending approval with a response versus timeout/refusal; same decision with versus without notice to affected parties; and the same institution graph with an unavailable intermediate node. These are evaluation-design extensions, not additional E0 allocation/mechanism arms.
+
+## 9. What is and is not a fair SOTA claim
+
 A meaningful contribution would be a reproducible benchmark that composes, in one matched experiment:
 
 1. physical basin state and service constraints;
@@ -226,13 +289,16 @@ This is a research hypothesis about a useful integration gap, not proof that no 
 
 Do not claim that IPB-S17 is better than commercial hydrological platforms. Its proposed comparison is with assumption-compatible allocation and governance mechanisms on the dimensions above. Commercial physical tools remain specialist baselines for the physical layer.
 
-## 9. Primary references
+## 10. Primary references
 
 - Yuan et al. (2026), DOI 10.1016/j.ejrh.2025.102989.
 - Kryston et al. (2022), DOI 10.1016/j.jhydrol.2022.128004.
 - Tewolde et al. (2026), CoopEval, https://proceedings.mlr.press/v306/tewolde26a.html.
 - Chu et al. (2026), MASBench, https://arxiv.org/abs/2610.04672 and https://github.com/BUPT-GAMMA/MASBench.
 - Chen et al. (2026), MAC-Bench, https://arxiv.org/abs/2611.01728.
+- Dumitru et al. (2026), Cooperation Bench, https://arxiv.org/abs/2612.15271.
+- Cheng et al. (2026), DecArena, https://arxiv.org/abs/2611.15521.
+- Zhou et al. (2026), LLawCo, https://proceedings.mlr.press/v306/zhou26i.html.
 - Kim et al. (2026), Nature Machine Intelligence, https://www.nature.com/articles/s42256-026-01268-y.
 - Sun et al. (2026), AgendaFlow, https://aclanthology.org/2026.findings-emnlp.322/.
 - Cui et al. (2026), Free-MAD, https://aclanthology.org/2026.findings-acl.1600/.
