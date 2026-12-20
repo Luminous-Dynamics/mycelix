@@ -61,6 +61,20 @@ References:
 - Xu, [Idempotency Is Not Recovery](https://arxiv.org/abs/2611.23353), arXiv:2611.23353.
 
 
+
+## Mapping into the existing concurrent-history owner
+
+The paired panel deliberately does not claim linearizability. Use the current #6971 checker for concrete invocation/response histories and real-time precedence:
+
+| Counterfactual / mutation | Existing #6971 anchor | Boundary to preserve |
+|---|---|---|
+| CF01 effect applied but acknowledgement lost; blind retry must be rejected after UNKNOWN | H011 provider-commit-lost-ack-reconcile, plus its test that inserts a delivery after the unknown outcome | The status of the first effect is independent from the caller's response; no new dispatch before reconciliation |
+| CF02 two hosts retry the same reserved logical operation | H005 two-replica exact-retry linearization; H006 two successful reservations is the negative control | Same operation/key history must have one legal committed reservation and no second effect; the provider-side duplicate contract is still a separate assumption |
+| P22/P23 operation or payload substitution under reused identity | H007 same-op-changed-digest | Real-time precedence and fingerprint conflict must not be repaired by reordering operations |
+| CF03 exact applied lookup vs terminal no-effect lookup | H011 provider-commit-lost-ack-reconcile | The provider lookup and effect receipt must bind the exact logical operation; only the not-applied branch with a closed delivery fence is retry-eligible |
+
+These are semantic crosswalks, not a claim that the existing 48 histories already contain every provider-specific condition in CF01-CF03. A future adapter trace must preserve the exact invocation/response events and provider delivery events; only then should it be added as a new frozen #6971 history and checked by that independent oracle.
+
 ## Industry orchestration comparison
 
 Add two matched arms when extending CF01-CF03 to agent runs:
