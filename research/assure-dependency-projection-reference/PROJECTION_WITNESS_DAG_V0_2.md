@@ -286,9 +286,10 @@ These are ambitious design goals for a controlled benchmark, not present perform
 
 - **V0.2a — completed as a research reference:** canonical Root/Extend/Choice bytes, structural ContentIds, ScopeId encoding v3, complete header/role/policy and selected closure-record serializers, and owner-receipt context derivation.
 - **V0.2b — initial owner bridge implemented:** consume a Complete ProjectionReceipt, reconstruct a deterministic topological closure from its selected records, and expand path witnesses. The bridge has fixed-diamond differential and fail-closed mutation tests; hosted Rust execution remains pending.
-- **V0.2c — partially implemented:** multi-root isolation and exact bounded expansion exist in the stand-alone circuit. Cross-binding cache sharing and durable serialization remain unimplemented.
+- **V0.2c — partially implemented:** multi-root isolation and exact bounded expansion exist in the stand-alone circuit. Durable MYCIRCU01 v1 binary serialization and strict decoding are now implemented as an experimental package. It stores circuit structure/scope but not selected source records or evidence payloads. Cross-binding cache sharing and incremental reverse-cone invalidation remain unimplemented.
 - **V0.2d — in progress:** add adversarial relation/currentness/bitemporal/role/scope mismatch cases, including 10,000 deterministic DAG differential comparisons and zero false-COMPLETE mutation gates.
 - **V0.2e — open in #7082:** immutable content-addressed snapshot diffs, reverse dependency-cone invalidation, local rebuild and stale-cache rejection.
 - **V0.2f — prospective:** matched benchmark against explicit enumeration, current ProvSQL canonical-form/d-DNNF cache, IMP provenance-sketch maintenance, graph-database retrieval and a simple topological DP baseline.
+- **V0.2g — newly opened:** compare the experimental fixed binary archive against RFC 8949 core deterministic CBOR with a versioned CDDL schema. Measure byte size, encode/decode p95, memory, cross-language support, schema evolution and malformed-input handling. Keep the binary format experimental until interop and maintenance costs are understood.
 
 Keep v0.1 as the audit-simple reference and compatibility reader until v0.2 has exact differential agreement and a reviewed proof of the expression construction/expansion invariants.
