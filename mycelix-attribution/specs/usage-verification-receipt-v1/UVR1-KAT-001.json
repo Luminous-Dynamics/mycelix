@@ -1,0 +1,69 @@
+{
+  "fixture_id": "UVR1-KAT-001",
+  "fixture_kind": "synthetic_known_answer_only",
+  "private_key_seed_hex": "4242424242424242424242424242424242424242424242424242424242424242",
+  "public_key_b64url": "IVL40Zt5HSRFMkLhXy6rbLfP-ntqXtMAl5YOBpiB2xI",
+  "canonical_payload_hex": "6d7963656c69783a6174747269627574696f6e3a75736167652d766572696669636174696f6e2d726563656970743a76310000010000002e6d7963656c69782e6174747269627574696f6e2e75736167652d766572696669636174696f6e2d72656365697074000200000002000100030000000101000a000000270102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627000b00000027292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f000c00000020ba5d976e0c0cc00a3aa815a97fd9a38d0a294fd60e926631e8480b33a265255b000d0000001163726174653a73657264653a312e302e30000e000000176469643a6d7963656c69783a7375626a6563742d303031000f00000020d5775b05df63dc34e5b9a6554f4a6cdd0acbfede66eb02e50547c50941632ab8001000000020771219688d6241f0836047c5f02008cd752a693d8288b0ef6ebeaa228f9c6768001100000020cf8d3d30b1901cf3d85599f0a154d14432739a77ef7ef27c4be1aa01afd44cb3001200000020deb61da3a9d0c0ee8ff717e3a6ef09af6d96200a476d00f10c835aadc7fd0c1000140000000a77696e74657266656c6c001500000006302e31332e3100160000001d6d7963656c69782d75736167652d6174746573746174696f6e2d6169720017000000013100180000002057afcc27c009cbc0b0955aba10fd924d83e2f5be461056b4fdf50a77a2b1fe5f00190000001a75736167652d6174746573746174696f6e2d70726f6f662d7631001a00000005312e302e30001b0000002044da6b2098988178faaffe793a8e7df3007d06dd928d1cde7f4f144c9063fabd001e000000186469643a6d7963656c69783a76657269666965722d303031001f000000276469643a6d7963656c69783a76657269666965722d3030312375736167652d766572696669657200200000000800000000000000070021000000275152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7071727374757677002200000020e22aa052c29892432e33cc9d1767bf69db7c1d94a06562fb07ec7aab3efd75d5002300000027797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f002400000027a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c70025000000204763894a9dfc733a0bd6b7586481b889d37f472a3a36b48512b00cfb5ba8eba2002600000020f225220ddc30411d3aec3cd99943491bff9658569a5f393bed2b76a699a5da500027000000204fdbf873d97152b01c31e21b1f39e39ececc336fb099277ffd5cdd911539550d00280000000a656432353531392d7631002900000027c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeef002a00000020ac3bf7b675c5adb1ea96edb9dd2961dc55406a190722a3e34bf1713d1c0019e6002b000000080006434bdf4c0000002c000000080006434bdf4c2710002d00000017747275737465642d74696d652d726563656970742d7631",
+  "canonical_payload_length": 1170,
+  "canonical_payload_sha256": "ff700795b9ec07eec604dfd4fae637fdbc50e44e7d503adcd9f9e7fc952b67c1",
+  "signature_b64url": "2RdWQwNPA43kuuw0LJLUr6QRRZFN5ZMgCkxuAWbcOm75a6Pa-R46goquxrJGm-FgJPjvt4r6IwLFBV65mnz2DQ",
+  "signature_verification": "valid_for_fixed_synthetic_key",
+  "receipt": {
+    "schema_id": "mycelix.attribution.usage-verification-receipt",
+    "schema_version": 1,
+    "outcome": "verified",
+    "attestation": {
+      "action_hash": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYn",
+      "entry_hash": "KSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+      "entry_digest_sha256": "ba5d976e0c0cc00a3aa815a97fd9a38d0a294fd60e926631e8480b33a265255b",
+      "dependency_id": "crate:serde:1.0.0",
+      "subject_did": "did:mycelix:subject-001",
+      "witness_commitment_sha256": "d5775b05df63dc34e5b9a6554f4a6cdd0acbfede66eb02e50547c50941632ab8",
+      "proof_sha256": "771219688d6241f0836047c5f02008cd752a693d8288b0ef6ebeaa228f9c6768",
+      "public_inputs_sha256": "cf8d3d30b1901cf3d85599f0a154d14432739a77ef7ef27c4be1aa01afd44cb3",
+      "statement_digest_sha256": "deb61da3a9d0c0ee8ff717e3a6ef09af6d96200a476d00f10c835aadc7fd0c10"
+    },
+    "proof_profile": {
+      "proof_system": "winterfell",
+      "proof_system_version": "0.13.1",
+      "air_id": "mycelix-usage-attestation-air",
+      "air_version": "1",
+      "public_inputs_schema_digest_sha256": "57afcc27c009cbc0b0955aba10fd924d83e2f5be461056b4fdf50a77a2b1fe5f",
+      "verification_profile_id": "usage-attestation-proof-v1",
+      "verification_profile_version": "1.0.0",
+      "verification_profile_digest_sha256": "44da6b2098988178faaffe793a8e7df3007d06dd928d1cde7f4f144c9063fabd"
+    },
+    "verifier": {
+      "did": "did:mycelix:verifier-001",
+      "key_id": "did:mycelix:verifier-001#usage-verifier",
+      "key_generation": "7",
+      "key_generation_action_hash": "UVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3",
+      "key_generation_digest_sha256": "e22aa052c29892432e33cc9d1767bf69db7c1d94a06562fb07ec7aab3efd75d5",
+      "key_admission_receipt_action_hash": "eXp7fH1-f4CBgoOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6f",
+      "verifier_build_digest_sha256": "4763894a9dfc733a0bd6b7586481b889d37f472a3a36b48512b00cfb5ba8eba2",
+      "verifier_policy_digest_sha256": "f225220ddc30411d3aec3cd99943491bff9658569a5f393bed2b76a699a5da50",
+      "trust_snapshot_digest_sha256": "4fdbf873d97152b01c31e21b1f39e39ececc336fb099277ffd5cdd911539550d",
+      "signature_scheme_id": "ed25519-v1",
+      "verifier_agent_binding_receipt_action_hash": "oaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2-v8DBwsPExcbH"
+    },
+    "time_context": {
+      "trusted_time_receipt_action_hash": "ycrLzM3Oz9DR0tPU1dbX2Nna29zd3t_g4eLj5OXm5-jp6uvs7e7v",
+      "accepted_frontier_digest_sha256": "ac3bf7b675c5adb1ea96edb9dd2961dc55406a190722a3e34bf1713d1c0019e6",
+      "verification_time_lower_bound_micros": "1760000000000000",
+      "verification_time_upper_bound_micros": "1760000000010000",
+      "verification_time_basis": "trusted-time-receipt-v1"
+    },
+    "signature": {
+      "algorithm": "ed25519-v1",
+      "payload_encoding": "mycelix-attribution-verification-receipt-v1-tlv",
+      "signature_b64url": "2RdWQwNPA43kuuw0LJLUr6QRRZFN5ZMgCkxuAWbcOm75a6Pa-R46goquxrJGm-FgJPjvt4r6IwLFBV65mnz2DQ"
+    }
+  },
+  "notes": [
+    "All identifiers, hashes, action hashes, keys and signatures are deterministic synthetic placeholders.",
+    "The fixed private key seed MUST only be used for tests; it is not a credential.",
+    "The sample public key is not independently admitted; the vector tests only canonical encoding and Ed25519 verification.",
+    "Action hashes are 39-byte synthetic encodings and are not live Holochain records.",
+    "The synthetic trusted-time bounds are fixture values only; the referenced time receipt does not exist in a live DHT."
+  ]
+}
